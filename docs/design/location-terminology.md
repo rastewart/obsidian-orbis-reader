@@ -201,16 +201,17 @@ The `obsidian://orbis-nav` handler accepts:
 
 - `loc=N` — the location parameter (location number, integer)
 - `pct=N` — percentage, integer 0–100
-- `page=N` — **deprecated alias** for `loc=N`; accepted without error but logged
-  as a deprecation warning, so links written by other tools keep working
+- `page=L` — a printed edition's page, by its label (`12`, `xii`, `p. 12`), found as Go to finds one
+  (`BookPages.find`). It used to be a deprecated alias for `loc=`; in a book **without** page numbers it still
+  is, so an old link into such a book goes where it did (`navigateToPage`). See [Page numbers](page-numbers.md#links).
 
-`loc` is read before `page`. When several targets are present, `navigateWhenReady()`
-uses the first of `cfi`, `href`, `pct`, then `loc`.
+When several targets are present, `navigateWhenReady()` uses the first of `cfi`, `href`, `page`, `pct`, then `loc`.
+A `page` waits for the location index, which reads the book's page numbers, so it is retried for longer.
 
 ```
 obsidian://orbis-nav?file=…&cfi=…&loc=47
 obsidian://orbis-nav?file=…&pct=34
-obsidian://orbis-nav?file=…&cfi=…&page=47  ← still works, deprecated
+obsidian://orbis-nav?file=…&page=xii
 ```
 
 ### 5 — Orbis DataView
@@ -302,9 +303,9 @@ Totals are `totalLocs`; loop variables over locations are `loc`.
 ### `main.ts` URI handler locals
 
 ```typescript
-// Handles both loc= and the deprecated page= alias
-const locRaw = params.loc ?? params.page;
-const loc = locRaw ? parseInt(locRaw, 10) : null;
+// page= is a page label (a location in a book without page numbers); loc= a location
+const page = params.page ? decodeURIComponent(params.page) : null;
+const loc = params.loc ? parseInt(params.loc, 10) : null;
 const pct = params.pct ? parseInt(params.pct, 10) : null;
 ```
 

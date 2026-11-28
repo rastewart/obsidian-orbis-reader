@@ -8,7 +8,16 @@
 // characters before the chapter's start, and before the next one's. The page at a position is found by CFI
 // (`pageAtCfi`), as the location at a position is.
 
-import { chapterPageSpan, type PageStart, type PageTarget, pageAtCfi, pageAtChar, pageTotal } from './page-index';
+import { parseGoToInput } from '../goto-parser';
+import {
+  chapterPageSpan,
+  type PageStart,
+  type PageTarget,
+  pageAtCfi,
+  pageAtChar,
+  pageDestination,
+  pageTotal,
+} from './page-index';
 import { PageBreakMarkers } from './page-markers';
 
 /** What the answers are read from: the location index. */
@@ -77,6 +86,38 @@ export class BookPages {
   }
 
   /** The page number a contents entry begins on, as the contents show it. */
+  /**
+   * The page with a label as someone typed or linked it — exactly, then in any case, then without a `p.` in front, as
+   * Go to finds one (`parseGoToInput`). Null for a label the book does not have.
+   */
+  find(label: string): PageStart | null {
+    const pages = this.list;
+    const found = parseGoToInput(
+      label,
+      null,
+      pages.map((p) => p.label)
+    );
+    return found.valid && found.page !== undefined ? pages[found.page] : null;
+  }
+
+  /**
+   * Where a link's `page=` goes. Nowhere yet until the index is up (`wait`). In a book with page numbers, the page with
+   * that label (`find`), or `missing`. In a book without them, a location, as `page=` once meant, so an old link into
+   * such a book still goes where it did.
+   */
+  linkTarget(
+    label: string
+  ):
+    | { kind: 'wait' }
+    | { kind: 'missing' }
+    | { kind: 'loc'; loc: number }
+    | { kind: 'page'; destination: string | number } {
+    if (!this.index.isReady) return { kind: 'wait' };
+    if (!this.has) return { kind: 'loc', loc: Number.parseInt(label, 10) };
+    const at = this.find(label);
+    return at ? { kind: 'page', destination: pageDestination(at.cfi) } : { kind: 'missing' };
+  }
+
   /** The longest page label, by characters — what the toolbar keeps room for (`widestLocLabels`). */
   longestLabel(): string | null {
     let longest: string | null = null;

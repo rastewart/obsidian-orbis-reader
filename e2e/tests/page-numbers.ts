@@ -11,6 +11,7 @@ import {
   goToLocation,
   markParagraphs,
   openBook,
+  openOrbisLink,
   pageBreaksShown,
   pageNumbers,
   readerShows,
@@ -273,6 +274,37 @@ export const pageNumberTests: E2eTest[] = [
       expect(
         locRows.length >= 2 && locRows.every((r) => /^loc\. \d+$/.test(r)),
         `with Locations it showed ${JSON.stringify(locRows)}`
+      );
+    },
+  },
+  {
+    name: 'a page= link goes to that page, and to a location in a book without page numbers',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await openIndexed(page, BOOK);
+      const link = (p: string, book = BOOK) =>
+        `obsidian://orbis-nav?file=${encodeURIComponent(book)}&page=${encodeURIComponent(p)}`;
+      // The screen the page starts on: its top can still be on the page before, as with Go to.
+      for (const [asked, landed] of [
+        ['24', ['24', '23']],
+        ['XII', ['xii', 'xi']],
+        ['p. 31', ['31', '30']],
+      ] as const) {
+        await page.run(openOrbisLink, link(asked));
+        await new Promise((r) => setTimeout(r, 1500));
+        const { top } = await page.run(pageNumbers, 5_000);
+        expect((landed as readonly string[]).includes(top ?? ''), `page=${asked} landed on page ${top}`);
+      }
+
+      // A book without page numbers: page= is a location, as it once meant.
+      const plain = 'fixtures/broken-page-list.epub';
+      await openIndexed(page, plain);
+      await page.run(openOrbisLink, link('3', plain));
+      await new Promise((r) => setTimeout(r, 1500));
+      const at = await page.run(readerShows);
+      expect(
+        /loc\. [1-3] of/.test(at.chip) || /\b3\b/.test(at.chip),
+        `page=3 in a book without page numbers showed "${at.chip}"`
       );
     },
   },

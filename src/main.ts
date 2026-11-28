@@ -2007,7 +2007,7 @@ export default class OrbisReaderPlugin extends Plugin {
     // Every command Orbis registers — see `commands.ts`.
     registerCommands(this);
 
-    // Deep-link handler: obsidian://orbis-nav?file=…&cfi=…[&page=…][&href=…]
+    // Deep-link handler: obsidian://orbis-nav?file=…&cfi=…[&page=…][&loc=…][&pct=…][&href=…]
     this.registerObsidianProtocolHandler('orbis-nav', async (params) => {
       const filePath = params.file ? decodeURIComponent(params.file) : null;
       const cfi = params.cfi ? decodeURIComponent(params.cfi) : null;
@@ -2016,11 +2016,10 @@ export default class OrbisReaderPlugin extends Plugin {
       // a note, a Base card or a hover preview can offer it without the Library being open. See
       // docs/design/library.md on actions being addressable.
       const listen = params.listen === '1' || params.listen === 'true';
-      const locRaw = params.loc ?? params.page;
-      if (params.page) {
-        console.warn("Orbis: 'page' URI parameter is deprecated. Use 'loc' instead.");
-      }
-      const loc = locRaw ? parseInt(locRaw, 10) : null;
+      // `page=` is a printed edition's page number, by its label; in a book without page numbers, a location — what it
+      // once meant, so an old link into such a book still works. See docs/design/page-numbers.md ("Links").
+      const page = params.page ? decodeURIComponent(params.page) : null;
+      const loc = params.loc ? parseInt(params.loc, 10) : null;
       const pct = params.pct ? parseInt(params.pct, 10) : null;
       if (!filePath) return;
 
@@ -2042,7 +2041,7 @@ export default class OrbisReaderPlugin extends Plugin {
       }
       // The same retry a record row in the Library uses — see `navigateWhenReady`. A book that has just opened has
       // no rendered document to navigate yet, and one copy of that wait is enough.
-      navigateWhenReady(this.app, filePath, { cfi, href, loc, pct });
+      navigateWhenReady(this.app, filePath, { cfi, href, page, loc, pct });
       // After navigation is dispatched, not instead of it: a link may name both a position and listening, and
       // starting the player first would read from wherever the book happened to open.
       if (listen) void startListeningTo(this.app, tfile);

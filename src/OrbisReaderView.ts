@@ -3152,6 +3152,15 @@ export class OrbisReaderView
     void this.foliateView?.goTo(destination);
   }
 
+  /** A link's `page=` (`BookPages.linkTarget`): false until the index is up, to be asked again. */
+  navigateToPage(label: string): boolean {
+    const to = this.bookPages.linkTarget(label);
+    if (to.kind === 'loc') return this.navigateToLoc(to.loc);
+    if (to.kind === 'page') this.goToDestination(to.destination);
+    if (to.kind === 'missing') new Notice(t('notices.no_such_page', { page: label }));
+    return to.kind !== 'wait';
+  }
+
   /** Register search / read-aloud with the registry so opening any secondary bar closes the
    *  others (the Go To bar registers itself as a SecondaryBar). */
   private wireBarMutualExclusion(): void {
@@ -4963,6 +4972,8 @@ export async function openBookForReading(app: App, file: TFile): Promise<void> {
 export interface BookDestination {
   cfi?: string | null;
   href?: string | null;
+  /** A printed edition's page, by its label — or a location, in a book without page numbers (`navigateToPage`). */
+  page?: string | null;
   loc?: number | null;
   pct?: number | null;
 }
@@ -5003,8 +5014,8 @@ export function navigateWhenReady(
   opts: { onGiveUp?: () => void } = {},
   attempts = 0
 ): void {
-  const { cfi, href, loc, pct } = to;
-  if (!cfi && !href && (loc === null || loc === undefined) && (pct === null || pct === undefined)) return;
+  const { cfi, href, page, loc, pct } = to;
+  if (!cfi && !href && !page && (loc === null || loc === undefined) && (pct === null || pct === undefined)) return;
   const view = readerLeafFor(app, path)?.view as OrbisReaderView | undefined;
   const dispatched = !view
     ? false
@@ -5012,9 +5023,11 @@ export function navigateWhenReady(
       ? view.navigateToCfi(cfi)
       : href
         ? view.navigateToHref(href)
-        : pct !== null && pct !== undefined
-          ? view.goToFraction(pct / 100)
-          : view.navigateToLoc(loc as number);
+        : page
+          ? view.navigateToPage(page)
+          : pct !== null && pct !== undefined
+            ? view.goToFraction(pct / 100)
+            : view.navigateToLoc(loc as number);
   const toFlash = flashTarget(to);
   if (dispatched && toFlash && view) {
     /**
@@ -5035,7 +5048,9 @@ export function navigateWhenReady(
     view.flashAnchor(toFlash, LANDING_FLASH_COLOR, true);
   }
   if (!dispatched) {
-    if (attempts < 25) window.setTimeout(() => navigateWhenReady(app, path, to, opts, attempts + 1), 200);
+    // A page waits for the location index, which reads the book's page numbers: longer than a render on a first open.
+    if (attempts < (page ? 100 : 25))
+      window.setTimeout(() => navigateWhenReady(app, path, to, opts, attempts + 1), 200);
     else opts.onGiveUp?.();
   }
 }

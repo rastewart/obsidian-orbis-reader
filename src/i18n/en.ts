@@ -2962,6 +2962,8 @@ const en = {
   'notices.book_not_found_path': 'Book not found: {{path}}',
   'notices.removed_reading_data': 'Orbis Reader: removed reading data for "{{basename}}".',
   'notices.locations_not_ready': 'Still building locations — try again in a moment',
+  // A link's `page=` naming a page the book's printed edition does not have.
+  'notices.no_such_page': 'This book has no page {{page}}.',
   'notices.tts_not_ready': 'Reader not ready — open a book first',
   'notices.mix_voice_not_here':
     "The voice this mix uses for this track, {{voice}}, isn't on this device. Using your live voice.",

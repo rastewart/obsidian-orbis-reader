@@ -95,11 +95,14 @@ obsidian://orbis-nav?file=books/MyBook.epub&loc=120
 | `file` | Gives the path to the book in the vault. Required |
 | `cfi` | Goes to an exact place in the book, as a CFI. Copied links use this parameter |
 | `href` | Goes to a chapter or section, as a path inside the book, for example `OEBPS/chapter3.xhtml#part2` |
+| `page` | Goes to a page of the printed edition, as the book numbers it, for example `page=12` or `page=xii`. In a book without page numbers, goes to a location. See [Page numbers](reading-progress.md#page-numbers) |
 | `pct` | Goes to a percentage of the book, for example `pct=50` |
 | `loc` | Goes to a location, for example `loc=120` |
 | `listen` | Starts listening when the book opens, with `listen=1` |
 
-If a link has more than one location parameter, Orbis Reader uses the first one in this order: `cfi`, `href`, `pct`, `loc`.
+If a link has more than one location parameter, Orbis Reader uses the first one in this order: `cfi`, `href`, `page`, `pct`, `loc`.
+
+A `page` link opens the screen where the page begins. In **Paged mode**, the top of that screen can still be on the page before. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-the-page-before-the-one-you-went-to).
 
 Encode the values, as a URL does: a space is `%20` and a `/` is `%2F`. A link with a simple path, such as the example above, also works.
 
