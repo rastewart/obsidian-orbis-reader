@@ -69,6 +69,8 @@ In `test-vault`, on the Mac, in `fixtures/annotation-workhorse.epub`.
 
 - [ ] `desktop` Select the **loc. N** link: the book opens at the marked sentence.
 
+- [ ] `desktop` In `fixtures/page-numbers.epub`, mark a passage in **Chapter One**. Its record has a `page` property with the page in quotes, such as `page: "3"`, beside `loc`. A record from `annotation-workhorse.epub`, which has no page numbers, has no `page` property. The record's link still reads **loc. N**.
+
 - [ ] `desktop` Add a note to another passage, with the text **First test note**. A `note — …` record appears whose body has the quote, then **First test note**, then the link and the marker, and whose `note_text` property is **First test note**.
 
 - [ ] `desktop` Add a bookmark: no record is written, since **Bookmarks** is off. Turn **Bookmarks** on, and run **Orbis Reader: Write this book's reading record…** in the book: a notice says **Reading record: 1 notes added, 0 updated.** — the bookmark's `bookmark — ` note is new, and the other two had nothing to change. Turn **Bookmarks** off again.

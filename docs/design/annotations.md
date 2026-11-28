@@ -24,8 +24,11 @@ interface Highlight {
   chapter?:    string;   // TOC label at time of creation
   chapterHref?: string;  // unique chapter identity (labels repeat across parts; group/key on this)
   loc?:        number;   // foliate-reported location number at time of creation
+  page?:       string;   // the printed edition's page it begins on, restamped on open — see page-numbers.md
 }
 ```
+
+Notes and bookmarks carry `page?` too.
 
 ### Note (`progress.ts`)
 
@@ -79,6 +82,8 @@ All three types are stored as arrays under their respective keys in the single p
 `readHighlights` / `saveHighlights`, `readNotes` / `saveNotes`, `readBookmarks` / `saveBookmarks` all use the shared `readProgressJson` helper which returns `{}` for missing or corrupt files. Every save function reads the current file first and updates only its own key, leaving others untouched.
 
 During `readNotes`, the field `highlightColor` (the epub.js plugin's format) is normalized to `color` so the annotation drawing code always sees a consistent field.
+
+**A field an older version does not know survives its writes.** Checked against 0.1.9, which predates `page` (2026-11-28): the marks are read as the raw objects in the file (`listOf`), and every change makes a new one by spreading the old (`{ ...h, loc }`, `{ ...hl, color, markId, treatment }`), so a field it never heard of is written back as it was read. Only a mark it creates lacks the field — and a derived field such as `page` is restamped on the next open by a version that has it.
 
 ---
 

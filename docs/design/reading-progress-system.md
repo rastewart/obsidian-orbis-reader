@@ -72,7 +72,7 @@ An Obsidian `Modal` subclass. Each device gets a row with:
 - **Device name** (from `deviceName` field, or `deviceId` as fallback)
 - **"· This device"** badge on the current device's row
 - **Timestamp** — `new Date(d.lastOpened).toLocaleString()`
-- **Page number** — resolved via `modalPageResolver`, which uses the live page index if available (`locationIndexReady`) or falls back to a pre-loaded locations cache (`readLocsCache`). The cache is loaded before `view.open()` so page numbers appear immediately.
+- **Position** — the device's location and printed page, shown as **Page numbers or locations** says (`positionLabel`): `p. 12`, `loc. 51`, or both. Resolved by the resolver the modal is given, which uses the live index when it is up (`locIndex.isReady`, `getLocForCfi`, `pageForCfi`) and otherwise the pre-loaded locations cache (`locAtCfi` over its locations, `pageLabelAt` over its pages). The cache is loaded before `view.open()`, so the position appears at once.
 - **"Go to this location"** button — calls `navigateToCfi(d.location)` and closes the modal
 
 Closing the modal (by any means: button click, Escape, overlay click) triggers `stampOnce` via an `onCloseCallback` passed to the constructor.

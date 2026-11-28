@@ -2,9 +2,9 @@
 
 ← [Design Docs](README.md)
 
-**IN PROGRESS.** This is the agreed design. The page index (`src/reader/page-index.ts`) and the reader
-(`BookPages`, `GoToBar`, `ReadingStats`) are built; annotations and what leaves the reader are not. Its status is in
-the [Roadmap](roadmap.md).
+**BUILT, NOT RELEASED.** This is the agreed design, and all of it is built: the page index
+(`src/reader/page-index.ts`), the reader (`BookPages`, `GoToBar`, `ReadingStats`, the page breaks in the text),
+annotations and what leaves the reader. It ships with the next release; its status is in the [Roadmap](roadmap.md).
 
 A book that carries the page numbers of a printed edition shows them: in the progress indicator, the Stats tab, the
 contents, Go to, annotations, reading records and notes. A book without them looks and works as it does now, except
@@ -385,9 +385,13 @@ counts as none. The comment above each book in `scripts/fixtures/books.ts` gives
 
 ## To check while building
 
-1. Whether an older version keeps a field it does not know when it rewrites a `.orbis` file. The design does not
-   depend on it, but the answer belongs in [Annotations](annotations.md).
-2. The indicator's longest label, `📖 p. xviii of 1,204`, at phone width beside the toolbar's buttons.
+1. ~~Whether an older version keeps a field it does not know when it rewrites a `.orbis` file.~~ Checked
+   2026-11-28: 0.1.9 keeps it, since it changes marks by spreading the objects it read. See
+   [Annotations](annotations.md#storage).
+2. ~~The indicator's longest label at phone width beside the toolbar's buttons.~~ Checked 2026-11-28 on Android and
+   an iPhone: with eight buttons it did not fit, and the label overlapped them. The buttons that do not fit now move
+   to the More options menu, and the label's padding gives way first — see
+   [Toolbar and panels](toolbar-and-panels.md#buttons-that-do-not-fit).
 3. ~~foliate's parsing of an EPUB 2 `<pageList>`.~~ Checked 2026-11-27: foliate reads all ten entries of
    `page-numbers-ncx.epub`'s NCX as `{ label, href }`, as it reads the 53 of `page-numbers.epub`'s nav document. It
    also keeps all four of `broken-page-list.epub`'s, so the page index has to find the targets missing itself.

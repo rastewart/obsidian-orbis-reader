@@ -61,6 +61,10 @@ Every step carries one tag.
 
 - [ ] `once` The frontmatter has `title: "Parts and Chapters Notes"` and `book_title: "Parts and Chapters"`, and every value is valid YAML.
 
+- [ ] `once` In `fixtures/page-numbers.epub`, mark two passages and generate notes. Each line's link reads `p. ` and the page, such as `[p. 3]`. In **Test notes**, add ` — {{page}} {{loc}}` to the passage template and generate again: the lines end `— p. 3 loc. 12`. In this chapter book, which has no page numbers, the same template ends with `loc. 12` and no stray `p.`. Take the addition out.
+
+- [ ] `once` In **Test notes**, change the passage template to end with `(loc. {{loc}})` and reload Orbis Reader. The template now ends `({{loc}})`, so a line reads `(loc. 12)`, not `(loc. loc. 12)`. Change it to `Location {{loc}}` and reload: it is left as it is. Put the template back.
+
 ---
 ## Book folder
 
@@ -138,6 +142,8 @@ Every step carries one tag.
 - [ ] `android` In that share list, the apps that open a PDF come first, and **Android Share** opens the full list of apps to send it to.
 
 - [ ] `once` If **Download the expanded character set** is offered, it says a one-time download of about 3.1 MB. Without it, mark a passage holding an arrow or a Greek word — `body-text-styles.epub` has symbol spans — and save: those characters print as **?**. With it downloaded, they print, and the offer is gone.
+
+- [ ] `once` In `fixtures/page-numbers.epub`, with a passage marked, run **Save annotations as PDF…**. Under the passage, the grey line has the mark's name, the page and the location, such as `Key point  ·  p. 3  ·  loc. 12`, whatever **Page numbers or locations** says.
 
 ---
 ## Clean up

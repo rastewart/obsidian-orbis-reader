@@ -26,7 +26,7 @@ Every step carries one tag.
 
 - [ ] `once` In `test-vault/fixtures/!orbis-data/`, delete every file whose name starts with `First-Open.epub`, so the book opens as if for the first time. On a device synced from the Mac, check they have gone there too.
 
-- [ ] `once` In **Settings → Orbis Reader → Appearance → Toolbar**, every button is on. In **Reading behavior**, **Turn pages with the keyboard** and **Link preview** are on, and every mode under **Reading progress indicator** is on.
+- [ ] `once` In **Settings → Orbis Reader → Appearance → Toolbar**, every button is on. In **Reading behavior**, **Turn pages with the keyboard** and **Link preview** are on, every mode under **Reading progress indicator** is on, **Page numbers or locations** is **Page numbers**, and **Show page breaks in the text** is off.
 
 - [ ] `once` In **Display style → Layout**, **Mode** is **Paged mode** and the two-column button is off. The steps below start from there.
 
@@ -157,7 +157,7 @@ Back in `annotation-workhorse.epub`.
 ---
 ## The progress indicator
 
-- [ ] `each` Select the progress indicator in the middle of the toolbar repeatedly. It steps through book percent, chapter percent, book locations, chapter locations, book time remaining and chapter time remaining, then a blank stop, then book percent again. The book modes carry 📖 and the chapter modes 📑.
+- [ ] `each` Select the progress indicator in the middle of the toolbar repeatedly. It steps through book percent, chapter percent, book position, chapter position, book time remaining and chapter time remaining, then a blank stop, then book percent again. The book modes carry 📖 and the chapter modes 📑. In this book, which has no page numbers, the two position modes read like `📖 loc. 3 of 99`.
 
 - [ ] `once` Before eight pages have been read, the two time modes show **—** rather than a time.
 
@@ -166,6 +166,29 @@ Back in `annotation-workhorse.epub`.
 - [ ] `once` In **Reading behavior → Reading progress indicator**, turn off every mode but one. The last one cannot be turned off, and says **The indicator needs at least one mode.** Selecting the indicator now steps between that mode and the blank stop. Turn the modes back on.
 
 - [ ] `once` **Cycle reading progress display** from the command palette steps the indicator the same way.
+
+---
+## Page numbers
+
+In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition: roman front matter, pages 1 to 41 with no page 17, a chapter that starts partway down page 24, and an index on pages 40 and 41.
+
+- [ ] `once` Open **Settings → Orbis Reader → Reading behavior**. **Page numbers** comes before **Reading progress indicator**, and opens with *Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations.* Turn off **Show reading progress indicator**: **Page numbers** keeps both its rows. Turn it back on.
+
+- [ ] `each` Open `page-numbers.epub` and, on the **Contents** tab, select **Chapter Three: The Ferry Timetable**. With the indicator on book position, it reads `📖 p. 24 of 41`, and on chapter position `📑 p. 1 of 8`. On the **Stats** tab, **Page** reads **24 of 41** and **Chapter page** **1 of 8**.
+
+- [ ] `each` On the **Contents** tab, each entry shows the page it begins on at the right: **Chapter One: The Pilot House** 1, **Chapter Three: The Ferry Timetable** 24, **Chapter Four: An Interval** 31, **Index** 40, **About This Edition** [42].
+
+- [ ] `once` Set **Page numbers or locations** to **Both**. Selecting the indicator now steps through book position and chapter position as locations, then `📖 p. 24 of 41` and `📑 p. 1 of 8`, then on. Go to the cover: the page stops are left out, since the cover has no page.
+
+- [ ] `once` Set it to **Locations**. The indicator reads `📖 loc. …`, the **Contents** tab shows no page numbers, and **Show page breaks in the text** is hidden. The **Stats** tab still shows **Page**. Set it back to **Page numbers**.
+
+- [ ] `each` Run **Go to location**. A list before the field reads **Page**, and the line under it **Page numbers of the printed edition, from i to [42].** Type `XII` and select **Go**: the book goes to page xii, and the indicator shows **xii**, or **xi** when page xii begins partway down the screen. Type `p. 31`: page 31. Type `17`: **This book has no page 17. Its pages run from i to [42].** Choose **Location** in the list: the line reads **Locations do not match standard page numbers. Navigation is approximate.**
+
+- [ ] `each` Turn on **Show page breaks in the text** and go to **Chapter One**. A small, muted `| p. 1 ›` sits before the chapter heading, and further on `| p. 2 ›` and `| p. 3 ›` mark where those pages begin, page 3 partway through a paragraph. Search for a word just after `| p. 3 ›`: the result shows the book's words, without the page number. Turn the setting off: the marks go.
+
+- [ ] `once` In a note, write `[page 24](obsidian://orbis-nav?file=fixtures%2Fpage-numbers.epub&page=24)` and select the link in Reading view. The book opens on page 24, or on the screen where it begins.
+
+- [ ] `once` Open `fixtures/broken-page-list.epub`, whose page list points nowhere. It shows locations, the **Contents** tab has no page numbers, and **Go to location** has no **Page** list.
 
 ---
 ## Looking at an image
@@ -189,7 +212,7 @@ Back in `annotation-workhorse.epub`.
 - [ ] `android` Copy an image in Chrome and paste it into a note: Chrome's image lands, not the plate copied before it.
 
 ---
-## The toolbar and the ⋯ menu
+## The toolbar and the More options menu
 
 - [ ] `each` The toolbar shows, left to right: **Navigator**, **Search in book**, **Bookmark this location** and **Listen**; the progress indicator in the middle; then **Toggle note icons**, **Display style**, **Annotation marks** and **Focus mode**. On the Mac each name is the button's tooltip.
 
@@ -199,18 +222,22 @@ Back in `annotation-workhorse.epub`.
 
 - [ ] `desktop` Open **Search in book** and the display style bar, then reach the toolbar from the keyboard. The down arrow moves row by row: the Display style tabs, the open tab's controls, then the search bar. The up arrow climbs back, landing on **Search in book** from the search bar and on **Display style** from the tabs.
 
-- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. Turn them back on.
+- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three first, in toolbar order, and each does what its button does. Turn them back on.
 
-- [ ] `each` Open the book's **⋯** menu. Its Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
+- [ ] `phone` In portrait, with the indicator on, the toolbar keeps three buttons on each side, and the progress indicator overlaps none of them. The ones next to the indicator, **Listen** and **Toggle note icons**, are in the **More options** menu instead. Turn the phone sideways: all eight come back.
+
+- [ ] `phone` Turn off **Show reading progress indicator**. All eight buttons fit. Turn it back on.
+
+- [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button on the toolbar, its Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
 
 - [ ] `once` On a book with no marks, **Save annotations as PDF…** is grayed out.
 
-- [ ] `ipad` Open the book's **⋯** menu, then select the page of the book. The menu closes, as it does over a note.
+- [ ] `ipad` Open the book's **More options** menu, then select the page of the book. The menu closes, as it does over a note.
 
 ---
 ## Clean up
 
-- [ ] `once` Put back anything turned off above: the toolbar buttons, **Turn pages with the keyboard**, **Link preview** and the progress modes. In **Display style → Layout**, **Mode** is **Paged mode** and the two-column button is off.
+- [ ] `once` Put back anything turned off above: the toolbar buttons, **Turn pages with the keyboard**, **Link preview** and the progress modes. **Page numbers or locations** is **Page numbers**, and **Show page breaks in the text** is off. In **Display style → Layout**, **Mode** is **Paged mode** and the two-column button is off.
 
 ---
 ## Done

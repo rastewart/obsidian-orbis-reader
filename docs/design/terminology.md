@@ -106,6 +106,7 @@ How to read the tables:
 | chapter | A top-level entry in the table of contents | — | — |
 | section | A part of a book, a dialog or a page. The context sets the meaning | — | — |
 | location | A position number that Orbis Reader calculates for a book. It does not match printed page numbers. Do not use "location" for a folder | — | location number |
+| page number | A page of the printed edition that a book's page numbers come from, as the book numbers it: `12`, `xii`. Short form `p. 12`. "Page" alone means a screen page | — | printed page; page label; real page |
 | default folder | The folder where an export or a feature saves its files. UI labels: **Default folder for …** | — | default location |
 | location index | The list of locations for a book, made the first time the book opens | — | — |
 | reading location | Where you are in a book, saved for each device | — | reading position |

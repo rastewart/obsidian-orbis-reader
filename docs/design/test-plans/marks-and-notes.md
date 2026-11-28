@@ -130,6 +130,8 @@ Every step carries one tag.
 
 - [ ] `once` Turn off **Settings → Reading behavior → Flash book text for navigation and search results**, and select an entry again. The book goes there without a flash. Turn the setting back on.
 
+- [ ] `once` Open `fixtures/page-numbers.epub`, mark a passage in **Chapter One**, and add a bookmark. On the **Annotations** tab both show `p. ` and the page they begin on, not a location. Set **Reading behavior → Page numbers → Page numbers or locations** to **Both**: they show `p. 3 · loc. 12` and the like. Set it to **Locations**: `loc. 12`. Set it back to **Page numbers**, and delete the mark and the bookmark.
+
 ---
 ## From the keyboard
 

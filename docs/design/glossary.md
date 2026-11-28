@@ -602,6 +602,16 @@ Patterns that apply across many terms, reported once here rather than in each en
 - **Notes:**
 - **Revision (Oct 14):** The Location section in the export dialogs is renamed Save to, so "location" keeps one meaning.
 
+### page number
+
+- **Status:** Decided
+- **Variants:** page (1), printed page (0)
+- **Definition:** A page of the printed edition that a book's page numbers come from, as the book numbers it (`12`, `xii`); `p. 12` where space is short. A book carries them in its page list; a book without one shows locations.
+- **Files:** reading-progress.md, reading-a-book.md, generate-notes.md, reading-records.md, deep-links.md, settings-reference.md, troubleshooting.md
+- **Issues:** "Page" alone is a screen page in Paged mode, which is why the term is always "page number" or "page of the printed edition".
+- **Approved term:** page number
+- **Notes:** See [Page numbers](page-numbers.md).
+
 ### location index
 
 - **Status:** Consistent
