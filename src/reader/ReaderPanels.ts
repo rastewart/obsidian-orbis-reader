@@ -400,7 +400,9 @@ export class ReaderPanels {
     } else {
       const renderItems = (items: TocItemLike[], depth: number): void => {
         for (const item of items) {
-          const btn = contentsPane.createEl('button', { cls: 'orbis-toc-item', text: item.label.trim() });
+          const btn = contentsPane.createEl('button', { cls: 'orbis-toc-item' });
+          // In a span of its own, so a page number can sit beside it at the right (`showTocPageNumbers`).
+          btn.createSpan({ cls: 'orbis-toc-label', text: item.label.trim() });
           btn.dataset.href = item.href;
           btn.setCssProps({ '--orbis-toc-indent': `${12 + depth * 16}px` });
           btn.addClass('orbis-toc-row');
@@ -425,6 +427,27 @@ export class ReaderPanels {
 
     // The tab the panel opens on. All five are always present — see the note on `open`.
     this.activatePanelTab(this.activeTab);
+  }
+
+  /**
+   * Put the page number each contents entry begins on at the right of its row, as a printed contents does — or take
+   * them away, with null: in a book without page numbers, while the index is not up, and when the setting is
+   * Locations. Only page numbers: a location beside every entry would be noise. See docs/design/page-numbers.md.
+   */
+  showTocPageNumbers(pageAt: ((href: string) => string | null) | null): void {
+    const rows = this.tabPanes['contents']?.querySelectorAll<HTMLElement>('.orbis-toc-item');
+    rows?.forEach((btn) => {
+      btn.querySelector('.orbis-toc-page')?.remove();
+      btn.removeAttribute('aria-label');
+      btn.classList.remove('has-page');
+      const page = pageAt && btn.dataset.href ? pageAt(btn.dataset.href) : null;
+      if (!page) return;
+      btn.createSpan({ cls: 'orbis-toc-page', text: page });
+      btn.classList.add('has-page');
+      // "Chapter One, page 1": a bare number after the name reads as part of it.
+      const label = btn.querySelector('.orbis-toc-label')?.textContent ?? '';
+      btn.setAttribute('aria-label', t('contents_tab.entry_on_page', { label, page }));
+    });
   }
 
   // ── TOC active-chapter highlight ────────────────────────────────────────────

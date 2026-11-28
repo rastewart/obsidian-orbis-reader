@@ -1,4 +1,4 @@
-import type { ProgressMode } from '../settings';
+import type { PageDisplay, ProgressMode, ProgressStop } from '../settings';
 
 /** Minimal structural TOC node — ReadingStats only needs href + nesting. */
 export interface StatsTocItem {
@@ -41,13 +41,25 @@ export interface StatsHost {
   chapterStartLoc(href: string): number | null;
   sectionStartLoc(sIdx: number): number | null;
 
+  // ── A printed edition's page numbers (all null for a book without them, and until the index is up) ──
+  /** The page at a position: its index among the book's pages, and its label. */
+  pageForCfi(cfi: string): { position: number; label: string } | null;
+  /** "Of N" for the book's pages. */
+  pageTotal(): number | null;
+  /** A chapter's pages, as indexes, from its contents entry to the next one's. */
+  chapterPageSpan(href: string, nextHref: string | undefined): { first: number; last: number } | null;
+  /** A section's pages, for a book whose contents do not divide it. */
+  sectionPageSpan(sIdx: number): { first: number; last: number } | null;
+  /** What the position modes show for a book with page numbers. */
+  readonly pageDisplay: PageDisplay;
+
   // ── Progress-mode settings (plugin-level) ──
   /** The persisted progress-display mode ('blank' = user-hidden). */
-  readonly progressModeSetting: ProgressMode | 'blank';
+  readonly progressModeSetting: ProgressStop;
   /** The user's enabled/visible progress modes, or undefined for the default set. */
   progressModesConfig(): Array<{ id: ProgressMode; visible: boolean }> | undefined;
   /** Persist the active progress mode and save plugin settings. */
-  persistProgressMode(mode: ProgressMode | 'blank'): void;
+  persistProgressMode(mode: ProgressStop): void;
 
   // ── Callbacks ──
   /** Mirror the progress text into the focus-mode chip. */

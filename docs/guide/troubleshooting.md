@@ -29,13 +29,13 @@ The progress indicator shows `—` instead of a location. Or the number of locat
 
 The progress indicator shows the location at the top of the page. A page can contain several locations, and more of them when the window is large or the text is small. So the progress indicator and other locations do not always show the same number:
 
-- After you go to a location with the Go to bar, the progress indicator can show a lower number. The Go to bar opens the page that the location starts on, and the top of that page can be in an earlier location.
+- After you go to a location with the Go to bar, the progress indicator can show a lower number. The Go to bar opens the page that the location starts on, and the top of that page can be in an earlier location. A page number works the same way: after you go to page 12, the top of the screen can still be on page 11.
 - A passage selection or note shows the location where the passage begins. A passage lower on the page shows a higher location than the progress indicator.
 - A bookmark shows the location where the first lines on the page begin.
 
 The location of a passage selection, note or bookmark comes from the book's text, so it is the same on every device. Only the location at the top of the page changes with the screen and the text size.
 
-Locations do not match the page numbers of a printed book. Orbis Reader calculates locations from the book's text. The Go to bar shows this message: *Locations do not match standard page numbers. Navigation is approximate.*
+Locations do not match the page numbers of a printed book. Orbis Reader calculates locations from the book's text. The Go to bar shows this message: *Locations do not match standard page numbers. Navigation is approximate.* A book that has the page numbers of a printed edition shows them instead. See [Page numbers](reading-progress.md#page-numbers).
 
 ---
 

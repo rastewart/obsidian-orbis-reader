@@ -55,3 +55,31 @@ describe('parseGoToInput', () => {
     expect(parseGoToInput('500', 500)).toEqual({ valid: true, target: '500' });
   });
 });
+
+describe('parseGoToInput with Page chosen', () => {
+  const labels = ['i', 'ii', 'xii', '1', '2', '12', '[42]', '12'];
+
+  it('goes to the page with that label, as text', () => {
+    expect(parseGoToInput('12', 500, labels)).toEqual({ valid: true, target: '12', page: 5 }); // the first 12
+    expect(parseGoToInput('xii', 500, labels)).toEqual({ valid: true, target: 'xii', page: 2 });
+    expect(parseGoToInput('[42]', 500, labels)).toEqual({ valid: true, target: '[42]', page: 6 });
+  });
+
+  it('accepts a roman numeral in any case', () => {
+    expect(parseGoToInput(' XII ', 500, labels)).toEqual({ valid: true, target: 'xii', page: 2 });
+  });
+
+  it('rejects a page the book does not have, whatever the locations are', () => {
+    expect(parseGoToInput('17', 500, labels)).toEqual({ valid: false, error: 'no_such_page' });
+    expect(parseGoToInput('42', 500, labels)).toEqual({ valid: false, error: 'no_such_page' });
+  });
+
+  it('still takes a percentage and a CFI', () => {
+    expect(parseGoToInput('34%', 500, labels)).toEqual({ valid: true, target: '34%' });
+    expect(parseGoToInput('epubcfi(/6/4!/4/2)', 500, labels)).toEqual({ valid: true, target: 'epubcfi(/6/4!/4/2)' });
+  });
+
+  it('reads xii as no location with Location chosen', () => {
+    expect(parseGoToInput('xii', 500)).toEqual({ valid: false, error: 'invalid_location' });
+  });
+});

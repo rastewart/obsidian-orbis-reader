@@ -6,6 +6,7 @@ import {
   chapterProgressFromBoundaries,
   computeWpmSample,
   cycleLocMode,
+  cycleStops,
   formatLocLabel,
   formatReadingTime,
   formatWordCount,
@@ -14,6 +15,7 @@ import {
   pushWpmSample,
   resolveLocMode,
   sectionProgress,
+  spokenLocLabel,
   trimmedMeanWpm,
   WPM_MIN_SAMPLES,
   wordsInFractionRange,
@@ -412,7 +414,8 @@ describe('formatLocLabel', () => {
     expect(label(0, { fraction: null })).toBe('—');
   });
   it('mode 1 — book page / total, falling back to percent', () => {
-    expect(label(1, { location: { current: 12, total: 30 } })).toBe('📖 12 / 30');
+    expect(label(1, { location: { current: 12, total: 30 } })).toBe('📖 loc. 12 of 30');
+    expect(label(1, { location: { current: 1204, total: 13000 } })).toBe('📖 loc. 1,204 of 13,000');
     expect(label(1, { location: null, fraction: 0.42 })).toBe('📖 42%');
     expect(label(1, { location: { current: 5, total: 0 }, fraction: 0.42 })).toBe('📖 42%'); // total 0 → fallback
     expect(label(1, {})).toBe('—');
@@ -422,7 +425,7 @@ describe('formatLocLabel', () => {
     expect(label(2, { chapterProgress: null })).toBe('—');
   });
   it('mode 3 — chapter page / total', () => {
-    expect(label(3, { chapterProgress: { loc: 5, total: 20, pct: 25 } })).toBe('📑 5 / 20');
+    expect(label(3, { chapterProgress: { loc: 5, total: 20, pct: 25 } })).toBe('📑 loc. 5 of 20');
     expect(label(3, { chapterProgress: { loc: 1, total: 0, pct: 0 } })).toBe('');
     expect(label(3, { chapterProgress: null })).toBe('');
   });
@@ -444,13 +447,84 @@ describe('formatLocLabel', () => {
    * state. See `NO_VALUE_YET`.
    */
   it('unknown mode — placeholder', () => {
-    expect(label(7, { fraction: 0.5 })).toBe('—');
+    expect(label(99, { fraction: 0.5 })).toBe('—');
+  });
+  it('the position modes — page numbers when the setting says so and the book has them', () => {
+    const page = { label: 'xviii', total: 1204 };
+    const chapterPage = { n: 3, total: 12 };
+    const location = { current: 3, total: 99 };
+    const chapterProgress = { loc: 4, total: 9, pct: 40 };
+    const book = { page, chapterPage, location, chapterProgress };
+    expect(label(1, { ...book, positions: 'pages' })).toBe('📖 p. xviii of 1,204');
+    expect(label(3, { ...book, positions: 'pages' })).toBe('📑 p. 3 of 12');
+    expect(label(1, { ...book, positions: 'locations' })).toBe('📖 loc. 3 of 99');
+    expect(label(3, { ...book, positions: 'locations' })).toBe('📑 loc. 4 of 9');
+    // The page stops, in Both: page numbers whatever `positions` says, and locations without them.
+    expect(label(7, { ...book, positions: 'locations' })).toBe('📖 p. xviii of 1,204');
+    expect(label(8, { ...book, positions: 'locations' })).toBe('📑 p. 3 of 12');
+    expect(label(7, { location })).toBe('📖 loc. 3 of 99');
+    expect(label(8, {})).toBe('');
   });
 });
 
 describe('LOC_MODE_MAP', () => {
-  it('has the six modes plus blank in order', () => {
-    expect(LOC_MODE_MAP).toEqual([...ALL_MODES, 'blank']);
+  it('has the six modes, blank, then the two page stops, so the older indexes keep their places', () => {
+    expect(LOC_MODE_MAP).toEqual([...ALL_MODES, 'blank', 'book-page-numbers', 'chapter-page-numbers']);
+  });
+});
+
+describe('the page stops', () => {
+  const order = ['book-percent', 'chapter-percent', 'book-locs', 'chapter-locs', 'book-time', 'chapter-time'] as const;
+
+  it('follow the position modes, book then chapter, only when asked for', () => {
+    expect(cycleStops([...order], true)).toEqual([
+      'book-percent',
+      'chapter-percent',
+      'book-locs',
+      'chapter-locs',
+      'book-page-numbers',
+      'chapter-page-numbers',
+      'book-time',
+      'chapter-time',
+      'blank',
+    ]);
+    expect(cycleStops([...order], false)).toEqual([...order, 'blank']);
+  });
+
+  it('are on only where their position mode is', () => {
+    expect(cycleStops(['book-percent', 'chapter-locs'], true)).toEqual([
+      'book-percent',
+      'chapter-locs',
+      'chapter-page-numbers',
+      'blank',
+    ]);
+    expect(cycleStops(['book-percent'], true)).toEqual(['book-percent', 'blank']);
+  });
+
+  it('cycle on from a page stop, and from one the cycle does not have as its position mode', () => {
+    const book = LOC_MODE_MAP.indexOf('book-page-numbers');
+    expect(LOC_MODE_MAP[cycleLocMode(book, [...order], true)]).toBe('chapter-page-numbers');
+    expect(LOC_MODE_MAP[cycleLocMode(book, [...order], false)]).toBe('chapter-locs'); // as book-locs would
+  });
+
+  it('stay while their position mode is on, and move off when it is turned off', () => {
+    expect(resolveLocMode(0, 'chapter-page-numbers', [...order])).toEqual({ mode: 8, persist: null });
+    expect(resolveLocMode(0, 'chapter-page-numbers', ['book-percent'])).toEqual({ mode: 0, persist: 'book-percent' });
+  });
+
+  it('are spelled out for a screen reader', () => {
+    const s = {
+      fraction: null,
+      location: { current: 3, total: 99 },
+      chapterProgress: null,
+      wpm: 0,
+      wordsRemainingBook: 0,
+      wordsRemainingChapter: 0,
+      page: { label: '12', total: 340 },
+    };
+    expect(spokenLocLabel(7, s)).toBe('page 12 of 340 in the book');
+    expect(spokenLocLabel(1, s)).toBe('location 3 of 99 in the book');
+    expect(spokenLocLabel(0, s)).toBeNull();
   });
 });
 

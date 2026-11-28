@@ -675,8 +675,8 @@ describe('LocationsCache round trip', () => {
       sectionHeadings: ['CHAPTER I'],
       anchorCharOffsets: new Map([['text.xhtml#day2', 400]]),
       pages: [
-        { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)' },
-        { label: '1', cfi: 'epubcfi(/6/6!)' },
+        { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 120 },
+        { label: '1', cfi: 'epubcfi(/6/6!)', char: 900 },
       ],
     });
     const cache = await readLocsCache(app, file);
@@ -690,8 +690,8 @@ describe('LocationsCache round trip', () => {
     expect(cache!.anchorCharOffsets).toEqual({ 'text.xhtml#day2': 400 });
     // A printed edition's page numbers, each where its text starts.
     expect(cache!.pages).toEqual([
-      { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)' },
-      { label: '1', cfi: 'epubcfi(/6/6!)' },
+      { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 120 },
+      { label: '1', cfi: 'epubcfi(/6/6!)', char: 900 },
     ]);
   });
 
@@ -720,12 +720,17 @@ describe('LocationsCache round trip', () => {
         sectionLocInfo: [{ startLoc: 1, locCount: 1 }],
         locNavCache: {},
         sectionWordCounts: [1],
-        pages: [{ label: '1', cfi: 'epubcfi(/6/2!)' }, { label: 2, cfi: 'epubcfi(/6/4!)' }, null, { label: '3' }],
+        pages: [
+          { label: '1', cfi: 'epubcfi(/6/2!)', char: 0 },
+          { label: 2, cfi: 'epubcfi(/6/4!)', char: 5 },
+          null,
+          { label: '3', cfi: 'epubcfi(/6/6!)' },
+        ],
       })
     );
     const cache = await readLocsCache(app, file);
     expect(cache!.totalLocs).toBe(1);
-    expect(cache!.pages).toEqual([{ label: '1', cfi: 'epubcfi(/6/2!)' }]);
+    expect(cache!.pages).toEqual([{ label: '1', cfi: 'epubcfi(/6/2!)', char: 0 }]);
   });
 
   // A section with no heading of its own stores '', and the array survives the round trip full-length — the

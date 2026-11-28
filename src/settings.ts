@@ -52,6 +52,16 @@ export type ProgressMode =
   | 'book-time'
   | 'chapter-time';
 
+/**
+ * Where the progress indicator is in its cycle: a mode, a page stop, or blank. The page stops are the book's and the
+ * chapter's page numbers when the setting is Both (`cycleStops`). Not `book-pages` / `chapter-pages`: those are the
+ * location modes' old names, renamed on every load (`renameLegacyProgressModes`).
+ */
+export type ProgressStop = ProgressMode | 'book-page-numbers' | 'chapter-page-numbers' | 'blank';
+
+/** What the reader shows for a book with a printed edition's page numbers. See docs/design/page-numbers.md. */
+export type PageDisplay = 'pages' | 'locations' | 'both';
+
 export type NotesSectionId = 'bookmarks' | 'highlights' | 'notes';
 
 // `ebook`, not `epub`: Orbis reads five formats, and a note generated from a .mobi tagged `epub` is
@@ -308,10 +318,10 @@ export interface ProgressModeConfig {
 // The settings row for each mode: its name and description, as translation keys.
 export const PROGRESS_MODE_GRID_LABELS: Record<ProgressMode, { main: TranslationKey; sub: TranslationKey }> = {
   'book-percent': { main: 'progress_modes.book_percent', sub: 'progress_modes.book_percent_desc' },
-  'book-locs': { main: 'progress_modes.book_locs', sub: 'progress_modes.book_locs_desc' },
+  'book-locs': { main: 'progress_modes.book_position', sub: 'progress_modes.book_position_desc' },
   'book-time': { main: 'progress_modes.book_time', sub: 'progress_modes.book_time_desc' },
   'chapter-percent': { main: 'progress_modes.chapter_percent', sub: 'progress_modes.chapter_percent_desc' },
-  'chapter-locs': { main: 'progress_modes.chapter_locs', sub: 'progress_modes.chapter_locs_desc' },
+  'chapter-locs': { main: 'progress_modes.chapter_position', sub: 'progress_modes.chapter_position_desc' },
   'chapter-time': { main: 'progress_modes.chapter_time', sub: 'progress_modes.chapter_time_desc' },
 };
 

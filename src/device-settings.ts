@@ -23,8 +23,10 @@
 import { readDeviceValue, writeDeviceValue } from './device-store';
 import {
   DEFAULT_PROGRESS_MODES,
+  type PageDisplay,
   type ProgressMode,
   type ProgressModeConfig,
+  type ProgressStop,
   type ReadAhead,
   type ReadingHighlightMode,
   type SkipSeconds,
@@ -85,8 +87,13 @@ export interface DeviceSettings {
    * which store it walks.
    */
   showProgressIndicator: boolean;
-  progressMode: ProgressMode | 'blank';
+  progressMode: ProgressStop;
   progressModes: ProgressModeConfig[];
+  /**
+   * Page numbers, locations or both, for a book with a printed edition's page numbers: the setting the position
+   * modes follow. A device setting, like the modes it governs.
+   */
+  pageNumbersOrLocations: PageDisplay;
   /**
    * Four that are none of the above, and each here for its own reason.
    *
@@ -183,6 +190,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   showProgressIndicator: true,
   progressMode: 'book-percent',
   progressModes: DEFAULT_PROGRESS_MODES.map((mode) => ({ ...mode })),
+  pageNumbersOrLocations: 'pages',
   libraryUncatalogedAlert: true,
   libraryUncatalogedDismissed: '',
   showDevOptions: false,
@@ -332,7 +340,7 @@ export function renameLegacyProgressModes(): void {
   const mode = renamed(held.progressMode);
   const modes = held.progressModes.map((entry) => ({ ...entry, id: renamed(entry.id) as ProgressMode }));
   if (mode === held.progressMode && modes.every((entry, at) => entry.id === held.progressModes[at]?.id)) return;
-  const next: DeviceSettings = { ...held, progressMode: mode as ProgressMode | 'blank', progressModes: modes };
+  const next: DeviceSettings = { ...held, progressMode: mode as ProgressStop, progressModes: modes };
   cache = next;
   writeDeviceValue(KEY, JSON.stringify(next));
 }

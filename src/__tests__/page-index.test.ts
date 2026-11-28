@@ -9,8 +9,11 @@ import { EPUB } from 'foliate-js/epub.js';
 import { fake as cfiFake, fromRange as cfiFromRange, joinIndir as cfiJoinIndir } from 'foliate-js/epubcfi.js';
 import { describe, expect, it } from 'vitest';
 import {
+  chapterPage,
+  chapterPageSpan,
   type PageStart,
   pageAtCfi,
+  pageAtChar,
   pagesInOrder,
   pageTargetsBySection,
   pageTotal,
@@ -54,11 +57,21 @@ async function open(file: string): Promise<Opened> {
 function index(book: Opened): PageStart[] {
   const sectionOf = (href: string) => book.sections.findIndex((s) => s.id === href.split('#')[0]);
   const targets = pageTargetsBySection(book.pageList, sectionOf);
-  const placed = new Map<number, string>();
+  const placed = new Map<number, PageStart>();
   for (const [section, list] of targets) {
-    for (const [i, cfi] of placePageTargets(book.docs[section], book.bases[section], list)) placed.set(i, cfi);
+    const start = sectionStart(book, section);
+    for (const [i, at] of placePageTargets(book.docs[section], book.bases[section], list)) {
+      placed.set(i, { label: '', cfi: at.cfi, char: start + at.char });
+    }
   }
   return pagesInOrder([...targets.values()].flat(), placed);
+}
+
+/** Characters of the book's text before a section, as the measuring pass counts them. */
+function sectionStart(book: Opened, section: number): number {
+  let chars = 0;
+  for (let s = 0; s < section; s++) chars += Math.max(1, book.docs[s].body.textContent?.length ?? 0);
+  return chars;
 }
 
 /** The CFI of a character in a section's text, counted from the start of its body. */
@@ -135,6 +148,36 @@ describe('page-numbers.epub', async () => {
     }
   });
 
+  it('gives each chapter its pages: a page shared with the chapter before counts in both', () => {
+    const files = ['chapter-1.xhtml', 'chapter-2.xhtml', 'chapter-3.xhtml', 'chapter-4.xhtml', 'chapter-5.xhtml'];
+    const spans = files.map((file, i) => {
+      const next = i + 1 < files.length ? files[i + 1] : 'index.xhtml';
+      const span = chapterPageSpan(
+        pages,
+        sectionStart(book, sectionNamed(book, file)),
+        sectionStart(book, sectionNamed(book, next))
+      );
+      return span && `${pages[span.first].label}–${pages[span.last].label} (${span.last - span.first + 1})`;
+    });
+    // Page 17 is not in the book, so Chapter Two's fifteen numbers from 9 to 24 are fifteen pages, not sixteen.
+    expect(spans).toEqual(['1–8 (8)', '9–24 (15)', '24–31 (8)', '31–31 (1)', '32–39 (8)']);
+  });
+
+  it('has no chapter pages for the cover', () => {
+    expect(chapterPageSpan(pages, 0, sectionStart(book, sectionNamed(book, 'title.xhtml')))).toBeNull();
+  });
+
+  it('finds the page a contents entry begins on from its characters', () => {
+    const at = (file: string) => pages[pageAtChar(pages, sectionStart(book, sectionNamed(book, file))) ?? 0].label;
+    expect(['foreword.xhtml', 'chapter-1.xhtml', 'chapter-3.xhtml', 'chapter-4.xhtml', 'index.xhtml'].map(at)).toEqual([
+      'iv',
+      '1',
+      '24',
+      '31',
+      '40',
+    ]);
+  });
+
   it('puts every word the index lists on the pages it lists', () => {
     const indexDoc = book.docs[sectionNamed(book, 'index.xhtml')];
     const entries = [...indexDoc.querySelectorAll('p')].map((p) => p.textContent ?? '');
@@ -180,7 +223,7 @@ describe('broken-page-list.epub', async () => {
 
 describe('the page lookups', () => {
   const pages = (labels: string[]): PageStart[] =>
-    labels.map((label, i) => ({ label, cfi: `epubcfi(/6/${2 * i + 2}!/4/2/1:0)` }));
+    labels.map((label, i) => ({ label, cfi: `epubcfi(/6/${2 * i + 2}!/4/2/1:0)`, char: i * 100 }));
 
   it('counts the entries when no label is a plain number', () => {
     expect(pageTotal(pages(['i', 'ii', 'A-1', '[4]']))).toBe(4);
@@ -212,9 +255,9 @@ describe('the page lookups', () => {
       { index: 2, label: '2', anchor: 'b' },
     ];
     const placed = new Map([
-      [0, 'epubcfi(/6/2!/4/2/1:0)'],
-      [1, 'epubcfi(/6/6!/4/2/1:0)'],
-      [2, 'epubcfi(/6/4!/4/2/1:0)'],
+      [0, { label: '', cfi: 'epubcfi(/6/2!/4/2/1:0)', char: 0 }],
+      [1, { label: '', cfi: 'epubcfi(/6/6!/4/2/1:0)', char: 20 }],
+      [2, { label: '', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 10 }],
     ]);
     expect(pagesInOrder(targets, placed).map((p) => p.label)).toEqual(['1', '2', '3']);
   });
@@ -236,5 +279,34 @@ describe('the page lookups', () => {
       { index: 4, label: '5', anchor: null },
     ]);
     expect(pageTargetsBySection(null, sectionOf).size).toBe(0);
+  });
+});
+
+describe('chapter pages', () => {
+  const pages = ['1', '2', '3', '4'].map((label, i): PageStart => ({ label, cfi: '', char: i * 100 }));
+
+  it('counts a chapter from the page it starts on to the last page starting before the next', () => {
+    expect(chapterPageSpan(pages, 0, 200)).toEqual({ first: 0, last: 1 }); // the next chapter opens page 3
+    expect(chapterPageSpan(pages, 150, 250)).toEqual({ first: 1, last: 2 }); // starts partway down page 2
+    expect(chapterPageSpan(pages, 310, 340)).toEqual({ first: 3, last: 3 }); // wholly on page 4
+  });
+
+  it('gives a chapter before the first page none, and one that reaches into it from before its first', () => {
+    const later = pages.map((p) => ({ ...p, char: p.char + 50 }));
+    expect(chapterPageSpan(later, 0, 40)).toBeNull();
+    expect(chapterPageSpan(later, 0, 120)).toEqual({ first: 0, last: 0 });
+  });
+
+  it('numbers a page within its chapter, and keeps a stray position inside it', () => {
+    expect(chapterPage({ first: 4, last: 11 }, 6)).toEqual({ n: 3, total: 8 });
+    expect(chapterPage({ first: 4, last: 11 }, 2)).toEqual({ n: 1, total: 8 });
+    expect(chapterPage({ first: 4, last: 11 }, 30)).toEqual({ n: 8, total: 8 });
+  });
+
+  it('finds the page a character is on, or none before the first', () => {
+    expect(pageAtChar(pages, 0)).toBe(0);
+    expect(pageAtChar(pages, 199)).toBe(1);
+    expect(pageAtChar(pages, 5000)).toBe(3);
+    expect(pageAtChar([{ label: '1', cfi: '', char: 10 }], 5)).toBeNull();
   });
 });

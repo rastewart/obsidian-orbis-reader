@@ -71,6 +71,7 @@ import type { DictionaryService } from './reader/lookup/DictionaryService';
 import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionaryService';
 import type { DictionarySource } from './reader/lookup/dictionary-sources';
 import { allBooksBaseRoot } from './reader/record-paths';
+import { positionModeOf } from './reader/stats-math';
 import { downloadFailedMessage } from './reader/tts/asset-integrity';
 import { orbisVoiceAsker } from './reader/tts/FirstVoiceModal';
 import {
@@ -116,6 +117,7 @@ import {
   type NoteSpecies,
   PROGRESS_MODE_DISPLAY_ORDER,
   PROGRESS_MODE_GRID_LABELS,
+  type ProgressMode,
   SKIP_SECONDS_OPTIONS,
   STORAGE_KEY_ACTIVE_STYLE,
 } from './settings';
@@ -620,8 +622,9 @@ export class OrbisSettings extends PluginSettingTab {
     const enabled = deviceSetting('progressModes')
       .filter((m) => m.visible)
       .map((m) => m.id);
-    const current = deviceSetting('progressMode');
-    if (current !== 'blank' && enabled.length > 0 && !enabled.includes(current)) {
+    // A page stop is on while its position mode is.
+    const current = positionModeOf(deviceSetting('progressMode'));
+    if (current !== 'blank' && enabled.length > 0 && !enabled.includes(current as ProgressMode)) {
       setDeviceSetting('progressMode', enabled[0]);
     }
   }
@@ -3619,6 +3622,21 @@ export class OrbisSettings extends PluginSettingTab {
             // type-check, because excess-property checking against a union accepts anything one member declares.
             desc: t('toolbar_page.progress_cycle_desc'),
             control: { type: 'toggle', key: 'showProgressIndicator' },
+          },
+          {
+            // Before the modes, because it decides what two of them show. See docs/design/page-numbers.md.
+            name: t('toolbar_page.page_numbers_or_locations'),
+            desc: t('toolbar_page.page_numbers_or_locations_desc'),
+            control: {
+              type: 'dropdown',
+              key: 'pageNumbersOrLocations',
+              options: {
+                pages: t('toolbar_page.show_page_numbers'),
+                locations: t('toolbar_page.show_locations'),
+                both: t('toolbar_page.show_both'),
+              },
+            },
+            visible: () => deviceSetting('showProgressIndicator'),
           },
           ...modeIds.map((id) => {
             // The last one left locks on, and says why: Obsidian marks a disabled row without dimming it, and a

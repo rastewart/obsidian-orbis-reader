@@ -13,7 +13,8 @@ export interface FoliateHistory extends EventTarget {
 export interface FoliateViewEl extends HTMLElement {
   open(book: unknown): Promise<void>;
   init(opts: { lastLocation?: string | null; showTextStart?: boolean }): Promise<void>;
-  goTo(target: string): Promise<void>;
+  /** A CFI or an href, or a spine index: the start of that file. */
+  goTo(target: string | number): Promise<void>;
   goToFraction(frac: number): Promise<void>;
   close(): void;
   next(): Promise<void>;

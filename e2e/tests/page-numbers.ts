@@ -3,13 +3,31 @@
 // `scripts/fixtures/books.ts`. The unit tests (`page-index.test.ts`) check the same books under jsdom; this checks that
 // foliate in Obsidian agrees, the top of the page included.
 
-import { closeBooks, openBook, pageNumbers, turnTo } from '../in-page';
+import {
+  closeBooks,
+  goToLocation,
+  openBook,
+  pageNumbers,
+  readerShows,
+  setDeviceValue,
+  tapProgressChip,
+  turnTo,
+} from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/page-numbers.epub';
 
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'];
 const NUMBERED = Array.from({ length: 41 }, (_, i) => String(i + 1)).filter((l) => l !== '17');
+
+/** Opens a book and waits for its location index, which the page numbers come from. */
+async function openIndexed(page: Parameters<E2eTest['run']>[0]['page'], path: string): Promise<void> {
+  await page.run(openBook, path, 30_000);
+  await dismissDialogs(page);
+  await page.run(pageNumbers, 30_000);
+}
+
+const row = (rows: [string, string | null][], name: string) => rows.find(([label]) => label === name)?.[1];
 
 export const pageNumberTests: E2eTest[] = [
   {
@@ -55,6 +73,94 @@ export const pageNumberTests: E2eTest[] = [
       const broken = await page.run(pageNumbers, 30_000);
       expect(broken.labels.length === 0, `the broken list gave ${broken.labels.length} pages`);
       expect(broken.total === null, `the broken list gave "of ${broken.total}"`);
+    },
+  },
+  {
+    name: 'the reader shows page numbers: the indicator, the Stats tab, the contents and Go to',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await openIndexed(page, BOOK);
+      await page.run(turnTo, 'chapter-3.xhtml', 0);
+      const shows = await page.run(readerShows);
+      expect(shows.chip === '📖 p. 24 of 41', `the indicator showed "${shows.chip}"`);
+      expect(shows.spoken === 'page 24 of 41 in the book', `the indicator was read as "${shows.spoken}"`);
+      expect(row(shows.stats, 'Page') === '24 of 41', `the Stats tab's Page row was "${row(shows.stats, 'Page')}"`);
+      const chapterPage = row(shows.stats, 'Chapter page');
+      expect(chapterPage === '1 of 8', `the Stats tab's Chapter page row was "${chapterPage}"`);
+      expect(row(shows.stats, 'Location') != null, 'the Stats tab lost its Location row');
+      // Each entry with the page it begins on, as the book's own contents page prints them.
+      for (const [entry, label] of [
+        ['Contents', 'iii'],
+        ['Foreword', 'iv'],
+        ['Chapter One: The Pilot House', '1'],
+        ['Chapter Three: The Ferry Timetable', '24'],
+        ['Chapter Four: An Interval', '31'],
+        ['Index', '40'],
+        ['About This Edition', '[42]'],
+      ]) {
+        expect(
+          row(shows.contents, entry) === label,
+          `${entry} showed page ${row(shows.contents, entry)}, not ${label}`
+        );
+      }
+
+      const roman = await page.run(goToLocation, 'XII', 'page');
+      expect(roman.choice, 'Go to offered no Page / Location choice');
+      expect(!roman.open, `Go to page xii was refused: "${roman.hint}"`);
+      // The screen the page starts on: in Paged mode its top can still be on the page before, as with a location.
+      const landed = await page.run(pageNumbers, 5_000);
+      expect(landed.top === 'xii' || landed.top === 'xi', `Go to page XII landed on page ${landed.top}`);
+      const missing = await page.run(goToLocation, '17', 'page');
+      expect(missing.open && /no page 17/.test(missing.hint), `Go to page 17 said "${missing.hint}"`);
+      const mid = await page.run(goToLocation, '31', 'page');
+      expect(!mid.open, `Go to page 31 was refused: "${mid.hint}"`);
+      const landed31 = await page.run(pageNumbers, 5_000);
+      expect(landed31.top === '31' || landed31.top === '30', `Go to page 31 landed on page ${landed31.top}`);
+    },
+  },
+  {
+    name: 'Both adds the page stops to the cycle, and Locations shows no page numbers',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'pageNumbersOrLocations', 'both');
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await openIndexed(page, BOOK);
+      await page.run(turnTo, 'chapter-3.xhtml', 0);
+      const seen: string[] = [(await page.run(readerShows)).chip];
+      for (let tap = 0; tap < 3; tap++) {
+        await page.run(tapProgressChip);
+        seen.push((await page.run(readerShows)).chip);
+      }
+      expect(
+        /^📖 loc\. /.test(seen[0]) &&
+          /^📑 loc\. /.test(seen[1]) &&
+          seen[2] === '📖 p. 24 of 41' &&
+          seen[3] === '📑 p. 1 of 8',
+        `the cycle went ${seen.join(' → ')}`
+      );
+
+      await page.run(setDeviceValue, 'pageNumbersOrLocations', 'locations');
+      await openIndexed(page, BOOK);
+      await page.run(turnTo, 'chapter-3.xhtml', 0);
+      const shows = await page.run(readerShows);
+      // The chapter's page stop, left from the cycle above, shows as its position mode.
+      expect(/^📑 loc\. /.test(shows.chip), `with Locations the indicator showed "${shows.chip}"`);
+      expect(
+        shows.contents.every(([, label]) => label === null),
+        'with Locations the contents showed page numbers'
+      );
+      expect(row(shows.stats, 'Page') === '24 of 41', 'with Locations the Stats tab lost its Page row');
+      const bar = await page.run(goToLocation, '', undefined);
+      expect(bar.choice && /approximate/.test(bar.hint), `with Locations Go to opened on "${bar.hint}"`);
+
+      await openIndexed(page, 'fixtures/broken-page-list.epub');
+      const none = await page.run(readerShows);
+      expect(
+        none.contents.every(([, label]) => label === null),
+        'a book without page numbers showed some'
+      );
+      expect(!none.stats.some(([label]) => label === 'Page'), 'a book without page numbers had a Page row');
+      const plain = await page.run(goToLocation, '', undefined);
+      expect(!plain.choice, 'a book without page numbers offered Page in Go to');
     },
   },
 ];

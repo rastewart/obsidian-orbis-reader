@@ -74,12 +74,9 @@ interface ReaderView {
   };
   writeNotesFile(path: string, config: unknown, insertAtBottom: boolean, openAfter: boolean): Promise<void>;
   /** The location index, which also holds the printed edition's page numbers. */
-  locIndex: {
-    isReady: boolean;
-    pages: { label: string; cfi: string }[];
-    getPageForCfi(cfi: string): { position: number; label: string } | null;
-    getPageTotal(): number | null;
-  };
+  locIndex: { isReady: boolean; pages: { label: string; cfi: string }[] };
+  /** What the reader asks of those page numbers. */
+  bookPages: { at(cfi: string): { position: number; label: string } | null; total(): number | null };
 }
 
 /** What a test learns about a book it opened. */
@@ -138,9 +135,53 @@ export async function pageNumbers(
   }
   return {
     labels: view.locIndex.pages.map((p) => p.label),
-    total: view.locIndex.getPageTotal(),
-    top: view.lastCfi ? (view.locIndex.getPageForCfi(view.lastCfi)?.label ?? null) : null,
+    total: view.bookPages.total(),
+    top: view.lastCfi ? (view.bookPages.at(view.lastCfi)?.label ?? null) : null,
   };
+}
+
+/**
+ * What the open book's reader shows of its position: the progress chip's text and spoken label, the Stats tab's rows,
+ * and each contents entry with the page number beside it, if any.
+ */
+export function readerShows(): {
+  chip: string;
+  spoken: string | null;
+  stats: [string, string][];
+  contents: [string, string | null][];
+} {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    containerEl: HTMLElement;
+    stats: { renderStatsPane(): void; updateLocLabel(): void };
+  };
+  if (!view) throw new Error('no book is open');
+  view.stats.updateLocLabel();
+  view.stats.renderStatsPane(); // drawn into the Stats tab whether or not the panel is open
+  const root = view.containerEl;
+  const chip = root.querySelector<HTMLElement>('.orbis-loc-label');
+  const text = (el: Element | null) => (el?.textContent ?? '').trim();
+  return {
+    chip: text(chip),
+    spoken: chip?.getAttribute('aria-label') ?? null,
+    stats: Array.from(root.querySelectorAll('.orbis-stats-row')).map((row): [string, string] => [
+      text(row.querySelector('.orbis-stats-label')),
+      text(row.querySelector('.orbis-stats-value')),
+    ]),
+    contents: Array.from(root.querySelectorAll('.orbis-toc-item[data-href]')).map((row): [string, string | null] => [
+      text(row.querySelector('.orbis-toc-label')),
+      row.querySelector('.orbis-toc-page') ? text(row.querySelector('.orbis-toc-page')) : null,
+    ]),
+  };
+}
+
+/** Selects the progress chip, as a tap does: the next stop in its cycle. */
+export function tapProgressChip(): void {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as { containerEl: HTMLElement };
+  const chip = view?.containerEl.querySelector<HTMLElement>('.orbis-loc-label');
+  if (!chip) throw new Error('no progress chip');
+  chip.click();
 }
 
 /**
@@ -1304,25 +1345,33 @@ export function jumpToContents(nth: number): string {
 }
 
 /**
- * Types `input` into the Go to location bar, which it opens, and presses Enter. Returns whether the bar is still
- * open and what its line under the field says.
+ * Types `input` into the Go to bar, which it opens, and presses Enter: as a page number or a location when `kind` says
+ * which (a book with page numbers only). Returns whether the bar is still open, what its line under the field says, and
+ * whether it offered the Page / Location choice.
  */
-export async function goToLocation(input: string): Promise<{ open: boolean; hint: string }> {
+export async function goToLocation(
+  input: string,
+  kind?: 'page' | 'location'
+): Promise<{ open: boolean; hint: string; choice: boolean }> {
   const app = (window as unknown as { app: PageApp & { commands: PageCommands } }).app;
-  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
-    goToInputEl: HTMLInputElement | null;
-    goToHintEl: HTMLElement | null;
-  };
-  const field = view.goToInputEl;
-  if (!field?.isConnected || !field.offsetParent) app.commands.executeCommandById('orbis-reader:orbis-go-to-location');
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as { containerEl: HTMLElement };
+  const find = <T extends HTMLElement>(cls: string) => view.containerEl.querySelector<T>(cls);
+  const field = find<HTMLInputElement>('.orbis-goto-bar-input');
+  if (!field?.offsetParent) app.commands.executeCommandById('orbis-reader:orbis-go-to-location');
   await new Promise((r) => setTimeout(r, 300));
-  const input2 = view.goToInputEl;
-  if (!input2) throw new Error('the Go to location bar has no field');
+  const input2 = find<HTMLInputElement>('.orbis-goto-bar-input');
+  if (!input2) throw new Error('the Go to bar has no field');
+  const select = find<HTMLSelectElement>('.orbis-goto-bar-kind');
+  const choice = !!select?.offsetParent;
+  if (kind && select) {
+    select.value = kind;
+    select.dispatchEvent(new Event('change'));
+  }
   input2.value = input;
   input2.dispatchEvent(new Event('input'));
   input2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   await new Promise((r) => setTimeout(r, 600));
-  return { open: !!input2.offsetParent, hint: (view.goToHintEl?.textContent ?? '').trim() };
+  return { open: !!input2.offsetParent, hint: (find('.orbis-goto-bar-hint')?.textContent ?? '').trim(), choice };
 }
 
 /**

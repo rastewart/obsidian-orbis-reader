@@ -1,11 +1,21 @@
-// The Go to location bar accepts three input shapes: a raw epubcfi, a percentage ("34%"),
-// or a plain location number. This is the pure parse/validate step, kept
-// separate from the bar so it doesn't need the reader's DOM to test.
+// The Go to bar accepts three input shapes: a raw epubcfi, a percentage ("34%"), or a number — a location, or with
+// **Page** chosen, a printed edition's page number (`12`, `xii`). This is the pure parse/validate step, kept separate
+// from the bar so it doesn't need the reader's DOM to test. See docs/design/page-numbers.md for the page half.
 export type GoToParseResult =
-  | { valid: true; target: string }
-  | { valid: false; error: 'empty' | 'pct_out_of_range' | 'invalid_location' };
+  /** `page`: the page's index in the book's pages, when a page number was asked for. */
+  | { valid: true; target: string; page?: number }
+  | { valid: false; error: 'empty' | 'pct_out_of_range' | 'invalid_location' | 'no_such_page' };
 
-export function parseGoToInput(raw: string, totalLocs: number | null): GoToParseResult {
+/**
+ * `pageLabels`: the book's page numbers in reading order, when **Page** is chosen — the input is then a page label, not
+ * a location. Matched exactly first, then in any case (`XII` for `xii`); the first page with the label wins when a
+ * label repeats. A percentage and a CFI mean the same with either.
+ */
+export function parseGoToInput(
+  raw: string,
+  totalLocs: number | null,
+  pageLabels?: readonly string[] | null
+): GoToParseResult {
   const val = raw.trim();
   if (!val) return { valid: false, error: 'empty' };
 
@@ -15,6 +25,12 @@ export function parseGoToInput(raw: string, totalLocs: number | null): GoToParse
     const pct = parseInt(val.slice(0, -1).trim(), 10);
     if (isNaN(pct) || pct < 0 || pct > 100) return { valid: false, error: 'pct_out_of_range' };
     return { valid: true, target: val };
+  }
+
+  if (pageLabels) {
+    let page = pageLabels.indexOf(val);
+    if (page < 0) page = pageLabels.findIndex((label) => label.toLowerCase() === val.toLowerCase());
+    return page < 0 ? { valid: false, error: 'no_such_page' } : { valid: true, target: pageLabels[page], page };
   }
 
   const loc = parseInt(val, 10);

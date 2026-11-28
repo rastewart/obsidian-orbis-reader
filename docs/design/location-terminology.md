@@ -4,9 +4,11 @@
 
 ## What a location is
 
-Orbis Reader says **"location" / "loc."**, never "page", wherever it shows or
-accepts a position number: the progress indicator, Go To, bookmarks, the saved
-pane, the Orbis DataView, notes export and the URI handler.
+Orbis Reader says **"location" / "loc."** wherever it shows or accepts a position
+number of its own: the progress indicator, Go To, bookmarks, the saved pane, the
+Orbis DataView, notes export and the URI handler. It says **"page number" / "p."**
+only for a printed edition's page numbers, which some books carry
+([Page Numbers](page-numbers.md)); "page" alone means a screen page.
 
 A location is **not a print page number**. It is a run of the book's text: the
 text is cut into equal runs of characters, numbered from 1. How many there are
@@ -117,9 +119,13 @@ The bar, under the toolbar, accepts:
 - **Percentage** — an integer 0–100 followed by `%` (e.g. `34%`). Fraction is
   computed as `input / 100`. More portable across formats and devices.
 - **CFI** — a raw `epubcfi(…)`, navigated to exactly.
+- **Page number** — in a book with page numbers, with **Page** chosen in the bar's
+  dropdown: a page's label as the book writes it (`12`, `xii`). Goes to the screen
+  page where that page begins, so the top of it can still be on the page before,
+  as with a location. See [Page Numbers](page-numbers.md#go-to).
 
 Parsing is `parseGoToInput()` in `src/goto-parser.ts`, kept pure so it can be
-tested without the bar.
+tested without the bar. The bar is `GoToBar` (`src/reader/GoToBar.ts`).
 
 ### Parsing rules
 
@@ -239,7 +245,7 @@ paging forward when the renderer lands short. Percentage input takes its own
 path:
 
 ```typescript
-// Pseudo-logic for submitGoTo():
+// Pseudo-logic for GoToBar.submit(), with Location chosen:
 const raw = input.trim();
 if (raw.endsWith('%')) {
     const pct = parseInt(raw.slice(0, -1), 10);
@@ -375,8 +381,8 @@ migration is needed.
 - `detail.location.current` / `.total` — Foliate's own property names on the
   `relocate` event. We cannot rename them. `lastLocation` keeps the shape, holding
   the index's location for the top of the page and foliate's total.
-- The toolbar number display format itself — mode 1 shows bare numbers
-  (`📖 47 / 385`) without the word "page"; only the stats-pane row names them.
+- The toolbar names what a number is, `📖 loc. 47 of 385` or `📖 p. 12 of 340`, so a
+  location and a printed page number can never be mistaken for each other.
 - Genuine screen-pagination terms (`paginated`, "next page") stay "page".
 - The on-disk `<book>.pages.json` filename keeps "pages".
 - Book format support — no change to epub/mobi/azw3/fb2 handling.

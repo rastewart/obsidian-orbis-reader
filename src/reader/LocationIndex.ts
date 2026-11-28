@@ -15,15 +15,7 @@ import { readLocsCache, saveLocation, saveLocsCache } from '../progress';
 import type { LocationIndexHost } from './LocationIndexHost';
 import { type LocStarts, locAtCfi, locStartsOf } from './loc-lookup';
 import { computeLocWordCounts, computeSectionLocInfo, locAtChar } from './location-math';
-import {
-  type PageStart,
-  type PageTarget,
-  pageAtCfi,
-  pagesInOrder,
-  pageTargetsBySection,
-  pageTotal,
-  placePageTargets,
-} from './page-index';
+import { type PageStart, type PageTarget, pagesInOrder, pageTargetsBySection, placePageTargets } from './page-index';
 import type { ReaderContext } from './ReaderContext';
 import type { StatsTocItem } from './StatsHost';
 
@@ -360,7 +352,7 @@ export class LocationIndex {
     const placedByFoliate = await this.foliatePlacedAnchors();
     // The page list's targets, placed from the same open documents: where each printed page starts.
     const pageTargets = this.pageTargets();
-    const placedPages = new Map<number, string>();
+    const placedPages = new Map<number, PageStart>();
     // What the pass had to work from: a build that saw no contents measures no chapter starts, silently.
     const count = (m: Map<number, unknown[]>): number => [...m.values()].reduce((n, l) => n + l.length, 0);
     this.ctx.debug(
@@ -411,7 +403,11 @@ export class LocationIndex {
           const targets = pageTargets.get(index);
           if (targets?.length) {
             const base = section.cfi ?? cfiFake.fromIndex(index);
-            for (const [i, cfi] of withIndexCache(() => placePageTargets(doc, base, targets))) placedPages.set(i, cfi);
+            // `totalChars` is still the characters before this section: what makes a page's offset the book's.
+            const sectionStart = totalChars;
+            for (const [i, at] of withIndexCache(() => placePageTargets(doc, base, targets))) {
+              placedPages.set(i, { label: '', cfi: at.cfi, char: sectionStart + at.char });
+            }
           }
         }
       } catch {
@@ -855,27 +851,6 @@ export class LocationIndex {
     if (!this.locationIndexReady || this.locNavCache.size === 0) return null;
     this.locStarts ??= locStartsOf(this.locNavCache);
     return locAtCfi(this.locStarts, cfi);
-  }
-
-  /** Whether the book has page numbers: a page list with at least one target in the book. False until the index is up. */
-  get hasPageNumbers(): boolean {
-    return this.locationIndexReady && this.pages.length > 0;
-  }
-
-  /**
-   * The printed page a position is on — the last one that starts at or before it (`pageAtCfi`): its position in the
-   * book's pages, counted from 0, and its label. Null until the index is up, without page numbers, and before the
-   * first page (a cover).
-   */
-  getPageForCfi(cfi: string): { position: number; label: string } | null {
-    if (!this.hasPageNumbers) return null;
-    const position = pageAtCfi(this.pages, cfi);
-    return position === null ? null : { position, label: this.pages[position].label };
-  }
-
-  /** "Of N" for the book's page numbers (`pageTotal`), or null without them. */
-  getPageTotal(): number | null {
-    return this.hasPageNumbers ? pageTotal(this.pages) : null;
   }
 
   /**

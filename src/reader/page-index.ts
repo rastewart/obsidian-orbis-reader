@@ -3,7 +3,7 @@
 // See docs/design/page-numbers.md. The page list is foliate's `book.pageList` (EPUB 3's nav `page-list`, EPUB 2's NCX
 // `<pageList>`): a label and an href per page, in reading order. The location index's measuring pass, which already
 // opens every section, resolves each href to a CFI here (`placePageTargets`), and the result is cached beside the
-// locations as `{ label, cfi }` in list order.
+// locations as `{ label, cfi, char }` in reading order.
 //
 // **A target that is not in the book is dropped**, so a list whose targets are all missing leaves no pages, and the
 // book reads as one without page numbers. foliate keeps such entries: a missing file, and an id its file does not
@@ -15,13 +15,30 @@
 // Pure, so the data view and the device-location dialog can answer from a cache file before a book's index is up,
 // as `loc-lookup` does for locations.
 
-import { compare as cfiCompare, fromRange as cfiFromRange, joinIndir as cfiJoinIndir } from 'foliate-js/epubcfi.js';
+import {
+  compare as cfiCompare,
+  fake as cfiFake,
+  fromRange as cfiFromRange,
+  joinIndir as cfiJoinIndir,
+  parse as cfiParse,
+} from 'foliate-js/epubcfi.js';
 import { hrefAnchor } from '../book-chapters';
 
 /** One page of the printed edition: its label as the book writes it, and where its text starts. */
 export interface PageStart {
   label: string;
   cfi: string;
+  /**
+   * Characters of the book's text before the page starts, counted as chapter starts are (`anchorCharOffsets`): what
+   * finds a chapter's first and last page (`chapterPageSpan`) and the page a contents entry begins on.
+   */
+  char: number;
+}
+
+/** Where a placed target starts within its section: a CFI, and the characters of the section's text before it. */
+export interface PlacedPage {
+  cfi: string;
+  char: number;
 }
 
 /** A page-list entry waiting to be placed: its position in the list, its label, and the id it points at, if any. */
@@ -65,8 +82,8 @@ function safeDecode(s: string): string {
 }
 
 /**
- * Where each target in one section starts, as a CFI: list index → CFI. A target whose id the section does not have is
- * missing from the result.
+ * Where each target in one section starts: list index → its CFI and the characters of the section's text before it.
+ * A target whose id the section does not have is missing from the result.
  *
  * **A page starts at the first text at or after its marker.** A page-break marker is usually an empty element, and a
  * CFI to a point beside an element is not one foliate reads back as written. The first character of the page's text is
@@ -79,28 +96,40 @@ function safeDecode(s: string): string {
  * inside a chapter's heading. Otherwise the line break before the heading would be left on the page before, and so
  * would the top of the chapter, wherever the reader puts the top of the page.
  */
-export function placePageTargets(doc: Document, baseCfi: string, targets: readonly PageTarget[]): Map<number, string> {
-  const out = new Map<number, string>();
+export function placePageTargets(
+  doc: Document,
+  baseCfi: string,
+  targets: readonly PageTarget[]
+): Map<number, PlacedPage> {
+  const out = new Map<number, PlacedPage>();
   if (!targets.length || !doc.body) return out;
   const texts: Text[] = [];
+  const before: number[] = []; // characters of text before each text node
+  let total = 0;
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n as Text);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    texts.push(n as Text);
+    before.push(total);
+    total += (n as Text).length;
+  }
+  // `epubcfi(/6/14!)`: the file's own position, which sorts before every one inside it.
+  const opening: PlacedPage = { cfi: cfiJoinIndir(baseCfi, ''), char: 0 };
   // The first text that is not white space: a marker at or before it opens the file.
   const content = texts.findIndex((t) => /\S/.test(t.data));
   for (const target of targets) {
     if (!target.anchor) {
-      out.set(target.index, baseCfi);
+      out.set(target.index, opening);
       continue;
     }
     const el = doc.getElementById(target.anchor) ?? doc.getElementsByName(target.anchor)[0] ?? null;
     if (!el || !doc.body.contains(el)) continue;
     const first = firstTextFrom(el, texts);
-    if (first >= 0 && (content < 0 || first <= content)) out.set(target.index, baseCfi);
-    else if (first >= 0) out.set(target.index, at(doc, baseCfi, texts[first], 0));
+    if (first >= 0 && (content < 0 || first <= content)) out.set(target.index, opening);
+    else if (first >= 0) out.set(target.index, { cfi: at(doc, baseCfi, texts[first], 0), char: before[first] });
     else if (texts.length) {
       const last = texts[texts.length - 1];
-      out.set(target.index, at(doc, baseCfi, last, last.length));
-    } else out.set(target.index, baseCfi);
+      out.set(target.index, { cfi: at(doc, baseCfi, last, last.length), char: total });
+    } else out.set(target.index, opening);
   }
   return out;
 }
@@ -110,11 +139,11 @@ export function placePageTargets(doc: Document, baseCfi: string, targets: readon
  * anyway, keeping list order where two start at the same point, because `pageAtCfi` searches by position and one
  * entry out of place would make it answer wrong pages near it.
  */
-export function pagesInOrder(targets: Iterable<PageTarget>, placed: ReadonlyMap<number, string>): PageStart[] {
+export function pagesInOrder(targets: Iterable<PageTarget>, placed: ReadonlyMap<number, PageStart>): PageStart[] {
   const pages: Array<PageStart & { index: number }> = [];
   for (const t of targets) {
-    const cfi = placed.get(t.index);
-    if (cfi) pages.push({ index: t.index, label: t.label, cfi });
+    const at = placed.get(t.index);
+    if (at) pages.push({ index: t.index, label: t.label, cfi: at.cfi, char: at.char });
   }
   pages.sort((a, b) => a.index - b.index);
   try {
@@ -122,7 +151,7 @@ export function pagesInOrder(targets: Iterable<PageTarget>, placed: ReadonlyMap<
   } catch {
     /* list order, then */
   }
-  return pages.map(({ label, cfi }) => ({ label, cfi }));
+  return pages.map(({ label, cfi, char }) => ({ label, cfi, char }));
 }
 
 /** The first text node inside or after `el`, by a binary search over the section's text nodes in document order. */
@@ -179,4 +208,57 @@ export function pageTotal(pages: readonly PageStart[]): number {
   let highest = 0;
   for (const { label } of pages) if (/^\d+$/.test(label)) highest = Math.max(highest, Number(label));
   return highest > 0 ? highest : pages.length;
+}
+
+/** The page a character of the book's text is on: its index in `pages`, or null before the first page. */
+export function pageAtChar(pages: readonly PageStart[], char: number): number | null {
+  let lo = 0;
+  let hi = pages.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (pages[mid].char <= char) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  return found < 0 ? null : found;
+}
+
+/**
+ * A chapter's pages, as indexes into `pages`: from the page its first character is on to the last page that starts
+ * before the next chapter does. A chapter starting partway down a page shares that page with the one before it, so
+ * the page counts in both; a page that starts exactly where the next chapter does is the next chapter's alone. Null
+ * for a chapter with no page (a cover before page `i`).
+ */
+export function chapterPageSpan(
+  pages: readonly PageStart[],
+  startChar: number,
+  nextStartChar: number
+): { first: number; last: number } | null {
+  if (!pages.length || pages[0].char >= nextStartChar) return null;
+  const first = pageAtChar(pages, startChar) ?? 0;
+  const last = pageAtChar(pages, nextStartChar - 1) ?? first;
+  return last < first ? null : { first, last };
+}
+
+/** "Chapter page 3 of 12": a page's place in its chapter's span, kept within it. */
+export function chapterPage(span: { first: number; last: number }, position: number): { n: number; total: number } {
+  const total = span.last - span.first + 1;
+  return { n: Math.min(total, Math.max(1, position - span.first + 1)), total };
+}
+
+/**
+ * Where to send the reader for a page: its CFI, or for a page that opens its file, the file's index in the spine.
+ * foliate cannot open a CFI that names a file and no position inside it (`epubcfi(/6/14!)`), so Go to opens the file.
+ */
+export function pageDestination(cfi: string): string | number {
+  if (!/!\)$/.test(cfi)) return cfi;
+  try {
+    const parsed = cfiParse(cfi);
+    const index = Array.isArray(parsed) ? cfiFake.toIndex(parsed[0]) : Number.NaN;
+    return Number.isInteger(index) && index >= 0 ? index : cfi;
+  } catch {
+    return cfi;
+  }
 }

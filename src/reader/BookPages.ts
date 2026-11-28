@@ -1,0 +1,91 @@
+// The questions the reader asks of a book's page numbers, answered from the location index's pages.
+//
+// See docs/design/page-numbers.md. The index finds where each page starts (`page-index`, `LocationIndex`); this
+// answers from it: whether the book has page numbers, the page at a position, "of N", a chapter's pages, and the page
+// a contents entry begins on. Kept out of `LocationIndex`, which only builds and holds the data.
+//
+// **A chapter's pages are found by characters**, the same counts chapter locations use (`chapterStartLoc`): the
+// characters before the chapter's start, and before the next one's. The page at a position is found by CFI
+// (`pageAtCfi`), as the location at a position is.
+
+import { chapterPageSpan, type PageStart, pageAtCfi, pageAtChar, pageTotal } from './page-index';
+
+/** What the answers are read from: the location index. */
+export interface PageSource {
+  readonly isReady: boolean;
+  readonly pages: readonly PageStart[];
+  readonly sectionCharCounts: readonly number[];
+  readonly anchorCharOffsets: ReadonlyMap<string, number>;
+  readonly totalBookChars: number;
+  hrefToSectionIndex(href: string): number;
+}
+
+/** A span of pages, as indexes into the book's pages. */
+export type PageSpan = { first: number; last: number };
+
+export class BookPages {
+  constructor(private readonly index: PageSource) {}
+
+  /** The book's pages, in reading order; empty without page numbers. */
+  get list(): readonly PageStart[] {
+    return this.has ? this.index.pages : [];
+  }
+
+  /** Whether the book has page numbers: a page list with at least one target in the book. False until the index is up. */
+  get has(): boolean {
+    return this.index.isReady && this.index.pages.length > 0;
+  }
+
+  /**
+   * The page a position is on — the last one that starts at or before it: its index among the book's pages and its
+   * label. Null without page numbers, and before the first page (a cover).
+   */
+  at(cfi: string): { position: number; label: string } | null {
+    if (!this.has) return null;
+    const position = pageAtCfi(this.index.pages, cfi);
+    return position === null ? null : { position, label: this.index.pages[position].label };
+  }
+
+  /** "Of N" (`pageTotal`), or null without page numbers. */
+  total(): number | null {
+    return this.has ? pageTotal(this.index.pages) : null;
+  }
+
+  /** A chapter's pages, from its contents entry to the next one (or the end of the book). Null for a chapter before the first page. */
+  chapterSpan(href: string, nextHref: string | undefined): PageSpan | null {
+    if (!this.has) return null;
+    const start = this.chapterStartChar(href);
+    const next = nextHref === undefined ? this.index.totalBookChars : this.chapterStartChar(nextHref);
+    return start === null || next === null ? null : chapterPageSpan(this.index.pages, start, next);
+  }
+
+  /** A section's pages, for a book whose contents do not divide it into chapters. */
+  sectionSpan(sIdx: number): PageSpan | null {
+    if (!this.has) return null;
+    const start = this.charInSection(sIdx, 0);
+    const last = sIdx + 1 >= this.index.sectionCharCounts.length;
+    const next = last ? this.index.totalBookChars : this.charInSection(sIdx + 1, 0);
+    return start === null || next === null ? null : chapterPageSpan(this.index.pages, start, next);
+  }
+
+  /** The page number a contents entry begins on, as the contents show it. */
+  labelAtEntry(href: string): string | null {
+    if (!this.has) return null;
+    const start = this.chapterStartChar(href);
+    const at = start === null ? null : pageAtChar(this.index.pages, start);
+    return at === null ? null : this.index.pages[at].label;
+  }
+
+  /** Characters of the book's text before a contents entry: the sections ahead of it, and its anchor's offset. */
+  private chapterStartChar(href: string): number | null {
+    const sIdx = this.index.hrefToSectionIndex(href);
+    return sIdx < 0 ? null : this.charInSection(sIdx, this.index.anchorCharOffsets.get(href) ?? 0);
+  }
+
+  private charInSection(sIdx: number, offset: number): number | null {
+    if (sIdx >= this.index.sectionCharCounts.length) return null;
+    let chars = offset;
+    for (let k = 0; k < sIdx; k++) chars += this.index.sectionCharCounts[k] ?? 0;
+    return chars;
+  }
+}

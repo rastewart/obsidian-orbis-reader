@@ -111,7 +111,8 @@ declare module 'foliate-js/epubcfi.js' {
   export function joinIndir(...parts: string[]): string;
   export function collapse(cfi: string, toEnd: boolean): string;
   export function compare(a: string, b: string): number;
-  export const fake: { fromIndex(index: number): string };
+  /** Spine index ↔ the first step of a CFI: `/6/14` is index 6. */
+  export const fake: { fromIndex(index: number): string; toIndex(parts: CfiPart[]): number };
   export const isCFI: RegExp;
 }
 

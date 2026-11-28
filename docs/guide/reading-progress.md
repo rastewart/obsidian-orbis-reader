@@ -20,13 +20,15 @@ The progress indicator shows one of these modes. When you select it, it moves to
 |---|---|
 | **📖 Book % complete** | The percentage of the book that you have read |
 | **📑 Chapter % complete** | The percentage of the current chapter that you have read |
-| **📖 Book locs.** | The current location and the total locations in the book |
-| **📑 Chapter locs.** | The current location and the total locations in the chapter |
+| **📖 Book position** | The page number and the highest page number in the book, such as `p. 12 of 340`. In a book without page numbers, the location and the total locations, such as `loc. 3 of 99`. See [Page numbers](#page-numbers) |
+| **📑 Chapter position** | The page number in the current chapter and the chapter's pages, or the location in the chapter and the chapter's locations |
 | **📖 Book time remaining** | The estimated time to finish the book |
 | **📑 Chapter time remaining** | The estimated time to finish the current chapter |
 | Blank stop | Nothing. The progress indicator is hidden until you select it again |
 
 Until Orbis Reader has your reading speed for the book, a time-remaining mode shows an em dash (—). See [Reading speed](#reading-speed-wpm).
+
+When **Page numbers or locations** is set to **Both**, the cycle shows locations in the two position modes, then the book's page number and the chapter's page number. See [Page numbers](#page-numbers).
 
 ---
 
@@ -68,11 +70,38 @@ When the progress indicator is disabled, the mode switches are hidden.
 
 ## Locations
 
-A location is a position number that Orbis Reader calculates for a book. Locations do not match printed page numbers.
+A location is a position number that Orbis Reader calculates for a book. Locations do not match printed page numbers. For a book that has page numbers, see [Page numbers](#page-numbers).
 
 Orbis Reader makes the location index in the background the first time you open a book. It saves the index for the next time you open the book.
 
 To go to a location number or a percentage, use the Go to bar. See [Reading a Book](reading-a-book.md).
+
+---
+
+## Page numbers
+
+Some EPUB books have the page numbers of a printed edition. In such a book, Orbis Reader shows page numbers in the progress indicator, on the Stats tab, in the contents and in the Go to bar. A book without page numbers shows locations.
+
+The progress indicator shows `p.` before a page number and `loc.` before a location, such as `p. 12 of 340` or `loc. 3 of 99`:
+
+- The total is the highest page number in the book, so an index numbered after the text counts.
+- A page is shown as the book numbers it. Pages before page 1 are often numbered in roman numerals, such as `p. xii of 340`.
+- The page is the one at the top of the screen.
+- A chapter's pages count from 1, on the page the chapter begins on. When a chapter begins partway down a page, that page counts in both chapters.
+
+In the Navigator, the Contents tab shows the page number that each chapter begins on.
+
+Only EPUB books have page numbers. MOBI, AZW3, FB2 and comic books show locations.
+
+### Choose page numbers or locations
+
+1. Go to **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
+2. In **Page numbers or locations**, select one:
+   - **Page numbers**: the position modes show page numbers. This is the default.
+   - **Locations**: the position modes show locations, and the Contents tab shows no page numbers.
+   - **Both**: the position modes show locations, and the cycle adds the book's page number and the chapter's page number after them.
+
+The Stats tab shows page numbers whatever you select.
 
 ---
 
@@ -94,7 +123,7 @@ The **Stats** tab in the Navigator shows statistics for the open book. The stati
 |---|---|
 | **Reading speed** | Shows **Estimated reading speed** in words per minute, and the number of samples. Before there are 8 samples, it shows **Gathering data…** and a count, such as `(3 / 8 samples)` |
 | **Time remaining** | Shows the estimated time to finish **This book** and **This chapter**. The `~` means that the time is approximate. Shows — until your reading speed is known |
-| **Progress** | Shows the percentage for the **Book** and the **Chapter**, and the **Location** and **Chapter location**. The location rows show after the location index is made |
+| **Progress** | Shows the percentage for the **Book** and the **Chapter**, and the **Location** and **Chapter location**. The location rows show after the location index is made. In a book with page numbers, it also shows **Page** and **Chapter page** |
 | **Word counts** | Shows the approximate **Book total**, **Book remaining** and **This chapter**. Shows after the location index is made |
 
 ---
@@ -159,7 +188,8 @@ These settings are in **Settings → Orbis Reader → Reading behavior → Readi
 | Setting | What it does |
 |---|---|
 | **Show reading progress indicator** | Shows the progress indicator in the toolbar. When it is disabled, the mode switches are hidden. Enabled by default |
-| **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book locs.**, **📑 Chapter locs.**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
+| **Page numbers or locations** | What the position modes and the contents show for a book with page numbers: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](#page-numbers) |
+| **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book position**, **📑 Chapter position**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
 
 ---
 

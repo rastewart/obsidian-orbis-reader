@@ -1,4 +1,5 @@
-import type { ProgressMode } from '../settings';
+import { t } from '../i18n';
+import type { ProgressMode, ProgressStop } from '../settings';
 import type { StatsTocItem } from './StatsHost';
 
 /**
@@ -11,9 +12,10 @@ import type { StatsTocItem } from './StatsHost';
 
 export type Progress = { loc: number; total: number; pct: number };
 
-// Maps locMode (0–6) to the ProgressMode string stored in plugin settings.
-// 'blank' (index 6) is always the last cycle stop; it isn't a toggleable mode.
-export const LOC_MODE_MAP: (ProgressMode | 'blank')[] = [
+// Maps locMode to the stop stored in the device settings. Only a lookup table: the cycle's order is `cycleStops`.
+// 'blank' is always the last cycle stop; it isn't a toggleable mode. The two page stops come after it here so the
+// older indexes keep their places; they are stops only when the setting is Both — see `cycleStops`.
+export const LOC_MODE_MAP: ProgressStop[] = [
   'book-percent',
   'book-locs',
   'chapter-percent',
@@ -21,7 +23,35 @@ export const LOC_MODE_MAP: (ProgressMode | 'blank')[] = [
   'book-time',
   'chapter-time',
   'blank',
+  'book-page-numbers',
+  'chapter-page-numbers',
 ];
+
+/** The position mode a page stop belongs to: what it shows, and is reached by, when the book has no page numbers. */
+export function positionModeOf(stop: ProgressStop): ProgressStop {
+  if (stop === 'book-page-numbers') return 'book-locs';
+  if (stop === 'chapter-page-numbers') return 'chapter-locs';
+  return stop;
+}
+
+/**
+ * The stops the indicator cycles through: the enabled modes, then 'blank'.
+ *
+ * **With `pageStops`** — the setting is Both and the book has page numbers — a page stop follows the position modes
+ * for each one enabled, so the order stays metric-major: the book's location, the chapter's location, the book's page,
+ * the chapter's page. They have no toggles of their own: a page stop is on when its position mode is.
+ */
+export function cycleStops(enabledRealIds: readonly ProgressMode[], pageStops: boolean): ProgressStop[] {
+  const stops: ProgressStop[] = [...enabledRealIds];
+  if (pageStops) {
+    const pages: ProgressStop[] = [];
+    if (stops.includes('book-locs')) pages.push('book-page-numbers');
+    if (stops.includes('chapter-locs')) pages.push('chapter-page-numbers');
+    if (pages.length)
+      stops.splice(Math.max(stops.indexOf('book-locs'), stops.indexOf('chapter-locs')) + 1, 0, ...pages);
+  }
+  return [...stops, 'blank'];
+}
 
 // ── Formatting ────────────────────────────────────────────────────────────────
 
@@ -79,12 +109,15 @@ export function pushWpmSample(buffer: readonly number[], wpm: number): number[] 
 
 // ── Progress-mode cycling ────────────────────────────────────────────────────
 
-/** Advance to the next enabled progress mode; 'blank' is always the final stop. */
-export function cycleLocMode(currentMode: number, enabledRealIds: readonly ProgressMode[]): number {
-  const enabledIds: (ProgressMode | 'blank')[] = [...enabledRealIds, 'blank'];
-  const currentId = LOC_MODE_MAP[currentMode];
-  const currentIdx = enabledIds.indexOf(currentId);
-  const nextId = enabledIds[(currentIdx + 1) % enabledIds.length];
+/**
+ * Advance to the next stop; 'blank' is always the final one. A page stop in a cycle without them (a book with no page
+ * numbers) moves on from its position mode, which is what it was showing.
+ */
+export function cycleLocMode(currentMode: number, enabledRealIds: readonly ProgressMode[], pageStops = false): number {
+  const stops = cycleStops(enabledRealIds, pageStops);
+  let currentId = LOC_MODE_MAP[currentMode];
+  if (!stops.includes(currentId)) currentId = positionModeOf(currentId);
+  const nextId = stops[(stops.indexOf(currentId) + 1) % stops.length];
   return LOC_MODE_MAP.indexOf(nextId);
 }
 
@@ -95,13 +128,18 @@ export function cycleLocMode(currentMode: number, enabledRealIds: readonly Progr
  */
 export function resolveLocMode(
   currentMode: number,
-  progressModeSetting: ProgressMode | 'blank',
+  progressModeSetting: ProgressStop,
   enabledRealIds: readonly ProgressMode[]
 ): { mode: number; persist: ProgressMode | null } {
   const savedMode = LOC_MODE_MAP.indexOf(progressModeSetting);
   const mode = savedMode >= 0 ? savedMode : currentMode;
-  const currentModeId = LOC_MODE_MAP[mode];
-  if (currentModeId !== 'blank' && enabledRealIds.length > 0 && !enabledRealIds.includes(currentModeId)) {
+  // A page stop is on while its position mode is.
+  const currentModeId = positionModeOf(LOC_MODE_MAP[mode]);
+  if (
+    currentModeId !== 'blank' &&
+    enabledRealIds.length > 0 &&
+    !enabledRealIds.includes(currentModeId as ProgressMode)
+  ) {
     const first = enabledRealIds[0];
     return { mode: LOC_MODE_MAP.indexOf(first), persist: first };
   }
@@ -314,7 +352,63 @@ export interface LocLabelState {
   wpm: number;
   wordsRemainingBook: number;
   wordsRemainingChapter: number;
+  /**
+   * What the two position modes show: page numbers when the setting is Page numbers and the book has them, locations
+   * otherwise. The page stops show page numbers whatever this says. Locations when absent.
+   */
+  positions?: 'pages' | 'locations';
+  /** The page at the top of the view and "of N", for a book with page numbers. */
+  page?: { label: string; total: number } | null;
+  /** The page's place in its chapter. */
+  chapterPage?: { n: number; total: number } | null;
 }
+
+/** A page number or a location, as one of the position stops shows it. */
+interface Position {
+  kind: 'page' | 'loc';
+  current: string;
+  total: string;
+}
+
+const count = (n: number): string => n.toLocaleString();
+
+/** What a position stop shows, or null when it has nothing to show yet. */
+function positionAt(mode: number, s: LocLabelState): Position | null {
+  const stop = LOC_MODE_MAP[mode];
+  const chapter = stop === 'chapter-locs' || stop === 'chapter-page-numbers';
+  const wantsPage = stop === 'book-page-numbers' || stop === 'chapter-page-numbers' || s.positions === 'pages';
+  if (wantsPage) {
+    if (!chapter && s.page) return { kind: 'page', current: s.page.label, total: count(s.page.total) };
+    if (chapter && s.chapterPage)
+      return { kind: 'page', current: count(s.chapterPage.n), total: count(s.chapterPage.total) };
+  }
+  if (!chapter && s.location?.total)
+    return { kind: 'loc', current: count(s.location.current), total: count(s.location.total) };
+  if (chapter && s.chapterProgress?.total)
+    return { kind: 'loc', current: count(s.chapterProgress.loc), total: count(s.chapterProgress.total) };
+  return null;
+}
+
+const isPositionStop = (mode: number): boolean =>
+  ['book-locs', 'chapter-locs', 'book-page-numbers', 'chapter-page-numbers'].includes(LOC_MODE_MAP[mode] ?? '');
+
+/**
+ * The words a screen reader says for a position stop: "page 12 of 340 in the book", "location 3 of 12 in the
+ * chapter". `p.` and `loc.` are read out as letters, or as a word, so the chip's accessible name spells them out.
+ * Null for the other modes, whose text reads aloud as it is.
+ */
+export function spokenLocLabel(mode: number, s: LocLabelState): string | null {
+  if (!isPositionStop(mode)) return null;
+  const at = positionAt(mode, s);
+  if (!at) return null;
+  const chapter = LOC_MODE_MAP[mode] === 'chapter-locs' || LOC_MODE_MAP[mode] === 'chapter-page-numbers';
+  const vars = { current: at.current, total: at.total };
+  if (at.kind === 'page') return t(chapter ? 'progress.spoken_chapter_page' : 'progress.spoken_book_page', vars);
+  return t(chapter ? 'progress.spoken_chapter_loc' : 'progress.spoken_book_loc', vars);
+}
+
+const positionText = (at: Position): string =>
+  t(at.kind === 'page' ? 'progress.page_of' : 'progress.loc_of', { current: at.current, total: at.total });
 
 /**
  * What the chip shows when the value it wants does not exist yet.
@@ -330,18 +424,26 @@ export interface LocLabelState {
  */
 const NO_VALUE_YET = '—';
 
-/** Format the progress chip text for the given mode (0–6). */
+/** Format the progress chip text for the given stop, an index into `LOC_MODE_MAP`. */
 export function formatLocLabel(mode: number, s: LocLabelState): string {
   switch (mode) {
     case 0: // 📖 xx% — book percentage
       return s.fraction != null ? `📖 ${Math.round(s.fraction * 100)}%` : NO_VALUE_YET;
-    case 1: // 📖 x / y — book page / total book pages
-      if (s.location?.total) return `📖 ${s.location.current} / ${s.location.total}`;
+    case 1: // 📖 p. 12 of 340, or 📖 loc. 3 of 99 — the book position
+    case 7: {
+      // 📖 p. 12 of 340 — the book's page, in Both
+      const at = positionAt(mode, s);
+      if (at) return `📖 ${positionText(at)}`;
       return s.fraction != null ? `📖 ${Math.round(s.fraction * 100)}%` : NO_VALUE_YET;
+    }
     case 2: // 📑 xx% — chapter percentage
       return s.chapterProgress ? `📑 ${s.chapterProgress.pct}%` : NO_VALUE_YET;
-    case 3: // 📑 x / y — chapter page / chapter total
-      return s.chapterProgress?.total ? `📑 ${s.chapterProgress.loc} / ${s.chapterProgress.total}` : '';
+    case 3: // 📑 p. 3 of 12, or 📑 loc. 3 of 12 — the chapter position
+    case 8: {
+      // 📑 p. 3 of 12 — the chapter's page, in Both
+      const at = positionAt(mode, s);
+      return at ? `📑 ${positionText(at)}` : '';
+    }
     case 4: // 📖 ~Xm — time remaining in book
       if (!s.wpm) return `📖 ${NO_VALUE_YET}`;
       return `📖 ~${formatReadingTime(s.wordsRemainingBook / s.wpm)}`;

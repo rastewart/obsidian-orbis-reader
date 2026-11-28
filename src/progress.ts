@@ -466,7 +466,8 @@ export interface LocationsCache {
   // Contents href → the id of the element it points at, for the entries only foliate can place (Kindle `kindle:pos:`,
   // MOBI `filepos:`) — see `LocationIndex.anchorOf`.
   tocAnchorIds?: Record<string, string>;
-  // A printed edition's pages in reading order, each a label as the book writes it and the CFI its text starts at.
+  // A printed edition's pages in reading order: each a label as the book writes it, the CFI its text starts at, and
+  // the characters of the book's text before it.
   // Written on every build, empty for a book without page numbers — see `page-index`.
   pages?: PageStart[];
 }
@@ -482,7 +483,9 @@ export async function readLocsCache(app: App, bookFile: TFile): Promise<Location
     data.pages = Array.isArray(data.pages)
       ? data.pages.filter(
           (p: unknown): p is PageStart =>
-            typeof (p as PageStart)?.label === 'string' && typeof (p as PageStart)?.cfi === 'string'
+            typeof (p as PageStart)?.label === 'string' &&
+            typeof (p as PageStart)?.cfi === 'string' &&
+            Number.isFinite((p as PageStart)?.char)
         )
       : [];
   }

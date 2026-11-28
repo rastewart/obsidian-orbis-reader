@@ -142,27 +142,31 @@ interface ReadingStats {
 
 ### Progress modes
 
-Six real progress display modes exist as the `ProgressMode` type, plus an always-present 7th `'blank'` cycle stop that is intentionally *not* part of that type (see below). `OrbisPluginSettings.progressMode: ProgressMode | 'blank'` holds the currently-active one; it's persisted and syncs across devices via `data.json`, same as the rest of `OrbisPluginSettings`.
+Six real progress display modes exist as the `ProgressMode` type, plus an always-present `'blank'` cycle stop that is intentionally *not* part of that type (see below), and two page stops for **Both** ([Page Numbers](page-numbers.md)). The device setting `progressMode: ProgressStop` holds the current one. It is this device's own, like `progressModes` (`src/device-settings.ts`): neither syncs.
 
-`LOC_MODE_MAP` (in `src/reader/stats-math.ts`, consumed by the `ReadingStats` collaborator) maps a numeric `locMode` (0–6) to these IDs, in this order:
+`LOC_MODE_MAP` (in `src/reader/stats-math.ts`, consumed by the `ReadingStats` collaborator) maps a numeric `locMode` to these IDs, in this order:
 
 | `locMode` | Mode ID | Display |
 |---|---|---|
 | 0 | `book-percent` | 📖 percentage through the whole book |
-| 1 | `book-locs` | 📖 current location / total locations in the book |
+| 1 | `book-locs` | 📖 **Book position**: `p. 12 of 340` in a book with page numbers and the setting **Page numbers**, else `loc. 3 of 99` |
 | 2 | `chapter-percent` | 📑 percentage through the current chapter |
-| 3 | `chapter-locs` | 📑 current location / total locations in the chapter |
+| 3 | `chapter-locs` | 📑 **Chapter position**: `p. 3 of 12` or `loc. 3 of 12`, as for the book |
 | 4 | `book-time` | 📖 estimated time remaining for the book |
 | 5 | `chapter-time` | 📑 estimated time remaining for the chapter |
 | 6 | `blank` | *(empty — the indicator shows nothing)* |
+| 7 | `book-page-numbers` | 📖 `p. 12 of 340` — a stop in **Both** only |
+| 8 | `chapter-page-numbers` | 📑 `p. 3 of 12` — a stop in **Both** only |
 
-**Cycle order.** Tapping the progress label (or running **Cycle reading progress display**) calls `cycleProgressMode()`, which steps through `OrbisPluginSettings.progressModes[]` (the six real modes, filtered to whichever are enabled in Settings → Appearance → Toolbar) in **metric-major** order — `book-percent → chapter-percent → book-locs → chapter-locs → book-time → chapter-time` — then appends `'blank'` unconditionally as the last stop, regardless of which of the six are enabled. This intentionally matches `PROGRESS_MODE_DISPLAY_ORDER` in `settings.ts` (the same order the Settings-tab toggle grid uses), so the cycle order and the settings-grid order never disagree. `locMode`'s own declaration order above is just an internal index↔id lookup table — it does not drive the cycle sequence.
+**The page stops** come after `blank` in the map so the older indexes keep their places; the cycle's order is `cycleStops`. With **Page numbers or locations** set to **Both** and a book that has page numbers, a page stop follows the position modes for each one enabled: book location, chapter location, book page, chapter page. They have no toggles: a page stop is on while its position mode is. Anywhere else (another setting, a book without page numbers), a page stop left as the current one shows as its position mode and cycles on from there (`positionModeOf`). Not `book-pages` / `chapter-pages`: those are the location modes' old names, renamed on every load. The chip's accessible label spells out `p.` and `loc.` (`spokenLocLabel`).
+
+**Cycle order.** Tapping the progress label (or running **Cycle reading progress display**) calls `cycleProgressMode()`, which steps through `cycleStops`: the device setting `progressModes[]` (the six real modes, filtered to whichever are enabled in Settings → Reading behavior → Reading progress indicator), with the page stops in **Both**, in **metric-major** order — `book-percent → chapter-percent → book-locs → chapter-locs → book-time → chapter-time` — then appends `'blank'` unconditionally as the last stop, regardless of which of the six are enabled. This intentionally matches `PROGRESS_MODE_DISPLAY_ORDER` in `settings.ts` (the same order the Settings-tab toggle grid uses), so the cycle order and the settings-grid order never disagree. `locMode`'s own declaration order above is just an internal index↔id lookup table — it does not drive the cycle sequence.
 
 **The blank stop.** `'blank'` is deliberately excluded from `ProgressMode`/`PROGRESS_MODE_DISPLAY_ORDER`/`PROGRESS_MODE_GRID_LABELS`, so it can never appear as a toggle in Settings — it's not one of the modes a user can disable, it's always the last cycle stop. Two "if current mode was just disabled, jump to the first enabled mode" safety checks (one in `applyPluginSettings()`, one in `OrbisSettings`'s `refreshProgressModeToggles()`) explicitly exempt `'blank'` from that reset, since it was never a toggleable mode to begin with. Like the other six, it persists across sessions — closing a book while blank and reopening it later starts blank again.
 
 **Pending time estimates.** `formatLocLabel()`'s `book-time`/`chapter-time` cases return `'📖 ...'` / `'📑 ...'` (icon plus ellipsis, not a percentage) whenever `effectiveWpm()` is still `0` — i.e., before at least 8 pace samples have been collected. The ellipsis is the "not ready" convention the percent/locs cases use too; a substituted percentage would read as "0%" on a freshly-opened book.
 
-Which of the six real modes appear in the cycle is configurable via `OrbisPluginSettings.progressModes[]` (synced the same way as the rest of the settings object — despite the name, this is not a per-device setting).
+Which of the six real modes appear in the cycle is configurable via the device setting `progressModes[]`, on each device.
 
 ---
 

@@ -2,8 +2,9 @@
 
 ← [Design Docs](README.md)
 
-**IN PROGRESS.** This is the agreed design. The page index is built (`src/reader/page-index.ts`); the reader,
-annotations and notes are not. Its status is in the [Roadmap](roadmap.md).
+**IN PROGRESS.** This is the agreed design. The page index (`src/reader/page-index.ts`) and the reader
+(`BookPages`, `GoToBar`, `ReadingStats`) are built; annotations and what leaves the reader are not. Its status is in
+the [Roadmap](roadmap.md).
 
 A book that carries the page numbers of a printed edition shows them: in the progress indicator, the Stats tab, the
 contents, Go to, annotations, reading records and notes. A book without them looks and works as it does now, except
@@ -100,8 +101,10 @@ cannot throw the search off.
 `pageAtCfi` answers the page a position is in by a binary search in reading order, as `locAtCfi` does for locations.
 One lookup serves the indicator, the Stats tab, annotations, bookmarks and the device locations.
 
-**Before the index is up** (the first open of a book, while the index is made) the indicator shows foliate's
-`pageItem` label, which can be one page ahead, and an annotation stores no page yet.
+**Before the index is up** (the first open of a book, while the index is made) the position modes show locations,
+and an annotation stores no page yet. Built that way rather than with foliate's `pageItem`, as first planned: a broken
+page list, which counts as none, would have shown page numbers until the index found it broken, and the index is
+quick to make and cached after the first open.
 
 ### Chapter pages
 
@@ -150,6 +153,8 @@ show page numbers or locations as the setting says. So:
 In **Both**, the cycle adds the two page stops after the two location stops, keeping its metric-major order (see
 "Cycle order" in [Reading Progress & Sync](reading-progress-system.md)): the book's location, the chapter's location,
 the book's page, the chapter's page. The mode IDs in the settings do not change, so no saved setting needs migrating.
+The page stops are `book-page-numbers` and `chapter-page-numbers`, values of the current stop only, with no toggles of
+their own; `book-pages` and `chapter-pages` were the location modes' old names, which are renamed on every load.
 
 **The modes' names** change with what they show: **Book locs.** becomes **📖 Book position**, "page number or location
 in the book", and **Chapter locs.** becomes **📑 Chapter position**. The i18n keys are renamed with them.
@@ -197,7 +202,13 @@ choice (**Page** for **Both**). The bar is full-width UI, so the words are writt
 | `epubcfi(…)` | That position | That position |
 
 A page goes exactly to where it begins, so the hint *Locations do not match standard page numbers. Navigation is
-approximate.* shows with **Location** only. A page label that is not in the book shows an error naming the first and
+approximate.* shows with **Location** only. With **Page**, the hint names the book's first and last page instead:
+*Page numbers of the printed edition, from i to [42].*
+
+**Where Go to lands.** In **Paged mode** the screen page that holds the page's start opens, and a screen cannot begin
+partway down a file, so its top can still be on the page before. The indicator then shows that page, as it shows an
+earlier location after Go to a location; the troubleshooting page says so for both. A page that opens its file opens
+the file (`pageDestination`), since foliate cannot open a CFI that names a file and no position in it. A page label that is not in the book shows an error naming the first and
 last page. A book without page numbers shows the bar as now, with no dropdown. `parseGoToInput` takes the chosen kind
 and the book's labels, and stays pure.
 

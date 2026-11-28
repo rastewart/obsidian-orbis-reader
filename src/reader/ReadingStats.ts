@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { saveReadingStats } from '../progress';
 import { PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
 import { onActivate } from '../ui-utils';
+import { chapterPage } from './page-index';
 import type { ReaderContext } from './ReaderContext';
 import type { StatsHost } from './StatsHost';
 import {
@@ -16,10 +17,13 @@ import {
   formatReadingTime,
   formatWordCount,
   LOC_MODE_MAP,
+  type LocLabelState,
   type Progress,
+  positionModeOf,
   pushWpmSample,
   resolveLocMode,
   sectionProgress,
+  spokenLocLabel,
   trimmedMeanWpm,
   WPM_MIN_SAMPLES,
 } from './stats-math';
@@ -101,8 +105,13 @@ export class ReadingStats {
     this.updateLocLabel();
   }
 
+  /** Whether the cycle has its page stops: the setting is Both, and the book has page numbers. */
+  private pageStops(): boolean {
+    return this.host.pageDisplay === 'both' && this.host.pageTotal() !== null;
+  }
+
   cycleProgressMode(): void {
-    this.locMode = cycleLocMode(this.locMode, this.enabledRealIds());
+    this.locMode = cycleLocMode(this.locMode, this.enabledRealIds(), this.pageStops());
     this.host.persistProgressMode(LOC_MODE_MAP[this.locMode]);
     this.updateLocLabel();
   }
@@ -230,6 +239,32 @@ export class ReadingStats {
     return this.chapterBoundaryCache;
   }
 
+  /**
+   * The page at the top of the view, its place in its chapter, and "of N", for a book with page numbers; null without
+   * them, and until the index is up. The chapter is the one the chapter modes count (`chapterAtTop`).
+   */
+  private pageAtTop(): {
+    page: { label: string; total: number };
+    chapterPage: { n: number; total: number } | null;
+  } | null {
+    const cfi = this.ctx.lastCfi;
+    const total = this.host.pageTotal();
+    const at = cfi && total !== null ? this.host.pageForCfi(cfi) : null;
+    if (!at || total === null) return null;
+    let span: { first: number; last: number } | null;
+    const boundaries = this.lastFraction == null ? [] : this.getChapterBoundaries();
+    if (boundaries.length && this.lastFraction != null) {
+      const idx = currentChapterIndex({
+        fraction: this.lastFraction,
+        boundaries,
+        flatHrefs: this.chapterFlatHrefs,
+        tocItemHref: this.chapterAtTop(),
+      });
+      span = this.host.chapterPageSpan(this.chapterFlatHrefs[idx] ?? '', this.chapterFlatHrefs[idx + 1]);
+    } else span = this.host.sectionPageSpan(this.ctx.currentSectionIndex);
+    return { page: { label: at.label, total }, chapterPage: span ? chapterPage(span, at.position) : null };
+  }
+
   private getChapterProgress(): Progress | null {
     if (this.lastFraction == null) return this.getSectionProgress();
     const boundaries = this.getChapterBoundaries();
@@ -291,20 +326,45 @@ export class ReadingStats {
     return 0;
   }
 
-  formatLocLabel(): string {
-    return computeLocLabel(this.locMode, {
+  private labelState(): LocLabelState {
+    const pages = this.pageAtTop();
+    return {
       fraction: this.lastFraction,
       location: this.ctx.lastLocation,
       chapterProgress: this.getChapterProgress(),
       wpm: this.effectiveWpm(),
       wordsRemainingBook: this.wordsRemainingInBook(),
       wordsRemainingChapter: this.wordsRemainingInChapter(),
-    });
+      positions: pages && this.host.pageDisplay === 'pages' ? 'pages' : 'locations',
+      page: pages?.page ?? null,
+      chapterPage: pages?.chapterPage ?? null,
+    };
+  }
+
+  /**
+   * The stop to show: the cycle's, except a page stop outside Both — left from another setting, or another book — which
+   * shows as its position mode, as the cycle treats it.
+   */
+  private shownMode(): number {
+    const stop = LOC_MODE_MAP[this.locMode];
+    return this.pageStops() ? this.locMode : LOC_MODE_MAP.indexOf(positionModeOf(stop));
+  }
+
+  formatLocLabel(): string {
+    return computeLocLabel(this.shownMode(), this.labelState());
   }
 
   updateLocLabel(): void {
-    const text = this.formatLocLabel();
-    if (this.locLabel) this.locLabel.textContent = text;
+    const state = this.labelState();
+    const mode = this.shownMode();
+    const text = computeLocLabel(mode, state);
+    if (this.locLabel) {
+      this.locLabel.textContent = text;
+      // The words spelled out where the chip abbreviates them (`spokenLocLabel`); the text itself otherwise.
+      const spoken = spokenLocLabel(mode, state);
+      if (spoken) this.locLabel.setAttribute('aria-label', spoken);
+      else this.locLabel.removeAttribute('aria-label');
+    }
     this.host.setFocusProgressText(text);
     if (this.host.isStatsPaneOpen()) this.renderStatsPane();
   }
@@ -373,6 +433,22 @@ export class ReadingStats {
         addRow(
           t('stats_tab.chapter_location'),
           t('stats_tab.n_of_n', { current: String(sp.loc), total: String(sp.total) })
+        );
+    }
+    // A printed edition's page numbers, whatever the setting says: this is where a reader looks the numbers up.
+    const pages = this.pageAtTop();
+    if (pages) {
+      addRow(
+        t('stats_tab.page'),
+        t('stats_tab.n_of_n', { current: pages.page.label, total: pages.page.total.toLocaleString() })
+      );
+      if (pages.chapterPage)
+        addRow(
+          t('stats_tab.chapter_page'),
+          t('stats_tab.n_of_n', {
+            current: String(pages.chapterPage.n),
+            total: String(pages.chapterPage.total),
+          })
         );
     }
 

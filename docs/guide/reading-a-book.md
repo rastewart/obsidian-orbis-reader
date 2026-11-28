@@ -94,7 +94,7 @@ For more about the Contents tab, see [The Contents tab](#the-contents-tab). For 
 
 ---
 
-## Go to a location or a percentage
+## Go to a page, a location or a percentage
 
 1. Run **Go to location** from the command palette.
 2. In the Go to bar, type a location number or a percentage, for example `47` or `34%`.
@@ -103,6 +103,8 @@ For more about the Contents tab, see [The Contents tab](#the-contents-tab). For 
 The Go to bar shows this message: *Locations do not match standard page numbers. Navigation is approximate.*
 
 The Go to bar uses the book's location index. Orbis Reader makes the location index the first time you open a book.
+
+In a book with page numbers, the Go to bar has a list before the field: **Page** or **Location**. With **Page**, type a page number as the book numbers it, such as `12` or `xii`. The Go to bar opens the page where that page begins. A percentage works with either. The list opens on **Page**, unless **Page numbers or locations** is set to **Locations**. See [Page numbers](reading-progress.md#page-numbers).
 
 ---
 
@@ -213,6 +215,8 @@ The Navigator has five tabs:
 The Contents tab shows the book's table of contents. Indents show the levels: chapter, section and subsection.
 
 The entry for the current chapter is highlighted. The highlight moves when you turn a page.
+
+In a book with page numbers, each entry shows the page number that it begins on, at the right. See [Page numbers](reading-progress.md#page-numbers).
 
 The tab opens scrolled to the highlighted entry, in the middle of the list. On the pages before the first entry, such as a cover, the first entry is highlighted.
 

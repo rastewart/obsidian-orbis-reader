@@ -247,8 +247,8 @@ annotations and notes.
       numbered index; `page-numbers-ncx.epub`, with an EPUB 2 `<pageList>`; and `broken-page-list.epub`
 - [x] **The page index** (2026-11-27). Page-list targets resolved to CFIs in the location index's measuring pass,
       cached in `.pages.json`, and `pageAtCfi`
-- [ ] **The reader.** The **Page numbers or locations** setting, the position modes and `loc.`/`p.` labels, the Stats
-      tab, the contents and Go to
+- [x] **The reader** (2026-11-27). The **Page numbers or locations** setting, the position modes and `loc.`/`p.`
+      labels, the Stats tab, the contents and Go to
 - [ ] **Annotations and what leaves the reader.** The stored page and its restamp, the Annotations tab, reading data,
       the device locations, reading records, `{{page}}` and `{{loc}}` with the template migration, `{{link}}`, Save
       as Markdown, Save annotations as PDF and `page=` links

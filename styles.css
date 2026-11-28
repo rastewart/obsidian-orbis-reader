@@ -3350,6 +3350,9 @@ input.orbis-readonly-field:hover {
   flex: 1 1 auto;
   min-width: 0;
 }
+.orbis-goto-bar-kind {
+  flex: none;
+}
 .orbis-goto-bar-hint {
   margin: 4px 0 0;
   font-size: 0.8em;
@@ -5174,6 +5177,25 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 }
 .orbis-toc-row {
   padding-left: var(--orbis-toc-indent, 8px);
+}
+/* A contents row with the page number its chapter begins on, at the right as in a printed contents. The name gives
+   way to the number: it is the name that ellipsizes. */
+.orbis-toc-row.has-page {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.orbis-toc-row.has-page .orbis-toc-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orbis-toc-page {
+  flex: none;
+  font-weight: normal;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .orbis-host-bg {
   background: var(--orbis-host-bg, transparent);

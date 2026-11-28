@@ -96,7 +96,7 @@ These commands are available only when a book is open in the active pane. They d
 | Go back | Goes back to where you were before you followed a link or jumped to a chapter |
 | Go forward | Goes forward again after **Go back** |
 | Clear navigation history | Clears the book's back and forward history for this session, and hides the back and forward buttons |
-| Go to location | Opens the Go to bar, where you enter a location number or a percentage of the book |
+| Go to location | Opens the Go to bar, where you enter a location number or a percentage of the book. In a book with page numbers, you can enter a page number |
 | Toggle scrolled mode | Switches between **Paged mode** and **Scrolled mode** |
 
 **Go to location** accepts a location number only after the location index is made. A percentage works at any time.

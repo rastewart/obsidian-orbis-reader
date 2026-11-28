@@ -53,7 +53,6 @@ import {
 } from './foliate-patches';
 import { useFontIn } from './fonts';
 import { GenerateNotesModal, NotesFilePickerModal, type PickerEntry } from './GenerateNotesModal';
-import { parseGoToInput } from './goto-parser';
 import { t } from './i18n';
 import { type KindleBook, kindleResource } from './kindle-resources';
 import { titleNoteFor } from './library/title-note';
@@ -84,6 +83,7 @@ import { AnnotationController } from './reader/AnnotationController';
 import type { AnnotationHost } from './reader/AnnotationHost';
 import { findRepairs, scanAnnotationData } from './reader/annotation-repair';
 import { BookmarkController } from './reader/BookmarkController';
+import { BookPages } from './reader/BookPages';
 import { barOwnsKey } from './reader/bar-keys';
 import { tagBodyText } from './reader/body-text';
 import { hardenBookCopies } from './reader/book-copies';
@@ -97,6 +97,7 @@ import { FocusMode, type FocusModeHost } from './reader/FocusMode';
 import { flashTarget, LANDING_FLASH_COLOR } from './reader/flash-target';
 import type { FoliateViewEl, RawSection } from './reader/foliate-view';
 import { relayFrameFocus, relayFramePress } from './reader/frame-focus';
+import { GoToBar } from './reader/GoToBar';
 import { commandFor, type Hotkey } from './reader/hotkey-match';
 import { ImageViewer } from './reader/ImageViewer';
 import { ChaptersWait } from './reader/index-wait';
@@ -122,7 +123,7 @@ import { ReadingStats } from './reader/ReadingStats';
 import { RecordsController } from './reader/RecordsController';
 import { restampLocs } from './reader/restamp-locs';
 import { SearchController } from './reader/SearchController';
-import { type ClosableBar, SecondaryBar, SecondaryBarRegistry } from './reader/SecondaryBar';
+import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
 import { SentenceSelection } from './reader/SentenceSelection';
 import type { StatsHost } from './reader/StatsHost';
 import type { SentenceMove } from './reader/sentence-cursor';
@@ -183,7 +184,9 @@ import {
   IOrbisReaderPlugin,
   loadSettings,
   NoteStyle,
+  type PageDisplay,
   ProgressMode,
+  type ProgressStop,
   parseHyphenation,
   parseTextAlign,
   ReadingHighlightMode,
@@ -400,6 +403,8 @@ export class OrbisReaderView
   private imageViewer!: ImageViewer;
   readerDom!: ReaderDom;
   private locIndex!: LocationIndex;
+  /** The book's page numbers, from the location index: what the indicator, Stats, contents and Go to ask. */
+  bookPages!: BookPages;
 
   // ── LocationIndex-owned data (StatsHost / LinkPreviewHost / ReaderContext reads) ──
   get sectionLocInfo(): Array<{ startLoc: number; locCount: number }> {
@@ -444,6 +449,13 @@ export class OrbisReaderView
     }
     this.restampLocs();
     this.stats.updateLocLabel();
+    this.showTocPageNumbers();
+  }
+
+  /** The contents' page numbers, as the book and the setting allow — see `ReaderPanels.showTocPageNumbers`. */
+  private showTocPageNumbers(): void {
+    const show = this.bookPages.has && deviceSetting('pageNumbersOrLocations') !== 'locations';
+    this.panels.showTocPageNumbers(show ? (href) => this.bookPages.labelAtEntry(href) : null);
   }
   currentTocLabel: string | null = null;
   // CFI that was active when lastLocation was last updated — used to detect stale
@@ -470,9 +482,7 @@ export class OrbisReaderView
   // fights with on mobile (black gap in portrait, cut off in landscape).
   private readonly barRegistry = new SecondaryBarRegistry();
   private displayMenuBar: ClosableBar | null = null;
-  private goToBar: SecondaryBar | null = null;
-  private goToInputEl: HTMLInputElement | null = null;
-  private goToHintEl: HTMLElement | null = null;
+  private goToBar: GoToBar | null = null;
   private search!: SearchController;
   private tts!: TtsController;
   /** Range at the current page's start, from the last relocate (for read-aloud). */
@@ -546,6 +556,7 @@ export class OrbisReaderView
     this.imageViewer = new ImageViewer(this);
     this.readerDom = new ReaderDom(this);
     this.locIndex = new LocationIndex(this, this);
+    this.bookPages = new BookPages(this.locIndex);
     this.panels = new ReaderPanels(this, this, {
       search: this.search,
       stats: this.stats,
@@ -661,7 +672,7 @@ export class OrbisReaderView
   }
 
   // ── StatsHost ──
-  get progressModeSetting(): ProgressMode | 'blank' {
+  get progressModeSetting(): ProgressStop {
     return deviceSetting('progressMode');
   }
 
@@ -669,7 +680,7 @@ export class OrbisReaderView
     return deviceSetting('progressModes');
   }
 
-  persistProgressMode(mode: ProgressMode | 'blank'): void {
+  persistProgressMode(mode: ProgressStop): void {
     // Which readout the chip is showing is this device's own business — tapping it on a phone must not change what
     // the desktop shows. Beside the device, so there is nothing to save and nothing to publish.
     setDeviceSetting('progressMode', mode);
@@ -956,6 +967,7 @@ export class OrbisReaderView
     if (!this.refreshTheme('settings saved')) this.applyHostBg();
     this.syncDisplayMenu?.();
     this.stats.applyProgressModeFromSettings();
+    this.showTocPageNumbers();
     this.applyToolbarVisibility();
     this.tts.updateActionIcons();
     this.tts.applyHighlightMode(); // repaint now if the reading-highlight setting changed
@@ -1285,6 +1297,21 @@ export class OrbisReaderView
   }
   sectionStartLoc(sIdx: number): number | null {
     return this.locIndex.sectionStartLoc(sIdx);
+  }
+  pageForCfi(cfi: string): { position: number; label: string } | null {
+    return this.bookPages.at(cfi);
+  }
+  pageTotal(): number | null {
+    return this.bookPages.total();
+  }
+  chapterPageSpan(href: string, nextHref: string | undefined): { first: number; last: number } | null {
+    return this.bookPages.chapterSpan(href, nextHref);
+  }
+  sectionPageSpan(sIdx: number): { first: number; last: number } | null {
+    return this.bookPages.sectionSpan(sIdx);
+  }
+  get pageDisplay(): PageDisplay {
+    return deviceSetting('pageNumbersOrLocations');
   }
 
   // Current TOC item href from the most recent relocate event (foliate tells us which chapter we're in).
@@ -3101,63 +3128,17 @@ export class OrbisReaderView
     if (this.foliateView) this.annot.reapplyAnnotations(this.foliateView);
   }
 
-  // Build the Go To bar once into the overlay container (alongside the search bar);
-  // shown/hidden by openGoToBar / closeGoToBar. Two rows: a "Go to:" label + input +
-  // Go + close, and a hint line that shows the loc-vs-page disclaimer (or an inline
-  // error on bad input).
-  private buildGoToBar(container: HTMLElement): void {
-    this.goToBar = new SecondaryBar(this, this.barRegistry, {
-      cls: 'orbis-goto-bar',
-      onClose: () => {
-        if (this.goToInputEl) this.goToInputEl.value = '';
-        this.resetGoToHint();
-      },
-    });
-    const bar = this.goToBar.build(container);
-
-    const row = bar.createDiv({ cls: 'orbis-goto-bar-row' });
-    row.createSpan({ cls: 'orbis-goto-bar-label', text: t('go_to.go_to_label') });
-    const input = row.createEl('input', { type: 'text', cls: 'orbis-goto-bar-input' });
-    input.placeholder = t('go_to.location_or_pct');
-    this.goToInputEl = input;
-    this.goToBar.registerInput(input); // mobile keyboard-lock
-    const goBtn = row.createEl('button', { cls: 'orbis-search-go', text: t('go_to.go') });
-    const closeBtn = row.createEl('button', { cls: 'orbis-ctrl-btn orbis-sb-close', text: '×' });
-    closeBtn.setAttribute('aria-label', t('action.cancel'));
-
-    this.goToHintEl = bar.createEl('p', {
-      cls: 'orbis-goto-bar-hint',
-      text: t('go_to.location_disclaimer'),
-    });
-
-    input.addEventListener('input', () => this.resetGoToHint());
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        this.submitGoTo();
-      } else if (e.key === 'Escape') {
-        this.closeGoToBar();
-      }
-    });
-    goBtn.addEventListener('click', () => this.submitGoTo());
-    closeBtn.addEventListener('click', () => this.closeGoToBar());
-  }
-
   openGoToBar(): void {
-    if (!this.goToBar) return;
-    this.closePanel();
-    this.resetGoToHint();
-    this.goToBar.open(); // closes the other secondary bars via the registry
-    if (this.goToInputEl) {
-      this.goToInputEl.value = '';
-      // Plain focus (no preventScroll) — with preventScroll the reader host went
-      // blank/black when the Android keyboard opened.
-      window.setTimeout(() => this.goToInputEl?.focus(), 50);
-    }
+    this.goToBar?.open();
   }
 
   private closeGoToBar(): void {
     this.goToBar?.close();
+  }
+
+  /** Where Go to sends the reader for a page: a CFI, or a file's index in the spine (`pageDestination`). */
+  goToDestination(destination: string | number): void {
+    void this.foliateView?.goTo(destination);
   }
 
   /** Register search / read-aloud with the registry so opening any secondary bar closes the
@@ -3202,47 +3183,6 @@ export class OrbisReaderView
   /** Reflect "is any second-level surface open" onto the host, for `.orbis-bar-open`. */
   private syncBarOpenClass(): void {
     this.hostEl?.toggleClass('orbis-bar-open', this.barRegistry.anyOpen());
-  }
-
-  private resetGoToHint(): void {
-    if (!this.goToHintEl) return;
-    this.goToHintEl.textContent = t('go_to.location_disclaimer');
-    this.goToHintEl.removeClass('is-error');
-  }
-
-  private showGoToError(message: string): void {
-    if (!this.goToHintEl) return;
-    this.goToHintEl.textContent = message;
-    this.goToHintEl.addClass('is-error');
-  }
-
-  private submitGoTo(): void {
-    if (!this.goToInputEl) return;
-    const totalLocs = this.getTotalLocs();
-    const result = parseGoToInput(this.goToInputEl.value, totalLocs);
-    if (!result.valid) {
-      if (result.error === 'empty') return;
-      if (result.error === 'pct_out_of_range') this.showGoToError(t('go_to.pct_out_of_range'));
-      else this.showGoToError(t('go_to.enter_valid_location', { total: String(totalLocs ?? '...') }));
-      return;
-    }
-    const target = result.target;
-    // Go To relocates the book → the audio player follows. A CFI target is precise (seek the
-    // player to that sentence); a loc/% is coarse → page top.
-    this.markUserNavigation(target.startsWith('epubcfi(') ? target : undefined);
-    if (target.startsWith('epubcfi(')) {
-      this.navigateToCfi(target);
-    } else if (target.endsWith('%')) {
-      const pct = parseInt(target.slice(0, -1).trim(), 10);
-      this.goToFraction(pct / 100);
-    } else if (!this.navigateToLoc(parseInt(target, 10))) {
-      new Notice(t('notices.locations_not_ready'));
-      return;
-    }
-    this.closeGoToBar();
-    // Same reason as the panels: the bar is a way of getting somewhere, so the keyboard belongs on the book once
-    // it has. Only on success — a rejected location leaves the field focused so it can be corrected.
-    this.focusReader();
   }
 
   // Re-inject styles into every book iframe Document — both tracked ones and any
@@ -4018,7 +3958,8 @@ export class OrbisReaderView
     overlayContainer.appendChild(this.search.barEl!);
 
     this.annot.buildDrawer(overlayContainer);
-    this.buildGoToBar(overlayContainer);
+    this.goToBar = new GoToBar(this, this.barRegistry, this);
+    this.goToBar.build(overlayContainer);
     this.tts.buildBar(overlayContainer, this.filterWrapperEl);
     this.tts.refreshSkipLabels(); // bar + player skip buttons carry no number; labels state the amount
     this.wireBarMutualExclusion();
@@ -4869,6 +4810,7 @@ export class OrbisReaderView
       // Which file each entry is in, once, for every surface that decides what a chapter is — see `containsChapters`.
       markTocSections(this.tocItems, (href) => this.hrefToSectionIndex(href));
       this.panels.build(this.hostEl!, toc, this.tocItemHref);
+      this.showTocPageNumbers(); // a book whose index was up before the contents were built
       this.tocBtn?.addEventListener('click', () => (this.panels.isOpen ? this.closePanel() : this.openPanel()));
 
       // Pre-scan backlinks in background so they're ready when the tab is opened
@@ -4935,8 +4877,6 @@ export class OrbisReaderView
     this.tts.dispose();
     this.goToBar?.dispose();
     this.goToBar = null;
-    this.goToInputEl = null;
-    this.goToHintEl = null;
     this.foliateView?.close?.();
     this.foliateView = null;
   }

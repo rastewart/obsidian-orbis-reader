@@ -11,7 +11,19 @@ import type { StatsHost } from '../reader/StatsHost';
 
 const STARTS: Record<string, number> = { 'ch1.html': 50, 'ch2.html': 60 };
 
-function statsAt(page: { loc: number; topEntry: string; foliateEntry: string }): ReadingStats {
+/** A book with page numbers, for the page tests: the page at the top, and each chapter's span of pages. */
+interface Pages {
+  display: 'pages' | 'locations' | 'both';
+  at: { position: number; label: string };
+  total: number;
+  spans: Record<string, { first: number; last: number }>;
+}
+
+function statsAt(
+  page: { loc: number; topEntry: string; foliateEntry: string },
+  mode = 'chapter-locs',
+  pages: Pages | null = null
+): ReadingStats {
   const ctx = {
     app: { loadLocalStorage: () => null },
     bookSections: [{ size: 500 }, { size: 500 }],
@@ -45,8 +57,17 @@ function statsAt(page: { loc: number; topEntry: string; foliateEntry: string }):
     hrefToSectionIndex: (href: string | undefined) => (href === 'ch2.html' ? 1 : 0),
     chapterStartLoc: (href: string) => STARTS[href] ?? null,
     sectionStartLoc: () => null,
-    progressModeSetting: 'chapter-locs',
+    pageForCfi: () => pages?.at ?? null,
+    pageTotal: () => pages?.total ?? null,
+    chapterPageSpan: (href: string) => pages?.spans[href] ?? null,
+    sectionPageSpan: () => null,
+    pageDisplay: pages?.display ?? 'pages',
+    progressModeSetting: mode,
     progressModesConfig: () => undefined,
+    persistProgressMode: () => {},
+    setFocusProgressText: () => {},
+    statsPaneEl: null,
+    isStatsPaneOpen: () => false,
   } as unknown as StatsHost;
   const stats = new ReadingStats(ctx, host);
   stats.initModeFromSettings();
@@ -56,10 +77,57 @@ function statsAt(page: { loc: number; topEntry: string; foliateEntry: string }):
 
 describe('ReadingStats chapter locations', () => {
   it('counts the chapter at the top of the page, not the one whose heading foliate saw at its end', () => {
-    expect(statsAt({ loc: 59, topEntry: 'ch1.html', foliateEntry: 'ch2.html' }).formatLocLabel()).toBe('📑 10 / 10');
+    expect(statsAt({ loc: 59, topEntry: 'ch1.html', foliateEntry: 'ch2.html' }).formatLocLabel()).toBe(
+      '📑 loc. 10 of 10'
+    );
   });
 
   it('counts a new chapter from 1 on the page it starts', () => {
-    expect(statsAt({ loc: 60, topEntry: 'ch2.html', foliateEntry: 'ch2.html' }).formatLocLabel()).toBe('📑 1 / 54');
+    expect(statsAt({ loc: 60, topEntry: 'ch2.html', foliateEntry: 'ch2.html' }).formatLocLabel()).toBe(
+      '📑 loc. 1 of 54'
+    );
+  });
+});
+
+describe('ReadingStats page numbers', () => {
+  const top = { loc: 59, topEntry: 'ch1.html', foliateEntry: 'ch2.html' };
+  const pages = (display: Pages['display']): Pages => ({
+    display,
+    at: { position: 14, label: 'xii' },
+    total: 41,
+    spans: { 'ch1.html': { first: 12, last: 19 } },
+  });
+
+  it('shows page numbers in the position modes when the setting is Page numbers', () => {
+    expect(statsAt(top, 'book-locs', pages('pages')).formatLocLabel()).toBe('📖 p. xii of 41');
+    expect(statsAt(top, 'chapter-locs', pages('pages')).formatLocLabel()).toBe('📑 p. 3 of 8');
+  });
+
+  it('shows locations when the setting is Locations, or the book has no page numbers', () => {
+    expect(statsAt(top, 'book-locs', pages('locations')).formatLocLabel()).toBe('📖 loc. 59 of 113');
+    expect(statsAt(top, 'book-locs', null).formatLocLabel()).toBe('📖 loc. 59 of 113');
+  });
+
+  it('adds the page stops after the location stops when the setting is Both', () => {
+    const stats = statsAt(top, 'chapter-locs', pages('both'));
+    expect(stats.formatLocLabel()).toBe('📑 loc. 10 of 10');
+    stats.cycleProgressMode();
+    expect(stats.formatLocLabel()).toBe('📖 p. xii of 41');
+    stats.cycleProgressMode();
+    expect(stats.formatLocLabel()).toBe('📑 p. 3 of 8');
+    stats.cycleProgressMode();
+    expect(stats.formatLocLabel()).toMatch(/^📖 /); // on to the book's time remaining
+  });
+
+  it('skips the page stops in a book without page numbers, even with Both', () => {
+    const stats = statsAt(top, 'chapter-locs', { ...pages('both'), total: 0, at: null as never });
+    stats.cycleProgressMode();
+    expect(stats.formatLocLabel()).not.toMatch(/p\./);
+  });
+
+  it('shows a page stop left over from another book, or from Both, as its position mode', () => {
+    expect(statsAt(top, 'book-page-numbers', null).formatLocLabel()).toBe('📖 loc. 59 of 113');
+    expect(statsAt(top, 'chapter-page-numbers', pages('locations')).formatLocLabel()).toBe('📑 loc. 10 of 10');
+    expect(statsAt(top, 'chapter-page-numbers', pages('pages')).formatLocLabel()).toBe('📑 p. 3 of 8');
   });
 });

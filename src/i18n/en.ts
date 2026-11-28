@@ -193,6 +193,8 @@ const en = {
   'tab_tooltips.backlinks': 'Linked vault notes — notes that reference this book',
   'tab_tooltips.reading_stats': 'Reading stats',
   'contents_tab.no_table_of_contents': 'No table of contents',
+  // A contents entry with the page number it begins on, for a screen reader.
+  'contents_tab.entry_on_page': '{{label}}, page {{page}}',
   'search_tab.searching': 'Searching…',
   'search_tab.no_results_found': 'No results found',
   'search_tab.searching_for_more': 'Searching for more…',
@@ -238,6 +240,9 @@ const en = {
   'stats_tab.n_of_n': '{{current}} of {{total}}',
   'stats_tab.chapter': 'Chapter',
   'stats_tab.chapter_location': 'Chapter location',
+  // A printed edition's page numbers, shown only for a book that has them.
+  'stats_tab.page': 'Page',
+  'stats_tab.chapter_page': 'Chapter page',
   'stats_tab.word_counts': 'Word counts',
   'stats_tab.book_total': 'Book total',
   'stats_tab.book_remaining': 'Book remaining',
@@ -806,6 +811,13 @@ const en = {
   'go_to.location_disclaimer': 'Locations do not match standard page numbers. Navigation is approximate.',
   'go_to.enter_valid_location': 'Enter a location between 1 and {{total}}, or a percentage (0–100%)',
   'go_to.go': 'Go',
+  // A book with page numbers: what the number in the field is. Written out, as the Stats tab writes them.
+  'go_to.kind': 'Go to a page number or a location',
+  'go_to.page': 'Page',
+  'go_to.location': 'Location',
+  'go_to.page_or_pct': 'e.g. 12, xii or 34%',
+  'go_to.page_range': 'Page numbers of the printed edition, from {{first}} to {{last}}.',
+  'go_to.no_such_page': 'This book has no page {{page}}. Its pages run from {{first}} to {{last}}.',
   'device_locations_modal.device_locations': 'Device locations',
   'device_locations_modal.prompt': 'Select a device to jump to its last reading location.',
   'device_locations_modal.this_device': ' · This device',
@@ -2554,14 +2566,15 @@ const en = {
   // The six modes of the progress indicator, as rows in settings. The emoji say book or chapter at a glance.
   'progress_modes.book_percent': '📖 Book % complete',
   'progress_modes.book_percent_desc': 'based on current location',
-  'progress_modes.book_locs': '📖 Book locs.',
-  'progress_modes.book_locs_desc': 'current loc. / total locs. in book',
+  // "Position": a page number when the book has them and the setting says so, else a location.
+  'progress_modes.book_position': '📖 Book position',
+  'progress_modes.book_position_desc': 'page number or location in the book',
   'progress_modes.book_time': '📖 Book time remaining',
   'progress_modes.book_time_desc': 'estimated from reading speed',
   'progress_modes.chapter_percent': '📑 Chapter % complete',
   'progress_modes.chapter_percent_desc': 'based on current location',
-  'progress_modes.chapter_locs': '📑 Chapter locs.',
-  'progress_modes.chapter_locs_desc': 'current loc. / total locs. in chapter',
+  'progress_modes.chapter_position': '📑 Chapter position',
+  'progress_modes.chapter_position_desc': 'page number or location in the chapter',
   'progress_modes.chapter_time': '📑 Chapter time remaining',
   'progress_modes.chapter_time_desc': 'estimated from reading speed',
   // One heading over the switch and the modes together, because they are one decision. “Options” is not in it:
@@ -2575,6 +2588,21 @@ const en = {
   'toolbar_page.show_annotations_button': 'Show annotation marks button',
   'toolbar_page.annotations_desc': "Opens the marks this book's selections and notes are drawn with.",
   'toolbar_page.show_reading_progress_indicator': 'Show reading progress indicator',
+  // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
+  'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
+  'toolbar_page.page_numbers_or_locations_desc':
+    'What the reader shows for a book that has the page numbers of a printed edition. A book without them shows locations.',
+  'toolbar_page.show_page_numbers': 'Page numbers',
+  'toolbar_page.show_locations': 'Locations',
+  'toolbar_page.show_both': 'Both',
+  // The indicator's position modes. `p.` is the abbreviation citations use; `loc.` matches it.
+  'progress.page_of': 'p. {{current}} of {{total}}',
+  'progress.loc_of': 'loc. {{current}} of {{total}}',
+  // The same, for a screen reader, which reads `p.` and `loc.` as letters or a word.
+  'progress.spoken_book_page': 'page {{current}} of {{total}} in the book',
+  'progress.spoken_chapter_page': 'page {{current}} of {{total}} in the chapter',
+  'progress.spoken_book_loc': 'location {{current}} of {{total}} in the book',
+  'progress.spoken_chapter_loc': 'location {{current}} of {{total}} in the chapter',
   // The lead line for the whole group, so it carries the rule the modes obey. “Modes” rather than “readouts”:
   // the other places that name this say modes, and one word for one thing.
   'toolbar_page.progress_cycle_desc':
