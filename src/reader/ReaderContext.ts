@@ -124,6 +124,8 @@ export interface ReaderContext {
   readonly lastLocationCfi: string;
   /** The location a position is in, by the index — null until it is up. See `LocationIndex.getLocForCfi`. */
   getLocForCfi(cfi: string): number | null;
+  /** The printed edition's page a position is on — null without page numbers, or until the index is up. */
+  pageForCfi(cfi: string): { position: number; label: string } | null;
   /** The first ~two visible lines at the top of the current page — their range CFI (a precise bookmark anchor)
    *  and their text — or null if unavailable. */
   topOfPageAnchor(): { cfi: string; text: string } | null;

@@ -241,6 +241,15 @@ describe('the page lookups', () => {
     expect(pageAtCfi(pages(['1', '2']), '')).toBeNull();
   });
 
+  it('answers the page a passage begins on, for the range CFI a mark stores', () => {
+    const list: PageStart[] = [
+      { label: '1', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 0 },
+      { label: '2', cfi: 'epubcfi(/6/4!/4/4/1:0)', char: 100 },
+    ];
+    expect(pageAtCfi(list, 'epubcfi(/6/4!/4,/2/1:5,/4/1:9)')).toBe(0); // begins on page 1, ends on page 2
+    expect(pageAtCfi(list, 'epubcfi(/6/4!/4/4,/1:0,/1:9)')).toBe(1); // begins exactly where page 2 does
+  });
+
   it('answers the last page at or before a position, by its place in the list', () => {
     const list = pages(['1', '2', '2', '3']); // a label repeated: positions still count
     expect(pageAtCfi(list, 'epubcfi(/6/6!/4/2/1:0)')).toBe(2);

@@ -20,6 +20,8 @@ interface MockCtx {
   lastLocationCfi: string;
   /** The index's location for a position — null before it is up. */
   getLocForCfi: (cfi: string) => number | null;
+  /** The printed page for a position — null in a book without page numbers. */
+  pageForCfi: (cfi: string) => { position: number; label: string } | null;
   currentTocLabel: string | null;
   tocItemHref: string;
   tocEntryAt: (cfi: string) => { href: string; label: string } | null;
@@ -38,6 +40,7 @@ function makeCtx(overrides: Partial<MockCtx> = {}): MockCtx {
     lastLocation: null,
     lastLocationCfi: '',
     getLocForCfi: () => null,
+    pageForCfi: () => null,
     currentTocLabel: null,
     tocItemHref: '',
     tocEntryAt: () => null,
@@ -63,6 +66,23 @@ beforeEach(() => {
 });
 
 describe('BookmarkController.toggle → add', () => {
+  it('stores the printed page the top-of-page lines begin on, in a book with page numbers', () => {
+    const ctx = makeCtx({
+      lastCfi: 'cfiA',
+      topOfPageAnchor: () => ({ cfi: 'anchorA', text: 'The opening lines.' }),
+      pageForCfi: (cfi) => (cfi === 'anchorA' ? { position: 14, label: 'xii' } : null),
+    });
+    const { c } = makeController(ctx);
+    c.toggle();
+    expect(c.all[0].page).toBe('xii');
+  });
+
+  it('stores no page in a book without page numbers', () => {
+    const { c } = makeController(makeCtx({ lastCfi: 'cfiA' }));
+    c.toggle();
+    expect('page' in c.all[0]).toBe(false);
+  });
+
   it('stores the index location of where the top-of-page lines begin, and the page as its CFI', () => {
     const asked: string[] = [];
     const ctx = makeCtx({

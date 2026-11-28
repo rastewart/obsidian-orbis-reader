@@ -3694,7 +3694,7 @@ export class OrbisReaderView
   /** Every passage, note and bookmark onto the index's locations — see `restampLocs`. How many changed. */
   private restampLocs(): number {
     if (!this.locIndex.isReady || this.locIndex.locNavCache.size === 0) return 0;
-    const n = restampLocs((cfi) => this.getLocForCfi(cfi) ?? undefined, this.annot, this.bookmarkCtl);
+    const n = restampLocs(this, this.annot, this.bookmarkCtl);
     if (n) this.panels.renderSaved();
     return n;
   }

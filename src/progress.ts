@@ -211,6 +211,13 @@ export interface Note {
   // groups annotations by chapter must key on this, not on `chapter`.
   chapterHref?: string;
   loc?: number;
+  /**
+   * The printed edition's page it begins on, as the book labels it (`xii`, `12`), for a book with page numbers. Derived
+   * from the CFI, never the source of truth: restamped on every open once the page index is up (`restampLocs`), so a
+   * mark made before page numbers, or rewritten by an older version without this field, gains it again. See
+   * docs/design/page-numbers.md.
+   */
+  page?: string;
 }
 
 export async function readNotes(app: App, bookFile: TFile): Promise<Note[]> {
@@ -251,6 +258,8 @@ export interface Bookmark {
   /** The words at the anchor — the page's opening lines, or the sentence being read — kept so a bookmark's reading
    *  record has an excerpt like every other record. Absent on bookmarks made before it was kept. */
   text?: string;
+  /** The page it begins on — see `Note.page`. */
+  page?: string;
 }
 
 export async function readBookmarks(app: App, bookFile: TFile): Promise<Bookmark[]> {
@@ -338,6 +347,8 @@ export interface Highlight {
   // See Note.chapterHref — unique chapter identity, label text is not unique.
   chapterHref?: string;
   loc?: number;
+  /** The page it begins on — see `Note.page`. */
+  page?: string;
 }
 
 // Every write to the .orbis file goes through here so the version stamp can never

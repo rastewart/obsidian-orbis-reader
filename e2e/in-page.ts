@@ -255,6 +255,43 @@ export async function markParagraphs(
   throw new Error(`no section has ${needed} paragraphs`);
 }
 
+/**
+ * The open book's passage selections and bookmarks, each with the page it stores and the page its position is on now,
+ * once the marks have loaded and the location index is up.
+ */
+export async function storedPages(): Promise<{ stored: string | null; now: string | null }[]> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    annot: { offeredPreset(): unknown; highlights: { cfiRange: string; page?: string }[] };
+    bookmarkCtl: { all: { cfi: string; anchorCfi?: string; page?: string }[] };
+    bookPages: { at(cfi: string): { label: string } | null };
+    locIndex: { isReady: boolean };
+  };
+  if (!view) throw new Error('no book is open');
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (let wait = 0; (!view.annot.offeredPreset() || !view.locIndex.isReady) && wait < 75; wait++) await sleep(200);
+  const marks = view.annot.highlights.map((h) => ({
+    stored: h.page ?? null,
+    now: view.bookPages.at(h.cfiRange)?.label ?? null,
+  }));
+  const bookmarks = view.bookmarkCtl.all.map((b) => ({
+    stored: b.page ?? null,
+    now: view.bookPages.at(b.anchorCfi ?? b.cfi)?.label ?? null,
+  }));
+  return [...marks, ...bookmarks];
+}
+
+/** Takes the stored page off every passage selection in the open book and saves it, as an older version would. */
+export async function dropStoredPages(): Promise<void> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    annot: { highlights: { page?: string }[]; persistHighlights(): void };
+  };
+  view.annot.highlights = view.annot.highlights.map(({ page: _page, ...h }) => h);
+  view.annot.persistHighlights();
+  await new Promise((r) => setTimeout(r, 1000));
+}
+
 /** The open book's passage selections, as their positions, in the order Orbis holds them, once they have loaded. */
 export async function markPositions(): Promise<string[]> {
   const app = (window as unknown as { app: PageApp }).app;

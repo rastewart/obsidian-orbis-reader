@@ -103,6 +103,7 @@ export class BookmarkController {
     const chapter = entry?.label || undefined;
     const chapterHref = entry?.href || undefined;
     const label = bookmarkLabel(chapter, loc);
+    const page = this.ctx.pageForCfi(anchor?.cfi ?? this.ctx.lastCfi)?.label;
     const b: Bookmark = {
       id: crypto.randomUUID(),
       cfi,
@@ -113,6 +114,7 @@ export class BookmarkController {
       chapter,
       chapterHref,
       kind: 'reading',
+      ...(page ? { page } : {}),
       anchorCfi: anchor?.cfi,
       ...(anchor?.text.trim() ? { text: anchor.text } : {}),
     };
@@ -150,6 +152,7 @@ export class BookmarkController {
       return false;
     }
     const label = bookmarkLabel(chapter, loc);
+    const page = this.ctx.pageForCfi(anchorCfi)?.label;
     const b: Bookmark = {
       id: crypto.randomUUID(),
       cfi: anchorCfi,
@@ -159,6 +162,7 @@ export class BookmarkController {
       chapter: chapter || undefined,
       chapterHref,
       kind: 'audio',
+      ...(page ? { page } : {}),
       anchorCfi,
       ...(text?.trim() ? { text } : {}),
     };

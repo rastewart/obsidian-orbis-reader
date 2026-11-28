@@ -65,6 +65,7 @@ import { NoteIcons } from './NoteIcons';
 import { claimPickerSlot } from './picker-slot';
 import type { ReaderContext } from './ReaderContext';
 import { tightenRange } from './range-utils';
+import { restamped } from './restamp-locs';
 
 /**
  * Render several trusted, static sibling SVG strings into `el` (the two-icon copy-link
@@ -1810,6 +1811,7 @@ export class AnnotationController {
     const chapterHref = entry?.href || undefined;
     // Where the passage begins, by the index; none before it is up, until the book next opens with it.
     const loc = this.ctx.getLocForCfi(cfiRange) ?? undefined;
+    const page = this.ctx.pageForCfi(cfiRange)?.label; // and the printed page, in a book with page numbers
     const h: Highlight = {
       id: crypto.randomUUID(),
       cfiRange,
@@ -1822,6 +1824,7 @@ export class AnnotationController {
       chapter,
       chapterHref,
       loc,
+      ...(page ? { page } : {}),
     };
     this.highlights.push(h);
     this.persistHighlights();
@@ -2533,6 +2536,7 @@ export class AnnotationController {
       const chapterHref = entry?.href || undefined;
       // Where the passage begins, by the index; none before it is up, until the book next opens with it.
       const loc = this.ctx.getLocForCfi(cfiRange) ?? undefined;
+      const page = this.ctx.pageForCfi(cfiRange)?.label; // and the printed page, in a book with page numbers
       const note: Note = {
         id: crypto.randomUUID(),
         cfiRange,
@@ -2545,6 +2549,7 @@ export class AnnotationController {
         chapter,
         chapterHref,
         loc,
+        ...(page ? { page } : {}),
       };
       this.notes.push(note);
       void this.ctx.foliateView?.addAnnotation({ value: cfiRange, color: annotColor });
@@ -2752,22 +2757,20 @@ export class AnnotationController {
 
   // ── Location recalculation ──────────────────────────────────────────────────
 
-  /** Give each passage and note `getLoc` of where it begins; write and count only those whose location changed
-   *  (`restampLocs`). */
-  remapLocs(getLoc: (cfi: string) => number | undefined): number {
+  /** Give each passage and note `getLoc` and `getPage` of where it begins; write and count only those whose location
+   *  or page changed (`restampLocs`). */
+  remapLocs(getLoc: (cfi: string) => number | undefined, getPage: (cfi: string) => string | undefined): number {
     let highlights = 0;
     let notes = 0;
     this.highlights = this.highlights.map((h) => {
-      const loc = getLoc(h.cfiRange);
-      if (loc === h.loc) return h;
-      highlights++;
-      return { ...h, loc };
+      const at = restamped(h, getLoc(h.cfiRange), getPage(h.cfiRange));
+      if (at !== h) highlights++;
+      return at;
     });
     this.notes = this.notes.map((n) => {
-      const loc = getLoc(n.cfiRange);
-      if (loc === n.loc) return n;
-      notes++;
-      return { ...n, loc };
+      const at = restamped(n, getLoc(n.cfiRange), getPage(n.cfiRange));
+      if (at !== n) notes++;
+      return at;
     });
     if (this.ctx.currentFile) {
       if (highlights) this.persistHighlights();

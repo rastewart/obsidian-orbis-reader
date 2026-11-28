@@ -5,13 +5,16 @@
 
 import {
   closeBooks,
+  dropStoredPages,
   goToLocation,
+  markParagraphs,
   openBook,
   pageBreaksShown,
   pageNumbers,
   readerShows,
   setDeviceValue,
   setSettingLive,
+  storedPages,
   tapProgressChip,
   turnTo,
 } from '../in-page';
@@ -216,6 +219,35 @@ export const pageNumberTests: E2eTest[] = [
       await breaksWhen(page, (s) => s.marks.length === want.length);
       await page.run(setSettingLive, 'showPageBreaks', false);
       await breaksWhen(page, (s) => s.marks.length === 0);
+    },
+  },
+  {
+    name: 'a passage selection stores the page it begins on, and gets it back on open if it was lost',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'pageNumbersOrLocations', 'pages');
+      await openIndexed(page, BOOK);
+      // The section with enough paragraphs after the front matter: numbered pages.
+      await page.run(markParagraphs, [0, 2], 300, 2);
+      const made = await page.run(storedPages);
+      expect(made.length >= 2, `there were ${made.length} marks`);
+      expect(
+        made.every((m) => m.stored !== null && m.stored === m.now),
+        `the marks stored ${JSON.stringify(made)}`
+      );
+
+      // Rewritten without the field, as an older version on another device would: the next open puts it back.
+      await page.run(dropStoredPages);
+      expect(
+        (await page.run(storedPages)).every((m) => m.stored === null),
+        'the stored pages were not dropped'
+      );
+      await page.run(closeBooks);
+      await openIndexed(page, BOOK);
+      const back = await page.run(storedPages);
+      expect(
+        back.length === made.length && back.every((m) => m.stored !== null && m.stored === m.now),
+        `reopened, the marks stored ${JSON.stringify(back)}`
+      );
     },
   },
 ];
