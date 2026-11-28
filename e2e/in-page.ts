@@ -1545,11 +1545,20 @@ export async function setReaderWidth(width: number | null): Promise<void> {
  * The toolbar as it is drawn: the buttons on each side that are on screen, by name; the buttons the ⋯ menu offers;
  * and whether the progress indicator overlaps any button.
  */
-export function toolbarShows(): { left: string[]; right: string[]; menu: string[]; overlap: boolean } {
+export function toolbarShows(): {
+  left: string[];
+  right: string[];
+  menu: string[];
+  overlap: boolean;
+  room: { width: number; reserve: number; button: number; keep: number; labels: string[] } | null;
+} {
   const app = (window as unknown as { app: PageApp }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
     contentEl: HTMLElement;
-    toolbarOverflow: { notOnToolbar(): { title: string }[] } | null;
+    toolbarOverflow: {
+      notOnToolbar(): { title: string }[];
+      lastLayout: { width: number; reserve: number; button: number; keep: number; labels: string[] } | null;
+    } | null;
   };
   if (!view) throw new Error('no book is open');
   const onScreen = (el: Element) => el.getClientRects().length > 0;
@@ -1571,6 +1580,7 @@ export function toolbarShows(): { left: string[]; right: string[]; menu: string[
     right: names('right'),
     menu: view.toolbarOverflow?.notOnToolbar().map((i) => i.title) ?? [],
     overlap,
+    room: view.toolbarOverflow?.lastLayout ?? null,
   };
 }
 

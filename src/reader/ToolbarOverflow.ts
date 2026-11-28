@@ -74,11 +74,16 @@ export class ToolbarOverflow {
   private observer: ResizeObserver | null = null;
   /** The widest button, kept from the last time one was on the toolbar. */
   private buttonWidth = 0;
+  /** The widest labels the last layout kept room for, to lay out again when they change (`refresh`). */
+  private labelsKey: string | null = null;
+  /** What the last layout measured, for the debug log and the e2e tests. */
+  lastLayout: { width: number; reserve: number; button: number; keep: number; labels: string[] } | null = null;
 
   constructor(
     private readonly toolbar: HTMLElement,
     private readonly indicator: IndicatorLabels,
-    private readonly buttons: ToolbarButtons
+    private readonly buttons: ToolbarButtons,
+    private readonly log: (msg: string) => void = () => {}
   ) {
     const RO = toolbar.ownerDocument.defaultView?.ResizeObserver;
     if (RO) {
@@ -116,19 +121,36 @@ export class ToolbarOverflow {
     }
     const bar = getComputedStyle(this.toolbar);
     const width = this.toolbar.clientWidth - Number.parseFloat(bar.paddingLeft) - Number.parseFloat(bar.paddingRight);
-    const keep = buttonsPerSide(width, this.reserve(), this.buttonWidth);
+    const labels = this.indicator.widestLabels();
+    this.labelsKey = labels.join('\n');
+    const reserve = this.reserve(labels);
+    const keep = buttonsPerSide(width, reserve, this.buttonWidth);
     const outerFirst = [left.filter(shown), right.filter(shown).reverse()];
     for (const side of outerFirst) for (const p of side.slice(keep)) p.el.addClass(OVERFLOWED);
+    this.lastLayout = { width, reserve, button: this.buttonWidth, keep, labels };
+    this.log(
+      `toolbar: ${Math.round(width)}px, label room ${Math.round(reserve)}px for "${labels.join('" "')}", ` +
+        `button ${Math.round(this.buttonWidth)}px → ${keep === Number.POSITIVE_INFINITY ? 'all' : keep} a side`
+    );
+  }
+
+  /**
+   * Lay out again if the widest labels have changed — the book's locations counted, its page numbers found — and not
+   * otherwise. Cheap enough for every page turn: it compares a few short strings, and measures nothing unless they
+   * differ.
+   */
+  refresh(): void {
+    if (this.indicator.widestLabels().join('\n') !== this.labelsKey) this.layout();
   }
 
   /** The indicator's widest label, as the chip draws it, padding included; nothing when the indicator is hidden. */
-  private reserve(): number {
+  private reserve(labels: readonly string[]): number {
     const chip = this.indicator.chipElement;
     if (!chip || !deviceSetting('showProgressIndicator')) return 0;
     const probe = this.toolbar.createSpan({ cls: `${chip.className} orbis-toolbar-probe` });
     probe.removeClass('orbis-location-hidden');
     let widest = 0;
-    for (const label of this.indicator.widestLabels()) {
+    for (const label of labels) {
       probe.textContent = label;
       widest = Math.max(widest, probe.getBoundingClientRect().width);
     }

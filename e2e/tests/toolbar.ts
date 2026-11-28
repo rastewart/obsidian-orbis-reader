@@ -29,6 +29,11 @@ export const toolbarTests: E2eTest[] = [
 
       await page.run(setReaderWidth, 300);
       const narrow = await page.run(toolbarShows);
+      // Room for the book's own widest label, not the stand-in used before its locations are counted.
+      expect(
+        !!narrow.room && !narrow.room.labels.some((l) => l.includes('9,999')),
+        `the toolbar kept room for ${JSON.stringify(narrow.room?.labels)}`
+      );
       expect(narrow.left.length < 4, `at 300px the toolbar still showed all of ${narrow.left}`);
       expect(narrow.left.length === narrow.right.length, `at 300px the sides were ${narrow.left} | ${narrow.right}`);
       expect(

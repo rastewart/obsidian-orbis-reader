@@ -3867,10 +3867,15 @@ export class OrbisReaderView
     // Debug button
 
     this.toolbarOverflow?.dispose();
-    this.toolbarOverflow = new ToolbarOverflow(toolbar, this.stats, {
-      left: () => [this.tocBtn, this.search.toolbarButton, this.bookmarkCtl.button, this.tts.toolbarButton],
-      right: () => [this.annot.noteIcons.toggleButton, this.displayStyleBtn, this.annotationsBtn, this.focusBtn],
-    });
+    this.toolbarOverflow = new ToolbarOverflow(
+      toolbar,
+      this.stats,
+      {
+        left: () => [this.tocBtn, this.search.toolbarButton, this.bookmarkCtl.button, this.tts.toolbarButton],
+        right: () => [this.annot.noteIcons.toggleButton, this.displayStyleBtn, this.annotationsBtn, this.focusBtn],
+      },
+      (msg) => this.addDebugEntry(msg, 'display')
+    );
     this.applyToolbarVisibility(); // from settings; it lays the toolbar out too
   }
 
@@ -4290,6 +4295,7 @@ export class OrbisReaderView
         // Go to location use. Foliate's own counts bytes from 0; until the index is up it stands in, from 1.
         const current = this.getLocForCfi(cfi) ?? detail.location.current + 1;
         this.lastLocation = { current, total: detail.location.total };
+        this.toolbarOverflow?.refresh(); // the indicator's total is known: room for its real widest label
         // Record which CFI was current when this location was reported.
         // addBookmark() uses this to detect stale lastLocation (cfi drifted without
         // a new location event — foliate sometimes fires relocate with cfi but no location).
