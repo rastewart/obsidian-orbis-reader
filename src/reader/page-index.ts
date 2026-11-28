@@ -200,6 +200,13 @@ export function pageAtCfi(pages: readonly PageStart[], cfi: string): number | nu
   return found < 0 ? null : found;
 }
 
+/** The label of the page a position is on, from a cached page list — what a view with no book open shows. */
+export function pageLabelAt(pages: readonly PageStart[] | null | undefined, cfi: string): string | null {
+  if (!pages?.length) return null;
+  const at = pageAtCfi(pages, cfi);
+  return at === null ? null : pages[at].label;
+}
+
 /**
  * "Of N": the highest label that is a plain number — an index numbered on from the text counts, an unnumbered `[42]`
  * after it does not. A book whose labels include no plain number uses the number of pages in its list.
@@ -261,4 +268,36 @@ export function pageDestination(cfi: string): string | number {
   } catch {
     return cfi;
   }
+}
+
+/**
+ * The printed edition a book's page numbers come from, when the book names it: its `a11y:pageBreakSource` meta, else
+ * its first `dc:source`. Read from the package document itself: foliate's parsed `metadata.pageBreakSource` looks the
+ * property up without its `a11y:` prefix and so never finds it. foliate's `metadata` is the fallback, for a book whose
+ * package document is not to hand.
+ */
+export function pageSourceOf(
+  opf: Document | null | undefined,
+  metadata?: { pageBreakSource?: unknown; source?: unknown } | null
+): string | null {
+  const text = (v: unknown): string | null => {
+    const s =
+      typeof v === 'string'
+        ? v
+        : typeof (v as { value?: unknown })?.value === 'string'
+          ? (v as { value: string }).value
+          : null;
+    return s?.trim() || null;
+  };
+  if (opf) {
+    const meta = Array.from(opf.getElementsByTagName('*')).find(
+      (el) => el.localName === 'meta' && /(^|[:#/])pageBreakSource$/.test(el.getAttribute('property') ?? '')
+    );
+    const source = opf.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'source')[0];
+    const found = text(meta?.textContent) ?? text(source?.textContent);
+    if (found) return found;
+  }
+  const sources: unknown = metadata?.source;
+  const source: unknown = Array.isArray(sources) ? (sources as unknown[])[0] : sources;
+  return text(metadata?.pageBreakSource) ?? text(source);
 }

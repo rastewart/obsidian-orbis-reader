@@ -1,6 +1,7 @@
 // Where this book is being read on the reader's other devices.
 
 import { t } from './i18n';
+import { positionLabel } from './position-label';
 import { DeviceLocationRecord } from './progress';
 import { createOrbisPopup, type OrbisPopupHost } from './ui-utils';
 
@@ -8,7 +9,8 @@ export class DeviceLocationsModal {
   constructor(
     private host: OrbisPopupHost,
     private devices: DeviceLocationRecord[],
-    private locResolver: (cfi: string) => number | null,
+    /** Where a device's position is: its location and printed page, either null when unknown. */
+    private positionAt: (cfi: string) => { loc: number | null; page: string | null },
     private onSelect: (cfi: string) => void,
     private ownDeviceId?: string,
     private onCloseCallback?: () => void
@@ -36,9 +38,9 @@ export class DeviceLocationsModal {
       const nameEl = info.createDiv({ cls: 'orbis-dev-loc-name' });
       nameEl.createSpan({ text: d.deviceName || d.deviceId });
       if (isOwn) nameEl.createSpan({ text: t('device_locations_modal.this_device'), cls: 'orbis-dev-loc-own' });
-      const loc = this.locResolver(d.location);
-      const meta =
-        new Date(d.lastOpened).toLocaleString() + (loc != null ? ` · ${t('annotations_tab.loc_n', { n: loc })}` : '');
+      const at = this.positionAt(d.location);
+      const position = positionLabel(at.loc, at.page);
+      const meta = new Date(d.lastOpened).toLocaleString() + (position ? ` · ${position}` : '');
       info.createEl('small', { text: meta, cls: 'orbis-dev-loc-meta' });
       /**
        * **A plain button, not `mod-cta`.** Obsidian decides what a button looks like; the class this carries keeps

@@ -4,6 +4,7 @@
 // foliate in Obsidian agrees, the top of the page included.
 
 import {
+  annotationRowPositions,
   closeBooks,
   dropStoredPages,
   goToLocation,
@@ -247,6 +248,20 @@ export const pageNumberTests: E2eTest[] = [
       expect(
         back.length === made.length && back.every((m) => m.stored !== null && m.stored === m.now),
         `reopened, the marks stored ${JSON.stringify(back)}`
+      );
+
+      // The Annotations tab says the page, as the setting asks; with Locations, the location.
+      const rows = await page.run(annotationRowPositions);
+      expect(
+        rows.length >= 2 && rows.every((r, i) => r === `p. ${back[i].stored}`),
+        `the Annotations tab showed ${JSON.stringify(rows)} for pages ${JSON.stringify(back.map((m) => m.stored))}`
+      );
+      await page.run(setDeviceValue, 'pageNumbersOrLocations', 'locations');
+      await openIndexed(page, BOOK);
+      const locRows = await page.run(annotationRowPositions);
+      expect(
+        locRows.length >= 2 && locRows.every((r) => /^loc\. \d+$/.test(r)),
+        `with Locations it showed ${JSON.stringify(locRows)}`
       );
     },
   },

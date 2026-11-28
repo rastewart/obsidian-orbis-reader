@@ -1,5 +1,6 @@
 import { normalizePath, Platform, TFile } from 'obsidian';
 import { t } from '../i18n';
+import { positionLabel } from '../position-label';
 import { scanBacklinks } from '../progress';
 import { chapterKey, flattenTocWithDisambiguation, type TocItemLike } from '../toc-utils';
 import { applyMarkPreview, claimFocusSoon, onActivate, setSvgIcon, trapTab } from '../ui-utils';
@@ -596,8 +597,7 @@ export class ReaderPanels {
         setSvgIcon(icon, bm.kind === 'audio' ? AUDIO_BOOKMARK_ICON : READING_BOOKMARK_ICON);
         icon.setAttribute('aria-label', bm.kind === 'audio' ? t('tts.bookmark') : t('toolbar.bookmark_this_location'));
         const main = row.createDiv({ cls: 'orbis-saved-item-main' });
-        const locText = bm.loc != null ? `loc. ${bm.loc}` : '';
-        main.createDiv({ cls: 'orbis-saved-item-label', text: locText || bm.label });
+        main.createDiv({ cls: 'orbis-saved-item-label', text: positionLabel(bm.loc, bm.page) || bm.label });
         const del = row.createEl('button', { cls: 'orbis-saved-del', text: '×' });
         del.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -621,8 +621,8 @@ export class ReaderPanels {
           const row = container.createDiv({ cls: 'orbis-saved-item' });
           this.savedMark(row, hl);
           const main = row.createDiv({ cls: 'orbis-saved-item-main' });
-          if (hl.loc != null)
-            main.createDiv({ cls: 'orbis-saved-item-page', text: t('annotations_tab.loc_n', { n: hl.loc }) });
+          const at = positionLabel(hl.loc, hl.page);
+          if (at) main.createDiv({ cls: 'orbis-saved-item-page', text: at });
           main.createDiv({
             cls: 'orbis-saved-item-excerpt',
             text: hl.text.length > 100 ? hl.text.slice(0, 100) + '…' : hl.text,
@@ -644,8 +644,8 @@ export class ReaderPanels {
         const row = container.createDiv({ cls: 'orbis-saved-item' });
         this.savedMark(row, note);
         const main = row.createDiv({ cls: 'orbis-saved-item-main' });
-        if (note.loc != null)
-          main.createDiv({ cls: 'orbis-saved-item-page', text: t('annotations_tab.loc_n', { n: note.loc }) });
+        const at = positionLabel(note.loc, note.page);
+        if (at) main.createDiv({ cls: 'orbis-saved-item-page', text: at });
         main.createDiv({
           cls: 'orbis-saved-item-label',
           text: note.text.length > 80 ? note.text.slice(0, 80) + '…' : note.text,

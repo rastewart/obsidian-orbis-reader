@@ -14,6 +14,8 @@ import {
   type PageStart,
   pageAtCfi,
   pageAtChar,
+  pageLabelAt,
+  pageSourceOf,
   pagesInOrder,
   pageTargetsBySection,
   pageTotal,
@@ -35,6 +37,8 @@ interface Section {
 
 interface Opened {
   pageList: Array<{ label?: string; href?: string }> | null;
+  metadata?: { pageBreakSource?: unknown; source?: unknown };
+  opf?: Document;
   docs: Document[];
   bases: string[];
   sections: Section[];
@@ -47,10 +51,22 @@ async function open(file: string): Promise<Opened> {
     loadText: async (name: string) => (entries[name] ? decoder.decode(entries[name]) : null),
     loadBlob: async (name: string) => (entries[name] ? new Blob([entries[name]]) : null),
     getSize: (name: string) => entries[name]?.length ?? 0,
-  }).init()) as { pageList: Opened['pageList']; sections: Section[] };
+  }).init()) as {
+    pageList: Opened['pageList'];
+    sections: Section[];
+    metadata?: Opened['metadata'];
+    resources?: { opf?: Document };
+  };
   const docs = await Promise.all(book.sections.map((s) => s.createDocument()));
   const bases = book.sections.map((s, i) => s.cfi ?? cfiFake.fromIndex(i));
-  return { pageList: book.pageList, docs, bases, sections: book.sections };
+  return {
+    pageList: book.pageList,
+    docs,
+    bases,
+    sections: book.sections,
+    metadata: book.metadata,
+    opf: book.resources?.opf,
+  };
 }
 
 /** The page index as `LocationIndex` builds it, with a section lookup by path as its own does for an EPUB. */
@@ -317,5 +333,30 @@ describe('chapter pages', () => {
     expect(pageAtChar(pages, 199)).toBe(1);
     expect(pageAtChar(pages, 5000)).toBe(3);
     expect(pageAtChar([{ label: '1', cfi: '', char: 10 }], 5)).toBeNull();
+  });
+});
+
+describe('the printed edition and the page from a cache', () => {
+  it('reads the edition a book names, from EPUB 3 and EPUB 2', async () => {
+    const edition = 'Orbis Reader test edition, never printed, 2026';
+    for (const file of ['page-numbers.epub', 'page-numbers-ncx.epub']) {
+      const book = await open(file);
+      expect(pageSourceOf(book.opf, book.metadata), file).toBe(edition);
+    }
+    expect(pageSourceOf((await open('broken-page-list.epub')).opf)).toBeNull();
+    // foliate's reading, for a book whose package document is not to hand.
+    expect(pageSourceOf(null, { source: [{ value: ' A source ' }] })).toBe('A source');
+    expect(pageSourceOf(null, {})).toBeNull();
+  });
+
+  it('answers the page a position is on from a cached list, or nothing', () => {
+    const list: PageStart[] = [
+      { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 0 },
+      { label: '1', cfi: 'epubcfi(/6/6!)', char: 100 },
+    ];
+    expect(pageLabelAt(list, 'epubcfi(/6/4!/4/2/1:7)')).toBe('xii');
+    expect(pageLabelAt(list, 'epubcfi(/6/6!/4/8/1:3)')).toBe('1');
+    expect(pageLabelAt(list, 'epubcfi(/6/2!/4/2/1:0)')).toBeNull(); // the cover, before page xii
+    expect(pageLabelAt(undefined, 'epubcfi(/6/6!)')).toBeNull();
   });
 });

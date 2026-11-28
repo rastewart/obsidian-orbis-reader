@@ -481,6 +481,8 @@ export interface LocationsCache {
   // the characters of the book's text before it.
   // Written on every build, empty for a book without page numbers — see `page-index`.
   pages?: PageStart[];
+  // The printed edition those pages are from, when the book names it (`pageSourceOf`). Optional, read defensively.
+  pageSource?: string;
 }
 
 export async function readLocsCache(app: App, bookFile: TFile): Promise<LocationsCache | null> {
@@ -500,6 +502,7 @@ export async function readLocsCache(app: App, bookFile: TFile): Promise<Location
         )
       : [];
   }
+  if (data.pageSource !== undefined && typeof data.pageSource !== 'string') delete data.pageSource;
   return data as unknown as LocationsCache;
 }
 
@@ -516,6 +519,7 @@ export interface LocsCacheInput {
   anchorCharOffsets?: Map<string, number>;
   tocAnchorIds?: Map<string, string>;
   pages?: PageStart[];
+  pageSource?: string;
 }
 
 export async function saveLocsCache(app: App, bookFile: TFile, input: LocsCacheInput): Promise<void> {
@@ -540,6 +544,7 @@ export async function saveLocsCache(app: App, bookFile: TFile, input: LocsCacheI
   if (input.tocAnchorIds?.size) cache.tocAnchorIds = Object.fromEntries(input.tocAnchorIds.entries());
   // Kept when empty, as sectionHeadings is: "measured, none" is an answer.
   if (input.pages) cache.pages = input.pages;
+  if (input.pageSource) cache.pageSource = input.pageSource;
   await app.vault.adapter.write(locsCacheFilePath(bookFile), JSON.stringify(cache, null, 2));
 }
 

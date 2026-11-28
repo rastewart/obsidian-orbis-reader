@@ -224,6 +224,8 @@ const en = {
   'annotations_tab.notes': 'Notes',
   'annotations_tab.none_yet': 'None yet',
   'annotations_tab.loc_n': 'loc. {{n}}',
+  // A printed edition's page, as the book labels it (`xii`, `12`). `p.` as in the progress indicator.
+  'annotations_tab.page_n': 'p. {{n}}',
   'stats_tab.reading_speed': 'Reading speed',
   'stats_tab.estimated_reading_speed': 'Estimated reading speed',
   'stats_tab.n_wpm': '{{n}} wpm',
@@ -3764,6 +3766,8 @@ const en = {
    * literals sit in `parts.push(...)` rather than at the sink, which receives an already-joined string, and
    * `looksLikeProse` rejects a bare lowercase word like `highlight`, which is exactly the shape such a plural has.
    */
+  // The printed edition a book's page numbers come from, as the book names it. See docs/design/page-numbers.md.
+  'orbis_data_view.page_numbers_from': 'Page numbers from {{source}}',
   'orbis_data_view.count_bookmarks': '{{count}} bookmarks',
   'orbis_data_view.count_bookmarks_one': '1 bookmark',
   'orbis_data_view.count_selections': '{{count}} passage selections',

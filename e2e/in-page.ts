@@ -281,6 +281,21 @@ export async function storedPages(): Promise<{ stored: string | null; now: strin
   return [...marks, ...bookmarks];
 }
 
+/** The positions the Annotations tab shows for the open book's passage selections, as their rows say them. */
+export async function annotationRowPositions(): Promise<string[]> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    contentEl: HTMLElement;
+    openPanel(tab: string): void;
+    closePanel(): void;
+  };
+  view.openPanel('saved');
+  await new Promise((r) => setTimeout(r, 500));
+  const rows = Array.from(view.contentEl.querySelectorAll('.orbis-saved-item-page')).map((el) => el.textContent ?? '');
+  view.closePanel();
+  return rows;
+}
+
 /** Takes the stored page off every passage selection in the open book and saves it, as an older version would. */
 export async function dropStoredPages(): Promise<void> {
   const app = (window as unknown as { app: PageApp }).app;

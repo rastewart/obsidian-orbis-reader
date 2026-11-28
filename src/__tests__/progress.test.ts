@@ -678,9 +678,11 @@ describe('LocationsCache round trip', () => {
         { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 120 },
         { label: '1', cfi: 'epubcfi(/6/6!)', char: 900 },
       ],
+      pageSource: 'The first printing, 1999',
     });
     const cache = await readLocsCache(app, file);
     expect(cache).not.toBeNull();
+    expect(cache!.pageSource).toBe('The first printing, 1999');
     expect(cache!.version).toBe(9);
     expect(cache!.totalLocs).toBe(100);
     expect(cache!.locNavCache).toEqual({ '1': 'epubcfi(a)' });

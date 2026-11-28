@@ -115,6 +115,7 @@ import { NavSuppressor } from './reader/NavSuppressor';
 import { NotesExporter } from './reader/NotesExporter';
 import { watchBookChanges } from './reader/orbis-file-watch';
 import type { PanelsHost } from './reader/PanelsHost';
+import { pageLabelAt } from './reader/page-index';
 import { keepPictureAspect } from './reader/picture-aspect';
 import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext';
 import { ReaderDom } from './reader/ReaderDom';
@@ -3671,7 +3672,7 @@ export class OrbisReaderView
     new DeviceLocationsModal(
       this,
       devices,
-      (cfi) => this.getLocForCfi(cfi),
+      (cfi) => ({ loc: this.getLocForCfi(cfi), page: this.pageForCfi(cfi)?.label ?? null }),
       (cfi) => this.navigateToCfi(cfi),
       ownId
     ).open();
@@ -4482,8 +4483,10 @@ export class OrbisReaderView
     // ready (the live index requires the first relocate event, which fires after view.open).
     const locsCache = await readLocsCache(this.app, file);
     const cachedStarts = locsCache ? locStartsOf(locsCache.locNavCache) : [];
-    const modalLocResolver = (cfi: string): number | null =>
-      this.locIndex.isReady ? this.getLocForCfi(cfi) : locAtCfi(cachedStarts, cfi);
+    const modalLocResolver = (cfi: string) =>
+      this.locIndex.isReady
+        ? { loc: this.getLocForCfi(cfi), page: this.pageForCfi(cfi)?.label ?? null }
+        : { loc: locAtCfi(cachedStarts, cfi), page: pageLabelAt(locsCache?.pages, cfi) };
 
     const showDeviceModal = (devices: DeviceLocationRecord[]) => {
       new DeviceLocationsModal(

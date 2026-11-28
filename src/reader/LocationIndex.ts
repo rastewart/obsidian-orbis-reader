@@ -15,7 +15,14 @@ import { readLocsCache, saveLocation, saveLocsCache } from '../progress';
 import type { LocationIndexHost } from './LocationIndexHost';
 import { type LocStarts, locAtCfi, locStartsOf } from './loc-lookup';
 import { computeLocWordCounts, computeSectionLocInfo, locAtChar } from './location-math';
-import { type PageStart, type PageTarget, pagesInOrder, pageTargetsBySection, placePageTargets } from './page-index';
+import {
+  type PageStart,
+  type PageTarget,
+  pageSourceOf,
+  pagesInOrder,
+  pageTargetsBySection,
+  placePageTargets,
+} from './page-index';
 import type { ReaderContext } from './ReaderContext';
 import type { StatsTocItem } from './StatsHost';
 
@@ -28,6 +35,10 @@ type FoliateBook = {
   resolveHref?(href: string): unknown;
   /** A printed edition's page numbers, EPUB only: the nav document's `page-list`, or the NCX's `<pageList>`. */
   pageList?: ReadonlyArray<{ label?: unknown; href?: unknown }> | null;
+  /** Where the page numbers come from, when the book says (`pageSourceOf`): its package document, and foliate's
+   *  reading of it. */
+  resources?: { opf?: Document };
+  metadata?: { pageBreakSource?: unknown; source?: unknown };
 };
 
 /** An element finder per contents entry, by section — the entries only foliate can place. */
@@ -321,6 +332,10 @@ export class LocationIndex {
         anchorCharOffsets: this.anchorCharOffsets,
         tocAnchorIds: this.tocAnchorIds,
         pages: this.pages,
+        // The edition the page numbers are from, for reading data, which reads this file rather than the book.
+        pageSource: this.pages.length
+          ? (pageSourceOf(this.foliateBook()?.resources?.opf, this.foliateBook()?.metadata) ?? undefined)
+          : undefined,
       });
     }
     this.host.indexReady();

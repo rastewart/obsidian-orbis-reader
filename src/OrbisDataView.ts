@@ -7,6 +7,7 @@ import type { TranslationKey } from './i18n/en';
 import { renderGeneratedCover } from './library/generated-cover';
 import { navigateWhenReady } from './OrbisReaderView';
 import { writeFolderReadme } from './orbis-readme';
+import { positionLabel } from './position-label';
 import {
   Bookmark,
   Highlight,
@@ -22,6 +23,7 @@ import {
 import { inReadingOrder, markCfi } from './reader/cfi-sort';
 import { logToLibrary } from './reader/DebugLog';
 import { locAtCfi, locStartsOf } from './reader/loc-lookup';
+import { pageLabelAt } from './reader/page-index';
 import { trimmedMeanWpm, WPM_MIN_SAMPLES } from './reader/stats-math';
 import { IOrbisReaderPlugin } from './settings';
 import { bookPathForOrbisFile } from './sidecar-names';
@@ -316,6 +318,13 @@ export class OrbisDataView extends FileView {
         readAllDeviceLocations(this.app, bookFile),
         readLocsCache(this.app, bookFile),
       ]);
+      // The printed edition the page numbers are from, for a reader who cites them — when the book names it.
+      if (locsCache?.pages?.length && locsCache.pageSource) {
+        header.createDiv({
+          text: t('orbis_data_view.page_numbers_from', { source: locsCache.pageSource }),
+          cls: 'orbis-data-summary-line',
+        });
+      }
       if (locations.length > 0) {
         const section = header.createDiv({ cls: 'orbis-data-devices' });
         section.createEl('h3', { text: t('orbis_data_view.reading_activity'), cls: 'orbis-data-section-hdr' });
@@ -332,11 +341,13 @@ export class OrbisDataView extends FileView {
           row.createEl('td', { text: locItem.deviceName || locItem.deviceId });
           row.createEl('td', { text: formatDate(locItem.lastOpened) });
           const loc = locFromCfi(locItem.location, locsCache);
+          // The page from the cached page list, as the location comes from the cached locations: no book need be open.
+          const page = pageLabelAt(locsCache?.pages, locItem.location);
           const pageTd = row.createEl('td');
           if (locItem.location) {
             const pageLink = pageTd.createEl('a', {
-              // `annotations_tab.loc_n` — the same words the Annotations tab's rows use, rather than a second copy built here.
-              text: loc != null ? t('annotations_tab.loc_n', { n: loc }) : t('orbis_data_view.unknown'),
+              // The same words the Annotations tab's rows use (`positionLabel`), rather than a second copy built here.
+              text: positionLabel(loc, page) || t('orbis_data_view.unknown'),
               cls: 'orbis-data-page-link',
             });
             // An anchor with no href is a div wearing a hat: focusable and Enter-operable only once we say so.
@@ -399,8 +410,7 @@ export class OrbisDataView extends FileView {
         const bm = item as Bookmark;
         const main = row.createDiv({ cls: 'orbis-saved-item-main' });
         if (bm.chapter) main.createDiv({ cls: 'orbis-saved-chapter-hdr', text: bm.chapter });
-        const locText = bm.loc != null ? `loc. ${bm.loc}` : '';
-        main.createDiv({ cls: 'orbis-saved-item-label', text: locText || bm.label });
+        main.createDiv({ cls: 'orbis-saved-item-label', text: positionLabel(bm.loc, bm.page) || bm.label });
       } else if (type === 'highlight') {
         const hl = item as Highlight;
         const swatch = row.createDiv({ cls: 'orbis-saved-swatch' });
@@ -408,8 +418,8 @@ export class OrbisDataView extends FileView {
         swatch.addClass('orbis-swatch');
         const main = row.createDiv({ cls: 'orbis-saved-item-main' });
         if (hl.chapter) main.createDiv({ cls: 'orbis-saved-chapter-hdr', text: hl.chapter });
-        if (hl.loc != null)
-          main.createDiv({ cls: 'orbis-saved-item-page', text: t('annotations_tab.loc_n', { n: hl.loc }) });
+        const at = positionLabel(hl.loc, hl.page);
+        if (at) main.createDiv({ cls: 'orbis-saved-item-page', text: at });
         main.createDiv({
           cls: 'orbis-saved-item-excerpt',
           text: hl.text.length > 100 ? hl.text.slice(0, 100) + '…' : hl.text,
@@ -422,8 +432,8 @@ export class OrbisDataView extends FileView {
         swatch.toggleClass('has-no-color', !note.color);
         const main = row.createDiv({ cls: 'orbis-saved-item-main' });
         if (note.chapter) main.createDiv({ cls: 'orbis-saved-chapter-hdr', text: note.chapter });
-        if (note.loc != null)
-          main.createDiv({ cls: 'orbis-saved-item-page', text: t('annotations_tab.loc_n', { n: note.loc }) });
+        const at = positionLabel(note.loc, note.page);
+        if (at) main.createDiv({ cls: 'orbis-saved-item-page', text: at });
         main.createDiv({
           cls: 'orbis-saved-item-label',
           text: note.text.length > 80 ? note.text.slice(0, 80) + '…' : note.text,
