@@ -112,7 +112,7 @@ export const PAGE_BREAK_CSS = `
 }`;
 
 /** The device settings that turn the markers on: the toggle, and anything but **Locations**. */
-export function pageBreaksWanted(): boolean {
+function pageBreaksWanted(): boolean {
   return deviceSetting('showPageBreaks') && deviceSetting('pageNumbersOrLocations') !== 'locations';
 }
 
