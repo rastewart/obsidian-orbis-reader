@@ -43,6 +43,9 @@ const RIGHT: Slot[] = [
 ];
 
 const OVERFLOWED = 'orbis-toolbar-overflowed';
+/** The chip with its side padding trimmed (`.orbis-location-tight`), and that padding, both sides together. */
+const TIGHT = 'orbis-location-tight';
+const TIGHT_PADDING = 4;
 
 /**
  * How many buttons each side keeps: as many as fit in half of what the indicator leaves. All of them when there is
@@ -51,6 +54,24 @@ const OVERFLOWED = 'orbis-toolbar-overflowed';
 export function buttonsPerSide(width: number, reserve: number, button: number): number {
   if (!(button > 0) || !(width > 0)) return Number.POSITIVE_INFINITY;
   return Math.max(0, Math.floor((width - Math.max(0, reserve)) / (2 * button)));
+}
+
+/**
+ * How many buttons each side keeps, and whether the chip's side padding is trimmed to make room for them. The padding
+ * only widens the label's tap area, and the buttons have empty padding of their own beside it, so trimming it is
+ * better than moving a button: it is trimmed when that keeps one more on each side, and not otherwise. On a 367px
+ * phone, `📖 loc. 531 of 531` (134px of text) with its 20px of padding left room for 2 a side; with 4px, for 3.
+ */
+export function fitToolbar(
+  width: number,
+  labelText: number,
+  padding: number,
+  button: number
+): { keep: number; tight: boolean } {
+  const full = buttonsPerSide(width, labelText > 0 ? labelText + padding : 0, button);
+  if (labelText <= 0) return { keep: full, tight: false };
+  const tight = buttonsPerSide(width, labelText + TIGHT_PADDING, button);
+  return tight > full ? { keep: tight, tight: true } : { keep: full, tight: false };
 }
 
 /** The toolbar's buttons, as the view holds them: the left group and the right group, in the order they are built. */
@@ -77,7 +98,14 @@ export class ToolbarOverflow {
   /** The widest labels the last layout kept room for, to lay out again when they change (`refresh`). */
   private labelsKey: string | null = null;
   /** What the last layout measured, for the debug log and the e2e tests. */
-  lastLayout: { width: number; reserve: number; button: number; keep: number; labels: string[] } | null = null;
+  lastLayout: {
+    width: number;
+    reserve: number;
+    button: number;
+    keep: number;
+    tight: boolean;
+    labels: string[];
+  } | null = null;
 
   constructor(
     private readonly toolbar: HTMLElement,
@@ -123,14 +151,17 @@ export class ToolbarOverflow {
     const width = this.toolbar.clientWidth - Number.parseFloat(bar.paddingLeft) - Number.parseFloat(bar.paddingRight);
     const labels = this.indicator.widestLabels();
     this.labelsKey = labels.join('\n');
-    const reserve = this.reserve(labels);
-    const keep = buttonsPerSide(width, reserve, this.buttonWidth);
+    const { text, padding } = this.labelWidth(labels);
+    const { keep, tight } = fitToolbar(width, text, padding, this.buttonWidth);
+    this.indicator.chipElement?.toggleClass(TIGHT, tight);
     const outerFirst = [left.filter(shown), right.filter(shown).reverse()];
     for (const side of outerFirst) for (const p of side.slice(keep)) p.el.addClass(OVERFLOWED);
-    this.lastLayout = { width, reserve, button: this.buttonWidth, keep, labels };
+    const reserve = text > 0 ? text + (tight ? TIGHT_PADDING : padding) : 0;
+    this.lastLayout = { width, reserve, button: this.buttonWidth, keep, tight, labels };
     this.log(
-      `toolbar: ${Math.round(width)}px, label room ${Math.round(reserve)}px for "${labels.join('" "')}", ` +
-        `button ${Math.round(this.buttonWidth)}px → ${keep === Number.POSITIVE_INFINITY ? 'all' : keep} a side`
+      `toolbar: ${Math.round(width)}px, label ${Math.round(text)}px + ${tight ? TIGHT_PADDING : Math.round(padding)}px ` +
+        `padding${tight ? ' (trimmed)' : ''} for "${labels.join('" "')}", button ${Math.round(this.buttonWidth)}px → ` +
+        `${keep === Number.POSITIVE_INFINITY ? 'all' : keep} a side`
     );
   }
 
@@ -143,19 +174,25 @@ export class ToolbarOverflow {
     if (this.indicator.widestLabels().join('\n') !== this.labelsKey) this.layout();
   }
 
-  /** The indicator's widest label, as the chip draws it, padding included; nothing when the indicator is hidden. */
-  private reserve(labels: readonly string[]): number {
+  /**
+   * The indicator's widest label, in the chip's own font: the text's width and the chip's full side padding. Nothing
+   * when the indicator is hidden.
+   */
+  private labelWidth(labels: readonly string[]): { text: number; padding: number } {
     const chip = this.indicator.chipElement;
-    if (!chip || !deviceSetting('showProgressIndicator')) return 0;
+    if (!chip || !deviceSetting('showProgressIndicator')) return { text: 0, padding: 0 };
     const probe = this.toolbar.createSpan({ cls: `${chip.className} orbis-toolbar-probe` });
     probe.removeClass('orbis-location-hidden');
+    probe.removeClass(TIGHT);
+    const style = getComputedStyle(probe);
+    const padding = Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight);
     let widest = 0;
     for (const label of labels) {
       probe.textContent = label;
-      widest = Math.max(widest, probe.getBoundingClientRect().width);
+      widest = Math.max(widest, probe.getBoundingClientRect().width - padding);
     }
     probe.remove();
-    return widest;
+    return { text: Math.max(0, widest), padding };
   }
 
   /** The buttons not on the toolbar — moved for room, or hidden in settings — in toolbar order. */

@@ -9543,3 +9543,10 @@ body.orbis-inset-debug .orbis-focus-progress {
   left: 0;
   top: 0;
 }
+/* The chip with its side padding trimmed, when that keeps one more toolbar button on each side — see `fitToolbar`. The
+   padding only widens the tap area, and the label keeps its height; the buttons beside it have empty padding of their
+   own, so the text still has clear space around it. */
+.orbis-toolbar .orbis-location.orbis-location-tight {
+  padding-left: 2px;
+  padding-right: 2px;
+}

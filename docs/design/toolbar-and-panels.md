@@ -40,6 +40,11 @@ label. The buttons that do not fit move to the ⋯ menu.
   the toolbar changes only with the window, the book (when its index comes up) or the settings.
 - **Equal on both sides.** The label is centered, so each side has half of what it leaves. Each side keeps
   `buttonsPerSide(width, reserve, button)` buttons.
+- **The chip's padding gives way before a button does** (`fitToolbar`). Its 10px of side padding only widens the tap
+  area, and the buttons beside it have empty padding of their own, so when trimming it to 2px keeps one more button on
+  each side, it is trimmed (`.orbis-location-tight`). On a 367px Android phone, `📖 loc. 531 of 531` is 134px of text:
+  with 20px of padding there was room for 2 a side, with 4px for 3. Each layout writes its numbers to the debug log
+  (`toolbar: …`).
 - **Nearest the label first.** A side keeps its buttons from the outer edge in, so Listen and Note icons go first:
   that is the room the label grows into. The order is fixed; there is no reordering. A reader who wants a button kept
   hides another, which stays in the ⋯ menu.

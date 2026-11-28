@@ -18,7 +18,7 @@ vi.mock('../device-settings', () => ({ deviceSetting: (key: string) => settings[
 
 augmentDom();
 
-const { buttonsPerSide, ToolbarOverflow } = await import('../reader/ToolbarOverflow');
+const { buttonsPerSide, fitToolbar, ToolbarOverflow } = await import('../reader/ToolbarOverflow');
 const { widestLocLabels } = await import('../reader/stats-math');
 
 describe('buttonsPerSide', () => {
@@ -32,6 +32,22 @@ describe('buttonsPerSide', () => {
     expect(buttonsPerSide(200, 260, 33)).toBe(0);
     expect(buttonsPerSide(410, 150, 0)).toBe(Number.POSITIVE_INFINITY);
     expect(buttonsPerSide(0, 150, 33)).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe('fitToolbar', () => {
+  it('trims the chip padding when that keeps one more button a side, as on a 367px Android phone', () => {
+    // From the phone's debug log: 367px, `📖 loc. 531 of 531` 134px of text and 20px of padding, 37px buttons.
+    expect(fitToolbar(367, 134, 20, 37)).toEqual({ keep: 3, tight: true });
+  });
+
+  it('leaves the padding when trimming it would not keep another button', () => {
+    expect(fitToolbar(900, 134, 20, 37)).toEqual({ keep: 10, tight: false }); // room to spare
+    expect(fitToolbar(330, 134, 20, 37)).toEqual({ keep: 2, tight: false }); // 2 a side either way
+  });
+
+  it('keeps no room for a hidden indicator', () => {
+    expect(fitToolbar(367, 0, 20, 37)).toEqual({ keep: 4, tight: false });
   });
 });
 
