@@ -2592,7 +2592,7 @@ const en = {
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
   'toolbar_page.page_numbers_lead':
-    'For an EPUB book that has the page numbers of a printed edition. A book without them shows locations.',
+    'Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations.',
   'toolbar_page.page_numbers_or_locations_desc': 'What the progress indicator, the contents and the Go to bar show.',
   'toolbar_page.show_page_numbers': 'Page numbers',
   'toolbar_page.show_locations': 'Locations',

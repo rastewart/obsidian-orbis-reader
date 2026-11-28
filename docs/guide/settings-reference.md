@@ -235,7 +235,7 @@ The **Read in Orbis Reader** row on the **Reading behavior** page shows the sele
 
 ### Page numbers
 
-For an EPUB book that has the page numbers of a printed edition. A book without them shows locations. These settings are available whether or not the progress indicator is shown.
+Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations. These settings are available whether or not the progress indicator is shown.
 
 | Setting | What it does |
 |---|---|

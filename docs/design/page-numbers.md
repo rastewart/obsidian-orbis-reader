@@ -142,8 +142,9 @@ says.
 It is a device setting, like the modes it governs (`progressModes`). It has a section of its own, rather than a row
 among the indicator's, because it governs more than the indicator: the contents' page numbers, which way Go to opens
 and the page breaks in the text. Inside the indicator's section it was hidden with the indicator, and those went out
-of reach with it. The section opens with a sentence saying which books it is about, once rather than on each row: *For an EPUB book
-that has the page numbers of a printed edition. A book without them shows locations.* It comes
+of reach with it. The section opens with a sentence saying which books it is about, once rather than on each row: *Some books have
+the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show
+locations.* It comes
 before the indicator's section, being the wider of the two. **Show page breaks in the text** is its last row, hidden
 with **Locations**.
 
