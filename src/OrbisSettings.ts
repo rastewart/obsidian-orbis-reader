@@ -3679,6 +3679,7 @@ export class OrbisSettings extends PluginSettingTab {
 
   toolbarItems(): SettingDefinitionItem[] {
     return [
+      leadRow(t('toolbar_page.hidden_in_menu')), // where a hidden button goes — see `ToolbarOverflow`
       this.buttonToggle('showTocButton', t('toolbar_page.show_navigator'), 'toc'),
       this.buttonToggle('showSearchButton', t('toolbar_page.show_search_button'), 'search'),
       this.buttonToggle('showBookmarkButton', t('toolbar_page.show_bookmark_button'), 'bookmark'),

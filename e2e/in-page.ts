@@ -1522,6 +1522,52 @@ export function pageBreaksShown(): {
   return { marks, text: docs.map((d) => d.body?.textContent ?? '').join('\n') };
 }
 
+/**
+ * Narrows (or widens) the open book's reader to `width` CSS pixels, as a phone would have it, and waits for the
+ * toolbar to lay itself out again. Null puts the reader back to the pane's width.
+ */
+export async function setReaderWidth(width: number | null): Promise<void> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as { contentEl: HTMLElement };
+  if (!view) throw new Error('no book is open');
+  view.contentEl.style.width = width == null ? '' : `${width}px`;
+  view.contentEl.style.maxWidth = width == null ? '' : `${width}px`;
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+/**
+ * The toolbar as it is drawn: the buttons on each side that are on screen, by name; the buttons the ⋯ menu offers;
+ * and whether the progress indicator overlaps any button.
+ */
+export function toolbarShows(): { left: string[]; right: string[]; menu: string[]; overlap: boolean } {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    contentEl: HTMLElement;
+    toolbarOverflow: { notOnToolbar(): { title: string }[] } | null;
+  };
+  if (!view) throw new Error('no book is open');
+  const onScreen = (el: Element) => el.getClientRects().length > 0;
+  const names = (side: string) =>
+    Array.from(view.contentEl.querySelectorAll(`.orbis-toolbar-${side} > button`))
+      .filter(onScreen)
+      .map((b) => b.getAttribute('aria-label') ?? '');
+  const chip = view.contentEl.querySelector('.orbis-toolbar .orbis-loc-label')?.getBoundingClientRect();
+  const overlap = Array.from(
+    view.contentEl.querySelectorAll('.orbis-toolbar-left > button, .orbis-toolbar-right > button')
+  )
+    .filter(onScreen)
+    .some((b) => {
+      const r = b.getBoundingClientRect();
+      return !!chip && r.left < chip.right - 0.5 && r.right > chip.left + 0.5;
+    });
+  return {
+    left: names('left'),
+    right: names('right'),
+    menu: view.toolbarOverflow?.notOnToolbar().map((i) => i.title) ?? [],
+    overlap,
+  };
+}
+
 /** Sends a key press to the book's page, as a keyboard does with the book focused. */
 export function pressInBook(key: string): void {
   const app = (window as unknown as { app: PageApp }).app;

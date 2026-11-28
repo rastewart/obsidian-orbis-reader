@@ -127,6 +127,7 @@ import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
 import { SentenceSelection } from './reader/SentenceSelection';
 import type { StatsHost } from './reader/StatsHost';
 import type { SentenceMove } from './reader/sentence-cursor';
+import { ToolbarOverflow } from './reader/ToolbarOverflow';
 import { TtsController } from './reader/TtsController';
 import type { LiveVoiceOverride, TtsHost, VoiceInfo } from './reader/TtsHost';
 import { observeTheme } from './reader/theme-watch';
@@ -351,6 +352,7 @@ export class OrbisReaderView
   public filterWrapperEl: HTMLElement | null = null;
   private tocBtn: HTMLButtonElement | null = null;
   private annotationsBtn: HTMLButtonElement | null = null;
+  private toolbarOverflow: ToolbarOverflow | null = null;
   public displayStyleBtn: HTMLButtonElement | null = null;
 
   focusBtn: HTMLButtonElement | null = null;
@@ -450,6 +452,7 @@ export class OrbisReaderView
     this.restampLocs();
     this.stats.updateLocLabel();
     this.showTocPageNumbers();
+    this.toolbarOverflow?.layout(); // the totals the indicator keeps room for are the index's now
   }
 
   /** The contents' page numbers, as the book and the setting allow — see `ReaderPanels.showTocPageNumbers`. */
@@ -780,6 +783,7 @@ export class OrbisReaderView
   onPaneMenu(menu: Menu, source: string): void {
     super.onPaneMenu(menu, source);
     if (source === 'more-options') {
+      this.toolbarOverflow?.addMenuItems(menu); // the buttons not on the toolbar — see `ToolbarOverflow`
       /**
        * ── One group per feature, and nothing grouped by shape ────────────────
        *
@@ -1008,6 +1012,7 @@ export class OrbisReaderView
     // Faded out rather than removed: a hidden arrow still turns the page from where it was. See `.orbis-nav-hidden`.
     this.prevBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
     this.nextBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
+    this.toolbarOverflow?.layout(); // what fits beside the indicator follows what is shown
   }
 
   toggleDisplayMenu() {
@@ -1305,6 +1310,9 @@ export class OrbisReaderView
   }
   pageTotal(): number | null {
     return this.bookPages.total();
+  }
+  longestPageLabel(): string | null {
+    return this.bookPages.longestLabel();
   }
   chapterPageSpan(href: string, nextHref: string | undefined): { first: number; last: number } | null {
     return this.bookPages.chapterSpan(href, nextHref);
@@ -3858,8 +3866,12 @@ export class OrbisReaderView
 
     // Debug button
 
-    // Apply initial toolbar visibility from settings
-    this.applyToolbarVisibility();
+    this.toolbarOverflow?.dispose();
+    this.toolbarOverflow = new ToolbarOverflow(toolbar, this.stats, {
+      left: () => [this.tocBtn, this.search.toolbarButton, this.bookmarkCtl.button, this.tts.toolbarButton],
+      right: () => [this.annot.noteIcons.toggleButton, this.displayStyleBtn, this.annotationsBtn, this.focusBtn],
+    });
+    this.applyToolbarVisibility(); // from settings; it lays the toolbar out too
   }
 
   private buildSearchBar(): void {
@@ -4861,6 +4873,7 @@ export class OrbisReaderView
   }
 
   onunload(): void {
+    this.toolbarOverflow?.dispose();
     if (this.focusMode) this.focus.toggle();
     this.panels.dispose();
     this.search.forgetAnnotations();

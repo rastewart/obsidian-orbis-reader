@@ -15,9 +15,11 @@ function section(body: string, css = ''): Document {
   const frame = document.createElement('iframe');
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
-  doc.open();
-  doc.write(`<html><head><style>${css}</style></head><body>${body}</body></html>`);
-  doc.close();
+  const style = doc.createElement('style');
+  style.textContent = css;
+  doc.head.appendChild(style);
+  const parsed = new DOMParser().parseFromString(`<body>${body}</body>`, 'text/html');
+  doc.body.replaceChildren(...Array.from(parsed.body.childNodes, (n) => doc.importNode(n, true)));
   return doc;
 }
 

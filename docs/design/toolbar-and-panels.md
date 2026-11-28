@@ -27,6 +27,29 @@ Buttons are grouped by kind: content actions (Contents, Search, Bookmark) on the
 
 All flags live in `OrbisPluginSettings` (synced via `data.json`) and are applied by `applyToolbarVisibility()`, which toggles direct element references (`this.tocBtn`, `this.focusBtn`, etc.) — unaffected by which grid group a given button's element lives in.
 
+### Buttons that do not fit
+
+`ToolbarOverflow` (`src/reader/ToolbarOverflow.ts`). On a narrow screen, with the progress indicator on, eight buttons
+and a label such as `📖 loc. 1,234 of 5,678` do not fit, and the side groups, which cannot shrink, overlapped the
+label. The buttons that do not fit move to the ⋯ menu.
+
+- **Room for the widest label, not the current one.** `widestLocLabels` gives the longest label each stop in the cycle
+  can show in this book: the position at the total, a chapter as long as the book, 100%, 99 hours, the longest page
+  label. The toolbar keeps room for the widest, measured in the chip's own font and padding. Measured against the
+  current label, buttons would come and go as the numbers grew and as the reader tapped through the modes; this way
+  the toolbar changes only with the window, the book (when its index comes up) or the settings.
+- **Equal on both sides.** The label is centered, so each side has half of what it leaves. Each side keeps
+  `buttonsPerSide(width, reserve, button)` buttons.
+- **Nearest the label first.** A side keeps its buttons from the outer edge in, so Listen and Note icons go first:
+  that is the room the label grows into. The order is fixed; there is no reordering. A reader who wants a button kept
+  hides another, which stays in the ⋯ menu.
+- **Everything not on the toolbar is in the ⋯ menu**, first in it, in toolbar order: moved for room, or hidden in
+  settings. Each item clicks its button (`el.click()`), so it does exactly what the button does; a toggle (Note icons)
+  shows its state with a check, and Bookmark's label already says add or remove.
+- **A class, not inline display** (`.orbis-toolbar-overflowed`), so it and the settings toggles never undo each
+  other. Laid out by a `ResizeObserver` on the toolbar, by `applyToolbarVisibility`, and when the index is up.
+- With the indicator hidden, nothing is kept for it, and all eight fit on a phone.
+
 ### Display Style menu
 
 The palette-icon button (`displayStyleBtn`) opens a two-level popup menu built by `buildDisplayMenu()` in `display-menu.ts`. The menu wrapper (`div.orbis-display-menu-wrapper`) is appended directly to the toolbar as an absolutely-positioned element (`position:absolute; top:100%; left:0; width:100%`), so it isn't part of the 3-column grid layout.

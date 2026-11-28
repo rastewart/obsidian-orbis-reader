@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import type { ProgressMode, ProgressStop } from '../settings';
+import type { PageDisplay, ProgressMode, ProgressStop } from '../settings';
 import type { StatsTocItem } from './StatsHost';
 
 /**
@@ -466,4 +466,42 @@ export function formatLocLabel(mode: number, s: LocLabelState): string {
     default:
       return NO_VALUE_YET;
   }
+}
+
+/** What the widest labels are worked out from: the book's totals, as far as they are known. */
+export interface WidestLabelBook {
+  /** Locations in the book; unknown before foliate or the index has counted them. */
+  locTotal: number | null;
+  /** "Of N" for the book's pages, and its longest page label; null for a book without page numbers. */
+  pageTotal: number | null;
+  longestPageLabel: string | null;
+  pageDisplay: PageDisplay;
+}
+
+/**
+ * The longest label each stop in the cycle can show in this book, so the toolbar can keep room for the widest
+ * (`ToolbarOverflow`) and leave its buttons where they are as the numbers change: `loc. 99` turning into `loc. 100`
+ * must not push a button off the toolbar partway through a chapter.
+ *
+ * Every number is the largest it can be: the current position at the total, a chapter as long as the book, 100%,
+ * and 99 hours to go. Until the locations are counted, four digits stand in for them.
+ */
+export function widestLocLabels(enabledRealIds: readonly ProgressMode[], book: WidestLabelBook): string[] {
+  const loc = book.locTotal && book.locTotal > 0 ? book.locTotal : 9999;
+  const pages = book.pageTotal != null && book.pageTotal > 0 && !!book.longestPageLabel;
+  const total = book.pageTotal ?? 0;
+  const state: LocLabelState = {
+    fraction: 1,
+    location: { current: loc, total: loc },
+    chapterProgress: { loc, total: loc, pct: 100 },
+    wpm: 1,
+    wordsRemainingBook: 99 * 60 + 59,
+    wordsRemainingChapter: 99 * 60 + 59,
+    positions: pages && book.pageDisplay === 'pages' ? 'pages' : 'locations',
+    page: pages ? { label: book.longestPageLabel as string, total } : null,
+    chapterPage: pages ? { n: total, total } : null,
+  };
+  return cycleStops(enabledRealIds, pages && book.pageDisplay === 'both')
+    .map((stop) => formatLocLabel(LOC_MODE_MAP.indexOf(stop), state))
+    .filter((label) => label.length > 0);
 }

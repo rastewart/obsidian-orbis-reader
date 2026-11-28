@@ -26,6 +26,7 @@ import {
   spokenLocLabel,
   trimmedMeanWpm,
   WPM_MIN_SAMPLES,
+  widestLocLabels,
 } from './stats-math';
 
 /**
@@ -103,6 +104,21 @@ export class ReadingStats {
     this.locMode = mode;
     if (persist) this.host.persistProgressMode(persist);
     this.updateLocLabel();
+  }
+
+  /** The longest label each stop in the cycle can show in this book: what the toolbar keeps room for. */
+  widestLabels(): string[] {
+    return widestLocLabels(this.enabledRealIds(), {
+      locTotal: this.ctx.lastLocation?.total ?? null,
+      pageTotal: this.host.pageTotal(),
+      longestPageLabel: this.host.longestPageLabel(),
+      pageDisplay: this.host.pageDisplay,
+    });
+  }
+
+  /** The chip, for the toolbar to measure against. */
+  get chipElement(): HTMLElement | null {
+    return this.locLabel;
   }
 
   /** Whether the cycle has its page stops: the setting is Both, and the book has page numbers. */

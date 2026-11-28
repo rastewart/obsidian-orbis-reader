@@ -35,6 +35,7 @@ import { recordsTests } from './tests/records';
 import { resilienceTests } from './tests/resilience';
 import { searchTests } from './tests/search';
 import { syncTests } from './tests/sync';
+import { toolbarTests } from './tests/toolbar';
 import { whatsNewTests } from './tests/whats-new';
 
 // The commands run last: a command can change a setting, and the other tests start from the defaults.
@@ -42,6 +43,7 @@ const ALL: E2eTest[] = [
   ...bookTests,
   ...placeTests,
   ...pageNumberTests,
+  ...toolbarTests,
   ...navigationTests,
   ...notesTests,
   ...marksTests,

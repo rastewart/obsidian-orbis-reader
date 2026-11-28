@@ -32,6 +32,15 @@ The toolbar is at the top of the reader. To hide a button, go to **Settings → 
 
 On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panels or command palette, not on a bar under it.
 
+### Buttons that are not on the toolbar
+
+A button that is not on the toolbar is in the reader's **⋯** menu, at the top. That includes:
+
+- A button that you hide in **Settings → Orbis Reader → Appearance → Toolbar**.
+- A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
+
+On a narrow screen, each side of the toolbar keeps the same number of buttons, and the buttons next to the progress indicator move first. To keep a button on the toolbar, hide another one. The hidden button stays in the **⋯** menu.
+
 ---
 
 ## The ⋯ menu

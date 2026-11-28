@@ -77,6 +77,13 @@ export class BookPages {
   }
 
   /** The page number a contents entry begins on, as the contents show it. */
+  /** The longest page label, by characters — what the toolbar keeps room for (`widestLocLabels`). */
+  longestLabel(): string | null {
+    let longest: string | null = null;
+    for (const { label } of this.list) if (!longest || label.length > longest.length) longest = label;
+    return longest;
+  }
+
   labelAtEntry(href: string): string | null {
     if (!this.has) return null;
     const start = this.chapterStartChar(href);

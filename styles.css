@@ -9526,3 +9526,17 @@ body.orbis-inset-debug .orbis-focus-progress {
   color: var(--text-normal);
   font-size: var(--font-ui-medium);
 }
+
+/* A toolbar button moved to the ⋯ menu because it does not fit beside the progress indicator — see `ToolbarOverflow`.
+   A class rather than the inline display the settings toggles use, so the two never undo each other. */
+.orbis-toolbar-overflowed {
+  display: none;
+}
+/* Measures the indicator's widest label in the chip's own font and padding, out of sight and out of the grid. */
+.orbis-toolbar-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+}

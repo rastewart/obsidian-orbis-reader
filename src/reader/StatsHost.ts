@@ -46,6 +46,8 @@ export interface StatsHost {
   pageForCfi(cfi: string): { position: number; label: string } | null;
   /** "Of N" for the book's pages. */
   pageTotal(): number | null;
+  /** The book's longest page label, which the toolbar keeps room for. */
+  longestPageLabel(): string | null;
   /** A chapter's pages, as indexes, from its contents entry to the next one's. */
   chapterPageSpan(href: string, nextHref: string | undefined): { first: number; last: number } | null;
   /** A section's pages, for a book whose contents do not divide it. */

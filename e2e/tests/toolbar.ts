@@ -1,0 +1,62 @@
+// The toolbar on a narrow screen: the buttons that do not fit beside the progress indicator move to the ⋯ menu, the
+// same number on each side and nearest the indicator first, and the buttons hidden in settings are there too. See
+// src/reader/ToolbarOverflow.ts and docs/design/toolbar-and-panels.md.
+
+import { openBook, pageNumbers, setDeviceValue, setReaderWidth, toolbarShows } from '../in-page';
+import { dismissDialogs, type E2eTest, expect } from '../runner';
+
+const BOOK = 'fixtures/page-numbers.epub';
+const LEFT = ['Navigator', 'Search in book', 'Bookmark this location', 'Listen'];
+
+async function open(page: Parameters<E2eTest['run']>[0]['page']): Promise<void> {
+  await page.run(openBook, BOOK, 30_000);
+  await dismissDialogs(page);
+  await page.run(pageNumbers, 30_000);
+}
+
+export const toolbarTests: E2eTest[] = [
+  {
+    name: 'on a narrow screen the toolbar keeps the outer buttons, the same number on each side, and the ⋯ menu has the rest',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await open(page);
+      const wide = await page.run(toolbarShows);
+      expect(
+        wide.left.length === 4 && wide.right.length === 4,
+        `wide, the toolbar showed ${wide.left} | ${wide.right}`
+      );
+      expect(wide.menu.length === 0, `wide, the ⋯ menu offered ${wide.menu.join(', ')}`);
+
+      await page.run(setReaderWidth, 300);
+      const narrow = await page.run(toolbarShows);
+      expect(narrow.left.length < 4, `at 300px the toolbar still showed all of ${narrow.left}`);
+      expect(narrow.left.length === narrow.right.length, `at 300px the sides were ${narrow.left} | ${narrow.right}`);
+      expect(
+        narrow.left.join() === LEFT.slice(0, narrow.left.length).join(),
+        `at 300px the left kept ${narrow.left}, not its outer buttons`
+      );
+      expect(narrow.right.includes('Focus mode'), `at 300px the right lost its outer button: ${narrow.right}`);
+      expect(!narrow.overlap, 'at 300px the progress indicator overlapped a button');
+      expect(narrow.menu.includes('Listen'), `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`);
+      expect(
+        narrow.menu.length === 8 - narrow.left.length - narrow.right.length,
+        `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`
+      );
+
+      // Moving through the cycle leaves the toolbar as it is: the room kept is the widest label's.
+      await page.run(setReaderWidth, null);
+      const back = await page.run(toolbarShows);
+      expect(back.menu.length === 0, `widened again, the ⋯ menu still offered ${back.menu.join(', ')}`);
+    },
+  },
+  {
+    name: 'a button hidden in settings is in the ⋯ menu',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'showBookmarkButton', false);
+      await open(page);
+      const shows = await page.run(toolbarShows);
+      expect(!shows.left.includes('Bookmark this location'), 'the hidden bookmark button was on the toolbar');
+      expect(shows.menu.join() === 'Bookmark this location', `the ⋯ menu offered ${shows.menu.join(', ')}`);
+    },
+  },
+];

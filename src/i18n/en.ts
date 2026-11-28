@@ -435,6 +435,9 @@ const en = {
   'settings_pages.devices_desc':
     'Enable Orbis Reader configuration sharing in the vault so a sync tool can share it with your other devices.',
   'settings_pages.toolbar_desc': "Choose which buttons appear on the reader's toolbar.",
+  // The Toolbar page's lead. `⋯` is how the guide names the reader's menu.
+  'toolbar_page.hidden_in_menu':
+    "A button you hide stays in the reader's ⋯ menu. So does a button that does not fit beside the progress indicator on a narrow screen.",
   /**
    * **"Setup", not "Getting started".** The page has two jobs and only one is onboarding: the other happens a year
    * in, when a reader decides to try Listening and wants to know what turning it on involves. "Getting started" says
