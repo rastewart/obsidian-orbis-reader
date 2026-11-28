@@ -965,6 +965,7 @@ export class OrbisReaderView
     this.loadedDocs.forEach((doc) => void useFontIn(doc, this.settings.fontFamily));
     // A theme edited or deleted in the Theme manager moves the colors of a book already using it.
     if (!this.refreshTheme('settings saved')) this.applyHostBg();
+    if (this.bookPages.breaks.changed()) this.reinjectAllDocs(); // page breaks in the text turned on or off
     this.syncDisplayMenu?.();
     this.stats.applyProgressModeFromSettings();
     this.showTocPageNumbers();
@@ -1178,6 +1179,7 @@ export class OrbisReaderView
   private applyDocStyles(doc: Document): void {
     const colors = this.paintColors();
     let css = buildBookCss(this.settings, colors, this.resolveFont(), Platform.isIosApp);
+    css += this.bookPages.breaks.apply(doc, this.docToSection.get(doc));
     if (Platform.isMobile) {
       // iOS WkWebView only fires 'click' on non-interactive text when the element (or
       // an ancestor) has cursor:pointer. Foliate's show-annotation mechanism relies on

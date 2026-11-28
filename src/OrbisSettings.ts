@@ -3638,6 +3638,14 @@ export class OrbisSettings extends PluginSettingTab {
             },
             visible: () => deviceSetting('showProgressIndicator'),
           },
+          {
+            // Under the setting that decides it: never with Locations. See src/reader/page-markers.ts.
+            name: t('toolbar_page.show_page_breaks'),
+            desc: t('toolbar_page.show_page_breaks_desc'),
+            control: { type: 'toggle', key: 'showPageBreaks' },
+            visible: () =>
+              deviceSetting('showProgressIndicator') && deviceSetting('pageNumbersOrLocations') !== 'locations',
+          },
           ...modeIds.map((id) => {
             // The last one left locks on, and says why: Obsidian marks a disabled row without dimming it, and a
             // sentence beats a gray toggle — gray leaves the reader to work out the rule for themselves.

@@ -47,6 +47,7 @@ The progress indicator shows the page at the top of the screen. In **Paged mode*
 
 This is expected. Do one of these:
 
+- To see where page 12 begins on the screen, enable **Show page breaks in the text**. See [Show page breaks in the text](reading-progress.md#show-page-breaks-in-the-text).
 - Read on. The progress indicator shows page 12 after the first page turn that puts page 12 at the top of the screen.
 - To put the page you go to at the top of the screen, switch to **Scrolled mode**. Run **Toggle scrolled mode** from the command palette. See [Display Settings](display-settings.md).
 

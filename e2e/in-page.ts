@@ -1478,6 +1478,50 @@ export async function setDeviceValue(key: string, value: unknown): Promise<void>
   await app.plugins.enablePlugin('orbis-reader');
 }
 
+/**
+ * Sets a setting through Orbis's own settings tab, as its control does: no restart, so the open book has to follow
+ * the change itself. Reaches the tab by Obsidian's list of plugin tabs, which is not public API.
+ */
+export async function setSettingLive(key: string, value: unknown): Promise<void> {
+  const app = window as unknown as {
+    app: { setting: { pluginTabs: { id: string; setControlValue?(k: string, v: unknown): Promise<void> }[] } };
+  };
+  const tab = app.app.setting.pluginTabs.find((t) => t.id === 'orbis-reader');
+  if (!tab?.setControlValue) throw new Error("Orbis's settings tab was not found");
+  await tab.setControlValue(key, value);
+}
+
+/**
+ * The page breaks drawn in the book's text, in the sections on screen: each marker's label, what its `::before`
+ * draws and how, and the text of each section, which the markers must leave as it was.
+ */
+export function pageBreaksShown(): {
+  marks: { label: string; drawn: string; opacity: string; smaller: boolean; display: string }[];
+  text: string;
+} {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const docs = (view?.foliateView?.renderer.getContents() ?? []).map((c) => c.doc).filter(Boolean) as Document[];
+  if (!docs.length) throw new Error('no book is open');
+  const marks: ReturnType<typeof pageBreaksShown>['marks'] = [];
+  for (const doc of docs) {
+    const win = doc.defaultView;
+    if (!win) continue;
+    const bodySize = Number.parseFloat(win.getComputedStyle(doc.body).fontSize);
+    for (const el of Array.from(doc.querySelectorAll('[data-orbis-page]'))) {
+      const before = win.getComputedStyle(el, '::before');
+      marks.push({
+        label: el.getAttribute('data-orbis-page') ?? '',
+        drawn: before.content,
+        opacity: before.opacity,
+        smaller: Number.parseFloat(before.fontSize) < bodySize,
+        display: before.display,
+      });
+    }
+  }
+  return { marks, text: docs.map((d) => d.body?.textContent ?? '').join('\n') };
+}
+
 /** Sends a key press to the book's page, as a keyboard does with the book focused. */
 export function pressInBook(key: string): void {
   const app = (window as unknown as { app: PageApp }).app;

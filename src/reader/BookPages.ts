@@ -8,7 +8,8 @@
 // characters before the chapter's start, and before the next one's. The page at a position is found by CFI
 // (`pageAtCfi`), as the location at a position is.
 
-import { chapterPageSpan, type PageStart, pageAtCfi, pageAtChar, pageTotal } from './page-index';
+import { chapterPageSpan, type PageStart, type PageTarget, pageAtCfi, pageAtChar, pageTotal } from './page-index';
+import { PageBreakMarkers } from './page-markers';
 
 /** What the answers are read from: the location index. */
 export interface PageSource {
@@ -18,13 +19,20 @@ export interface PageSource {
   readonly anchorCharOffsets: ReadonlyMap<string, number>;
   readonly totalBookChars: number;
   hrefToSectionIndex(href: string): number;
+  /** The page list by section, which the page breaks in the text are drawn from — before the index is up. */
+  pageTargets(): Map<number, PageTarget[]>;
 }
 
 /** A span of pages, as indexes into the book's pages. */
 export type PageSpan = { first: number; last: number };
 
 export class BookPages {
-  constructor(private readonly index: PageSource) {}
+  /** The page breaks in the text (`page-markers`), drawn as each section's styles are applied. */
+  readonly breaks: PageBreakMarkers;
+
+  constructor(private readonly index: PageSource) {
+    this.breaks = new PageBreakMarkers(() => index.pageTargets());
+  }
 
   /** The book's pages, in reading order; empty without page numbers. */
   get list(): readonly PageStart[] {

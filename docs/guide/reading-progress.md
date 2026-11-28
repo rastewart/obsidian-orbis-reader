@@ -103,6 +103,17 @@ Only EPUB books have page numbers. MOBI, AZW3, FB2 and comic books show location
 
 The Stats tab shows page numbers whatever you select.
 
+### Show page breaks in the text
+
+Orbis Reader can show a small, muted page number, such as `‹ p. 13 ›`, in the text where each page of the printed edition begins. It is off by default.
+
+1. Go to **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
+2. Enable **Show page breaks in the text**.
+
+The page number shows in the line, at the place where the page begins, often partway through a paragraph. It is not part of the book's text: search, read aloud, passage selections and notes do not include it.
+
+**Show page breaks in the text** shows when **Page numbers or locations** is set to **Page numbers** or **Both**. With **Locations**, no page breaks show. A book that already shows its page numbers in the text keeps its own, and Orbis Reader does not add a second one.
+
 ---
 
 ## Reading speed (WPM)

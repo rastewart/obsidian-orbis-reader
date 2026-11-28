@@ -115,6 +115,7 @@ export class LocationIndex {
     this.anchorCharOffsets = new Map();
     this.tocAnchorIds = new Map();
     this.pages = [];
+    this.pageTargetCache = null;
     this.totalBookChars = 0;
     this.totalBookWords = 0;
     this.tocStartFractions = new Map();
@@ -435,10 +436,15 @@ export class LocationIndex {
    * The page list's entries by section, EPUB only: foliate reads no page numbers from any other format (MOBI and AZW3
    * keep theirs in a separate APNX file, FB2 has none), and a comic's pages are left out by design.
    */
-  private pageTargets(): Map<number, PageTarget[]> {
+  pageTargets(): Map<number, PageTarget[]> {
     if (this.ctx.currentFile?.extension.toLowerCase() !== 'epub') return new Map();
-    return pageTargetsBySection(this.foliateBook()?.pageList, (href) => this.hrefToSectionIndex(href));
+    if (this.pageTargetCache) return this.pageTargetCache;
+    const targets = pageTargetsBySection(this.foliateBook()?.pageList, (href) => this.hrefToSectionIndex(href));
+    // Kept once the sections are mapped: the page breaks in the text ask on every section shown.
+    if (this.sectionHrefMap.size) this.pageTargetCache = targets;
+    return targets;
   }
+  private pageTargetCache: Map<number, PageTarget[]> | null = null;
 
   /** Section index → the [href, anchor] pairs of the contents entries that land in it and carry a fragment. A
    *  whole-file entry has no fragment and needs no offset: it starts where its section does. */

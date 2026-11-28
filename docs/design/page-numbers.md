@@ -212,6 +212,34 @@ the file (`pageDestination`), since foliate cannot open a CFI that names a file 
 last page. A book without page numbers shows the bar as now, with no dropdown. `parseGoToInput` takes the chosen kind
 and the book's labels, and stays pure.
 
+### Page breaks in the text
+
+A muted `‹ p. 13 ›` in the text where each page begins, behind a device setting, **Show page breaks in the text**,
+under **Page numbers or locations**. Off by default, since it changes how the book's text looks, and never with
+**Locations**, where it would contradict the indicator. It also shows where a page begins after Go to, whose screen
+can start on the page before. `src/reader/page-markers.ts`.
+
+**Drawn by CSS on the book's own markers**, never added to the book's document. Each placed page-list entry's element
+gets `data-orbis-page` with the label (`progress.page_break`), and the section's stylesheet draws it with `::before`.
+An attribute moves no CFI, so annotations and the page index are unmoved; text drawn by CSS is in no text node, so
+search, read-aloud, the location index, selection and Save as Markdown never see it. Its alternative text is empty
+(`content: … / ""`, after a plain `content` for an engine without it): the book's own `doc-pagebreak` already
+announces the page to a screen reader.
+
+**Inline, at the exact character**, not a divider line: most page breaks fall partway through a paragraph, often
+partway through a sentence, and a full-width rule there would cut the sentence. One label, the page that begins; the
+page before is the text above it. Sized in `rem`, which follows the reader's text size but not a heading's, and
+muted by opacity, so it takes the text's color in every theme.
+
+**Which markers**, by the marker's own text: an empty marker is drawn, with the book's own styling of it undone
+(`all: unset`; many books hide their markers); a few characters the book shows (a printed `[12]`) are left alone; a
+few characters the book hides are drawn, its own text kept hidden; more than that (an id on a paragraph, or a wrapper
+round the page) is drawn at its start, the element untouched. An entry naming a whole file has no marker and draws
+nothing, nor does a void element such as `<br>`.
+
+**Turned on or off live.** The view's `applyPluginSettings` asks `PageBreakMarkers.changed()` and re-injects the
+sections when the answer has changed, as for a theme.
+
 ### Annotations
 
 A passage selection, an annotation note and a bookmark store the page they begin on, as `page?: string`, beside
@@ -330,6 +358,7 @@ counts as none. The comment above each book in `scripts/fixtures/books.ts` gives
 | Modes | The location modes become **📖 Book position** and **📑 Chapter position** | No mode to skip, no saved mode overwritten. |
 | Stats tab | Both values, whatever the setting | Where a reader looks the numbers up. |
 | Contents | Page numbers only, no locations, unless the setting is **Locations** | As in a printed contents. |
+| Page breaks in the text | `‹ p. 13 ›`, inline and muted, drawn by CSS on the book's own markers; off by default | Shows where a page begins without cutting a sentence or touching the book's document. |
 | Go to | A **Page** / **Location** dropdown when the book has page numbers; `%` works with either | One field, two kinds of number. |
 | Annotation rows with **Both** | `p. 12 · loc. 51` | Both values, in the order of the setting's name. |
 | A deep link's text | Follows the setting | It is what a reader sees in their note. |

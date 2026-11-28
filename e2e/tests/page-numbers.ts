@@ -7,9 +7,11 @@ import {
   closeBooks,
   goToLocation,
   openBook,
+  pageBreaksShown,
   pageNumbers,
   readerShows,
   setDeviceValue,
+  setSettingLive,
   tapProgressChip,
   turnTo,
 } from '../in-page';
@@ -28,6 +30,23 @@ async function openIndexed(page: Parameters<E2eTest['run']>[0]['page'], path: st
 }
 
 const row = (rows: [string, string | null][], name: string) => rows.find(([label]) => label === name)?.[1];
+
+type Shown = Awaited<ReturnType<typeof pageBreaksShown>>;
+
+/** The page breaks on screen, once `done` holds: a setting changed live reloads the sections, which takes a moment. */
+async function breaksWhen(page: Parameters<E2eTest['run']>[0]['page'], done: (s: Shown) => boolean): Promise<Shown> {
+  let last: Shown | null = null;
+  for (let wait = 0; wait < 40; wait++) {
+    try {
+      last = await page.run(pageBreaksShown);
+      if (done(last)) return last;
+    } catch {
+      /* between sections while they reload */
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`the page breaks did not settle: ${JSON.stringify(last?.marks.map((m) => m.label))}`);
+}
 
 export const pageNumberTests: E2eTest[] = [
   {
@@ -161,6 +180,42 @@ export const pageNumberTests: E2eTest[] = [
       expect(!none.stats.some(([label]) => label === 'Page'), 'a book without page numbers had a Page row');
       const plain = await page.run(goToLocation, '', undefined);
       expect(!plain.choice, 'a book without page numbers offered Page in Go to');
+    },
+  },
+  {
+    name: 'Show page breaks in the text draws ‹ p. 3 › where each page begins, and leaves the text as it was',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'pageNumbersOrLocations', 'pages');
+      await openIndexed(page, BOOK);
+      await page.run(turnTo, 'chapter-1.xhtml', 0);
+      const off = await breaksWhen(page, () => true);
+      expect(off.marks.length === 0, `off by default, ${off.marks.length} page breaks were drawn`);
+
+      // Turned on in Settings: the open book follows, without being reopened.
+      await page.run(setSettingLive, 'showPageBreaks', true);
+      const on = await breaksWhen(page, (s) => s.marks.length > 0);
+      const want = ['1', '2', '3', '4', '5', '6', '7', '8'].map((l) => `‹ p. ${l} ›`);
+      expect(
+        on.marks.map((m) => m.label).join(' ') === want.join(' '),
+        `chapter one's page breaks were ${on.marks.map((m) => m.label).join(' ')}`
+      );
+      // Page 3 starts partway through a paragraph: drawn there, inline, small and muted.
+      const three = on.marks.find((m) => m.label === '‹ p. 3 ›');
+      expect(!!three && three.drawn !== 'none' && three.drawn !== 'normal', `page 3 drew "${three?.drawn}"`);
+      expect(three?.display === 'inline', `page 3 was drawn ${three?.display}, not inline`);
+      expect(three?.opacity === '0.5', `page 3 was drawn at opacity ${three?.opacity}`);
+      expect(!!three?.smaller, 'page 3 was drawn no smaller than the text');
+      expect(on.text === off.text, "the page breaks changed the section's text");
+
+      // Never with Locations.
+      await page.run(setSettingLive, 'pageNumbersOrLocations', 'locations');
+      const locs = await breaksWhen(page, (s) => s.marks.length === 0);
+      expect(locs.text === off.text, "with Locations the section's text changed");
+
+      await page.run(setSettingLive, 'pageNumbersOrLocations', 'pages');
+      await breaksWhen(page, (s) => s.marks.length === want.length);
+      await page.run(setSettingLive, 'showPageBreaks', false);
+      await breaksWhen(page, (s) => s.marks.length === 0);
     },
   },
 ];
