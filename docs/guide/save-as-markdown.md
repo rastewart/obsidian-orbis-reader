@@ -15,7 +15,7 @@ Your annotations are not included, so a book with annotations gives the same res
 ## Save a book as Markdown
 
 1. Open the book.
-2. In the **⋯** menu, select **Save as Markdown**.
+2. In the **More options** menu, select **Save as Markdown**.
 3. In **Format**, select **Book folder** or **Single Obsidian note**.
 4. Optional: To change the folder or the name, open **Save to** and change them.
 5. Optional: To leave out the images, uncheck **Include images**.
@@ -37,7 +37,7 @@ For the options in the dialog, see [The dialog](#the-dialog). For what the notes
 Save the book as one note outside the vault when you want to read or edit it in another app.
 
 1. Open the book.
-2. In the **⋯** menu, select **Save as Markdown**.
+2. In the **More options** menu, select **Save as Markdown**.
 3. In **Format**, select **Single Obsidian note**.
 4. Optional: Change the name or the chapters, as in [Save a book as Markdown](#save-a-book-as-markdown).
 5. Do one of these:

@@ -200,7 +200,7 @@ If a merge did not finish, the dialog shows **A merge is already in progress.** 
 
 ## Save annotations as PDF is not available
 
-**Save annotations as PDF** is grayed in the **⋯** menu, and it is not in the command palette.
+**Save annotations as PDF** is grayed in the **More options** menu, and it is not in the command palette.
 
 A digest contains a book's passage selections and annotation notes. A digest does not include bookmarks, so a book with only bookmarks has no digest.
 

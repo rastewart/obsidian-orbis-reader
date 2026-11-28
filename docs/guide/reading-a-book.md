@@ -34,18 +34,18 @@ On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panel
 
 ### Buttons that are not on the toolbar
 
-A button that is not on the toolbar is in the reader's **⋯** menu, at the top. That includes:
+A button that is not on the toolbar is in the reader's **More options** menu, at the top. That includes:
 
 - A button that you hide in **Settings → Orbis Reader → Appearance → Toolbar**.
 - A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
 
-On a narrow screen, each side of the toolbar keeps the same number of buttons, and the buttons next to the progress indicator move first. To keep a button on the toolbar, hide another one. The hidden button stays in the **⋯** menu.
+On a narrow screen, each side of the toolbar keeps the same number of buttons, and the buttons next to the progress indicator move first. To keep a button on the toolbar, hide another one. The hidden button stays in the **More options** menu.
 
 ---
 
-## The ⋯ menu
+## The More options menu
 
-The pane's **⋯** menu has commands for the whole book. The commands are in five groups:
+The reader's **More options** menu has commands for the whole book. It is in the top-right corner of the pane: **⋯** on a computer or an iPhone, and **⋮** on Android. The commands are in five groups:
 
 | Group | Commands |
 |---|---|

@@ -28,7 +28,7 @@ When [Reading Records](reading-records.md) is enabled, Orbis Reader writes a vau
 Use this procedure for Generate notes, Save annotations as PDF, Save as Markdown and Save as PDF.
 
 1. Open the book.
-2. In the **⋯** menu, select **Generate notes**, **Save annotations as PDF**, **Save as Markdown** or **Save as PDF**.
+2. In the **More options** menu, select **Generate notes**, **Save annotations as PDF**, **Save as Markdown** or **Save as PDF**.
 3. Optional: In the dialog, change the options for this export.
 4. Select **Save**.
 
@@ -77,7 +77,7 @@ A PDF opens in any PDF viewer, with no other software. Use a PDF to send your an
 
 Generate notes, Save annotations as PDF, Save as Markdown, Save as PDF and Notes to EPUB write their files one time. To update the files, run the export again.
 
-Reading records is a setting, not a command. When it is enabled, Orbis Reader writes a note for each annotation and updates the note as you read. To change the reading record settings for the open book, select **Reading record settings** in the **⋯** menu.
+Reading records is a setting, not a command. When it is enabled, Orbis Reader writes a note for each annotation and updates the note as you read. To change the reading record settings for the open book, select **Reading record settings** in the **More options** menu.
 
 ---
 
@@ -95,7 +95,7 @@ The settings for Generate notes, Save annotations as PDF and Reading records are
 
 ## When Save annotations as PDF is unavailable
 
-**Save annotations as PDF** is unavailable when the book has no passage selections or annotation notes. Bookmarks do not count. In the **⋯** menu, the item is grayed out. In the command palette, the command is not listed.
+**Save annotations as PDF** is unavailable when the book has no passage selections or annotation notes. Bookmarks do not count. In the **More options** menu, the item is grayed out. In the command palette, the command is not listed.
 
 Generate notes, Save as Markdown and Save as PDF are always available. Generate notes can outline a book that has no annotations. Save as Markdown and Save as PDF do not need annotations.
 

@@ -262,7 +262,7 @@ Recordings use the same tracks as the player.
 A recording is a set of audio files of the book's tracks, made in one voice and stored in the vault. A recording can have better quality than a live voice, and it uses less battery during playback. A full book can take hours to record, and the MP3 files use space in your vault.
 
 1. Open the book.
-2. In the **⋯** menu, select **Manage recordings and mixes**.
+2. In the **More options** menu, select **Manage recordings and mixes**.
 3. In the **Recordings and mixes** dialog, select **Add recording**.
 4. Optional: Select a different voice. To hear the voice, select **Preview**.
 5. Uncheck the tracks that you do not want to record.

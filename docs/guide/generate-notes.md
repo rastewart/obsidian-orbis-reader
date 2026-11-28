@@ -19,7 +19,7 @@ The notes are a copy that does not change as you read. For notes that update as 
 Generate notes to work with a book's annotations in Obsidian: to link them, search them and add your own text.
 
 1. Open the book.
-2. In the **⋯** menu, select **Generate notes**.
+2. In the **More options** menu, select **Generate notes**.
 3. Optional: If you have more than one notes style, select a style in **Notes style**.
 4. In **Format**, select **Single Obsidian note** or **Book folder**.
 5. Optional: To change the folder or the name, open **Save to** and change them.
@@ -43,7 +43,7 @@ For what each format writes, see [What the notes contain](#what-the-notes-contai
 Use **Generate notes** to create an outline of a book in your vault. Use it when you want to take your own notes in Obsidian, organized by the book's chapters. Each chapter gets a heading with a link back into the book.
 
 1. Open the book.
-2. In the **⋯** menu, select **Generate notes**.
+2. In the **More options** menu, select **Generate notes**.
 3. Open **Note content**.
 4. Disable **Bookmarks**, **Passage selections** and **Notes**.
 5. Do one of these:
@@ -62,7 +62,7 @@ A single note has a heading for each chapter and its subheadings. Each heading h
 Save the notes as one note outside the vault when you want to read or edit them in another app, or send them to someone.
 
 1. Open the book.
-2. In the **⋯** menu, select **Generate notes**.
+2. In the **More options** menu, select **Generate notes**.
 3. In **Format**, select **Single Obsidian note**.
 4. Optional: Change the notes style, the content, the chapters or the marks, as in [Generate notes for a book](#generate-notes-for-a-book).
 5. Do one of these:
@@ -214,7 +214,7 @@ The dialog shows *A merge is already in progress.* above the two buttons.
 Open the notes from the book to go straight to the notes that you generated for it.
 
 1. Open the book.
-2. In the **⋯** menu, select **Open notes**.
+2. In the **More options** menu, select **Open notes**.
 
 You can also run **Open notes** from the command palette.
 

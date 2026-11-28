@@ -68,7 +68,7 @@ For the folders that each option makes, see [Where the notes are stored](#where-
 Change reading records for one book when that book needs a different setting, different annotation types or a different folder from the vault setting.
 
 1. Open the book.
-2. In the ⋯ menu, select **Reading record settings**.
+2. In the **More options** menu, select **Reading record settings**.
 3. In **Reading record for this book**, select **Follow the vault setting**, **On for this book** or **Off for this book**.
 4. Optional: Under **What gets written**, disable **Follow vault settings**, then enable or disable each type of annotation.
 5. Optional: Under **Where they go**, select a folder option in **Save to**.

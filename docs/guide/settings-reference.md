@@ -132,7 +132,7 @@ These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. 
 | **Show annotation marks button** | Shows the **Annotation marks** button, which opens the marks for this book's passage selections and notes |
 | **Show focus mode button** | Shows the **Focus mode** button, which turns Focus mode on and off |
 
-If you hide a button, it is in the reader's **⋯** menu, and you can still run its command from the command palette. A button that does not fit on a narrow screen is in the **⋯** menu too. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
+If you hide a button, it is in the reader's **More options** menu, and you can still run its command from the command palette. A button that does not fit on a narrow screen is in the **More options** menu too. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
 
 ---
 

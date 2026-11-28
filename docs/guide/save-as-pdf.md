@@ -15,7 +15,7 @@ Use it to send the book with your annotations to another person, or to make a PD
 ## Save a book as a PDF
 
 1. Open the book.
-2. In the **⋯** menu, select **Save as PDF**.
+2. In the **More options** menu, select **Save as PDF**.
 3. Optional: To change the folder or the file name, open **Save to** and change them.
 4. Optional: To print your name on the cover sheet, open **Marked up by** and enter it.
 5. Optional: To include only some chapters, open **Chapters**. See [Select the chapters](#select-the-chapters).
@@ -41,7 +41,7 @@ For the options in the dialog, see [The dialog](#the-dialog). For what the PDF c
 Save the PDF outside the vault when you make it to send to someone, or to keep with files that are not notes.
 
 1. Open the book.
-2. In the **⋯** menu, select **Save as PDF**.
+2. In the **More options** menu, select **Save as PDF**.
 3. Optional: Change the options, as in steps 3 to 9 of [Save a book as a PDF](#save-a-book-as-a-pdf).
 4. Do one of these:
    - On a computer, select **Export…** at the left of the dialog's buttons. In the save dialog, select a folder, then select **Save**.

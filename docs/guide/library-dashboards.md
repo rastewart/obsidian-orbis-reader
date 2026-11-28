@@ -89,7 +89,7 @@ For the properties of a title note, see [Title notes](#title-notes).
 ## Catalog one book
 
 1. Open the book, or find it in the Files pane.
-2. In the reader's **⋯** menu, or in the book's context menu in the Files pane, select **Catalog this book**.
+2. In the reader's **More options** menu, or in the book's context menu in the Files pane, select **Catalog this book**.
 
 You can also run **Catalog this book** from the command palette.
 
@@ -196,7 +196,7 @@ When you set the status to `read`, Orbis Reader also adds today's date to `date_
 
 ## Set the reading status or rating of the book you are reading
 
-1. In the reader's **⋯** menu, select **Set reading status** or **Rate this book**.
+1. In the reader's **More options** menu, select **Set reading status** or **Rate this book**.
 2. Select a value.
 
 The dialog shows a check mark beside the current value. You can also run **Set reading status** or **Rate this book** from the command palette.
@@ -492,6 +492,6 @@ If there are no buttons down the side of the window at all, Obsidian's ribbon is
 - [Reading Records](reading-records.md): describes the annotation notes that the library can also show
 - [Reading Progress](reading-progress.md): describes your reading location, reading speed and progress indicator
 - [Sync and Devices](sync-and-devices.md#settings-shared-between-devices): describes which library settings are shared with your other devices
-- [Reading a Book](reading-a-book.md): describes the **⋯** menu that catalogs, rates and sets a reading status
+- [Reading a Book](reading-a-book.md): describes the **More options** menu that catalogs, rates and sets a reading status
 - [The .orbis File](orbis-file.md): describes the other file where Orbis Reader stores information about a book
 - [Settings Reference](settings-reference.md): lists every setting

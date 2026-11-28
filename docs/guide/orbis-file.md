@@ -15,7 +15,7 @@ You can open the .orbis file in Obsidian. It shows the book's reading data: the 
 ## Open the .orbis file in Obsidian
 
 1. Open the book.
-2. In the ⋯ menu, select **Show reading data**.
+2. In the **More options** menu, select **Show reading data**.
 
 You can also open the reading data in these ways:
 

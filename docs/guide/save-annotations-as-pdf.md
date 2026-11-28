@@ -15,7 +15,7 @@ The digest does not include the book's text or your bookmarks. Use it to send yo
 ## Save your annotations as a PDF
 
 1. Open the book.
-2. In the **⋯** menu, select **Save annotations as PDF**.
+2. In the **More options** menu, select **Save annotations as PDF**.
 3. Optional: To change the folder or the file name, open **Save to** and change them.
 4. Optional: To print your name on the PDF, open **Marked up by** and enter it.
 5. Optional: To leave out chapters, open **Chapters with marks and notes** and uncheck them.
@@ -37,7 +37,7 @@ For the options in the dialog, see [The dialog](#the-dialog). For what the PDF c
 Save the PDF outside the vault when you make it to send to someone, or to keep with files that are not notes.
 
 1. Open the book.
-2. In the **⋯** menu, select **Save annotations as PDF**.
+2. In the **More options** menu, select **Save annotations as PDF**.
 3. Optional: Change the options, as in steps 3 to 7 of [Save your annotations as a PDF](#save-your-annotations-as-a-pdf).
 4. Do one of these:
    - On a computer, select **Export…** at the left of the dialog's buttons. In the save dialog, select a folder, then select **Save**.
@@ -133,7 +133,7 @@ These settings are shared with your other devices. See [Sync and Devices](sync-a
 
 ### Save annotations as PDF is unavailable
 
-**Save annotations as PDF** is unavailable when the book has no passage selections or notes. Bookmarks do not count. In the **⋯** menu, the item is grayed out. In the command palette, the command is not listed.
+**Save annotations as PDF** is unavailable when the book has no passage selections or notes. Bookmarks do not count. In the **More options** menu, the item is grayed out. In the command palette, the command is not listed.
 
 ---
 

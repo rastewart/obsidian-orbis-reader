@@ -143,7 +143,7 @@ The **Stats** tab in the Navigator shows statistics for the open book. The stati
 
 ## See where you are on your other devices
 
-1. In the **⋯** menu, select **Show reading data**.
+1. In the **More options** menu, select **Show reading data**.
 2. In **Reading activity**, find the device.
 3. Optional: To open the book at that device's location, select the location in **Last location**.
 
@@ -157,7 +157,7 @@ For how devices share reading locations, see [Reading on more than one device](#
 
 The book's reading data is the page that the book's `.orbis` file shows. It shows the same progress figures as the reader.
 
-To open it, select **Show reading data** in the **⋯** menu. You can also select the `.orbis` file in the `!orbis-data` folder.
+To open it, select **Show reading data** in the **More options** menu. You can also select the `.orbis` file in the `!orbis-data` folder.
 
 These parts of the page show your progress:
 
