@@ -9528,8 +9528,11 @@ body.orbis-inset-debug .orbis-focus-progress {
 }
 
 /* A toolbar button moved to the ⋯ menu because it does not fit beside the progress indicator — see `ToolbarOverflow`.
-   A class rather than the inline display the settings toggles use, so the two never undo each other. */
-.orbis-toolbar-overflowed {
+   A class rather than the inline display the settings toggles use, so the two never undo each other.
+   **`:not(#orbis#important)`, because the buttons have rules of their own that set display**: on a phone,
+   `.is-mobile .orbis-ctrl-btn { display: inline-flex }` outranked a plain class, and every moved button stayed on the
+   toolbar while the ⋯ menu listed it too. */
+.orbis-toolbar .orbis-toolbar-overflowed:not(#orbis#important) {
   display: none;
 }
 /* Measures the indicator's widest label in the chip's own font and padding, out of sight and out of the grid. */

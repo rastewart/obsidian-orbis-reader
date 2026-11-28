@@ -2,7 +2,7 @@
 // same number on each side and nearest the indicator first, and the buttons hidden in settings are there too. See
 // src/reader/ToolbarOverflow.ts and docs/design/toolbar-and-panels.md.
 
-import { openBook, pageNumbers, setDeviceValue, setReaderWidth, toolbarShows } from '../in-page';
+import { openBook, pageNumbers, setDeviceValue, setMobileStyling, setReaderWidth, toolbarShows } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/page-numbers.epub';
@@ -43,7 +43,22 @@ export const toolbarTests: E2eTest[] = [
         `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`
       );
 
-      // Moving through the cycle leaves the toolbar as it is: the room kept is the widest label's.
+      // With a phone's styling, whose own rules give the buttons a display: the moved ones still leave the toolbar.
+      await page.run(setMobileStyling, true);
+      try {
+        const phone = await page.run(toolbarShows);
+        expect(
+          phone.left.join() === narrow.left.join() && phone.right.join() === narrow.right.join(),
+          `with mobile styling the toolbar showed ${phone.left} | ${phone.right}, not ${narrow.left} | ${narrow.right}`
+        );
+        expect(
+          phone.menu.length === 8 - phone.left.length - phone.right.length,
+          `with mobile styling the ⋯ menu offered ${phone.menu.join(', ')}, some of them still on the toolbar`
+        );
+      } finally {
+        await page.run(setMobileStyling, false);
+      }
+
       await page.run(setReaderWidth, null);
       const back = await page.run(toolbarShows);
       expect(back.menu.length === 0, `widened again, the ⋯ menu still offered ${back.menu.join(', ')}`);

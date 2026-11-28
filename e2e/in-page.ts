@@ -1526,6 +1526,12 @@ export function pageBreaksShown(): {
  * Narrows (or widens) the open book's reader to `width` CSS pixels, as a phone would have it, and waits for the
  * toolbar to lay itself out again. Null puts the reader back to the pane's width.
  */
+/** Draws the reader with Obsidian's mobile styling (`body.is-mobile`), as on a phone, or without it. */
+export async function setMobileStyling(on: boolean): Promise<void> {
+  document.body.toggleClass('is-mobile', on);
+  await new Promise((r) => setTimeout(r, 200));
+}
+
 export async function setReaderWidth(width: number | null): Promise<void> {
   const app = (window as unknown as { app: PageApp }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as { contentEl: HTMLElement };
