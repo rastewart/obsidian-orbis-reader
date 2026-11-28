@@ -1,10 +1,11 @@
 import { type AnnotationMark, badgeOf, emojiForColor } from '../annotation-presets';
 import { sanitizeName } from '../book-extractor';
 import { chapterNoteTitle } from '../chapter-name';
-import { resolveFrontmatterKey, resolveToken } from '../i18n';
+import { resolveFrontmatterKey, resolveToken, t } from '../i18n';
 import { isoToday } from '../library/dates';
 import { yamlString } from '../library/record-note';
 import { bookTextLine } from '../markdown-line';
+import { positionLabel } from '../position-label';
 import type { Bookmark, Highlight, Note } from '../progress';
 import { DEFAULT_CHAPTER_FILE_TEMPLATE, DEFAULT_NOTE_STYLE_CONFIG, type NoteStyle } from '../settings';
 import {
@@ -123,7 +124,7 @@ export function renderAnnotationLine(template: string, vars: Record<string, stri
 
 /** The tokens one highlight or note offers a template. `selection` is empty for a highlight. */
 export function annotationVars(
-  annot: { markId?: string; color?: string; loc?: number; chapter?: string; createdAt?: number },
+  annot: { markId?: string; color?: string; loc?: number; page?: string; chapter?: string; createdAt?: number },
   link: string,
   marks: readonly AnnotationMark[] | undefined
 ): Record<string, string> {
@@ -131,27 +132,31 @@ export function annotationVars(
   return { ...commonVars(annot, link), mark: markPrefix(annot, marks), mark_badge: badge, mark_name: name };
 }
 
-/** What every kind of saved content can say about itself: where it is, when it was made. `{{date}}` is ISO,
- *  matching the frontmatter template's `{{today}}` rather than inventing a second date format. */
+/**
+ * What every kind of saved content can say about itself: where it is, when it was made. `{{date}}` is ISO, matching the
+ * frontmatter template's `{{today}}`. `{{loc}}` and `{{page}}` say what they are (`loc. 51`, `p. 12`) or nothing, so a
+ * line reads cleanly in a book without either — see docs/design/page-numbers.md and `loc-placeholder.ts`.
+ */
 export function commonVars(
-  annot: { loc?: number; chapter?: string; createdAt?: number },
+  annot: { loc?: number; page?: string; chapter?: string; createdAt?: number },
   link: string
 ): Record<string, string> {
   return {
     link,
-    loc: annot.loc != null ? String(annot.loc) : '',
+    loc: annot.loc != null ? t('annotations_tab.loc_n', { n: annot.loc }) : '',
+    page: annot.page ? t('annotations_tab.page_n', { n: annot.page }) : '',
     chapter: annot.chapter ?? '',
     date: annot.createdAt ? new Date(annot.createdAt).toISOString().split('T')[0] : '',
   };
 }
 
 /** A bookmark's line. No mark and no text of its own — see BOOKMARK_LINE_VARIABLES for why no `{{label}}`. */
-/** How a line links into the book: a deep link in the vault, the location as text in a copy that leaves it. */
-type BookLink = (cfi: string, loc?: number) => string;
+/** How a line links into the book: a deep link in the vault, the position as text in a copy that leaves it. */
+type BookLink = (cfi: string, loc?: number, page?: string) => string;
 
 function bookmarkLine(b: Bookmark, config: NoteStyle['config'], link: BookLink): string {
   return renderAnnotationLine(config.bookmarkLineTemplate, {
-    ...commonVars(b, link(b.exactCfi ?? b.cfi, b.loc)),
+    ...commonVars(b, link(b.exactCfi ?? b.cfi, b.loc, b.page)),
     // A bookmark with no `kind` was made while reading.
     kind: b.kind ?? 'reading',
   });
@@ -331,8 +336,13 @@ export function buildDeepUrl(filePath: string, cfi: string): string {
   return `obsidian://orbis-nav?file=${encodeURIComponent(filePath)}${at}`;
 }
 
-export function buildDeepLink(filePath: string, cfi: string, loc?: number): string {
-  return `[${loc != null ? `loc. ${loc}` : 'View in book'}](${buildDeepUrl(filePath, cfi)})`;
+/**
+ * A link into the book, labeled as **Page numbers or locations** says on the writing device (`positionLabel`), or by
+ * its location without a page. A reading record's `link` passes no page, so records read the same on every device.
+ */
+export function buildDeepLink(filePath: string, cfi: string, loc?: number, page?: string): string {
+  const label = page ? positionLabel(loc, page) : loc != null ? `loc. ${loc}` : '';
+  return `[${label || 'View in book'}](${buildDeepUrl(filePath, cfi)})`;
 }
 
 /** `portable`: for a note leaving the vault, where `{{book_link}}` names the book's file as text — see portable-markdown.ts. */
@@ -464,7 +474,7 @@ export function resolveChapterOrder(
  */
 function highlightLine(h: Highlight, config: NoteStyle['config'], data: NotesData, link: BookLink): string {
   return renderAnnotationLine(config.highlightLineTemplate, {
-    ...annotationVars(h, link(h.cfiRange, h.loc), data.marks),
+    ...annotationVars(h, link(h.cfiRange, h.loc, h.page), data.marks),
     ...selectionVars(h.text),
   });
 }
@@ -472,7 +482,7 @@ function highlightLine(h: Highlight, config: NoteStyle['config'], data: NotesDat
 /** A note's rendered line, including its quoted passage when it has one. */
 function noteLine(n: Note, config: NoteStyle['config'], data: NotesData, link: BookLink, portable: boolean): string {
   return renderAnnotationLine(config.noteLineTemplate, {
-    ...annotationVars(n, link(n.cfiRange, n.loc), data.marks),
+    ...annotationVars(n, link(n.cfiRange, n.loc, n.page), data.marks),
     ...selectionVars(n.selectedText),
     // The note's own second text — what the reader typed, as opposed to what the book says. Leaving the vault, its
     // links into the vault become their words.
@@ -498,7 +508,9 @@ export function renderChapterSection(
 ): string[] {
   if (!bucket) return [];
   const fp = data.filePath;
-  const link: BookLink = portable ? (_cfi, loc) => bookLinkLabel(loc) : (cfi, loc) => buildDeepLink(fp, cfi, loc);
+  const link: BookLink = portable
+    ? (_cfi, loc, page) => bookLinkLabel(loc, page)
+    : (cfi, loc, page) => buildDeepLink(fp, cfi, loc, page);
   const h = '#'.repeat(level);
   const lines: string[] = [];
   for (const sectionId of config.sectionOrder) {
@@ -872,7 +884,7 @@ export function buildClipboardMarkdown(
     }
     return buckets.get(key)!;
   };
-  const link: BookLink = (cfi, loc) => buildDeepLink(filePath, cfi, loc);
+  const link: BookLink = (cfi, loc, page) => buildDeepLink(filePath, cfi, loc, page);
   if (section === 'highlights') {
     const sorted = inReadingOrder(data.highlights, markCfi);
     for (const h of sorted) {

@@ -282,13 +282,14 @@ Each annotation type has a one-line template: **Passage selection template**, **
 | `{{selection}}` | The words from the book, on one line |
 | `{{selection_block}}` | The same words as a quote block, with a blank line after it. Empty when there is no passage |
 | `{{note_text}}` | The text that you typed in the note. Note template only |
-| `{{link}}` | A link to the exact location in the book |
-| `{{loc}}` | The location number only |
+| `{{link}}` | A link to the exact location in the book. The link text is the page number, the location or both, as **Page numbers or locations** is set on the device that writes the note |
+| `{{loc}}` | The location, such as `loc. 51`. Empty in a book without locations |
+| `{{page}}` | The page of the printed edition, such as `p. 12`. Empty in a book without page numbers. See [Page numbers](reading-progress.md#page-numbers) |
 | `{{chapter}}` | The chapter that the annotation is in |
 | `{{date}}` | The date you made the annotation, such as `2026-08-03` |
 | `{{kind}}` | How the bookmark was made: *reading* or *audio*. Bookmark template only |
 
-The bookmark template accepts only `{{link}}`, `{{loc}}`, `{{chapter}}`, `{{date}}` and `{{kind}}`. A bookmark line does not include the sentence that the bookmark is anchored to.
+The bookmark template accepts only `{{link}}`, `{{loc}}`, `{{page}}`, `{{chapter}}`, `{{date}}` and `{{kind}}`. A bookmark line does not include the sentence that the bookmark is anchored to.
 
 To remove a part from the line, remove its placeholder. A misspelled placeholder becomes empty text.
 

@@ -237,7 +237,7 @@ describe('annotationVars', () => {
     expect(v.mark).toBe('🟡 Follow up: ');
     expect(v.mark_badge).toBe('🟡');
     expect(v.mark_name).toBe('Follow up');
-    expect(v.loc).toBe('12');
+    expect(v.loc).toBe('loc. 12');
   });
 
   it('carries no text of its own — each kind adds the texts it has', () => {
@@ -250,11 +250,26 @@ describe('annotationVars', () => {
 describe('commonVars', () => {
   it('offers where and when for every kind of saved content', () => {
     const v = commonVars({ loc: 51, chapter: 'CHAPTER IX.', createdAt: Date.UTC(2026, 7, 3) }, 'the-link');
-    expect(v).toEqual({ link: 'the-link', loc: '51', chapter: 'CHAPTER IX.', date: '2026-08-03' });
+    expect(v).toEqual({ link: 'the-link', loc: 'loc. 51', page: '', chapter: 'CHAPTER IX.', date: '2026-08-03' });
+  });
+
+  // Each says what it is, so a template line reads cleanly with or without page numbers: no stray `p.` or `loc.`.
+  it('gives {{loc}} and {{page}} with their abbreviations', () => {
+    const v = commonVars({ loc: 51, page: 'xii' }, 'the-link');
+    expect(v.loc).toBe('loc. 51');
+    expect(v.page).toBe('p. xii');
   });
 
   it('resolves the ones a given annotation lacks to empty rather than to "undefined"', () => {
-    expect(commonVars({}, 'the-link')).toEqual({ link: 'the-link', loc: '', chapter: '', date: '' });
+    expect(commonVars({}, 'the-link')).toEqual({ link: 'the-link', loc: '', page: '', chapter: '', date: '' });
+  });
+});
+
+describe('buildDeepLink', () => {
+  it('labels a link with the page in a book with page numbers, and the location otherwise', () => {
+    expect(buildDeepLink('B.epub', 'c', 51, 'xii')).toBe('[p. xii](obsidian://orbis-nav?file=B.epub&cfi=c)');
+    expect(buildDeepLink('B.epub', 'c', 51)).toBe('[loc. 51](obsidian://orbis-nav?file=B.epub&cfi=c)');
+    expect(buildDeepLink('B.epub', 'c')).toBe('[View in book](obsidian://orbis-nav?file=B.epub&cfi=c)');
   });
 });
 

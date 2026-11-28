@@ -109,7 +109,7 @@ export const DEFAULT_BOOKMARK_LINE_TEMPLATE = '- {{link}}';
  * There is no `{{text}}`: it would mean the book's words on the highlight template and the reader's on the
  * note one — exactly the trap a template exists to remove.
  */
-const COMMON_VARIABLES = ['{{link}}', '{{loc}}', '{{chapter}}', '{{date}}'] as const;
+const COMMON_VARIABLES = ['{{link}}', '{{loc}}', '{{page}}', '{{chapter}}', '{{date}}'] as const;
 
 const LINE_VARIABLES = [
   // Prefixed so the three read as a family. Bare `{{badge}}` and `{{name}}` would give no hint they belong to
@@ -128,7 +128,7 @@ export const HIGHLIGHT_LINE_VARIABLES = LINE_VARIABLES;
 export const NOTE_LINE_VARIABLES = [...LINE_VARIABLES, '{{note_text}}'] as const;
 
 /**
- * A bookmark has no mark and no text, so it shares only the common four — plus `{{kind}}`, which says
+ * A bookmark has no mark and no text, so it shares only the common five — plus `{{kind}}`, which says
  * whether it was made while reading or while listening and is the one thing about a bookmark that nothing
  * else in an export can tell you.
  *

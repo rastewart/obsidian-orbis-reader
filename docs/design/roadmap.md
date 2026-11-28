@@ -22,7 +22,7 @@ per-requirement detail behind §5.
 | **In progress** | Page numbers from a book's page list (§8.16) |
 | **Not scheduled** | The [backlog](#backlog--ideas-unscheduled) |
 | **Deferred by choice** | Translations (§6), and the deferrals kept under §8.1, §8.2, §8.4, §8.5 and §8.14 |
-| **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name migration before 1.0 |
+| **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
 
 ## Phase 4: Documentation
 
@@ -300,3 +300,6 @@ annotations and notes.
       [Dependency Security](dependency-security.md#held-at-1180-later-versions-fail-to-start-on-ipados).
 - [ ] Remove the sidecar-name migration before 1.0 — `src/sidecar-migration.ts` and its `sidecarsNamedByFile` and `audioFoldersSuffixed` guards
       flag in `settings.ts`; see [Data migration](data-migration.md)
+- [ ] Remove the `{{loc}}` notes-style migration before 1.0 — `src/loc-placeholder.ts`, which takes a saved
+      `loc. {{loc}}`'s own abbreviation off now that `{{loc}}` gives `loc. 51` (added **2026-11-28**); see
+      [Page numbers](page-numbers.md#the-page-placeholder)

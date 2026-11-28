@@ -6,9 +6,11 @@
 // plain text, and the note's own Contents links to GitHub-style anchors (`contents-links.ts`). What the reader typed in
 // a note keeps its words, but a link to another vault note is its text.
 
-/** A link into the book, as the label it would have had: `loc. 42`, or nothing when there is no location. */
-export function bookLinkLabel(loc: number | undefined): string {
-  return loc != null ? `loc. ${loc}` : '';
+import { positionLabel } from '../position-label';
+
+/** A link into the book, as the label it would have had (`buildDeepLink`): `p. 12`, `loc. 42`, or nothing. */
+export function bookLinkLabel(loc: number | undefined, page?: string): string {
+  return page ? positionLabel(loc, page) : loc != null ? `loc. ${loc}` : '';
 }
 
 /** What Obsidian shows for `[[Folder/Note#Heading]]`: the note's name, and the heading after a `>`. */

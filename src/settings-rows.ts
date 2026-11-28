@@ -92,6 +92,7 @@ export const PLACEHOLDER_HELP: Record<string, TranslationKey> = {
   '{{note_text}}': 'notes_styles_page.ph_note_text',
   '{{link}}': 'notes_styles_page.ph_link',
   '{{loc}}': 'notes_styles_page.ph_loc',
+  '{{page}}': 'notes_styles_page.ph_page',
   '{{chapter}}': 'notes_styles_page.ph_chapter',
   '{{date}}': 'notes_styles_page.ph_date',
   '{{kind}}': 'notes_styles_page.ph_kind',

@@ -7,6 +7,7 @@ import {
   annotationRowPositions,
   closeBooks,
   dropStoredPages,
+  generateNotes,
   goToLocation,
   markParagraphs,
   openBook,
@@ -250,6 +251,12 @@ export const pageNumberTests: E2eTest[] = [
         `reopened, the marks stored ${JSON.stringify(back)}`
       );
 
+      const withPages = await page.run(generateNotes, 'notes/Page Numbers (pages).md');
+      expect(
+        back.every((m) => withPages.includes(`[p. ${m.stored}](obsidian://orbis-nav`)),
+        `the note's links did not say the pages ${JSON.stringify(back.map((m) => m.stored))}`
+      );
+
       // The Annotations tab says the page, as the setting asks; with Locations, the location.
       const rows = await page.run(annotationRowPositions);
       expect(
@@ -259,6 +266,10 @@ export const pageNumberTests: E2eTest[] = [
       await page.run(setDeviceValue, 'pageNumbersOrLocations', 'locations');
       await openIndexed(page, BOOK);
       const locRows = await page.run(annotationRowPositions);
+      // A generated note's links say the page with Page numbers, the location with Locations.
+      const withLocs = await page.run(generateNotes, 'notes/Page Numbers (locations).md');
+      expect(/\[loc\. \d+\]\(obsidian:\/\/orbis-nav/.test(withLocs), 'with Locations the note linked no location');
+      expect(!/\[p\. /.test(withLocs), 'with Locations the note linked a page');
       expect(
         locRows.length >= 2 && locRows.every((r) => /^loc\. \d+$/.test(r)),
         `with Locations it showed ${JSON.stringify(locRows)}`

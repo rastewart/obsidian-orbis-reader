@@ -65,6 +65,7 @@ import { titleNoteFor } from './library/title-note';
 import type { TitleNoteKeepReason } from './library/title-note-cleanup';
 import { removeTitleNoteFor } from './library/title-note-delete';
 import { relinkTitleNotes } from './library/title-note-rename';
+import { migrateNoteStyleLocs } from './loc-placeholder';
 import {
   buildFolderEpub,
   buildNoteEpub,
@@ -2301,6 +2302,8 @@ export default class OrbisReaderPlugin extends Plugin {
     for (const style of this.settings.noteStyles ?? []) {
       style.config = { ...DEFAULT_NOTE_STYLE_CONFIG, ...style.config };
     }
+    // `{{loc}}` now says `loc. 51`, so a saved `loc. {{loc}}` loses its own abbreviation — see `loc-placeholder.ts`.
+    if (migrateNoteStyleLocs(this.settings.noteStyles ?? [])) void this.saveSettings();
     // Collections were once stored under `libraryShelves`; renamed rather than migrated in place, so the key
     // carries over here once.
     const legacyShelves = (raw as { libraryShelves?: LibraryCollection[] }).libraryShelves;
