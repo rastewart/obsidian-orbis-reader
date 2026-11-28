@@ -250,7 +250,7 @@ annotations and notes.
 - [x] **The reader** (2026-11-27). The **Page numbers or locations** setting, the position modes and `loc.`/`p.`
       labels, the Stats tab, the contents and Go to
 - [x] **Page breaks in the text** (2026-11-28). **Show page breaks in the text**, off by default: a muted
-      `‹ p. 13 ›` where each page begins, drawn by CSS on the book's own markers
+      `| p. 13 ›` where each page begins, drawn by CSS on the book's own markers
 - [ ] **Annotations and what leaves the reader.** The stored page and its restamp, the Annotations tab, reading data,
       the device locations, reading records, `{{page}}` and `{{loc}}` with the template migration, `{{link}}`, Save
       as Markdown, Save annotations as PDF and `page=` links

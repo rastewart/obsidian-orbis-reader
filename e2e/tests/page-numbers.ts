@@ -183,7 +183,7 @@ export const pageNumberTests: E2eTest[] = [
     },
   },
   {
-    name: 'Show page breaks in the text draws ‹ p. 3 › where each page begins, and leaves the text as it was',
+    name: 'Show page breaks in the text draws | p. 3 › where each page begins, and leaves the text as it was',
     async run({ page }) {
       await page.run(setDeviceValue, 'pageNumbersOrLocations', 'pages');
       await openIndexed(page, BOOK);
@@ -194,13 +194,13 @@ export const pageNumberTests: E2eTest[] = [
       // Turned on in Settings: the open book follows, without being reopened.
       await page.run(setSettingLive, 'showPageBreaks', true);
       const on = await breaksWhen(page, (s) => s.marks.length > 0);
-      const want = ['1', '2', '3', '4', '5', '6', '7', '8'].map((l) => `‹ p. ${l} ›`);
+      const want = ['1', '2', '3', '4', '5', '6', '7', '8'].map((l) => `| p. ${l} ›`);
       expect(
         on.marks.map((m) => m.label).join(' ') === want.join(' '),
         `chapter one's page breaks were ${on.marks.map((m) => m.label).join(' ')}`
       );
       // Page 3 starts partway through a paragraph: drawn there, inline, small and muted.
-      const three = on.marks.find((m) => m.label === '‹ p. 3 ›');
+      const three = on.marks.find((m) => m.label === '| p. 3 ›');
       expect(!!three && three.drawn !== 'none' && three.drawn !== 'normal', `page 3 drew "${three?.drawn}"`);
       expect(three?.display === 'inline', `page 3 was drawn ${three?.display}, not inline`);
       expect(three?.opacity === '0.5', `page 3 was drawn at opacity ${three?.opacity}`);

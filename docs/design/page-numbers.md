@@ -214,7 +214,7 @@ and the book's labels, and stays pure.
 
 ### Page breaks in the text
 
-A muted `‹ p. 13 ›` in the text where each page begins, behind a device setting, **Show page breaks in the text**,
+A muted `| p. 13 ›` in the text where each page begins, behind a device setting, **Show page breaks in the text**,
 under **Page numbers or locations**. Off by default, since it changes how the book's text looks, and never with
 **Locations**, where it would contradict the indicator. It also shows where a page begins after Go to, whose screen
 can start on the page before. `src/reader/page-markers.ts`.
@@ -228,7 +228,10 @@ announces the page to a screen reader.
 
 **Inline, at the exact character**, not a divider line: most page breaks fall partway through a paragraph, often
 partway through a sentence, and a full-width rule there would cut the sentence. One label, the page that begins; the
-page before is the text above it. Sized in `rem`, which follows the reader's text size but not a heading's, and
+page before is the text above it. `| p. 13 ›`, not `‹ p. 13 ›`: brackets enclose a label without saying whether it
+ends the page before or begins the next. The bar is the break, as in a scholarly edition's text, and the `›` points
+into the page that begins (mirrored in right-to-left text); the label sits closer to that text than to the text
+before it. Sized in `rem`, which follows the reader's text size but not a heading's, and
 muted by opacity, so it takes the text's color in every theme.
 
 **Which markers**, by the marker's own text: an empty marker is drawn, with the book's own styling of it undone
@@ -358,7 +361,7 @@ counts as none. The comment above each book in `scripts/fixtures/books.ts` gives
 | Modes | The location modes become **📖 Book position** and **📑 Chapter position** | No mode to skip, no saved mode overwritten. |
 | Stats tab | Both values, whatever the setting | Where a reader looks the numbers up. |
 | Contents | Page numbers only, no locations, unless the setting is **Locations** | As in a printed contents. |
-| Page breaks in the text | `‹ p. 13 ›`, inline and muted, drawn by CSS on the book's own markers; off by default | Shows where a page begins without cutting a sentence or touching the book's document. |
+| Page breaks in the text | `\| p. 13 ›`, inline and muted, drawn by CSS on the book's own markers; off by default | Shows where a page begins without cutting a sentence or touching the book's document. |
 | Go to | A **Page** / **Location** dropdown when the book has page numbers; `%` works with either | One field, two kinds of number. |
 | Annotation rows with **Both** | `p. 12 · loc. 51` | Both values, in the order of the setting's name. |
 | A deep link's text | Follows the setting | It is what a reader sees in their note. |

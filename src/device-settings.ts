@@ -94,7 +94,7 @@ export interface DeviceSettings {
    * modes follow. A device setting, like the modes it governs.
    */
   pageNumbersOrLocations: PageDisplay;
-  /** A muted `‹ p. 13 ›` where each printed page begins, in a book with page numbers. Off by default: it changes how
+  /** A muted `| p. 13 ›` where each printed page begins, in a book with page numbers. Off by default: it changes how
    * the book's text looks. A device setting, beside the one above it, which also governs it. */
   showPageBreaks: boolean;
   /**

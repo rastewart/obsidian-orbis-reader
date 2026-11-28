@@ -1,4 +1,4 @@
-// Page breaks in the text: a small, muted `‹ p. 13 ›` where each page of the printed edition begins.
+// Page breaks in the text: a small, muted `| p. 13 ›` where each page of the printed edition begins.
 //
 // See docs/design/page-numbers.md ("Page breaks in the text"). Off by default (`showPageBreaks`), and never with
 // **Page numbers or locations** set to **Locations**.
@@ -79,7 +79,9 @@ export function unmarkPageBreaks(doc: Document): void {
 
 /**
  * The rules that draw the markers. `rem`, not `em`: a marker inside a chapter heading would otherwise be drawn at the
- * heading's size, and `rem` follows the reader's text size, which is set on the root. Muted by opacity, so it takes
+ * heading's size, and `rem` follows the reader's text size, which is set on the root. `| p. 13 ›` says which way the
+ * page lies: the bar is the break, the `›` points into the page that begins, and the label sits closer to that text
+ * than to the text before it. `›` is mirrored in right-to-left text, so it points the way such a book reads. Muted by opacity, so it takes
  * the color of the text around it in every theme. `!important` throughout, because the book's own rules for its
  * markers (`span.pagebreak { display: none }`, or a `::before` of its own) are usually more specific.
  */
@@ -88,7 +90,8 @@ export const PAGE_BREAK_CSS = `
   content: attr(${ATTR}) !important;
   content: attr(${ATTR}) / "" !important;
   display: inline !important;
-  margin: 0 0.3em !important;
+  margin: 0 !important;
+  margin-inline: 0.4em 0.15em !important; /* leaning toward the page it begins */
   font-size: 0.7rem !important;
   font-style: normal !important;
   font-weight: normal !important;

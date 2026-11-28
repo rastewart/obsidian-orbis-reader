@@ -105,7 +105,7 @@ The Stats tab shows page numbers whatever you select.
 
 ### Show page breaks in the text
 
-Orbis Reader can show a small, muted page number, such as `‹ p. 13 ›`, in the text where each page of the printed edition begins. It is off by default.
+Orbis Reader can show a small, muted page number, such as `| p. 13 ›`, in the text where each page of the printed edition begins. It is off by default.
 
 1. Go to **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
 2. Enable **Show page breaks in the text**.

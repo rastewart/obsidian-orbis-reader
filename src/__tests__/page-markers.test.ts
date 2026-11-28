@@ -58,8 +58,8 @@ describe('markPageBreaks', () => {
       target(4, '5', null), // a whole file: no marker
     ]);
     expect(marked).toBe(2);
-    expect(doc.getElementById('p1')!.getAttribute('data-orbis-page')).toBe('‹ p. 1 ›');
-    expect(doc.getElementsByName('p2')[0].getAttribute('data-orbis-page')).toBe('‹ p. 2 ›');
+    expect(doc.getElementById('p1')!.getAttribute('data-orbis-page')).toBe('| p. 1 ›');
+    expect(doc.getElementsByName('p2')[0].getAttribute('data-orbis-page')).toBe('| p. 2 ›');
     expect(doc.getElementById('p3')!.hasAttribute('data-orbis-page')).toBe(false);
     unmarkPageBreaks(doc);
     expect(doc.querySelectorAll('[data-orbis-page], [data-orbis-page-kind]').length).toBe(0);
@@ -90,7 +90,7 @@ describe('PageBreakMarkers', () => {
   });
 
   it('is off by default, and takes the labels off', () => {
-    const doc = section('<span id="p7" data-orbis-page="‹ p. 7 ›"></span>');
+    const doc = section('<span id="p7" data-orbis-page="| p. 7 ›"></span>');
     const markers = new PageBreakMarkers(targets);
     expect(markers.apply(doc, 2)).toBe('');
     expect(doc.getElementById('p7')!.hasAttribute('data-orbis-page')).toBe(false);
@@ -101,7 +101,7 @@ describe('PageBreakMarkers', () => {
     const markers = new PageBreakMarkers(targets);
     const doc = section('<span id="p7"></span>');
     expect(markers.apply(doc, 2)).toBe(PAGE_BREAK_CSS);
-    expect(doc.getElementById('p7')!.getAttribute('data-orbis-page')).toBe('‹ p. 7 ›');
+    expect(doc.getElementById('p7')!.getAttribute('data-orbis-page')).toBe('| p. 7 ›');
     expect(markers.apply(section('<p>no pages here</p>'), 3)).toBe('');
   });
 

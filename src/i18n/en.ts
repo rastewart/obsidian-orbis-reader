@@ -2597,9 +2597,9 @@ const en = {
   'toolbar_page.show_both': 'Both',
   'toolbar_page.show_page_breaks': 'Show page breaks in the text',
   'toolbar_page.show_page_breaks_desc':
-    'Marks where each page of the printed edition begins, such as ‹ p. 13 ›. Only in a book with page numbers.',
+    'Marks where each page of the printed edition begins, such as | p. 13 ›. Only in a book with page numbers.',
   // Drawn in the book's text where a printed page begins; `p.` as in the indicator. See src/reader/page-markers.ts.
-  'progress.page_break': '‹ p. {{page}} ›',
+  'progress.page_break': '| p. {{page}} ›',
   // The indicator's position modes. `p.` is the abbreviation citations use; `loc.` matches it.
   'progress.page_of': 'p. {{current}} of {{total}}',
   'progress.loc_of': 'loc. {{current}} of {{total}}',
