@@ -83,6 +83,17 @@ export interface MarksPdfOptions {
   fileName: string;
 }
 
+/**
+ * The grey line under an entry: its mark's NAME, not its badge — a badge is an emoji, which a built-in PDF font cannot
+ * draw — then the printed page beside the location, in a book with page numbers. Both, whatever the reader's setting: a
+ * PDF is read away from it.
+ */
+export function entryTrail(entry: Pick<MarkEntry, 'markName' | 'page' | 'loc'>): string {
+  return [entry.markName, entry.page ? `p. ${entry.page}` : '', entry.loc != null ? `loc. ${entry.loc}` : '']
+    .filter(Boolean)
+    .join('  ·  ');
+}
+
 /** One passage or note, flattened out of the two annotation types into the one shape the page draws. */
 export interface MarkEntry {
   /** The passage, when there is one. A standalone note has none. */
@@ -95,6 +106,8 @@ export interface MarkEntry {
   treatment?: Treatment;
   treatmentColor?: string;
   loc?: number;
+  /** The printed edition's page, in a book with page numbers. */
+  page?: string;
   sort: string;
 }
 
@@ -187,6 +200,7 @@ export function groupMarksByChapter(data: NotesData): MarkChapter[] {
       treatment: mark ? mark.treatment : a.treatment,
       treatmentColor: markLineColor(mark, a.color),
       loc: a.loc,
+      page: a.page,
       sort: cfiSortKey(a.cfiRange),
     };
   };
@@ -523,8 +537,7 @@ export async function buildMarksPdf(
           color: { r: 0.15, g: 0.15, b: 0.15 },
         });
       }
-      // The mark's NAME, not its badge: a badge is an emoji, which a built-in PDF font cannot draw.
-      const trail = [entry.markName, entry.loc != null ? `loc. ${entry.loc}` : ''].filter(Boolean).join('  ·  ');
+      const trail = entryTrail(entry);
       if (trail) {
         w.space(2);
         w.text(trail, { font: 'sans', size: 9, indent: 14, color: grey });

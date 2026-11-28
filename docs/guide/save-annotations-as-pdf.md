@@ -106,7 +106,7 @@ Save annotations as PDF and Save as PDF use the same expanded character set. To 
 - The title, the author, the **Marked up by** name and the date.
 - **What the marks mean**: a legend that shows what each mark means.
 - Each chapter, with its subheadings. Under each, your passage selections with their marks, and your notes in italics under the passages.
-- The mark's name and the location of each passage, in small type.
+- The mark's name and the location of each passage, in small type. In a book with page numbers, the page of the printed edition is beside the location, such as `p. 12  ·  loc. 51`.
 
 Quoted passages keep the line breaks that they have in the book.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyChapterScope, buildMarksPdf, countMarks, groupMarksByChapter } from '../marks-pdf';
+import { applyChapterScope, buildMarksPdf, countMarks, entryTrail, groupMarksByChapter } from '../marks-pdf';
 import type { Highlight, Note } from '../progress';
 import type { NotesData } from '../reader/export-format';
 
@@ -80,6 +80,15 @@ describe('grouping', () => {
     const chapters = groupMarksByChapter(data({ highlights: [hl({ chapterHref: 'ch1.xhtml' })], notes: [note] }));
     expect(countMarks(chapters)).toEqual({ entries: 2, notes: 1 });
     expect(chapters[0].entries.some((e) => e.note === 'my comment' && e.passage === 'the passage')).toBe(true);
+  });
+
+  it('carries the printed page, and writes it beside the location', () => {
+    const chapters = groupMarksByChapter(
+      data({ highlights: [hl({ chapterHref: 'ch1.xhtml', loc: 51, page: 'xii' })] })
+    );
+    expect(chapters[0].entries[0].page).toBe('xii');
+    expect(entryTrail({ markName: 'Follow up', page: 'xii', loc: 51 })).toBe('Follow up  ·  p. xii  ·  loc. 51');
+    expect(entryTrail({ markName: '', loc: 51 })).toBe('loc. 51');
   });
 
   it('drops a chapter with nothing in it rather than printing an empty heading', () => {
