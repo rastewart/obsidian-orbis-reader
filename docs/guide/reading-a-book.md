@@ -216,7 +216,7 @@ The Contents tab shows the book's table of contents. Indents show the levels: ch
 
 The entry for the current chapter is highlighted. The highlight moves when you turn a page.
 
-In a book with page numbers, each entry shows the page number that it begins on, at the right. See [Page numbers](reading-progress.md#page-numbers).
+In a book with page numbers, each entry shows the page number where it begins, at the right. See [Page numbers](reading-progress.md#page-numbers).
 
 The tab opens scrolled to the highlighted entry, in the middle of the list. On the pages before the first entry, such as a cover, the first entry is highlighted.
 

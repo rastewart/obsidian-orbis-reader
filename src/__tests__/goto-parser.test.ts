@@ -74,6 +74,16 @@ describe('parseGoToInput with Page chosen', () => {
     expect(parseGoToInput('42', 500, labels)).toEqual({ valid: false, error: 'no_such_page' });
   });
 
+  it('finds a page typed as a citation writes it, after the whole input fails', () => {
+    for (const typed of ['p. 12', 'p12', 'P.12', 'page 12', 'Page 12'])
+      expect(parseGoToInput(typed, 500, labels)).toEqual({ valid: true, target: '12', page: 5 });
+    expect(parseGoToInput('p. XII', 500, labels)).toEqual({ valid: true, target: 'xii', page: 2 });
+    expect(parseGoToInput('p. 17', 500, labels)).toEqual({ valid: false, error: 'no_such_page' });
+    // A label that begins with p is found as it is.
+    expect(parseGoToInput('pl. 3', 500, ['pl. 3', '3'])).toEqual({ valid: true, target: 'pl. 3', page: 0 });
+    expect(parseGoToInput('p', 500, ['p', '1'])).toEqual({ valid: true, target: 'p', page: 0 });
+  });
+
   it('still takes a percentage and a CFI', () => {
     expect(parseGoToInput('34%', 500, labels)).toEqual({ valid: true, target: '34%' });
     expect(parseGoToInput('epubcfi(/6/4!/4/2)', 500, labels)).toEqual({ valid: true, target: 'epubcfi(/6/4!/4/2)' });

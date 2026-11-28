@@ -3623,29 +3623,6 @@ export class OrbisSettings extends PluginSettingTab {
             desc: t('toolbar_page.progress_cycle_desc'),
             control: { type: 'toggle', key: 'showProgressIndicator' },
           },
-          {
-            // Before the modes, because it decides what two of them show. See docs/design/page-numbers.md.
-            name: t('toolbar_page.page_numbers_or_locations'),
-            desc: t('toolbar_page.page_numbers_or_locations_desc'),
-            control: {
-              type: 'dropdown',
-              key: 'pageNumbersOrLocations',
-              options: {
-                pages: t('toolbar_page.show_page_numbers'),
-                locations: t('toolbar_page.show_locations'),
-                both: t('toolbar_page.show_both'),
-              },
-            },
-            visible: () => deviceSetting('showProgressIndicator'),
-          },
-          {
-            // Under the setting that decides it: never with Locations. See src/reader/page-markers.ts.
-            name: t('toolbar_page.show_page_breaks'),
-            desc: t('toolbar_page.show_page_breaks_desc'),
-            control: { type: 'toggle', key: 'showPageBreaks' },
-            visible: () =>
-              deviceSetting('showProgressIndicator') && deviceSetting('pageNumbersOrLocations') !== 'locations',
-          },
           ...modeIds.map((id) => {
             // The last one left locks on, and says why: Obsidian marks a disabled row without dimming it, and a
             // sentence beats a gray toggle — gray leaves the reader to work out the rule for themselves.
@@ -3662,6 +3639,37 @@ export class OrbisSettings extends PluginSettingTab {
               visible: () => deviceSetting('showProgressIndicator'),
             };
           }),
+        ],
+      },
+      /**
+       * **Page numbers are their own group**, after the indicator rather than inside it. The setting decides what two
+       * of the indicator's modes show, but also the contents' page numbers, which way Go to opens and the page breaks
+       * in the text — so it stays reachable with the indicator hidden. See docs/design/page-numbers.md.
+       */
+      {
+        type: 'group',
+        heading: t('toolbar_page.page_numbers_heading'),
+        items: [
+          {
+            name: t('toolbar_page.page_numbers_or_locations'),
+            desc: t('toolbar_page.page_numbers_or_locations_desc'),
+            control: {
+              type: 'dropdown',
+              key: 'pageNumbersOrLocations',
+              options: {
+                pages: t('toolbar_page.show_page_numbers'),
+                locations: t('toolbar_page.show_locations'),
+                both: t('toolbar_page.show_both'),
+              },
+            },
+          },
+          {
+            // Under the setting that decides it: never with Locations. See src/reader/page-markers.ts.
+            name: t('toolbar_page.show_page_breaks'),
+            desc: t('toolbar_page.show_page_breaks_desc'),
+            control: { type: 'toggle', key: 'showPageBreaks' },
+            visible: () => deviceSetting('pageNumbersOrLocations') !== 'locations',
+          },
         ],
       },
     ];

@@ -89,17 +89,19 @@ The progress indicator shows `p.` before a page number and `loc.` before a locat
 - The page is the one at the top of the screen. After you go to a page with the Go to bar, the progress indicator can show the page before it. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-the-page-before-the-one-you-went-to).
 - A chapter's pages count from 1, on the page the chapter begins on. When a chapter begins partway down a page, that page counts in both chapters.
 
-In the Navigator, the Contents tab shows the page number that each chapter begins on.
+In the Navigator, the Contents tab shows the page number where each chapter begins.
 
 Only EPUB books have page numbers. MOBI, AZW3, FB2 and comic books show locations.
 
 ### Choose page numbers or locations
 
-1. Go to **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
+1. Go to **Settings → Orbis Reader → Reading behavior → Page numbers**.
 2. In **Page numbers or locations**, select one:
    - **Page numbers**: the position modes show page numbers. This is the default.
    - **Locations**: the position modes show locations, and the Contents tab shows no page numbers.
    - **Both**: the position modes show locations, and the cycle adds the book's page number and the chapter's page number after them.
+
+With **Both**, where there is no page number, such as on a cover before the first page, the cycle skips the page numbers.
 
 The Stats tab shows page numbers whatever you select.
 
@@ -107,7 +109,7 @@ The Stats tab shows page numbers whatever you select.
 
 Orbis Reader can show a small, muted page number, such as `| p. 13 ›`, in the text where each page of the printed edition begins. It is off by default.
 
-1. Go to **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
+1. Go to **Settings → Orbis Reader → Reading behavior → Page numbers**.
 2. Enable **Show page breaks in the text**.
 
 The page number shows in the line, at the place where the page begins, often partway through a paragraph. It is not part of the book's text: search, read aloud, passage selections and notes do not include it.
@@ -194,13 +196,14 @@ To mark a book as read, or to put it aside, set its reading status. See [Set the
 
 ## Options and settings
 
-These settings are in **Settings → Orbis Reader → Reading behavior → Reading progress indicator**. They apply only to the device that you set them on. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+These settings are in **Settings → Orbis Reader → Reading behavior**, under **Reading progress indicator** and **Page numbers**. They apply only to the device that you set them on. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
 | Setting | What it does |
 |---|---|
 | **Show reading progress indicator** | Shows the progress indicator in the toolbar. When it is disabled, the mode switches are hidden. Enabled by default |
-| **Page numbers or locations** | What the position modes and the contents show for a book with page numbers: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](#page-numbers) |
 | **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book position**, **📑 Chapter position**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
+| **Page numbers or locations** | Under **Page numbers**. What the position modes and the contents show for a book with page numbers: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](#page-numbers) |
+| **Show page breaks in the text** | Under **Page numbers**. Shows a small, muted page number where each page of the printed edition begins. Off by default. See [Show page breaks in the text](#show-page-breaks-in-the-text) |
 
 ---
 

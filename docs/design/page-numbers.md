@@ -133,14 +133,17 @@ styles have both values to use, so the reader of a note chooses: see
 [Everything that leaves the reader](#everything-that-leaves-the-reader). The Stats tab shows both whatever the setting
 says.
 
-**The setting.** A row in the **Reading progress indicator** section, before the mode toggles:
+**The setting.** A row in its own **Page numbers** section of Reading behavior, after **Reading progress indicator**:
 
 - **Name:** Page numbers or locations
 - **Description:** What the reader shows for a book that has the page numbers of a printed edition. A book without
   them shows locations.
 - **Options:** Page numbers · Locations · Both
 
-It is a device setting, like the modes it governs (`progressModes`).
+It is a device setting, like the modes it governs (`progressModes`). It has a section of its own, rather than a row
+among the indicator's, because it governs more than the indicator: the contents' page numbers, which way Go to opens
+and the page breaks in the text. Inside the indicator's section it was hidden with the indicator, and those went out
+of reach with it. **Show page breaks in the text** is the section's second row, hidden with **Locations**.
 
 **Why one setting, not more modes.** The location modes become position modes: **Book locs.** and **Chapter locs.**
 show page numbers or locations as the setting says. So:
@@ -155,6 +158,8 @@ In **Both**, the cycle adds the two page stops after the two location stops, kee
 the book's page, the chapter's page. The mode IDs in the settings do not change, so no saved setting needs migrating.
 The page stops are `book-page-numbers` and `chapter-page-numbers`, values of the current stop only, with no toggles of
 their own; `book-pages` and `chapter-pages` were the location modes' old names, which are renamed on every load.
+A page stop with no page at the current position — on a cover before page i, or in a chapter with no pages — is left
+out of the cycle, since it would show its position mode's location, the value of the stop before it.
 
 **The modes' names** change with what they show: **Book locs.** becomes **📖 Book position**, "page number or location
 in the book", and **Chapter locs.** becomes **📑 Chapter position**. The i18n keys are renamed with them.
@@ -198,6 +203,7 @@ choice (**Page** for **Both**). The bar is full-width UI, so the words are writt
 |---|---|---|
 | `12` | The page labeled `12` | Location 12 |
 | `xii` | The page labeled `xii`, in any case | Invalid |
+| `p. 12`, `p12`, `page 12` | The page labeled `12`, once the whole input has failed to match a label | Invalid |
 | `34%` | 34% of the book | 34% of the book |
 | `epubcfi(…)` | That position | That position |
 
@@ -215,7 +221,7 @@ and the book's labels, and stays pure.
 ### Page breaks in the text
 
 A muted `| p. 13 ›` in the text where each page begins, behind a device setting, **Show page breaks in the text**,
-under **Page numbers or locations**. Off by default, since it changes how the book's text looks, and never with
+under **Page numbers or locations** in the **Page numbers** section. Off by default, since it changes how the book's text looks, and never with
 **Locations**, where it would contradict the indicator. It also shows where a page begins after Go to, whose screen
 can start on the page before. `src/reader/page-markers.ts`.
 

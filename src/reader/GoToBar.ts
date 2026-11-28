@@ -7,7 +7,7 @@
 
 import { Notice } from 'obsidian';
 import { deviceSetting } from '../device-settings';
-import { parseGoToInput } from '../goto-parser';
+import { pageNumberOf, parseGoToInput } from '../goto-parser';
 import { t } from '../i18n';
 import type { BookPages } from './BookPages';
 import { pageDestination } from './page-index';
@@ -164,7 +164,7 @@ export class GoToBar {
       else if (result.error === 'no_such_page' && pages?.length)
         this.showError(
           t('go_to.no_such_page', {
-            page: this.input.value.trim(),
+            page: pageNumberOf(this.input.value),
             first: pages[0].label,
             last: pages[pages.length - 1].label,
           })

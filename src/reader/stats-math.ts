@@ -34,19 +34,26 @@ export function positionModeOf(stop: ProgressStop): ProgressStop {
   return stop;
 }
 
+/** Whether the cycle has page stops: all, none, or each by whether it has a page at the current position. */
+export type PageStops = boolean | { book: boolean; chapter: boolean };
+
 /**
  * The stops the indicator cycles through: the enabled modes, then 'blank'.
  *
  * **With `pageStops`** — the setting is Both and the book has page numbers — a page stop follows the position modes
  * for each one enabled, so the order stays metric-major: the book's location, the chapter's location, the book's page,
  * the chapter's page. They have no toggles of their own: a page stop is on when its position mode is.
+ *
+ * **A page stop with no page here is left out**, given as `{ book, chapter }`: on a cover before page i, or in a
+ * chapter with no pages, it would show its position mode's location, the same value as the stop before it.
  */
-export function cycleStops(enabledRealIds: readonly ProgressMode[], pageStops: boolean): ProgressStop[] {
+export function cycleStops(enabledRealIds: readonly ProgressMode[], pageStops: PageStops): ProgressStop[] {
   const stops: ProgressStop[] = [...enabledRealIds];
   if (pageStops) {
+    const has = pageStops === true ? { book: true, chapter: true } : pageStops;
     const pages: ProgressStop[] = [];
-    if (stops.includes('book-locs')) pages.push('book-page-numbers');
-    if (stops.includes('chapter-locs')) pages.push('chapter-page-numbers');
+    if (stops.includes('book-locs') && has.book) pages.push('book-page-numbers');
+    if (stops.includes('chapter-locs') && has.chapter) pages.push('chapter-page-numbers');
     if (pages.length)
       stops.splice(Math.max(stops.indexOf('book-locs'), stops.indexOf('chapter-locs')) + 1, 0, ...pages);
   }
@@ -113,7 +120,11 @@ export function pushWpmSample(buffer: readonly number[], wpm: number): number[] 
  * Advance to the next stop; 'blank' is always the final one. A page stop in a cycle without them (a book with no page
  * numbers) moves on from its position mode, which is what it was showing.
  */
-export function cycleLocMode(currentMode: number, enabledRealIds: readonly ProgressMode[], pageStops = false): number {
+export function cycleLocMode(
+  currentMode: number,
+  enabledRealIds: readonly ProgressMode[],
+  pageStops: PageStops = false
+): number {
   const stops = cycleStops(enabledRealIds, pageStops);
   let currentId = LOC_MODE_MAP[currentMode];
   if (!stops.includes(currentId)) currentId = positionModeOf(currentId);

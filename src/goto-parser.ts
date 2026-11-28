@@ -9,7 +9,9 @@ export type GoToParseResult =
 /**
  * `pageLabels`: the book's page numbers in reading order, when **Page** is chosen — the input is then a page label, not
  * a location. Matched exactly first, then in any case (`XII` for `xii`); the first page with the label wins when a
- * label repeats. A percentage and a CFI mean the same with either.
+ * label repeats. A percentage and a CFI mean the same with either. A page typed as a citation writes it, `p. 12`,
+ * `p12` or `page 12`, is found without its prefix — but only after the whole input has failed to match, so a label
+ * that itself begins with `p` is still found.
  */
 export function parseGoToInput(
   raw: string,
@@ -28,8 +30,8 @@ export function parseGoToInput(
   }
 
   if (pageLabels) {
-    let page = pageLabels.indexOf(val);
-    if (page < 0) page = pageLabels.findIndex((label) => label.toLowerCase() === val.toLowerCase());
+    let page = findLabel(pageLabels, val);
+    if (page < 0 && pageNumberOf(val) !== val) page = findLabel(pageLabels, pageNumberOf(val));
     return page < 0 ? { valid: false, error: 'no_such_page' } : { valid: true, target: pageLabels[page], page };
   }
 
@@ -38,4 +40,17 @@ export function parseGoToInput(
     return { valid: false, error: 'invalid_location' };
   }
   return { valid: true, target: val };
+}
+
+/** A page label as typed, exactly, then in any case. */
+function findLabel(labels: readonly string[], val: string): number {
+  const exact = labels.indexOf(val);
+  return exact >= 0 ? exact : labels.findIndex((label) => label.toLowerCase() === val.toLowerCase());
+}
+
+/** The page number in an input typed as a citation writes it: `p. 12`, `p12`, `page 12` → `12`. */
+export function pageNumberOf(raw: string): string {
+  const val = raw.trim();
+  const stripped = val.replace(/^(?:page|p)\.?\s*/i, '');
+  return stripped || val;
 }

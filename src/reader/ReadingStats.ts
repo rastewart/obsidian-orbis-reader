@@ -111,7 +111,10 @@ export class ReadingStats {
   }
 
   cycleProgressMode(): void {
-    this.locMode = cycleLocMode(this.locMode, this.enabledRealIds(), this.pageStops());
+    // Each page stop only where it has a page: one without would repeat the location before it.
+    const s = this.pageStops() ? this.labelState() : null;
+    const stops = s ? { book: !!s.page, chapter: !!s.chapterPage } : false;
+    this.locMode = cycleLocMode(this.locMode, this.enabledRealIds(), stops);
     this.host.persistProgressMode(LOC_MODE_MAP[this.locMode]);
     this.updateLocLabel();
   }

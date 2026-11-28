@@ -240,8 +240,6 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | Setting | What it does |
 |---|---|
 | **Show reading progress indicator** | Shows the progress indicator on the toolbar. When it is disabled, the modes below are hidden. Enabled by default |
-| **Page numbers or locations** | What the reader shows for a book that has the page numbers of a printed edition: **Page numbers** (the default), **Locations** or **Both**. A book without them shows locations. See [Page numbers](reading-progress.md#page-numbers) |
-| **Show page breaks in the text** | Shows a small, muted page number, such as `\| p. 13 ›`, where each page of the printed edition begins. Off by default. Not shown with **Locations**. See [Show page breaks in the text](reading-progress.md#show-page-breaks-in-the-text) |
 | **📖 Book % complete** | Shows how much of the book you have read, based on your current location |
 | **📑 Chapter % complete** | Shows how much of the chapter you have read, based on your current location |
 | **📖 Book position** | Shows your page number and the highest page number in the book. In a book without page numbers, shows your location and the total number of locations |
@@ -250,6 +248,15 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
 
 All six modes are enabled by default. At least one mode must stay enabled.
+
+### Page numbers
+
+For a book that has the page numbers of a printed edition. These settings are available whether or not the progress indicator is shown.
+
+| Setting | What it does |
+|---|---|
+| **Page numbers or locations** | What the reader shows for a book that has the page numbers of a printed edition: **Page numbers** (the default), **Locations** or **Both**. A book without them shows locations. See [Page numbers](reading-progress.md#page-numbers) |
+| **Show page breaks in the text** | Shows a small, muted page number, such as `\| p. 13 ›`, where each page of the printed edition begins. Off by default. Not shown with **Locations**. See [Show page breaks in the text](reading-progress.md#show-page-breaks-in-the-text) |
 
 ---
 

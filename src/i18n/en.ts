@@ -2580,6 +2580,7 @@ const en = {
   // One heading over the switch and the modes together, because they are one decision. “Options” is not in it:
   // every heading in settings is options.
   'toolbar_page.progress_heading': 'Reading progress indicator',
+  'toolbar_page.page_numbers_heading': 'Page numbers',
   // Names the palette because this block stays put when the toolbar button is turned off, and the reader is then
   // owed a word about how the panel opens at all.
   'toolbar_page.show_bookmark_button': 'Show bookmark button',

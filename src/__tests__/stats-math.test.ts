@@ -501,6 +501,20 @@ describe('the page stops', () => {
     expect(cycleStops(['book-percent'], true)).toEqual(['book-percent', 'blank']);
   });
 
+  it('leave out a page stop with no page here, which would repeat the location before it', () => {
+    expect(cycleStops([...order], { book: false, chapter: false })).toEqual([...order, 'blank']);
+    expect(cycleStops([...order], { book: true, chapter: false })).toEqual([
+      'book-percent',
+      'chapter-percent',
+      'book-locs',
+      'chapter-locs',
+      'book-page-numbers',
+      'book-time',
+      'chapter-time',
+      'blank',
+    ]);
+  });
+
   it('cycle on from a page stop, and from one the cycle does not have as its position mode', () => {
     const book = LOC_MODE_MAP.indexOf('book-page-numbers');
     expect(LOC_MODE_MAP[cycleLocMode(book, [...order], true)]).toBe('chapter-page-numbers');

@@ -125,6 +125,19 @@ describe('ReadingStats page numbers', () => {
     expect(stats.formatLocLabel()).not.toMatch(/p\./);
   });
 
+  it('skips a page stop with no page here, rather than show the location before it again', () => {
+    // A cover before page i: no page in the book or the chapter.
+    const cover = statsAt(top, 'chapter-locs', { ...pages('both'), at: null as never });
+    cover.cycleProgressMode();
+    expect(cover.formatLocLabel()).not.toMatch(/loc\.|p\./); // straight on to the book's time remaining
+    // A page in the book, but none worked out for the chapter.
+    const noSpan = statsAt(top, 'chapter-locs', { ...pages('both'), spans: {} });
+    noSpan.cycleProgressMode();
+    expect(noSpan.formatLocLabel()).toBe('📖 p. xii of 41');
+    noSpan.cycleProgressMode();
+    expect(noSpan.formatLocLabel()).not.toMatch(/^📑/);
+  });
+
   it('shows a page stop left over from another book, or from Both, as its position mode', () => {
     expect(statsAt(top, 'book-page-numbers', null).formatLocLabel()).toBe('📖 loc. 59 of 113');
     expect(statsAt(top, 'chapter-page-numbers', pages('locations')).formatLocLabel()).toBe('📑 loc. 10 of 10');

@@ -10,6 +10,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Page numbers** from a book's printed edition. An EPUB book can carry the page numbers of one printed edition. In such a book, Orbis Reader shows them in the progress indicator, such as `📖 p. 24 of 41`, and on the Stats tab, in two new rows, **Page** and **Chapter page**. The Contents tab shows the page where each chapter begins. Page numbers before page 1 show as the book numbers them, often in roman numerals, such as `p. xii`. A book without page numbers shows locations, as before.
+- **Page numbers or locations**, in a new **Page numbers** section of **Settings → Orbis Reader → Reading behavior**. Select **Page numbers** (the default), **Locations**, or **Both**, which adds the book's page and the chapter's page to the cycle after the locations.
+- **Show page breaks in the text**, in the same section. A small, muted page number, such as `| p. 13 ›`, shows in the text where each page of the printed edition begins. It is off by default.
+- **Go to a page.** In a book with page numbers, the Go to bar has a list before the field: **Page** or **Location**. With **Page**, type a page number as the book numbers it, such as `12`, `xii` or `p. 12`.
+
+### Changed
+
+- **The progress indicator says what a number is.** A location shows as `📖 loc. 3 of 99` instead of `📖 3 / 99`, and a page number as `📖 p. 24 of 41`. Screen readers say "location 3 of 99 in the book".
+- **Book locs.** and **Chapter locs.** are renamed **📖 Book position** and **📑 Chapter position**, because they show page numbers or locations. Your choices for them are kept.
+- **The first time you open each book after updating**, Orbis Reader makes its location index again, so that it can find the book's page numbers. This happens once per book.
+
+---
+
 ## [0.1.9] — 2026-11-27
 
 ### Added
