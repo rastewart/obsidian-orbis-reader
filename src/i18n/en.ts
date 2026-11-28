@@ -2591,14 +2591,14 @@ const en = {
   'toolbar_page.show_reading_progress_indicator': 'Show reading progress indicator',
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
-  'toolbar_page.page_numbers_or_locations_desc':
-    'What the reader shows for a book that has the page numbers of a printed edition. A book without them shows locations.',
+  'toolbar_page.page_numbers_lead':
+    'For an EPUB book that has the page numbers of a printed edition. A book without them shows locations.',
+  'toolbar_page.page_numbers_or_locations_desc': 'What the progress indicator, the contents and the Go to bar show.',
   'toolbar_page.show_page_numbers': 'Page numbers',
   'toolbar_page.show_locations': 'Locations',
   'toolbar_page.show_both': 'Both',
   'toolbar_page.show_page_breaks': 'Show page breaks in the text',
-  'toolbar_page.show_page_breaks_desc':
-    'Marks where each page of the printed edition begins, such as | p. 13 ›. Only in a book with page numbers.',
+  'toolbar_page.show_page_breaks_desc': 'Marks where each printed page begins, such as | p. 13 ›.',
   // Drawn in the book's text where a printed page begins; `p.` as in the indicator. See src/reader/page-markers.ts.
   'progress.page_break': '| p. {{page}} ›',
   // The indicator's position modes. `p.` is the abbreviation citations use; `loc.` matches it.

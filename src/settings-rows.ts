@@ -4,7 +4,7 @@
 // print a page's name. In `OrbisSettings.ts` they would have to be imported back OUT of it, which closes an import
 // cycle — the exact fault the reader's collaborators are built to avoid.
 
-import type { App } from 'obsidian';
+import type { App, SettingDefinitionRender } from 'obsidian';
 import { Setting } from 'obsidian';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
@@ -100,4 +100,20 @@ export const PLACEHOLDER_HELP: Record<string, TranslationKey> = {
 /** Settings diagnostics — under the `settings` pill, not `library`, which is about library repaints. */
 export function logSettings(host: { app: App }, msg: string): void {
   logToLibrary(host, `settings: ${msg}`, 'settings');
+}
+
+/**
+ * A sentence that opens a group, as its first row: the Setup page's, and Page numbers'. A nameless `render` row
+ * dressed down by CSS (`.orbis-setup-lead`) — see the Setup page for why it is a row inside the group. Into the
+ * control area, never `settingEl`: Obsidian clears the control area before re-running a render callback.
+ */
+export function leadRow(text: string): SettingDefinitionRender {
+  return {
+    name: '',
+    searchable: false,
+    render: (setting) => {
+      setting.settingEl.addClass('orbis-setup-lead');
+      setting.controlEl.createEl('p', { text });
+    },
+  };
 }

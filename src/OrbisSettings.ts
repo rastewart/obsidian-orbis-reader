@@ -127,7 +127,7 @@ import { coerceSettingValue, readSettingKey, visibleCount, writeSettingKey } fro
 import { type ReorderRow, renderReorderList } from './settings-list';
 import { NoteStylesPage } from './settings-note-styles';
 import { openOnce } from './settings-row-tap';
-import { logSettings, PAGE_I18N_KEYS } from './settings-rows';
+import { leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
 import { buildThemeManagerPage } from './settings-themes';
 import {
   resolveSetupItems,
@@ -2324,14 +2324,7 @@ export class OrbisSettings extends PluginSettingTab {
            * `settingEl` — Obsidian clears the control area before re-running a render callback and leaves the row
            * alone, which is how the Appearance page once grew three preview samples side by side.
            */
-          {
-            name: '',
-            searchable: false,
-            render: (setting) => {
-              setting.settingEl.addClass('orbis-setup-lead');
-              setting.controlEl.createEl('p', { text: t('settings_pages.setup_desc') });
-            },
-          },
+          leadRow(t('settings_pages.setup_desc')),
           ...SETUP_ITEMS.filter((i) => i.group === 'setup').map((i) =>
             this.setupTaskRow(i.id as Exclude<SetupItemId, 'appearance'>)
           ),
@@ -3602,6 +3595,41 @@ export class OrbisSettings extends PluginSettingTab {
        */
       ...this.openingItems(),
       /**
+       * **Page numbers are their own group**, before the indicator rather than inside it. The setting decides what two
+       * of the indicator's modes show, but also the contents' page numbers, which way Go to opens and the page breaks
+       * in the text — so it stays reachable with the indicator hidden, and comes first, being the wider of the two.
+       * See docs/design/page-numbers.md.
+       */
+      {
+        type: 'group',
+        heading: t('toolbar_page.page_numbers_heading'),
+        items: [
+          // Which books the group is about, once, rather than on each row: most books have no page numbers, and a
+          // reader looking for them in one that does not should learn why here.
+          leadRow(t('toolbar_page.page_numbers_lead')),
+          {
+            name: t('toolbar_page.page_numbers_or_locations'),
+            desc: t('toolbar_page.page_numbers_or_locations_desc'),
+            control: {
+              type: 'dropdown',
+              key: 'pageNumbersOrLocations',
+              options: {
+                pages: t('toolbar_page.show_page_numbers'),
+                locations: t('toolbar_page.show_locations'),
+                both: t('toolbar_page.show_both'),
+              },
+            },
+          },
+          {
+            // Under the setting that decides it: never with Locations. See src/reader/page-markers.ts.
+            name: t('toolbar_page.show_page_breaks'),
+            desc: t('toolbar_page.show_page_breaks_desc'),
+            control: { type: 'toggle', key: 'showPageBreaks' },
+            visible: () => deviceSetting('pageNumbersOrLocations') !== 'locations',
+          },
+        ],
+      },
+      /**
        * **The indicator and its modes are one thing, so they are one group.**
        *
        * Split into a toggle among the page's other rows and a separate headed card of modes, they would draw a line
@@ -3639,37 +3667,6 @@ export class OrbisSettings extends PluginSettingTab {
               visible: () => deviceSetting('showProgressIndicator'),
             };
           }),
-        ],
-      },
-      /**
-       * **Page numbers are their own group**, after the indicator rather than inside it. The setting decides what two
-       * of the indicator's modes show, but also the contents' page numbers, which way Go to opens and the page breaks
-       * in the text — so it stays reachable with the indicator hidden. See docs/design/page-numbers.md.
-       */
-      {
-        type: 'group',
-        heading: t('toolbar_page.page_numbers_heading'),
-        items: [
-          {
-            name: t('toolbar_page.page_numbers_or_locations'),
-            desc: t('toolbar_page.page_numbers_or_locations_desc'),
-            control: {
-              type: 'dropdown',
-              key: 'pageNumbersOrLocations',
-              options: {
-                pages: t('toolbar_page.show_page_numbers'),
-                locations: t('toolbar_page.show_locations'),
-                both: t('toolbar_page.show_both'),
-              },
-            },
-          },
-          {
-            // Under the setting that decides it: never with Locations. See src/reader/page-markers.ts.
-            name: t('toolbar_page.show_page_breaks'),
-            desc: t('toolbar_page.show_page_breaks_desc'),
-            control: { type: 'toggle', key: 'showPageBreaks' },
-            visible: () => deviceSetting('pageNumbersOrLocations') !== 'locations',
-          },
         ],
       },
     ];

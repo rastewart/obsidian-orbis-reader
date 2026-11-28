@@ -196,14 +196,14 @@ To mark a book as read, or to put it aside, set its reading status. See [Set the
 
 ## Options and settings
 
-These settings are in **Settings → Orbis Reader → Reading behavior**, under **Reading progress indicator** and **Page numbers**. They apply only to the device that you set them on. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+These settings are in **Settings → Orbis Reader → Reading behavior**, under **Page numbers** and **Reading progress indicator**. They apply only to the device that you set them on. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
 | Setting | What it does |
 |---|---|
-| **Show reading progress indicator** | Shows the progress indicator in the toolbar. When it is disabled, the mode switches are hidden. Enabled by default |
-| **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book position**, **📑 Chapter position**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
 | **Page numbers or locations** | Under **Page numbers**. What the position modes and the contents show for a book with page numbers: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](#page-numbers) |
 | **Show page breaks in the text** | Under **Page numbers**. Shows a small, muted page number where each page of the printed edition begins. Off by default. See [Show page breaks in the text](#show-page-breaks-in-the-text) |
+| **Show reading progress indicator** | Shows the progress indicator in the toolbar. When it is disabled, the mode switches are hidden. Enabled by default |
+| **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book position**, **📑 Chapter position**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
 
 ---
 

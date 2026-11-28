@@ -233,6 +233,15 @@ These settings are on the **Read in Orbis Reader** page, under **Opening a book*
 
 The **Read in Orbis Reader** row on the **Reading behavior** page shows the selected reading mode and bar. It shows them only when **Change how the book opens when using Read in Orbis Reader** is enabled.
 
+### Page numbers
+
+For an EPUB book that has the page numbers of a printed edition. A book without them shows locations. These settings are available whether or not the progress indicator is shown.
+
+| Setting | What it does |
+|---|---|
+| **Page numbers or locations** | What the progress indicator, the contents and the Go to bar show: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](reading-progress.md#page-numbers) |
+| **Show page breaks in the text** | Shows a small, muted page number, such as `\| p. 13 ›`, where each page of the printed edition begins. Off by default. Not shown with **Locations**. See [Show page breaks in the text](reading-progress.md#show-page-breaks-in-the-text) |
+
 ### Reading progress indicator
 
 The progress indicator is in the center of the toolbar. Select it to go to the next mode that is enabled. After the last mode, the progress indicator is blank.
@@ -248,15 +257,6 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
 
 All six modes are enabled by default. At least one mode must stay enabled.
-
-### Page numbers
-
-For a book that has the page numbers of a printed edition. These settings are available whether or not the progress indicator is shown.
-
-| Setting | What it does |
-|---|---|
-| **Page numbers or locations** | What the reader shows for a book that has the page numbers of a printed edition: **Page numbers** (the default), **Locations** or **Both**. A book without them shows locations. See [Page numbers](reading-progress.md#page-numbers) |
-| **Show page breaks in the text** | Shows a small, muted page number, such as `\| p. 13 ›`, where each page of the printed edition begins. Off by default. Not shown with **Locations**. See [Show page breaks in the text](reading-progress.md#show-page-breaks-in-the-text) |
 
 ---
 
