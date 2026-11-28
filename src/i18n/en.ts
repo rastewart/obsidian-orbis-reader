@@ -2376,7 +2376,7 @@ const en = {
   'properties_page.purpose_chapter': 'The chapter the passage is in.',
   'properties_page.purpose_loc': 'Where in the book the passage is, as a location number.',
   'properties_page.purpose_page':
-    'The page of the printed edition the passage begins on, as the book numbers it. Only in a book with page numbers.',
+    'The page of the printed edition where the passage begins, as the book numbers it. Only in a book with page numbers.',
   'properties_page.purpose_created': 'When the annotation was made.',
   'properties_page.purpose_orphaned':
     'Whether the annotation this record came from has been deleted. Written instead of removing a record you have written in, and cleared if the annotation comes back.',
@@ -2602,7 +2602,7 @@ const en = {
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
   'toolbar_page.page_numbers_lead':
-    'Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations.',
+    'Some books have the page numbers of their printed edition. Set how Orbis Reader shows them. Books without page numbers show locations.',
   'toolbar_page.page_numbers_or_locations_desc': 'What the progress indicator, the contents and the Go to bar show.',
   'toolbar_page.show_page_numbers': 'Page numbers',
   'toolbar_page.show_locations': 'Locations',

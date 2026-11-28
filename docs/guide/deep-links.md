@@ -100,9 +100,9 @@ obsidian://orbis-nav?file=books/MyBook.epub&loc=120
 | `loc` | Goes to a location, for example `loc=120` |
 | `listen` | Starts listening when the book opens, with `listen=1` |
 
-If a link has more than one location parameter, Orbis Reader uses the first one in this order: `cfi`, `href`, `page`, `pct`, `loc`.
+If a link has more than one location parameter, Orbis Reader uses the first one, in the order `cfi`, `href`, `page`, `pct`, `loc`.
 
-A `page` link opens the screen where the page begins. In **Paged mode**, the top of that screen can still be on the page before. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-the-page-before-the-one-you-went-to).
+A `page` link opens the screen where the page begins. In **Paged mode**, the top of that screen can still be on the page before. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-an-earlier-page-after-go-to).
 
 Encode the values, as a URL does: a space is `%20` and a `/` is `%2F`. A link with a simple path, such as the example above, also works.
 

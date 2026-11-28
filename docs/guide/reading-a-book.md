@@ -113,7 +113,7 @@ The Go to bar shows this message: *Locations do not match standard page numbers.
 
 The Go to bar uses the book's location index. Orbis Reader makes the location index the first time you open a book.
 
-In a book with page numbers, the Go to bar has a list before the field: **Page** or **Location**. With **Page**, type a page number as the book numbers it, such as `12` or `xii`. The Go to bar opens the screen where that page begins. In **Paged mode**, the top of that screen can still be on the page before, and the progress indicator shows that page. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-the-page-before-the-one-you-went-to). A percentage works with either. The list opens on **Page**, unless **Page numbers or locations** is set to **Locations**. See [Page numbers](reading-progress.md#page-numbers).
+In a book with page numbers, the Go to bar has a **Page** or **Location** list before the field. With **Page**, type a page number as the book numbers it, such as `12` or `xii`. The Go to bar opens the screen where that page begins. In **Paged mode**, the top of that screen can still be on the page before, and the progress indicator shows that page. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-an-earlier-page-after-go-to). A percentage works with either. The list opens on **Page**, unless **Page numbers or locations** is set to **Locations**. See [Page numbers](reading-progress.md#page-numbers).
 
 ---
 
@@ -323,7 +323,7 @@ For the options of **How the book opens** and **Open with**, see [Opening a book
 
 The toolbar buttons are in **Settings → Orbis Reader → Appearance → Toolbar**.
 
-These settings apply only to the device that you set them on. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+These settings apply only to the device where you set them. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
 ---
 

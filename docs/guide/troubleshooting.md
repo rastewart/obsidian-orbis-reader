@@ -29,7 +29,7 @@ The progress indicator shows `—` instead of a location. Or the number of locat
 
 The progress indicator shows the location at the top of the page. A page can contain several locations, and more of them when the window is large or the text is small. So the progress indicator and other locations do not always show the same number:
 
-- After you go to a location with the Go to bar, the progress indicator can show a lower number. The Go to bar opens the page that the location starts on, and the top of that page can be in an earlier location. A page number works the same way. See [The progress indicator shows the page before the one you went to](#the-progress-indicator-shows-the-page-before-the-one-you-went-to).
+- After you go to a location with the Go to bar, the progress indicator can show a lower number. The Go to bar opens the page where the location starts, and the top of that page can be in an earlier location. A page number works the same way. See [The progress indicator shows an earlier page after Go to](#the-progress-indicator-shows-an-earlier-page-after-go-to).
 - A passage selection or note shows the location where the passage begins. A passage lower on the page shows a higher location than the progress indicator.
 - A bookmark shows the location where the first lines on the page begin.
 
@@ -39,7 +39,7 @@ Locations do not match the page numbers of a printed book. Orbis Reader calculat
 
 ---
 
-## The progress indicator shows the page before the one you went to
+## The progress indicator shows an earlier page after Go to
 
 You go to a page with the Go to bar, for example page 12. The progress indicator shows `p. 11`.
 
@@ -55,7 +55,7 @@ A change to the window size or the text size moves the screen breaks, so the pag
 
 Other differences between a page number and the place it is shown:
 
-- The Contents tab shows the page that a chapter begins on. When a chapter begins partway down a printed page, that page belongs to both chapters: the chapter before it ends on that page, and the new chapter begins on it.
+- The Contents tab shows the page where a chapter begins. When a chapter begins partway down a printed page, that page belongs to both chapters. The chapter before it ends on that page, and the new chapter begins on it.
 - The Go to bar shows *This book has no page 17* when the book's page list has no page 17. Printed books often skip numbers, such as for a page of plates. The message shows the first and last page of the book.
 - A book shows locations until its location index is ready, and then page numbers. See [Locations are wrong or missing](#locations-are-wrong-or-missing).
 

@@ -289,7 +289,7 @@ Each annotation type has a one-line template: **Passage selection template**, **
 | `{{date}}` | The date you made the annotation, such as `2026-08-03` |
 | `{{kind}}` | How the bookmark was made: *reading* or *audio*. Bookmark template only |
 
-The bookmark template accepts only `{{link}}`, `{{loc}}`, `{{page}}`, `{{chapter}}`, `{{date}}` and `{{kind}}`. A bookmark line does not include the sentence that the bookmark is anchored to.
+The bookmark template accepts only `{{link}}`, `{{loc}}`, `{{page}}`, `{{chapter}}`, `{{date}}` and `{{kind}}`. A bookmark line does not include the sentence where the bookmark is anchored.
 
 To remove a part from the line, remove its placeholder. A misspelled placeholder becomes empty text.
 

@@ -172,7 +172,7 @@ Back in `annotation-workhorse.epub`.
 
 In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition: roman front matter, pages 1 to 41 with no page 17, a chapter that starts partway down page 24, and an index on pages 40 and 41.
 
-- [ ] `once` Open **Settings → Orbis Reader → Reading behavior**. **Page numbers** comes before **Reading progress indicator**, and opens with *Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations.* Turn off **Show reading progress indicator**: **Page numbers** keeps both its rows. Turn it back on.
+- [ ] `once` Open **Settings → Orbis Reader → Reading behavior**. **Page numbers** comes before **Reading progress indicator**, and opens with *Some books have the page numbers of their printed edition. Set how Orbis Reader shows them. Books without page numbers show locations.* Turn off **Show reading progress indicator**: **Page numbers** keeps both its rows. Turn it back on.
 
 - [ ] `each` Open `page-numbers.epub` and, on the **Contents** tab, select **Chapter Three: The Ferry Timetable**. With the indicator on book position, it reads `📖 p. 24 of 41`, and on chapter position `📑 p. 1 of 8`. On the **Stats** tab, **Page** reads **24 of 41** and **Chapter page** **1 of 8**.
 
