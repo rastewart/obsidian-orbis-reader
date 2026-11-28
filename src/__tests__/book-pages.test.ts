@@ -50,6 +50,11 @@ describe('BookPages.linkTarget', () => {
     expect(pagesOf([]).linkTarget('47')).toEqual({ kind: 'loc', loc: 47 });
   });
 
+  it('says at once that a book without page numbers has no page xii, rather than waiting for a location', () => {
+    expect(pagesOf([]).linkTarget('xii')).toEqual({ kind: 'missing' });
+    expect(pagesOf([]).linkTarget('0')).toEqual({ kind: 'missing' });
+  });
+
   it('waits for the index', () => {
     expect(pagesOf(['1'], false).linkTarget('1')).toEqual({ kind: 'wait' });
   });

@@ -85,7 +85,6 @@ export class BookPages {
     return start === null || next === null ? null : chapterPageSpan(this.index.pages, start, next);
   }
 
-  /** The page number a contents entry begins on, as the contents show it. */
   /**
    * The page with a label as someone typed or linked it — exactly, then in any case, then without a `p.` in front, as
    * Go to finds one (`parseGoToInput`). Null for a label the book does not have.
@@ -103,7 +102,8 @@ export class BookPages {
   /**
    * Where a link's `page=` goes. Nowhere yet until the index is up (`wait`). In a book with page numbers, the page with
    * that label (`find`), or `missing`. In a book without them, a location, as `page=` once meant, so an old link into
-   * such a book still goes where it did.
+   * such a book still goes where it did, and anything that is not a location (`page=xii`) is `missing` at once rather
+   * than retried until the wait gives up.
    */
   linkTarget(
     label: string
@@ -113,7 +113,10 @@ export class BookPages {
     | { kind: 'loc'; loc: number }
     | { kind: 'page'; destination: string | number } {
     if (!this.index.isReady) return { kind: 'wait' };
-    if (!this.has) return { kind: 'loc', loc: Number.parseInt(label, 10) };
+    if (!this.has) {
+      const loc = Number.parseInt(label, 10);
+      return loc > 0 ? { kind: 'loc', loc } : { kind: 'missing' };
+    }
     const at = this.find(label);
     return at ? { kind: 'page', destination: pageDestination(at.cfi) } : { kind: 'missing' };
   }
@@ -125,6 +128,7 @@ export class BookPages {
     return longest;
   }
 
+  /** The page number a contents entry begins on, as the contents show it. */
   labelAtEntry(href: string): string | null {
     if (!this.has) return null;
     const start = this.chapterStartChar(href);
