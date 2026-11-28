@@ -77,6 +77,13 @@ describe('record properties', () => {
     expect(p.book_title).toBe('First Open');
   });
 
+  it('writes the printed page as text, and no page at all for a book without page numbers', () => {
+    expect(highlightRecord({ ...hl(), page: 'xii' }, book).page).toBe('xii');
+    expect(highlightRecord({ ...hl(), page: '12' }, book).page).toBe('12');
+    expect('page' in highlightRecord(hl(), book)).toBe(false);
+    expect(bookmarkRecord({ id: 'b1', cfi: 'c', label: 'x', createdAt: 1, page: '3' }, book).page).toBe('3');
+  });
+
   it('dates in ISO and keeps loc a number so it sorts numerically', () => {
     const p = highlightRecord(hl(), book);
     expect(p.created).toBe('2026-08-03');
@@ -335,7 +342,7 @@ describe('RECORD_PROPERTY_KEYS', () => {
     const withCover: RecordBookContext = { ...book, coverPath: 'Reading records/cover.jpg' };
     const produced = new Set<string>();
     for (const props of [
-      highlightRecord(hl(), withCover),
+      highlightRecord({ ...hl(), page: 'xii' }, withCover),
       noteRecord(note, withCover),
       bookmarkRecord({ id: 'b1', cfi: 'c', label: 'x', createdAt: 1 }, withCover),
     ]) {

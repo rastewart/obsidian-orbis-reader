@@ -20,6 +20,7 @@ const record = (over: Partial<ReadingRecord> = {}): ReadingRecord => ({
   chapter: 'CHAPTER I.',
   chapterIndex: 3,
   loc: '12',
+  page: '',
   cfi: 'epubcfi(/6/4!/4/2/2,/1:0,/1:37)',
   created: '2026-08-16',
   noteText: '',
@@ -54,6 +55,21 @@ describe('recordHeadline', () => {
     expect(recordHeadline({ ...bookmark, chapter: '' }, labels).text).toBe('Location 12');
     expect(recordHeadline({ ...bookmark, chapter: '', loc: '' }, labels).text).toBe('Sample Book');
     expect(recordHeadline({ ...bookmark, chapter: '', loc: '', bookTitle: '' }, labels).text).toBe('Untitled record');
+  });
+
+  // A book with page numbers: the page, the location, or both, as **Page numbers or locations** says.
+  it('says where a bookmark is by its printed page when the setting asks', () => {
+    const bookmark = record({ kind: 'bookmark', excerpt: '', mark: '', noteText: '', page: 'xii' });
+    const say = (display: 'pages' | 'locations' | 'both') =>
+      recordHeadline(bookmark, { ...labels, page: (p) => `Page ${p}`, display });
+    expect(say('pages').text).toBe('CHAPTER I. · Page xii');
+    expect(say('pages').keys).toEqual(['chapter', 'page']);
+    expect(say('locations').text).toBe('CHAPTER I. · Location 12');
+    expect(say('both').text).toBe('CHAPTER I. · Page xii · Location 12');
+    // No page: the location, whatever the setting.
+    expect(
+      recordHeadline({ ...bookmark, page: '' }, { ...labels, page: (p) => `Page ${p}`, display: 'pages' }).text
+    ).toBe('CHAPTER I. · Location 12');
   });
 
   // Which fields it used, so the line beneath does not print them again.

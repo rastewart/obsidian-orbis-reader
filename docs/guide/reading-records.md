@@ -131,7 +131,7 @@ Each reading record has a part that Orbis Reader writes, then this line:
 
 Orbis Reader writes the text above the line again each time it updates the record. It does not change the text below the line. Write your own notes below the line.
 
-The properties of a reading record contain the excerpt, your note text and the mark. They also contain the book title, the author, the chapter, the location, the date that you made the annotation, and the `orphaned` property. The bases use these properties. Every reading record has the tag `orbis-reading-record`.
+The properties of a reading record contain the excerpt, your note text and the mark. They also contain the book title, the author, the chapter, the location, the date that you made the annotation, and the `orphaned` property. In a book with page numbers, they also contain the page of the printed edition, as `page`. See [Page numbers](reading-progress.md#page-numbers). The bases use these properties. Every reading record has the tag `orbis-reading-record`.
 
 A bookmark's reading record uses the bookmark's sentence as its excerpt. For a bookmark, this is the sentence at the top of the page when you made it. For an audio bookmark, it is the sentence that was being read.
 

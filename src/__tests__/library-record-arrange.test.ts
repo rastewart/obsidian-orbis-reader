@@ -22,6 +22,7 @@ const record = (over: Partial<ReadingRecord> & { cfiSort?: string } = {}): Readi
     chapter: 'CHAPTER I.',
     chapterIndex: 1,
     loc: '',
+    page: '',
     cfi: '',
     created: '',
     noteText: '',

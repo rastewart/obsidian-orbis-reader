@@ -58,6 +58,7 @@ const FIELD_PURPOSE: Record<string, TranslationKey> = {
   author: 'properties_page.purpose_author',
   chapter: 'properties_page.purpose_chapter',
   loc: 'properties_page.purpose_loc',
+  page: 'properties_page.purpose_page',
   created: 'properties_page.purpose_created',
   orphaned: 'properties_page.purpose_orphaned',
 };

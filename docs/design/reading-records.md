@@ -281,6 +281,7 @@ breaks their work. Names reuse the line-template placeholder tokens wherever the
 | `chapter` | `CHAPTER IX.` | The readable one |
 | `chapter_index` | `10` | Reading order of chapters. A position in the table of contents, not a chapter number |
 | `loc` | `51` | Number, so it sorts numerically. Not a sort key — see [Reading order](#reading-order) |
+| `page` | `xii` | The printed edition's page the annotation begins on, as the book labels it. Text, never a number: a book that mixes `xii` and `12` would give the property two types. Written only when the annotation has one, so a book without page numbers has no `page`. See [Page numbers](page-numbers.md) |
 | `cfi_sort` | `00006.00004.00004.00048.00001:000000` | Reading order **within** a chapter. Opaque, never displayed |
 | `created` | `2026-08-04` | ISO, matching `{{today}}` rather than a second date format |
 | `link` | `[loc. 51](obsidian://orbis-nav?…)` | Markdown — renders clickable in a **table** cell, and in the record's body |

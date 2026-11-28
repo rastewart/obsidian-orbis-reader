@@ -271,6 +271,7 @@ export const RECORD_FIELDS: readonly string[] = [
   'author',
   'chapter',
   'loc',
+  'page',
   'created',
   'tags',
   'orphaned',

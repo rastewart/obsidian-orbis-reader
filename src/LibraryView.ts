@@ -1058,6 +1058,8 @@ export class LibraryView extends ItemView {
     const main = row.createEl('button', { cls: 'orbis-library-row-main' });
     const headline = recordHeadline(record, {
       location: (loc) => t('library.record_at_location', { loc }),
+      page: (page) => t('library.record_at_page', { page }),
+      display: deviceSetting('pageNumbersOrLocations'),
       untitled: t('library.record_untitled'),
     });
     main.setAttribute('aria-label', headline.text);
@@ -2015,6 +2017,8 @@ export class LibraryView extends ItemView {
       leadText: (record) =>
         recordHeadline(record, {
           location: (loc) => t('library.record_at_location', { loc }),
+          page: (page) => t('library.record_at_page', { page }),
+          display: deviceSetting('pageNumbersOrLocations'),
           untitled: t('library.record_untitled'),
         }).text,
       defaultFields: DEFAULT_RECORD_FIELDS,

@@ -76,6 +76,7 @@ const FIELD_HEADINGS: Record<string, TranslationKey> = {
   book_title: 'field_heading.book_title',
   author: 'field_heading.author',
   loc: 'field_heading.loc',
+  page: 'field_heading.page',
   orphaned: 'field_heading.orphaned',
 };
 

@@ -301,6 +301,8 @@ export interface ReadingRecord {
   chapterIndex: number | null;
   /** Where in the book, as the reader's own location number. */
   loc: string;
+  /** The printed edition's page, as the book labels it; empty in a book without page numbers. */
+  page: string;
   /** The CFI, which is what lets a row open the book at this passage. */
   cfi: string;
   created: string;
@@ -336,6 +338,7 @@ export function parseReadingRecord(notePath: string, raw: Frontmatter | null | u
     chapter: pickText(fm, 'chapter'),
     chapterIndex: Number.isFinite(index) && pickText(fm, 'chapter_index') !== '' ? index : null,
     loc: pickText(fm, 'loc'),
+    page: pickText(fm, 'page'),
     cfi: pickText(fm, 'orbis_cfi'),
     created: pickText(fm, 'created'),
     noteText: pickText(fm, 'note_text'),

@@ -115,6 +115,12 @@ export interface RecordProperties {
   chapter_index: number | null;
   loc: number | null;
   /**
+   * The printed edition's page the annotation begins on, as the book labels it (`xii`, `12`). Text, never a number: a
+   * book that mixes `xii` and `12` would otherwise give the property two types across its records. Written only when
+   * the annotation has one — a book without page numbers gets no `page` at all. See docs/design/page-numbers.md.
+   */
+  page?: string;
+  /**
    * Reading order WITHIN a chapter — the sort key `loc` is too coarse to be.
    *
    * A location spans many paragraphs, so eight highlights in one chapter routinely share one. When the sort
@@ -182,6 +188,7 @@ export const RECORD_PROPERTY_KEYS: readonly string[] = [
   'chapter',
   'chapter_index',
   'loc',
+  'page',
   'cfi_sort',
   'created',
   'link',
@@ -262,6 +269,7 @@ export function highlightRecord(h: Highlight, book: RecordBookContext): RecordPr
     ...bookProps(book),
     ...chapterProps(h, book),
     loc: h.loc ?? null,
+    ...(h.page ? { page: h.page } : {}),
     created: isoDate(h.createdAt),
     orbis_id: h.id,
     orphaned: false,
@@ -280,6 +288,7 @@ export function noteRecord(n: Note, book: RecordBookContext): RecordProperties {
     ...bookProps(book),
     ...chapterProps(n, book),
     loc: n.loc ?? null,
+    ...(n.page ? { page: n.page } : {}),
     created: isoDate(n.createdAt),
     // Duplicates the body deliberately: Bases cannot read a note's body, so a table column needs a property.
     // Both are written in the same pass from the same source and cannot drift.
@@ -305,6 +314,7 @@ export function bookmarkRecord(b: Bookmark, book: RecordBookContext): RecordProp
     ...bookProps(book),
     ...chapterProps(b, book),
     loc: b.loc ?? null,
+    ...(b.page ? { page: b.page } : {}),
     created: isoDate(b.createdAt),
     orbis_id: b.id,
     orphaned: false,

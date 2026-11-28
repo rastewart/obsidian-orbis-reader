@@ -1845,6 +1845,7 @@ const en = {
   'library.search_records_hint': 'Type to search the passages, your notes, and the books they came from.',
   'library.record_untitled': 'Untitled record',
   'library.record_at_location': 'Location {{loc}}',
+  'library.record_at_page': 'Page {{page}}',
   'library.record_open_passage': 'Open the book here',
   'library.record_open_book': 'Open the book',
   'library.record_open_note': 'Open the record note',
@@ -2298,6 +2299,7 @@ const en = {
   'field_heading.book_title': 'Book',
   'field_heading.author': 'Author',
   'field_heading.loc': 'Location',
+  'field_heading.page': 'Page',
   'field_heading.orphaned': 'Annotation deleted',
   'properties_page.column_row': 'Column heading: {{label}}',
   'properties_page.label': 'Column heading',
@@ -2372,6 +2374,8 @@ const en = {
   'properties_page.purpose_author': 'Who wrote the book the record came from.',
   'properties_page.purpose_chapter': 'The chapter the passage is in.',
   'properties_page.purpose_loc': 'Where in the book the passage is, as a location number.',
+  'properties_page.purpose_page':
+    'The page of the printed edition the passage begins on, as the book numbers it. Only in a book with page numbers.',
   'properties_page.purpose_created': 'When the annotation was made.',
   'properties_page.purpose_orphaned':
     'Whether the annotation this record came from has been deleted. Written instead of removing a record you have written in, and cleared if the annotation comes back.',

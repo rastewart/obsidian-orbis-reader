@@ -17,6 +17,10 @@ export const DEFAULT_RECORD_FIELDS: readonly string[] = ['book_title', 'chapter'
 export interface RecordHeadlineLabels {
   /** A place in a book with nothing written at it — a bookmark in an unnamed chapter. */
   location: (loc: string) => string;
+  /** The same, by the printed edition's page — what is shown when **Page numbers or locations** asks for it. */
+  page?: (page: string) => string;
+  /** **Page numbers or locations**: which of the two a place is said by, or both. */
+  display?: 'pages' | 'locations' | 'both';
   /** A record that says nothing at all about where it is. */
   untitled: string;
 }
@@ -50,8 +54,15 @@ export function recordHeadline(record: ReadingRecord, labels: RecordHeadlineLabe
     place.push(record.chapter.trim());
     keys.push('chapter');
   }
-  if (record.loc.trim()) {
-    place.push(labels.location(record.loc.trim()));
+  // The page and the location as the setting says, as the Annotations tab says them (`positionLabel`).
+  const page = labels.page && labels.display !== 'locations' ? record.page.trim() : '';
+  const loc = labels.display === 'pages' && page ? '' : record.loc.trim();
+  if (page && labels.page) {
+    place.push(labels.page(page));
+    keys.push('page');
+  }
+  if (loc) {
+    place.push(labels.location(loc));
     keys.push('loc');
   }
   if (place.length > 0) return { text: place.join(' · '), keys };
@@ -83,6 +94,8 @@ export function recordCells(record: ReadingRecord, key: string): string[] {
       return present(record.chapter);
     case 'loc':
       return present(record.loc);
+    case 'page':
+      return present(record.page);
     case 'created':
       return present(record.created);
     case 'tags':

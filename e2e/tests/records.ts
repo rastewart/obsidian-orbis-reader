@@ -131,4 +131,49 @@ export const recordsTests: E2eTest[] = [
       expect(kept?.includes('My own line') ?? false, 'the orphaned record lost the line the reader wrote');
     },
   },
+  {
+    name: 'a reading record in a book with page numbers carries the page, as text',
+    timeoutMs: 120_000,
+    async run(context) {
+      const { page } = context;
+      await page.run(async (folder: string) => {
+        const vault = (
+          window as unknown as {
+            app: { vault: { createFolder(p: string): Promise<unknown>; getAbstractFileByPath(p: string): unknown } };
+          }
+        ).app.vault;
+        if (!vault.getAbstractFileByPath(folder)) await vault.createFolder(folder);
+      }, ROOT);
+      await page.run(setPluginSetting, 'recordsFolder', ROOT);
+      await page.run(setPluginSetting, 'recordsSameFolderAsBook', false);
+      await page.run(setPluginSetting, 'recordsAllBooksBaseFolder', ROOT);
+      await page.run(setPluginSetting, 'recordsSetupDone', true);
+      await page.run(setPluginSetting, 'recordsMode', 'on');
+
+      const book = 'fixtures/resilience/Page Numbers Records.epub';
+      await page.run(copyVaultFile, 'fixtures/page-numbers.epub', book, null);
+      await page.run(openBook, book, 30_000);
+      await dismissDialogs(page);
+      await page.run(markParagraphs, [0], 300, 2);
+      const written = await until(
+        () => records(context),
+        (r) => r.some((p) => p.includes('Page Numbers Records')),
+        20_000,
+        'no record was written for the mark'
+      );
+      // Read once the page is there: the record is written as the mark is made, and restamped once the index is up.
+      const path = written.find((p) => p.includes('Page Numbers Records')) as string;
+      const text = await until(
+        () => page.run(readVaultFile, path),
+        (t) => property(t, 'page') != null,
+        20_000,
+        'the record has no page property'
+      );
+      const value = new RegExp('^page: *(.*)$', 'm').exec(text)?.[1] ?? '';
+      // Text: a label of digits is quoted, so YAML reads it back as a string, not a number.
+      expect(!/^\d+$/.test(value), `the page property was written as a number: ${value}`);
+      expect(value.length > 0, 'the page property is empty');
+      expect(/^loc: *\d+$/m.test(text), 'the record lost its loc');
+    },
+  },
 ];
