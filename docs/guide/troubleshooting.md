@@ -29,13 +29,34 @@ The progress indicator shows `—` instead of a location. Or the number of locat
 
 The progress indicator shows the location at the top of the page. A page can contain several locations, and more of them when the window is large or the text is small. So the progress indicator and other locations do not always show the same number:
 
-- After you go to a location with the Go to bar, the progress indicator can show a lower number. The Go to bar opens the page that the location starts on, and the top of that page can be in an earlier location. A page number works the same way: after you go to page 12, the top of the screen can still be on page 11.
+- After you go to a location with the Go to bar, the progress indicator can show a lower number. The Go to bar opens the page that the location starts on, and the top of that page can be in an earlier location. A page number works the same way. See [The progress indicator shows the page before the one you went to](#the-progress-indicator-shows-the-page-before-the-one-you-went-to).
 - A passage selection or note shows the location where the passage begins. A passage lower on the page shows a higher location than the progress indicator.
 - A bookmark shows the location where the first lines on the page begin.
 
 The location of a passage selection, note or bookmark comes from the book's text, so it is the same on every device. Only the location at the top of the page changes with the screen and the text size.
 
 Locations do not match the page numbers of a printed book. Orbis Reader calculates locations from the book's text. The Go to bar shows this message: *Locations do not match standard page numbers. Navigation is approximate.* A book that has the page numbers of a printed edition shows them instead. See [Page numbers](reading-progress.md#page-numbers).
+
+---
+
+## The progress indicator shows the page before the one you went to
+
+You go to a page with the Go to bar, for example page 12. The progress indicator shows `p. 11`.
+
+The progress indicator shows the page at the top of the screen. In **Paged mode**, Orbis Reader shows the book one screen at a time, and the screen breaks do not match the page breaks of the printed edition. When page 12 begins partway down a screen, the Go to bar opens that screen, and the top of the screen is still on page 11. Page 12 begins lower on the screen. The next page turn shows page 12 or later.
+
+This is expected. Do one of these:
+
+- Read on. The progress indicator shows page 12 after the first page turn that puts page 12 at the top of the screen.
+- To put the page you go to at the top of the screen, switch to **Scrolled mode**. Run **Toggle scrolled mode** from the command palette. See [Display Settings](display-settings.md).
+
+A change to the window size or the text size moves the screen breaks, so the page at the top of the screen can change too.
+
+Other differences between a page number and the place it is shown:
+
+- The Contents tab shows the page that a chapter begins on. When a chapter begins partway down a printed page, that page belongs to both chapters: the chapter before it ends on that page, and the new chapter begins on it.
+- The Go to bar shows *This book has no page 17* when the book's page list has no page 17. Printed books often skip numbers, such as for a page of plates. The message shows the first and last page of the book.
+- A book shows locations until its location index is ready, and then page numbers. See [Locations are wrong or missing](#locations-are-wrong-or-missing).
 
 ---
 

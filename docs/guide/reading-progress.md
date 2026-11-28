@@ -86,7 +86,7 @@ The progress indicator shows `p.` before a page number and `loc.` before a locat
 
 - The total is the highest page number in the book, so an index numbered after the text counts.
 - A page is shown as the book numbers it. Pages before page 1 are often numbered in roman numerals, such as `p. xii of 340`.
-- The page is the one at the top of the screen.
+- The page is the one at the top of the screen. After you go to a page with the Go to bar, the progress indicator can show the page before it. See [Troubleshooting](troubleshooting.md#the-progress-indicator-shows-the-page-before-the-one-you-went-to).
 - A chapter's pages count from 1, on the page the chapter begins on. When a chapter begins partway down a page, that page counts in both chapters.
 
 In the Navigator, the Contents tab shows the page number that each chapter begins on.
