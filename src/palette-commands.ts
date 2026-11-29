@@ -249,7 +249,7 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     checkCallback: withBook(() => plugin.getActiveView()?.playOrPauseListening()),
   });
 
-  // Hidden until audio has started: before then there is nothing to skip through.
+  // Hidden until audio has started, since before then there is nothing to skip through.
   for (const [id, name, direction] of [
     ['orbis-skip-back', 'command_palette.skip_back', -1],
     ['orbis-skip-forward', 'command_palette.skip_forward', 1],

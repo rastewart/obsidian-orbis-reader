@@ -83,7 +83,7 @@ export class LookupController {
     private readonly pronunciations: PronunciationAccess
   ) {}
 
-  /** `onDismissed` runs when the dialog closes without leaving for a note or a search: the marks bar comes back. */
+  /** `onDismissed` runs when the dialog closes without leaving for a note or a search, so the marks bar comes back. */
   async open(rawText: string, onDismissed?: () => void): Promise<void> {
     const term = (rawText || '').trim().replace(/\s+/g, ' ');
     if (!term) return;

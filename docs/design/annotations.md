@@ -167,10 +167,10 @@ closed.
   on it, and changing the selection means selecting again. The Mac and Android draw the selection
   themselves.
 - **Not when the click that closed the dialog moved the keyboard somewhere else**, such as a toolbar
-  button, a note or another pane. The reader has chosen where they are, the same rule `createOrbisPopup` follows
-  when it hands focus back. A click on an empty part of the window takes no focus, so it is the same
-  as Escape, and the bar comes back. Nor after **Open note** or a vault search from Look up, which take
-  the reader out of the book.
+  button, a note or another pane. The reader has chosen where they are, the same rule
+  `createOrbisPopup` follows when it hands focus back. A click on an empty part of the window takes
+  no focus, so it is the same as Escape, and the bar comes back. Nor after **Open note** or a vault
+  search from Look up, which take the reader out of the book.
 - **Not when the chapter was reloaded** while the dialog was open, since the selection it held has
   gone.
 - The commands **Add note to selection** and **Look up selection** press the same buttons, so they

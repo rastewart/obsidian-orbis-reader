@@ -164,7 +164,7 @@ type HlDrawerState = {
   currentMarkId?: string;
 };
 
-/** An element as the debug log names it: its tag and first class. */
+/** An element as the debug log names it, by its tag and first class. */
 function describeEl(el: Element | null): string {
   if (!el) return 'none';
   const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : '';
@@ -1780,8 +1780,8 @@ export class AnnotationController {
    *
    * **The button itself, not a copy of what it does.** The bar keeps what is selected in a closure, the bar on a computer
    * (`pickerEl`) and on a phone (`highlightDrawer`) are built separately, and each shows only the buttons its mode
-   * offers: a selection over an annotation has no note button. Pressing the shown button does what a tap does, in every
-   * mode. `none` when no bar is up, `hidden` when the bar is up without that button.
+   * offers, so a selection over an annotation has no note button. Pressing the shown button does what a tap does, in
+   * every mode. `none` when no bar is up, `hidden` when the bar is up without that button.
    */
   pressSelectionButton(action: SelectionAction): 'pressed' | 'none' | 'hidden' {
     const drawer = this.hlDrawerState ? this.highlightDrawer : null;
@@ -2311,7 +2311,7 @@ export class AnnotationController {
     color?: string;
     markId?: string;
     onClose?: () => void;
-    /** Closed without saving: Cancel, Escape or ×. */
+    /** Closed without saving, by Cancel, Escape or ×. */
     onCancel?: () => void;
   }): void {
     if (this.notePopupEl) {
@@ -2741,8 +2741,8 @@ export class AnnotationController {
   }
 
   /**
-   * **The bar comes back after a dialog it opened closes without changing the passage**: Cancel, Escape or × in
-   * the note editor, or the Look-up dialog dismissed. See annotations.md, "The marks bar after a dialog".
+   * **The bar comes back when a dialog it opened closes without changing the passage**, after Cancel, Escape or ×
+   * in the note editor, or when the Look-up dialog is closed. See annotations.md, "The marks bar after a dialog".
    *
    * A selection is put back as it was, and the bar follows it as it follows any selection, in the mode that
    * selection gets; a tapped passage selection gets its bar again. Nothing when the click that closed it moved focus

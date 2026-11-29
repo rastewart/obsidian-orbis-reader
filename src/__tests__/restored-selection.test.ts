@@ -60,7 +60,7 @@ describe('paintRestoredSelection', () => {
     const range = rangeOver(text, 0, 8);
     select(range);
     paintRestoredSelection(document, range, 'red');
-    select(rangeOver(text, 0, 8)); // the restore's own event: the same words
+    select(rangeOver(text, 0, 8)); // the restore's own event, on the same words
     expect(highlights.has(RESTORED_SELECTION)).toBe(true);
     select(null); // a tap elsewhere
     expect(highlights.has(RESTORED_SELECTION)).toBe(false);
