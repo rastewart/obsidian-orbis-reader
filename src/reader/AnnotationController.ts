@@ -66,6 +66,7 @@ import { claimPickerSlot } from './picker-slot';
 import type { ReaderContext } from './ReaderContext';
 import { tightenRange } from './range-utils';
 import { restamped } from './restamp-locs';
+import { paintRestoredSelection, selectionColor } from './restored-selection';
 
 /**
  * Render several trusted, static sibling SVG strings into `el` (the two-icon copy-link
@@ -2764,23 +2765,9 @@ export class AnnotationController {
     if (!sel || !target.range.startContainer.isConnected) return log('skipped, the selection has gone');
     sel.removeAllRanges();
     sel.addRange(target.range);
-    // **iOS draws a selection only in the frame that has focus**, and the dialog took it: the selection is back and
-    // the bar with it, but nothing on the page shows what is selected. The same reason `SentenceSelection` focuses
-    // the book. Only on iOS: the Mac and Android draw it already, and focus in the book could raise Android's own
-    // selection menu over the bar.
-    if (Platform.isIosApp) doc.defaultView.focus();
-    // Where focus is, then and as the bar comes back: what to look at when the selection is not drawn.
-    const where = (when: string) => {
-      const now = doc.defaultView?.getSelection();
-      log(
-        `${when}: book focused:${doc.hasFocus()}, focus:${describeEl(activeDocument.activeElement)}, ` +
-          `in book:${describeEl(doc.activeElement)}, sel:${now?.type ?? 'none'} "${(now?.toString() ?? '').slice(0, 20)}"`
-      );
-    };
-    where('restored');
-    window.requestAnimationFrame(() => where('next frame'));
-    window.setTimeout(() => where('100 ms'), 100);
-    window.setTimeout(() => where('500 ms'), 500);
+    // iOS does not draw a selection that code made, so it is painted instead (see restored-selection.ts). The Mac and
+    // Android draw it themselves.
+    if (Platform.isIosApp) log(`painted:${paintRestoredSelection(doc, target.range, selectionColor(activeDocument))}`);
   }
 
   /**

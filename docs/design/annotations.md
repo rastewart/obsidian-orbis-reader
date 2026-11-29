@@ -155,9 +155,12 @@ with the passage still selected. After **Save** the passage is a note, and the b
 - **The selection is put back, and the bar follows it** as it follows any selection, in the mode that
   selection gets (`reopenBar`). A tapped passage selection gets its bar again. No separate way to
   show the bar is needed.
-- **On iOS the book takes focus** once the selection is back. iOS draws a selection only in the
-  frame that has focus, and the dialog had it, so the selection was there with nothing showing it.
-  Not on the Mac or Android, which draw it already.
+- **On iOS the selection is painted** (`restored-selection.ts`). iOS does not draw a selection that
+  code made: the selection is real and the bar acts on it, but nothing on the page shows it. A debug
+  log from an iPad ruled out focus, since the book had it throughout. So the passage is painted with
+  the CSS Custom Highlight API (iOS 17.2 and later), in Obsidian's selection color (`--text-selection`),
+  until the selection changes. It is paint, not a selection: iOS shows no handles on it, so changing
+  the selection means selecting again. The Mac and Android draw the selection themselves.
 - **Not when the reader closed the dialog by clicking somewhere else.** They have chosen where they
   are, the same rule `createOrbisPopup` follows when it hands focus back. Nor after **Open note** or a
   vault search from Look up, which take the reader out of the book.

@@ -15,7 +15,7 @@
   "src/main.ts": 2691,
   "src/markdown-epub.ts": 1336,
   "src/pdf-writer.ts": 1052,
-  "src/reader/AnnotationController.ts": 2899,
+  "src/reader/AnnotationController.ts": 2886,
   "src/reader/SearchController.ts": 1255,
   "src/reader/TtsController.ts": 3611,
   "src/reader/export-format.ts": 917,
