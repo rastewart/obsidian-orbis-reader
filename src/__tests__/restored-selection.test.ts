@@ -1,7 +1,12 @@
 // A selection put back by code is painted on iOS, until the selection changes. See src/reader/restored-selection.ts.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IOS_SELECTION_COLOR, paintRestoredSelection, RESTORED_SELECTION } from '../reader/restored-selection';
+import {
+  IOS_SELECTION_COLOR,
+  paintRestoredSelection,
+  RESTORED_SELECTION,
+  selectedTextColor,
+} from '../reader/restored-selection';
 
 /** The browser's highlight registry and `Highlight`, which jsdom does not have. */
 class FakeHighlight {
@@ -83,5 +88,27 @@ describe('paintRestoredSelection', () => {
     select(range);
     paintRestoredSelection(document, range);
     expect(document.getElementById('orbis-restored-selection-style')?.textContent).toContain(IOS_SELECTION_COLOR);
+  });
+
+  it('tints light text, as in a dark theme, and leaves dark text alone', () => {
+    const range = rangeOver(text, 0, 8);
+    select(range);
+    const rule = () => document.getElementById('orbis-restored-selection-style')?.textContent ?? '';
+    document.body.style.color = 'rgb(255, 255, 255)';
+    paintRestoredSelection(document, range);
+    expect(rule()).toContain('color: rgb(183, 205, 232);');
+    document.body.style.color = 'rgb(0, 0, 0)';
+    paintRestoredSelection(document, range);
+    expect(rule()).not.toContain(' color:');
+    document.body.style.color = '';
+  });
+});
+
+describe('selectedTextColor', () => {
+  it('tints white as iOS does, and leaves dark text and colors it cannot read alone', () => {
+    expect(selectedTextColor('rgb(255, 255, 255)')).toBe('rgb(183, 205, 232)');
+    expect(selectedTextColor('rgba(230, 230, 230, 0.9)')).toBe('rgb(166, 188, 215)');
+    expect(selectedTextColor('rgb(20, 20, 20)')).toBeNull();
+    expect(selectedTextColor('hsl(0 0% 100%)')).toBeNull();
   });
 });

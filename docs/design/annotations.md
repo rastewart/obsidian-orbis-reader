@@ -159,8 +159,10 @@ with the passage still selected. After **Save** the passage is a note, and the b
   code made: the selection is real and the bar acts on it, but nothing on the page shows it. A debug
   log from an iPad ruled out focus, since the book had it throughout. So the passage is painted with
   the CSS Custom Highlight API (iOS 17.2 and later), in iOS's own selection blue, until the selection
-  changes. The blue was measured from an iPad screenshot in a dark theme; Obsidian's `--text-selection`
-  is the accent color, which iOS's selection does not follow. It is paint, not a selection: iOS shows no handles on it, so changing
+  changes. The blue was measured from iPad screenshots on black, gray and light pages; Obsidian's
+  `--text-selection` is the accent color, which iOS's selection does not follow. Light text is tinted
+  as iOS tints it in a dark theme (white becomes rgb(183, 205, 232)); dark text keeps its color, as it
+  does under iOS's selection in a light theme. It is paint, not a selection: iOS shows no handles on it, so changing
   the selection means selecting again. The Mac and Android draw the selection themselves.
 - **Not when the reader closed the dialog by clicking somewhere else.** They have chosen where they
   are, the same rule `createOrbisPopup` follows when it hands focus back. Nor after **Open note** or a
