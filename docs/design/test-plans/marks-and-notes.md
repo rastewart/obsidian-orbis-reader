@@ -94,7 +94,7 @@ Every step carries one tag.
 
 - [ ] `each` Select a passage and choose **Add note**. The note editor opens. Its row of marks has **Unmarked** (the **×**) at its left, and the book's default note mark is chosen.
 
-- [ ] `each` Select **Cancel**: the bar comes back, with the passage still selected. Choose **Add note** again and press Escape (or select **×** on a phone): the same. Select a passage selection you made earlier, choose **Add note**, then **Cancel**: its bar comes back. On a phone, check that the bar comes back once the keyboard has gone, and that the phone's own Copy/Look Up menu does not cover it.
+- [ ] `each` Select **Cancel**: the bar comes back, with the passage still selected. Choose **Add note** again and press Escape (or select **×** on a phone): the same. Select a passage selection you made earlier, choose **Add note**, then **Cancel**: its bar comes back. On a phone, check that the bar comes back once the keyboard has gone, and that the phone's own Copy/Look Up menu does not cover it. On an iPad or iPhone, the passage is drawn as selected, not only selected.
 
 - [ ] `mobile` With the editor open, the on-screen keyboard covers neither the text field nor the Save button. Type a few lines: the field scrolls to keep the cursor in view.
 

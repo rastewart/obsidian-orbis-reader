@@ -2753,6 +2753,11 @@ export class AnnotationController {
     if (!sel || !target.range.startContainer.isConnected) return;
     sel.removeAllRanges();
     sel.addRange(target.range);
+    // **iOS draws a selection only in the frame that has focus**, and the dialog took it: the selection is back and
+    // the bar with it, but nothing on the page shows what is selected. The same reason `SentenceSelection` focuses
+    // the book. Only on iOS: the Mac and Android draw it already, and focus in the book could raise Android's own
+    // selection menu over the bar.
+    if (Platform.isIosApp) doc.defaultView.focus();
   }
 
   /**

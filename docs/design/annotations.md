@@ -155,6 +155,9 @@ with the passage still selected. After **Save** the passage is a note, and the b
 - **The selection is put back, and the bar follows it** as it follows any selection, in the mode that
   selection gets (`reopenBar`). A tapped passage selection gets its bar again. No separate way to
   show the bar is needed.
+- **On iOS the book takes focus** once the selection is back. iOS draws a selection only in the
+  frame that has focus, and the dialog had it, so the selection was there with nothing showing it.
+  Not on the Mac or Android, which draw it already.
 - **Not when the reader closed the dialog by clicking somewhere else.** They have chosen where they
   are, the same rule `createOrbisPopup` follows when it hands focus back. Nor after **Open note** or a
   vault search from Look up, which take the reader out of the book.
