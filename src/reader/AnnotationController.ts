@@ -1336,14 +1336,25 @@ export class AnnotationController {
         const hlColor = this.highlights.find((h) => h.cfiRange === cfi)?.color;
         hidePicker();
         doc.defaultView?.getSelection()?.removeAllRanges();
-        this.openNoteEditor({ cfiRange: cfi, selectedText: this.highlightText(cfi), color: hlColor });
+        this.openNoteEditor({
+          cfiRange: cfi,
+          selectedText: this.highlightText(cfi),
+          color: hlColor,
+          onCancel: () => this.reopenBar(doc, { cfi }),
+        });
         return;
       }
       const cfi = pendingCfi;
       const text = pendingText;
+      const range = pendingRange?.cloneRange();
       hidePicker();
       doc.defaultView?.getSelection()?.removeAllRanges();
-      if (cfi) this.openNoteEditor({ cfiRange: cfi, selectedText: text });
+      if (cfi)
+        this.openNoteEditor({
+          cfiRange: cfi,
+          selectedText: text,
+          onCancel: range && (() => this.reopenBar(doc, { range })),
+        });
     });
 
     // Focus mode themes the picker to the book, so the selection ring must contrast with the reader
@@ -1425,9 +1436,10 @@ export class AnnotationController {
     lookupBtn.addEventListener('mousedown', (e) => e.preventDefault());
     lookupBtn.addEventListener('click', () => {
       const text = pendingText;
+      const range = pendingRange?.cloneRange();
       hidePicker();
       doc.defaultView?.getSelection()?.removeAllRanges();
-      if (text) this.host.lookUp(text);
+      if (text) this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })));
     });
 
     // Delete button — visible only in edit mode. A trash icon (not an '×') so it clearly reads as
@@ -1970,6 +1982,7 @@ export class AnnotationController {
       );
       noteBtn.addEventListener('mousedown', (e) => e.preventDefault());
       noteBtn.addEventListener('click', () => {
+        const range = selRange?.cloneRange();
         this.hideHighlightDrawer();
         doc.defaultView?.getSelection()?.removeAllRanges();
         if (mode === 'edit') {
@@ -1979,9 +1992,14 @@ export class AnnotationController {
             selectedText: this.highlightText(cfi),
             color: hl?.color,
             markId: hl?.markId,
+            onCancel: () => this.reopenBar(doc, { cfi }),
           });
         } else if (cfi) {
-          this.openNoteEditor({ cfiRange: cfi, selectedText: text });
+          this.openNoteEditor({
+            cfiRange: cfi,
+            selectedText: text,
+            onCancel: range && (() => this.reopenBar(doc, { range })),
+          });
         }
       });
     }
@@ -2066,9 +2084,10 @@ export class AnnotationController {
       setSvgIcon(lookupBtn, LOOKUP_ICON);
       lookupBtn.addEventListener('mousedown', (e) => e.preventDefault());
       lookupBtn.addEventListener('click', () => {
+        const range = selRange?.cloneRange();
         this.hideHighlightDrawer();
         doc.defaultView?.getSelection()?.removeAllRanges();
-        this.host.lookUp(text);
+        this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })));
       });
     }
 
@@ -2284,6 +2303,8 @@ export class AnnotationController {
     color?: string;
     markId?: string;
     onClose?: () => void;
+    /** Closed without saving: Cancel, Escape or ×. */
+    onCancel?: () => void;
   }): void {
     if (this.notePopupEl) {
       opts.onClose?.();
@@ -2336,8 +2357,10 @@ export class AnnotationController {
         // A mark hotkey has nowhere to put a mark once the editor is gone; it goes back to acting on a selection.
         this.notePick = null;
         opts.onClose?.();
+        if (!saved) opts.onCancel?.();
       },
     });
+    let saved = false;
     this.notePopupEl = popup;
     this.notePopupCleanup = close;
 
@@ -2492,6 +2515,7 @@ export class AnnotationController {
       onClick: () => {
         const text = textarea.value.trim();
         if (text) {
+          saved = true;
           this.saveNote({
             cfiRange: opts.cfiRange,
             text,
@@ -2693,15 +2717,42 @@ export class AnnotationController {
       this.openNoteView(note);
       return;
     }
-    const h = this.highlights.find((hl) => hl.cfiRange === value);
-    if (!h) return;
     const doc = range.startContainer.ownerDocument;
-    const api = doc ? this.pickerMap.get(doc) : null;
-    if (!api) return;
+    if (doc) this.showEditBar(doc, value, range.getBoundingClientRect());
+  }
+
+  /** The bar for a tapped passage selection, if `cfi` is still one. */
+  private showEditBar(doc: Document, cfi: string, rect: DOMRect): void {
+    const h = this.highlights.find((hl) => hl.cfiRange === cfi);
+    const api = h && this.pickerMap.get(doc);
+    if (!h || !api) return;
     // The mark's color when one resolves, not the stored hex: after a mark is recolored those differ, and
     // the bar has to show the chip matching what is actually drawn on the page.
     const mark = resolveMark(this.bookPreset, h);
-    api.showEdit(value, range.getBoundingClientRect(), principalColor(mark) ?? h.color, mark?.id);
+    api.showEdit(cfi, rect, principalColor(mark) ?? h.color, mark?.id);
+  }
+
+  /**
+   * **The bar comes back after a dialog it opened closes without changing the passage**: Cancel, Escape or × in
+   * the note editor, or the Look-up dialog dismissed. See annotations.md, "The marks bar after a dialog".
+   *
+   * A selection is put back as it was, and the bar follows it as it follows any selection, in the mode that
+   * selection gets; a tapped passage selection gets its bar again. Nothing when the reader clicked somewhere else
+   * to close the dialog (they have chosen where they are, the rule `createOrbisPopup` follows for focus), or when
+   * the chapter has been reloaded since.
+   */
+  private reopenBar(doc: Document, target: { range: Range } | { cfi: string }): void {
+    const away = activeDocument.activeElement;
+    if (away && away !== activeDocument.body) return;
+    if (!doc.defaultView) return;
+    if ('cfi' in target) {
+      this.showEditBar(doc, target.cfi, new DOMRect());
+      return;
+    }
+    const sel = doc.defaultView.getSelection();
+    if (!sel || !target.range.startContainer.isConnected) return;
+    sel.removeAllRanges();
+    sel.addRange(target.range);
   }
 
   /**

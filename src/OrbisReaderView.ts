@@ -3263,8 +3263,8 @@ export class OrbisReaderView
   }
 
   /** AnnotationHost: open the lookup popup for the selected text. */
-  lookUp(text: string): void {
-    void this.lookup.open(text);
+  lookUp(text: string, onDismissed?: () => void): void {
+    void this.lookup.open(text, onDismissed);
   }
 
   openPanel(tab?: 'contents' | 'search' | 'saved' | 'backlinks' | 'stats'): void {

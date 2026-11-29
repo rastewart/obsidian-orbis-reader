@@ -143,8 +143,24 @@ construction. To edit what's already there, you **tap** it; to color a note, you
 - **Copy text and Copy link leave the bar up and the passage selected**, on every device, whether
   tapped or run as a command. A copy is often not the last step: the reader goes on to mark the
   passage, add a note or copy the link too, as a selection stays after a copy in other apps. Escape
-  or a tap elsewhere closes the bar. **Look up** and **Add note** close it, since each opens a dialog
-  that takes over.
+  or a tap elsewhere closes the bar.
+
+### The marks bar after a dialog
+
+**Look up** and **Add note** close the bar, since each opens a dialog that takes over. **The bar
+comes back when that dialog closes without changing the passage**: Cancel, Escape or × in the note
+editor, and the Look-up dialog closed. Nothing was made, so the reader is back where they started,
+with the passage still selected. After **Save** the passage is a note, and the bar stays closed.
+
+- **The selection is put back, and the bar follows it** as it follows any selection, in the mode that
+  selection gets (`reopenBar`). A tapped passage selection gets its bar again. No separate way to
+  show the bar is needed.
+- **Not when the reader closed the dialog by clicking somewhere else.** They have chosen where they
+  are, the same rule `createOrbisPopup` follows when it hands focus back. Nor after **Open note** or a
+  vault search from Look up, which take the reader out of the book.
+- **Not when the chapter was reloaded** while the dialog was open: the selection it held has gone.
+- The commands **Add note to selection** and **Look up selection** press the same buttons, so they
+  behave the same. Add note from the listening bar has its own way back and is unchanged.
 
 ### Implementation notes
 

@@ -83,7 +83,8 @@ export class LookupController {
     private readonly pronunciations: PronunciationAccess
   ) {}
 
-  async open(rawText: string): Promise<void> {
+  /** `onDismissed` runs when the dialog closes without leaving for a note or a search: the marks bar comes back. */
+  async open(rawText: string, onDismissed?: () => void): Promise<void> {
     const term = (rawText || '').trim().replace(/\s+/g, ' ');
     if (!term) return;
     const shortTerm = term.length > 48 ? `${term.slice(0, 48)}…` : term;
@@ -96,8 +97,17 @@ export class LookupController {
       lockMobileHeights: false, // no text input; see createOrbisPopup's lockMobileHeights note
       mobileFillHeight: true, // no keyboard to reserve for — use the full height so all sections fit
       desktopWidth: '440px',
-      onClose: () => this.stopSpeech(), // never leave audio running without its stop button
+      onClose: () => {
+        this.stopSpeech(); // never leave audio running without its stop button
+        if (!leaving) onDismissed?.();
+      },
     });
+    // Opening a note or a search takes the reader out of the book, so the bar stays closed.
+    let leaving = false;
+    const leave = () => {
+      leaving = true;
+      close();
+    };
     this.buildActions(popupEl, term);
     const body = popupEl.createDiv({ cls: 'orbis-lookup-body' });
 
@@ -118,7 +128,7 @@ export class LookupController {
           if (words <= maxDictionaryWords()) void this.fillDefinition(body.createDiv(), term, words > 1);
           break;
         case 'vault':
-          this.buildVaultSection(body, term, shortTerm, close);
+          this.buildVaultSection(body, term, shortTerm, leave);
           break;
         case 'web':
           this.buildWebSection(body, term);

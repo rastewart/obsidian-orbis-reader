@@ -98,6 +98,8 @@ You can also select and mark text with commands. See [Mark from the keyboard](#m
 
 **Unmarked** is the first button in the row of marks, with a × icon.
 
+If you select **Cancel** or press Escape instead, the marks bar opens again, and the passage is still selected.
+
 If the text overlaps a passage selection or a note, the bar has no **Add note**. See [What the bar shows](#what-the-bar-shows).
 
 ---

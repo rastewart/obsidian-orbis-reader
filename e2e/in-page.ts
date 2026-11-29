@@ -1082,6 +1082,22 @@ export async function popupShown(
   }
 }
 
+/** Selects one of the marks bar's buttons, named by its `data-orbis-action`, as a tap does. */
+export function pressBarButton(action: string): void {
+  const button = activeDocument.querySelector<HTMLElement>(`#orbis-picker.visible [data-orbis-action="${action}"]`);
+  if (!button) throw new Error(`the marks bar is not up with a "${action}" button`);
+  button.click();
+}
+
+/** Types `text` into the note editor in front. */
+export function typeNote(text: string): void {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const field = popups[popups.length - 1]?.querySelector('textarea');
+  if (!field) throw new Error('no note editor is open');
+  field.value = text;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 /** Selects the button in the Orbis dialog in front whose label is `label`. */
 export function pressPopupButton(label: string): void {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));

@@ -8,10 +8,12 @@ import {
   closeBooks,
   copiedText,
   copyVaultFile,
+  goToSectionWith,
   type HeldAnnotation,
   heldAnnotations,
   markParagraphs,
   markPositions,
+  marksBarUp,
   noteParagraph,
   notesProblems,
   noticeCount,
@@ -19,11 +21,15 @@ import {
   openBook,
   orbisCommands,
   pickInDialog,
+  popupShown,
+  pressBarButton,
+  pressPopupButton,
   readVaultFile,
   reloadOrbis,
   runCommand,
   saveDialog,
   turnTo,
+  typeNote,
   vaultFiles,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect, type TestContext } from '../runner';
@@ -212,6 +218,44 @@ export const marksTests: E2eTest[] = [
       expect(!(await offered()), 'Save annotations as PDF is offered for a book with only a bookmark');
       await page.run(markParagraphs, [0], 300);
       expect(await offered(), 'Save annotations as PDF is not offered once a passage is marked');
+    },
+  },
+  {
+    name: 'the marks bar comes back when the note editor is cancelled or Look up is closed, and not after a save',
+    async run(context) {
+      const { page } = context;
+      const path = await freshCopy(context, 'fixtures/annotation-workhorse.epub', 'Bar Copy');
+      await open(context, path);
+      await page.run(goToSectionWith, 'MENDING THE NETS', 40);
+      await page.run(runCommand, 'orbis-reader:orbis-select-sentence');
+      await sleep(500);
+      const { shown, selected } = await page.run(marksBarUp);
+      expect(shown && selected.trim().length > 3, `Select sentence left the bar ${shown ? 'up' : 'closed'}`);
+
+      const backAfter = async (what: string, button: string, close: () => Promise<void>) => {
+        await page.run(pressBarButton, button);
+        expect(!!(await page.run(popupShown, 3000)), `${button} opened no dialog`);
+        await close();
+        let now = await page.run(marksBarUp);
+        for (let wait = 0; wait < 10 && !now.shown; wait++) {
+          await sleep(100);
+          now = await page.run(marksBarUp);
+        }
+        expect(now.shown, `the marks bar did not come back after ${what}`);
+        expect(now.selected === selected, `after ${what}, ${JSON.stringify(now.selected)} is selected`);
+      };
+      await backAfter('Cancel in the note editor', 'add-note', () => page.run(pressPopupButton, 'Cancel'));
+      await backAfter('Escape in the note editor', 'add-note', () => page.press('Escape'));
+      await backAfter('Escape in Look up', 'look-up', () => page.press('Escape'));
+
+      await page.run(pressBarButton, 'add-note');
+      await page.run(popupShown, 3000);
+      await page.run(typeNote, 'A note that is kept.');
+      await page.run(pressPopupButton, 'Save');
+      await sleep(600);
+      expect(!(await page.run(marksBarUp)).shown, 'the marks bar came back after the note was saved');
+      const notes = (await page.run(heldAnnotations)).filter((a) => a.kind === 'note');
+      expect(notes.length === 1, `saving left ${notes.length} notes`);
     },
   },
 ];

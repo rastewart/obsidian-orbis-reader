@@ -81,6 +81,8 @@ Every step carries one tag.
 
 - [ ] `once` Choose **Look up**. The Look-up dialog opens on the selected text. What it finds is tested in the Look-up plan.
 
+- [ ] `each` Close the Look-up dialog with **×** or Escape: the bar comes back, with the passage still selected. Open **Look up** again and select **Open note** or a vault search instead: the bar stays closed.
+
 ### In Focus mode
 
 - [ ] `desktop` Enter Focus mode and select a passage. The bar appears at the top of the book, below Obsidian's view header. With a sepia or dark reader theme it takes the book's colors, its icons sit flat on its background, and the mark chips keep their own colors.
@@ -91,6 +93,8 @@ Every step carries one tag.
 ## Notes
 
 - [ ] `each` Select a passage and choose **Add note**. The note editor opens. Its row of marks has **Unmarked** (the **×**) at its left, and the book's default note mark is chosen.
+
+- [ ] `each` Select **Cancel**: the bar comes back, with the passage still selected. Choose **Add note** again and press Escape (or select **×** on a phone): the same. Select a passage selection you made earlier, choose **Add note**, then **Cancel**: its bar comes back. On a phone, check that the bar comes back once the keyboard has gone, and that the phone's own Copy/Look Up menu does not cover it.
 
 - [ ] `mobile` With the editor open, the on-screen keyboard covers neither the text field nor the Save button. Type a few lines: the field scrolls to keep the cursor in view.
 

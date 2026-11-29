@@ -15,7 +15,7 @@ Look-up finds information about text that you select while you read, without lea
 1. In the book, select the word or phrase.
 2. On the marks bar, select **Look up**.
 
-The Look-up dialog opens, titled **Look up: *your selection***. See [Marks and Notes](marks-and-notes.md) for the marks bar.
+The Look-up dialog opens, titled **Look up: *your selection***. When you close it, the marks bar opens again, and the text is still selected. See [Marks and Notes](marks-and-notes.md) for the marks bar.
 
 Look-up is not available when you select an existing passage selection. The marks bar opens without the **Look up** button. To look up the text of a passage selection, select some or all of its words instead. See [Marks and Notes](marks-and-notes.md#what-the-bar-shows).
 
