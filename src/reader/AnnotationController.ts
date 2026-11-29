@@ -66,7 +66,7 @@ import { claimPickerSlot } from './picker-slot';
 import type { ReaderContext } from './ReaderContext';
 import { tightenRange } from './range-utils';
 import { restamped } from './restamp-locs';
-import { paintRestoredSelection, selectionColor } from './restored-selection';
+import { paintRestoredSelection } from './restored-selection';
 
 /**
  * Render several trusted, static sibling SVG strings into `el` (the two-icon copy-link
@@ -2767,7 +2767,7 @@ export class AnnotationController {
     sel.addRange(target.range);
     // iOS does not draw a selection that code made, so it is painted instead (see restored-selection.ts). The Mac and
     // Android draw it themselves.
-    if (Platform.isIosApp) log(`painted:${paintRestoredSelection(doc, target.range, selectionColor(activeDocument))}`);
+    if (Platform.isIosApp) log(`painted:${paintRestoredSelection(doc, target.range)}`);
   }
 
   /**

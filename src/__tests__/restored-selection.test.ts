@@ -1,12 +1,7 @@
 // A selection put back by code is painted on iOS, until the selection changes. See src/reader/restored-selection.ts.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  FALLBACK_SELECTION_COLOR,
-  paintRestoredSelection,
-  RESTORED_SELECTION,
-  selectionColor,
-} from '../reader/restored-selection';
+import { IOS_SELECTION_COLOR, paintRestoredSelection, RESTORED_SELECTION } from '../reader/restored-selection';
 
 /** The browser's highlight registry and `Highlight`, which jsdom does not have. */
 class FakeHighlight {
@@ -82,13 +77,11 @@ describe('paintRestoredSelection', () => {
     expect(paintRestoredSelection(document, rangeOver(text, 0, 8), 'red')).toBe(false);
     expect(document.getElementById('orbis-restored-selection-style')).toBeNull();
   });
-});
 
-describe('selectionColor', () => {
-  it('is Obsidian’s selection color, or iOS’s blue when there is none', () => {
-    expect(selectionColor(document)).toBe(FALLBACK_SELECTION_COLOR);
-    document.body.style.setProperty('--text-selection', 'rgba(1, 2, 3, 0.25)');
-    expect(selectionColor(document)).toBe('rgba(1, 2, 3, 0.25)');
-    document.body.style.removeProperty('--text-selection');
+  it('paints in iOS’s selection blue unless told otherwise', () => {
+    const range = rangeOver(text, 0, 8);
+    select(range);
+    paintRestoredSelection(document, range);
+    expect(document.getElementById('orbis-restored-selection-style')?.textContent).toContain(IOS_SELECTION_COLOR);
   });
 });
