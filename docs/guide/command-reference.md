@@ -41,11 +41,18 @@ You can run these commands when no book is open, except where the table gives a 
 |---|---|
 | Open book | Opens the active book file in a new pane. Available when a book file is active |
 | Switch display style | Opens a list of your display styles, which you can search. Available when a book is open in any pane |
+| Switch reader theme | Opens a list of the reader themes that the **Reader theme** list offers, which you can search. Available when a book is open in any pane |
+| Switch font | Opens a list of the fonts that the **Font** list offers, which you can search. Available when a book is open in any pane |
+| Cycle page numbers or locations | Changes **Page numbers or locations** to the next value: **Page numbers**, **Locations**, then **Both**. A notice shows the new value. See [Page numbers](reading-progress.md#page-numbers) |
+| Toggle page breaks in the text | Enables or disables **Show page breaks in the text**. Page breaks do not show when **Page numbers or locations** is set to **Locations**, and a notice says so |
+| Toggle reading progress indicator | Shows or hides the progress indicator on the toolbar |
+| Toggle page arrows | Shows or hides the ‹ and › at the edges of the page |
 | Toggle link preview | Enables or disables Link preview on this device. When it is enabled, selecting a link to another place in the book shows a preview first |
 | Manage annotation presets… | Opens the **Marks manager** on the **Presets** tab |
 | Show pronunciation glossary… | Opens the **Pronunciation glossary** dialog |
 | Browse book sources | Opens the list of your OPDS feeds. Available when Book sources is enabled on this device |
 | About Orbis Reader | Opens the **About Orbis Reader** dialog, which shows the version and the build |
+| Show what's new | Opens **What's new**, which lists the changes in each release |
 
 Link preview works for links to other places in the book, in every book format. A link to a website or another URL shows **Open this link?** instead, whether Link preview is on or off. See [Links that leave the book](reading-a-book.md#links-that-leave-the-book).
 
@@ -111,6 +118,11 @@ These commands are available only when a book is open in the active pane. They d
 | Choose listening voice… | Opens the **Voice and source** dialog |
 | Manage recordings and mixes… | Opens the **Recordings and mixes** dialog for the book |
 | Select marks for listening and notes | Opens the **Marks for listening and notes** dialog. It sets the mark that a new note gets, and the mark that the full-screen audio player applies |
+| Play or pause listening | Starts or pauses the audio. If the listening bar is closed, opens it and starts the audio |
+| Skip back | Goes back by the **Rewind button** distance. Available after the audio has started |
+| Skip forward | Goes forward by the **Forward button** distance. Available after the audio has started |
+| Increase listening speed | Increases the speed by 0.1×, to a maximum of 3×. A notice shows the new speed |
+| Decrease listening speed | Decreases the speed by 0.1×, to a minimum of 0.5×. A notice shows the new speed |
 
 The full-screen audio player shows the cover, a progress bar, the chapter skip buttons, and buttons for marks, notes and bookmarks.
 
@@ -128,6 +140,9 @@ The full-screen audio player shows the cover, a progress bar, the chapter skip b
 | Decrease text margins | Decreases the side margins by 1%, to a minimum of 0% |
 | Cycle text alignment | Changes the body text alignment to the next value: **Follow the book**, **Left**, then **Justified**. A notice shows the new value |
 | Toggle column layout | Switches between one column and the two-column layout. Has no effect in **Scrolled mode** |
+| Toggle bold text | Enables or disables **Bold text** |
+| Cycle hyphenation | Changes **Hyphenation** to the next value: **Follow the book**, **On**, then **Off**. A notice shows the new value, and says when this device cannot hyphenate words |
+| Toggle page turn animation | Switches **Page turn** between **None** and **Slide**. A notice shows the new value. Available in **Paged mode** |
 | Toggle focus mode | Enables or disables Focus mode. See the next paragraph |
 
 **Cycle text alignment** does the same as **Alignment** in the display style bar.
@@ -176,6 +191,17 @@ Use these commands to select and mark text without a pointer. Give each one a ho
 | Delete the selected mark or note | Deletes the selected passage selection or annotation note. See the next paragraph |
 
 **Delete the selected mark or note** deletes an annotation that you selected in the book, or that you went to with the commands above. If **Confirm before deleting notes** is enabled, you confirm before an annotation note is deleted. If nothing is selected, a notice shows. Pressing **Delete** or **Backspace** while a passage selection's marks bar or a note's note view is open does the same thing, with no hotkey to set up. See [Mark from the keyboard](marks-and-notes.md#mark-from-the-keyboard).
+
+### Acting on the selection
+
+These commands do what the buttons on the marks bar do, for the text that you selected. If nothing is selected, a notice says so. Some buttons are not on the marks bar for every selection. For example, text that is already marked has no **Add note** button, and the command shows a notice.
+
+| Command | What it does |
+|---|---|
+| Look up selection | Opens **Look up** for the selected text |
+| Add note to selection | Opens the note editor for the selected text |
+| Copy selected text | Copies the selected text |
+| Copy link to selection | Copies an `obsidian://orbis-nav` deep link to the selected text. See [Deep Links](deep-links.md) |
 
 ### Exports
 

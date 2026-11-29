@@ -144,6 +144,12 @@ type DrawDetail = {
   range: Range;
 };
 
+/**
+ * The selection bar's actions that have a command of their own (`pressSelectionButton`). Each button carries its action
+ * as `data-orbis-action`, on the desktop bar and on the phone's drawer alike.
+ */
+export type SelectionAction = 'copy-text' | 'add-note' | 'copy-link' | 'look-up';
+
 type HlDrawerState = {
   cfi: string;
   text: string;
@@ -1303,6 +1309,7 @@ export class AnnotationController {
     copyTextBtn.className = 'orbis-note-btn orbis-picker-copy-text';
     setSvgIcon(copyTextBtn, COPY_TEXT_ICON);
     copyTextBtn.setAttribute('aria-label', t('annotation_picker.copy_text'));
+    copyTextBtn.dataset.orbisAction = 'copy-text' satisfies SelectionAction;
     Object.assign(copyTextBtn.style, { display: 'none', alignItems: 'center', justifyContent: 'center' });
     copyTextBtn.addEventListener('mousedown', (e) => e.preventDefault());
     copyTextBtn.addEventListener('click', () => {
@@ -1321,6 +1328,7 @@ export class AnnotationController {
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>'
     );
     noteBtn.setAttribute('aria-label', t('annotation_picker.add_note'));
+    noteBtn.dataset.orbisAction = 'add-note' satisfies SelectionAction;
     noteBtn.addEventListener('mousedown', (e) => e.preventDefault());
     noteBtn.addEventListener('click', () => {
       if (pickerMode === 'edit') {
@@ -1396,6 +1404,7 @@ export class AnnotationController {
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>',
     ]);
     copyLinkBtn.setAttribute('aria-label', t('annotation_picker.copy_link_to_selection'));
+    copyLinkBtn.dataset.orbisAction = 'copy-link' satisfies SelectionAction;
     Object.assign(copyLinkBtn.style, {
       display: 'none',
       alignItems: 'center',
@@ -1416,6 +1425,7 @@ export class AnnotationController {
     lookupBtn.className = 'orbis-note-btn orbis-picker-tool';
     setSvgIcon(lookupBtn, LOOKUP_ICON);
     lookupBtn.setAttribute('aria-label', t('annotation_picker.look_up'));
+    lookupBtn.dataset.orbisAction = 'look-up' satisfies SelectionAction;
     lookupBtn.addEventListener('mousedown', (e) => e.preventDefault());
     lookupBtn.addEventListener('click', () => {
       const text = pendingText;
@@ -1750,6 +1760,25 @@ export class AnnotationController {
   }
 
   /**
+   * Press one of the selection bar's buttons, for its command. See docs/design/palette-commands.md.
+   *
+   * **The button itself, not a copy of what it does.** The bar keeps what is selected in a closure, the desktop bar and
+   * the phone's drawer differ, and each shows only the buttons its mode offers: a selection over an annotation has no
+   * note button. Pressing the shown button does what a tap does, in every mode. `none` when no bar is up, `hidden` when
+   * the bar is up without that button.
+   */
+  pressSelectionButton(action: SelectionAction): 'pressed' | 'none' | 'hidden' {
+    const drawer = this.hlDrawerState ? this.highlightDrawer : null;
+    const picker = this.pickerEl?.classList.contains('visible') ? this.pickerEl : null;
+    const bar = drawer ?? picker;
+    if (!bar) return 'none';
+    const button = bar.querySelector<HTMLElement>(`[data-orbis-action="${action}"]`);
+    if (!button?.isShown()) return 'hidden';
+    button.click();
+    return 'pressed';
+  }
+
+  /**
    * No mark at all — the × in the note editor.
    *
    * **Only the note editor**, because only a note can have none: a highlight always has an appearance, so the
@@ -1922,7 +1951,7 @@ export class AnnotationController {
     if (copyTarget) {
       const copyTextBtn = this.highlightDrawer.createEl('button', {
         cls: 'orbis-note-btn',
-        attr: { 'aria-label': t('annotation_picker.copy_text') },
+        attr: { 'aria-label': t('annotation_picker.copy_text'), 'data-orbis-action': 'copy-text' },
       });
       setSvgIcon(copyTextBtn, COPY_TEXT_ICON);
       // Flat from `.orbis-note-btn` (styles.css), hover fill included; an inline background would beat that hover.
@@ -1939,7 +1968,7 @@ export class AnnotationController {
     if (mode !== 'lookup') {
       const noteBtn = this.highlightDrawer.createEl('button', {
         cls: 'orbis-note-btn',
-        attr: { 'aria-label': t('annotation_picker.add_note') },
+        attr: { 'aria-label': t('annotation_picker.add_note'), 'data-orbis-action': 'add-note' },
       });
       setSvgIcon(
         noteBtn,
@@ -2013,6 +2042,7 @@ export class AnnotationController {
         cls: 'orbis-note-btn',
         attr: {
           'aria-label': t('annotation_picker.copy_link_to_selection'),
+          'data-orbis-action': 'copy-link',
         },
       });
       appendSvgIcons(copyLinkBtn, [
@@ -2039,7 +2069,7 @@ export class AnnotationController {
     if ((mode === 'new' || mode === 'lookup') && text) {
       const lookupBtn = this.highlightDrawer.createEl('button', {
         cls: 'orbis-note-btn',
-        attr: { 'aria-label': t('annotation_picker.look_up') },
+        attr: { 'aria-label': t('annotation_picker.look_up'), 'data-orbis-action': 'look-up' },
       });
       setSvgIcon(lookupBtn, LOOKUP_ICON);
       lookupBtn.addEventListener('mousedown', (e) => e.preventDefault());

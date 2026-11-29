@@ -112,6 +112,24 @@ In `test-vault`, on the Mac.
 
 - [ ] `once` In a book, go to another chapter from the **Contents** tab. Run **Go back**: the page you came from. **Go forward**: the chapter again. **Clear navigation history**: *Navigation history cleared*, and the back and forward buttons go. Run it again: *No navigation history to clear*.
 
+### Commands for settings and menus
+
+See [Palette Commands](../palette-commands.md).
+
+- [ ] `once` With no book open, the palette lists **Cycle page numbers or locations**, **Toggle page breaks in the text**, **Toggle reading progress indicator**, **Toggle page arrows** and **Show what's new**, and not **Toggle bold text**, **Switch reader theme** or **Play or pause listening**, which need a book. Run **Show what's new**: the same dialog as **What's new** on the Settings page.
+
+- [ ] `each` In `fixtures/page-numbers.epub`, go to **Chapter One**. Run **Toggle page breaks in the text**: `| p. 1 ›` and the other page breaks show in the text. Run **Cycle page numbers or locations**: *Page numbers or locations: Locations*, the progress indicator shows `loc.` and the page breaks go. Run it again: *Page numbers or locations: Both*. Again: *Page numbers or locations: Page numbers*. With **Locations** set, run **Toggle page breaks in the text** twice: the second time, a notice says page breaks do not show while it is set to **Locations**.
+
+- [ ] `once` In a book, run **Toggle reading progress indicator**: the progress indicator goes. Again: it is back. **Toggle page arrows**: the ‹ and › go, and selecting either edge still turns the page. Again: they are back. **Settings → Reading behavior** shows each change.
+
+- [ ] `once` In a book, run **Toggle bold text**: the text is heavier. Again: it is not. **Cycle hyphenation**: *Hyphenation: On*, then *Off*, then *Follow the book*. On a device that cannot hyphenate words, the *On* notice says so. **Toggle page turn animation**: *Page turn: Slide*, and the next page slides in. Switch to **Scrolled mode**: **Toggle page turn animation** is not in the palette. Switch back.
+
+- [ ] `once` Open a note in a split beside a book, with the cursor in the note. Run **Switch reader theme**: a list of the themes that the **Reader theme** list offers. Choose another: the book changes. Run **Switch font** and choose another font: the book changes.
+
+- [ ] `desktop` In a book with nothing selected, run **Copy selected text**: *Select a passage first.* Run **Select sentence**, then **Copy selected text**: *Text copied to clipboard*, and the sentence pastes. Select a sentence, then run **Look up selection**: **Look up** for the sentence. Select a sentence, then run **Add note to selection**: the note editor, for the sentence. Select a sentence, then run **Copy link to selection**: a link that opens at the sentence. Select text that is already marked and run **Add note to selection**: *Not available for this selection.*
+
+- [ ] `each` In a book, bind a hotkey to **Play or pause listening** (on a phone, run it from the palette). With the listening bar closed, run it: the bar opens and the audio starts. Run it again: it pauses. With the audio started, **Skip back** and **Skip forward** move by the **Rewind button** and **Forward button** distances. **Increase listening speed**: *Listening speed: 1.1×*, and the speed on the listening bar matches. Before the audio has started in a book, **Skip back** and **Skip forward** are not in the palette.
+
 ---
 ## Clean up
 

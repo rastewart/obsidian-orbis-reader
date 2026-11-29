@@ -1,0 +1,134 @@
+# Palette Commands
+
+← [Design Docs](README.md)
+
+**BUILT, NOT RELEASED.** Nineteen commands that stand in for a menu or a settings page: the page-numbers settings,
+What's new, four display style settings, two reading settings, the reader theme and font lists, the selection bar's
+four actions, and listening's play, skip and speed. The code is in `src/palette-commands.ts`; the command reference is
+in the guide ([Command Reference](../guide/command-reference.md)).
+
+---
+
+## Why
+
+**A command is the other way to reach something.** The palette is searchable, works the same on every device, and a
+command can be given a hotkey. A reader who changes a setting while reading should not have to leave the book for the
+settings, or open the display style menu, find the tab and find the control. And a reader who uses the keyboard, or
+cannot easily use a pointer, needs every action they take often to have a command (see [Keyboard](keyboard.md) and
+[Accessibility](accessibility.md)).
+
+**The rule:** an action a reader takes while reading, which today needs a menu, a bar's button or a settings page,
+has a command. Settings changed once, at setup, do not.
+
+Before this change, every item on the reader's More options menu already had a command. The gaps were the display
+style menu, the selection bar, listening's transport and a few reading settings.
+
+---
+
+## The commands
+
+| Command | What it does | Offered when |
+|---|---|---|
+| Cycle page numbers or locations | **Page numbers or locations**: Page numbers → Locations → Both. A notice names the new value | Always |
+| Toggle page breaks in the text | **Show page breaks in the text** on or off. With **Locations** set, the notice says no page breaks show | Always |
+| Show what's new | Opens What's new, as the button on the settings page does | Always |
+| Toggle bold text | **Bold text** on or off | A book is open |
+| Cycle hyphenation | **Hyphenation**: Follow the book → On → Off. A notice names the new value, and says when this device cannot hyphenate | A book is open |
+| Toggle page turn animation | **Page turn**: None or Slide. A notice names the new value | A book is open, in **Paged mode** |
+| Toggle reading progress indicator | **Show reading progress indicator** on or off | Always |
+| Toggle page arrows | **Show page arrows** on or off | Always |
+| Switch reader theme | A searchable list of the reader themes the **Reader theme** list offers | A book is open in any tab |
+| Switch font | A searchable list of the fonts the **Font** list offers | A book is open in any tab |
+| Look up selection | The selection bar's **Look up** | A book is open |
+| Add note to selection | The selection bar's **Add note** | A book is open |
+| Copy selected text | The selection bar's **Copy text** | A book is open |
+| Copy link to selection | The selection bar's **Copy link to selection** | A book is open |
+| Play or pause listening | Plays or pauses. With the listening bar closed, opens it and plays | A book is open |
+| Skip back | Back by the **Rewind button** distance | Audio is playing or paused |
+| Skip forward | Forward by the **Forward button** distance | Audio is playing or paused |
+| Increase listening speed | Speed up by 0.1×, to 3×. A notice names the new speed | A book is open |
+| Decrease listening speed | Slow down by 0.1×, to 0.5×. A notice names the new speed | A book is open |
+
+### Names
+
+The palette's existing verbs: **Toggle** for on and off, **Cycle** for three values, **Switch …** for a searchable
+list, as **Switch display style** is, with no ellipsis, as it has none. No command name includes "Orbis Reader", because Obsidian puts the plugin's name
+in front of each one. **Show what's new** is not a toggle: it opens a dialog, as **About Orbis Reader** does.
+
+**Toggle page turn animation**, not "Toggle page turn". **Toggle scrolled mode** already switches between Paged and
+Scrolled mode, and "page turn" alone could be read as that.
+
+### No default hotkeys
+
+As every command: the reader binds keys in **Settings → Hotkeys**. `commands-hotkeys.test.ts` checks it.
+
+---
+
+## How each one works
+
+**Each goes through the path its menu or setting uses**, so the book and every other open surface follow it, and the
+command cannot drift from the control it stands in for.
+
+- **Device settings** (page numbers, page breaks, progress indicator, page arrows): `setDeviceSetting`, then
+  `refreshViews()`, as the settings page's `setControlValue` does. Never written to `data.json`, so nothing is saved
+  or published.
+- **Display style settings** (bold text, hyphenation, page turn, reader theme, font): the stored value and the
+  `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display commands do.
+  They change the display style in use, as **Increase font size** does.
+- **What's new**: `openWhatsNew`, which the settings button calls.
+- **The selection commands press the selection bar's own button.** The bar holds what is selected in a closure, the
+  desktop bar and the phone's drawer differ, and each button already knows its mode (a new selection, a selection
+  over an annotation, a tapped passage mark). Pressing the button does exactly what a tap does, including which
+  actions a mode offers: a selection over an annotation has no **Add note**, as it has no note button. The pattern is
+  the More options menu's (see [Toolbar & Content Panel](toolbar-and-panels.md), "Buttons that do not fit"). The
+  buttons carry `data-orbis-action`, so a command finds its button without depending on its label.
+- **Listening**: the listening controller's own play, skip and speed functions, which its buttons call.
+
+### Notices
+
+A command says what it did **when the page does not show it**: a value with three settings (page numbers,
+hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks set while
+**Locations** hides them. A change you can see on the page (bold text, page arrows, the progress indicator, a theme, a
+font) has no notice, as **Toggle scrolled mode** has none.
+
+A selection command with nothing selected says so: *Select a passage first.* One the selection does not offer says
+*Not available for this selection.* A command that quietly does nothing is indistinguishable from one that never ran.
+
+### Offered when
+
+A command is hidden when it cannot do anything (`checkCallback` returns false), as the palette's other commands are.
+
+- The device settings and What's new are offered always. They change what every book shows, and you may want to set
+  them before opening one.
+- The display style settings need a book open, as the existing display commands do.
+- **Switch reader theme** and **Switch font** need a book open in any tab, not only the active one, as **Switch display
+  style** does: notes beside a book is the usual layout, and the point is to watch the book change.
+- **Toggle page turn animation** is hidden in Scrolled mode, where the setting is hidden too.
+- **Skip back** and **Skip forward** are hidden until audio has started, since there is no position to move from.
+- **The selection commands are offered whenever a book is open**, not only while something is selected. Opening the
+  palette moves the keyboard out of the book, and a command offered only with a selection would be hidden exactly
+  when its notice is the useful answer.
+
+---
+
+## Left out
+
+- **One command per progress indicator mode.** **Cycle reading progress display** covers them.
+- **Toolbar button visibility.** The More options menu holds every hidden button.
+- **Character, word and paragraph spacing.** Six commands for settings rarely changed while reading. Added if asked.
+- **Turning pages with the keyboard.** Rarely needed.
+- **Setup** (the library, book sources, devices, dictionaries). Done once, in settings.
+- **Open Orbis Reader settings.** Obsidian has no public way to open a plugin's settings page.
+
+---
+
+## Testing
+
+- `palette-commands.test.ts`: the three-value cycles, what a command does to the stored value, and when each is
+  offered.
+- `commands-hotkeys.test.ts`: no default hotkeys, the new commands included.
+- e2e `commands.ts` runs every command the palette offers with a book open. **Play or pause listening** is skipped,
+  as the full-screen audio player is: it starts reading aloud.
+- e2e `palette-commands.ts`: the page-numbers and display commands change what the book shows, and the selection
+  commands act on a selection.
+- Manual: the [Settings and commands](test-plans/settings-and-commands.md) test plan.

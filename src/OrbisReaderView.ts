@@ -79,7 +79,7 @@ import {
   writeLocationOnOpen,
 } from './progress';
 import { RecordingsModal } from './RecordingsModal';
-import { AnnotationController } from './reader/AnnotationController';
+import { AnnotationController, type SelectionAction } from './reader/AnnotationController';
 import type { AnnotationHost } from './reader/AnnotationHost';
 import { findRepairs, scanAnnotationData } from './reader/annotation-repair';
 import { BookmarkController } from './reader/BookmarkController';
@@ -1881,6 +1881,23 @@ export class OrbisReaderView
   /** Enter listen mode (open the bar, show the full player, start playing) or exit it. */
   toggleListenMode(): void {
     this.tts.toggleListenMode();
+  }
+
+  // The commands that stand in for the listening bar's buttons and the selection bar's: see palette-commands.ts.
+  playOrPauseListening(): void {
+    this.tts.playOrPause();
+  }
+  listeningStarted(): boolean {
+    return this.tts.hasStarted();
+  }
+  skipListening(direction: 1 | -1): void {
+    this.tts.skip(direction);
+  }
+  stepListeningSpeed(direction: 1 | -1): number {
+    return this.tts.stepSpeed(direction);
+  }
+  pressSelectionButton(action: SelectionAction): 'pressed' | 'none' | 'hidden' {
+    return this.annot.pressSelectionButton(action);
   }
 
   /** Enter listen mode without toggling it off — see `TtsController.startListenMode`. False means "not yet". */

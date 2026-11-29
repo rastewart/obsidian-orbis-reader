@@ -31,6 +31,7 @@ import { titleNoteFor } from './library/title-note';
 import type OrbisReaderPlugin from './main';
 import { VIEW_TYPE_ORBIS } from './OrbisReaderView';
 import { PronunciationsModal } from './PronunciationsModal';
+import { registerPaletteCommands } from './palette-commands';
 import { openNoteBeside, splitLeaf } from './panes';
 import { LS_DEVICE_NAME, updateDeviceNameInVault } from './progress';
 import { openRecordsResetDialog } from './RecordsResetModal';
@@ -1430,4 +1431,7 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
     name: t('command_palette.toggle_writing_the_debug_log_to_a_note'),
     callback: () => toggleNoteWriting(plugin.app),
   });
+
+  // The commands that stand in for a menu or a settings page. See docs/design/palette-commands.md.
+  registerPaletteCommands(plugin);
 }

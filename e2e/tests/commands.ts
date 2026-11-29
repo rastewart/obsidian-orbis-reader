@@ -11,6 +11,7 @@ const BOOK = 'fixtures/annotation-workhorse.epub';
 /** Commands left out, and why. Each reaches past the test window, or undoes the setup the others rely on. */
 const SKIP: Record<string, string> = {
   'orbis-reader:orbis-toggle-full-screen-audio-player': 'starts reading the book aloud',
+  'orbis-reader:orbis-play-or-pause-listening': 'starts reading the book aloud',
   'orbis-reader:orbis-browse-book-sources': 'fetches the book sources over the network',
   'orbis-reader:orbis-download-test-fixtures': 'downloads over the network',
 };

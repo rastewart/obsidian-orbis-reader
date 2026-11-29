@@ -710,6 +710,31 @@ export class TtsController {
     void this.maybeOnboardThenOpen(focusBar);
   }
 
+  /**
+   * **Play or pause listening**, the command (docs/design/palette-commands.md): ▶ or ❚❚ when the bar is open, and when
+   * it is closed, open it and play, which **Toggle listening bar** does not. The keyboard stays on the book.
+   */
+  playOrPause(): void {
+    if (this.isBarOpen()) this.togglePlayPause();
+    else if (this.barEl_) void this.maybeOnboardThenOpen(false, true);
+  }
+
+  /** Whether there is a position to skip from: audio has started, and is playing or paused. */
+  hasStarted(): boolean {
+    return this.state !== 'idle';
+  }
+
+  /** **Skip back** and **Skip forward**: the bar's buttons, by the distances set in settings. */
+  skip(direction: 1 | -1): void {
+    this.skipSeconds(direction > 0 ? this.host.skipForwardSeconds() : -this.host.skipBackSeconds());
+  }
+
+  /** **Increase** or **Decrease listening speed**, by a tenth, as the speed slider steps. Answers the new speed. */
+  stepSpeed(direction: 1 | -1): number {
+    this.setRate(this.rate + direction * 0.1);
+    return this.rate;
+  }
+
   /** `focusBar`: whether the keyboard goes in with the bar — not after a mouse click, which left it on the book. */
   private doOpenBar(focusBar = true): void {
     if (!this.barEl_) return;
@@ -757,7 +782,8 @@ export class TtsController {
   /** First-run gate (see FirstVoiceModal): the first time a device would Listen with an Orbis
    *  voice that isn't downloaded, prompt before the ~60 MB download instead of pulling it
    *  silently. On system voices, show a one-time hint. Otherwise open the bar normally. */
-  private async maybeOnboardThenOpen(focusBar: boolean): Promise<void> {
+  /** `play`: start reading once the bar is open, for **Play or pause listening**. */
+  private async maybeOnboardThenOpen(focusBar: boolean, play = false): Promise<void> {
     this.voiceGate.hintSystemVoiceOnce();
     /**
      * **A track with a recording needs no voice**, so opening on one does not ask for a download — a recorded book
@@ -766,11 +792,13 @@ export class TtsController {
      */
     if ((await this.host.currentVoiceInfo(this.describedChapterIndex())).recorded) {
       this.doOpenBar(focusBar);
+      if (play && this.state !== 'playing') this.togglePlayPause();
       return;
     }
     await this.voiceGate.withVoice((justDownloaded) => {
       this.doOpenBar(focusBar);
-      if (justDownloaded) this.togglePlayPause(); // "Download and listen" — they asked to listen
+      // "Download and listen" — they asked to listen
+      if ((justDownloaded || play) && this.state !== 'playing') this.togglePlayPause();
     });
   }
 
@@ -3577,6 +3605,6 @@ export class TtsController {
 }
 
 /** "1×", "1.5×", "0.5×" — trims a trailing .0 for whole multipliers. */
-function formatRate(rate: number): string {
+export function formatRate(rate: number): string {
   return `${Number.isInteger(rate) ? rate : rate.toFixed(1)}×`;
 }

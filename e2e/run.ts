@@ -30,6 +30,7 @@ import { marksTests } from './tests/marks';
 import { navigationTests } from './tests/navigation';
 import { notesTests } from './tests/notes';
 import { pageNumberTests } from './tests/page-numbers';
+import { paletteCommandTests } from './tests/palette-commands';
 import { placeTests } from './tests/place';
 import { recordsTests } from './tests/records';
 import { resilienceTests } from './tests/resilience';
@@ -44,6 +45,7 @@ const ALL: E2eTest[] = [
   ...placeTests,
   ...pageNumberTests,
   ...toolbarTests,
+  ...paletteCommandTests,
   ...navigationTests,
   ...notesTests,
   ...marksTests,
