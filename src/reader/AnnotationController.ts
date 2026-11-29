@@ -2745,9 +2745,9 @@ export class AnnotationController {
    * the note editor, or the Look-up dialog dismissed. See annotations.md, "The marks bar after a dialog".
    *
    * A selection is put back as it was, and the bar follows it as it follows any selection, in the mode that
-   * selection gets; a tapped passage selection gets its bar again. Nothing when the reader clicked somewhere else
-   * to close the dialog (they have chosen where they are, the rule `createOrbisPopup` follows for focus), or when
-   * the chapter has been reloaded since.
+   * selection gets; a tapped passage selection gets its bar again. Nothing when the click that closed it moved focus
+   * elsewhere, as `createOrbisPopup` does for focus (a click on empty space takes none, so it counts as Escape), or
+   * when the chapter has been reloaded since.
    */
   private reopenBar(doc: Document, target: { range: Range } | { cfi: string }): void {
     const away = activeDocument.activeElement;
@@ -2755,7 +2755,7 @@ export class AnnotationController {
     log(
       `${'cfi' in target ? 'tapped mark' : 'selection'}, focus at close:${describeEl(away)}, ios:${Platform.isIosApp}`
     );
-    if (away && away !== activeDocument.body) return log('skipped, the reader clicked elsewhere');
+    if (away && away !== activeDocument.body) return log('skipped, focus moved elsewhere');
     if (!doc.defaultView) return log('skipped, the chapter has gone');
     if ('cfi' in target) {
       this.showEditBar(doc, target.cfi, new DOMRect());

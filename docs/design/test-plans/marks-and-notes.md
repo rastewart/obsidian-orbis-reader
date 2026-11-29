@@ -83,6 +83,8 @@ Every step carries one tag.
 
 - [ ] `each` Close the Look-up dialog with **×** or Escape: the bar comes back, with the passage still selected. Open **Look up** again and select **Open note** or a vault search instead: the bar stays closed.
 
+- [ ] `desktop` Open **Look up** and close it by clicking an empty part of the window: the bar comes back, with the passage still selected. Open it again and close it by clicking in a note in another pane: the bar stays closed.
+
 ### In Focus mode
 
 - [ ] `desktop` Enter Focus mode and select a passage. The bar appears at the top of the book, below Obsidian's view header. With a sepia or dark reader theme it takes the book's colors, its icons sit flat on its background, and the mark chips keep their own colors.

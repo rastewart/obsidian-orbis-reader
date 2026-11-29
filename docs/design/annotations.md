@@ -164,9 +164,11 @@ with the passage still selected. After **Save** the passage is a note, and the b
   as iOS tints it in a dark theme (white becomes rgb(183, 205, 232)); dark text keeps its color, as it
   does under iOS's selection in a light theme. It is paint, not a selection: iOS shows no handles on it, so changing
   the selection means selecting again. The Mac and Android draw the selection themselves.
-- **Not when the reader closed the dialog by clicking somewhere else.** They have chosen where they
-  are, the same rule `createOrbisPopup` follows when it hands focus back. Nor after **Open note** or a
-  vault search from Look up, which take the reader out of the book.
+- **Not when the click that closed the dialog moved the keyboard somewhere else**: a toolbar button,
+  a note, another pane. The reader has chosen where they are, the same rule `createOrbisPopup` follows
+  when it hands focus back. A click on an empty part of the window takes no focus, so it is the same
+  as Escape, and the bar comes back. Nor after **Open note** or a vault search from Look up, which take
+  the reader out of the book.
 - **Not when the chapter was reloaded** while the dialog was open: the selection it held has gone.
 - The commands **Add note to selection** and **Look up selection** press the same buttons, so they
   behave the same. Add note from the listening bar has its own way back and is unchanged.
