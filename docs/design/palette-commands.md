@@ -2,10 +2,10 @@
 
 ← [Design Docs](README.md)
 
-**BUILT, NOT RELEASED.** Nineteen commands that stand in for a menu or a settings page: the page-numbers settings,
-What's new, four display style settings, two reading settings, the reader theme and font lists, the selection bar's
-four actions, and listening's play, skip and speed. The code is in `src/palette-commands.ts`; the command reference is
-in the guide ([Command Reference](../guide/command-reference.md)).
+Nineteen commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
+display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions, and
+listening's play, skip and speed. The code is in `src/palette-commands.ts`, and the command reference is in the guide
+([Command Reference](../guide/command-reference.md)). Its status is in the [Roadmap](roadmap.md).
 
 ---
 
@@ -17,11 +17,11 @@ settings, or open the display style menu, find the tab and find the control. And
 cannot easily use a pointer, needs every action they take often to have a command (see [Keyboard](keyboard.md) and
 [Accessibility](accessibility.md)).
 
-**The rule:** an action a reader takes while reading, which today needs a menu, a bar's button or a settings page,
+**The rule.** An action a reader takes while reading, which today needs a menu, a bar's button or a settings page,
 has a command. Settings changed once, at setup, do not.
 
 Before this change, every item on the reader's More options menu already had a command. The gaps were the display
-style menu, the selection bar, listening's transport and a few reading settings.
+style menu, the marks bar, listening's transport and a few reading settings.
 
 ---
 
@@ -29,20 +29,20 @@ style menu, the selection bar, listening's transport and a few reading settings.
 
 | Command | What it does | Offered when |
 |---|---|---|
-| Cycle page numbers or locations | **Page numbers or locations**: Page numbers → Locations → Both. A notice names the new value | Always |
+| Cycle page numbers or locations | Sets **Page numbers or locations** to the next value, in the order Page numbers, Locations, Both. A notice names the new value | Always |
 | Toggle page breaks in the text | **Show page breaks in the text** on or off. With **Locations** set, the notice says no page breaks show | Always |
 | Show what's new | Opens What's new, as the button on the settings page does | Always |
 | Toggle bold text | **Bold text** on or off | A book is open |
-| Cycle hyphenation | **Hyphenation**: Follow the book → On → Off. A notice names the new value, and says when this device cannot hyphenate | A book is open |
-| Toggle page turn animation | **Page turn**: None or Slide. A notice names the new value | A book is open, in **Paged mode** |
+| Cycle hyphenation | Sets **Hyphenation** to the next value, in the order Follow the book, On, Off. A notice names the new value, and says when this device cannot hyphenate | A book is open |
+| Toggle page turn animation | Switches **Page turn** between None and Slide. A notice names the new value | A book is open, in **Paged mode** |
 | Toggle reading progress indicator | **Show reading progress indicator** on or off | Always |
 | Toggle page arrows | **Show page arrows** on or off | Always |
 | Switch reader theme | A searchable list of the reader themes the **Reader theme** list offers | A book is open in any tab |
 | Switch font | A searchable list of the fonts the **Font** list offers | A book is open in any tab |
-| Look up selection | The selection bar's **Look up** | A book is open |
-| Add note to selection | The selection bar's **Add note** | A book is open |
-| Copy selected text | The selection bar's **Copy text** | A book is open |
-| Copy link to selection | The selection bar's **Copy link to selection** | A book is open |
+| Look up selection | The marks bar's **Look up** | A book is open |
+| Add note to selection | The marks bar's **Add note** | A book is open |
+| Copy selected text | The marks bar's **Copy text** | A book is open |
+| Copy link to selection | The marks bar's **Copy link to selection** | A book is open |
 | Play or pause listening | Plays or pauses. With the listening bar closed, opens it and plays | A book is open |
 | Skip back | Back by the **Rewind button** distance | Audio is playing or paused |
 | Skip forward | Forward by the **Forward button** distance | Audio is playing or paused |
@@ -76,8 +76,8 @@ command cannot drift from the control it stands in for.
   `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display commands do.
   They change the display style in use, as **Increase font size** does.
 - **What's new**: `openWhatsNew`, which the settings button calls.
-- **The selection commands press the selection bar's own button.** The bar holds what is selected in a closure, the
-  desktop bar and the phone's drawer differ, and each button already knows its mode (a new selection, a selection
+- **The selection commands press the marks bar's own button.** The bar holds what is selected in a closure, the
+  bar on a computer and on a phone are built apart, and each button already knows its mode (a new selection, a selection
   over an annotation, a tapped passage mark). Pressing the button does exactly what a tap does, including which
   actions a mode offers: a selection over an annotation has no **Add note**, as it has no note button. The pattern is
   the More options menu's (see [Toolbar & Content Panel](toolbar-and-panels.md), "Buttons that do not fit"). The
@@ -104,7 +104,7 @@ A command is hidden when it cannot do anything (`checkCallback` returns false), 
 - **Switch reader theme** and **Switch font** need a book open in any tab, not only the active one, as **Switch display
   style** does: notes beside a book is the usual layout, and the point is to watch the book change.
 - **Toggle page turn animation** is hidden in Scrolled mode, where the setting is hidden too.
-- **Skip back** and **Skip forward** are hidden until audio has started, since there is no position to move from.
+- **Skip back** and **Skip forward** are hidden until audio has started, since until then the audio has no position to move.
 - **The selection commands are offered whenever a book is open**, not only while something is selected. Opening the
   palette moves the keyboard out of the book, and a command offered only with a selection would be hidden exactly
   when its notice is the useful answer.

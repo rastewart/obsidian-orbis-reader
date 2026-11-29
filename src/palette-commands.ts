@@ -1,10 +1,10 @@
 // The commands that stand in for a menu or a settings page: page numbers, What's new, the display style settings, the
-// reader theme and font, the selection bar's actions, and listening's play, skip and speed.
+// reader theme and font, the marks bar's actions, and listening's play, skip and speed.
 //
 // See docs/design/palette-commands.md. **Each goes through the path its control uses**, so the book and every other
 // open surface follow it: a device setting is written and the readers refreshed, as the settings page's
 // `setControlValue` does; a display style setting is stored and announced, as the display style menu's `saveSetting`
-// does; the selection commands press the selection bar's own button.
+// does; the selection commands press the marks bar's own button.
 //
 // **Each says what it did when the page does not show it**: a value with three settings, a change seen only on the next
 // page turn, a speed. One you can see on the page says nothing, as **Toggle scrolled mode** says nothing.
@@ -216,7 +216,7 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
-  // ── The selection bar's buttons ──
+  // ── The marks bar's buttons ──
   //
   // Offered whenever a book is open, not only with a selection: opening the palette takes the keyboard out of the
   // book, and a command hidden then would be hidden exactly when its notice is the useful answer.
@@ -249,7 +249,7 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     checkCallback: withBook(() => plugin.getActiveView()?.playOrPauseListening()),
   });
 
-  // Hidden until audio has started: before then there is no position to skip from.
+  // Hidden until audio has started: before then there is no position in the audio to move.
   for (const [id, name, direction] of [
     ['orbis-skip-back', 'command_palette.skip_back', -1],
     ['orbis-skip-forward', 'command_palette.skip_forward', 1],

@@ -2,9 +2,9 @@
 
 ← [Design Docs](README.md)
 
-**BUILT, NOT RELEASED.** This is the agreed design, and all of it is built: the page index
-(`src/reader/page-index.ts`), the reader (`BookPages`, `GoToBar`, `ReadingStats`, the page breaks in the text),
-annotations and what leaves the reader. It ships with the next release; its status is in the [Roadmap](roadmap.md).
+This is the agreed design. It covers the page index (`src/reader/page-index.ts`), the reader (`BookPages`, `GoToBar`,
+`ReadingStats`, the page breaks in the text), annotations, and what leaves the reader. Its status is in the
+[Roadmap](roadmap.md).
 
 A book that carries the page numbers of a printed edition shows them: in the progress indicator, the Stats tab, the
 contents, Go to, annotations, reading records and notes. A book without them looks and works as it does now, except

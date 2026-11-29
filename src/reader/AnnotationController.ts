@@ -145,7 +145,7 @@ type DrawDetail = {
 };
 
 /**
- * The selection bar's actions that have a command of their own (`pressSelectionButton`). Each button carries its action
+ * The marks bar's actions that have a command of their own (`pressSelectionButton`). Each button carries its action
  * as `data-orbis-action`, on the desktop bar and on the phone's drawer alike.
  */
 export type SelectionAction = 'copy-text' | 'add-note' | 'copy-link' | 'look-up';
@@ -1760,10 +1760,10 @@ export class AnnotationController {
   }
 
   /**
-   * Press one of the selection bar's buttons, for its command. See docs/design/palette-commands.md.
+   * Press one of the marks bar's buttons, for its command. See docs/design/palette-commands.md.
    *
-   * **The button itself, not a copy of what it does.** The bar keeps what is selected in a closure, the desktop bar and
-   * the phone's drawer differ, and each shows only the buttons its mode offers: a selection over an annotation has no
+   * **The button itself, not a copy of what it does.** The bar keeps what is selected in a closure, the bar on a computer
+   * (`pickerEl`) and on a phone (`highlightDrawer`) are built apart, and each shows only the buttons its mode offers: a selection over an annotation has no
    * note button. Pressing the shown button does what a tap does, in every mode. `none` when no bar is up, `hidden` when
    * the bar is up without that button.
    */

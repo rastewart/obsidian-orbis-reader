@@ -10,16 +10,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
-## [Unreleased]
+## [0.1.11] — Unreleased
 
 ### Added
 
 - **Commands for settings and menus.** Nineteen new commands let you change a setting or use a menu without leaving the book. You can give each one a hotkey in **Settings → Hotkeys**.
-  - Page numbers: **Cycle page numbers or locations** and **Toggle page breaks in the text**.
-  - Reading: **Toggle reading progress indicator**, **Toggle page arrows** and **Show what's new**.
-  - Display: **Toggle bold text**, **Cycle hyphenation**, **Toggle page turn animation**, **Switch reader theme** and **Switch font**.
-  - The marks bar: **Look up selection**, **Add note to selection**, **Copy selected text** and **Copy link to selection**.
-  - Listening: **Play or pause listening**, **Skip back**, **Skip forward**, **Increase listening speed** and **Decrease listening speed**.
+  - For page numbers, **Cycle page numbers or locations** and **Toggle page breaks in the text**.
+  - For reading, **Toggle reading progress indicator**, **Toggle page arrows** and **Show what's new**.
+  - For the display, **Toggle bold text**, **Cycle hyphenation**, **Toggle page turn animation**, **Switch reader theme** and **Switch font**.
+  - For the marks bar, **Look up selection**, **Add note to selection**, **Copy selected text** and **Copy link to selection**.
+  - For listening, **Play or pause listening**, **Skip back**, **Skip forward**, **Increase listening speed** and **Decrease listening speed**.
 
 ---
 

@@ -19,7 +19,7 @@ per-requirement detail behind §5.
 | **Blocking release** | Nothing: Orbis Reader is listed in the Community directory (2026-11-19). The announcement is left (§5.7) |
 | **Documentation** | The end-user guide (§4) — every page exists; what is left is read-throughs, not gaps |
 | **Development environment** | Two cross-platform items (§4b): the CLI reload off Windows, and CI on Ubuntu |
-| **In progress** | Page numbers from a book's page list (§8.16) |
+| **In progress** | Commands for settings and menus (§8.17) |
 | **Not scheduled** | The [backlog](#backlog--ideas-unscheduled) |
 | **Deferred by choice** | Translations (§6), and the deferrals kept under §8.1, §8.2, §8.4, §8.5 and §8.14 |
 | **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
@@ -256,6 +256,19 @@ annotations and notes.
       `{{link}}`, Save as Markdown, Save annotations as PDF and `page=` links
 - [x] **Docs and tests** (2026-11-28). The guide, terminology and the glossary, the test plans, and the CHANGELOG's
       Unreleased entries — their wording to be agreed before a beta
+- [x] **Released** in `0.1.10` (2026-11-28)
+
+### 8.17 Commands for settings and menus
+
+See [Palette Commands](palette-commands.md). Nineteen commands for the settings and menus a reader uses while
+reading, each going through the path its control uses.
+
+- [x] **The commands** (2026-11-29). The page-numbers settings, the progress indicator and page arrows, What's new,
+      bold text, hyphenation, the page turn animation, the reader theme and font, the marks bar's four actions, and
+      listening's play, skip and speed
+- [x] **Docs and tests** (2026-11-29). The command reference, the Settings and commands test plan, unit and e2e tests,
+      and the CHANGELOG's `0.1.11` Unreleased entry — its wording to be agreed before a beta
+- [ ] **Released**
 
 ---
 

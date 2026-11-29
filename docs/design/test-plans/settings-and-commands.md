@@ -124,7 +124,7 @@ See [Palette Commands](../palette-commands.md).
 
 - [ ] `once` In a book, run **Toggle bold text**: the text is heavier. Again: it is not. **Cycle hyphenation**: *Hyphenation: On*, then *Off*, then *Follow the book*. On a device that cannot hyphenate words, the *On* notice says so. **Toggle page turn animation**: *Page turn: Slide*, and the next page slides in. Switch to **Scrolled mode**: **Toggle page turn animation** is not in the palette. Switch back.
 
-- [ ] `once` Open a note in a split beside a book, with the cursor in the note. Run **Switch reader theme**: a list of the themes that the **Reader theme** list offers. Choose another: the book changes. Run **Switch font** and choose another font: the book changes.
+- [ ] `once` Open a note in a split beside a book, with the cursor in the note. Run **Switch reader theme**: a list of the themes that the **Reader theme** list offers. Select another: the book changes. Run **Switch font** and select another font: the book changes.
 
 - [ ] `desktop` In a book with nothing selected, run **Copy selected text**: *Select a passage first.* Run **Select sentence**, then **Copy selected text**: *Text copied to clipboard*, and the sentence pastes. Select a sentence, then run **Look up selection**: **Look up** for the sentence. Select a sentence, then run **Add note to selection**: the note editor, for the sentence. Select a sentence, then run **Copy link to selection**: a link that opens at the sentence. Select text that is already marked and run **Add note to selection**: *Not available for this selection.*
 

@@ -223,7 +223,7 @@ describe('display style settings', () => {
   });
 });
 
-describe('the selection bar', () => {
+describe('the marks bar', () => {
   it('presses the button, and says when there is no selection or the selection has no such button', () => {
     const view = viewStub();
     const { run } = setup(view);

@@ -1883,7 +1883,7 @@ export class OrbisReaderView
     this.tts.toggleListenMode();
   }
 
-  // The commands that stand in for the listening bar's buttons and the selection bar's: see palette-commands.ts.
+  // The commands that stand in for the listening bar's buttons and the marks bar's: see palette-commands.ts.
   playOrPauseListening(): void {
     this.tts.playOrPause();
   }
