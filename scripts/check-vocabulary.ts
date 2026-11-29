@@ -101,6 +101,7 @@ const RETIRED: readonly Retired[] = [
   { term: 'Orbis data sharing', use: 'Orbis Reader configuration sharing' },
   { term: 'master switch', use: 'Use this vault on more than one device' },
   { term: 'highlight bar', use: 'marks bar' },
+  { term: 'selection bar', use: 'marks bar' },
   { term: 'reading position', use: 'reading location' },
   { term: 'passage mark', use: 'passage selection' },
   { term: 'passage marks', use: 'passage selections' },

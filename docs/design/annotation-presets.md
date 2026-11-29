@@ -495,7 +495,7 @@ Hand-drawn rather than a Lucide name, because each candidate collides with somet
 Judge a candidate by rendering it at 14px in a mock toolbar beside the icons it has to stay distinct from; at
 that size the difference between a good idea and a legible one is most of the decision.
 
-Deliberately **not** on the selection bar. That bar is a do-this-now bar with a hard width budget — on a phone
+Deliberately **not** on the marks bar. That bar is a do-this-now bar with a hard width budget — on a phone
 it is already copy · note · three chips · `…` · copy-link · look-up — and a manage button there would compete
 with the chips it exists to support. The foot of the `…` list is context-adjacent at zero bar width, and it is
 where "none of these marks are right" leads anyway. The always-visible toolbar icon covers discoverability

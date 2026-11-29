@@ -719,7 +719,7 @@ export class TtsController {
     else if (this.barEl_) void this.maybeOnboardThenOpen(false, true);
   }
 
-  /** Whether the audio has a position to move: it has started, and is playing or paused. */
+  /** Whether there is anything to skip through: audio has started, and is playing or paused. */
   hasStarted(): boolean {
     return this.state !== 'idle';
   }

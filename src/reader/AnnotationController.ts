@@ -82,7 +82,7 @@ function appendSvgIcons(el: HTMLElement, svgs: string[]): void {
 
 // Open-book glyph for the selection "Look up" action (picker + mobile drawer) — and, since it is the
 // control that opens the look-up popup, that dialog's title icon too.
-// The notes glyph, on the selection bar's Note button, the margin icons, the toolbar toggle — and on the
+// The notes glyph, on the marks bar's Note button, the margin icons, the toolbar toggle — and on the
 // two note dialogs those open, so a note dialog is recognisably part of the same subsystem.
 const NOTE_ICON =
   '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
@@ -1763,8 +1763,8 @@ export class AnnotationController {
    * Press one of the marks bar's buttons, for its command. See docs/design/palette-commands.md.
    *
    * **The button itself, not a copy of what it does.** The bar keeps what is selected in a closure, the bar on a computer
-   * (`pickerEl`) and on a phone (`highlightDrawer`) are built apart, and each shows only the buttons its mode offers: a selection over an annotation has no
-   * note button. Pressing the shown button does what a tap does, in every mode. `none` when no bar is up, `hidden` when
+   * (`pickerEl`) and on a phone (`highlightDrawer`) are built separately, and each shows only the buttons its mode
+   * offers: a selection over an annotation has no note button. Pressing the shown button does what a tap does, in every mode. `none` when no bar is up, `hidden` when
    * the bar is up without that button.
    */
   pressSelectionButton(action: SelectionAction): 'pressed' | 'none' | 'hidden' {
@@ -2082,7 +2082,7 @@ export class AnnotationController {
 
     // Delete button (edit mode only) — a trash icon (not '×', to avoid confusion with close).
     // No margin-left:auto — let the whole row center (matching
-    // the from-scratch selection bar) instead of pinning delete to the right edge.
+    // the from-scratch marks bar) instead of pinning delete to the right edge.
     if (mode === 'edit') {
       const deleteBtn = this.highlightDrawer.createEl('button', {
         cls: 'orbis-note-btn',

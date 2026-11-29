@@ -77,8 +77,8 @@ command cannot drift from the control it stands in for.
   They change the display style in use, as **Increase font size** does.
 - **What's new**: `openWhatsNew`, which the settings button calls.
 - **The selection commands press the marks bar's own button.** The bar holds what is selected in a closure, the
-  bar on a computer and on a phone are built apart, and each button already knows its mode (a new selection, a selection
-  over an annotation, a tapped passage mark). Pressing the button does exactly what a tap does, including which
+  bar on a computer and on a phone are built separately, and each button already knows its mode (a new selection, a
+  selection over an annotation, a tapped passage mark). Pressing the button does exactly what a tap does, including which
   actions a mode offers: a selection over an annotation has no **Add note**, as it has no note button. The pattern is
   the More options menu's (see [Toolbar & Content Panel](toolbar-and-panels.md), "Buttons that do not fit"). The
   buttons carry `data-orbis-action`, so a command finds its button without depending on its label.
@@ -104,7 +104,8 @@ A command is hidden when it cannot do anything (`checkCallback` returns false), 
 - **Switch reader theme** and **Switch font** need a book open in any tab, not only the active one, as **Switch display
   style** does: notes beside a book is the usual layout, and the point is to watch the book change.
 - **Toggle page turn animation** is hidden in Scrolled mode, where the setting is hidden too.
-- **Skip back** and **Skip forward** are hidden until audio has started, since until then the audio has no position to move.
+- **Skip back** and **Skip forward** are hidden until audio has started, since before then there is nothing to skip
+  through.
 - **The selection commands are offered whenever a book is open**, not only while something is selected. Opening the
   palette moves the keyboard out of the book, and a command offered only with a selection would be hidden exactly
   when its notice is the useful answer.

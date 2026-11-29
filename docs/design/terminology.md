@@ -83,7 +83,7 @@ How to read the tables:
 | scope | A mark's scope (**This book** or **Presets**), or a search scope. The context sets the meaning | — | — |
 | note selection | The passage that an annotation note is attached to | — | — |
 | highlight | Text that is highlighted during listening, or a search result. Not for applying a mark | — | — |
-| marks bar | The bar that opens when you select text, on every device | — | highlight bar; highlight-color bar; drawer |
+| marks bar | The bar that opens when you select text, on every device | — | highlight bar; highlight-color bar; selection bar; drawer |
 | **Marks manager** | The dialog where you define marks and presets | — | Marks dialog; marks manager |
 | note editor | The dialog where you write an annotation note and select its mark | — | — |
 | note icon | The icon in the margin that shows an annotation note. Select it to open the note | — | — |

@@ -143,7 +143,7 @@ export function createMarkSwatch(
     attr: { type: 'button', 'aria-label': opts.label },
   });
   // **Asked for, not assumed.** `title` + `aria-label` alone leave the tooltip to whatever Obsidian makes of them —
-  // which shows on the selection bar over the book and shows nothing in the note editor, from identical markup. A
+  // which shows on the marks bar over the book and shows nothing in the note editor, from identical markup. A
   // mark's name is the feature; a row nobody can read is colored squares you must memorize.
   setTooltip(btn, opts.label);
   sizeSwatchButton(btn);
