@@ -176,6 +176,13 @@ type HlDrawerState = {
  * `highlights` / `notes` are public for read access by notesData, the saved panel,
  * and recalc; they are only ever reassigned through this controller's own methods.
  */
+/** An element as the debug log names it: its tag and first class. */
+function describeEl(el: Element | null): string {
+  if (!el) return 'none';
+  const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : '';
+  return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+}
+
 export class AnnotationController {
   highlights: Highlight[] = [];
   notes: Note[] = [];
@@ -2743,14 +2750,18 @@ export class AnnotationController {
    */
   private reopenBar(doc: Document, target: { range: Range } | { cfi: string }): void {
     const away = activeDocument.activeElement;
-    if (away && away !== activeDocument.body) return;
-    if (!doc.defaultView) return;
+    const log = (what: string) => this.ctx.debug(`reopen-bar: ${what}`, 'select');
+    log(
+      `${'cfi' in target ? 'tapped mark' : 'selection'}, focus at close:${describeEl(away)}, ios:${Platform.isIosApp}`
+    );
+    if (away && away !== activeDocument.body) return log('skipped, the reader clicked elsewhere');
+    if (!doc.defaultView) return log('skipped, the chapter has gone');
     if ('cfi' in target) {
       this.showEditBar(doc, target.cfi, new DOMRect());
       return;
     }
     const sel = doc.defaultView.getSelection();
-    if (!sel || !target.range.startContainer.isConnected) return;
+    if (!sel || !target.range.startContainer.isConnected) return log('skipped, the selection has gone');
     sel.removeAllRanges();
     sel.addRange(target.range);
     // **iOS draws a selection only in the frame that has focus**, and the dialog took it: the selection is back and
@@ -2758,6 +2769,18 @@ export class AnnotationController {
     // the book. Only on iOS: the Mac and Android draw it already, and focus in the book could raise Android's own
     // selection menu over the bar.
     if (Platform.isIosApp) doc.defaultView.focus();
+    // Where focus is, then and as the bar comes back: what to look at when the selection is not drawn.
+    const where = (when: string) => {
+      const now = doc.defaultView?.getSelection();
+      log(
+        `${when}: book focused:${doc.hasFocus()}, focus:${describeEl(activeDocument.activeElement)}, ` +
+          `in book:${describeEl(doc.activeElement)}, sel:${now?.type ?? 'none'} "${(now?.toString() ?? '').slice(0, 20)}"`
+      );
+    };
+    where('restored');
+    window.requestAnimationFrame(() => where('next frame'));
+    window.setTimeout(() => where('100 ms'), 100);
+    window.setTimeout(() => where('500 ms'), 500);
   }
 
   /**
