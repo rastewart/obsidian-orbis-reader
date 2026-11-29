@@ -141,35 +141,38 @@ construction. To edit what's already there, you **tap** it; to color a note, you
 - **Copy link** is available everywhere a location exists: any selection, the highlight tap-bar,
   and the note dialog.
 - **Copy text and Copy link leave the bar up and the passage selected**, on every device, whether
-  tapped or run as a command. A copy is often not the last step: the reader goes on to mark the
+  tapped or run as a command. A copy is often not the last step. The reader goes on to mark the
   passage, add a note or copy the link too, as a selection stays after a copy in other apps. Escape
   or a tap elsewhere closes the bar.
 
 ### The marks bar after a dialog
 
 **Look up** and **Add note** close the bar, since each opens a dialog that takes over. **The bar
-comes back when that dialog closes without changing the passage**: Cancel, Escape or × in the note
-editor, and the Look-up dialog closed. Nothing was made, so the reader is back where they started,
-with the passage still selected. After **Save** the passage is a note, and the bar stays closed.
+comes back when that dialog closes without changing the passage**, after Cancel, Escape or × in the
+note editor, or when the Look-up dialog is closed. Nothing was made, so the reader is back where they
+started, with the passage still selected. After **Save** the passage is a note, and the bar stays
+closed.
 
 - **The selection is put back, and the bar follows it** as it follows any selection, in the mode that
   selection gets (`reopenBar`). A tapped passage selection gets its bar again. No separate way to
   show the bar is needed.
 - **On iOS the selection is painted** (`restored-selection.ts`). iOS does not draw a selection that
-  code made: the selection is real and the bar acts on it, but nothing on the page shows it. A debug
+  code made. The selection is real and the bar acts on it, but nothing on the page shows it. A debug
   log from an iPad ruled out focus, since the book had it throughout. So the passage is painted with
   the CSS Custom Highlight API (iOS 17.2 and later), in iOS's own selection blue, until the selection
   changes. The blue was measured from iPad screenshots on black, gray and light pages; Obsidian's
   `--text-selection` is the accent color, which iOS's selection does not follow. Light text is tinted
   as iOS tints it in a dark theme (white becomes rgb(183, 205, 232)); dark text keeps its color, as it
-  does under iOS's selection in a light theme. It is paint, not a selection: iOS shows no handles on it, so changing
-  the selection means selecting again. The Mac and Android draw the selection themselves.
-- **Not when the click that closed the dialog moved the keyboard somewhere else**: a toolbar button,
-  a note, another pane. The reader has chosen where they are, the same rule `createOrbisPopup` follows
+  does under iOS's selection in a light theme. It is paint, not a selection, so iOS shows no handles
+  on it, and changing the selection means selecting again. The Mac and Android draw the selection
+  themselves.
+- **Not when the click that closed the dialog moved the keyboard somewhere else**, such as a toolbar
+  button, a note or another pane. The reader has chosen where they are, the same rule `createOrbisPopup` follows
   when it hands focus back. A click on an empty part of the window takes no focus, so it is the same
   as Escape, and the bar comes back. Nor after **Open note** or a vault search from Look up, which take
   the reader out of the book.
-- **Not when the chapter was reloaded** while the dialog was open: the selection it held has gone.
+- **Not when the chapter was reloaded** while the dialog was open, since the selection it held has
+  gone.
 - The commands **Add note to selection** and **Look up selection** press the same buttons, so they
   behave the same. Add note from the listening bar has its own way back and is unchanged.
 

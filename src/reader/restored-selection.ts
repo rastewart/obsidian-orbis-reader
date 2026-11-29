@@ -76,6 +76,7 @@ export function paintRestoredSelection(doc: Document, range: Range, color = IOS_
   const start = range.startContainer;
   const el = start.nodeType === Node.ELEMENT_NODE ? (start as Element) : start.parentElement;
   const text = el && win.getComputedStyle ? selectedTextColor(win.getComputedStyle(el).color) : null;
+  // i18n-audit-disable-next-line -- CSS, not user-facing text
   style.textContent = `::highlight(${RESTORED_SELECTION}) { background-color: ${color};${text ? ` color: ${text};` : ''} }`;
   if (!style.isConnected) (doc.head ?? doc.documentElement).appendChild(style);
 

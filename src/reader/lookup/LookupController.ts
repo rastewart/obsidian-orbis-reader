@@ -90,6 +90,8 @@ export class LookupController {
     const shortTerm = term.length > 48 ? `${term.slice(0, 48)}…` : term;
     const words = wordCount(term);
 
+    // Opening a note or a search takes the reader out of the book, so the bar stays closed.
+    let leaving = false;
     const { popupEl, close } = createOrbisPopup(this.ctx, {
       title: t('lookup.title', { term: shortTerm }),
       icon: LOOKUP_ICON,
@@ -102,8 +104,6 @@ export class LookupController {
         if (!leaving) onDismissed?.();
       },
     });
-    // Opening a note or a search takes the reader out of the book, so the bar stays closed.
-    let leaving = false;
     const leave = () => {
       leaving = true;
       close();

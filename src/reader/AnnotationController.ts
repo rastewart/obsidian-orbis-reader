@@ -164,6 +164,13 @@ type HlDrawerState = {
   currentMarkId?: string;
 };
 
+/** An element as the debug log names it: its tag and first class. */
+function describeEl(el: Element | null): string {
+  if (!el) return 'none';
+  const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : '';
+  return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
+}
+
 /**
  * Highlights and notes: the overlay-drawn annotations. Owns the per-document
  * selection picker (desktop) / drawer (mobile), the note editor popup, the notes
@@ -177,13 +184,6 @@ type HlDrawerState = {
  * `highlights` / `notes` are public for read access by notesData, the saved panel,
  * and recalc; they are only ever reassigned through this controller's own methods.
  */
-/** An element as the debug log names it: its tag and first class. */
-function describeEl(el: Element | null): string {
-  if (!el) return 'none';
-  const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : '';
-  return cls ? `${el.tagName.toLowerCase()}.${cls}` : el.tagName.toLowerCase();
-}
-
 export class AnnotationController {
   highlights: Highlight[] = [];
   notes: Note[] = [];
@@ -2319,6 +2319,7 @@ export class AnnotationController {
       return;
     }
 
+    let saved = false; // set by Save; closing the editor any other way counts as Cancel (`onCancel`)
     const { popupEl: popup, close } = createOrbisPopup(this.ctx, {
       scrollsInside: true, // the buttons sit outside the scroll region — see below
       title: opts.existingNote ? t('note_editor_popup.edit_note') : t('note_editor_popup.add_note'),
@@ -2368,7 +2369,6 @@ export class AnnotationController {
         if (!saved) opts.onCancel?.();
       },
     });
-    let saved = false;
     this.notePopupEl = popup;
     this.notePopupCleanup = close;
 
