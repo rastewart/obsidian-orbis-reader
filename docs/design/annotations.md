@@ -140,6 +140,11 @@ construction. To edit what's already there, you **tap** it; to color a note, you
   the note's invisibility is an inherent property of colorless notes, not a flaw in this model.
 - **Copy link** is available everywhere a location exists: any selection, the highlight tap-bar,
   and the note dialog.
+- **Copy text and Copy link leave the bar up and the passage selected**, on every device, whether
+  tapped or run as a command. A copy is often not the last step: the reader goes on to mark the
+  passage, add a note or copy the link too, as a selection stays after a copy in other apps. Escape
+  or a tap elsewhere closes the bar. **Look up** and **Add note** close it, since each opens a dialog
+  that takes over.
 
 ### Implementation notes
 

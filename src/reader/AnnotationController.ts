@@ -1314,8 +1314,6 @@ export class AnnotationController {
     copyTextBtn.addEventListener('mousedown', (e) => e.preventDefault());
     copyTextBtn.addEventListener('click', () => {
       const text = pickerMode === 'edit' ? this.highlightText(editCfiRange) : pendingText;
-      hidePicker();
-      doc.defaultView?.getSelection()?.removeAllRanges();
       void this.copyText(text);
     });
     picker.prepend(copyTextBtn);
@@ -1415,8 +1413,6 @@ export class AnnotationController {
     copyLinkBtn.addEventListener('mousedown', (e) => e.preventDefault());
     copyLinkBtn.addEventListener('click', () => {
       const cfi = pickerMode === 'edit' ? editCfiRange : pendingCfi;
-      hidePicker();
-      doc.defaultView?.getSelection()?.removeAllRanges();
       void this.host.copyLocationLink(cfi, t('notices.location_unknown'));
     });
 
@@ -1764,8 +1760,8 @@ export class AnnotationController {
    *
    * **The button itself, not a copy of what it does.** The bar keeps what is selected in a closure, the bar on a computer
    * (`pickerEl`) and on a phone (`highlightDrawer`) are built separately, and each shows only the buttons its mode
-   * offers: a selection over an annotation has no note button. Pressing the shown button does what a tap does, in every mode. `none` when no bar is up, `hidden` when
-   * the bar is up without that button.
+   * offers: a selection over an annotation has no note button. Pressing the shown button does what a tap does, in every
+   * mode. `none` when no bar is up, `hidden` when the bar is up without that button.
    */
   pressSelectionButton(action: SelectionAction): 'pressed' | 'none' | 'hidden' {
     const drawer = this.hlDrawerState ? this.highlightDrawer : null;
@@ -1957,8 +1953,6 @@ export class AnnotationController {
       // Flat from `.orbis-note-btn` (styles.css), hover fill included; an inline background would beat that hover.
       copyTextBtn.addEventListener('mousedown', (e) => e.preventDefault());
       copyTextBtn.addEventListener('click', () => {
-        this.hideHighlightDrawer();
-        doc.defaultView?.getSelection()?.removeAllRanges();
         void this.copyText(copyTarget);
       });
     }
@@ -2058,8 +2052,6 @@ export class AnnotationController {
       });
       copyLinkBtn.addEventListener('mousedown', (e) => e.preventDefault());
       copyLinkBtn.addEventListener('click', () => {
-        this.hideHighlightDrawer();
-        doc.defaultView?.getSelection()?.removeAllRanges();
         void this.host.copyLocationLink(cfi, t('notices.location_unknown'));
       });
     }

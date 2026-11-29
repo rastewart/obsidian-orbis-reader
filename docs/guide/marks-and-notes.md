@@ -44,10 +44,10 @@ These buttons are also on the bar:
 
 | Button | What it does |
 |---|---|
-| **Copy text** | Copies the selected text to the clipboard |
+| **Copy text** | Copies the selected text to the clipboard. The bar stays open, and the text stays selected |
 | **Add note** | Opens the note editor to add a note to the selected passage |
 | **Look up** | Looks up the selected text. See [Look-up](look-up.md) |
-| **Copy link to selection** | Copies a link that opens the book at the selected passage |
+| **Copy link to selection** | Copies a link that opens the book at the selected passage. The bar stays open, and the text stays selected |
 | **Remove passage selection** | Deletes the passage selection |
 
 You can also open the **Marks manager** with the **Annotation marks** button on the toolbar. The commands **Annotation marks for this book** and **Manage annotation presets** also open it. See [Annotations and Presets](annotations-and-presets.md#open-the-marks-manager).

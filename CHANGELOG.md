@@ -21,6 +21,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
   - For the marks bar, **Look up selection**, **Add note to selection**, **Copy selected text** and **Copy link to selection**.
   - For listening, **Play or pause listening**, **Skip back**, **Skip forward**, **Increase listening speed** and **Decrease listening speed**.
 
+### Changed
+
+- **Copy text** and **Copy link to selection** on the marks bar leave the bar open and the text selected, so you can go on to mark the passage or add a note.
+
 ---
 
 ## [0.1.10] — 2026-11-28

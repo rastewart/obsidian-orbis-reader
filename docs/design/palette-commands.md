@@ -79,7 +79,8 @@ command cannot drift from the control it stands in for.
 - **The selection commands press the marks bar's own button.** The bar holds what is selected in a closure, the
   bar on a computer and on a phone are built separately, and each button already knows its mode (a new selection, a
   selection over an annotation, a tapped passage mark). Pressing the button does exactly what a tap does, including which
-  actions a mode offers: a selection over an annotation has no **Add note**, as it has no note button. The pattern is
+  actions a mode offers and whether the bar closes: a selection over an annotation has no **Add note**, as it has no
+  note button, and the copy buttons leave the bar up, as a tap does (see [Annotations](annotations.md)). The pattern is
   the More options menu's (see [Toolbar & Content Panel](toolbar-and-panels.md), "Buttons that do not fit"). The
   buttons carry `data-orbis-action`, so a command finds its button without depending on its label.
 - **Listening**: the listening controller's own play, skip and speed functions, which its buttons call.

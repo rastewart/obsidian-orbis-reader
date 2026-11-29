@@ -5,6 +5,7 @@ import {
   copiedText,
   getDisplay,
   goToSectionWith,
+  marksBarUp,
   noticeCount,
   noticesSince,
   openBook,
@@ -118,6 +119,16 @@ export const paletteCommandTests: E2eTest[] = [
       await run(page, 'copy-selected-text');
       const copied = await page.run(copiedText);
       expect(!!copied && copied.trim().length > 3, `copy put ${JSON.stringify(copied)} on the clipboard`);
+      // A copy leaves the bar up and the passage selected, from the command as from a tap.
+      const after = await page.run(marksBarUp);
+      expect(after.shown, 'Copy selected text closed the marks bar');
+      expect(
+        after.selected.trim() === copied.trim(),
+        `Copy selected text left ${JSON.stringify(after.selected)} selected`
+      );
+      await run(page, 'copy-link-to-selection');
+      expect((await page.run(copiedText)).includes('obsidian://orbis-nav'), 'Copy link to selection copied no link');
+      expect((await page.run(marksBarUp)).shown, 'Copy link to selection closed the marks bar');
 
       await page.run(runCommand, ID('select-sentence'));
       await sleep(500);

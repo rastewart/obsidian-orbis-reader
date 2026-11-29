@@ -543,6 +543,15 @@ export async function saveDialog(timeoutMs: number): Promise<void> {
 export function copiedText(): string {
   return (window as unknown as { orbisE2eClipboard: string }).orbisE2eClipboard;
 }
+/** Whether the marks bar is up over the open book, and the text selected in it. */
+export function marksBarUp(): { shown: boolean; selected: string } {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  if (!view) throw new Error('no book is open');
+  const contents = view.foliateView?.renderer.getContents() ?? [];
+  const selected = contents.map((c) => c.doc.defaultView?.getSelection()?.toString() ?? '').join('');
+  return { shown: !!activeDocument.getElementById('orbis-picker')?.classList.contains('visible'), selected };
+}
 /**
  * A PDF in the vault: whether it starts as one, how many pages it has, and how many comments (notes) it carries.
  *

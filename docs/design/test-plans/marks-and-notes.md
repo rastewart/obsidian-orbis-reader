@@ -75,9 +75,9 @@ Every step carries one tag.
 
 ### The bar's other buttons
 
-- [ ] `once` Select a passage and choose **Copy text**. Paste into a note: the passage's text arrives.
+- [ ] `each` Select a passage and choose **Copy text**: the bar stays open and the passage stays selected. Paste into a note: the passage's text arrives.
 
-- [ ] `once` Choose **Copy link to selection** and paste the link into a note. Close the book, then select the link. The book opens at that passage.
+- [ ] `each` Choose **Copy link to selection**: the bar stays open and the passage stays selected. Paste the link into a note. Close the book, then select the link. The book opens at that passage.
 
 - [ ] `once` Choose **Look up**. The Look-up dialog opens on the selected text. What it finds is tested in the Look-up plan.
 
