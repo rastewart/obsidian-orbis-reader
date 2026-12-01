@@ -267,9 +267,12 @@ Markdown is searched again, as it should be, since its text may have changed.
 
 - **It costs almost no extra reading.** The reader already reads the whole book file into memory when it opens a
   book (`OrbisReaderView`). For a book that has a recall list, the hash is made from those bytes as the book opens.
-- **A book's first entry reads the file once more.** The bytes are not kept after the book opens, and keeping a large
-  book's whole file in memory for the rest of the session, in case the reader adds an entry, would cost too much on a
-  phone. So when a book gets its first entry, the file is read again once and hashed.
+- **A book's first entry hashes the file then.** A book with no recall list is not hashed as it opens, so its first
+  entry needs the hash. For an EPUB or a CBZ, the file is still in memory. `OrbisReaderView` hands foliate the bytes
+  as a `File`, and foliate's zip loader reads each chapter from it when needed (`BlobReader` in foliate's
+  `view.js`), so the `File` lives as long as the book is open. The hash is made from it, which costs a temporary copy
+  of the bytes but no reading. For a format where foliate does not keep the file, the file is read again once. Which
+  formats those are is a check for the build.
 - **It is built in.** `sha256Hex` (`src/reader/tts/asset-integrity.ts`) makes it with the browser's own
   `crypto.subtle`, as Orbis already does for downloaded fonts. MD5 would work as well, but `crypto.subtle` does not
   offer it, so it would need code of its own.
@@ -617,7 +620,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | The same thing again | Opens the entry, which keeps only the sentence saved with it | The other places come from the search of the book |
 | Every place an entry appears | Found once, in one pass in the background, and kept in an index file per device that every device reads | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
 | The index files | One per device, no combined file, no copying between them | Any copy is right, so there is nothing to decide. A combined file or full copies would duplicate the largest data |
-| What identifies the book file | Its SHA-256 hash, made from the bytes the reader already loaded for a book with a recall list, or from one more read when a book gets its first entry | The same on every device and different after any change. `crypto.subtle` has it and Orbis already uses it. MD5 would need code of its own |
+| What identifies the book file | Its SHA-256 hash, made from the bytes the reader already loaded for a book with a recall list, or, when a book gets its first entry, from the file foliate still holds | The same on every device and different after any change. `crypto.subtle` has it and Orbis already uses it. MD5 would need code of its own |
 | A passage's card | The reader's **Question**; without one, not reviewed | A passage is not its own prompt |
 | Senses kept | The checked ones; all checked at first | Keeps the recall files small without losing anything before the reader chooses |
 | The Blank card | A sentence before the reading position, where the entry's words are at most about half of it | Enough of the sentence left to be a clue, and nothing given away |
@@ -711,4 +714,6 @@ These came up in review on 2026-12-01 and are not decided yet.
    [Roadmap](roadmap.md#ongoing)).
 10. How much space index files from devices no longer used take in practice, and whether that ever needs a clean-up.
 11. How long hashing the largest books takes on a phone, and whether a device needs to keep the hash with the file's
-    size and modified time (see [The index files](#the-index-files)).
+    size and modified time (see [The index files](#the-index-files)). Also which formats foliate keeps the file for
+    while the book is open, so a first entry can hash it without reading it again. EPUB and CBZ do, through foliate's
+    zip loader.
