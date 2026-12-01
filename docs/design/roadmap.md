@@ -277,6 +277,21 @@ reading, each going through the path its control uses.
 - **Recall list: keep what you look up, and review it.** A draft design for discussion, not agreed:
   [Recall list](look-up-recall-list.md). Where review happens and the review method are among its open decisions.
 
+- **Look-up: find the selection elsewhere in this book.** An idea for later, not designed. Select a character's name,
+  open Look-up, and see where else the name appears, for example to go back to where the character was introduced.
+  It's an addition to Look-up, separate from the recall list. What came up so far (2026-11-30):
+  - A Look-up section, which can be reordered or hidden like the others, that searches only when pressed. Searching
+    the book's text reads every section, which is too slow to do on every look-up.
+  - Match whole words, so *Pip* doesn't find *pipe*. Ignoring capitals is probably right too.
+  - Stay where you are. Book search goes straight to its first result (`SearchController` calls `goTo(0)` once the
+    first result settles), which takes the reader away from their place. This needs a way to find without moving,
+    and to move only when the reader asks.
+  - Spoilers. Later matches can give the plot away. One idea is to show one match at a time instead of a list,
+    starting with the first, with a few words either side, a count, and Previous and Next. Another is to split the
+    matches at the reading position and hide the later ones until asked. Needs more thought.
+  - Book search already finds every match with about 50 characters either side, and Go back returns from a jump, so
+    much of this can be reused.
+
 - **A book's name goes into one reading-records path twice, and Windows has a 260-character limit.** `recordPaths`
   in `book` mode builds `<folder>/<book>-reading-records/<book>.base`, so each character of a book's name costs two,
   and the content notes add `content/<record name>.md` on top of one copy of it. An 80-character name in a folder
