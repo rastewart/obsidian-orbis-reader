@@ -274,6 +274,9 @@ reading, each going through the path its control uses.
 
 ## Backlog / ideas (unscheduled)
 
+- **Recall list: keep what you look up, and review it.** A draft design for discussion, not agreed:
+  [Recall list](look-up-recall-list.md). Where review happens and the review method are among its open decisions.
+
 - **A book's name goes into one reading-records path twice, and Windows has a 260-character limit.** `recordPaths`
   in `book` mode builds `<folder>/<book>-reading-records/<book>.base`, so each character of a book's name costs two,
   and the content notes add `content/<record name>.md` on top of one copy of it. An 80-character name in a folder
