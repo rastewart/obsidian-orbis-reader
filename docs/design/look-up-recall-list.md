@@ -2,13 +2,14 @@
 
 ← [Design Docs](README.md) · [Look-up](look-up.md)
 
-Its status is in the [Roadmap](roadmap.md), and what is still undecided is in [Open questions](#open-questions).
+This design's status is in the [Roadmap](roadmap.md), and what is still undecided is in
+[Open questions](#open-questions).
 
 A reader who looks something up can keep it. One press in the Look-up dialog adds it to the book's **recall list**,
 with the sentence it is in, where in the book it is, the dictionary senses found, and room for the reader's own
-question and notes. Orbis then finds every other place it appears in the book, once, in the
-background. The entries become flashcards and quizzes, for one book or for every book. The recall list is a feature
-of its own, beside marks and notes, not a kind of annotation.
+question and notes. Orbis then finds every other place it appears in the book, once, in the background. The entries
+become flashcards and quizzes, for one book or for every book. The recall list is a feature of its own, beside marks
+and notes, not a kind of annotation.
 
 ---
 
@@ -47,9 +48,9 @@ sentence about what a reader selects says "a word, phrase or passage", as the Lo
 phrase".
 
 **A passage is an entry longer than any dictionary headword**, which Look-up already knows as `maxDictionaryWords`.
-Anything up to that length is a word or phrase. The difference matters in three places. It decides how an entry is
-matched (see [One entry for one thing in a book](#one-entry-for-one-thing-in-a-book)) and which cards it can make
-(see [Reviewing](#reviewing)), and only the reader can write a passage's question (see
+Anything up to that length is a word or phrase. The difference decides how an entry is matched (see
+[One entry for one thing in a book](#one-entry-for-one-thing-in-a-book)), which cards it can make (see
+[Reviewing](#reviewing)), and that only the reader can write a passage's question (see
 [The entry editor](#the-entry-editor)).
 
 ---
@@ -106,7 +107,8 @@ One press saves:
 - **The location**, stored as a note stores it, with the CFI range, the chapter, the location and the page.
 - **The senses found**, each copied with the name of the dictionary that gave it. A copy, because the dictionaries
   are downloaded on each device, and an entry saved on a device that has them must still show its meaning on one that
-  does not. Keeping the dictionary's name also gives WordNet the attribution that its CC BY 4.0 license requires. See
+  does not. Keeping the dictionary's name also shows where each sense came from, in the editor, on the cards and in
+  an export. How WordNet's CC BY 4.0 license applies is in
   [Look-up](look-up.md#where-attribution-goes-and-where-it-does-not).
 - **The date.**
 
@@ -256,8 +258,23 @@ times, which every save of an entry would then carry. For each thing searched fo
 sentence of each occurrence, in reading order. The sentences are kept so that review across books does not have to
 open every book.
 
-**Each set of results is labeled** with what was searched for, the version of the matching rules, and a fingerprint
-of the book file. What is found depends only on those three, so any device's copy is right for what it holds.
+**Each set of results is labeled** with what was searched for, the version of the matching rules, and the SHA-256
+hash of the book file. What is found depends only on those three, so any device's copy is right for what it holds.
+
+**The SHA-256 hash identifies the book file.** The same file gives the same hash on every device, and any change to
+it gives a different one. A book downloaded again with the same bytes keeps its results, and a book made again from
+Markdown is searched again, as it should be, since its text may have changed.
+
+- **It costs no extra reading.** The reader already reads the whole book file into memory when it opens a book
+  (`OrbisReaderView`), and the hash is made from those bytes. It is made only for a book that has a recall list.
+- **It is built in.** `sha256Hex` (`src/reader/tts/asset-integrity.ts`) makes it with the browser's own
+  `crypto.subtle`, as Orbis already does for downloaded fonts. MD5 would work as well, but `crypto.subtle` does not
+  offer it, so it would need code of its own.
+- **Size and modified time are not enough.** Whether a file's modified time survives the trip to another device
+  depends on the sync tool.
+- **If hashing the largest books is slow on a phone** (see [To check while building](#to-check-while-building)), a
+  device can keep the hash with the file's size and modified time, and hash again only when they change. On one
+  device, they can be relied on.
 
 **A device reads every device's index file for the book, and searches only for what none of them has.** For each
 entry, it uses any copy whose labels match. It writes only the results of searches it ran itself, and never copies
@@ -289,8 +306,8 @@ The details:
   reader no longer uses leaves its file as it was. Its unused results are ignored, so it costs only space.
 - **Searched again when the rules or the book change.** A device with newer matching rules ignores copies made under
   older ones, searches for every entry again, and writes them all to its own file. Older copies then matter only to
-  devices still on the older version. A book file that is replaced has a new fingerprint, and is searched again the
-  same way.
+  devices still on the older version. A book file that is replaced has a new hash, and is searched again the same
+  way.
 
 ---
 
@@ -305,7 +322,7 @@ interface RecallEntry {
   headword?: string;
   /** The reader's question, for an entry that is not its own prompt, such as a passage. */
   question?: string;
-  /** Where in the book the entry was saved. Every other place is in the index files (see "Every place it appears"). */
+  /** Where in the book the entry was saved. Other places are in the index files (see "Every place it appears"). */
   source: RecallSource;
   /** The senses the reader kept, copied from the dictionaries. */
   senses: RecallSense[];
@@ -493,8 +510,8 @@ pixels wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets abo
   > He remained ______ despite every plea.
 
   It needs enough of the sentence left to be a clue. If the entry is the whole sentence, the card is a gap and asks
-  nothing, and if it is most of the sentence, the two or three words left are too few to be a clue. So a sentence is
-  used when the entry's words are at most about half of its words.
+  nothing, and if it is most of the sentence, the two or three words left are too few to suggest the answer. So a
+  sentence is used when the entry's words are at most about half of its words.
 - **Which sentence.** The first Blank card for an entry uses the sentence saved with it. Later ones take the
   other sentences it appears in, in turn (see [Every place it appears](#every-place-it-appears)), but only those
   before the reading position, so a card never shows a part of the book the reader has not reached.
@@ -597,6 +614,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | The same thing again | Opens the entry, which keeps only the sentence saved with it | The other places come from the search of the book |
 | Every place an entry appears | Found once, in one pass in the background, and kept in an index file per device that every device reads | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
 | The index files | One per device, no combined file, no copying between them | Any copy is right, so there is nothing to decide. A combined file or full copies would duplicate the largest data |
+| What identifies the book file | Its SHA-256 hash, made from the bytes the reader already loaded, for a book with a recall list | The same on every device and different after any change. `crypto.subtle` has it and Orbis already uses it. MD5 would need code of its own |
 | A passage's card | The reader's **Question**; without one, not reviewed | A passage is not its own prompt |
 | Senses kept | The checked ones; all checked at first | Keeps the recall files small without losing anything before the reader chooses |
 | The Blank card | A sentence before the reading position, where the entry's words are at most about half of it | Enough of the sentence left to be a clue, and nothing given away |
@@ -615,31 +633,27 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 
 These came up in review on 2026-12-01 and are not decided yet.
 
-1. **What the book's fingerprint is.** The index files label their results with a fingerprint of the book file (see
-   [The index files](#the-index-files)), and it must come out the same on every device. Orbis has no such
-   fingerprint today. Hashing a whole large book on a phone is slow, and a file's modified time does not survive
-   vault sync, so neither works as it is.
-2. **Where the export's bookkeeping is kept.** An export records which entries it has written (see
+1. **Where the export's bookkeeping is kept.** An export records which entries it has written (see
    [The Spaced Repetition format](#the-spaced-repetition-format)), and the export's destination is a synced setting
    (see [Settings](#settings)). Neither is in `RecallEntry` or in the three record kinds yet.
-3. **How a deleted entry's reviews go.** Delete removes an entry with its review history, but each device's reviews
+2. **How a deleted entry's reviews go.** Delete removes an entry with its review history, but each device's reviews
    are in that device's own `recallReviews` record, and a device writes only its own. One answer is that the rebuild
    ignores the reviews of a deleted entry, and each device drops them from its own record when it next saves.
    Discarding a new entry raises the same question.
-4. **What a Choice card needs.** The [Reviewing](#reviewing) table offers it when the book has at least four entries
+3. **What a Choice card needs.** The [Reviewing](#reviewing) table offers it when the book has at least four entries
    with senses. Its wrong meanings come from the same book first, which implies other books in a review across
    books. Whether the condition should be three other entries with senses, from any book, is still open.
-5. **Whether a possessive matches.** *Miss Havisham's* does not match an entry for *Miss Havisham* (see
+4. **Whether a possessive matches.** *Miss Havisham's* does not match an entry for *Miss Havisham* (see
    [One entry for one thing in a book](#one-entry-for-one-thing-in-a-book)), but the search finds *Pip's* for *Pip*
    (see [Every place it appears](#every-place-it-appears)). So looking up the possessive makes a second entry for
    something the search treats as the same. Dropping a final *'s* when matching would make the two agree.
-6. **What the reading position is.** Cards use only sentences before it (see [Reviewing](#reviewing)), and the first
+5. **What the reading position is.** Cards use only sentences before it (see [Reviewing](#reviewing)), and the first
    place an entry appears is said to give nothing away (see [Every place it appears](#every-place-it-appears)). If it
    is the current location, a reader who jumps ahead, to a search result say, or who reads the ending first, would
    see spoilers, and one who goes back to reread would lose cards. The furthest point reached may be the better
    measure, if Orbis can know it. The first Blank card also uses the sentence saved with the entry, without that
    check.
-7. **Whether a passage stays a passage.** Whether an entry is a passage is worked out from `maxDictionaryWords` when
+6. **Whether a passage stays a passage.** Whether an entry is a passage is worked out from `maxDictionaryWords` when
    it is read (see [What an entry holds](#what-an-entry-holds)). If a later dictionary has longer headwords, an entry
    saved as a passage would become a phrase, and how it is matched and which cards it makes would change. Storing the
    kind when the entry is made would prevent that.
@@ -693,3 +707,5 @@ These came up in review on 2026-12-01 and are not decided yet.
    up turning a page. The location index once held the main thread for a minute on a large book (see the
    [Roadmap](roadmap.md#ongoing)).
 10. How much space index files from devices no longer used take in practice, and whether that ever needs a clean-up.
+11. How long hashing the largest books takes on a phone, and whether a device needs to keep the hash with the file's
+    size and modified time (see [The index files](#the-index-files)).
