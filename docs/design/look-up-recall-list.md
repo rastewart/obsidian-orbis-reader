@@ -72,8 +72,8 @@ The recall list shares the machinery under annotations, not the concept:
 - the anchor, a CFI range with the words it covers, as a note has (`Note.cfiRange`, `Note.selectedText`);
 - the chapter, location and page stamped on it, as on a note;
 - the deep link to a location;
-- the book's `.orbis` as the store, and [Book annotation sync](book-annotation-sync.md) to carry changes between
-  devices.
+- [Book annotation sync](book-annotation-sync.md)'s way of carrying changes between devices, in files of the recall
+  list's own beside the `.orbis` (see [Where the recall list is stored](#where-the-recall-list-is-stored)).
 
 **An entry does not show in the book's text.** Drawing it would share foliate's overlay with marks, and words marked
 twice in two ways would be hard to read. A later version could add a quiet underline if readers ask for one.
@@ -136,7 +136,7 @@ means. A passage gives no prompt. Its front and its back would both be the passa
 **Only the senses checked are kept.** All of them are checked when an entry is saved, so nothing is lost before the
 reader chooses. An unchecked sense is dropped when the editor is saved, and the editor offers it again from the
 dictionaries when this device has them. WordNet often has five or more senses for a word, and Webster's entries can
-be long. Keeping them all in the `.orbis` would make it large for nothing.
+be long. Keeping them all would make the recall files large for nothing.
 
 ### Automatically
 
@@ -151,7 +151,7 @@ until the reader remembered to turn it off.
 - **No setting for every book as well.** A global default that a book overrides "looks like a broken setting", as
   [Settings](settings.md#where-settings-actually-live) says of records mode and mark roles. Off until turned on, book
   by book, is simpler.
-- **Stored with the book**, as its preset and its reading-records decision are (see
+- **Stored with the book**, in its recall files (see
   [Where the recall list is stored](#where-the-recall-list-is-stored)), so it follows the book to the reader's other
   devices.
 - **Look-up shows that it happened.** The button changes to **Edit entry** as soon as the dictionary answers, as it
@@ -232,9 +232,10 @@ What the list gives:
   has the answer.
 
 **One pass for all of a book's entries.** After the book opens, while the reader is not turning pages, Orbis reads
-each section once and looks for every entry in it, as book search walks the sections today. A new entry is then
-searched for on its own. Until the pass has run on a device, the editor and the tab show only the sentence the
-entry was saved from.
+each section once and looks for every entry that no device has searched for yet, as book search walks the sections
+today. A new entry is then searched for on its own. Until an entry has been searched for on this device, or another
+device's results for it have arrived (see [The index files](#the-index-files)), the editor and the tab show only the
+sentence it was saved from.
 
 **How an entry is found** depends on what it is:
 
@@ -247,18 +248,50 @@ entry was saved from.
 A word no dictionary knows is searched for by the entry's words, not the selection, so a reader who changes
 *Havisham's* to *Havisham* finds more. Changing them searches again for that entry.
 
-**The list is a cache file**, `<book>.recall-index.json`, in `!orbis-data/` beside `<book>.pages.json`, which is kept
-for the same reason (see [Reading Progress & Sync](reading-progress-system.md#file-layout)). It is not in the
-`.orbis`, because it can always be found again from the book, and a common name can appear hundreds of times. For
-each thing searched for, it holds the place and the sentence of each occurrence, in reading order. The sentences are
-kept so that review across books does not have to open every book.
+### The index files
 
-**Any device's copy is right for what it holds.** What is found depends only on the book, what was searched for and
-the matching rules, so a copy written by another device is as good as this one's. A device that finds an entry
-missing from the file searches for that entry and adds it.
+**Each device keeps what it found in a file of its own**, `<book>.recall-index.<deviceId>.json`, in `!orbis-data/`
+beside the book's other files (see [Reading Progress & Sync](reading-progress-system.md#file-layout)). It is not in
+the recall files, because it can always be found again from the book, and a common name can appear hundreds of
+times, which every save of an entry would then carry. For each thing searched for, the file holds the place and the
+sentence of each occurrence, in reading order. The sentences are kept so that review across books does not have to
+open every book.
 
-**It is searched again** when the matching rules change, which a version number in the file records, and when the
-book file is replaced, which a fingerprint of the file records.
+**Each set of results is labeled** with what was searched for, the version of the matching rules, and a fingerprint
+of the book file. What is found depends only on those three, so any device's copy is right for what it holds.
+
+**A device reads every device's index file for the book, and searches only for what none of them has.** For each
+entry, it uses any copy whose labels match. It writes only the results of searches it ran itself, and never copies
+another device's results into its own file. So the files usually hold results for different entries:
+
+1. A reader starts a book on the Mac and adds 50 entries. The Mac searches for them, and its file holds all 50.
+2. On the phone, Orbis reads the Mac's file, finds all 50, and searches for none.
+3. The reader adds 10 entries on the phone. The Mac's file does not have them, so the phone searches for those 10
+   and writes them to its own file.
+4. Back on the Mac, Orbis reads both files and has all 60 without searching.
+
+The details:
+
+- **There is no combined index file.** The recall files and the `.orbis` are rebuilt to decide between devices, with
+  the newest change winning and deletions applying. The index has nothing to decide, since any copy is right, so a
+  combined file would only be a second copy of the largest data, written by every device. The location files
+  (`<book>.location.<deviceId>.json`) are read the same way, from every device, with no combined file.
+- **No device copies the others' results.** Copying would make every file complete in time, so a file from a device
+  no longer used could be deleted, but it would cost a full copy of the index per device.
+- **Results are kept by what was searched for, not by entry.** The same word in two entries made on two devices is one
+  search.
+- **Two copies are harmless.** Two devices that add the same entry before either has synced both search, and both
+  keep the results. It costs a little space.
+- **Saved in batches.** A device's file changes when an entry is added, when an entry no dictionary knows has its
+  words changed, and when results no entry uses are dropped. With adding automatically on, saving on every look-up
+  would rewrite the file each time, so a device saves when the reader pauses for a while or closes the book. A lost
+  save costs only a search.
+- **Each device cleans up only its own file.** It drops results that no entry uses when it next saves. A device the
+  reader no longer uses leaves its file as it was. Its unused results are ignored, so it costs only space.
+- **Searched again when the rules or the book change.** A device with newer matching rules ignores copies made under
+  older ones, searches for every entry again, and writes them all to its own file. Older copies then matter only to
+  devices still on the older version. A book file that is replaced has a new fingerprint, and is searched again the
+  same way.
 
 ---
 
@@ -273,7 +306,7 @@ interface RecallEntry {
   headword?: string;
   /** The reader's question, for an entry that is not its own prompt, such as a passage. */
   question?: string;
-  /** The place the entry was saved from. Every other place is in the cache (see "Every place it appears"). */
+  /** The place the entry was saved from. Every other place is in the index files (see "Every place it appears"). */
   source: RecallSource;
   /** The senses the reader kept, copied from the dictionaries. */
   senses: RecallSense[];
@@ -314,28 +347,56 @@ senses and no notes. The list shows it with a prompt to add what it lacks.
 
 ## Where the recall list is stored
 
-**In the book's `.orbis`, as a `recallList` list** beside `highlights`, `notes` and `bookmarks`.
+**In files of its own, beside the book's `.orbis`** in `!orbis-data/`:
 
-**Changes travel as Book annotation sync carries annotations.** An entry added, edited or deleted is a record of a
-new kind, `recall`, in this device's file for the book (`<book>.marks.<deviceId>.json`), and the rebuild puts
-`recallList` into the `.orbis`. A reader needs no setup for it, as for annotations.
+| File | Written by | Holds |
+|---|---|---|
+| `<book>.recall.<deviceId>.json` | That device | Its changes to the book's entries and to the book's switch for adding automatically, and its reviews |
+| `<book>.recall.json` | Rebuilt on every device | The entries, the switch, and every device's reviews together |
+| `<book>.recall-index.<deviceId>.json` | A device that searched the book | Every place each entry appears (see [The index files](#the-index-files)) |
 
-**The book's switch for adding automatically is a record of a second new kind**, `recallSettings`, with one id for
-the book, as `preset` and `records` are. The last change wins, and the rebuild puts `recallSettings` into the
-`.orbis`.
+**Changes travel as Book annotation sync carries annotations**, in these files instead of the marks files. An entry
+added, edited or deleted is a record of kind `recall` in this device's recall file, with the version the sync engine
+gives every record. The book's switch for adding automatically is one record of kind `recallSettings`, as a book's
+preset is one record of kind `preset`. The rebuild works as it does for the `.orbis`. The newest record for each id
+wins, a winning deletion removes the entry, the same inputs give the same file, and it is written only when it
+differs. A reader needs no setup for it, as for annotations.
 
-**The list of every place an entry appears is not stored here.** It is a cache beside the book's other files (see
-[Every place it appears](#every-place-it-appears)).
+**Not in the `.orbis` or the marks files**, for three reasons:
+
+- **The versions already released cannot delete the list.** A version that rewrites the `.orbis` might drop a
+  `recallList` it does not know, which would delete every entry on every device. Released versions never open the
+  recall files, and their rebuild never meets a record kind it does not know.
+- **Nothing else is rewritten.** Adding an entry or answering a card does not rewrite the `.orbis` that the Library,
+  Generate notes and the data view read.
+- **The `.orbis` stays the size it is.**
+
+The cost is two files per device for a book that has a recall list, and the index files. A book with no entries has
+none of them.
+
+**Not one file per entry.** Sync already merges entry by entry, since each change is a record with its own version,
+so files per entry would not make it finer. They would cost files instead:
+
+- **One file per entry written by every device** would leave the vault's sync tool to choose between two edits of
+  the same file. One of them would be lost, or the tool would keep a conflict copy, and Orbis could not merge them.
+  Each file in this design has one writer, so that never happens.
+- **One file per entry per device**, as [Multi-device sync](multi-device-sync.md) does, avoids that, and its cost has
+  been measured. On Android, 291 such files cost about 0.8 s of reading each time Orbis returns to the window, about
+  3 ms a file (see the [Roadmap](roadmap.md#ongoing)). One book with 300 entries on three devices would be 900 files,
+  nearly 3 seconds at that rate.
+- **A book's files move with it.** That is a handful of files today, and would be hundreds.
 
 **Per book, not one list for the vault**, for three reasons:
 
 - An entry comes from a book, and its sentence is a place in that book.
-- It moves, is renamed and is deleted with the book, through the sidecar handling the `.orbis` already has.
+- Its files move, are renamed and are deleted with the book, through the sidecar handling the `.orbis` already has.
+  `SIDECAR_SUFFIX` in `src/sidecar-names.ts` gains the three new names.
 - The vault-wide alternative, [Multi-device sync](multi-device-sync.md), has to be turned on, and publishes one file
   per item per device. That design rules out "anything generated per book" for its file count, and a reader who adds
   automatically generates entries per book.
 
-**Reviewing across books reads every book's `.orbis`**, as the Library reads progress from them.
+**Reviewing across books reads every book's `<book>.recall.json` and index files**, as the Library reads progress
+from every book's `.orbis`.
 
 **Deleting a book deletes its recall list**, with its annotations. The export (see
 [The Spaced Repetition format](#the-spaced-repetition-format)) keeps a copy outside the book.
@@ -358,8 +419,13 @@ interface RecallReview {
 
 **Reviews are added up, not decided**, like the reading-speed samples in
 [Book annotation sync](book-annotation-sync.md#the-rebuild). Each device owns the reviews it recorded, in one record
-of kind `recallReviews` in its file for the book, and the book's history is every device's reviews together. Two
-devices reviewing while apart both count, and no review overwrites another.
+of kind `recallReviews` in its recall file. The rebuilt `<book>.recall.json` holds every device's reviews together,
+as the `.orbis` holds every device's reading-speed samples. Two devices reviewing while apart both count, and no
+review overwrites another.
+
+**Saved at the end of a review**, not after each card. Saving after each card would rewrite the device's recall file
+once per answer, and the sync tool would upload it each time. A review left unfinished saves what was answered when
+it closes.
 
 **When an entry is next due is worked out from the history, and never stored.** Every device works out the same
 answer from the same reviews, so there is nothing to sync and nothing to conflict. It also means the method can
@@ -471,8 +537,8 @@ A blank line ends a card in that plugin, so blank lines in notes are dropped. Ca
 **The export only adds.** The plugin writes its schedule into the file, as a comment such as
 `<!--SR:!2026-12-14,12,250-->` after each card it has reviewed. Rewriting a card the plugin has reviewed would lose
 that. So an export appends the entries it has not written before and never changes a card already there. Which
-entries have been written is kept in the `.orbis`, not as a marker in the note, since a marker could show on the
-card.
+entries have been written is kept in the book's recall files, not as a marker in the note, since a marker could
+show on the card.
 
 **Two schedules for the same entries would confuse.** A reader who reviews in the plugin reviews there. The export's
 dialog says so, and Orbis's own review does not count the plugin's reviews.
@@ -483,7 +549,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 
 | Setting | Where | Default | Synced |
 |---|---|---|---|
-| **Add to recall list automatically** | The book's Recall list tab | Off, in every book | With the book, as its annotations are |
+| **Add to recall list automatically** | The book's Recall list tab | Off, in every book | With the book, in its recall files |
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 
 The first is not on a settings page, since it belongs to one book.
@@ -525,16 +591,18 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | The name | **Recall list**, chosen; one item is an **entry** | It names the purpose, so a word, phrase, name or passage all fit. *Terms* and *Vocabulary* are too narrow. *Glossary* is taken by the pronunciation glossary |
 | Separate from annotations | Yes | One annotation per text would block a word inside a marked passage |
 | Saving | One press saves; editing after | Nothing lost on a trip to the browser; adding automatically is the same path |
-| Where stored | The book's `.orbis`, through Book annotation sync | Moves with the book, and needs no setup. Vault-wide would need Multi-device sync turned on |
+| Where stored | Files of its own per book, beside the `.orbis`, one per device and one rebuilt from them, through Book annotation sync's way of carrying changes | Released versions cannot delete it, nothing else is rewritten, and it moves with the book with no setup. Vault-wide would need Multi-device sync turned on. One file per entry would cost files and make sync no finer |
 | Add automatically | A switch per book, off until turned on; only what a dictionary answered; new until kept | Whether a book is worth collecting from depends on the book. Look-up is also used for names, places and searches |
 | Words and passages | A passage is longer than any dictionary headword (`maxDictionaryWords`) | A number Look-up already has |
 | Matching | Dictionary form; else the words, ignoring capitals; a passage by place | Each is the natural "same" for what was selected |
 | The same thing again | Opens the entry, which keeps the one sentence it was saved from | The other places come from the search of the book |
-| Every place an entry appears | Found once, in one pass in the background, and kept in a cache file beside the pages cache | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
+| Every place an entry appears | Found once, in one pass in the background, and kept in an index file per device that every device reads | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
+| The index files | One per device, no combined file, no copying between them | Any copy is right, so there is nothing to decide. A combined file or full copies would duplicate the largest data |
 | A passage's card | The reader's **Question**; without one, not reviewed | A passage is not its own prompt |
-| Senses kept | The checked ones; all checked at first | Keeps the `.orbis` small without losing anything before the reader chooses |
+| Senses kept | The checked ones; all checked at first | Keeps the recall files small without losing anything before the reader chooses |
 | The Blank card | A sentence before the reading position, where the entry's words are at most about half of it | Enough of the sentence left to be a clue, and nothing given away |
 | Review history | Per device, added up; the schedule worked out, never stored | No conflicts, and the method can change without a migration |
+| Saving reviews | At the end of a review | One write per review, not one per card |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Not shown | Marks own the overlay |
@@ -547,12 +615,16 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 ## What changes elsewhere
 
 - [Look-up](look-up.md): the action row's new button.
-- [Book annotation sync](book-annotation-sync.md): the `recall`, `recallSettings` and `recallReviews` record kinds,
-  and `recallList` and `recallSettings` in the rebuild.
-- [Reading Progress & Sync](reading-progress-system.md): `<book>.recall-index.json` in the file layout.
+- [Book annotation sync](book-annotation-sync.md): a rebuild that can build `<book>.recall.json` from the recall
+  files as it builds the `.orbis` from the marks files, and the `recall`, `recallSettings` and `recallReviews` record
+  kinds.
+- [Reading Progress & Sync](reading-progress-system.md): the three new files in the file layout.
+- `SIDECAR_SUFFIX` in `src/sidecar-names.ts`: the three new names, so the files move, are renamed and are deleted
+  with the book.
 - [Settings](settings.md): the per-book switch, with the other per-book overrides.
 - The Navigator: a sixth tab (`panel-utils.ts`, `panel-tab-icons.ts`, `ReaderPanels.ts`).
-- [Orbis Data View](orbis-data-view.md): a Recall list section in the book's `.orbis` view.
+- [Orbis Data View](orbis-data-view.md): whether the book's data view shows the recall list, now that it is not in
+  the `.orbis`.
 - [Annotations](annotations.md): a line saying entries are not annotations, and why.
 - [Palette Commands](palette-commands.md): the new commands.
 - [Terminology](terminology.md) and the [Glossary](glossary.md): **recall list** and **entry**.
@@ -566,14 +638,14 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 
 ## To check while building
 
-1. Whether the versions already released keep a `recallList` in the `.orbis` that they do not know, when they rewrite
-   the file. [Annotations](annotations.md#storage) records that 0.1.9 keeps a field it does not know on a mark. A
-   list at the top of the file is a different case, and if it is dropped, a device on an older version deletes every
-   entry.
+1. What the versions already released do with the recall files. They do not know the names, so renaming or moving a
+   book in one of them leaves its recall files behind under the old name, and the list seems to vanish. Deleting a
+   book in one leaves them as orphans. Nothing is deleted, but the release notes should say so, and a later version
+   might find files left behind and offer to reattach them.
 2. Whether the Look-up dialog survives a trip to the browser and back, on iOS and Android. Saving at once makes this
    matter less, but the dialog's own state (the **Edit entry** button) depends on it.
-3. The size of a typical entry with its senses, Webster's especially, of a `.orbis` with 300 entries and a year of
-   reviews, and of the cache file for a book with 300 entries.
+3. The size of a typical entry with its senses, Webster's especially, of a `<book>.recall.json` with 300 entries and
+   a year of reviews, and of an index file for a book with 300 entries.
 4. Whether the sentence can always be found: a selection in a footnote, a table, a heading, or across a chapter's
    end.
 5. How "about half the sentence" reads in practice, against real books, and whether a word count is the right
@@ -586,5 +658,4 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 9. How long the one pass for every place an entry appears takes on a large book on a phone, and that it never holds
    up turning a page. The location index once held the main thread for a minute on a large book (see the
    [Roadmap](roadmap.md#ongoing)).
-10. Whether two devices writing the cache file leave the vault's sync tool with conflict copies, and if so, whether
-    the file should be one per device.
+10. How much space index files from devices no longer used take in practice, and whether that ever needs a clean-up.
