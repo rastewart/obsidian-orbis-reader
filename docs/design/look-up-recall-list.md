@@ -7,18 +7,20 @@
 
 A reader who looks something up can keep it. One press in the Look-up dialog adds it to the book's **recall list**:
 the words selected, the sentence they are in, where in the book they are, the dictionary senses found, and room for
-the reader's own question and notes. The entries become flashcards and quizzes, for one book or for every book. The
-recall list is a feature of its own, beside marks and notes, not a kind of annotation.
+the reader's own question and notes. Orbis then finds every other place it appears in the book, once, in the
+background. The entries become flashcards and quizzes, for one book or for every book. The recall list is a feature
+of its own, beside marks and notes, not a kind of annotation.
 
 ---
 
 ## Why
 
-*As a reader, I want to keep what I look up, with where I met it and what it means, so that I can remember it.*
+*As a reader, I want to keep what I look up, with the sentence it came from and what it means, so that I can
+remember it.*
 
 - **Look-up is where not knowing happens.** The reader has just selected the words and seen what the dictionaries
   say. Keeping them at that moment costs one press. Keeping them later means finding the place again.
-- **The book supplies what a flashcard needs.** The sentence a word was met in is the best prompt for it, and Orbis
+- **The book supplies what a flashcard needs.** The sentence a word appears in is the best prompt for it, and Orbis
   already finds sentences for Select sentence and for listening.
 - **It is a capability, not an enhancement** in the terms of the
   [Feature Development Guide](feature-development-guide.md), because it needs a new noun.
@@ -120,14 +122,15 @@ A dialog made with `createOrbisPopup`, as the note editor is:
 |---|---|
 | **Entry** | The words on the card. It starts as the dictionary form, or as the selection when no dictionary answered. The reader can change it, for example to *to run out of* from *ran out of* |
 | **Question** | Optional. A question the entry answers, such as *What ended the Thirty Years' War?* For a passage, it is what makes a card possible |
-| **Where you met it** | Each sentence the entry was saved from, with a link that goes to it in the book. Read-only, since it is the book's text |
+| **Saved from** | The sentence the entry was saved from, with a link that goes to it in the book. Read-only, since it is the book's text |
+| **In this book** | How many times the entry appears in the book, and where it first does, with a link. From [Every place it appears](#every-place-it-appears). Absent for a passage |
 | **Meaning** | Each sense saved, grouped by dictionary, each with a checkbox. The senses checked are the ones on the cards. Absent when no dictionary answered |
 | **Notes** | The reader's own text, as Markdown. For what a translation site said, a pasted web result, who a character is, or a mnemonic |
 | **Delete** | Deletes the entry, with its review history |
 
-**A passage needs a question.** A word asks itself. The card shows *obdurate*, and the reader recalls what it means.
-A passage asks nothing. Its front and its back would both be the passage, and that tests nothing. The **Question**
-field is how the reader turns a passage into something to recall, as the Spaced Repetition plugin's
+**A passage needs a question.** A word is its own prompt. The card shows *obdurate*, and the reader recalls what it
+means. A passage gives no prompt. Its front and its back would both be the passage, and that tests nothing. The
+**Question** field is how the reader turns a passage into something to recall, as the Spaced Repetition plugin's
 `question::answer` does. A passage without a question is kept, listed with a prompt to add one, and not reviewed.
 
 **Only the senses checked are kept.** All of them are checked when an entry is saved, so nothing is lost before the
@@ -137,8 +140,23 @@ be long. Keeping them all in the `.orbis` would make it large for nothing.
 
 ### Automatically
 
-A Look-up setting, **Add to recall list automatically**, off by default, adds an entry on every look-up that a
-dictionary answers, as if the reader had pressed the button.
+**Each book has its own switch**, **Add to recall list automatically**, in the book's Recall list tab (see
+[Finding the recall list](#finding-the-recall-list)). It is off in every book until the reader turns it on. While it
+is on, every look-up in that book that a dictionary answers adds an entry, as if the reader had pressed the button.
+
+**Per book, because whether a book is worth collecting from depends on the book.** A classic full of old words is,
+and a thriller read for its plot may not be. One switch for every book would add from every look-up in every book
+until the reader remembered to turn it off.
+
+- **No setting for every book as well.** A global default that a book overrides "looks like a broken setting", as
+  [Settings](settings.md#where-settings-actually-live) says of records mode and mark roles. Off until turned on, book
+  by book, is simpler.
+- **Stored with the book**, as its preset and its reading-records decision are (see
+  [Where the recall list is stored](#where-the-recall-list-is-stored)), so it follows the book to the reader's other
+  devices.
+- **Look-up shows that it happened.** The button changes to **Edit entry** as soon as the dictionary answers, as it
+  does after a press. Without that, a reader who has forgotten the switch is on cannot tell why the list keeps
+  growing.
 
 **Only when a dictionary answers**, because Look-up is used for much that nobody means to remember: checking a
 character's name in the vault, a web search on a place, a long passage selected for a vault search, or fixing a
@@ -162,8 +180,8 @@ word-frequency data, and it is not in this design.
 
 ## One entry for one thing in a book
 
-Matching does two things. Adding something the book's list already has adds the new sentence to the existing entry
-rather than making a second. And the Look-up button can show, tinted, that it is already there.
+Matching does two things. Looking up something the book's list already has opens the existing entry rather than
+adding a second. And the Look-up button can show, tinted, that it is already there.
 
 **What counts as the same depends on what was selected:**
 
@@ -177,8 +195,8 @@ rather than making a second. And the Look-up button can show, tinted, that it is
   separate entry from *run*. The reader can merge them by hand later if that is worth building.
 - A passage is matched by place because a reader is unlikely to select exactly the same words twice, while two
   selections of one passage cover the same spot.
-- **A matched entry gains a sentence**, up to five. More sentences make better fill-in-the-blank cards, and the entry
-  stays one thing to remember. For a passage, the place is the sentence, so a match adds nothing and opens the entry.
+- **A match adds nothing.** The entry keeps the one sentence it was saved from. Every other place it appears in the
+  book comes from [Every place it appears](#every-place-it-appears), so there is nothing to collect by hand.
 
 **An entry has an id, minted when it is made, and its words are not it.** The reader can change an entry's words, and
 words can contain characters a file name cannot. This follows the pronunciation glossary (see
@@ -187,12 +205,60 @@ words can contain characters a file name cannot. This follows the pronunciation 
 **Two devices adding the same thing while apart make two entries.** Each minted its own id, so the merge keeps both,
 as it keeps two glossary entries for one word. Unlike the glossary, two entries for one thing do not make anything
 behave differently on two devices, so they can be combined rather than one thrown away. The rule to settle while
-building is that the entry made first stays and takes the other's sentences, checked senses, question and notes, and
-the other is deleted. The rule must give the same answer on every device without either asking the other, as
+building is that the entry made first stays and takes the other's checked senses, question and notes, and the other
+is deleted. The rule must give the same answer on every device without either asking the other, as
 `sync/glossary.ts` does.
 
-**The same word in another book is another entry.** It has its own sentences and its own history. The Look-up dialog
+**The same word in another book is another entry.** It has its own sentence and its own history. The Look-up dialog
 can say *Also in the recall list of* and name the other book.
+
+---
+
+## Every place it appears
+
+**Orbis finds every place an entry appears in the book once, and keeps the list.** The book's text does not change,
+so there is no reason to search it again each time the reader opens an entry.
+
+What the list gives:
+
+- **The count and the first place at once**, in the entry editor and in the Recall list tab. For a character, the
+  first place is usually where they are introduced. It is never later than the sentence the entry was saved from, so
+  showing it gives nothing away.
+- **More Blank cards.** The Blank card can use any sentence the entry appears in, not only the one it was saved from
+  (see [Reviewing](#reviewing)).
+- **No spoilers in review.** Cards use only sentences before the reading position.
+- **A start on a bigger idea.** Finding any selection elsewhere in the book from Look-up is on the
+  [Roadmap](roadmap.md), with its own questions about spoilers. For anything in the recall list, this list already
+  has the answer.
+
+**One pass for all of a book's entries.** After the book opens, while the reader is not turning pages, Orbis reads
+each section once and looks for every entry in it, as book search walks the sections today. A new entry is then
+searched for on its own. Until the pass has run on a device, the editor and the tab show only the sentence the
+entry was saved from.
+
+**How an entry is found** depends on what it is:
+
+| Entry | Found by | Example |
+|---|---|---|
+| A word or phrase a dictionary knows | Each word in the book taken back to its dictionary form with Look-up's word-ending rules (`lookupCandidates`), and compared with the entry's | *runs* and *running* are found for *run*, but *ran* is not |
+| A word, phrase or name no dictionary knows | The entry's words, as whole words, ignoring capitals | *Pip* finds *Pip's*, but not *pipe* |
+| A passage | Not searched. It appears once, and the place it was saved from is enough | |
+
+A word no dictionary knows is searched for by the entry's words, not the selection, so a reader who changes
+*Havisham's* to *Havisham* finds more. Changing them searches again for that entry.
+
+**The list is a cache file**, `<book>.recall-index.json`, in `!orbis-data/` beside `<book>.pages.json`, which is kept
+for the same reason (see [Reading Progress & Sync](reading-progress-system.md#file-layout)). It is not in the
+`.orbis`, because it can always be found again from the book, and a common name can appear hundreds of times. For
+each thing searched for, it holds the place and the sentence of each occurrence, in reading order. The sentences are
+kept so that review across books does not have to open every book.
+
+**Any device's copy is right for what it holds.** What is found depends only on the book, what was searched for and
+the matching rules, so a copy written by another device is as good as this one's. A device that finds an entry
+missing from the file searches for that entry and adds it.
+
+**It is searched again** when the matching rules change, which a version number in the file records, and when the
+book file is replaced, which a fingerprint of the file records.
 
 ---
 
@@ -205,10 +271,10 @@ interface RecallEntry {
   text: string;
   /** The dictionary form that answered, lower-cased. Absent when no dictionary answered. */
   headword?: string;
-  /** The reader's question, for an entry that does not ask itself, such as a passage. */
+  /** The reader's question, for an entry that is not its own prompt, such as a passage. */
   question?: string;
-  /** Where the reader met it, in the order they did. At least one, at most five. */
-  occurrences: RecallOccurrence[];
+  /** The place the entry was saved from. Every other place is in the cache (see "Every place it appears"). */
+  source: RecallSource;
   /** The senses the reader kept, copied from the dictionaries. */
   senses: RecallSense[];
   /** The reader's own text, as Markdown. */
@@ -218,7 +284,7 @@ interface RecallEntry {
   createdAt: number;
 }
 
-interface RecallOccurrence {
+interface RecallSource {
   cfiRange: string;
   /** The words as selected. */
   selectedText: string;
@@ -228,7 +294,6 @@ interface RecallOccurrence {
   chapterHref?: string;
   loc?: number;
   page?: string;
-  createdAt: number;
 }
 
 interface RecallSense {
@@ -240,7 +305,7 @@ interface RecallSense {
 }
 ```
 
-Whether an entry is a passage is worked out from its first occurrence's words, not stored.
+Whether an entry is a passage is worked out from the words selected, not stored.
 
 **An entry with nothing to ask is kept but not reviewed**, such as a passage without a question, or a name with no
 senses and no notes. The list shows it with a prompt to add what it lacks.
@@ -255,9 +320,16 @@ senses and no notes. The list shows it with a prompt to add what it lacks.
 new kind, `recall`, in this device's file for the book (`<book>.marks.<deviceId>.json`), and the rebuild puts
 `recallList` into the `.orbis`. A reader needs no setup for it, as for annotations.
 
+**The book's switch for adding automatically is a record of a second new kind**, `recallSettings`, with one id for
+the book, as `preset` and `records` are. The last change wins, and the rebuild puts `recallSettings` into the
+`.orbis`.
+
+**The list of every place an entry appears is not stored here.** It is a cache beside the book's other files (see
+[Every place it appears](#every-place-it-appears)).
+
 **Per book, not one list for the vault**, for three reasons:
 
-- An entry is met in a book, and its sentences are places in that book.
+- An entry comes from a book, and its sentence is a place in that book.
 - It moves, is renamed and is deleted with the book, through the sidecar handling the `.orbis` already has.
 - The vault-wide alternative, [Multi-device sync](multi-device-sync.md), has to be turned on, and publishes one file
   per item per device. That design rules out "anything generated per book" for its file count, and a reader who adds
@@ -303,15 +375,42 @@ summarised, is a check for the build (see [To check while building](#to-check-wh
 
 ---
 
+## Finding the recall list
+
+**A Recall list tab in the Navigator**, for the open book, is where the reader finds what they have added. It lists
+the book's entries, new ones first. Each row shows the entry, its first sense or its question, and how many times it
+appears in the book, and offers **Edit**, **Show in book** and **Delete**. At the top are a **Review** button, which
+starts a review of the book's due entries, and the book's switch for adding automatically.
+
+**A Recall list view across books**, opened by the command **Review recall list**, in the main window as the Library
+is. It lists every book's entries, can be filtered by book, and reviews the due entries of all of them.
+
+From the book, the Look-up button opens an entry that is already in the list, and the command **Open Recall list
+tab** opens the tab.
+
+### A sixth Navigator tab
+
+**The tab goes in the Navigator's strip as it is.** The five tabs today are icons only, sharing a panel at most 300
+pixels wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 pixels.
+
+- **The limit is telling the icons apart**, not the width. Six icons without labels are probably fine. Seven or
+  eight is likely where readers start pointing at each to find out which is which.
+- **Vertical tabs are a decision for when that comes**, as a design of its own. A column of icons down the side
+  takes 40 to 50 pixels from a panel that is narrow on a phone, so chapter titles and search excerpts would wrap
+  more. With labels, it takes much more.
+- **The tab is always shown**, even for a book with no entries. Showing it only when there are entries would move
+  the icons after it, and a reader finds a tab by where it is.
+- **No switch to hide it.** The Navigator once had switches to show and hide its tabs, and they were removed. Commands
+  open the Navigator on a named tab, so a hidden tab could be opened with no icon to show where the reader was, and
+  an unused icon in a panel the reader chose to open gets in nobody's way (`ReaderPanels.ts`). Both reasons hold for
+  the Recall list tab.
+
+---
+
 ## Reviewing
 
-**Two places, one recall list:**
-
-- **A Recall list tab in the Navigator**, for the open book. It lists the book's entries, new ones first. Each row
-  shows the entry and its first sense or its question, and offers **Edit**, **Show in book** and **Delete**. A
-  **Review** button at the top starts a review of the book's due entries.
-- **A Recall list view across books**, opened by the command **Review recall list**, in the main window as the
-  Library is. It lists every book's entries, can be filtered by book, and reviews the due entries of all of them.
+**A review starts** from the Recall list tab or the Recall list view (see
+[Finding the recall list](#finding-the-recall-list)).
 
 **Cards**, all from what the entry already holds, with no AI:
 
@@ -319,20 +418,24 @@ summarised, is a check for the build (see [To check while building](#to-check-wh
 |---|---|---|---|
 | **Meaning** | The entry | The checked senses and the notes | It is a word or phrase with senses or notes |
 | **Reverse** | The checked senses | The entry | It is a word or phrase with senses |
-| **Blank** | The sentence, with the entry's words replaced by a gap | The sentence whole, then the senses | The selected words are at most about half the sentence |
+| **Blank** | A sentence the entry appears in, with its words replaced by a gap | The sentence whole, then the senses | A sentence before the reading position has the entry's words as at most about half of it |
 | **Choice** | The entry, and four meanings to pick from | Right or wrong, then the senses | It has senses, and the book has at least four entries with senses |
 | **Question** | The reader's question | The entry, its sentence and the notes | It has a question |
 
-- **The Blank card is the best of them.** It asks about the words in the place the reader met them, and it costs the
+- **The Blank card is the best of them.** It asks about the words in a sentence from the book, and it costs the
   reader nothing to make:
 
   > He remained ______ despite every plea.
 
   It needs enough of the sentence left to be a clue. If the entry is the whole sentence, the card is a gap and asks
-  nothing, and if it is most of the sentence, two or three words are too little to answer from. So it is offered
-  when the selected words are at most about half the sentence's words.
-- **The gap hides the words as selected**, not the entry's text. An entry changed to *to run out of* from a selection
-  of *ran out of* hides *ran out of*, since those are the words in the sentence.
+  nothing, and if it is most of the sentence, two or three words are too little to answer from. So a sentence is
+  used when the entry's words are at most about half of its words.
+- **Which sentence.** The first Blank card for an entry uses the sentence it was saved from. Later ones take the
+  other sentences it appears in, in turn (see [Every place it appears](#every-place-it-appears)), but only those
+  before the reading position, so a card never shows a part of the book the reader has not reached.
+- **The gap hides the words as they are in that sentence**, not the entry's text. An entry changed to *to run out of*
+  from a selection of *ran out of* hides *ran out of* in the sentence it was saved from. In another sentence, it hides
+  the words found there.
 - The wrong meanings on a **Choice** card come from other entries, from the same book first.
 - On a **Meaning**, **Reverse**, **Blank** or **Question** card, the reader turns the card and answers **Again**,
   **Hard**, **Good** or **Easy**. A **Choice** card is marked by Orbis. Right counts as **Good** and wrong as
@@ -378,10 +481,13 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 
 ## Settings
 
-| Setting | Page | Default | Synced |
+| Setting | Where | Default | Synced |
 |---|---|---|---|
-| **Add to recall list automatically** | Look-up | Off | Yes, with the other Look-up settings |
+| **Add to recall list automatically** | The book's Recall list tab | Off, in every book | With the book, as its annotations are |
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
+
+The first is not on a settings page, since it belongs to one book.
+[Settings](settings.md#where-settings-actually-live) lists it with the other per-book overrides.
 
 Nothing else at first. The cards and the box intervals are fixed until readers ask for a choice.
 
@@ -405,6 +511,8 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 - **AI** to write definitions or questions.
 - **Showing entries in the text.** See [Separate from marks and notes](#separate-from-marks-and-notes).
 - **Reading the Spaced Repetition plugin's reviews back**, and importing from it or from Anki.
+- **Finding any selection elsewhere in the book from Look-up.** It is on the [Roadmap](roadmap.md). The search here
+  covers only entries.
 - **The pronunciation glossary.** It stays its own list, and its button stays beside the new one.
 - **Books without text**, such as CBZ comics. They have no Look-up, and so no recall list.
 
@@ -418,16 +526,17 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | Separate from annotations | Yes | One annotation per text would block a word inside a marked passage |
 | Saving | One press saves; editing after | Nothing lost on a trip to the browser; adding automatically is the same path |
 | Where stored | The book's `.orbis`, through Book annotation sync | Moves with the book, and needs no setup. Vault-wide would need Multi-device sync turned on |
-| Add automatically | Off by default; only what a dictionary answered; new until kept | Look-up is also used for names, places and searches |
+| Add automatically | A switch per book, off until turned on; only what a dictionary answered; new until kept | Whether a book is worth collecting from depends on the book. Look-up is also used for names, places and searches |
 | Words and passages | A passage is longer than any dictionary headword (`maxDictionaryWords`) | A number Look-up already has |
 | Matching | Dictionary form; else the words, ignoring capitals; a passage by place | Each is the natural "same" for what was selected |
-| The same thing again | Adds a sentence to the entry, up to five | One thing to remember, with more context |
-| A passage's card | The reader's **Question**; without one, not reviewed | A passage does not ask itself |
+| The same thing again | Opens the entry, which keeps the one sentence it was saved from | The other places come from the search of the book |
+| Every place an entry appears | Found once, in one pass in the background, and kept in a cache file beside the pages cache | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
+| A passage's card | The reader's **Question**; without one, not reviewed | A passage is not its own prompt |
 | Senses kept | The checked ones; all checked at first | Keeps the `.orbis` small without losing anything before the reader chooses |
-| The Blank card | When the selected words are at most about half the sentence | Enough of the sentence left to be a clue |
+| The Blank card | A sentence before the reading position, where the entry's words are at most about half of it | Enough of the sentence left to be a clue, and nothing given away |
 | Review history | Per device, added up; the schedule worked out, never stored | No conflicts, and the method can change without a migration |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
-| Where review happens | A Navigator tab per book, and a view across books | A reader reviews one book while reading it, and everything at other times |
+| Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Not shown | Marks own the overlay |
 | Hidden-words card | Later | The Question field covers passages first |
 | Spaced Repetition | An export that only adds | The plugin keeps its schedule in the file |
@@ -438,13 +547,17 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 ## What changes elsewhere
 
 - [Look-up](look-up.md): the action row's new button.
-- [Book annotation sync](book-annotation-sync.md): the `recall` and `recallReviews` record kinds, and `recallList`
-  in the rebuild.
+- [Book annotation sync](book-annotation-sync.md): the `recall`, `recallSettings` and `recallReviews` record kinds,
+  and `recallList` and `recallSettings` in the rebuild.
+- [Reading Progress & Sync](reading-progress-system.md): `<book>.recall-index.json` in the file layout.
+- [Settings](settings.md): the per-book switch, with the other per-book overrides.
+- The Navigator: a sixth tab (`panel-utils.ts`, `panel-tab-icons.ts`, `ReaderPanels.ts`).
 - [Orbis Data View](orbis-data-view.md): a Recall list section in the book's `.orbis` view.
 - [Annotations](annotations.md): a line saying entries are not annotations, and why.
 - [Palette Commands](palette-commands.md): the new commands.
 - [Terminology](terminology.md) and the [Glossary](glossary.md): **recall list** and **entry**.
-- The user guide: a new page for the recall list, Look-up, the command reference and the settings reference.
+- The user guide: a new page for the recall list, Look-up, the Navigator's tabs in Reading a Book, the command
+  reference and the settings reference.
 - The test plans: a new page, and Look-up's.
 - The [Roadmap](roadmap.md): an entry for this work.
 - The CHANGELOG.
@@ -459,8 +572,8 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
    entry.
 2. Whether the Look-up dialog survives a trip to the browser and back, on iOS and Android. Saving at once makes this
    matter less, but the dialog's own state (the **Edit entry** button) depends on it.
-3. The size of a typical entry with its senses, Webster's especially, and of a `.orbis` with 300 entries and a year
-   of reviews.
+3. The size of a typical entry with its senses, Webster's especially, of a `.orbis` with 300 entries and a year of
+   reviews, and of the cache file for a book with 300 entries.
 4. Whether the sentence can always be found: a selection in a footnote, a table, a heading, or across a chapter's
    end.
 5. How "about half the sentence" reads in practice, against real books, and whether a word count is the right
@@ -470,3 +583,8 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 7. The merge rule for two entries for one thing, made on two devices while apart.
 8. If FSRS is chosen, the library's license and size, under the policy in
    [Dependency Security](dependency-security.md).
+9. How long the one pass for every place an entry appears takes on a large book on a phone, and that it never holds
+   up turning a page. The location index once held the main thread for a minute on a large book (see the
+   [Roadmap](roadmap.md#ongoing)).
+10. Whether two devices writing the cache file leave the vault's sync tool with conflict copies, and if so, whether
+    the file should be one per device.
