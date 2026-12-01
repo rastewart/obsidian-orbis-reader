@@ -33,7 +33,7 @@ dialogs that take the view itself. Moving them would hand the whole view to a co
 - **Each subsystem owns its own state and its own `dispose()`**, so cleanup lives next to the state it owns and
   `resetFileState()` is a list of `.dispose()` calls rather than a place to forget one.
 - **Logic behind `this` cannot be unit-tested.** A collaborator's pure logic lives in its own module —
-  `stats-math`, `bookmark-utils`, `panel-utils`, `export-format` and the rest — where tests can reach it.
+  `stats-math`, `bookmark-utils`, `export-format` and the rest — where tests can reach it.
 - **The well-factored modules stay out of it** — `progress.ts`, `book-extractor.ts`, `settings.ts`,
   `turndown-rules.ts`, `toc-utils.ts`, `i18n/`.
 

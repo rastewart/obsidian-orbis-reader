@@ -132,8 +132,9 @@ the owning collaborator. Add the display string to `src/i18n/en.ts`. See the
 
 Toolbar buttons are built in the view's toolbar builder (respect `applyToolbarVisibility`
 and any `showXxxButton` setting). A new **panel tab** goes through `ReaderPanels`
-(`src/reader/ReaderPanels.ts`) and `panel-utils.ts` (`ALL_PANEL_TAB_IDS` / `visibleTabIds`);
-if the tab renders data owned by another collaborator, have `ReaderPanels` delegate to it
+(`src/reader/ReaderPanels.ts`), `panel-utils.ts` (`PanelTabId`, `ALL_PANEL_TAB_IDS`) and a
+glyph in `panel-tab-icons.ts`. Every tab is always shown, since the tabs cannot be hidden.
+If the tab renders data owned by another collaborator, have `ReaderPanels` delegate to it
 (that's why it holds sibling refs) rather than duplicating the data.
 
 ### Add a whole new subsystem (a collaborator)
@@ -159,7 +160,7 @@ Add a callback to *your* host interface and have the view route it to the siblin
 
 DOM/Foliate-bound classes aren't unit-tested directly. Instead, pull the intricate,
 layout-independent logic into a pure function module and cover it densely — this is the
-house pattern (`stats-math.ts`, `bookmark-utils.ts`, `panel-utils.ts`, `search-utils.ts`,
+house pattern (`stats-math.ts`, `bookmark-utils.ts`, `search-utils.ts`,
 `export-format.ts`). The class becomes a thin orchestrator that forwards state into the
 pure function. See [Integration Test Strategy](integration-test-strategy.md).
 

@@ -355,8 +355,7 @@ export class ReaderPanels {
     tabBar.setAttribute('role', 'tablist');
     tabBar.setAttribute('aria-label', t('navigator.tabs'));
 
-    // Titles here, glyphs in `panel-tab-icons.ts` — the settings page that turns these tabs off draws the same
-    // glyph beside each name, and a copy in two files is a copy that drifts.
+    // Titles here, glyphs in `panel-tab-icons.ts`.
     const allTabDefs: { id: TabId; title: string; svg: string }[] = [
       { id: 'contents', title: t('tab_tooltips.table_of_contents'), svg: PANEL_TAB_SVGS.contents },
       { id: 'search', title: t('tab_tooltips.search'), svg: PANEL_TAB_SVGS.search },

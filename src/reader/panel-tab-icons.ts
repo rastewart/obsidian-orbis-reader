@@ -3,10 +3,9 @@ import type { PanelTabId } from './panel-utils';
 /**
  * The content panel's five tab glyphs, in one place.
  *
- * **Shared rather than copied**, for the reason `TOOLBAR_BUTTON_SVGS` gives about the toolbar's: the settings page
- * that lets a reader turn these tabs off shows each one's glyph beside its name, and a settings row wearing a
- * different picture from the tab it governs is worse than no picture at all. They lived inline in `ReaderPanels`,
- * where the settings page could not reach them — which is why those rows had no icon.
+ * `ReaderPanels` is their only user. A settings page with a switch to hide each tab once drew these glyphs beside
+ * the switches, which is why they left `ReaderPanels`. The switches were removed (see "All five tabs, always" in
+ * `ReaderPanels`), and the glyphs stay here because the markup would only lengthen that file.
  */
 export const PANEL_TAB_SVGS: Record<PanelTabId, string> = {
   // Bulleted list (dots + lines) — a table-of-contents glyph, distinct from the toolbar's plain hamburger that

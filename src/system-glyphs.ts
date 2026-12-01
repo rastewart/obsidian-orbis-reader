@@ -20,8 +20,7 @@
 //
 // **Copied from Lucide deliberately, and they must not drift.** `main.ts` registers the ribbon with the name;
 // these are the same two icons as markup. If either ribbon icon changes, change it here — a badge that does not
-// match the icon a reader pressed to get here is worse than no badge, which is the argument `PANEL_TAB_SVGS`
-// makes about the toolbar's glyphs.
+// match the icon a reader pressed to get here is worse than no badge.
 
 /**
  * Headphones — the listen bar's button that enters the full-screen player, and the badge of every Listen dialog:

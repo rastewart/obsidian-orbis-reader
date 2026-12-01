@@ -235,10 +235,10 @@ function describeField(fields: readonly FieldDefinition[], field: FieldDefinitio
 }
 
 /**
- * A definition line under a section heading: what this list IS, before the rows say what is in it.
+ * The glyph beside each toolbar button's switch on the settings page, so a row shows the button it hides or shows.
  *
- * A row rather than a section property, because a list section has no description of its own — see the note at its
- * one call site. Nameless, and styled to read as a caption rather than as a setting with an empty label.
+ * A row wearing a different picture from its button is worse than no picture, so where the toolbar draws a glyph from
+ * code, the row takes the same one rather than a copy (`annotations` and `listen` below).
  */
 const TOOLBAR_BUTTON_SVGS: Record<string, string> = {
   // Shared with the toolbar button itself rather than copied, so the two can never drift apart.
