@@ -274,8 +274,9 @@ reading, each going through the path its control uses.
 
 ## Backlog / ideas (unscheduled)
 
-- **Recall list: keep what you look up, and review it.** A draft design for discussion, not agreed:
-  [Recall list](look-up-recall-list.md). Where review happens and the review method are among its open decisions.
+- **Recall list: keep what you look up, and review it.** A draft design for discussion, not agreed, is in
+  [Recall list](look-up-recall-list.md). Where review happens and the review method are among its open decisions,
+  and its [Open questions](look-up-recall-list.md#open-questions) list what review found still undecided.
 
 - **Look-up: find the selection elsewhere in this book.** An idea for later, not designed. Select a character's name,
   open Look-up, and see where else the name appears, for example to go back to where the character was introduced.
