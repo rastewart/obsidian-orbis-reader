@@ -72,6 +72,14 @@ import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionarySer
 import type { DictionarySource } from './reader/lookup/dictionary-sources';
 import { allBooksBaseRoot } from './reader/record-paths';
 import { positionModeOf } from './reader/stats-math';
+import {
+  BOOKMARK_GLYPH,
+  DISPLAY_STYLE_GLYPH,
+  FOCUS_GLYPH,
+  NOTE_ICONS_GLYPH,
+  SEARCH_GLYPH,
+  TOC_GLYPH,
+} from './reader/toolbar-icons';
 import { downloadFailedMessage } from './reader/tts/asset-integrity';
 import { orbisVoiceAsker } from './reader/tts/FirstVoiceModal';
 import {
@@ -233,41 +241,6 @@ function describeField(fields: readonly FieldDefinition[], field: FieldDefinitio
   if (values > 0) parts.push(t('properties_page.values_count', { count: String(values) }));
   return parts.join(' · ') || field.key;
 }
-
-/**
- * A definition line under a section heading: what this list IS, before the rows say what is in it.
- *
- * A row rather than a section property, because a list section has no description of its own — see the note at its
- * one call site. Nameless, and styled to read as a caption rather than as a setting with an empty label.
- */
-const TOOLBAR_BUTTON_SVGS: Record<string, string> = {
-  // Shared with the toolbar button itself rather than copied, so the two can never drift apart.
-  annotations: annotationsSvg(),
-  // Likewise: the reader's Listen button wears this, and so do the two recordings dialogs. A row here with no glyph
-  // would read as an oversight beside nine rows that have one.
-  listen: HEADPHONES_SVG,
-  toc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="2.5" rx="1.25"/><rect x="3" y="10.75" width="18" height="2.5" rx="1.25"/><rect x="3" y="17.5" width="18" height="2.5" rx="1.25"/></svg>',
-  search:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
-  bookmark:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-3.5L5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></svg>',
-  column:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="3" width="9" height="18" rx="1"/><rect x="13" y="3" width="9" height="18" rx="1"/></svg>',
-  brightness:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
-  fontsize:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
-  displayStyle:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
-  noteicons:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
-  progress:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
-  focus:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3"/><path d="M16 3h3a2 2 0 012 2v3"/><path d="M21 16v3a2 2 0 01-2 2h-3"/><path d="M8 21H5a2 2 0 01-2-2v-3"/></svg>',
-  debug:
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
-};
 
 /**
  * A settings page that renders one of the imperative page builders.
@@ -3680,30 +3653,32 @@ export class OrbisSettings extends PluginSettingTab {
   toolbarItems(): SettingDefinitionItem[] {
     return [
       leadRow(t('toolbar_page.hidden_in_menu')), // where a hidden button goes — see `ToolbarOverflow`
-      this.buttonToggle('showTocButton', t('toolbar_page.show_navigator'), 'toc'),
-      this.buttonToggle('showSearchButton', t('toolbar_page.show_search_button'), 'search'),
-      this.buttonToggle('showBookmarkButton', t('toolbar_page.show_bookmark_button'), 'bookmark'),
-      this.buttonToggle('showTtsButton', t('toolbar_page.show_read_aloud_button'), 'listen'),
-      this.buttonToggle('showNoteIconsButton', t('toolbar_page.show_note_icons_button'), 'noteicons'),
-      this.buttonToggle('showDisplayStyleButton', t('toolbar_page.show_display_style_button'), 'displayStyle'),
+      this.buttonToggle('showTocButton', t('toolbar_page.show_navigator'), TOC_GLYPH),
+      this.buttonToggle('showSearchButton', t('toolbar_page.show_search_button'), SEARCH_GLYPH),
+      this.buttonToggle('showBookmarkButton', t('toolbar_page.show_bookmark_button'), BOOKMARK_GLYPH),
+      // The reader's Listen button shows this glyph, and so do the two recordings dialogs. A row here with no glyph
+      // would read as an oversight beside seven rows that have one.
+      this.buttonToggle('showTtsButton', t('toolbar_page.show_read_aloud_button'), HEADPHONES_SVG),
+      this.buttonToggle('showNoteIconsButton', t('toolbar_page.show_note_icons_button'), NOTE_ICONS_GLYPH),
+      this.buttonToggle('showDisplayStyleButton', t('toolbar_page.show_display_style_button'), DISPLAY_STYLE_GLYPH),
       this.buttonToggle(
         'showAnnotationsButton',
         t('toolbar_page.show_annotations_button'),
-        'annotations',
+        annotationsSvg(),
         t('toolbar_page.annotations_desc')
       ),
       this.buttonToggle(
         'showFocusButton',
         t('toolbar_page.show_focus_mode_button'),
-        'focus',
+        FOCUS_GLYPH,
         t('toolbar_page.focus_mode_desc')
       ),
     ];
   }
 
   /** One toolbar-button row: the button's own glyph, then a toggle that saves and refreshes open readers. */
-  private buttonToggle(key: string, name: string, icon: string, desc?: string): SettingDefinitionRender {
-    return this.glyphToggle({ key, name, svg: TOOLBAR_BUTTON_SVGS[icon], desc });
+  private buttonToggle(key: string, name: string, svg: string, desc?: string): SettingDefinitionRender {
+    return this.glyphToggle({ key, name, svg, desc });
   }
 
   /**

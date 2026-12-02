@@ -9,6 +9,7 @@ import { setSvgIcon } from '../ui-utils';
 import { columnsOf, noteIconLeft, placeNoteIcon } from './note-icon-place';
 import type { ReaderContext } from './ReaderContext';
 import { onTap } from './tap';
+import { NOTE_ICONS_GLYPH } from './toolbar-icons';
 
 const NOTE_ICON_MARGIN = 36; // px — width of the note icons column
 const NAV_BTN_WIDTH = 50; // px — width of the right nav button area
@@ -125,10 +126,7 @@ export class NoteIcons {
   buildToggle(container: HTMLElement): void {
     this.toggleBtn = container.createEl('button', { cls: 'orbis-ctrl-btn' });
     this.toggleBtn.setAttribute('aria-label', t('toolbar.toggle_note_icons'));
-    setSvgIcon(
-      this.toggleBtn,
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>'
-    );
+    setSvgIcon(this.toggleBtn, NOTE_ICONS_GLYPH);
     if (this.visible) this.toggleBtn.classList.add('is-active');
     this.toggleBtn.addEventListener('click', () => this.toggle());
   }

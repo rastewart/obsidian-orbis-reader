@@ -4,6 +4,7 @@ import { setSvgIcon } from '../ui-utils';
 import type { AnnotationHost } from './AnnotationHost';
 import { bookmarkLabel, findCurrentBookmark } from './bookmark-utils';
 import type { ReaderContext } from './ReaderContext';
+import { BOOKMARK_FILLED_GLYPH, BOOKMARK_GLYPH } from './toolbar-icons';
 
 /**
  * Bookmarks: position markers (not overlay-drawn like highlights/notes). Owns the
@@ -64,12 +65,7 @@ export class BookmarkController {
     const active = this.current() !== null;
     this.btn.classList.toggle('is-active', active);
     this.btn.setAttribute('aria-label', active ? t('toolbar.remove_bookmark') : t('toolbar.bookmark_this_location'));
-    setSvgIcon(
-      this.btn,
-      active
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a1 1 0 0 1 1 1v17l-8-3.5L4 21V4a1 1 0 0 1 1-1z"/></svg>'
-        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-3.5L5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></svg>'
-    );
+    setSvgIcon(this.btn, active ? BOOKMARK_FILLED_GLYPH : BOOKMARK_GLYPH);
   }
 
   toggle(): void {

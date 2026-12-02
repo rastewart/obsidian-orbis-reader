@@ -20,10 +20,8 @@ import type { FoliateViewEl } from './foliate-view';
 import type { ReaderContext } from './ReaderContext';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
 import { entryAt, excerptAround, firstResultSettled, sectionIndexFromCfi } from './search-utils';
+import { SEARCH_GLYPH } from './toolbar-icons';
 
-// The search glyph: the toolbar button, and the Advanced dialog that belongs to the same feature.
-const SEARCH_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>';
 const SEARCH_HIT_COLOR = '#FF9500'; // amber — active hit
 const SEARCH_OTHER_COLOR = '#5BC4D4'; // cyan — other hits in same section
 // Bright, saturated flash for result navigation — distinct from the amber/cyan search markers and
@@ -185,7 +183,7 @@ export class SearchController {
   buildToolbarButton(container: HTMLElement): void {
     this.toolbarBtn = container.createEl('button', { cls: 'orbis-ctrl-btn', attr: { 'data-orbis-opens': 'search' } });
     this.toolbarBtn.setAttribute('aria-label', t('toolbar.search_in_book'));
-    setSvgIcon(this.toolbarBtn, SEARCH_ICON);
+    setSvgIcon(this.toolbarBtn, SEARCH_GLYPH);
     this.toolbarBtn.addEventListener('click', () => {
       if (this.barEl_?.isShown()) this.closeBar();
       else this.openBar();
@@ -454,7 +452,7 @@ export class SearchController {
   private openAdvancedModal(): void {
     const { popupEl, close } = createOrbisPopup(this.ctx, {
       title: t('search_tab.advanced_title'),
-      icon: SEARCH_ICON,
+      icon: SEARCH_GLYPH,
       dismissOnOutsideClick: true,
       desktopWidth: '360px',
       // No text input here, so no keyboard to reserve for — use the full height so every section fits

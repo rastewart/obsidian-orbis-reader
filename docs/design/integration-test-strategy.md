@@ -29,7 +29,6 @@ The suites in `src/__tests__/` cover the pure modules, among them:
 | `cfi-sort.ts` | `cfiSortKey` (a position as a string that sorts in reading order), `inReadingOrder`, `markCfi` |
 | `stats-math.ts` | chapter boundaries, section/chapter progress, WPM trimmed mean + sampling gate, words-in-range, loc-mode cycling, label/time formatting |
 | `bookmark-utils.ts` | `findCurrentBookmark` (exactCfi/loc matching, stale-loc guard) |
-| `panel-utils.ts` | `visibleTabIds` (visibility config, never-empty invariant) |
 | `nav-suppressor.ts` | `NavSuppressor` state machine (mobile focusin suppression) |
 | `search-utils.ts` | `sectionIndexFromCfi` |
 | `goto-parser.ts` | Go-to input parsing (loc. number vs. percent) |
