@@ -122,6 +122,8 @@ import { ReaderDom } from './reader/ReaderDom';
 import { ReaderPanels } from './reader/ReaderPanels';
 import { ReadingStats } from './reader/ReadingStats';
 import { RecordsController } from './reader/RecordsController';
+import type { RecallPlace } from './reader/recall/new-entry';
+import { RecallController } from './reader/recall/RecallController';
 import { restampLocs } from './reader/restamp-locs';
 import { SearchController } from './reader/SearchController';
 import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
@@ -400,6 +402,7 @@ export class OrbisReaderView
   private bookmarkCtl!: BookmarkController;
   private annot!: AnnotationController;
   private lookup!: LookupController;
+  private recall!: RecallController;
   private stats!: ReadingStats;
   private panels!: ReaderPanels;
   private linkPreview!: LinkPreview;
@@ -524,6 +527,7 @@ export class OrbisReaderView
     this.bookmarkCtl = new BookmarkController(this, this);
     this.annot = new AnnotationController(this, this);
     this.pronStore = createPronunciationStore(plugin);
+    this.recall = new RecallController(this, this, this.plugin.dictionaries);
     this.lookup = new LookupController(
       this,
       this.plugin.dictionaries,
@@ -553,7 +557,8 @@ export class OrbisReaderView
             current,
             onChanged
           ),
-      }
+      },
+      this.recall
     );
     this.stats = new ReadingStats(this, this);
     this.linkPreview = new LinkPreview(this, this);
@@ -3264,8 +3269,16 @@ export class OrbisReaderView
   }
 
   /** AnnotationHost: open the lookup popup for the selected text. */
-  lookUp(text: string, onDismissed?: () => void): void {
-    void this.lookup.open(text, onDismissed);
+  lookUp(text: string, onDismissed?: () => void, place?: RecallPlace): void {
+    void this.lookup.open(text, onDismissed, place);
+  }
+
+  /** Add the selection to the book's recall list, or open its entry. False when nothing is selected. */
+  addSelectionToRecall(): boolean {
+    const sel = this.annot.selectionPlace();
+    if (!sel) return false;
+    void this.recall.addSelection(sel.text, sel);
+    return true;
   }
 
   openPanel(tab?: 'contents' | 'search' | 'saved' | 'backlinks' | 'stats'): void {
@@ -3767,6 +3780,7 @@ export class OrbisReaderView
     this.recordsCtl.dispose();
     this.annot.dispose();
     this.bookmarkCtl.dispose();
+    this.recall.dispose();
     this.currentTocLabel = null;
     this.lastLocationCfi = '';
     this.navSuppressor.dispose();

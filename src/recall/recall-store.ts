@@ -1,5 +1,5 @@
-// A book's recall files: one per device, each holding only that device's own changes, and `<book>.recall.json`
-// rebuilt from all of them.
+// A book's recall files. Each device writes one holding only its own changes, and `<book>.recall.json` is rebuilt
+// from all of them.
 //
 // The rules are `sync/recall.ts`, and this is their file I/O. The files sit beside the book's `.orbis` in
 // `!orbis-data/`, and move, are renamed and are deleted with the book through `SIDECAR_SUFFIX`. See

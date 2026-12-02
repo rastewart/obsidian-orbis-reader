@@ -27,11 +27,29 @@ const term = (selectedText: string, headword?: string): RecallCandidate => ({
 const passageAt = (cfiRange: string): RecallCandidate => ({ kind: 'passage', selectedText: 'x', cfiRange });
 
 describe('kindOf', () => {
-  it('is a term up to the longest headword, and a passage past it', () => {
-    expect(kindOf('obdurate', 4)).toBe('term');
-    expect(kindOf('to run out of', 4)).toBe('term');
-    expect(kindOf('  to   run out of  ', 4)).toBe('term');
-    expect(kindOf('The Peace of Westphalia ended the war', 4)).toBe('passage');
+  it('is a term up to five words, and a passage past them', () => {
+    expect(kindOf('obdurate')).toBe('term');
+    expect(kindOf('to run out of')).toBe('term');
+    expect(kindOf('  empire   state of the west  ')).toBe('term');
+    expect(kindOf('The Peace of Westphalia ended the war')).toBe('passage');
+  });
+
+  it('is a passage when it ends as a sentence does, however short', () => {
+    expect(kindOf('He left.')).toBe('passage');
+    expect(kindOf('Did he leave?')).toBe('passage');
+    expect(kindOf('“Leave it,” said Una.')).toBe('passage');
+    expect(kindOf('“Go now!”')).toBe('passage');
+    expect(kindOf('It was dark…')).toBe('passage');
+  });
+
+  it('is a term for one word, with or without a full stop', () => {
+    expect(kindOf('Rookhaven.')).toBe('term');
+    expect(kindOf('Mr.')).toBe('term');
+  });
+
+  it('is a term for a phrase with a comma or a colon after it', () => {
+    expect(kindOf('Miss Havisham,')).toBe('term');
+    expect(kindOf('the Thirty Years’ War:')).toBe('term');
   });
 });
 

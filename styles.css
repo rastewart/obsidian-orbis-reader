@@ -3882,6 +3882,10 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 .orbis-lookup-pron-btn.is-set {
   color: var(--text-accent);
 }
+/* The book's recall list already has this selection. Tinted for the same reason. */
+.orbis-lookup-recall-btn.is-set {
+  color: var(--text-accent);
+}
 /* Wrap rather than overflow when both labels are long (a narrow phone popup). */
 .orbis-lookup-actions {
   flex-wrap: wrap;
@@ -6887,6 +6891,68 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   padding: 0;
   background: none;
   border-radius: 0;
+}
+
+/* Recall list entry editor — opened from Look-up's Edit entry button. */
+.orbis-recall-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.orbis-recall-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.orbis-recall-label {
+  font-size: var(--orbis-font-12);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+.orbis-recall-hint,
+.orbis-recall-where {
+  font-size: var(--orbis-font-12);
+  color: var(--text-muted);
+}
+/* The book's own words, set off as a quotation: read-only, since they are the book's text. */
+.orbis-recall-sentence {
+  padding-left: 10px;
+  border-left: 2px solid var(--background-modifier-border);
+  font-style: italic;
+}
+.orbis-recall-source-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.orbis-recall-senses {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.orbis-recall-dictionary {
+  font-size: var(--orbis-font-12);
+  color: var(--text-faint);
+  margin-top: 4px;
+}
+.orbis-recall-sense {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.orbis-recall-sense input {
+  margin-top: 3px;
+  flex: none;
+}
+/* What review does with the entry, said once under the title. */
+.orbis-recall-intro {
+  color: var(--text-muted);
+}
+.orbis-recall-text {
+  width: 100%;
+  resize: vertical;
 }
 
 /* Pronunciation editor — the nested popup opened from the lookup popup's Pronunciation section. */

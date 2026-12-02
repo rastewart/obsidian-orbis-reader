@@ -1,9 +1,13 @@
 import { Notice } from 'obsidian';
 import { t } from '../../i18n';
+import type { RecallEntry } from '../../recall/recall-entry';
 import type { LookupSection, LookupWebDestination } from '../../settings';
 import { createOrbisPopup, renderTabRow, setBusy, setSvgIcon } from '../../ui-utils';
 import { LOOKUP_ICON } from '../AnnotationController';
 import type { ReaderContext } from '../ReaderContext';
+import type { RecallPlace } from '../recall/new-entry';
+import type { RecallAccess } from '../recall/RecallController';
+import { RECALL_GLYPH } from '../recall/recall-glyph';
 import { downloadFailedMessage } from '../tts/asset-integrity';
 import type { PreviewHandle } from '../tts/PiperEngine';
 import { glossarySvg } from '../tts/pronunciation-editor';
@@ -80,11 +84,15 @@ export class LookupController {
     private readonly sections: () => LookupSection[],
     private readonly destinations: () => LookupWebDestination[],
     private readonly speaker: LookupSpeaker,
-    private readonly pronunciations: PronunciationAccess
+    private readonly pronunciations: PronunciationAccess,
+    private readonly recall: RecallAccess
   ) {}
 
-  /** `onDismissed` runs when the dialog closes without leaving for a note or a search, so the marks bar comes back. */
-  async open(rawText: string, onDismissed?: () => void): Promise<void> {
+  /**
+   * `onDismissed` runs when the dialog closes without leaving for a note or a search, so the marks bar comes back.
+   * `place` is where the selection is in the book, which the recall list needs. Without it, there is no recall button.
+   */
+  async open(rawText: string, onDismissed?: () => void, place?: RecallPlace): Promise<void> {
     const term = (rawText || '').trim().replace(/\s+/g, ' ');
     if (!term) return;
     const shortTerm = term.length > 48 ? `${term.slice(0, 48)}…` : term;
@@ -108,7 +116,7 @@ export class LookupController {
       leaving = true;
       close();
     };
-    this.buildActions(popupEl, term);
+    this.buildActions(popupEl, term, place);
     const body = popupEl.createDiv({ cls: 'orbis-lookup-body' });
 
     for (const section of this.sections()) {
@@ -333,9 +341,10 @@ export class LookupController {
    * silence it. Narration is paused first and deliberately left paused — the user taps play when
    * they're ready (see docs/design/text-to-speech.md).
    */
-  private buildActions(popupEl: HTMLElement, term: string): void {
+  private buildActions(popupEl: HTMLElement, term: string, place: RecallPlace | undefined): void {
     const row = popupEl.createDiv({ cls: 'orbis-lookup-actions' });
     this.buildSpeakButton(row, term);
+    if (place) this.buildRecallButton(row, term, place);
     // Sits beside Speak, not in a section of its own: both act on how the WORD SOUNDS, and pairing
     // them is what makes it self-explanatory — you tap Speak, it comes out wrong, the fix is the
     // button next to the one you just pressed. A section separated by Definition reads as orphaned.
@@ -366,6 +375,75 @@ export class LookupController {
     btn.addEventListener('click', () => {
       const existing = this.pronunciations.find(term);
       this.pronunciations.openEditor(term, { say: existing?.say ?? '', enabled: existing?.enabled ?? true }, paint);
+    });
+  }
+
+  /**
+   * "Add to recall list" — one press saves the entry, and the button becomes "Edit entry". Tinted when the book's list
+   * already has it, as Pronunciation is when a respelling exists, and then it opens the entry instead of adding one.
+   *
+   * **It asks the dictionaries itself**, rather than waiting on the Definition section, because that section can be
+   * hidden in settings and the entry still wants the dictionary form and the senses. A book already parsed answers
+   * from memory, so the second question costs nothing.
+   *
+   * A press on a word no dictionary answered, or on a passage, also opens the editor, as the command does.
+   *
+   * With the book's switch for adding automatically on, an answer from a dictionary adds the entry as soon as it
+   * arrives, as if the button had been pressed, and the button says so by becoming "Edit entry".
+   */
+  private buildRecallButton(row: HTMLElement, term: string, place: RecallPlace): void {
+    const btn = row.createEl('button', { cls: 'orbis-lookup-speak orbis-lookup-recall-btn' });
+    const icon = btn.createSpan({ cls: 'orbis-lookup-speak-icon', attr: { 'aria-hidden': 'true' } });
+    setSvgIcon(icon, RECALL_GLYPH);
+    const label = btn.createSpan();
+    let entry: RecallEntry | null = null;
+    let hits: DictionaryResult[] = [];
+    let ready = false;
+    const paint = (): void => {
+      label.setText(entry ? t('recall.edit_entry') : t('recall.add'));
+      btn.toggleClass('is-set', !!entry);
+      btn.setAttribute('aria-label', entry ? t('recall.edit_tip') : t('recall.add_tip'));
+      // Busy, not disabled — see `setBusy`.
+      setBusy(btn, !ready);
+    };
+    const refind = async (): Promise<void> => {
+      entry = await this.recall.find(term, place, hits[0]?.headword);
+      paint();
+    };
+    paint();
+    void (async () => {
+      try {
+        hits = wordCount(term) <= maxDictionaryWords() ? await this.lookUpWord(term) : [];
+        entry = await this.recall.find(term, place, hits[0]?.headword);
+        if (!entry && hits.length && (await this.recall.addsAutomatically())) {
+          entry = await this.recall.add(term, place, hits, true);
+        }
+      } catch (err) {
+        this.ctx.debug(`recall: look-up button — ${String(err)}`, 'annot');
+      }
+      ready = true;
+      paint();
+    })();
+    btn.addEventListener('click', () => {
+      if (!ready) return; // still asking the dictionaries; the press is declined rather than the button disabled
+      if (entry) {
+        this.recall.openEditor(entry, () => void refind());
+        return;
+      }
+      ready = false;
+      paint();
+      void (async () => {
+        try {
+          entry = await this.recall.add(term, place, hits, false);
+          // With no definition from a dictionary, a word needs the reader's own and a passage its question.
+          if (!entry.senses.length) this.recall.openEditor(entry, () => void refind());
+        } catch (err) {
+          this.ctx.debug(`recall: could not add — ${String(err)}`, 'annot');
+          new Notice(t('recall.save_failed'));
+        }
+        ready = true;
+        paint();
+      })();
     });
   }
 

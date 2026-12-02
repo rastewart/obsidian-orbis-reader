@@ -1447,7 +1447,8 @@ export class AnnotationController {
       const range = pendingRange?.cloneRange();
       hidePicker();
       doc.defaultView?.getSelection()?.removeAllRanges();
-      if (text) this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })));
+      const place = range && { range, cfiRange: this.rangeCfi(range, sectionIndex) };
+      if (text) this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })), place ?? undefined);
     });
 
     // Delete button — visible only in edit mode. A trash icon (not an '×') so it clearly reads as
@@ -1683,6 +1684,13 @@ export class AnnotationController {
    *
    * Returns false when there is nothing to mark, which leaves the key to whatever else it was bound to.
    */
+  /** The selection the bar is open on, with its place in the book, for a command that acts on it. Null when none. */
+  selectionPlace(): { text: string; range: Range; cfiRange: string } | null {
+    const target = this.quickTarget;
+    if (!target) return null;
+    return { text: target.text, range: target.range, cfiRange: this.rangeCfi(target.range, target.sectionIndex) };
+  }
+
   applyQuickMark(index: number): boolean {
     const mark = this.barMarks()[index - 1];
     if (!mark) return false;
@@ -2095,7 +2103,8 @@ export class AnnotationController {
         const range = selRange?.cloneRange();
         this.hideHighlightDrawer();
         doc.defaultView?.getSelection()?.removeAllRanges();
-        this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })));
+        const place = range && { range, cfiRange: this.rangeCfi(range, sectionIndex) };
+        this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })), place ?? undefined);
       });
     }
 

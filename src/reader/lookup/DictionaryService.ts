@@ -193,10 +193,18 @@ export class DictionaryService {
   /** Senses for `word` (trying inflection variants), or null if this dictionary isn't downloaded or has no
    *  matching entry. */
   async define(word: string): Promise<DictionarySense[] | null> {
+    return (await this.entry(word))?.senses ?? null;
+  }
+
+  /**
+   * The entry that answered `word`: which of its inflection variants is the headword, and its senses. The recall
+   * list keeps the headword, so *running* and *runs* are one entry for *run*.
+   */
+  async entry(word: string): Promise<{ headword: string; senses: DictionarySense[] } | null> {
     if (!(await this.ensureLoaded()) || !this.entries) return null;
     for (const candidate of lookupCandidates(word)) {
       const senses = this.entries.get(candidate);
-      if (senses?.length) return senses;
+      if (senses?.length) return { headword: candidate, senses };
     }
     return null;
   }
@@ -205,6 +213,8 @@ export class DictionaryService {
 /** What one dictionary had to say about a word — a tab in the Look-up panel. */
 export interface DictionaryResult {
   service: DictionaryService;
+  /** Which form of the word this dictionary had an entry for, lower-cased: *run* for *running*. */
+  headword: string;
   senses: DictionarySense[];
 }
 
@@ -255,13 +265,13 @@ export class Dictionaries {
       // Asked before the book is opened, because opening it means parsing 21 MB. A term with more words than the
       // longest headword cannot match, and that is knowable from the source rather than from the file.
       if (words > service.source.maxWords) continue;
-      let senses: DictionarySense[] | null;
+      let found: { headword: string; senses: DictionarySense[] } | null;
       try {
-        senses = await service.define(word);
+        found = await service.entry(word);
       } catch {
-        senses = null;
+        found = null;
       }
-      if (senses?.length) out.push({ service, senses });
+      if (found?.senses.length) out.push({ service, ...found });
     }
     return out;
   }

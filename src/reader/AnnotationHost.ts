@@ -1,4 +1,5 @@
 import type { AnnotationPreset } from '../annotation-presets';
+import type { RecallPlace } from './recall/new-entry';
 /**
  * The narrow host contract the annotation collaborators (`BookmarkController`, and
  * later `AnnotationController` for highlights/notes) need from `OrbisReaderView` —
@@ -20,8 +21,8 @@ export interface AnnotationHost {
   /** Bounce the flow attribute to force Foliate to reflow adjacent sections at the new width. */
   reloadAdjacentSections(): void;
   /** Look up the selected text (dictionary/vault/web) — opens the lookup popup. `onDismissed` runs when it is closed
-   *  without leaving for a note or a search. */
-  lookUp(text: string, onDismissed?: () => void): void;
+   *  without leaving for a note or a search. `place` is where the selection is, for the recall list. */
+  lookUp(text: string, onDismissed?: () => void, place?: RecallPlace): void;
   /** Open the annotation-preset manager on This book — the reader's own marks. Routed through the host
    *  rather than imported here so the controller keeps its one-way dependency on the view's surface.
    *  `onClosed` runs when the manager closes: the mark list uses it to come back. */

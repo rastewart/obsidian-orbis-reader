@@ -39,6 +39,7 @@ import { toggleNoteWriting } from './reader/DebugLog';
 import { resetListenFirstRun } from './reader/tts/listen-first-run';
 import { createPronunciationStore } from './reader/tts/pronunciation-service';
 import { systemVoiceReport } from './reader/tts/WebSpeechEngine';
+import { registerRecallCommands } from './recall/recall-commands';
 import type { DisplayStyle } from './settings';
 import {
   DISPLAY_DEFAULTS,
@@ -1434,4 +1435,5 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
 
   // The commands that stand in for a menu or a settings page. See docs/design/palette-commands.md.
   registerPaletteCommands(plugin);
+  registerRecallCommands(plugin);
 }

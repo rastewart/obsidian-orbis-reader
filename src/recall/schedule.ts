@@ -44,8 +44,8 @@ export function standing(entryId: string, reviews: readonly RecallReview[]): Rec
 /**
  * When the entry is next due, as a time. An entry never reviewed is due at once, which is time 0.
  *
- * An entry in box *n* is due 2<sup>*n*−1</sup> days after its last review: one day in box 1, two in box 2, four in
- * box 3.
+ * An entry in box *n* is due 2<sup>*n*−1</sup> days after its last review. That is one day in box 1, two in box 2 and
+ * four in box 3.
  */
 export function dueAt(entryId: string, reviews: readonly RecallReview[]): number {
   const { box, lastReviewed } = standing(entryId, reviews);

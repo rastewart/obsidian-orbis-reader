@@ -84,16 +84,32 @@ function words(text: string): number {
 }
 
 /**
- * Whether a selection makes a word or phrase, or a passage: a passage is longer than any dictionary headword.
- *
- * `maxWords` is Look-up's `maxDictionaryWords()`, passed in so this stays free of the dictionary list.
+ * The most words a word or phrase in the recall list has. Webster's 1913's longest headword is 5 words. WordNet has
+ * longer ones, up to 11, but a selection of 6 to 11 words is nearly always a sentence or part of one, not a name for
+ * something.
  */
-export function kindOf(selectedText: string, maxWords: number): RecallKind {
-  return words(selectedText) > maxWords ? 'passage' : 'term';
+export const MOST_TERM_WORDS = 5;
+
+/** Ends as a sentence does, with `.`, `?`, `!` or `…`, and any closing quotation marks or brackets after it. */
+const SENTENCE_END = /[.?!…]["'”’)\]]*$/;
+
+/**
+ * Whether a selection makes a word or phrase, or a passage.
+ *
+ * - **Past `MOST_TERM_WORDS` words, a passage.**
+ * - **Ending as a sentence does, a passage too**, however short, such as *He left.* A sentence is something to recall
+ *   with a question, not to define.
+ * - **One word is always a word**, with or without a full stop. A selection dragged one character too far takes the
+ *   full stop after *Rookhaven*, and *Mr.* ends in one.
+ */
+export function kindOf(selectedText: string): RecallKind {
+  const n = words(selectedText);
+  if (n > MOST_TERM_WORDS) return 'passage';
+  return n > 1 && SENTENCE_END.test(selectedText.trim()) ? 'passage' : 'term';
 }
 
 /**
- * The words of an entry no dictionary knows, as they are compared: lower-cased, with spaces collapsed, quotation
+ * The words of an entry no dictionary knows, as they are compared. They are lower-cased, with spaces collapsed, quotation
  * marks and other punctuation around them taken off, and a final possessive `'s` dropped.
  *
  * **The possessive goes** because the search for every place an entry appears finds *Pip's* for *Pip*, so looking up

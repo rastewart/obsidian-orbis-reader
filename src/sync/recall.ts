@@ -1,10 +1,10 @@
 // A book's recall list, kept per device and rebuilt into its `<book>.recall.json`.
 //
-// Pure: records in, a book's recall list out. Nothing here touches a vault, so every case in
+// Pure. Records go in, and a book's recall list comes out. Nothing here touches a vault, so every case in
 // docs/design/look-up-recall-list.md is a test before it is a device test.
 //
 // The records are the sync engine's own (`SyncRecord`, `compareVersions`, `newestOf`), and the rules are Book
-// annotation sync's: the newest record for each id wins, a winning deletion removes the entry, and the same inputs in
+// annotation sync's. The newest record for each id wins, a winning deletion removes the entry, and the same inputs in
 // any order give the same file. The recall files are separate from the marks files, so the versions already released
 // never meet these record kinds.
 

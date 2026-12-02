@@ -146,6 +146,27 @@ export const paletteCommandTests: E2eTest[] = [
       const note = await page.run(popupShown, 3000);
       expect(!!note?.lines.includes('Add note'), `add note opened ${JSON.stringify(note?.lines[0] ?? null)}`);
       await dismissDialogs(page);
+
+      // The recall list: the command adds the sentence, and Look up on the same sentence then offers its entry. This
+      // vault has no dictionaries, so the sentence is saved with no meaning and its editor opens for one.
+      await page.run(runCommand, ID('select-sentence'));
+      await sleep(500);
+      await page.run(runCommand, ID('add-selection-to-recall-list'));
+      const editor = await page.run(popupShown, 3000);
+      expect(
+        !!editor?.lines.includes('Edit recall entry'),
+        `add selection to recall list opened ${JSON.stringify(editor?.lines[0] ?? null)}`
+      );
+      await dismissDialogs(page);
+      // Adding leaves the sentence selected, so Look up opens on the same one.
+      await page.run(runCommand, ID('look-up-selection'));
+      let buttons: string[] = [];
+      for (let wait = 0; wait < 20 && !buttons.includes('Edit recall entry'); wait++) {
+        buttons = (await page.run(popupShown, 3000))?.buttons ?? [];
+        await sleep(150);
+      }
+      expect(buttons.includes('Edit recall entry'), `look up on an entry offered ${JSON.stringify(buttons)}`);
+      await dismissDialogs(page);
     },
   },
 ];

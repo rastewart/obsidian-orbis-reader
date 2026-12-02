@@ -42,18 +42,22 @@ remember it.*
 | A name | *Miss Havisham* |
 | A passage, such as a fact | *The Peace of Westphalia ended the Thirty Years' War in 1648.* |
 
-The interface and the guide say **entry** wherever they need one item, as in the editor's title **Edit entry**,
+The interface and the guide say **entry** wherever they need one item, as in the editor's title **Edit recall entry**,
 *Delete this entry?* and *12 entries due*. *Term* and *word* would be wrong for half of what the list holds. A guide
 sentence about what a reader selects says "a word, phrase or passage", as the Look-up page already says "a word or
 phrase".
 
-**A passage is an entry longer than any dictionary headword**, which Look-up already knows as `maxDictionaryWords`.
-Anything up to that length is a word or phrase. The difference decides how an entry is matched (see
+**A passage is a selection of more than five words, or of more than one word that ends as a sentence does**, with
+`.`, `?`, `!` or `…`, and any closing quotation mark after it. Anything else is a word or phrase. Five is the longest
+headword in Webster's 1913. WordNet has longer ones, up to eleven words, but a selection of six to eleven words is
+nearly always a sentence or part of one, and a sentence is something to recall with a question, not to define. One
+word with a full stop after it stays a word, since a selection dragged one character too far takes the full stop, and
+*Mr.* ends in one. The rule is `kindOf` in `recall/recall-entry.ts`. The difference decides how an entry is matched (see
 [One entry for one thing in a book](#one-entry-for-one-thing-in-a-book)), which cards it can make (see
 [Reviewing](#reviewing)), and that only the reader can write a passage's question (see
 [The entry editor](#the-entry-editor)).
 
-**Which it is is decided when the entry is made, and stored.** If a later dictionary had longer headwords, an entry
+**Which it is is decided when the entry is made, and stored.** If the rule changed in a later version, an entry
 worked out again each time it was read could turn from a passage into a phrase, and how it is matched and which cards
 it makes would change under the reader.
 
@@ -88,12 +92,12 @@ twice in two ways would be hard to read. A later version could add a quiet under
 
 ### From Look-up
 
-The Look-up dialog's action row gains an **Add to recall list** button beside **Speak** and **Pronunciation**. It
+The Look-up dialog's action row gains an **Add recall entry** button beside **Speak** and **Pronunciation**. It
 works as **Pronunciation** does. It is tinted when the book already has the entry, and then it opens the entry
 instead of adding it.
 
 **One press saves, and editing comes after.** Pressing the button saves the entry at once and changes the button to
-**Edit entry**. Checking senses and writing a question or notes happen in the entry editor, opened from that button
+**Edit recall entry**. Checking definitions and writing one's own, or a passage's question, happen in the entry editor, opened from that button
 or from the recall list. Two reasons:
 
 - On a phone, a web destination sends the reader to the browser. An entry that was only a draft inside the Look-up
@@ -119,19 +123,49 @@ One press saves:
 The command **Add selection to recall list** does the same from the keyboard, without opening the dialog. It asks the
 dictionaries itself, as the dialog does.
 
+**An entry no dictionary answered opens the editor once it is saved**, from the button or the command. A word then has
+no definition until the reader writes one. A passage, which the dictionaries are not asked about, always opens it, for
+its question. A word a dictionary answered is complete as it is, so the command only says it was added. Cancel in the
+editor leaves the entry saved.
+
 ### The entry editor
 
-A dialog made with `createOrbisPopup`, as the note editor is:
+A dialog made with `createOrbisPopup`, as the note editor is. A line under the title says what review does with the
+entry, so each field explains itself without a description of its own:
+
+- For a word or phrase: *In review, you'll see this entry and try to recall its definition, or see the definition and
+  recall the entry.*
+- For a passage: *In review, you'll see your question and try to recall the passage.*
+
+The front of a card comes first and the back after it. A word is its own front, so its dialog starts with the entry. A
+passage's front is its question, so its dialog starts there.
+
+A word or phrase:
 
 | Part | What it does |
 |---|---|
 | **Entry** | The words on the card. It starts as the dictionary form, or as the selection when no dictionary answered. The reader can change it, for example to *to run out of* from *ran out of* |
-| **Question** | Optional. A question the entry answers, such as *What ended the Thirty Years' War?* For a passage, it is what makes a card possible |
-| **Saved from** | The sentence the entry was saved from, with a link that goes to it in the book. Read-only, since it is the book's text |
-| **In this book** | How many times the entry appears in the book, and where it first does, with a link. From [Every place it appears](#every-place-it-appears). Absent for a passage |
-| **Meaning** | Each sense saved, grouped by dictionary, each with a checkbox. The senses checked are the ones on the cards. Absent when no dictionary answered |
-| **Notes** | The reader's own text, as Markdown. For what a translation site said, a pasted web result, who a character is, or a mnemonic |
+| **Definition** | Each sense saved, grouped by dictionary, each with a checkbox, then **Your definition**, a box for the reader's own. The senses checked and the reader's own are the back of the cards. With no senses, it says *No dictionary entry*, or *No dictionaries downloaded* on a device without them. When no sense is checked and the reader wrote none, a hint says the entry won't be reviewed without one. Unchecking every sense is allowed, for a word no dictionary sense fits |
+| **Saved from** | The sentence the entry was saved from, with **Show in book**, which goes to it and flashes it as a landing from search does. Read-only, since it is the book's text |
+| **In this book** | How many times the entry appears in the book, and where it first does, with a link. From [Every place it appears](#every-place-it-appears) |
 | **Delete** | Deletes the entry, with its review history |
+
+A passage:
+
+| Part | What it does |
+|---|---|
+| **Question** | The front of its card. While it is empty, a hint says the passage won't be reviewed without one |
+| **Passage** | The passage, in a box several lines tall. The reader can trim it to the part worth remembering |
+| **Extra context** | Optional. The reader's own text, shown under the passage on the back of the card, such as who is speaking or what just happened |
+| **Saved from** | Where the passage is, with **Show in book**. The sentence around it is shown only when it differs from the passage, since it is nearly always the passage itself |
+| **Delete** | Deletes the entry, with its review history |
+
+**A word or phrase has no question.** It is its own prompt, and the Reverse card already asks the other way, from the
+definition to the entry. For a name, the reader's own definition makes that card: *town by the weir where Nell grew
+up* → **Marrowgate**. A question would ask the same thing a second time. A word saved with a question before this was
+decided keeps it, and the dialog shows the field after **Saved from** so it can be changed or cleared.
+
+**The reader's own definition and a passage's extra context are one field**, `notes`, named for what it holds in each.
 
 **A passage needs a question.** A word is its own prompt. The card shows *obdurate*, and the reader recalls what it
 means. A passage gives no prompt. Its front and its back would both be the passage, and that tests nothing. The
@@ -159,7 +193,7 @@ until the reader remembered to turn it off.
 - **Stored with the book**, in its recall files (see
   [Where the recall list is stored](#where-the-recall-list-is-stored)), so it follows the book to the reader's other
   devices.
-- **Look-up shows that it happened.** The button changes to **Edit entry** as soon as the dictionary answers, as it
+- **Look-up shows that it happened.** The button changes to **Edit recall entry** as soon as the dictionary answers, as it
   does after a press. Without that, a reader who has forgotten the switch is on cannot tell why the list keeps
   growing.
 
@@ -335,13 +369,13 @@ interface RecallEntry {
   kind: 'term' | 'passage';
   /** The dictionary form that answered, lower-cased. Absent when no dictionary answered. */
   headword?: string;
-  /** The reader's question, for an entry that is not its own prompt, such as a passage. */
+  /** The reader's question, for a passage, which is not its own prompt. */
   question?: string;
   /** Where in the book the entry was saved. Other places are in the index files (see "Every place it appears"). */
   source: RecallSource;
   /** The senses the reader kept, copied from the dictionaries. */
   senses: RecallSense[];
-  /** The reader's own text, as Markdown. */
+  /** The reader's own text, as Markdown: a word's own definition, or a passage's extra context. */
   notes?: string;
   /** `new` only for an entry added automatically and not yet kept. */
   state: 'new' | 'kept';
@@ -372,7 +406,7 @@ interface RecallSense {
 Whether an entry is a passage is stored in `kind` (see [Entries](#entries)).
 
 **An entry with nothing to ask is kept but not reviewed**, such as a passage without a question, or a name with no
-senses and no notes. The list shows it with a prompt to add what it lacks.
+senses checked and no definition of the reader's own. The list shows it with a prompt to add what it lacks.
 
 ---
 
@@ -517,11 +551,11 @@ pixels wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets abo
 
 | Card | Front | Back | Offered when |
 |---|---|---|---|
-| **Meaning** | The entry | The checked senses and the notes | It is a word or phrase with senses or notes |
-| **Reverse** | The checked senses | The entry | It is a word or phrase with senses |
+| **Meaning** | The entry | The checked senses and the reader's own definition | It is a word or phrase with either |
+| **Reverse** | The checked senses and the reader's own definition | The entry | It is a word or phrase with either |
 | **Blank** | A sentence the entry appears in, with its words replaced by a gap | The sentence whole, then the senses | A sentence before the reading position has the entry's words as at most about half of it |
 | **Choice** | The entry and four meanings, one of them right | Right or wrong, then the senses | It has senses, and the book has at least four entries with senses |
-| **Question** | The reader's question | The entry, its sentence and the notes | It has a question |
+| **Question** | The reader's question | The entry, then the reader's own text | It has a question, which only a passage is given |
 
 - **The Blank card is the best of them.** It asks about the words in a sentence from the book, and it costs the
   reader nothing to make:
@@ -598,7 +632,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 
 | Command | When it is offered |
 |---|---|
-| **Add selection to recall list** | Text is selected in the book |
+| **Add selection to recall list** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
 | **Open Recall list tab** | A book is open |
 | **Review this book's recall list** | A book is open and has entries due |
 | **Review recall list** | Always; it opens the Recall list view across books |
@@ -628,7 +662,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | Saving | One press saves; editing after | Nothing lost on a trip to the browser; adding automatically is the same path |
 | Where stored | Files of its own per book, beside the `.orbis`, one per device and one rebuilt from them, through Book annotation sync's way of carrying changes | Released versions cannot delete it, nothing else is rewritten, and it moves with the book with no setup. Vault-wide would need Multi-device sync turned on. One file per entry would cost files and make sync no finer |
 | Add automatically | A switch per book, off until turned on; only what a dictionary answered; new until kept | Whether a book is worth collecting from depends on the book. Look-up is also used for names, places and searches |
-| Words and passages | A passage is longer than any dictionary headword (`maxDictionaryWords`), decided when the entry is made and stored | A number Look-up already has. Stored, so a later dictionary cannot change what an entry is |
+| Words and passages | A passage is more than five words, or more than one word ending as a sentence does, decided when the entry is made and stored | A sentence is recalled with a question, not defined. Stored, so a later change to the rule cannot change what an entry is |
 | Matching | Dictionary form; else the words, ignoring capitals and a final *'s*; a passage by place | Each is the natural "same" for what was selected. Dropping *'s* agrees with the search, which finds *Pip's* for *Pip* |
 | The same thing again | Opens the entry, which keeps only the sentence saved with it | The other places come from the search of the book |
 | Every place an entry appears | Found once, in one pass in the background, and kept in an index file per device that every device reads | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
@@ -701,7 +735,7 @@ stays a passage.
    book in one leaves them as orphans. Nothing is deleted, but the release notes should say so, and a later version
    might find files left behind and offer to reattach them.
 2. Whether the Look-up dialog survives a trip to the browser and back, on iOS and Android. Saving at once makes this
-   matter less, but the dialog's own state (the **Edit entry** button) depends on it.
+   matter less, but the dialog's own state (the **Edit recall entry** button) depends on it.
 3. The size of a typical entry with its senses, Webster's especially, of a `<book>.recall.json` with 300 entries and
    a year of reviews, and of an index file for a book with 300 entries.
 4. Whether the sentence can always be found, for a selection in a footnote, a table or a heading, or one across a
