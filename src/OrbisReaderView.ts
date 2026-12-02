@@ -133,6 +133,7 @@ import { TtsController } from './reader/TtsController';
 import type { LiveVoiceOverride, TtsHost, VoiceInfo } from './reader/TtsHost';
 import { observeTheme } from './reader/theme-watch';
 import { type PassageEntry, tocEntryAt } from './reader/toc-entry';
+import { DISPLAY_STYLE_GLYPH, FOCUS_GLYPH, TOC_GLYPH } from './reader/toolbar-icons';
 import { installToolbarKeys } from './reader/toolbar-keys';
 import { setReaderBottomSpace } from './reader/top-space';
 import { orbisVoiceAsker } from './reader/tts/FirstVoiceModal';
@@ -3832,10 +3833,7 @@ export class OrbisReaderView
     // ☰ Contents / Search / Saved
     this.tocBtn = toolbarLeft.createEl('button', { cls: 'orbis-toc-btn' });
     this.tocBtn.setAttribute('aria-label', t('toolbar.navigator'));
-    setSvgIcon(
-      this.tocBtn,
-      '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="2.5" rx="1.25"/><rect x="3" y="10.75" width="18" height="2.5" rx="1.25"/><rect x="3" y="17.5" width="18" height="2.5" rx="1.25"/></svg>'
-    );
+    setSvgIcon(this.tocBtn, TOC_GLYPH);
 
     // Search — toggles the standalone search bar
     this.search.buildToolbarButton(toolbarLeft);
@@ -3860,10 +3858,7 @@ export class OrbisReaderView
     });
     this.displayStyleBtn.setAttribute('aria-label', t('toolbar.display_style'));
     this.displayStyleBtn.setAttribute('aria-expanded', 'false');
-    setSvgIcon(
-      this.displayStyleBtn,
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>'
-    );
+    setSvgIcon(this.displayStyleBtn, DISPLAY_STYLE_GLYPH);
 
     // Display Style Menu
     void import('./display-menu').then((m) => m.buildDisplayMenu(this, toolbar));
@@ -3885,10 +3880,7 @@ export class OrbisReaderView
     // Focus button
     this.focusBtn = toolbarRight.createEl('button', { cls: 'orbis-ctrl-btn' });
     this.focusBtn.setAttribute('aria-label', t('toolbar.focus_mode'));
-    setSvgIcon(
-      this.focusBtn,
-      '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3"/><path d="M16 3h3a2 2 0 012 2v3"/><path d="M21 16v3a2 2 0 01-2 2h-3"/><path d="M8 21H5a2 2 0 01-2-2v-3"/></svg>'
-    );
+    setSvgIcon(this.focusBtn, FOCUS_GLYPH);
     this.focusBtn.addEventListener('click', () => this.toggleFocusMode());
 
     // Debug button

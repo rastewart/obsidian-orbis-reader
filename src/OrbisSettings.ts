@@ -72,6 +72,14 @@ import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionarySer
 import type { DictionarySource } from './reader/lookup/dictionary-sources';
 import { allBooksBaseRoot } from './reader/record-paths';
 import { positionModeOf } from './reader/stats-math';
+import {
+  BOOKMARK_GLYPH,
+  DISPLAY_STYLE_GLYPH,
+  FOCUS_GLYPH,
+  NOTE_ICONS_GLYPH,
+  SEARCH_GLYPH,
+  TOC_GLYPH,
+} from './reader/toolbar-icons';
 import { downloadFailedMessage } from './reader/tts/asset-integrity';
 import { orbisVoiceAsker } from './reader/tts/FirstVoiceModal';
 import {
@@ -233,25 +241,6 @@ function describeField(fields: readonly FieldDefinition[], field: FieldDefinitio
   if (values > 0) parts.push(t('properties_page.values_count', { count: String(values) }));
   return parts.join(' · ') || field.key;
 }
-
-// The glyphs beside the toolbar button switches on the settings page, so a row shows the button it hides or shows.
-// Where the toolbar draws a glyph from code, the row takes the same one rather than a copy (`annotationsSvg()` and
-// `HEADPHONES_SVG` in `toolbarItems`), since a row showing a different glyph from its button is worse than no glyph.
-//
-// One constant each rather than a map, so that Biome reports a glyph no row uses (`noUnusedVariables`) and the
-// compiler reports a misspelled one. A map's unused keys go unreported, and five of them once did.
-const TOC_GLYPH =
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="2.5" rx="1.25"/><rect x="3" y="10.75" width="18" height="2.5" rx="1.25"/><rect x="3" y="17.5" width="18" height="2.5" rx="1.25"/></svg>';
-const SEARCH_GLYPH =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>';
-const BOOKMARK_GLYPH =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-3.5L5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></svg>';
-const DISPLAY_STYLE_GLYPH =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
-const NOTE_ICONS_GLYPH =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
-const FOCUS_GLYPH =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3"/><path d="M16 3h3a2 2 0 012 2v3"/><path d="M21 16v3a2 2 0 01-2 2h-3"/><path d="M8 21H5a2 2 0 01-2-2v-3"/></svg>';
 
 /**
  * A settings page that renders one of the imperative page builders.
