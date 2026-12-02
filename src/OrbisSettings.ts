@@ -237,14 +237,13 @@ function describeField(fields: readonly FieldDefinition[], field: FieldDefinitio
 /**
  * The glyph beside each toolbar button's switch on the settings page, so a row shows the button it hides or shows.
  *
- * A row wearing a different picture from its button is worse than no picture, so where the toolbar draws a glyph from
+ * A row showing a different glyph from its button is worse than no glyph, so where the toolbar draws a glyph from
  * code, the row takes the same one rather than a copy (`annotations` and `listen` below).
  */
 const TOOLBAR_BUTTON_SVGS: Record<string, string> = {
-  // Shared with the toolbar button itself rather than copied, so the two can never drift apart.
   annotations: annotationsSvg(),
-  // Likewise: the reader's Listen button wears this, and so do the two recordings dialogs. A row here with no glyph
-  // would read as an oversight beside nine rows that have one.
+  // The reader's Listen button shows this glyph, and so do the two recordings dialogs. A row here with no glyph would
+  // read as an oversight beside nine rows that have one.
   listen: HEADPHONES_SVG,
   toc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="2.5" rx="1.25"/><rect x="3" y="10.75" width="18" height="2.5" rx="1.25"/><rect x="3" y="17.5" width="18" height="2.5" rx="1.25"/></svg>',
   search:

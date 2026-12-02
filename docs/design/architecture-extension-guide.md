@@ -133,7 +133,7 @@ the owning collaborator. Add the display string to `src/i18n/en.ts`. See the
 Toolbar buttons are built in the view's toolbar builder (respect `applyToolbarVisibility`
 and any `showXxxButton` setting). A new **panel tab** goes through `ReaderPanels`
 (`src/reader/ReaderPanels.ts`), `panel-utils.ts` (`PanelTabId`, `ALL_PANEL_TAB_IDS`) and a
-glyph in `panel-tab-icons.ts`. Every tab is always shown, since the tabs cannot be hidden.
+glyph in `panel-tab-icons.ts`. Every tab is always shown, and there is no switch to hide one.
 If the tab renders data owned by another collaborator, have `ReaderPanels` delegate to it
 (that's why it holds sibling refs) rather than duplicating the data.
 
