@@ -6,7 +6,7 @@
  * Listen and Annotations buttons take theirs from `system-glyphs.ts`, which their dialogs share.
  */
 
-/** Navigator. A bulleted list, distinct from the panel's own Contents tab glyph. */
+/** Navigator. Three plain bars, distinct from the bulleted list on the panel's own Contents tab. */
 export const TOC_GLYPH =
   '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="2.5" rx="1.25"/><rect x="3" y="10.75" width="18" height="2.5" rx="1.25"/><rect x="3" y="17.5" width="18" height="2.5" rx="1.25"/></svg>';
 
