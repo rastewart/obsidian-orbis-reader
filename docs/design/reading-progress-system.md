@@ -11,7 +11,15 @@ Progress data for each epub lives in `!orbis-data/` adjacent to the book file:
   <book>.orbis                           — main data: highlights, notes, bookmarks, reading stats, notes files index
   <book>.pages.json                      — pages cache (expensive to rebuild)
   <book>.location.<deviceId>.json        — per-device location record (one per device)
+  <book>.marks.<deviceId>.json           — per-device changes to marks and notes, rebuilt into the .orbis
+  <book>.recall.<deviceId>.json          — per-device changes to the recall list and its reviews
+  <book>.recall.json                     — the recall list, rebuilt from every device's recall file
+  <book>.recall-index.<deviceId>.json    — per-device index of every place each recall entry appears
 ```
+
+The marks files are described in [Book annotation sync](book-annotation-sync.md), and the recall files in the
+[Recall list](look-up-recall-list.md#where-the-recall-list-is-stored). A book with no recall list has none of its
+files.
 
 **`<book>` is the book's whole file name, extension included** (`sidecarStem` in `src/sidecar-names.ts`):
 `sample.epub` writes `sample.epub.orbis`. Each format of a book keeps its own sidecars, because a position in one

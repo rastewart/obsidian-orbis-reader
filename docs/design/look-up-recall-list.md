@@ -53,6 +53,10 @@ Anything up to that length is a word or phrase. The difference decides how an en
 [Reviewing](#reviewing)), and that only the reader can write a passage's question (see
 [The entry editor](#the-entry-editor)).
 
+**Which it is is decided when the entry is made, and stored.** If a later dictionary had longer headwords, an entry
+worked out again each time it was read could turn from a passage into a phrase, and how it is matched and which cards
+it makes would change under the reader.
+
 ---
 
 ## Separate from marks and notes
@@ -189,11 +193,14 @@ adding a second. And the Look-up button can show, tinted, that it is already the
 | Selected | Matches an entry with | Example |
 |---|---|---|
 | A word or phrase a dictionary knows | The same dictionary form | *running* and *runs* match *run*; *mercies* matches *mercy* |
-| A word, phrase or name no dictionary knows | The same words, ignoring capitals, extra spaces and quotation marks around them | *Miss Havisham* matches *miss havisham*, but *Miss Havisham's* does not |
+| A word, phrase or name no dictionary knows | The same words, ignoring capitals, extra spaces, quotation marks around them and a final *'s* | *Miss Havisham*, *miss havisham* and *Miss Havisham's* are one entry |
 | A passage | An overlapping place in the book | Two selections of one passage, a few words apart at either end, are one entry |
 
 - Look-up's stemmer is simple. It handles plurals and *-ing*, *-ed* and *-ly*, not irregular forms, so *ran* is a
   separate entry from *run*. The reader can merge them by hand later if that is worth building.
+- A final *'s* is dropped because the search for every place an entry appears finds *Pip's* for *Pip* (see
+  [Every place it appears](#every-place-it-appears)). Looking up the possessive opens the entry the search already
+  treats as the same.
 - A passage is matched by place because a reader is unlikely to select exactly the same words twice, while two
   selections of one passage cover the same spot.
 - **A match adds nothing.** The entry keeps only the sentence saved with it. Every other place it appears in the
@@ -324,6 +331,8 @@ interface RecallEntry {
   id: string;
   /** The words on the card, which are the dictionary form, the selection, or what the reader typed. */
   text: string;
+  /** A word or phrase, or a passage, decided when the entry is made. */
+  kind: 'term' | 'passage';
   /** The dictionary form that answered, lower-cased. Absent when no dictionary answered. */
   headword?: string;
   /** The reader's question, for an entry that is not its own prompt, such as a passage. */
@@ -360,7 +369,7 @@ interface RecallSense {
 }
 ```
 
-Whether an entry is a passage is worked out from the words selected, not stored.
+Whether an entry is a passage is stored in `kind` (see [Entries](#entries)).
 
 **An entry with nothing to ask is kept but not reviewed**, such as a passage without a question, or a name with no
 senses and no notes. The list shows it with a prompt to add what it lacks.
@@ -444,6 +453,10 @@ interface RecallReview {
 of kind `recallReviews` in its recall file. The rebuilt `<book>.recall.json` holds every device's reviews together,
 as the `.orbis` holds every device's reading-speed samples. Two devices reviewing while apart both count, and no
 review overwrites another.
+
+**A deleted entry's reviews go in two steps.** The rebuild leaves out the reviews of any entry that no longer exists,
+at once. Each device then drops them from its own `recallReviews` record when it next saves, since a device writes
+only its own record. Discarding a new entry works the same way.
 
 **Saved at the end of a review**, not after each card. Saving after each card would rewrite the device's recall file
 once per answer, and the sync tool would upload it each time. A review left unfinished saves what was answered when
@@ -615,8 +628,8 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | Saving | One press saves; editing after | Nothing lost on a trip to the browser; adding automatically is the same path |
 | Where stored | Files of its own per book, beside the `.orbis`, one per device and one rebuilt from them, through Book annotation sync's way of carrying changes | Released versions cannot delete it, nothing else is rewritten, and it moves with the book with no setup. Vault-wide would need Multi-device sync turned on. One file per entry would cost files and make sync no finer |
 | Add automatically | A switch per book, off until turned on; only what a dictionary answered; new until kept | Whether a book is worth collecting from depends on the book. Look-up is also used for names, places and searches |
-| Words and passages | A passage is longer than any dictionary headword (`maxDictionaryWords`) | A number Look-up already has |
-| Matching | Dictionary form; else the words, ignoring capitals; a passage by place | Each is the natural "same" for what was selected |
+| Words and passages | A passage is longer than any dictionary headword (`maxDictionaryWords`), decided when the entry is made and stored | A number Look-up already has. Stored, so a later dictionary cannot change what an entry is |
+| Matching | Dictionary form; else the words, ignoring capitals and a final *'s*; a passage by place | Each is the natural "same" for what was selected. Dropping *'s* agrees with the search, which finds *Pip's* for *Pip* |
 | The same thing again | Opens the entry, which keeps only the sentence saved with it | The other places come from the search of the book |
 | Every place an entry appears | Found once, in one pass in the background, and kept in an index file per device that every device reads | The book does not change. It gives the count, the first place and more Blank cards at once, and keeps review free of spoilers |
 | The index files | One per device, no combined file, no copying between them | Any copy is right, so there is nothing to decide. A combined file or full copies would duplicate the largest data |
@@ -626,6 +639,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | The Blank card | A sentence before the reading position, where the entry's words are at most about half of it | Enough of the sentence left to be a clue, and nothing given away |
 | Review history | Per device, added up; the schedule worked out, never stored | No conflicts, and the method can change without a migration |
 | Saving reviews | At the end of a review | One write per review, not one per card |
+| A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Not shown | Marks own the overlay |
@@ -637,32 +651,22 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 
 ## Open questions
 
-These came up in review on 2026-12-01 and are not decided yet.
+These came up in review on 2026-12-01 and are not decided yet. Three others from that review were decided the same
+day and are in the design: how a deleted entry's reviews go, whether a possessive matches, and whether a passage
+stays a passage.
 
 1. **Where the export's bookkeeping is kept.** An export records which entries it has written (see
    [The Spaced Repetition format](#the-spaced-repetition-format)), and the export's destination is a synced setting
    (see [Settings](#settings)). Neither is in `RecallEntry` or in the three record kinds yet.
-2. **How a deleted entry's reviews go.** Delete removes an entry with its review history, but each device's reviews
-   are in that device's own `recallReviews` record, and a device writes only its own. One answer is that the rebuild
-   ignores the reviews of a deleted entry, and each device drops them from its own record when it next saves.
-   Discarding a new entry raises the same question.
-3. **What a Choice card needs.** The [Reviewing](#reviewing) table offers it when the book has at least four entries
+2. **What a Choice card needs.** The [Reviewing](#reviewing) table offers it when the book has at least four entries
    with senses. Its wrong meanings come from the same book first, which implies other books in a review across
    books. Whether the condition should be three other entries with senses, from any book, is still open.
-4. **Whether a possessive matches.** *Miss Havisham's* does not match an entry for *Miss Havisham* (see
-   [One entry for one thing in a book](#one-entry-for-one-thing-in-a-book)), but the search finds *Pip's* for *Pip*
-   (see [Every place it appears](#every-place-it-appears)). So looking up the possessive makes a second entry for
-   something the search treats as the same. Dropping a final *'s* when matching would make the two agree.
-5. **What the reading position is.** Cards use only sentences before it (see [Reviewing](#reviewing)), and the first
+3. **What the reading position is.** Cards use only sentences before it (see [Reviewing](#reviewing)), and the first
    place an entry appears is said to give nothing away (see [Every place it appears](#every-place-it-appears)). If it
    is the current location, a reader who jumps ahead, to a search result say, or who reads the ending first, would
    see spoilers, and one who goes back to reread would lose cards. The furthest point reached may be the better
    measure, if Orbis can know it. The first Blank card also uses the sentence saved with the entry, without that
    check.
-6. **Whether a passage stays a passage.** Whether an entry is a passage is worked out from `maxDictionaryWords` when
-   it is read (see [What an entry holds](#what-an-entry-holds)). If a later dictionary has longer headwords, an entry
-   saved as a passage would become a phrase, and how it is matched and which cards it makes would change. Storing the
-   kind when the entry is made would prevent that.
 
 ---
 

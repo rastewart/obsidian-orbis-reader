@@ -19,6 +19,15 @@ vi.mock('../book-marks-store', async (load) => ({
   },
 }));
 
+const recallRebuilt = vi.hoisted(() => [] as string[]);
+vi.mock('../recall/recall-store', async (load) => ({
+  ...(await load<object>()),
+  rebuildRecallFile: async (_app: unknown, book: { path: string }) => {
+    recallRebuilt.push(book.path);
+    return false;
+  },
+}));
+
 const DEVICE = 'thisdevice01';
 
 type Handler = (file: { path: string; name: string }) => void;
@@ -107,6 +116,7 @@ describe('the sync manager', () => {
 describe('watchBookFiles', () => {
   beforeEach(() => {
     rebuilt.length = 0;
+    recallRebuilt.length = 0;
   });
 
   const VAULT = [
@@ -119,6 +129,11 @@ describe('watchBookFiles', () => {
     'Books/!orbis-data/MarksOnly.epub.marks.otherdevice2.json',
     'Books/MineOnly.epub',
     'Books/!orbis-data/MineOnly.epub.marks.thisdevice01.json',
+    'Books/Recalled.epub',
+    'Books/!orbis-data/Recalled.epub.recall.otherdevice3.json',
+    'Books/!orbis-data/Recalled.epub.recall.json',
+    'Books/MyRecall.epub',
+    'Books/!orbis-data/MyRecall.epub.recall.thisdevice01.json',
     'Notes/A note.md',
   ];
 
@@ -152,5 +167,17 @@ describe('watchBookFiles', () => {
     rebuilt.length = 0;
     vault.report('modify', 'Books/!orbis-data/MarksOnly.epub.marks.otherdevice2.json');
     await vi.waitFor(() => expect(rebuilt).toEqual(['Books/MarksOnly.epub']));
+  });
+
+  it('rebuilds the recall list of a book whose recall file came from another device, at catch-up and on arrival', async () => {
+    const { vault, lines } = watched();
+    vault.becomeReady();
+    await vi.waitFor(() => expect(lines.some((l) => l.startsWith('catch-up at launch'))).toBe(true));
+    expect(recallRebuilt).toEqual(['Books/Recalled.epub']);
+    recallRebuilt.length = 0;
+    vault.report('modify', 'Books/!orbis-data/MyRecall.epub.recall.thisdevice01.json');
+    vault.report('modify', 'Books/!orbis-data/Recalled.epub.recall.otherdevice3.json');
+    await vi.waitFor(() => expect(recallRebuilt).toEqual(['Books/Recalled.epub']));
+    expect(rebuilt).not.toContain('Books/Recalled.epub');
   });
 });

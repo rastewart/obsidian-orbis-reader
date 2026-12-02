@@ -1,9 +1,13 @@
-// Picking up another device's changes to a book: its device file for marks, or its `.orbis`, arriving by sync.
+// Picking up another device's changes to a book: its device file for marks, its `.orbis`, or its recall file,
+// arriving by sync.
 //
 // Two halves. The plugin watches every book's files and rebuilds a book's `.orbis` when another device's file for it
 // arrives — so the Library and the exports see another device's marks without the book being opened. An open book
 // listens for the announcement that follows and reloads if what it holds differs. See
 // docs/design/book-annotation-sync.md, §Live updates.
+//
+// Another device's recall file is handled the same way, rebuilding `<book>.recall.json` and announcing
+// `RECALL_CHANGED_EVENT` instead. See docs/design/look-up-recall-list.md.
 
 import { type App, type EventRef, normalizePath, type TAbstractFile, TFile } from 'obsidian';
 import {
@@ -15,6 +19,7 @@ import {
 } from '../book-marks-store';
 import { getOrCreateDeviceId } from '../device-store';
 import { isOwnOrbisWrite } from '../orbis-io';
+import { RECALL_CHANGED_EVENT, rebuildRecallFile, recallFileParts } from '../recall/recall-store';
 import type { DebugCategory } from '../settings';
 
 /** How long a burst of writes from the sync tool is left to finish before the book is rebuilt. */
@@ -49,17 +54,29 @@ export function watchBookFiles(
     return wrote;
   };
 
-  const soon = (bookPath: string): void => {
-    const pending = timers.get(bookPath);
+  /** Rebuild one book's `<book>.recall.json` from its recall files, and tell an open view of it. */
+  const rebuildRecall = async (bookPath: string): Promise<boolean> => {
+    const book = plugin.app.vault.getAbstractFileByPath(bookPath);
+    if (!(book instanceof TFile)) return false;
+    const wrote = await rebuildRecallFile(plugin.app, book);
+    if (wrote) plugin.debug(`recall list changed on another device — ${bookPath}, rebuilt`, undefined, 'annot');
+    plugin.app.workspace.trigger(RECALL_CHANGED_EVENT, bookPath);
+    return wrote;
+  };
+
+  /** Run `task` once a burst of writes for `key` has settled. */
+  const settled = (key: string, task: () => Promise<boolean>): void => {
+    const pending = timers.get(key);
     if (pending !== undefined) window.clearTimeout(pending);
     timers.set(
-      bookPath,
+      key,
       window.setTimeout(() => {
-        timers.delete(bookPath);
-        void rebuild(bookPath);
+        timers.delete(key);
+        void task();
       }, SETTLE_MS)
     );
   };
+  const soon = (bookPath: string): void => settled(bookPath, () => rebuild(bookPath));
 
   const changed = async (file: TAbstractFile): Promise<void> => {
     if (!plugin.app.workspace.layoutReady) return; // the vault reporting what it already holds: see `catchUp`
@@ -67,6 +84,13 @@ export function watchBookFiles(
     const marks = marksFileParts(path);
     if (marks) {
       if (marks.device !== getOrCreateDeviceId(plugin.app)) soon(marks.bookPath);
+      return;
+    }
+    const recall = recallFileParts(path);
+    if (recall) {
+      if (recall.device !== getOrCreateDeviceId(plugin.app)) {
+        settled(`recall:${recall.bookPath}`, () => rebuildRecall(recall.bookPath));
+      }
       return;
     }
     const bookPath = orbisFileBook(path);
@@ -111,11 +135,24 @@ export function watchBookFiles(
     const started = performance.now();
     const device = getOrCreateDeviceId(plugin.app);
     const books = new Set<string>();
+    const recallBooks = new Set<string>();
     for (const file of plugin.app.vault.getFiles()) {
       const path = normalizePath(file.path);
+      const recall = recallFileParts(path);
+      if (recall) {
+        if (recall.device !== device) recallBooks.add(recall.bookPath);
+        continue;
+      }
       const marks = marksFileParts(path);
       const bookPath = marks ? (marks.device !== device ? marks.bookPath : null) : orbisFileBook(path);
       if (bookPath) books.add(bookPath);
+    }
+    for (const bookPath of recallBooks) {
+      try {
+        await rebuildRecall(bookPath);
+      } catch (err) {
+        plugin.debug(`catch-up could not rebuild the recall list of ${bookPath} — ${String(err)}`, undefined, 'annot');
+      }
     }
     let rebuilt = 0;
     for (const bookPath of books) {

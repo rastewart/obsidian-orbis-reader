@@ -46,8 +46,14 @@ export function bookPathForOrbisFile(orbisPath: string): string | null {
   return [...parts, name.slice(0, -'.orbis'.length)].join('/');
 }
 
-/** What follows a book's stem in each of its sidecar files. The audio folder is the one sidecar that is a folder. */
-const SIDECAR_SUFFIX = /^(\.orbis|\.pages\.json|\.origin\.json|\.location\.[a-z0-9]+\.json|\.marks\.[a-z0-9]+\.json)$/;
+/**
+ * What follows a book's stem in each of its sidecar files. The audio folder is the one sidecar that is a folder.
+ *
+ * The recall list's three are here so they move, are renamed and are deleted with the book: each device's recall file,
+ * the recall file rebuilt from them, and each device's index of every place an entry appears.
+ */
+const SIDECAR_SUFFIX =
+  /^(\.orbis|\.pages\.json|\.origin\.json|\.location\.[a-z0-9]+\.json|\.marks\.[a-z0-9]+\.json|\.recall\.json|\.recall\.[a-z0-9]+\.json|\.recall-index\.[a-z0-9]+\.json)$/;
 
 /**
  * The suffix of `fileName` if it is one of the sidecar files of the book whose stem is `stem`, else null.

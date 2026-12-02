@@ -1,0 +1,150 @@
+// What a recall list entry is, and when two are the same thing in a book.
+//
+// Pure, with no vault and no reader, so the rules in docs/design/look-up-recall-list.md are tests before they are
+// device tests. The CFI comparison is foliate's, which the tests run as they do for search.
+
+import { collapse, compare } from 'foliate-js/epubcfi.js';
+
+/**
+ * One item in a book's recall list: a word, phrase, name or passage the reader kept.
+ *
+ * Its id is minted when it is made, and its words are not it, since the reader can change them.
+ */
+export interface RecallEntry {
+  id: string;
+  /** The words on the card, which are the dictionary form, the selection, or what the reader typed. */
+  text: string;
+  /**
+   * A word or phrase, or a passage, fixed when the entry is made.
+   *
+   * **Stored, not worked out from the words each time.** A passage is longer than any dictionary headword, and a
+   * later dictionary with longer headwords would otherwise turn a saved passage into a phrase, changing how it is
+   * matched and which cards it makes.
+   */
+  kind: RecallKind;
+  /** The dictionary form that answered, lower-cased. Absent when no dictionary answered. */
+  headword?: string;
+  /** The reader's question, for an entry that is not its own prompt, such as a passage. */
+  question?: string;
+  /** Where in the book the entry was saved. Other places are in the index files. */
+  source: RecallSource;
+  /** The senses the reader kept, copied from the dictionaries. */
+  senses: RecallSense[];
+  /** The reader's own text, as Markdown. */
+  notes?: string;
+  /** `new` only for an entry added automatically and not yet kept. */
+  state: 'new' | 'kept';
+  createdAt: number;
+}
+
+export type RecallKind = 'term' | 'passage';
+
+export interface RecallSource {
+  cfiRange: string;
+  /** The words as selected. */
+  selectedText: string;
+  /** The sentence or sentences holding them. */
+  sentence: string;
+  chapter?: string;
+  chapterHref?: string;
+  loc?: number;
+  page?: string;
+}
+
+export interface RecallSense {
+  /** The `DictionarySource.id`, `webster` or `wordnet`. */
+  dictionary: string;
+  pos?: string;
+  text: string;
+  examples?: string[];
+}
+
+/** One answer to one card. */
+export interface RecallReview {
+  entryId: string;
+  at: number;
+  card: RecallCard;
+  result: RecallResult;
+}
+
+export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question';
+export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
+
+/** The book's own recall settings, one record for the book. */
+export interface RecallSettings {
+  /** Add an entry for every look-up a dictionary answers. Off in every book until the reader turns it on. */
+  addAutomatically: boolean;
+}
+
+export const DEFAULT_RECALL_SETTINGS: RecallSettings = { addAutomatically: false };
+
+/** Words in a selection, counted as Look-up's `wordCount` counts them, after collapsing whitespace. */
+function words(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * Whether a selection makes a word or phrase, or a passage: a passage is longer than any dictionary headword.
+ *
+ * `maxWords` is Look-up's `maxDictionaryWords()`, passed in so this stays free of the dictionary list.
+ */
+export function kindOf(selectedText: string, maxWords: number): RecallKind {
+  return words(selectedText) > maxWords ? 'passage' : 'term';
+}
+
+/**
+ * The words of an entry no dictionary knows, as they are compared: lower-cased, with spaces collapsed, quotation
+ * marks and other punctuation around them taken off, and a final possessive `'s` dropped.
+ *
+ * **The possessive goes** because the search for every place an entry appears finds *Pip's* for *Pip*, so looking up
+ * *Miss Havisham's* should open the entry for *Miss Havisham* rather than make a second one.
+ */
+export function plainWords(text: string): string {
+  const trimmed = text
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  return trimmed.replace(/['’]s$/u, '');
+}
+
+/** What a word or phrase is matched by: its dictionary form when it has one, else its words. */
+function termKey(headword: string | undefined, text: string): string {
+  return headword ?? plainWords(text);
+}
+
+/** A selection about to become an entry, as matching sees it. */
+export interface RecallCandidate {
+  kind: RecallKind;
+  /** The dictionary form that answered, lower-cased, when one did. */
+  headword?: string;
+  /** The words as selected. */
+  selectedText: string;
+  cfiRange: string;
+}
+
+/** Do two CFI ranges cover any of the same text? Touching at one point counts. */
+export function rangesOverlap(a: string, b: string): boolean {
+  try {
+    return compare(collapse(a, false), collapse(b, true)) <= 0 && compare(collapse(b, false), collapse(a, true)) <= 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The entry in `entries` that `candidate` is the same thing as, or null.
+ *
+ * - A word or phrase matches by its dictionary form, or by its words when no dictionary answered. An entry saved where
+ *   a dictionary answered keeps its headword, so a selection of the same word on a device without the dictionaries
+ *   still finds it, since a bare headword is its own plain words.
+ * - A passage matches a passage at an overlapping place in the book, since a reader rarely selects exactly the same
+ *   words twice.
+ */
+export function findSame(entries: readonly RecallEntry[], candidate: RecallCandidate): RecallEntry | null {
+  if (candidate.kind === 'passage') {
+    return entries.find((e) => e.kind === 'passage' && rangesOverlap(e.source.cfiRange, candidate.cfiRange)) ?? null;
+  }
+  const key = termKey(candidate.headword, candidate.selectedText);
+  if (!key) return null;
+  return entries.find((e) => e.kind === 'term' && termKey(e.headword, e.text) === key) ?? null;
+}

@@ -19,11 +19,16 @@ describe('sidecarSuffix', () => {
     expect(sidecarSuffix(stem, 'sample.epub.location.abc123.json')).toBe('.location.abc123.json');
     // A device file for marks travels with its book like a location file, or a renamed book would lose its marks.
     expect(sidecarSuffix(stem, 'sample.epub.marks.abc123.json')).toBe('.marks.abc123.json');
+    // The recall list's files move, are renamed and are deleted with the book too.
+    expect(sidecarSuffix(stem, 'sample.epub.recall.json')).toBe('.recall.json');
+    expect(sidecarSuffix(stem, 'sample.epub.recall.abc123.json')).toBe('.recall.abc123.json');
+    expect(sidecarSuffix(stem, 'sample.epub.recall-index.abc123.json')).toBe('.recall-index.abc123.json');
   });
 
   it("does not take another format's sidecars", () => {
     expect(sidecarSuffix(stem, 'sample.azw3.orbis')).toBeNull();
     expect(sidecarSuffix(stem, 'sample.azw3.location.abc123.json')).toBeNull();
+    expect(sidecarSuffix(stem, 'sample.azw3.recall.abc123.json')).toBeNull();
   });
 
   it('does not take a different book whose name starts the same way', () => {
