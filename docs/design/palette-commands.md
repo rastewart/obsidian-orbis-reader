@@ -41,7 +41,7 @@ style menu, the marks bar, listening's transport and a few reading settings.
 | Switch font | A searchable list of the fonts the **Font** list offers | A book is open in any tab |
 | Look up selection | The marks bar's **Look up** | A book is open |
 | Add note to selection | The marks bar's **Add note** | A book is open |
-| Add selection to recall list | The Look-up dialog's **Add recall entry** | A book is open |
+| Add or edit recall entry for selection | The Look-up dialog's **Add recall entry** | A book is open |
 | Open Recall list tab | Opens the Navigator on the Recall list tab, as the other tab commands do | A book is open |
 | Copy selected text | The marks bar's **Copy text** | A book is open |
 | Copy link to selection | The marks bar's **Copy link to selection** | A book is open |

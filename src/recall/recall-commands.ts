@@ -6,8 +6,9 @@ import type OrbisReaderPlugin from '../main';
 
 export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
   /**
-   * **Add selection to recall list** does what the Look-up dialog's button does, from the keyboard and without the
-   * dialog.
+   * **Add or edit recall entry for selection** does what the Look-up dialog's button does, from the keyboard and
+   * without the dialog. It adds the selection, or opens its entry when it is already in the list, and opens the editor
+   * when no dictionary has it. The id is the command's first name, kept so a hotkey set for it still works.
    *
    * Offered whenever a book is open, as the other selection commands are (`palette-commands.ts`). Opening the palette
    * takes the keyboard out of the book, and a command hidden then would be hidden exactly when its notice is the
@@ -15,7 +16,7 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
    */
   plugin.addCommand({
     id: 'orbis-add-selection-to-recall-list',
-    name: t('command_palette.add_selection_to_recall_list'),
+    name: t('command_palette.add_or_edit_recall_entry'),
     checkCallback: (checking) => {
       const view = plugin.getActiveView();
       if (!view) return false;

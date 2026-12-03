@@ -16,7 +16,7 @@ Orbis Reader: Toggle writing the debug log to a note
 === with a book in front
 Orbis Reader: About Orbis Reader
 Orbis Reader: Add note to selection
-Orbis Reader: Add selection to recall list
+Orbis Reader: Add or edit recall entry for selection
 Orbis Reader: Annotation marks for this book…
 Orbis Reader: Apply mark 1
 Orbis Reader: Apply mark 2

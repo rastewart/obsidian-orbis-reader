@@ -404,6 +404,8 @@ export class OrbisReaderView
   private annot!: AnnotationController;
   private lookup!: LookupController;
   private recall!: RecallController;
+  /** The open book's file as read, kept so the recall index can hash it without reading it again. */
+  bookBlob: Blob | null = null;
   private stats!: ReadingStats;
   private panels!: ReaderPanels;
   private linkPreview!: LinkPreview;
@@ -528,7 +530,7 @@ export class OrbisReaderView
     this.bookmarkCtl = new BookmarkController(this, this);
     this.annot = new AnnotationController(this, this);
     this.pronStore = createPronunciationStore(plugin);
-    this.recall = new RecallController(this, this, this.plugin.dictionaries);
+    this.recall = new RecallController(this, this, this.plugin.dictionaries, this.search);
     this.lookup = new LookupController(
       this,
       this.plugin.dictionaries,
@@ -3783,6 +3785,7 @@ export class OrbisReaderView
     this.annot.dispose();
     this.bookmarkCtl.dispose();
     this.recall.dispose();
+    this.bookBlob = null;
     this.currentTocLabel = null;
     this.lastLocationCfi = '';
     this.navSuppressor.dispose();
@@ -4071,6 +4074,7 @@ export class OrbisReaderView
     // through unchanged is therefore load-bearing — those two formats are recognized by extension
     // alone here.
     const bookFile = new File([bytes], file.name, { type: 'application/epub+zip' });
+    this.bookBlob = bookFile;
     const book = await foliateModule.makeBook(bookFile);
     hardenBookCopies(book); // before the first chapter: see reader/book-copies.ts
     const bookObj = book as {
@@ -4872,6 +4876,7 @@ export class OrbisReaderView
 
       // Pre-scan backlinks in background so they're ready when the tab is opened
       this.panels.schedulePreScan();
+      this.recall.bookOpened();
 
       // One silent pass over this book's records, if it has them. This is what heals a book whose FILE was
       // renamed or moved while it was closed: the records themselves follow the book immediately (the rename
@@ -4931,6 +4936,7 @@ export class OrbisReaderView
     this.linkPreview.dispose();
     this.linkCheck.dispose();
     this.imageViewer.dispose();
+    this.recall.dispose(); // saves the recall index if a save is waiting
     this.annot.dispose();
     this.tts.dispose();
     this.goToBar?.dispose();

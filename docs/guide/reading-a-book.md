@@ -216,9 +216,9 @@ The Navigator has six tabs:
 | **Contents** | Shows the book's table of contents. See [The Contents tab](#the-contents-tab) |
 | **Search** | Shows full-text search of the book. See [Search](search.md) |
 | **Annotations** | Lists your bookmarks, passage selections and annotation notes. See [Marks and Notes](marks-and-notes.md) |
+| **Recall list** | Lists the words, phrases and passages you added to the book's recall list from **Look up**. |
 | **Linked vault notes** | Lists the notes in your vault that link to this book. See [The .orbis File](orbis-file.md) |
 | **Stats** | Shows reading speed, time remaining and word counts. See [Reading Progress](reading-progress.md) |
-| **Recall list** | Lists the words, phrases and passages you added to the book's recall list from **Look up**. |
 
 ### The Contents tab
 

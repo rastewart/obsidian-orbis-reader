@@ -18,6 +18,7 @@ import { isForwardRangeCfi } from './bookmark-utils';
 import { LANDING_FLASH_COLOR } from './flash-target';
 import type { FoliateViewEl } from './foliate-view';
 import type { ReaderContext } from './ReaderContext';
+import { RECALL_GLYPH } from './recall/recall-glyph';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
 import { entryAt, excerptAround, firstResultSettled, sectionIndexFromCfi } from './search-utils';
 import { SEARCH_GLYPH } from './toolbar-icons';
@@ -66,6 +67,9 @@ const DEFAULT_SCOPE: SearchScope = { bookText: true, passages: false, noteAnchor
 const isDefaultScope = (s: SearchScope): boolean => s.bookText && !s.passages && !s.noteAnchors && !s.noteContent;
 /** Is a scope on that marks can filter? Book text carries no marks. */
 const marksCanApply = (s: SearchScope): boolean => s.passages || s.noteAnchors || s.noteContent;
+
+/** The recall list's glyph at the size of the other kind glyphs. */
+const RECALL_GLYPH_13 = RECALL_GLYPH.replace('width="14" height="14"', 'width="13" height="13"');
 
 const KIND_LABEL: Record<HitKind, TranslationKey> = {
   book: 'search_tab.kind_book',
@@ -146,6 +150,8 @@ export class SearchController {
    *  color-only path. Persist for the view session like `scope`. */
   private caseSensitive = false;
   private wholeWord = false;
+  /** The results are a recall list entry's places, from Find all, so the bar's kind indicator says so. */
+  private recallPlaces = false;
   /** The Advanced buttons (standalone bar + panel search tab), so their active-scope indicator
    *  can be refreshed together. */
   private advBtns: HTMLButtonElement[] = [];
@@ -364,6 +370,30 @@ export class SearchController {
     this.toolbarBtn?.classList.add('is-active');
     if (this.barInputEl) this.barInputEl.value = this.query;
     window.setTimeout(() => (focusInput ? this.barInputEl : this.nextBtn)?.focus(), 50);
+  }
+
+  /**
+   * Show places found elsewhere as this search's results, under `query`, and go to the first.
+   *
+   * The recall list's **Find all** uses it, so stepping through every place an entry appears is the search bar a reader
+   * already knows. The places are the recall index's, so the count is the entry editor's: an ordinary search for the
+   * same words would find text, not the same set. Enter steps them, since the query shown is the one they are for.
+   * Changing the query runs an ordinary search.
+   */
+  showPlaces(query: string, places: readonly Omit<SearchHit, 'kind'>[]): void {
+    if (!places.length) return;
+    this.clearAnnotations();
+    this.loading = false;
+    this.activeCfi = null;
+    this.query = query;
+    this.lastQuery = query;
+    if (this.panelInputEl) this.panelInputEl.value = query;
+    this.results = places.map((p) => ({ ...p, kind: 'book' }));
+    this.recallPlaces = true;
+    this.activeIndex = 0;
+    this.openBar(false);
+    this.renderResults();
+    this.goTo(0);
   }
 
   /** Whether the standalone search bar is currently shown. */
@@ -751,8 +781,9 @@ export class SearchController {
       return;
     }
     this.barKindEl.show();
-    setSvgIcon(this.barKindEl, KIND_ICON[hit.kind]);
-    const label = t(KIND_LABEL[hit.kind]);
+    // Find all's results are book text, but what they are is the places a recall list entry appears.
+    setSvgIcon(this.barKindEl, this.recallPlaces ? RECALL_GLYPH_13 : KIND_ICON[hit.kind]);
+    const label = t(this.recallPlaces ? 'search_tab.kind_recall' : KIND_LABEL[hit.kind]);
     this.barKindEl.setAttribute('aria-label', label);
   }
 
@@ -815,6 +846,7 @@ export class SearchController {
     this.results = [];
     this.activeIndex = 0;
     this.lastQuery = '';
+    this.recallPlaces = false;
     this.updateUI();
     this.renderResults();
   }
@@ -985,6 +1017,7 @@ export class SearchController {
     this.activeIndex = 0;
     this.loading = this.scope.bookText && !!q; // only a text search walks the book (async/streamed)
     this.lastQuery = q;
+    this.recallPlaces = false;
 
     // Annotation scopes are instant (in-memory) — collect + show them before the book walk.
     this.collectAnnotationHits(q);

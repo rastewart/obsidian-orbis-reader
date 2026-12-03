@@ -92,9 +92,13 @@ twice in two ways would be hard to read. A later version could add a quiet under
 
 ### From Look-up
 
-The Look-up dialog's action row gains an **Add recall entry** button beside **Speak** and **Pronunciation**. It
-works as **Pronunciation** does. It is tinted when the book already has the entry, and then it opens the entry
-instead of adding it.
+The Look-up dialog's action row gains an **Add recall entry** button after **Speak** and **Pronunciation**, which stay
+together since both act on how the word sounds. It works as **Pronunciation** does. It is tinted when the book already
+has the entry, and then it opens the entry instead of adding it.
+
+**The entry editor opens over Look-up.** Save, Cancel and Delete close the editor and come back to Look-up, where the
+reader was. **Go to** and **Find all** go into the book, so they close Look-up as well, as opening a note from it
+does, and the marks bar does not come back over a selection the reader has moved away from.
 
 **One press saves, and editing comes after.** Pressing the button saves the entry at once and changes the button to
 **Edit recall entry**. Checking definitions and writing one's own, or a passage's question, happen in the entry editor, opened from that button
@@ -120,7 +124,7 @@ One press saves:
   [Look-up](look-up.md#where-attribution-goes-and-where-it-does-not).
 - **The date.**
 
-The command **Add selection to recall list** does the same from the keyboard, without opening the dialog. It asks the
+The command **Add or edit recall entry for selection** does the same from the keyboard, without opening the dialog. It asks the
 dictionaries itself, as the dialog does.
 
 **An entry no dictionary answered opens the editor once it is saved**, from the button or the command. A word then has
@@ -130,12 +134,15 @@ editor leaves the entry saved.
 
 ### The entry editor
 
-A dialog made with `createOrbisPopup`, as the note editor is. A line under the title says what review does with the
+A dialog made with `createOrbisPopup`, as the note editor is. On a phone it fills the screen, with Delete, Cancel and
+Save fixed at the bottom while the fields scroll, as the export dialogs do. It does not put the cursor in a field
+there, so the keyboard stays down and as much of the dialog as possible shows. The reader taps a field to change it.
+On a computer the cursor starts in a passage's question, or in a word's own definition when no dictionary gave one.
+A line under the title says what review does with the
 entry, so each field explains itself without a description of its own:
 
-- For a word or phrase: *In review, you'll see this entry and try to recall its definition, or see the definition and
-  recall the entry.*
-- For a passage: *In review, you'll see your question and try to recall the passage.*
+- For a word or phrase: *In review, you'll recall the definition from this entry or vice versa.*
+- For a passage: *In review, you'll recall the passage from your question.*
 
 The front of a card comes first and the back after it. A word is its own front, so its dialog starts with the entry. A
 passage's front is its question, so its dialog starts there.
@@ -144,21 +151,21 @@ A word or phrase:
 
 | Part | What it does |
 |---|---|
-| **Entry** | The words on the card. It starts as the dictionary form, or as the selection when no dictionary answered. The reader can change it, for example to *to run out of* from *ran out of* |
-| **Definition** | Each sense saved, grouped by dictionary, each with a checkbox, then **Your definition**, a box for the reader's own. The senses checked and the reader's own are the back of the cards. With no senses, it says *No dictionary entry*, or *No dictionaries downloaded* on a device without them. When no sense is checked and the reader wrote none, a hint says the entry won't be reviewed without one. Unchecking every sense is allowed, for a word no dictionary sense fits |
-| **Saved from** | The sentence the entry was saved from, with **Show in book**, which goes to it and flashes it as a landing from search does. Read-only, since it is the book's text |
-| **In this book** | How many times the entry appears in the book, and where it first does, with a link. From [Every place it appears](#every-place-it-appears) |
-| **Delete** | Deletes the entry, with its review history |
+| **Entry** | The words on the card: the dictionary form, or the selection when no dictionary answered. Shown, not edited. A word a dictionary knows is kept in its dictionary form, which its definitions and its search follow, so changing the text would leave the card saying one word and meaning another. A selection that took the wrong words is deleted and selected again. An entry edited before this keeps its text |
+| **Definition** | Each sense saved, grouped by dictionary, each with a checkbox, then **Your definition**, a box for the reader's own. The senses checked and the reader's own are the back of the cards. With no senses, it says *No dictionary entry*, or *No dictionaries downloaded* on a device without them. When no sense is checked and the reader wrote none, a hint under the box says *Needed to review this entry*, or *Check or write a definition to review this entry* when there are senses to check. Unchecking every sense is allowed, for a word no dictionary sense fits |
+| **Saved from** | Where the entry was saved, as the label reads on into it: *A HOME BY THE WEIR · page 12*, the contents entry it falls under and its page. **Go to** beside it goes to the sentence and flashes it, as a landing from search does. The sentence is quoted under it. Without a contents entry or page, the sentence takes that line. Read-only, since it is the book's text |
+| *(the count)* | One sentence with no label: *Appears 113 times in this book*, *Appears once in this book*, or *Not found in this book*. With more than one, **Find all** beside it shows every place as book search's results, from the first (see [Finding every place](#finding-every-place)). Once has no button, since that place is the sentence above. Until the book has been searched for the entry it says *Searching the book…*, and the count replaces it when the search ends, with the editor still open. From [Every place it appears](#every-place-it-appears) |
+| **Delete** | At the start of the button row, in the destructive style, as the note view has it. Asks through the shared confirm dialog, as the Recall list tab's **×** does, then deletes the entry with its review history |
 
 A passage:
 
 | Part | What it does |
 |---|---|
-| **Question** | The front of its card. While it is empty, a hint says the passage won't be reviewed without one |
+| **Question** | The front of its card. A text box two lines tall, so a long question wraps, and Enter starts a new line. While it is empty, a hint under it says *Needed to review this passage* |
 | **Passage** | The passage, in a box several lines tall. The reader can trim it to the part worth remembering |
 | **Extra context** | Optional. The reader's own text, shown under the passage on the back of the card, such as who is speaking or what just happened |
-| **Saved from** | Where the passage is, with **Show in book**. The sentence around it is shown only when it differs from the passage, since it is nearly always the passage itself |
-| **Delete** | Deletes the entry, with its review history |
+| **Saved from** | Where the passage is, as for a word, with **Go to**. The sentence around it is shown only when it differs from the passage, since it is nearly always the passage itself |
+| **Delete** | At the start of the button row, in the destructive style, as the note view has it. Asks through the shared confirm dialog, as the Recall list tab's **×** does, then deletes the entry with its review history |
 
 **A word or phrase has no question.** It is its own prompt, and the Reverse card already asks the other way, from the
 definition to the entry. For a name, the reader's own definition makes that card: *town by the weir where Nell grew
@@ -269,8 +276,37 @@ sentence saved with it.
 | A word, phrase or name no dictionary knows | The entry's words, as whole words, ignoring capitals | *Pip* finds *Pip's*, but not *pipe* |
 | A passage | Not searched. It appears once, and the place it was saved from is enough | |
 
-A word no dictionary knows is searched for by the entry's words, not the selection, so a reader who changes
-*Havisham's* to *Havisham* finds more. Changing them searches again for that entry.
+A word no dictionary knows is searched for by the entry's words. The editor does not change them, but an entry
+edited before it stopped allowing that is searched for by its edited words.
+
+**How the search runs**, as built (`RecallIndex.ts`, with the matching in `find-places.ts`):
+
+- **Results already saved are read as the book opens.** Only a search waits, until three seconds after the book
+  opened, so it does not compete with the first pages. It then reads one section per idle moment of the main thread
+  (`requestIdleCallback`), so it never holds up a page turn.
+- **Each section's sentences come from `getReadingUnits`**, as Select sentence's do. Each run of as many words as an
+  entry has is compared, so one pass looks for every entry at once. Words are split at spaces and at dashes, so
+  *Havisham—who* holds *Havisham*.
+- **Each place is the words found**, not their whole sentence, so **Find all** outlines them. The sentence is kept
+  beside it.
+- **Every device's index file is read again before each search**, so results another device sent are used rather
+  than searched for again.
+
+### Finding every place
+
+**Find all**, in the entry editor, shows every place the entry appears as book search's results, and goes to the
+first. The search bar's arrows, its Enter, and the Navigator's Search tab then step through them, as they do any
+search's results. The query shown is the entry's words, so Enter steps on, and changing the query runs an ordinary
+search. While its results are showing, the search bar's kind indicator is the recall list's glyph, labeled *Where
+the recall entry appears*, in place of the book glyph, since what the list holds is the entry's places.
+
+**The results are the index's places, not a new search for the words** (`SearchController.showPlaces`). Book search
+matches text: it does not know word endings, so for *run* it finds *run* but not *running* with Whole word, and finds
+*brunch* without it. It also looks within one run of text at a time, so it misses a phrase split by formatting. Using
+the index's places, the search bar's *1 / 113* agrees with the editor's *113 times*.
+
+**Each place records its chapter** as it is found, the contents entry it falls under, as book search heads its own
+results (`entryAt`). The results are grouped under it. Recording it was the change that made the rules version 2.
 
 ### The index files
 
@@ -288,14 +324,14 @@ hash of the book file. What is found depends only on those three, so any device'
 it gives a different one. A book downloaded again with the same bytes keeps its results, and a book made again from
 Markdown is searched again, as it should be, since its text may have changed.
 
-- **It costs almost no extra reading.** The reader already reads the whole book file into memory when it opens a
-  book (`OrbisReaderView`). For a book that has a recall list, the hash is made from those bytes as the book opens.
-- **A book's first entry hashes the file then.** A book with no recall list is not hashed as it opens, so its first
-  entry needs the hash. For an EPUB or a CBZ, the file is still in memory. `OrbisReaderView` hands foliate the bytes
-  as a `File`, and foliate's zip loader reads each chapter from it when needed (`BlobReader` in foliate's
-  `view.js`), so the `File` lives as long as the book is open. The hash is made from it, which costs a temporary copy
-  of the bytes but no reading. For a format where foliate does not keep the file, the file is read again once. Which
-  formats those are is a check for the build.
+- **It costs no extra reading.** The reader already reads the whole book file into memory when it opens a book, and
+  hands foliate the bytes as a `File`. `OrbisReaderView` keeps that `File` while the book is open (`bookBlob`), for
+  every format, and the hash is made from it the first time the search needs it. That costs a temporary copy of the
+  bytes, but no second read.
+- **Only a book with a recall list is hashed**, when its first search runs. A book without one is never hashed.
+- **Keeping the `File` costs memory only for some formats.** foliate's zip loader keeps it anyway for EPUB and CBZ
+  (`BlobReader` in foliate's `view.js`). For MOBI and FB2, holding it keeps the bytes in memory while the book is
+  open, a few megabytes for a typical book. It is let go when the book closes.
 - **It is built in.** `sha256Hex` (`src/reader/tts/asset-integrity.ts`) makes it with the browser's own
   `crypto.subtle`, as Orbis already does for downloaded fonts. MD5 would work as well, but `crypto.subtle` does not
   offer it, so it would need code of its own.
@@ -329,8 +365,9 @@ The details:
   keep the results. It costs a little space.
 - **Saved in batches.** A device's file changes when an entry is added, when an entry no dictionary knows has its
   words changed, and when results no entry uses are dropped. Saving on every change would rewrite the file each time
-  a reader adds several entries in a row, so a device saves when the reader pauses for a while or closes the book. A lost
-  save costs only a search.
+  a reader adds several entries in a row, so it is saved ten seconds after the last search ends, or when the book
+  closes. It is written without indentation, since it can be the largest of the book's files. A lost save costs only
+  a search.
 - **Each device cleans up only its own file.** It drops results that no entry uses when it next saves. A device the
   reader no longer uses leaves its file as it was. Its unused results are ignored, so it costs only space.
 - **Searched again when the rules or the book change.** A device with newer matching rules ignores copies made under
@@ -494,15 +531,24 @@ summarized, is a check for the build (see [To check while building](#to-check-wh
 **A Recall list tab in the Navigator**, for the open book, is where the reader finds what they have added. At the top
 is a **Review** button, which starts a review of the book's due entries. Below it are the book's entries:
 
-- **In the order they appear in the book**, as the Annotations tab's marks are.
+- **In two sections, Words and phrases and Passages**, each collapsible with a count, as the Annotations tab's
+  Bookmarks, Passage selections and Notes are. A word is reviewed by its definition and a passage by its question, so
+  the two read differently down one list. A book with no entries shows a line saying how to add one instead.
+- **In the order they appear in the book, under a header for each chapter**, as the Annotations tab's marks are.
+  The two tabs share the code that draws sections and chapter headers (`saved-sections.ts`).
 - **Each row shows the entry and one line under it**: a word's first definition, or the reader's own when no
   dictionary's is kept, or a passage's question. An entry that lacks it says so in that line, in the accent color,
   *Add a definition to review this* or *Add a question to review this*, since it is not reviewed until it has one.
   Each row also says how many times the entry appears in the book (see
   [Every place it appears](#every-place-it-appears)).
-- **The row opens the entry editor**, the action a reader most often wants from the list. **Show in book** and
-  **Delete** are buttons on the row, revealed on hover as the Annotations tab's **×** is. Delete asks first, through
-  the shared confirm dialog, since the entry's review history goes with it.
+- **The row goes to where the entry was saved**, closes the Navigator and flashes the place, as every other
+  Navigator tab's rows go to their place. It once opened the entry editor instead, which broke that habit.
+- **Edit** (a pencil) and **Delete** are buttons on the row, revealed on hover as the Annotations tab's **×** is, and
+  always shown, dimmed, on a touch screen. A recall entry has no mark in the book to open it from, as a note has, so
+  the pencil is where the editor opens from the list. The accent line *Add a definition to review this* or *Add a
+  question to review this* opens it too, since that is when a reader is in the list to finish an entry.
+- **Delete asks first**, through the shared confirm dialog, since the entry's review history goes with it. The entry
+  editor's Delete asks the same question.
 - **The rows are the Annotations tab's rows** (`.orbis-saved-item`), so they look the same and the Navigator's arrow
   keys walk them.
 
@@ -517,9 +563,9 @@ tab** opens the tab.
 
 ### A sixth Navigator tab
 
-**The tab goes in the Navigator's strip as it is, last**, so adding it moved none of the icons before it. The five
-tabs before it are icons only, sharing a panel at most 300
-pixels wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 pixels.
+**The tab goes in the Navigator's strip right after Annotations**, since both hold what the reader kept from the
+book. Linked vault notes and Stats move one place along. The tabs are icons only, sharing a panel at most 300 pixels
+wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 pixels.
 
 - **The limit is telling the icons apart**, not the width. Six icons without labels are probably fine. Seven or
   eight is likely where readers start pointing at each to find out which is which.
@@ -623,7 +669,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 
 | Command | When it is offered |
 |---|---|
-| **Add selection to recall list** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
+| **Add or edit recall entry for selection** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
 | **Open Recall list tab** | A book is open |
 | **Review this book's recall list** | A book is open and has entries due |
 | **Review recall list** | Always; it opens the Recall list view across books |
@@ -742,6 +788,4 @@ stays a passage.
    [Roadmap](roadmap.md#ongoing)).
 10. How much space index files from devices no longer used take in practice, and whether that ever needs a clean-up.
 11. How long hashing the largest books takes on a phone, and whether a device needs to keep the hash with the file's
-    size and modified time (see [The index files](#the-index-files)). Also which formats foliate keeps the file for
-    while the book is open, so a first entry can hash it without reading it again. EPUB and CBZ do, through foliate's
-    zip loader.
+    size and modified time (see [The index files](#the-index-files)).

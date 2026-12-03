@@ -116,7 +116,7 @@ export class LookupController {
       leaving = true;
       close();
     };
-    this.buildActions(popupEl, term, place);
+    this.buildActions(popupEl, term, place, leave);
     const body = popupEl.createDiv({ cls: 'orbis-lookup-body' });
 
     for (const section of this.sections()) {
@@ -341,15 +341,16 @@ export class LookupController {
    * silence it. Narration is paused first and deliberately left paused — the user taps play when
    * they're ready (see docs/design/text-to-speech.md).
    */
-  private buildActions(popupEl: HTMLElement, term: string, place: RecallPlace | undefined): void {
+  private buildActions(popupEl: HTMLElement, term: string, place: RecallPlace | undefined, leave: () => void): void {
     const row = popupEl.createDiv({ cls: 'orbis-lookup-actions' });
     this.buildSpeakButton(row, term);
-    if (place) this.buildRecallButton(row, term, place);
     // Sits beside Speak, not in a section of its own: both act on how the WORD SOUNDS, and pairing
     // them is what makes it self-explanatory — you tap Speak, it comes out wrong, the fix is the
     // button next to the one you just pressed. A section separated by Definition reads as orphaned.
     // Single tokens only, same as the dictionary (a phrase has no unambiguous glossary key).
     if (isValidPronunciationWord(term)) this.buildPronunciationButton(row, term);
+    // After the pair that act on the sound, so the recall button never comes between them.
+    if (place) this.buildRecallButton(row, term, place, leave);
   }
 
   /**
@@ -387,8 +388,11 @@ export class LookupController {
    * from memory, so the second question costs nothing.
    *
    * A press on a word no dictionary answered, or on a passage, also opens the editor, as the command does.
+   *
+   * **The editor opens over this dialog.** Save, Cancel and Delete close it and come back here. **Go to** and **Find
+   * all** go into the book, so they close this dialog as well (`leave`), as opening a note from it does.
    */
-  private buildRecallButton(row: HTMLElement, term: string, place: RecallPlace): void {
+  private buildRecallButton(row: HTMLElement, term: string, place: RecallPlace, leave: () => void): void {
     const btn = row.createEl('button', { cls: 'orbis-lookup-speak orbis-lookup-recall-btn' });
     const icon = btn.createSpan({ cls: 'orbis-lookup-speak-icon', attr: { 'aria-hidden': 'true' } });
     setSvgIcon(icon, RECALL_GLYPH);
@@ -421,7 +425,7 @@ export class LookupController {
     btn.addEventListener('click', () => {
       if (!ready) return; // still asking the dictionaries; the press is declined rather than the button disabled
       if (entry) {
-        this.recall.openEditor(entry, () => void refind());
+        this.recall.openEditor(entry, () => void refind(), leave);
         return;
       }
       ready = false;
@@ -430,7 +434,7 @@ export class LookupController {
         try {
           entry = await this.recall.add(term, place, hits);
           // With no definition from a dictionary, a word needs the reader's own and a passage its question.
-          if (!entry.senses.length) this.recall.openEditor(entry, () => void refind());
+          if (!entry.senses.length) this.recall.openEditor(entry, () => void refind(), leave);
         } catch (err) {
           this.ctx.debug(`recall: could not add — ${String(err)}`, 'annot');
           new Notice(t('recall.save_failed'));

@@ -27,6 +27,25 @@ const ID = (name: string) => `orbis-reader:orbis-${name}`;
 type Page = Parameters<E2eTest['run']>[0]['page'];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Clicks the first visible `selector` whose text is `text`. Says whether there was one. */
+function clickText(selector: string, text: string): boolean {
+  const el = Array.from(document.querySelectorAll<HTMLElement>(selector)).find(
+    (e) => e.offsetParent !== null && (e.textContent ?? '').trim() === text
+  );
+  el?.click();
+  return !!el;
+}
+
+/** Presses the button labeled `label` in the last `selector` on the page, the one in front. Says whether there was one. */
+function pressLast(selector: string, label: string): boolean {
+  const all = Array.from(document.querySelectorAll<HTMLElement>(selector));
+  const button = Array.from(all[all.length - 1]?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(
+    (b) => (b.textContent ?? '').trim() === label
+  );
+  button?.click();
+  return !!button;
+}
+
 /** Runs a command and answers the notices it showed. */
 async function run(page: Page, name: string, waitFor = ''): Promise<string[]> {
   const from = await page.run(noticeCount);
@@ -156,7 +175,7 @@ export const paletteCommandTests: E2eTest[] = [
       const editor = await page.run(popupShown, 3000);
       expect(
         !!editor?.lines.includes('Edit recall entry'),
-        `add selection to recall list opened ${JSON.stringify(editor?.lines[0] ?? null)}`
+        `add or edit recall entry for selection opened ${JSON.stringify(editor?.lines[0] ?? null)}`
       );
       await dismissDialogs(page);
       // Adding leaves the sentence selected, so Look up opens on the same one.
@@ -167,6 +186,20 @@ export const paletteCommandTests: E2eTest[] = [
         await sleep(150);
       }
       expect(buttons.includes('Edit recall entry'), `look up on an entry offered ${JSON.stringify(buttons)}`);
+
+      // The editor opens over Look up. Cancel comes back to it, and Go to goes into the book, closing both.
+      const popups = () => document.querySelectorAll('.orbis-popup').length;
+      expect(await page.run(pressLast, '.orbis-popup', 'Edit recall entry'), 'no Edit recall entry in Look up');
+      await sleep(300);
+      expect((await page.run(popups)) === 2, 'the entry editor did not open over Look up');
+      expect(await page.run(pressLast, '.orbis-popup', 'Cancel'), 'no Cancel in the entry editor');
+      await sleep(300);
+      expect((await page.run(popups)) === 1, 'Cancel did not come back to Look up');
+      expect(await page.run(pressLast, '.orbis-popup', 'Edit recall entry'), 'no Edit recall entry after Cancel');
+      await sleep(300);
+      expect(await page.run(pressLast, '.orbis-popup', 'Go to'), 'no Go to in the entry editor');
+      await sleep(300);
+      expect((await page.run(popups)) === 0, 'Go to left Look up open');
       await dismissDialogs(page);
 
       // The Recall list tab lists it, and says the passage needs a question.
@@ -176,6 +209,19 @@ export const paletteCommandTests: E2eTest[] = [
       expect(
         at >= 0 && tab[at + 1] === 'Add a question to review this',
         `the recall list showed ${JSON.stringify(tab)}`
+      );
+
+      // What it lacks opens its editor, and the editor's Delete asks through the shared confirm before deleting it.
+      expect(await page.run(clickText, '.orbis-recall-missing', 'Add a question to review this'), 'no missing line');
+      const opened = await page.run(popupShown, 3000);
+      expect(!!opened?.buttons.includes('Delete (red)'), `the entry editor offered ${JSON.stringify(opened?.buttons)}`);
+      expect(await page.run(pressLast, '.orbis-popup', 'Delete'), 'no Delete in the editor');
+      await sleep(300);
+      expect(await page.run(pressLast, '.modal-container', 'Delete'), 'Delete did not ask first');
+      const emptied = await page.run(navigatorTabLines, 'recall', 'Select a word', 3000);
+      expect(
+        !emptied.some((l) => l.includes('Leave the lantern')),
+        `after deleting, the tab showed ${JSON.stringify(emptied)}`
       );
     },
   },

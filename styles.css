@@ -6904,13 +6904,17 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   flex-direction: column;
   gap: 4px;
 }
+/* A word or phrase entry's text, which is shown rather than edited. */
+.orbis-recall-entry-text {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
 .orbis-recall-label {
   font-size: var(--orbis-font-12);
   font-weight: var(--font-semibold);
   color: var(--text-muted);
 }
-.orbis-recall-hint,
-.orbis-recall-where {
+.orbis-recall-hint {
   font-size: var(--orbis-font-12);
   color: var(--text-muted);
 }
@@ -6920,12 +6924,21 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   border-left: 2px solid var(--background-modifier-border);
   font-style: italic;
 }
+/* A line with its button at the right: Saved from's place and Go to, and the count and Find all. The button never
+   wraps under the text, which on a phone left Find all at the left of a line of its own. The text wraps instead. */
 .orbis-recall-source-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.orbis-recall-source-row > button {
+  flex: none;
+}
+/* The text, or the sentence when there is no place to name, takes the room beside the button. */
+.orbis-recall-source-row > :not(button) {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .orbis-recall-senses {
   display: flex;
@@ -6947,17 +6960,33 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   flex: none;
 }
 /* The Navigator's Recall list tab. Rows are the Saved tab's (`.orbis-saved-item`); these are what it adds. */
+/* How often the entry appears in the book, after its words, quieter than them. */
+.orbis-recall-times {
+  margin-left: 6px;
+  font-size: var(--orbis-font-11);
+  color: var(--text-faint);
+}
 /* What an entry lacks before it can be reviewed: a call to act, so in the accent color, not italic like an excerpt. */
 .orbis-recall-missing {
   font-size: var(--orbis-font-11);
   color: var(--text-accent);
   margin-top: 2px;
 }
-/* Show in book, beside the row's ×, and revealed with it. */
-.orbis-recall-go {
+/* What the entry lacks, which opens the editor to add it. */
+.orbis-recall-missing {
+  cursor: var(--cursor-link, pointer);
+}
+@media (hover: hover) {
+  .orbis-recall-missing:hover {
+    text-decoration: underline;
+  }
+}
+/* Edit, beside the row's ×, and revealed with it. Obsidian's pencil, at the size of the ×. */
+.orbis-recall-edit {
   display: flex;
   align-items: center;
   padding: 1px 2px;
+  --icon-size: 14px;
 }
 
 /* What review does with the entry, said once under the title. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listOrder, rowDetail } from '../reader/recall/RecallListPane';
+import { bySection, rowDetail } from '../reader/recall/RecallListPane';
 import type { RecallEntry } from '../recall/recall-entry';
 
 const entry = (id: string, cfiRange: string, extra: Partial<RecallEntry> = {}): RecallEntry => ({
@@ -12,12 +12,15 @@ const entry = (id: string, cfiRange: string, extra: Partial<RecallEntry> = {}): 
   ...extra,
 });
 
-describe('listOrder', () => {
-  it('lists the entries in the order the book has them', () => {
-    const late = entry('late', 'epubcfi(/6/8!/4/2,/1:0,/1:4)');
-    const early = entry('early', 'epubcfi(/6/4!/4/2,/1:0,/1:5)');
-    const first = entry('first', 'epubcfi(/6/2!/4/2,/1:0,/1:3)');
-    expect(listOrder([late, first, early]).map((e) => e.id)).toEqual(['first', 'early', 'late']);
+describe('bySection', () => {
+  it('puts words and phrases in one section and passages in the other', () => {
+    const at = 'epubcfi(/6/4!/4/2,/1:0,/1:5)';
+    const word = entry('run', at);
+    const phrase = entry('Miss Havisham', at);
+    const passage = entry('He left at dawn.', at, { kind: 'passage' });
+    const sections = bySection([passage, word, phrase]);
+    expect(sections.terms.map((e) => e.id)).toEqual(['run', 'Miss Havisham']);
+    expect(sections.passages.map((e) => e.id)).toEqual(['He left at dawn.']);
   });
 });
 

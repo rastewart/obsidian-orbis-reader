@@ -8,8 +8,10 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import { findSame, kindOf, type RecallEntry } from '../../recall/recall-entry';
+import { searchKey } from '../../recall/recall-index';
 import { deleteRecallEntry, RECALL_CHANGED_EVENT, readRecall, saveRecallEntry } from '../../recall/recall-store';
 import type { RecallState } from '../../sync/recall';
+import type { TocItemLike } from '../../toc-utils';
 import { LANDING_FLASH_COLOR } from '../flash-target';
 import type { Dictionaries, DictionaryResult } from '../lookup/DictionaryService';
 import { dictionaryName } from '../lookup/DictionaryService';
@@ -17,7 +19,8 @@ import type { ReaderContext } from '../ReaderContext';
 import { getReadingUnits } from '../tts/tts-blocks';
 import { newRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
 import { openRecallEntryEditor } from './RecallEntryEditor';
-import { renderRecallList } from './RecallListPane';
+import { RecallIndex, type RecallIndexHost } from './RecallIndex';
+import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 
 /** What the Look-up dialog needs of the recall list. */
 export interface RecallAccess {
@@ -25,13 +28,27 @@ export interface RecallAccess {
   find(term: string, place: RecallPlace, headword?: string): Promise<RecallEntry | null>;
   /** Save a new entry from the selection and what the dictionaries said. */
   add(term: string, place: RecallPlace, hits: readonly DictionaryResult[]): Promise<RecallEntry>;
-  /** Open the entry editor. `onChanged` runs after a save or a delete. */
-  openEditor(entry: RecallEntry, onChanged: () => void): void;
+  /**
+   * Open the entry editor. `onChanged` runs after a save or a delete. `onLeft` runs when **Go to** or **Find all** takes
+   * the reader into the book, so a dialog the editor was opened from can close too. Save, Cancel and Delete come
+   * back to it.
+   */
+  openEditor(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void;
 }
 
-/** What only this collaborator needs of the view. */
-export interface RecallHost {
+/** What only this collaborator, and the index it owns, need of the view. */
+export interface RecallHost extends RecallIndexHost {
   registerEvent(ref: EventRef): void;
+  /** The book's contents, which name the Recall list tab's chapter headers. */
+  readonly tocItems: readonly TocItemLike[];
+}
+
+/** Book search, as **Find all** uses it: a list of places shown as its results. See `SearchController.showPlaces`. */
+export interface PlaceFinder {
+  showPlaces(
+    query: string,
+    places: readonly { cfi: string; excerpt: string; chapterTitle: string; chapterHref: string }[]
+  ): void;
 }
 
 const EMPTY: RecallState = { entries: [], settings: { addAutomatically: false }, reviews: [] };
@@ -47,12 +64,23 @@ export class RecallController implements RecallAccess {
   private loadedFor: string | null = null;
   /** The Navigator's Recall list tab, once it has been shown, and what closes the Navigator after Show in book. */
   private pane: { el: HTMLElement; navigated: () => void } | null = null;
+  /** Every place each entry appears, found in the background. */
+  private readonly index: RecallIndex;
+  /** Which of the tab's sections are closed. For as long as the view is open, as the Annotations tab keeps its own. */
+  private readonly collapsed: Partial<Record<RecallSectionKey, boolean>> = {};
+  /** Open editors, told when the book's search finds more. */
+  private readonly watchers = new Set<() => void>();
 
   constructor(
     private readonly ctx: ReaderContext,
     private readonly host: RecallHost,
-    private readonly dictionaries: Dictionaries
+    private readonly dictionaries: Dictionaries,
+    private readonly search: PlaceFinder
   ) {
+    this.index = new RecallIndex(ctx, host, () => {
+      this.paintPane();
+      for (const changed of this.watchers) changed();
+    });
     // Another device's changes, or another view of the same book, arrive as this announcement.
     // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
     const ref: EventRef = ctx.app.workspace.on(RECALL_CHANGED_EVENT, (bookPath: string) => {
@@ -81,6 +109,9 @@ export class RecallController implements RecallAccess {
   /** Keep `state`, and redraw the Recall list tab if it is showing. */
   private setState(state: RecallState): void {
     this.state = state;
+    // Every change to the list may bring an entry, or new words, that no device has searched for.
+    const book = this.ctx.currentFile;
+    if (book && this.loadedFor === normalizePath(book.path)) this.index.update(book, state.entries);
     this.paintPane();
   }
 
@@ -101,17 +132,27 @@ export class RecallController implements RecallAccess {
     const pane = this.pane;
     if (!pane || (!always && !pane.el.isShown())) return;
     renderRecallList(pane.el, this.state, {
+      timesFound: (entry) => this.index.placesOf(entry)?.length ?? null,
       edit: (entry) => this.openEditor(entry, () => {}),
       showInBook: (entry) => {
         this.showInBook(entry.source.cfiRange);
         pane.navigated();
       },
       remove: (entry) => this.confirmDelete(entry),
+      toc: this.host.tocItems ?? [],
+      collapsed: (key) => this.collapsed[key] ?? false,
+      toggle: (key) => {
+        this.collapsed[key] = !this.collapsed[key];
+        this.paintPane();
+      },
     });
   }
 
-  /** Delete an entry from the list, after asking, since its review history goes with it. */
-  private confirmDelete(entry: RecallEntry): void {
+  /**
+   * Delete an entry from the list, after asking, since its review history goes with it. The tab's × and the editor's
+   * Delete both ask here, so the question is the same. `deleted` runs once it is gone.
+   */
+  private confirmDelete(entry: RecallEntry, deleted?: () => void): void {
     const book = this.ctx.currentFile;
     if (!book) return;
     confirmThen(
@@ -125,7 +166,10 @@ export class RecallController implements RecallAccess {
       },
       () => {
         deleteRecallEntry(this.ctx.app, book, entry.id).then(
-          (state) => this.setState(state),
+          (state) => {
+            this.setState(state);
+            deleted?.();
+          },
           (err: unknown) => this.saveFailed(err)
         );
       }
@@ -179,7 +223,7 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * **Add selection to recall list**, from the keyboard. It does what the Look-up button does, without the dialog. It asks
+   * **Add or edit recall entry for selection**, from the keyboard. It does what the Look-up button does, without the dialog. It asks
    * the dictionaries itself. A selection already in the list opens its entry instead.
    *
    * **An entry no dictionary answered opens the editor once saved.** A word then has no definition until the reader
@@ -213,7 +257,7 @@ export class RecallController implements RecallAccess {
     }
   }
 
-  openEditor(entry: RecallEntry, onChanged: () => void): void {
+  openEditor(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void {
     const book = this.ctx.currentFile;
     if (!book) return;
     openRecallEntryEditor(
@@ -239,11 +283,29 @@ export class RecallController implements RecallAccess {
           this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();
         },
-        remove: async () => {
-          this.setState(await deleteRecallEntry(this.ctx.app, book, entry.id));
-          onChanged();
+        remove: (deleted) =>
+          this.confirmDelete(entry, () => {
+            deleted();
+            onChanged();
+          }),
+        // Whatever opened the editor closes first, so nothing is left over the place it goes to.
+        showInBook: (cfi) => {
+          onLeft?.();
+          this.showInBook(cfi);
         },
-        showInBook: (cfi) => this.showInBook(cfi),
+        inBook: () => {
+          if (!searchKey(entry)) return null;
+          const places = this.index.placesOf(entry);
+          return { count: places ? places.length : null };
+        },
+        watchInBook: (changed) => {
+          this.watchers.add(changed);
+          return () => this.watchers.delete(changed);
+        },
+        findAll: () => {
+          onLeft?.();
+          this.findAll(entry);
+        },
         failed: (err) => this.saveFailed(err),
       },
       entry
@@ -261,10 +323,37 @@ export class RecallController implements RecallAccess {
     this.ctx.flashAnchor(cfi, LANDING_FLASH_COLOR, true);
   }
 
+  /**
+   * **Find all**: every place the entry appears, as book search's results, at the first of them. The search bar's Next,
+   * Previous and Enter then step through them.
+   */
+  private findAll(entry: RecallEntry): void {
+    const places = this.index.placesOf(entry) ?? [];
+    this.search.showPlaces(
+      entry.text,
+      places.map((p) => ({
+        cfi: p.cfi,
+        excerpt: p.sentence,
+        chapterTitle: p.chapter ?? '',
+        chapterHref: p.chapterHref ?? p.chapter ?? '',
+      }))
+    );
+  }
+
+  /**
+   * The book has opened: read its list now, so the search for its entries starts in the background rather than when
+   * the Recall list tab or an editor first needs it.
+   */
+  bookOpened(): void {
+    void this.current();
+  }
+
   /** Forget the list when the book closes. */
   dispose(): void {
+    this.index.dispose();
     this.state = EMPTY;
     this.loadedFor = null;
     this.pane = null;
+    this.watchers.clear();
   }
 }

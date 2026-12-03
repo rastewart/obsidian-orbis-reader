@@ -201,7 +201,7 @@ These commands do what the buttons on the marks bar do, for the text that you se
 |---|---|
 | Look up selection | Opens **Look up** for the selected text |
 | Add note to selection | Opens the note editor for the selected text |
-| Add selection to recall list | Adds the selected text to the book's recall list, as **Add recall entry** in **Look up** does. If no dictionary has it, the entry editor opens so that you can add a definition or a question. If the selection is already in the list, its entry opens |
+| Add or edit recall entry for selection | Adds the selected text to the book's recall list, as **Add recall entry** in **Look up** does. If no dictionary has it, the entry editor opens so that you can add a definition or a question. If the selection is already in the list, its entry opens |
 | Copy selected text | Copies the selected text |
 | Copy link to selection | Copies an `obsidian://orbis-nav` deep link to the selected text. See [Deep Links](deep-links.md) |
 

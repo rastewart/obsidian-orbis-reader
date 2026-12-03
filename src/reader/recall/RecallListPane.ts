@@ -1,25 +1,34 @@
-// The Navigator's Recall list tab: the open book's entries.
+// The Navigator's Recall list tab: the open book's entries, words and phrases in one section and passages in another.
 //
-// Drawn here and driven by `RecallController`, which holds the list and redraws the tab when it changes. Rows use the
-// Saved tab's classes, so they look like its rows and the panel's arrow keys walk them. See
-// docs/design/look-up-recall-list.md, Finding the recall list.
+// Drawn here and driven by `RecallController`, which holds the list and redraws the tab when it changes. Sections,
+// chapter headers and rows are the Annotations tab's (`saved-sections.ts`), so the two tabs look alike and the panel's
+// arrow keys walk both. See docs/design/look-up-recall-list.md, Finding the recall list.
 
+import { setIcon } from 'obsidian';
 import { t } from '../../i18n';
 import type { RecallEntry } from '../../recall/recall-entry';
 import type { RecallState } from '../../sync/recall';
-import { onActivate, setSvgIcon } from '../../ui-utils';
-import { inReadingOrder } from '../cfi-sort';
+import type { TocItemLike } from '../../toc-utils';
+import { onActivate } from '../../ui-utils';
+import { chapterGrouped, savedSection } from '../saved-sections';
 
-/** What a row and the switch do, given by the controller. */
+/** What a row shows and does, given by the controller. */
 export interface RecallListActions {
+  /** How many times the entry appears in the book, or null for a passage and until it has been searched for. */
+  timesFound(entry: RecallEntry): number | null;
   edit(entry: RecallEntry): void;
   showInBook(entry: RecallEntry): void;
   remove(entry: RecallEntry): void;
+  /** The book's contents, which name the chapter headers. */
+  toc: readonly TocItemLike[];
+  /** Is the section under `key` collapsed? Kept by the caller, as the Annotations tab keeps its own. */
+  collapsed(key: RecallSectionKey): boolean;
+  /** Open or close the section under `key`, and draw the tab again. */
+  toggle(key: RecallSectionKey): void;
 }
 
-/** A crosshair: go to the place in the book. */
-const SHOW_IN_BOOK_SVG =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+/** The tab's sections. */
+export type RecallSectionKey = 'terms' | 'passages';
 
 /** How much of a long entry or line a row shows. */
 const ROW_CHARS = 100;
@@ -28,9 +37,15 @@ function clip(text: string): string {
   return text.length > ROW_CHARS ? `${text.slice(0, ROW_CHARS)}…` : text;
 }
 
-/** The entries in the order the tab lists them, the order they appear in the book, as the Annotations tab's are. */
-export function listOrder(entries: readonly RecallEntry[]): RecallEntry[] {
-  return inReadingOrder(entries, (e) => e.source.cfiRange);
+/**
+ * The entries by section: words and phrases, then passages. **Two lists, not one**, since a word is reviewed by its
+ * definition and a passage by its question, and the two read differently down a list.
+ */
+export function bySection(entries: readonly RecallEntry[]): Record<RecallSectionKey, RecallEntry[]> {
+  return {
+    terms: entries.filter((e) => e.kind !== 'passage'),
+    passages: entries.filter((e) => e.kind === 'passage'),
+  };
 }
 
 /**
@@ -53,36 +68,80 @@ export function rowDetail(entry: RecallEntry): { text: string; missing: boolean 
 export function renderRecallList(pane: HTMLElement, state: RecallState, actions: RecallListActions): void {
   pane.empty();
 
+  // An empty list says how to start one. Once there is an entry, both sections show, as the Annotations tab's do.
   if (!state.entries.length) {
     pane.createDiv({ cls: 'orbis-saved-empty', text: t('recall.list_empty') });
     return;
   }
 
-  for (const entry of listOrder(state.entries)) {
-    const row = pane.createDiv({ cls: 'orbis-saved-item' });
-    const main = row.createDiv({ cls: 'orbis-saved-item-main' });
-    main.createDiv({ cls: 'orbis-saved-item-label', text: clip(entry.text) });
-    const detail = rowDetail(entry);
-    main.createDiv({
-      cls: detail.missing ? 'orbis-recall-missing' : 'orbis-saved-item-excerpt',
-      text: clip(detail.text),
+  const sections = bySection(state.entries);
+  const titles: Record<RecallSectionKey, string> = {
+    terms: t('recall.section_terms'),
+    passages: t('recall.section_passages'),
+  };
+  for (const key of ['terms', 'passages'] as const) {
+    const entries = sections[key];
+    const section = {
+      title: titles[key],
+      count: entries.length,
+      collapsed: actions.collapsed(key),
+      toggle: () => actions.toggle(key),
+    };
+    savedSection(pane, section, (el) => {
+      // In the order they appear in the book, under the chapter each was saved in.
+      const placeOf = (e: RecallEntry) => ({
+        cfi: e.source.cfiRange,
+        chapter: e.source.chapter,
+        chapterHref: e.source.chapterHref,
+      });
+      chapterGrouped(el, entries, actions.toc, placeOf, (container, entry) => renderRow(container, entry, actions));
     });
-
-    const go = row.createEl('button', { cls: 'orbis-saved-del orbis-recall-go' });
-    setSvgIcon(go, SHOW_IN_BOOK_SVG);
-    go.setAttribute('aria-label', t('recall.show_in_book'));
-    go.addEventListener('click', (e) => {
-      e.stopPropagation();
-      actions.showInBook(entry);
-    });
-    const del = row.createEl('button', { cls: 'orbis-saved-del', text: '×' });
-    del.setAttribute('aria-label', t('action.delete'));
-    del.addEventListener('click', (e) => {
-      e.stopPropagation();
-      actions.remove(entry);
-    });
-    // The row itself opens the entry, the action a reader most often wants from the list: adding a question, or
-    // choosing definitions. No `aria-label` on it, which Obsidian would show as a tooltip. The row's text names it.
-    onActivate(row, () => actions.edit(entry));
   }
+}
+
+/** One entry's row: its text, how often it appears, and its definition or question, with Edit and Delete. */
+function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallListActions): void {
+  const row = container.createDiv({ cls: 'orbis-saved-item' });
+  const main = row.createDiv({ cls: 'orbis-saved-item-main' });
+  const label = main.createDiv({ cls: 'orbis-saved-item-label', text: clip(entry.text) });
+  // How often it appears, beside it, once the book has been searched. Nothing for none: the entry editor says so.
+  const times = actions.timesFound(entry);
+  if (times) {
+    label.createSpan({
+      cls: 'orbis-recall-times',
+      text: times === 1 ? t('recall.found_once') : t('recall.found_times', { n: String(times) }),
+    });
+  }
+  const detail = rowDetail(entry);
+  const line = main.createDiv({
+    cls: detail.missing ? 'orbis-recall-missing' : 'orbis-saved-item-excerpt',
+    text: clip(detail.text),
+  });
+  // What the entry lacks opens the editor to add it: the one time a reader is in the list to finish an entry. The
+  // pencil does the same from the keyboard.
+  if (detail.missing) {
+    // keyboard-audit-disable-next-line -- the row's pencil is the keyboard path to the same editor; a second stop per row adds nothing
+    line.addEventListener('click', (e) => {
+      e.stopPropagation();
+      actions.edit(entry);
+    });
+  }
+
+  const edit = row.createEl('button', { cls: 'orbis-saved-del orbis-recall-edit' });
+  setIcon(edit, 'pencil');
+  edit.setAttribute('aria-label', t('recall.edit_entry'));
+  edit.addEventListener('click', (e) => {
+    e.stopPropagation();
+    actions.edit(entry);
+  });
+  const del = row.createEl('button', { cls: 'orbis-saved-del', text: '×' });
+  del.setAttribute('aria-label', t('action.delete'));
+  del.addEventListener('click', (e) => {
+    e.stopPropagation();
+    actions.remove(entry);
+  });
+  // The row goes to where the entry was saved, as every other Navigator tab's rows go to their place. A recall entry
+  // has no mark in the book to open it from, so the pencil opens it here. No `aria-label` on the row, which Obsidian
+  // would show as a tooltip. The row's text names it.
+  onActivate(row, () => actions.showInBook(entry));
 }

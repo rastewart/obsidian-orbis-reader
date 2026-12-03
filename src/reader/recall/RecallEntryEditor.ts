@@ -4,10 +4,11 @@
 // A dialog made with `createOrbisPopup`, as the note editor and the pronunciation editor are. See
 // docs/design/look-up-recall-list.md, The entry editor.
 
-import { actionRow } from '../../controls';
+import { Platform } from 'obsidian';
+import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import type { RecallEntry, RecallSense } from '../../recall/recall-entry';
-import { createOrbisPopup, type OrbisPopupHost, trapTab } from '../../ui-utils';
+import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
 import { RECALL_GLYPH } from './recall-glyph';
 
 export interface RecallEditorDeps {
@@ -18,8 +19,18 @@ export interface RecallEditorDeps {
   /** Does this device have any dictionary? Without one, an entry with no senses was never asked about. */
   anyDictionary(): Promise<boolean>;
   save(entry: RecallEntry): Promise<void>;
-  remove(): Promise<void>;
+  /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
+  remove(deleted: () => void): void;
   showInBook(cfi: string): void;
+  /**
+   * How many times the entry appears in the book. Null for a passage, which is not searched for. The count is null
+   * until the book has been searched for it.
+   */
+  inBook(): { count: number | null } | null;
+  /** Call `changed` whenever the book's search finds more. Gives back what stops it. */
+  watchInBook(changed: () => void): () => void;
+  /** Show every place it appears as book search's results, at the first. */
+  findAll(): void;
   failed(err: unknown): void;
 }
 
@@ -107,31 +118,40 @@ function renderSenses(
 
 /** Open the editor for `entry`. Saving or deleting closes it. */
 export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDeps, entry: RecallEntry): void {
+  let unwatch = (): void => {};
   const { popupEl, close } = createOrbisPopup(host, {
+    scrollsInside: true, // the buttons sit outside the scroll region, below
     title: t('recall.editor_title'),
     icon: RECALL_GLYPH,
     dismissOnOutsideClick: false,
     desktopWidth: '480px',
+    // The whole screen on a phone, as the other dialogs with many fields take it, with a definite height so the
+    // footer sits at the bottom rather than under the last field.
+    mobileFillHeight: true,
     mobileFillAvailable: true,
+    onClose: () => unwatch(),
   });
-  const box = popupEl.createDiv({ cls: 'orbis-recall-editor' });
+  // The fields scroll. The buttons below them stay where they are.
+  const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-editor' });
   const passage = entry.kind === 'passage';
   // What review does with the entry, said once at the top, so each field explains itself.
   box.createDiv({ cls: 'orbis-recall-intro', text: t(passage ? 'recall.intro_passage' : 'recall.intro_term') });
 
   // The front of the card comes first, then the back. A passage's front is its question. A word is its own front.
-  let questionInput: HTMLInputElement | null = null;
-  let textInput: HTMLInputElement | HTMLTextAreaElement;
+  let questionInput: HTMLTextAreaElement | null = null;
+  /** A passage's text, which can be trimmed. Null for a word or phrase, whose text is fixed. */
+  let textInput: HTMLTextAreaElement | null = null;
   let contextInput: HTMLTextAreaElement;
   const rows: SenseRow[] = entry.senses.map((sense) => ({ sense, checked: true }));
 
-  /** A question, for a passage, or for a word that has one from before words stopped being given one. */
-  const addQuestion = (): HTMLInputElement => {
+  /**
+   * A question, for a passage, or for a word that has one from before words stopped being given one. A text box two
+   * lines tall, so a long question wraps and can run to more than one line.
+   */
+  const addQuestion = (): HTMLTextAreaElement => {
     const q = field(box, t('recall.field_question'));
-    const input = q.wrap.createEl('input', { type: 'text', cls: 'orbis-input-full' });
-    input.value = entry.question ?? '';
+    const input = textBox(q.wrap, entry.question ?? '', 2);
     q.labelFor(input);
-    keepCaretKeys(input);
     if (passage) {
       // A passage gives no prompt of its own, so without a question it is kept but not reviewed.
       const hint = hintFor(q.wrap, input);
@@ -156,12 +176,10 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
     contextInput.placeholder = t('recall.context_placeholder');
     c.labelFor(contextInput);
   } else {
-    const e = field(box, t('recall.field_entry'));
-    const input = e.wrap.createEl('input', { type: 'text', cls: 'orbis-input-full' });
-    input.value = entry.text;
-    e.labelFor(input);
-    keepCaretKeys(input);
-    textInput = input;
+    // Shown, not edited. A word a dictionary knows is kept in its dictionary form, which its definitions and its
+    // search follow, so changing the text would leave the card saying one word and meaning another. A selection that
+    // took the wrong words is deleted and selected again, which gets the place and definitions right as well.
+    field(box, t('recall.field_entry')).wrap.createDiv({ cls: 'orbis-recall-entry-text', text: entry.text });
 
     // The dictionaries' definitions, each checked to keep, then the reader's own. Both are the back of the card.
     const def = field(box, t('recall.field_definition')).wrap;
@@ -205,21 +223,55 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
       });
   }
 
-  // For a passage, the sentence around it is nearly always the passage itself, so it is shown only when it differs.
+  // "Saved from" leads into where the entry was saved, with Go to beside it, then the sentence quoted below. For a
+  // passage, the sentence around it is nearly always the passage itself, so it is shown only when it differs.
   const source = field(box, t('recall.field_saved_from')).wrap;
-  const sentence = entry.source.sentence;
-  if (!passage || sentence.replace(/\s+/g, ' ').trim() !== entry.text) {
-    source.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
-  }
+  const showRow = source.createDiv({ cls: 'orbis-recall-source-row' });
   const where = [entry.source.chapter, entry.source.page ? t('recall.page', { page: entry.source.page }) : '']
     .filter(Boolean)
     .join(' · ');
-  const showRow = source.createDiv({ cls: 'orbis-recall-source-row' });
-  if (where) showRow.createSpan({ cls: 'orbis-recall-where', text: where });
-  showRow.createEl('button', { text: t('recall.show_in_book') }).addEventListener('click', () => {
+  const sentence = entry.source.sentence;
+  const quoted = !passage || sentence.replace(/\s+/g, ' ').trim() !== entry.text;
+  // Without a place to name, the sentence takes its line, beside Go to.
+  if (where) showRow.createSpan({ text: where });
+  else if (quoted) showRow.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
+  showRow.createEl('button', { text: t('recall.go_to') }).addEventListener('click', () => {
     close();
     deps.showInBook(entry.source.cfiRange);
   });
+  if (where && quoted) source.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
+
+  // Every place it appears, as one sentence. A word not searched for yet says so, and the count replaces it once the
+  // search ends.
+  if (deps.inBook()) {
+    const row = box.createDiv({ cls: 'orbis-recall-field' }).createDiv({ cls: 'orbis-recall-source-row' });
+    // Drawn again only when the count changes, so a focused Find all is not taken away.
+    let shown: number | null | undefined;
+    const paintInBook = (): void => {
+      const count = deps.inBook()?.count ?? null;
+      if (count === shown) return;
+      shown = count;
+      row.empty();
+      const line =
+        count === null
+          ? t('recall.in_book_searching')
+          : count === 0
+            ? t('recall.in_book_none')
+            : count === 1
+              ? t('recall.in_book_once')
+              : t('recall.in_book_times', { n: String(count) });
+      row.createSpan({ text: line });
+      // One place is the sentence above, so stepping through places starts at two.
+      if (count !== null && count > 1) {
+        row.createEl('button', { text: t('recall.find_all') }).addEventListener('click', () => {
+          close();
+          deps.findAll();
+        });
+      }
+    };
+    paintInBook();
+    unwatch = deps.watchInBook(paintInBook);
+  }
 
   // A word saved with a question before words stopped being given one keeps it, here where it can be changed.
   if (!passage && entry.question) questionInput = addQuestion();
@@ -237,9 +289,9 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
   };
 
   const save = (): void => {
-    const text = textInput.value.trim().replace(/\s+/g, ' ');
+    const text = textInput ? textInput.value.trim().replace(/\s+/g, ' ') : entry.text;
     if (!text) {
-      textInput.focus();
+      textInput?.focus();
       return;
     }
     const question = questionInput?.value.trim() ?? '';
@@ -256,42 +308,23 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
     run(() => deps.save(edited));
   };
 
-  // Delete is confirmed in place, as the pronunciation editor's Remove is: Cancel first, where Delete was, so a stray
-  // second press lands on the harmless answer.
-  const confirmEl = box.createDiv();
-  confirmEl.hide();
-  trapTab(confirmEl);
-  const btns = actionRow(box, { placement: 'inline', wrap: true });
-  const deleteBtn = btns.createEl('button', { text: t('action.delete') });
-  deleteBtn.addEventListener('click', () => {
-    confirmEl.empty();
-    confirmEl.createDiv({ cls: 'orbis-lookup-status', text: t('recall.delete_confirm') });
-    const row = actionRow(confirmEl, { placement: 'inline', wrap: true });
-    const keep = row.createEl('button', { text: t('action.cancel') });
-    keep.addEventListener('click', () => {
-      confirmEl.hide();
-      btns.show();
-      deleteBtn.focus();
-    });
-    row
-      .createEl('button', { cls: 'mod-destructive', text: t('action.delete') })
-      .addEventListener('click', () => run(() => deps.remove()));
-    btns.hide();
-    confirmEl.show();
-    keep.focus();
-  });
+  // Delete at the start of the row, in the destructive style, as the note view has it: apart from Cancel and Save, so
+  // it is not pressed for one of them. It asks through the shared confirm, as the Recall list tab's × does, so the
+  // question is the same wherever it is asked.
+  const btns = actionRow(popupEl, { placement: 'footer', wrap: true });
+  actionButton(btns, {
+    label: t('action.delete'),
+    destructive: true,
+    onClick: () => deps.remove(() => close()),
+  }).addClass('orbis-action-aside');
   btns.createEl('button', { text: t('action.cancel') }).addEventListener('click', () => close());
   btns.createEl('button', { cls: 'mod-cta', text: t('action.save') }).addEventListener('click', save);
 
-  // Enter saves from a one-line field. In a text box it starts a new line.
-  for (const input of [textInput, questionInput]) {
-    if (!(input instanceof HTMLInputElement)) continue;
-    input.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-      save();
-    });
+  // Not on a phone, where the keyboard would come up over the lower half of a dialog that fills the screen. The
+  // reader taps the field they want. On a computer, the field the entry most needs: a passage's question, or a
+  // word's own definition when no dictionary gave one.
+  if (!Platform.isMobile) {
+    const first = passage ? questionInput : rows.length ? null : contextInput;
+    if (first) window.setTimeout(() => first.focus(), 50);
   }
-  const first = passage && questionInput ? questionInput : textInput;
-  window.setTimeout(() => first.focus(), 50);
 }

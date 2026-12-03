@@ -2,11 +2,11 @@ import { normalizePath, Platform, TFile } from 'obsidian';
 import { t } from '../i18n';
 import { positionLabel } from '../position-label';
 import { scanBacklinks } from '../progress';
-import { chapterKey, flattenTocWithDisambiguation, type TocItemLike } from '../toc-utils';
+import type { TocItemLike } from '../toc-utils';
 import { applyMarkPreview, claimFocusSoon, onActivate, setSvgIcon, trapTab } from '../ui-utils';
 import type { AnnotationController } from './AnnotationController';
 import type { BookmarkController } from './BookmarkController';
-import { inReadingOrder, markCfi } from './cfi-sort';
+import { markCfi } from './cfi-sort';
 import { LANDING_FLASH_COLOR } from './flash-target';
 import type { PanelsHost } from './PanelsHost';
 import { PANEL_TAB_SVGS } from './panel-tab-icons';
@@ -15,6 +15,7 @@ import type { ReaderContext } from './ReaderContext';
 import type { ReadingStats } from './ReadingStats';
 import type { RecallController } from './recall/RecallController';
 import type { SearchController } from './SearchController';
+import { chapterGrouped, savedSection } from './saved-sections';
 import { navbarClearance } from './viewport-insets';
 
 type TabId = PanelTabId;
@@ -365,15 +366,15 @@ export class ReaderPanels {
       { id: 'contents', title: t('tab_tooltips.table_of_contents'), svg: PANEL_TAB_SVGS.contents },
       { id: 'search', title: t('tab_tooltips.search'), svg: PANEL_TAB_SVGS.search },
       { id: 'saved', title: t('tab_tooltips.annotations_bookmarks_selections_notes'), svg: PANEL_TAB_SVGS.saved },
+      { id: 'recall', title: t('tab_tooltips.recall_list'), svg: PANEL_TAB_SVGS.recall },
       { id: 'backlinks', title: t('tab_tooltips.backlinks'), svg: PANEL_TAB_SVGS.backlinks },
       { id: 'stats', title: t('tab_tooltips.reading_stats'), svg: PANEL_TAB_SVGS.stats },
-      { id: 'recall', title: t('tab_tooltips.recall_list'), svg: PANEL_TAB_SVGS.recall },
     ];
     /**
      * **All six tabs, always.**
      *
-     * Not individually hidable: five commands open the panel on a named tab (Contents, Saved, Backlinks, Stats,
-     * Recall list), so a hidden tab's pane could be shown with no button in the strip to say where you were — and
+     * Not individually hidable: five commands open the panel on a named tab (Contents, Saved, Recall list,
+     * Backlinks, Stats), so a hidden tab's pane could be shown with no button in the strip to say where you were — and
      * `open` focuses that button, which would land the keyboard on something not displayed. Hiding a toolbar button earns its keep,
      * because the top bar is one narrow row on a phone; six small icons inside a panel the reader deliberately opened
      * compete with nothing, and an unused tab costs nothing until it is clicked.
@@ -524,43 +525,18 @@ export class ReaderPanels {
     swatch.setAttribute('aria-label', t('presets.no_mark'));
   }
 
-  /**
-   * One collapsible section of the Saved tab.
-   *
-   * **The key is passed, not derived from the title.** Deriving the collapsed-state key from the displayed string
-   * would tie the title to hardcoded English, and make that state locale-dependent the moment the title is
-   * translated. So the two are separate arguments: `key` is what this device remembers, `title` is what the reader
-   * sees.
-   */
+  /** One collapsible section of the Saved tab. See `savedSection`. */
   private renderSavedSection(key: string, title: string, count: number, renderItems: (el: HTMLElement) => void): void {
     if (!this.savedItemsEl) return;
     const collapsed = this.savedCollapsed[key] ?? false;
-
-    const hdr = this.savedItemsEl.createDiv({ cls: 'orbis-saved-hdr' });
-    hdr.createSpan({ cls: 'orbis-saved-chevron', text: collapsed ? '▶' : '▼' });
-    hdr.createSpan({ text: `  ${title}` });
-    if (count > 0) hdr.createSpan({ cls: 'orbis-saved-badge', text: String(count) });
-    // A header that opens and closes a section: focusable, and it says which state it is in — a chevron is a picture,
-    // and `aria-expanded` is the same fact for anyone who cannot see it.
-    hdr.setAttribute('aria-expanded', String(!collapsed));
-    onActivate(hdr, () => {
+    const toggle = (): void => {
       this.savedCollapsed[key] = !collapsed;
       this.renderSavedPanel();
-    });
-
-    if (!collapsed) {
-      const body = this.savedItemsEl.createDiv();
-      if (count === 0) {
-        body.createDiv({ cls: 'orbis-saved-empty', text: t('annotations_tab.none_yet') });
-      } else {
-        renderItems(body);
-      }
-    }
+    };
+    savedSection(this.savedItemsEl, { title, count, collapsed, toggle }, renderItems);
   }
 
-  // Group items by chapter and render them with a chapter sub-header, all in the order they appear in the book
-  // (`inReadingOrder`). Sorting first and grouping second puts each chapter where its first mark is, and keeps each
-  // chapter's marks in that order. Items without a chapter come under an empty header.
+  /** A section's marks under their chapters, in reading order. See `chapterGrouped`. */
   private renderChapterGrouped<
     T extends {
       chapter?: string;
@@ -572,22 +548,8 @@ export class ReaderPanels {
       cfi?: string;
     },
   >(el: HTMLElement, items: T[], renderRow: (container: HTMLElement, item: T) => void): void {
-    // Group by chapterHref, not chapter label — chapter labels repeat across
-    // parts in many books ("PART I > CHAPTER I", "PART II > CHAPTER I").
-    const hrefToDisplayLabel = new Map(
-      flattenTocWithDisambiguation(this.host.tocItems ?? []).map((e) => [e.href, e.displayLabel])
-    );
-    const grouped = new Map<string, T[]>();
-    for (const item of inReadingOrder(items, markCfi)) {
-      const key = chapterKey(item);
-      if (!grouped.has(key)) grouped.set(key, []);
-      grouped.get(key)!.push(item);
-    }
-    for (const [key, groupItems] of grouped) {
-      const label = hrefToDisplayLabel.get(key) ?? groupItems[0]?.chapter ?? '';
-      if (label) el.createDiv({ cls: 'orbis-saved-chapter-hdr', text: label });
-      for (const item of groupItems) renderRow(el, item);
-    }
+    const placeOf = (item: T) => ({ cfi: markCfi(item), chapter: item.chapter, chapterHref: item.chapterHref });
+    chapterGrouped(el, items, this.host.tocItems ?? [], placeOf, renderRow);
   }
 
   private renderSavedPanel(): void {
