@@ -83,8 +83,8 @@ The recall list shares the machinery under annotations, not the concept:
 - [Book annotation sync](book-annotation-sync.md)'s way of carrying changes between devices, in files of the recall
   list's own beside the `.orbis` (see [Where the recall list is stored](#where-the-recall-list-is-stored)).
 
-**An entry does not show in the book's text.** Drawing it would share foliate's overlay with marks, and words marked
-twice in two ways would be hard to read. A later version could add a quiet underline if readers ask for one.
+**An entry shows in the book only when the reader asks**, and then in a way no mark is drawn, so the two are not
+confused. Marks keep the tap. See [Showing entries in the book](#showing-entries-in-the-book).
 
 ---
 
@@ -585,6 +585,78 @@ wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 p
 
 ---
 
+## Showing entries in the book
+
+Decided 2026-12-03 and not built yet. How it reads and how the taps feel are to be tried once it is built, and this
+section changes with what that shows.
+
+**One switch, off at first.** **Show recall entries in the book** is a checkbox at the top of the Recall list tab. The
+command **Toggle recall entries in the book** and a setting flip the same switch. It is one switch for every book,
+since it is a choice about how the reader reads, and it is off until the reader turns it on, so a reader with many
+entries does not open a book full of marks without knowing why. With it off, the book is as it is without a recall
+list. It is kept on each device and not synced, as the note icons' switch is (`orbis-notes-visible` in local storage),
+since a phone's small page and a computer's large one may want it differently.
+
+- **Not the note icons button.** That button shows a strip beside the page, and the book gives up the strip's width
+  for as long as it is on. Entries take no space. Tied to it, turning entries on would narrow the page, and a reader
+  could not have one without the other.
+- **In the tab, not the toolbar.** A reader looks for the switch where the entries are, and the toolbar has no room
+  to spare. The command and the setting are the other ways to it.
+
+**Words and phrases have a dotted underline**, in a muted theme color, at every place the book was found to have them
+(see [Every place it appears](#every-place-it-appears)), so what the reader sees agrees with the count and with
+**Find all**.
+
+- **Dotted, because no mark is.** A mark's line is an underline, a double underline, a squiggle, a strikethrough or
+  a box. A triple underline was considered and is too close to the double underline at reading size.
+- **Muted, not a highlight color**, so it never reads as a highlight, and quiet enough for a word found a hundred
+  times.
+- **Only what is on screen is drawn**, a few places a page, however many the book has.
+- **Before the search ends**, only the place the entry was saved is shown, and the others come when it ends.
+- **Under a mark drawn as a line**, the dots go just below the mark's line, so both are seen.
+
+**A passage has a thin bar in the left margin**, in the same color, beside the lines it covers. Dots under a whole
+paragraph would be heavy to read.
+
+- **At the text column's edge**, not where the passage's first line starts, so the bar is straight when a passage
+  begins partway through a line. A passage across two columns or two pages has a piece of bar in each.
+- **Beside the text, not on it**, so a passage that is also marked shows the mark and the bar, and dotted words in it
+  show their dots too.
+- **Only where it was saved.** A passage is not searched for.
+- **Two passages that overlap** have their bars side by side, the second a little further out.
+
+**Marks and notes keep the tap.** A tap on a mark or a note does what it does without a recall list, and the recall
+list is reached through a button there (see below). Only text with no mark takes a tap for an entry, and only while
+the switch is on.
+
+| Tapped on, with the switch on | Result |
+|---|---|
+| Dotted words with no mark | The entry editor |
+| A passage's text with no mark | The entry editor |
+| A mark or a note | As without a recall list, with a **Recall** button |
+| The bar | Nothing. It is too thin to tap |
+
+**The Recall button** is on the bar a tap on a highlight opens, and in Note View. It acts on the whole of the mark or
+note, not the spot that was tapped, which a finger on a phone cannot choose between, and which the book engine reports
+only one item for.
+
+| The highlighted or noted text | The button |
+|---|---|
+| Is not an entry, and has none in it | **Add**, which saves the entry and opens the editor, as Look-up's button does |
+| Is an entry | Tinted. Opens it |
+| Has entries in it, and may be one too | Tinted. A short menu of the entries in it, then **Add this passage** or **Edit this passage** |
+
+This is also how a reader makes an entry from a mark or a note in one press. Selecting the words and choosing **Look
+up** still works, as it did.
+
+**From your note.** When the editor opens from Note View for the note's own text, a read-only **From your note**
+block shows the note, for the reader to select and copy from into the entry's fields. It is not saved with the entry
+and keeps no link to the note, so there is no second copy to drift from the first. It is not shown for a word picked
+from the menu. A field of the entry's own was considered, and would have been one more field on a full screen, a
+name hard to tell from **Your own definition** and **Extra context**, and a copy kept in the synced files.
+
+---
+
 ## Reviewing
 
 **A review starts** from the Recall list tab or the Recall list view (see
@@ -662,6 +734,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Setting | Where | Default | Synced |
 |---|---|---|---|
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
+| Show recall entries in the book | The Recall list tab, the command, and Look-up's settings | Off | No |
 
 There is no per-book setting. See [Not adding automatically](#not-adding-automatically).
 
@@ -675,6 +748,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 |---|---|
 | **Add or edit recall entry for selection** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
 | **Open Recall list tab** | A book is open |
+| **Toggle recall entries in the book** | A book is open |
 | **Review this book's recall list** | A book is open and has entries due |
 | **Review recall list** | Always; it opens the Recall list view across books |
 | **Export recall list for Spaced Repetition** | A book is open and has entries |
@@ -685,7 +759,6 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 
 - **Orbis finding hard words by itself**, as Kindle's Word Wise does. It needs word-frequency data.
 - **AI** to write definitions or questions.
-- **Showing entries in the text.** See [Separate from marks and notes](#separate-from-marks-and-notes).
 - **Reading the Spaced Repetition plugin's reviews back**, and importing from it or from Anki.
 - **Finding any selection elsewhere in the book from Look-up.** It is on the [Roadmap](roadmap.md). The search here
   covers only entries.
@@ -717,7 +790,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
-| Entries in the text | Not shown | Marks own the overlay |
+| Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
 | Hidden-words card | Later | The Question field covers passages first |
 | Spaced Repetition | An export that only adds | The plugin keeps its schedule in the file |
 | A deleted book | Its recall list goes with it | As its annotations do; the export keeps a copy |
@@ -757,7 +830,8 @@ stays a passage.
 - The Navigator gains a sixth tab (`panel-utils.ts`, `panel-tab-icons.ts`, `ReaderPanels.ts`).
 - [Orbis Data View](orbis-data-view.md) needs a decision on whether the book's data view shows the recall list, now
   that it is not in the `.orbis`.
-- [Annotations](annotations.md) gains a line saying entries are not annotations, and why.
+- [Annotations](annotations.md) gains a line saying entries are not annotations, and why, and the **Recall** button
+  on the highlight's tap bar and in Note View.
 - [Palette Commands](palette-commands.md) adds the new commands.
 - [Terminology](terminology.md) and the [Glossary](glossary.md) add **recall list** and **entry**.
 - The user guide gains a new page for the recall list, and changes to Look-up, the Navigator's tabs in Reading a
@@ -793,3 +867,8 @@ stays a passage.
 10. How much space index files from devices no longer used take in practice, and whether that ever needs a clean-up.
 11. How long hashing the largest books takes on a phone, and whether a device needs to keep the hash with the file's
     size and modified time (see [The index files](#the-index-files)).
+12. Whether foliate's overlay can draw a passage's bar in the page margin without the book giving up width, as the
+    note icons' strip makes it, and how the bar looks beside a book's own left rule on block quotes.
+13. Whether a tap on the page already does something on a phone that a passage's text would now take over, across a
+    whole paragraph.
+14. How the dots read for a common word found hundreds of times, and against a mark drawn as an underline.
