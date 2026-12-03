@@ -1,3 +1,4 @@
-export type PanelTabId = 'contents' | 'search' | 'saved' | 'backlinks' | 'stats';
+export type PanelTabId = 'contents' | 'search' | 'saved' | 'backlinks' | 'stats' | 'recall';
 
-export const ALL_PANEL_TAB_IDS: PanelTabId[] = ['contents', 'search', 'saved', 'backlinks', 'stats'];
+// Recall list last, so adding it moved none of the icons before it. A reader finds a tab by where it is.
+export const ALL_PANEL_TAB_IDS: PanelTabId[] = ['contents', 'search', 'saved', 'backlinks', 'stats', 'recall'];

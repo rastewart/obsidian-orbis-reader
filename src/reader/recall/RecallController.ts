@@ -5,6 +5,7 @@
 // See docs/design/look-up-recall-list.md.
 
 import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
+import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import { findSame, kindOf, type RecallEntry } from '../../recall/recall-entry';
 import { deleteRecallEntry, RECALL_CHANGED_EVENT, readRecall, saveRecallEntry } from '../../recall/recall-store';
@@ -16,15 +17,14 @@ import type { ReaderContext } from '../ReaderContext';
 import { getReadingUnits } from '../tts/tts-blocks';
 import { newRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
 import { openRecallEntryEditor } from './RecallEntryEditor';
+import { renderRecallList } from './RecallListPane';
 
 /** What the Look-up dialog needs of the recall list. */
 export interface RecallAccess {
   /** The entry the selection is the same thing as, or null. `headword` is the dictionary form that answered. */
   find(term: string, place: RecallPlace, headword?: string): Promise<RecallEntry | null>;
   /** Save a new entry from the selection and what the dictionaries said. */
-  add(term: string, place: RecallPlace, hits: readonly DictionaryResult[], automatic: boolean): Promise<RecallEntry>;
-  /** Is the book's switch for adding automatically on? */
-  addsAutomatically(): Promise<boolean>;
+  add(term: string, place: RecallPlace, hits: readonly DictionaryResult[]): Promise<RecallEntry>;
   /** Open the entry editor. `onChanged` runs after a save or a delete. */
   openEditor(entry: RecallEntry, onChanged: () => void): void;
 }
@@ -45,6 +45,8 @@ export class RecallController implements RecallAccess {
   private state: RecallState = EMPTY;
   /** The book `state` was read for, so a different book is read afresh. */
   private loadedFor: string | null = null;
+  /** The Navigator's Recall list tab, once it has been shown, and what closes the Navigator after Show in book. */
+  private pane: { el: HTMLElement; navigated: () => void } | null = null;
 
   constructor(
     private readonly ctx: ReaderContext,
@@ -72,8 +74,68 @@ export class RecallController implements RecallAccess {
     const state = await readRecall(this.ctx.app, book);
     // A book closed or changed while it was being read keeps nothing from it.
     if (this.ctx.currentFile !== book) return;
-    this.state = state;
     this.loadedFor = normalizePath(book.path);
+    this.setState(state);
+  }
+
+  /** Keep `state`, and redraw the Recall list tab if it is showing. */
+  private setState(state: RecallState): void {
+    this.state = state;
+    this.paintPane();
+  }
+
+  /**
+   * Draw the Navigator's Recall list tab into `el`, now and whenever the list changes while it is showing. The
+   * Navigator calls this each time the tab is shown. `navigated` closes the Navigator after **Show in book**.
+   */
+  showPane(el: HTMLElement, navigated: () => void): void {
+    this.pane = { el, navigated };
+    // Drawn whether or not it shows yet: the Navigator activates its tab before it opens the panel.
+    this.paintPane(true);
+    // A book whose list has not been read yet is drawn empty first, then again once it is read.
+    void this.current();
+  }
+
+  /** Redraw the tab. A change to the list redraws it only while it shows, since showing it draws it afresh. */
+  private paintPane(always = false): void {
+    const pane = this.pane;
+    if (!pane || (!always && !pane.el.isShown())) return;
+    renderRecallList(pane.el, this.state, {
+      edit: (entry) => this.openEditor(entry, () => {}),
+      showInBook: (entry) => {
+        this.showInBook(entry.source.cfiRange);
+        pane.navigated();
+      },
+      remove: (entry) => this.confirmDelete(entry),
+    });
+  }
+
+  /** Delete an entry from the list, after asking, since its review history goes with it. */
+  private confirmDelete(entry: RecallEntry): void {
+    const book = this.ctx.currentFile;
+    if (!book) return;
+    confirmThen(
+      this.ctx.app,
+      {
+        title: t('recall.delete_title'),
+        message: t('recall.delete_named', {
+          text: entry.text.length > 60 ? `${entry.text.slice(0, 60)}…` : entry.text,
+        }),
+        confirmText: t('action.delete'),
+      },
+      () => {
+        deleteRecallEntry(this.ctx.app, book, entry.id).then(
+          (state) => this.setState(state),
+          (err: unknown) => this.saveFailed(err)
+        );
+      }
+    );
+  }
+
+  private saveFailed(err: unknown): void {
+    this.ctx.debug(`recall: could not save — ${String(err)}`, 'annot');
+    new Notice(t('recall.save_failed'));
+    this.paintPane();
   }
 
   async find(term: string, place: RecallPlace, headword?: string): Promise<RecallEntry | null> {
@@ -83,16 +145,7 @@ export class RecallController implements RecallAccess {
     return findSame(open.state.entries, { kind, headword, selectedText: term, cfiRange: place.cfiRange });
   }
 
-  async addsAutomatically(): Promise<boolean> {
-    return (await this.current())?.state.settings.addAutomatically ?? false;
-  }
-
-  async add(
-    term: string,
-    place: RecallPlace,
-    hits: readonly DictionaryResult[],
-    automatic: boolean
-  ): Promise<RecallEntry> {
+  async add(term: string, place: RecallPlace, hits: readonly DictionaryResult[]): Promise<RecallEntry> {
     const open = await this.current();
     if (!open) throw new Error('no book open');
     const entry = newRecallEntry({
@@ -100,14 +153,10 @@ export class RecallController implements RecallAccess {
       selectedText: term.trim().replace(/\s+/g, ' '),
       source: this.sourceOf(place),
       hits: hitsOf(hits),
-      automatic,
       now: Date.now(),
     });
-    this.state = await saveRecallEntry(this.ctx.app, open.book, entry);
-    this.ctx.debug(
-      `recall: added "${entry.text}" (${entry.kind}, ${automatic ? 'automatically' : 'pressed'})`,
-      'annot'
-    );
+    this.setState(await saveRecallEntry(this.ctx.app, open.book, entry));
+    this.ctx.debug(`recall: added "${entry.text}" (${entry.kind})`, 'annot');
     return entry;
   }
 
@@ -146,7 +195,7 @@ export class RecallController implements RecallAccess {
       return;
     }
     try {
-      const entry = await this.add(term, place, hits, false);
+      const entry = await this.add(term, place, hits);
       if (!entry.senses.length) this.openEditor(entry, () => {});
       else new Notice(t('recall.added', { text: entry.text }));
     } catch (err) {
@@ -187,18 +236,15 @@ export class RecallController implements RecallAccess {
         },
         anyDictionary: () => this.dictionaries.anyDownloaded(),
         save: async (edited) => {
-          this.state = await saveRecallEntry(this.ctx.app, book, edited);
+          this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();
         },
         remove: async () => {
-          this.state = await deleteRecallEntry(this.ctx.app, book, entry.id);
+          this.setState(await deleteRecallEntry(this.ctx.app, book, entry.id));
           onChanged();
         },
         showInBook: (cfi) => this.showInBook(cfi),
-        failed: (err) => {
-          this.ctx.debug(`recall: could not save — ${String(err)}`, 'annot');
-          new Notice(t('recall.save_failed'));
-        },
+        failed: (err) => this.saveFailed(err),
       },
       entry
     );
@@ -219,5 +265,6 @@ export class RecallController implements RecallAccess {
   dispose(): void {
     this.state = EMPTY;
     this.loadedFor = null;
+    this.pane = null;
   }
 }

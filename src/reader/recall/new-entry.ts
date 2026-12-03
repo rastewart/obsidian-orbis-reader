@@ -32,8 +32,6 @@ export interface NewRecallEntry {
   source: Omit<RecallSource, 'selectedText'>;
   /** What the dictionaries said, in the order the Look-up dialog shows them. Empty when none answered. */
   hits: readonly RecallHit[];
-  /** Added by the book's switch for adding automatically, so new until the reader keeps it. */
-  automatic: boolean;
   now: number;
 }
 
@@ -56,7 +54,6 @@ export function newRecallEntry(n: NewRecallEntry): RecallEntry {
     ...(headword ? { headword } : {}),
     source: { ...n.source, selectedText: n.selectedText },
     senses,
-    state: n.automatic ? 'new' : 'kept',
     createdAt: n.now,
   };
 }

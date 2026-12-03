@@ -32,8 +32,6 @@ export interface RecallEntry {
   senses: RecallSense[];
   /** The reader's own text, as Markdown. */
   notes?: string;
-  /** `new` only for an entry added automatically and not yet kept. */
-  state: 'new' | 'kept';
   createdAt: number;
 }
 
@@ -70,9 +68,13 @@ export interface RecallReview {
 export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question';
 export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
 
-/** The book's own recall settings, one record for the book. */
+/**
+ * The book's own recall settings, one record for the book. Nothing offers one yet. The record is kept in the file format
+ * so a per-book setting can be added later without changing it. See docs/design/look-up-recall-list.md, Not adding
+ * automatically.
+ */
 export interface RecallSettings {
-  /** Add an entry for every look-up a dictionary answers. Off in every book until the reader turns it on. */
+  /** Add an entry for every look-up a dictionary answers. Not offered, so always off. */
   addAutomatically: boolean;
 }
 

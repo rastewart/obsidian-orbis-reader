@@ -6946,6 +6946,20 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   margin-top: 3px;
   flex: none;
 }
+/* The Navigator's Recall list tab. Rows are the Saved tab's (`.orbis-saved-item`); these are what it adds. */
+/* What an entry lacks before it can be reviewed: a call to act, so in the accent color, not italic like an excerpt. */
+.orbis-recall-missing {
+  font-size: var(--orbis-font-11);
+  color: var(--text-accent);
+  margin-top: 2px;
+}
+/* Show in book, beside the row's ×, and revealed with it. */
+.orbis-recall-go {
+  display: flex;
+  align-items: center;
+  padding: 1px 2px;
+}
+
 /* What review does with the entry, said once under the title. */
 .orbis-recall-intro {
   color: var(--text-muted);

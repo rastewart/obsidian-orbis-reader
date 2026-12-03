@@ -63,7 +63,6 @@ const entry = (id: string, createdAt = 1): RecallEntry => ({
   kind: 'term',
   source: { cfiRange: `epubcfi(/6/4!/4/${createdAt})`, selectedText: id, sentence: `${id}.` },
   senses: [],
-  state: 'kept',
   createdAt,
 });
 const review = (entryId: string, at: number): RecallReview => ({ entryId, at, card: 'meaning', result: 'good' });

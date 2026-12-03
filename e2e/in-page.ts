@@ -719,6 +719,27 @@ export function nextSearchResult(): void {
 }
 
 /** How many notices Obsidian has shown so far in this run, to read the ones a step shows with `noticesSince`. */
+/**
+ * The lines of text in the Navigator's `id` tab as it shows, once one holds `waitFor`, or after `timeoutMs`. Empty
+ * while the tab is not showing.
+ */
+export async function navigatorTabLines(id: string, waitFor: string, timeoutMs: number): Promise<string[]> {
+  const started = Date.now();
+  let lines: string[] = [];
+  while (Date.now() - started < timeoutMs) {
+    const pane = Array.from(document.querySelectorAll<HTMLElement>(`#orbis-panel-pane-${id}`)).find(
+      (el) => el.offsetParent !== null
+    );
+    lines = (pane?.innerText ?? '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.some((l) => l.includes(waitFor))) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return lines;
+}
+
 export function noticeCount(): number {
   return (window as unknown as { orbisE2eNotices: string[] }).orbisE2eNotices.length;
 }

@@ -73,6 +73,7 @@ Orbis Reader: Manage recordings and mixes…
 Orbis Reader: Open Annotations tab
 Orbis Reader: Open Contents tab
 Orbis Reader: Open Linked vault notes tab
+Orbis Reader: Open Recall list tab
 Orbis Reader: Open Stats tab
 Orbis Reader: Open book
 Orbis Reader: Open notes

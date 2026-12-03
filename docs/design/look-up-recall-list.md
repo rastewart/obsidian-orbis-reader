@@ -103,7 +103,7 @@ or from the recall list. Two reasons:
 - On a phone, a web destination sends the reader to the browser. An entry that was only a draft inside the Look-up
   dialog could be lost on the way back, if the dialog or Obsidian did not survive the switch. Once saved, nothing is
   lost.
-- Adding automatically becomes the same thing as the press, done for the reader (see [Automatically](#automatically)).
+- The editor is the same dialog wherever it is opened from, so there is one place to learn.
 
 One press saves:
 
@@ -177,40 +177,22 @@ reader chooses. An unchecked sense is dropped when the editor is saved, and the 
 dictionaries when this device has them. WordNet often has five or more senses for a word, and Webster's entries can
 be long. Keeping them all would make the recall files large for nothing.
 
-### Automatically
+### Not adding automatically
 
-**Each book has its own switch**, **Add to recall list automatically**, in the book's Recall list tab (see
-[Finding the recall list](#finding-the-recall-list)). It is off in every book until the reader turns it on. While it
-is on, every look-up in that book that a dictionary answers adds an entry, as if the reader had pressed the button.
+**Every entry is added by the reader**, with the Look-up button or the command. An earlier version of this design had
+a switch per book, **Add to recall list automatically**, that added every look-up a dictionary answered. It was
+dropped on 2026-12-02, while building the Recall list tab:
 
-**Per book, because whether a book is worth collecting from depends on the book.** A classic full of old words is,
-and a thriller read for its plot may not be. One switch for every book would add from every look-up in every book
-until the reader remembered to turn it off.
+- **It was the only reason for a second state.** Entries added for the reader had to be marked **New**, listed first,
+  and kept or discarded at their first review. Without the switch, every entry is one the reader chose, and none of
+  that is needed.
+- **Adding is already cheap.** One press in Look-up, or one command.
+- **It took the top of the tab**, where the **Review** button goes, for a setting a reader would rarely change.
+- **It risked filling the list with noise.** Look-up is used for much that nobody means to remember, such as a
+  character's name, a place, or a word checked in passing, and reviewing noise teaches a reader to ignore the list.
 
-- **No setting for every book as well.** A global default that a book overrides "looks like a broken setting", as
-  [Settings](settings.md#where-settings-actually-live) says of records mode and mark roles. Off until turned on, book
-  by book, is simpler.
-- **Stored with the book**, in its recall files (see
-  [Where the recall list is stored](#where-the-recall-list-is-stored)), so it follows the book to the reader's other
-  devices.
-- **Look-up shows that it happened.** The button changes to **Edit recall entry** as soon as the dictionary answers, as it
-  does after a press. Without that, a reader who has forgotten the switch is on cannot tell why the list keeps
-  growing.
-
-**Only when a dictionary answers**, because Look-up is used for much that nobody means to remember, such as checking a
-character's name in the vault, a web search on a place, a long passage selected for a vault search, or fixing a
-pronunciation. Adding all of those would fill the list with noise, and reviewing noise teaches a reader to ignore
-the list. An answer from a dictionary is a good sign that the reader wanted a meaning. Names, facts, passages and
-phrases the dictionaries do not have are added only by the reader's press.
-
-The alternative, every look-up added and the reader discarding what they did not want, moves the work from adding
-to sorting. That is the worse trade.
-
-- **New until kept.** An entry added automatically is **new**. The list shows new entries first, and the first
-  review of each asks the reader to keep it or discard it. Discarding deletes it. An entry the reader adds is kept
-  from the start.
-- **Looking the same word up again adds no second entry.** See
-  [One entry for one thing in a book](#one-entry-for-one-thing-in-a-book).
+**The file format keeps room for it.** The book's settings record, of kind `recallSettings`, is still written and read
+by the rebuild, with `addAutomatically` always off. A per-book setting can be added later without changing the format.
 
 Orbis finding hard words in a book by itself, as Kindle's Word Wise does, is a different feature. It needs
 word-frequency data, and it is not in this design.
@@ -346,8 +328,8 @@ The details:
 - **Two copies are harmless.** Two devices that add the same entry before either has synced both search, and both
   keep the results. It costs a little space.
 - **Saved in batches.** A device's file changes when an entry is added, when an entry no dictionary knows has its
-  words changed, and when results no entry uses are dropped. With adding automatically on, saving on every look-up
-  would rewrite the file each time, so a device saves when the reader pauses for a while or closes the book. A lost
+  words changed, and when results no entry uses are dropped. Saving on every change would rewrite the file each time
+  a reader adds several entries in a row, so a device saves when the reader pauses for a while or closes the book. A lost
   save costs only a search.
 - **Each device cleans up only its own file.** It drops results that no entry uses when it next saves. A device the
   reader no longer uses leaves its file as it was. Its unused results are ignored, so it costs only space.
@@ -377,8 +359,6 @@ interface RecallEntry {
   senses: RecallSense[];
   /** The reader's own text, as Markdown: a word's own definition, or a passage's extra context. */
   notes?: string;
-  /** `new` only for an entry added automatically and not yet kept. */
-  state: 'new' | 'kept';
   createdAt: number;
 }
 
@@ -416,16 +396,16 @@ senses checked and no definition of the reader's own. The list shows it with a p
 
 | File | Written by | Holds |
 |---|---|---|
-| `<book>.recall.<deviceId>.json` | That device | Its changes to the book's entries and to the book's switch for adding automatically, and its reviews |
-| `<book>.recall.json` | Rebuilt on every device | The entries, the switch, and every device's reviews together |
+| `<book>.recall.<deviceId>.json` | That device | Its changes to the book's entries and to the book's recall settings, and its reviews |
+| `<book>.recall.json` | Rebuilt on every device | The entries, the settings, and every device's reviews together |
 | `<book>.recall-index.<deviceId>.json` | A device that searched the book | Every place each entry appears (see [The index files](#the-index-files)) |
 
 **Changes travel as Book annotation sync carries annotations**, in these files instead of the marks files. An entry
 added, edited or deleted is a record of kind `recall` in this device's recall file, with the version the sync engine
-gives every record. The book's switch for adding automatically is one record of kind `recallSettings`, as a book's
-preset is one record of kind `preset`. The rebuild works as it does for the `.orbis`. The newest record for each id
-wins, a winning deletion removes the entry, the same inputs give the same file, and it is written only when it
-differs. A reader needs no setup for it, as for annotations.
+gives every record. The book's recall settings are one record of kind `recallSettings`, as a book's preset is one
+record of kind `preset`. Nothing offers a setting yet (see [Not adding automatically](#not-adding-automatically)). The
+rebuild works as it does for the `.orbis`. The newest record for each id wins, a winning deletion removes the entry,
+the same inputs give the same file, and it is written only when it differs. A reader needs no setup for it, as for annotations.
 
 **Not in the `.orbis` or the marks files**, for three reasons:
 
@@ -457,8 +437,7 @@ so files per entry would not make it finer. They would cost files instead:
 - Its files move, are renamed and are deleted with the book, through the sidecar handling the `.orbis` already has.
   `SIDECAR_SUFFIX` in `src/sidecar-names.ts` gains the three new names.
 - The vault-wide alternative, [Multi-device sync](multi-device-sync.md), has to be turned on, and publishes one file
-  per item per device. That design rules out "anything generated per book" for its file count, and a reader who adds
-  automatically generates entries per book.
+  per item per device. That design rules out "anything generated per book" for its file count, and a recall list is generated per book.
 
 **Reviewing across books reads every book's `<book>.recall.json` and index files**, as the Library reads progress
 from every book's `.orbis`.
@@ -490,7 +469,7 @@ review overwrites another.
 
 **A deleted entry's reviews go in two steps.** The rebuild leaves out the reviews of any entry that no longer exists,
 at once. Each device then drops them from its own `recallReviews` record when it next saves, since a device writes
-only its own record. Discarding a new entry works the same way.
+only its own record.
 
 **Saved at the end of a review**, not after each card. Saving after each card would rewrite the device's recall file
 once per answer, and the sync tool would upload it each time. A review left unfinished saves what was answered when
@@ -512,10 +491,23 @@ summarized, is a check for the build (see [To check while building](#to-check-wh
 
 ## Finding the recall list
 
-**A Recall list tab in the Navigator**, for the open book, is where the reader finds what they have added. It lists
-the book's entries, new ones first. Each row shows the entry, its first sense or its question, and how many times it
-appears in the book, and offers **Edit**, **Show in book** and **Delete**. At the top are a **Review** button, which
-starts a review of the book's due entries, and the book's switch for adding automatically.
+**A Recall list tab in the Navigator**, for the open book, is where the reader finds what they have added. At the top
+is a **Review** button, which starts a review of the book's due entries. Below it are the book's entries:
+
+- **In the order they appear in the book**, as the Annotations tab's marks are.
+- **Each row shows the entry and one line under it**: a word's first definition, or the reader's own when no
+  dictionary's is kept, or a passage's question. An entry that lacks it says so in that line, in the accent color,
+  *Add a definition to review this* or *Add a question to review this*, since it is not reviewed until it has one.
+  Each row also says how many times the entry appears in the book (see
+  [Every place it appears](#every-place-it-appears)).
+- **The row opens the entry editor**, the action a reader most often wants from the list. **Show in book** and
+  **Delete** are buttons on the row, revealed on hover as the Annotations tab's **×** is. Delete asks first, through
+  the shared confirm dialog, since the entry's review history goes with it.
+- **The rows are the Annotations tab's rows** (`.orbis-saved-item`), so they look the same and the Navigator's arrow
+  keys walk them.
+
+The tab is drawn by `RecallListPane.ts` and driven by `RecallController`, which redraws it whenever the list changes
+while it is showing, here or on another device.
 
 **A Recall list view across books**, opened by the command **Review recall list**, in the main window as the Library
 is. It lists every book's entries, can be filtered by book, and reviews the due entries of all of them.
@@ -525,7 +517,8 @@ tab** opens the tab.
 
 ### A sixth Navigator tab
 
-**The tab goes in the Navigator's strip as it is.** The five tabs today are icons only, sharing a panel at most 300
+**The tab goes in the Navigator's strip as it is, last**, so adding it moved none of the icons before it. The five
+tabs before it are icons only, sharing a panel at most 300
 pixels wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 pixels.
 
 - **The limit is telling the icons apart**, not the width. Six icons without labels are probably fine. Seven or
@@ -618,11 +611,9 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 
 | Setting | Where | Default | Synced |
 |---|---|---|---|
-| **Add to recall list automatically** | The book's Recall list tab | Off, in every book | With the book, in its recall files |
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 
-The first is not on a settings page, since it belongs to one book.
-[Settings](settings.md#where-settings-actually-live) lists it with the other per-book overrides.
+There is no per-book setting. See [Not adding automatically](#not-adding-automatically).
 
 Nothing else at first. The cards and the box intervals are fixed until readers ask for a choice.
 
@@ -659,9 +650,9 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 |---|---|---|
 | The name | **Recall list**, chosen; one item is an **entry** | It names the purpose, so a word, phrase, name or passage all fit. *Terms* and *Vocabulary* are too narrow. *Glossary* is taken by the pronunciation glossary |
 | Separate from annotations | Yes | One annotation per text would block a word inside a marked passage |
-| Saving | One press saves; editing after | Nothing lost on a trip to the browser; adding automatically is the same path |
+| Saving | One press saves; editing after | Nothing lost on a trip to the browser |
 | Where stored | Files of its own per book, beside the `.orbis`, one per device and one rebuilt from them, through Book annotation sync's way of carrying changes | Released versions cannot delete it, nothing else is rewritten, and it moves with the book with no setup. Vault-wide would need Multi-device sync turned on. One file per entry would cost files and make sync no finer |
-| Add automatically | A switch per book, off until turned on; only what a dictionary answered; new until kept | Whether a book is worth collecting from depends on the book. Look-up is also used for names, places and searches |
+| Add automatically | Not offered, decided 2026-12-02. Every entry is added by the reader | It was the only reason for a New state and a keep-or-discard step, adding is already one press, and it risked filling the list with noise. The settings record stays in the format |
 | Words and passages | A passage is more than five words, or more than one word ending as a sentence does, decided when the entry is made and stored | A sentence is recalled with a question, not defined. Stored, so a later change to the rule cannot change what an entry is |
 | Matching | Dictionary form; else the words, ignoring capitals and a final *'s*; a passage by place | Each is the natural "same" for what was selected. Dropping *'s* agrees with the search, which finds *Pip's* for *Pip* |
 | The same thing again | Opens the entry, which keeps only the sentence saved with it | The other places come from the search of the book |
@@ -713,7 +704,6 @@ stays a passage.
 - [Reading Progress & Sync](reading-progress-system.md) adds the three new files to the file layout.
 - `SIDECAR_SUFFIX` in `src/sidecar-names.ts` gains the three new names, so the files move, are renamed and are
   deleted with the book.
-- [Settings](settings.md) lists the per-book switch with the other per-book overrides.
 - The Navigator gains a sixth tab (`panel-utils.ts`, `panel-tab-icons.ts`, `ReaderPanels.ts`).
 - [Orbis Data View](orbis-data-view.md) needs a decision on whether the book's data view shows the recall list, now
   that it is not in the `.orbis`.

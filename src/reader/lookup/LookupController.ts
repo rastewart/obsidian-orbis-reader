@@ -387,9 +387,6 @@ export class LookupController {
    * from memory, so the second question costs nothing.
    *
    * A press on a word no dictionary answered, or on a passage, also opens the editor, as the command does.
-   *
-   * With the book's switch for adding automatically on, an answer from a dictionary adds the entry as soon as it
-   * arrives, as if the button had been pressed, and the button says so by becoming "Edit entry".
    */
   private buildRecallButton(row: HTMLElement, term: string, place: RecallPlace): void {
     const btn = row.createEl('button', { cls: 'orbis-lookup-speak orbis-lookup-recall-btn' });
@@ -415,9 +412,6 @@ export class LookupController {
       try {
         hits = wordCount(term) <= maxDictionaryWords() ? await this.lookUpWord(term) : [];
         entry = await this.recall.find(term, place, hits[0]?.headword);
-        if (!entry && hits.length && (await this.recall.addsAutomatically())) {
-          entry = await this.recall.add(term, place, hits, true);
-        }
       } catch (err) {
         this.ctx.debug(`recall: look-up button — ${String(err)}`, 'annot');
       }
@@ -434,7 +428,7 @@ export class LookupController {
       paint();
       void (async () => {
         try {
-          entry = await this.recall.add(term, place, hits, false);
+          entry = await this.recall.add(term, place, hits);
           // With no definition from a dictionary, a word needs the reader's own and a passage its question.
           if (!entry.senses.length) this.recall.openEditor(entry, () => void refind());
         } catch (err) {

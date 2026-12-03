@@ -14,7 +14,6 @@ const entry = (id: string, extra: Partial<RecallEntry> = {}): RecallEntry => ({
   kind: 'term',
   source: { cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:5)', selectedText: id, sentence: `${id}.` },
   senses: [],
-  state: 'kept',
   createdAt: 1,
   ...extra,
 });

@@ -13,6 +13,7 @@ import { PANEL_TAB_SVGS } from './panel-tab-icons';
 import { ALL_PANEL_TAB_IDS, type PanelTabId } from './panel-utils';
 import type { ReaderContext } from './ReaderContext';
 import type { ReadingStats } from './ReadingStats';
+import type { RecallController } from './recall/RecallController';
 import type { SearchController } from './SearchController';
 import { navbarClearance } from './viewport-insets';
 
@@ -31,13 +32,14 @@ export interface PanelDeps {
   stats: ReadingStats;
   bookmarks: BookmarkController;
   annot: AnnotationController;
+  recall: RecallController;
 }
 
 /**
  * The content panel: the tab framework (Contents / Search / Saved / Backlinks /
- * Stats), open/close/backdrop lifecycle, and the two tabs with no other owner —
- * Contents (TOC) and Backlinks. The three data tabs delegate to their owners:
- * Search → SearchController, Stats → ReadingStats, Saved → Bookmark/Annotation.
+ * Stats / Recall list), open/close/backdrop lifecycle, and the two tabs with no other owner —
+ * Contents (TOC) and Backlinks. The four data tabs delegate to their owners:
+ * Search → SearchController, Stats → ReadingStats, Saved → Bookmark/Annotation, Recall list → RecallController.
  *
  * The only collaborator that depends on other collaborators — it is the top of
  * the stack, coordinating them. Dependencies point down (no cycles): the view's
@@ -62,6 +64,7 @@ export class ReaderPanels {
   private readonly stats: ReadingStats;
   private readonly bookmarks: BookmarkController;
   private readonly annot: AnnotationController;
+  private readonly recall: RecallController;
 
   constructor(
     private readonly ctx: ReaderContext,
@@ -72,6 +75,7 @@ export class ReaderPanels {
     this.stats = deps.stats;
     this.bookmarks = deps.bookmarks;
     this.annot = deps.annot;
+    this.recall = deps.recall;
   }
 
   // ── StatsHost / AnnotationHost delegation targets ───────────────────────────
@@ -131,6 +135,7 @@ export class ReaderPanels {
     }
     if (tab === 'search') this.search.onPanelTabActivated(focusInput);
     if (tab === 'stats') this.stats.renderStatsPane();
+    if (tab === 'recall') this.recall.showPane(this.tabPanes['recall']!, () => this.close('navigated'));
     if (tab === 'contents') this.revealActiveTocRow();
   }
 
@@ -362,14 +367,15 @@ export class ReaderPanels {
       { id: 'saved', title: t('tab_tooltips.annotations_bookmarks_selections_notes'), svg: PANEL_TAB_SVGS.saved },
       { id: 'backlinks', title: t('tab_tooltips.backlinks'), svg: PANEL_TAB_SVGS.backlinks },
       { id: 'stats', title: t('tab_tooltips.reading_stats'), svg: PANEL_TAB_SVGS.stats },
+      { id: 'recall', title: t('tab_tooltips.recall_list'), svg: PANEL_TAB_SVGS.recall },
     ];
     /**
-     * **All five tabs, always.**
+     * **All six tabs, always.**
      *
-     * Not individually hidable: four commands open the panel on a named tab (Contents, Saved, Backlinks, Stats), so a
-     * hidden tab's pane could be shown with no button in the strip to say where you were — and `open` focuses that
-     * button, which would land the keyboard on something not displayed. Hiding a toolbar button earns its keep,
-     * because the top bar is one narrow row on a phone; five small icons inside a panel the reader deliberately opened
+     * Not individually hidable: five commands open the panel on a named tab (Contents, Saved, Backlinks, Stats,
+     * Recall list), so a hidden tab's pane could be shown with no button in the strip to say where you were — and
+     * `open` focuses that button, which would land the keyboard on something not displayed. Hiding a toolbar button earns its keep,
+     * because the top bar is one narrow row on a phone; six small icons inside a panel the reader deliberately opened
      * compete with nothing, and an unused tab costs nothing until it is clicked.
      */
     this.tabBtns = {};
@@ -425,7 +431,7 @@ export class ReaderPanels {
     // Saved pane — savedItemsEl is the scrollable pane
     this.savedItemsEl = this.tabPanes['saved']!;
 
-    // The tab the panel opens on. All five are always present — see the note on `open`.
+    // The tab the panel opens on. All six are always present — see the note on `open`.
     this.activatePanelTab(this.activeTab);
   }
 

@@ -116,6 +116,7 @@ import { NotesExporter } from './reader/NotesExporter';
 import { watchBookChanges } from './reader/orbis-file-watch';
 import type { PanelsHost } from './reader/PanelsHost';
 import { pageLabelAt } from './reader/page-index';
+import type { PanelTabId } from './reader/panel-utils';
 import { keepPictureAspect } from './reader/picture-aspect';
 import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext';
 import { ReaderDom } from './reader/ReaderDom';
@@ -572,6 +573,7 @@ export class OrbisReaderView
       stats: this.stats,
       bookmarks: this.bookmarkCtl,
       annot: this.annot,
+      recall: this.recall,
     });
     this.notesExporter = new NotesExporter(this);
     this.recordsCtl = new RecordsController(this, this);
@@ -3281,7 +3283,7 @@ export class OrbisReaderView
     return true;
   }
 
-  openPanel(tab?: 'contents' | 'search' | 'saved' | 'backlinks' | 'stats'): void {
+  openPanel(tab?: PanelTabId): void {
     this.closeDisplayMenu();
     this.panels.open(tab);
   }

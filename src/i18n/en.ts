@@ -192,6 +192,7 @@ const en = {
    */
   'tab_tooltips.backlinks': 'Linked vault notes — notes that reference this book',
   'tab_tooltips.reading_stats': 'Reading stats',
+  'tab_tooltips.recall_list': 'Recall list',
   'contents_tab.no_table_of_contents': 'No table of contents',
   // A contents entry with the page number it begins on, for a screen reader.
   'contents_tab.entry_on_page': '{{label}}, page {{page}}',
@@ -2529,7 +2530,12 @@ const en = {
   'recall.field_context': 'Extra context',
   'recall.context_placeholder': 'Who is speaking, what just happened, anything that helps you remember it…',
   'recall.delete_confirm': 'Delete this entry, with its review history?',
-  'recall.keep': 'Keep',
+  'recall.list_empty':
+    'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and press Add recall entry.',
+  'recall.needs_question': 'Add a question to review this',
+  'recall.needs_definition': 'Add a definition to review this',
+  'recall.delete_title': 'Delete recall entry',
+  'recall.delete_named': 'Delete “{{text}}”, with its review history?',
   'onboarding.title': 'Listen needs a voice',
   'onboarding.body':
     'Download a natural-sounding voice to hear your book read aloud. It stays on this device and works offline.',
@@ -2977,6 +2983,7 @@ const en = {
   'command_palette.open_annotations_tab': 'Open Annotations tab',
   'command_palette.open_linked_vault_notes_tab': 'Open Linked vault notes tab',
   'command_palette.open_stats_tab': 'Open Stats tab',
+  'command_palette.open_recall_list_tab': 'Open Recall list tab',
   'command_palette.go_back': 'Go back',
   'command_palette.go_forward': 'Go forward',
   'command_palette.clear_navigation_history': 'Clear navigation history',

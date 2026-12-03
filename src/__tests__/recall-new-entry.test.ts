@@ -12,8 +12,8 @@ const wordnet: RecallHit = {
     { pos: 'noun', text: 'a score in baseball' },
   ],
 };
-const make = (selectedText: string, hits: RecallHit[], automatic = false) =>
-  newRecallEntry({ id: 'e1', selectedText, source, hits, automatic, now: 1000 });
+const make = (selectedText: string, hits: RecallHit[]) =>
+  newRecallEntry({ id: 'e1', selectedText, source, hits, now: 1000 });
 
 describe('newRecallEntry', () => {
   it('takes the dictionary form for its words, and copies every sense with its dictionary', () => {
@@ -47,11 +47,6 @@ describe('newRecallEntry', () => {
     expect(entry.kind).toBe('passage');
     expect(entry.senses).toEqual([]);
     expect(entry).not.toHaveProperty('headword');
-  });
-
-  it('is new when added automatically, and kept when the reader added it', () => {
-    expect(make('running', [webster], true).state).toBe('new');
-    expect(make('running', [webster]).state).toBe('kept');
   });
 });
 

@@ -23,4 +23,16 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
       return true;
     },
   });
+
+  // As each of the Navigator's other tabs has a command of its own.
+  plugin.addCommand({
+    id: 'orbis-open-recall-list-tab',
+    name: t('command_palette.open_recall_list_tab'),
+    checkCallback: (checking) => {
+      const view = plugin.getActiveView();
+      if (!view) return false;
+      if (!checking) view.openPanel('recall');
+      return true;
+    },
+  });
 }

@@ -144,7 +144,7 @@ Use `annotation-workhorse.epub` from here on.
 
 Back in `annotation-workhorse.epub`.
 
-- [ ] `each` Open the Navigator. It has five tabs, whose tooltips are **Table of contents**, **Search**, **Annotations — bookmarks, passage selections and notes**, **Linked vault notes — notes that reference this book** and **Reading stats**.
+- [ ] `each` Open the Navigator. It has six tabs, whose tooltips are **Table of contents**, **Search**, **Annotations — bookmarks, passage selections and notes**, **Linked vault notes — notes that reference this book**, **Reading stats** and **Recall list**.
 
 - [ ] `each` The Navigator has no **×**. Select the page beside it: the Navigator closes. Open it again and select **☰** again: it closes too.
 

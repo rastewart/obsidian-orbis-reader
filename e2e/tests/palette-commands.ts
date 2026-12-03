@@ -6,6 +6,7 @@ import {
   getDisplay,
   goToSectionWith,
   marksBarUp,
+  navigatorTabLines,
   noticeCount,
   noticesSince,
   openBook,
@@ -167,6 +168,15 @@ export const paletteCommandTests: E2eTest[] = [
       }
       expect(buttons.includes('Edit recall entry'), `look up on an entry offered ${JSON.stringify(buttons)}`);
       await dismissDialogs(page);
+
+      // The Recall list tab lists it, and says the passage needs a question.
+      await page.run(runCommand, ID('open-recall-list-tab'));
+      const tab = await page.run(navigatorTabLines, 'recall', 'Leave the lantern', 3000);
+      const at = tab.findIndex((l) => l.includes('Leave the lantern'));
+      expect(
+        at >= 0 && tab[at + 1] === 'Add a question to review this',
+        `the recall list showed ${JSON.stringify(tab)}`
+      );
     },
   },
 ];

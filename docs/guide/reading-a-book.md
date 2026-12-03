@@ -200,7 +200,7 @@ For what Focus mode hides on each device, see [Focus mode](#focus-mode).
 
 ## The Navigator
 
-The Navigator opens on the left of the reader. To open it, select the **Navigator** button (☰). You can also run a command that opens one of its tabs: **Open Contents tab**, **Open Annotations tab**, **Open Linked vault notes tab** or **Open Stats tab**.
+The Navigator opens on the left of the reader. To open it, select the **Navigator** button (☰). You can also run a command that opens one of its tabs: **Open Contents tab**, **Open Annotations tab**, **Open Linked vault notes tab**, **Open Stats tab** or **Open Recall list tab**.
 
 To close the Navigator, do one of these:
 
@@ -209,7 +209,7 @@ To close the Navigator, do one of these:
 - Press Escape.
 - Select an item in it to go there.
 
-The Navigator has five tabs:
+The Navigator has six tabs:
 
 | Tab | What it shows |
 |---|---|
@@ -218,6 +218,7 @@ The Navigator has five tabs:
 | **Annotations** | Lists your bookmarks, passage selections and annotation notes. See [Marks and Notes](marks-and-notes.md) |
 | **Linked vault notes** | Lists the notes in your vault that link to this book. See [The .orbis File](orbis-file.md) |
 | **Stats** | Shows reading speed, time remaining and word counts. See [Reading Progress](reading-progress.md) |
+| **Recall list** | Lists the words, phrases and passages you added to the book's recall list from **Look up**. |
 
 ### The Contents tab
 

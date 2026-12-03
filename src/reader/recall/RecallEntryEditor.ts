@@ -256,7 +256,7 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
     run(() => deps.save(edited));
   };
 
-  // Delete is confirmed in place, as the pronunciation editor's Remove is: Keep first, where Delete was, so a stray
+  // Delete is confirmed in place, as the pronunciation editor's Remove is: Cancel first, where Delete was, so a stray
   // second press lands on the harmless answer.
   const confirmEl = box.createDiv();
   confirmEl.hide();
@@ -267,7 +267,7 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
     confirmEl.empty();
     confirmEl.createDiv({ cls: 'orbis-lookup-status', text: t('recall.delete_confirm') });
     const row = actionRow(confirmEl, { placement: 'inline', wrap: true });
-    const keep = row.createEl('button', { text: t('recall.keep') });
+    const keep = row.createEl('button', { text: t('action.cancel') });
     keep.addEventListener('click', () => {
       confirmEl.hide();
       btns.show();

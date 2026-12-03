@@ -170,6 +170,7 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 | Open Annotations tab | Opens the **Navigator** on the **Annotations** tab, which lists the book's annotations |
 | Open Linked vault notes tab | Opens the **Navigator** on the Linked vault notes tab, which lists the vault notes that link to the book |
 | Open Stats tab | Opens the **Navigator** on the Stats tab |
+| Open Recall list tab | Opens the **Navigator** on the Recall list tab, which lists the book's recall entries |
 
 ### Marking from the keyboard
 
@@ -200,6 +201,7 @@ These commands do what the buttons on the marks bar do, for the text that you se
 |---|---|
 | Look up selection | Opens **Look up** for the selected text |
 | Add note to selection | Opens the note editor for the selected text |
+| Add selection to recall list | Adds the selected text to the book's recall list, as **Add recall entry** in **Look up** does. If no dictionary has it, the entry editor opens so that you can add a definition or a question. If the selection is already in the list, its entry opens |
 | Copy selected text | Copies the selected text |
 | Copy link to selection | Copies an `obsidian://orbis-nav` deep link to the selected text. See [Deep Links](deep-links.md) |
 

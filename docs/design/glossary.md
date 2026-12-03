@@ -231,7 +231,7 @@ Patterns that apply across many terms, reported once here rather than in each en
 
 - **Status:** Decided
 - **Variants:** contents panel (2)
-- **Definition:** The panel that slides in from the left with five tabs: Contents, Search, Saved, Linked vault notes and Stats.
+- **Definition:** The panel that slides in from the left with six tabs: Contents, Search, Saved, Linked vault notes, Stats and Recall list.
 - **Files:** command-reference.md, getting-started.md, marks-and-notes.md, orbis-file.md, reading-a-book.md, reading-progress.md, search.md, settings-reference.md
 - **Issues:** "contents panel" in getting-started.md and the command **Open contents panel**; the toolbar setting is **Content panel**; the toolbar button is **Contents, search and saved**.
 - **Approved term:** Navigator
