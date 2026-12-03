@@ -167,6 +167,10 @@ A passage:
 | **Saved from** | Where the passage is, as for a word, with **Go to**. The sentence around it is shown only when it differs from the passage, since it is nearly always the passage itself |
 | **Delete** | At the start of the button row, in the destructive style, as the note view has it. Asks through the shared confirm dialog, as the Recall list tab's **×** does, then deletes the entry with its review history |
 
+**Go to and Find all save first.** Leaving for the book is not a choice to throw away what was typed, so a changed
+question, definition or check is saved as **Save** would save it, and then the editor closes and goes. With nothing
+changed they just go. **Cancel** is the one way to leave without saving.
+
 **A word or phrase has no question.** It is its own prompt, and the Reverse card already asks the other way, from the
 definition to the entry. For a name, the reader's own definition makes that card: *town by the weir where Nell grew
 up* → **Marrowgate**. A question would ask the same thing a second time. A word saved with a question before this was

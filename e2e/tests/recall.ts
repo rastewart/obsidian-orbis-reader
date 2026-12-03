@@ -60,6 +60,18 @@ function pressInDialog(text: string): boolean {
   return !!button;
 }
 
+/** The dialog on top's text box, a word's own definition when it has no question. Set to `value` when one is given. */
+function ownDefinition(value?: string): string | null {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const box = popups[popups.length - 1]?.querySelector('textarea');
+  if (!box) return null;
+  if (value !== undefined) {
+    box.value = value;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  return box.value;
+}
+
 /** The lines of the dialog on top, once one matches `pattern`, or after `timeoutMs`. */
 async function dialogLinesUntil(pattern: string, timeoutMs: number): Promise<string[]> {
   const re = new RegExp(pattern);
@@ -204,12 +216,21 @@ export const recallTests: E2eTest[] = [
         `the entry editor showed ${JSON.stringify(editor)}`
       );
 
-      // Find all shows every place as the search's results, at the first.
+      // Find all shows every place as the search's results, at the first. What was typed and not saved goes with it,
+      // rather than being lost.
+      expect((await page.run(ownDefinition, 'town by the weir')) !== null, 'no own definition box');
       expect(await page.run(pressInDialog, 'Find all'), 'no Find all button');
       const shown = await page.run(searchCount, 3000);
       expect(shown === `1 / ${count}`, `the search bar counted ${JSON.stringify(shown)}, the tab said ${count}`);
       const kind = await page.run(searchKind);
       expect(kind === 'Where the recall entry appears', `the search bar's kind said ${JSON.stringify(kind)}`);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'Marrowgate', 5000);
+      expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open again');
+      await page.run(popupShown, 3000);
+      const kept = await page.run(ownDefinition);
+      expect(kept === 'town by the weir', `after Find all, the own definition was ${JSON.stringify(kept)}`);
+      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel button');
 
       // Closing the book saves what this device found, without waiting for the pause it otherwise waits for.
       await dismissDialogs(page);

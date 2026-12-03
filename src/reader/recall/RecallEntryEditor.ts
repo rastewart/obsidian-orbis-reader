@@ -236,8 +236,7 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
   if (where) showRow.createSpan({ text: where });
   else if (quoted) showRow.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
   showRow.createEl('button', { text: t('recall.go_to') }).addEventListener('click', () => {
-    close();
-    deps.showInBook(entry.source.cfiRange);
+    leave(() => deps.showInBook(entry.source.cfiRange));
   });
   if (where && quoted) source.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
 
@@ -264,8 +263,7 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
       // One place is the sentence above, so stepping through places starts at two.
       if (count !== null && count > 1) {
         row.createEl('button', { text: t('recall.find_all') }).addEventListener('click', () => {
-          close();
-          deps.findAll();
+          leave(() => deps.findAll());
         });
       }
     };
@@ -277,27 +275,32 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
   if (!passage && entry.question) questionInput = addQuestion();
 
   let busy = false;
-  const run = (task: () => Promise<void>): void => {
+  /** Run `task`, then close and do `after`. A task that fails leaves the dialog open, with what was typed. */
+  const run = (task: () => Promise<void>, after?: () => void): void => {
     if (busy) return;
     busy = true;
     void task()
-      .then(() => close())
+      .then(() => {
+        close();
+        after?.();
+      })
       .catch((err: unknown) => deps.failed(err))
       .finally(() => {
         busy = false;
       });
   };
 
-  const save = (): void => {
+  /** The entry as the fields have it. Null when a passage's text has been emptied, which has nothing to save. */
+  const edited = (): RecallEntry | null => {
     const text = textInput ? textInput.value.trim().replace(/\s+/g, ' ') : entry.text;
     if (!text) {
       textInput?.focus();
-      return;
+      return null;
     }
     const question = questionInput?.value.trim() ?? '';
     const notes = contextInput.value.trim();
     const { question: _q, notes: _n, ...rest } = entry;
-    const edited: RecallEntry = {
+    return {
       ...rest,
       text,
       ...(question ? { question } : {}),
@@ -305,7 +308,37 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
       // Only the definitions checked are kept. One unchecked is offered again from the dictionaries next time.
       senses: rows.filter((r) => r.checked).map((r) => r.sense),
     };
-    run(() => deps.save(edited));
+  };
+
+  /**
+   * Whether the fields differ from the entry as it was opened. The entry's own definitions come first in `rows`, all
+   * checked, and those the dictionaries offer again follow, unchecked, so a change is one of the first unchecked or
+   * one of the rest checked.
+   */
+  const changed = (next: RecallEntry): boolean =>
+    next.text !== entry.text ||
+    (next.question ?? '') !== (entry.question ?? '').trim() ||
+    (next.notes ?? '') !== (entry.notes ?? '').trim() ||
+    rows.some((r, i) => r.checked !== i < entry.senses.length);
+
+  const save = (): void => {
+    const next = edited();
+    if (next) run(() => deps.save(next));
+  };
+
+  /**
+   * Go into the book: Go to and Find all. What was changed is saved first, as Save would, rather than lost without a
+   * word. Leaving is not a choice to throw it away, which Cancel is.
+   */
+  const leave = (go: () => void): void => {
+    const next = edited();
+    if (!next) return;
+    if (changed(next)) {
+      run(() => deps.save(next), go);
+    } else {
+      close();
+      go();
+    }
   };
 
   // Delete at the start of the row, in the destructive style, as the note view has it: apart from Cancel and Save, so
