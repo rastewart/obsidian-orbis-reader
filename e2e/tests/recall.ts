@@ -195,7 +195,8 @@ function anotherDevicesPassage(): string {
     question: 'What did Esker paint?',
     source: { cfiRange: `epubcfi(/6/4!/4/10,/1:0,/1:${text.length})`, selectedText: text, sentence: text },
     senses: [],
-    createdAt: 2,
+    // Saved before the word, so it comes first in the list: a tap on the word in it still opens the word.
+    createdAt: 0,
   };
   const record = {
     id: item.id,
@@ -232,8 +233,12 @@ async function firstBar(timeoutMs: number): Promise<{ besideView: number; inLaye
   return null;
 }
 
-/** How many dots and bars the recall marks draw on the sections showing, once there are `atLeast` dots. */
-async function recallDrawn(atLeast: number, timeoutMs: number): Promise<{ dots: number; bars: number }> {
+/** How many dots and bars the recall marks draw on the sections showing, once there are `atLeast` dots and `barsAtLeast` bars. */
+async function recallDrawn(
+  atLeast: number,
+  timeoutMs: number,
+  barsAtLeast = 0
+): Promise<{ dots: number; bars: number }> {
   type Content = { index: number; overlayer?: { element: SVGElement } };
   const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
@@ -248,14 +253,18 @@ async function recallDrawn(atLeast: number, timeoutMs: number): Promise<{ dots: 
       out.dots += svg?.querySelectorAll('line[stroke-dasharray]').length ?? 0;
     }
     out.bars = document.querySelectorAll('.orbis-recall-bar').length;
-    if (out.dots >= atLeast) break;
+    // The bars are placed a frame after the dots are drawn, so they are waited for too.
+    if (out.dots >= atLeast && out.bars >= barsAtLeast) break;
     await new Promise((r) => setTimeout(r, 200));
   }
   return out;
 }
 
-/** Click the first place `word` appears in the section showing, as a mouse would. Says whether it was found. */
-function clickWord(word: string): boolean {
+/**
+ * Click the first place `word` appears in the section showing, after `before` when one is given, as a mouse would. Says
+ * whether it was found.
+ */
+function clickWord(word: string, before = ''): boolean {
   type Content = { doc: Document };
   const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
@@ -264,8 +273,9 @@ function clickWord(word: string): boolean {
   for (const { doc } of view?.foliateView?.renderer.getContents() ?? []) {
     const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const at = (n as Text).data.indexOf(word);
-      if (at < 0) continue;
+      const found = (n as Text).data.indexOf(before + word);
+      if (found < 0) continue;
+      const at = found + before.length;
       const range = doc.createRange();
       range.setStart(n, at);
       range.setEnd(n, at + word.length);
@@ -404,7 +414,7 @@ export const recallTests: E2eTest[] = [
       // On: the word is dotted everywhere it appears on the page, and the passage has its bar.
       await dismissDialogs(page);
       expect(await page.run(runCommand, 'orbis-reader:orbis-toggle-recall-entries'), 'no toggle command');
-      const drawn = await page.run(recallDrawn, 2, 15000);
+      const drawn = await page.run(recallDrawn, 2, 15000, 1);
       expect(drawn.dots >= 2 && drawn.bars >= 1, `with the switch on, ${JSON.stringify(drawn)} were drawn`);
 
       // At a margin of 0 the bar is still there, beside the book view in the page-arrow strip.
@@ -425,6 +435,24 @@ export const recallTests: E2eTest[] = [
       expect(
         view?.lines[0] === 'Recall entry' && view.lines.includes('Marrowgate'),
         `the click opened ${JSON.stringify(view)}`
+      );
+      expect(await page.run(closeTopDialog), 'no × on the entry view');
+
+      // Inside the passage, the dotted word opens the word, and the rest of the passage opens the passage.
+      await sleep(400);
+      expect(await page.run(clickWord, 'Marrowgate', 'In '), 'the passage is not on the page');
+      const inPassage = await page.run(popupShown, 3000);
+      expect(
+        !!inPassage?.lines.includes('Definition') && !inPassage.lines.includes('Passage'),
+        `a click on the word in the passage opened ${JSON.stringify(inPassage)}`
+      );
+      expect(await page.run(closeTopDialog), 'no × on the entry view');
+      await sleep(400);
+      expect(await page.run(clickWord, 'Esker'), 'Esker is not on the page');
+      const passage = await page.run(popupShown, 3000);
+      expect(
+        !!passage?.lines.includes('What did Esker paint?'),
+        `a click elsewhere in the passage opened ${JSON.stringify(passage)}`
       );
       expect(await page.run(closeTopDialog), 'no × on the entry view');
 

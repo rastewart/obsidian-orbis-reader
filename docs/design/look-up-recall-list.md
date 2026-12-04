@@ -680,6 +680,7 @@ the switch is on.
 |---|---|
 | Dotted words with no mark | The entry view |
 | A passage's text with no mark | The entry view |
+| Dotted words inside a passage | The word's entry view, not the passage's. The narrower entry wins, and a finger beside a dotted word in a passage means the word |
 | A mark or a note | As without a recall list, with a **Recall** button |
 | The bar | Nothing. It is too thin to tap |
 

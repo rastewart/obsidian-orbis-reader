@@ -271,11 +271,17 @@ export class RecallMarks {
     const areas = this.hits.get(doc);
     if (!areas) return null;
     const near: readonly [number, number][] = finger ? [[0, 0], ...NEAR] : [[0, 0]];
-    for (const [dx, dy] of near) {
-      const px = x + dx;
-      const py = y + dy;
-      for (const { entry, rects } of areas) {
-        if (rects.some((r) => r.top <= py && py < r.bottom + 4 && r.left <= px && px < r.right)) return entry;
+    // Words and phrases before passages, so a dotted word inside a passage opens the word, the narrower of the two. A
+    // finger beside a dotted word in a passage is taken to mean the word too, since the passage is under every other
+    // spot of it.
+    for (const passage of [false, true]) {
+      for (const [dx, dy] of near) {
+        const px = x + dx;
+        const py = y + dy;
+        for (const { entry, rects } of areas) {
+          if ((entry.kind === 'passage') !== passage) continue;
+          if (rects.some((r) => r.top <= py && py < r.bottom + 4 && r.left <= px && px < r.right)) return entry;
+        }
       }
     }
     return null;
