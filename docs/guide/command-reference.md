@@ -155,6 +155,7 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 |---|---|
 | Toggle bookmark on current location | Adds a bookmark at the current location. If the location has a bookmark, removes it |
 | Toggle note icons | Shows or hides the note icons in the right margin |
+| Toggle recall entries in the book | Shows or hides the book's recall entries in its text, in every book on this device. The **Recall list** tab and the **Look-up** settings page have the same switch |
 | Annotation marks for this book… | Opens the **Marks manager** on the **This book** tab |
 | Copy link to current location | Copies an `obsidian://orbis-nav` deep link to your reading location. See [Deep Links](deep-links.md) |
 | Copy passage selections to clipboard | Copies all passage selections in the book as plain text |

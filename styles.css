@@ -9659,3 +9659,31 @@ body.orbis-inset-debug .orbis-focus-progress {
   padding-left: 2px;
   padding-right: 2px;
 }
+
+/* The Recall list tab's switch for showing its entries in the book, above the sections. */
+.orbis-recall-show {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 8px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  cursor: var(--cursor);
+}
+
+/* Over the book and the page-arrow strips beside it, for the bars beside recall passages, as the note icons' layer is. */
+.orbis-recall-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A recall passage's bar, in the accent color the dotted words have. Placed by RecallMarks.placeBars. */
+.orbis-recall-bar {
+  position: absolute;
+  width: 3px;
+  border-radius: 1.5px;
+  background-color: var(--color-accent);
+  opacity: 0.85;
+}

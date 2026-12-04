@@ -25,6 +25,9 @@ export interface RecallListActions {
   collapsed(key: RecallSectionKey): boolean;
   /** Open or close the section under `key`, and draw the tab again. */
   toggle(key: RecallSectionKey): void;
+  /** Are the entries shown in the book's text, on this device? */
+  shown: boolean;
+  setShown(on: boolean): void;
 }
 
 /** The tab's sections. */
@@ -67,6 +70,13 @@ export function rowDetail(entry: RecallEntry): { text: string; missing: boolean 
 /** Draw the tab into `pane`, replacing what was there. */
 export function renderRecallList(pane: HTMLElement, state: RecallState, actions: RecallListActions): void {
   pane.empty();
+  // The switch, at the top where the reader looks for it among the entries. The command and the setting are the same
+  // switch.
+  const show = pane.createEl('label', { cls: 'orbis-recall-show' });
+  const box = show.createEl('input', { type: 'checkbox' });
+  box.checked = actions.shown;
+  box.addEventListener('change', () => actions.setShown(box.checked));
+  show.createSpan({ text: t('recall.show_in_book') });
 
   // An empty list says how to start one. Once there is an entry, both sections show, as the Annotations tab's do.
   if (!state.entries.length) {

@@ -1787,6 +1787,9 @@ const en = {
   'lookup_page.sections_desc': "Reorder the sections or hide the ones you don't use. At least one must stay visible.",
   'lookup_page.section_min_one': 'At least one section must stay visible.',
   'lookup_page.web_search': 'Search destinations',
+  'lookup_page.recall_list': 'Recall list',
+  'lookup_page.show_recall_desc':
+    'A dotted underline under words and phrases, and a bar beside passages. Select one to open its entry. On this device only.',
   /**
    * **No mechanism, and no rule the row can state itself.** "Reorder them with the arrows" would name one of two ways
    * — the list has drag handles too — and "built-in ones cannot be deleted" is plain from a row with no trash.
@@ -2538,6 +2541,7 @@ const en = {
   'recall.context_placeholder': 'Who is speaking, what just happened, anything that helps you remember it…',
   'recall.section_terms': 'Words and phrases',
   'recall.section_passages': 'Passages',
+  'recall.show_in_book': 'Show recall entries in the book',
   'recall.list_empty':
     'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and press Add recall entry.',
   'recall.needs_question': 'Add a question to review this',
@@ -2992,6 +2996,7 @@ const en = {
   'command_palette.open_linked_vault_notes_tab': 'Open Linked vault notes tab',
   'command_palette.open_stats_tab': 'Open Stats tab',
   'command_palette.open_recall_list_tab': 'Open Recall list tab',
+  'command_palette.toggle_recall_entries': 'Toggle recall entries in the book',
   'command_palette.go_back': 'Go back',
   'command_palette.go_forward': 'Go forward',
   'command_palette.clear_navigation_history': 'Clear navigation history',

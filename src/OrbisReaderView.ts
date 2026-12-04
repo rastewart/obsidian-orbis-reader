@@ -4036,6 +4036,7 @@ export class OrbisReaderView
     ignoreObsidianSwipe(this.prevBtn);
     ignoreObsidianSwipe(this.nextBtn);
     this.annot.noteIcons.buildColumn(this.filterWrapperEl);
+    this.recall.buildLayer(this.filterWrapperEl);
 
     /**
      * Debug log panel — on contentEl, not `host`, because focus mode makes `host` `position: fixed`, and that
@@ -4292,6 +4293,7 @@ export class OrbisReaderView
         relayFrameFocus(doc, this.contentEl.win, (msg) => this.addDebugEntry(msg, 'display'));
         relayFramePress(doc, this.contentEl, (msg) => this.addDebugEntry(msg, 'display'));
         this.tts.onSectionLoaded(doc, sIdx);
+        this.recall.sectionLoaded(doc, sIdx);
       }
     });
 
@@ -4430,6 +4432,7 @@ export class OrbisReaderView
       this.panels.updateTocActive(detail.tocItem?.href);
       this.bookmarkCtl.updateBtn();
       this.annot.noteIcons.relocated();
+      this.recall.relocated();
 
       // A user content-panel navigation just landed — resync the audio player to it. Runs here,
       // after tocItemHref/currentTocLabel/currentSectionIndex are all refreshed above, so the
@@ -4484,6 +4487,7 @@ export class OrbisReaderView
       this.annot.reapplyAnnotations(view);
       this.search.reapplyAnnotations(view);
       this.tts.reapplyHighlight(view);
+      this.recall.overlayCreated();
     });
   }
 
@@ -4588,6 +4592,7 @@ export class OrbisReaderView
     await view.open(book);
     this.readerDom.installSelectionLock(); // paginator.js is now loaded; safe to patch
     this.annot.noteIcons.follow(view.renderer); // the renderer exists only now
+    this.recall.follow(view.renderer);
     this.addDebugEntry(`resume: init lastLocation cfi=${savedCfi?.slice(0, 56) ?? 'none'}`, 'relocate');
     this.openedAtCfi = savedCfi ?? null;
     await view.init({ lastLocation: savedCfi, showTextStart: !savedCfi });

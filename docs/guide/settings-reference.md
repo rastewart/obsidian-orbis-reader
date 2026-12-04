@@ -355,6 +355,7 @@ These settings are in **Settings → Orbis Reader → Look-up**. They change the
 | **WordNet 2025** | Downloads or removes Open English WordNet, a modern English dictionary. About 21 MB |
 | **Look-up sections** | Lists the sections of the Look-up dialog: **Definition**, **In your vault** and **Search the web**. You can reorder them and hide them. At least one must stay visible |
 | **Search destinations** | Lists the websites in the **Search the web** section. You can add, edit, reorder and disable them. At least one must stay active |
+| **Show recall entries in the book** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. Off at first, and set on each device |
 
 The dictionaries are under **Offline dictionaries**. Each has a **Download** button, which changes to **Remove** after the download.
 

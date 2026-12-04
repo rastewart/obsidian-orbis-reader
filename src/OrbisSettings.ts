@@ -70,6 +70,7 @@ import { logToLibrary } from './reader/DebugLog';
 import type { DictionaryService } from './reader/lookup/DictionaryService';
 import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionaryService';
 import type { DictionarySource } from './reader/lookup/dictionary-sources';
+import { recallShown, setRecallShown } from './reader/recall/RecallMarks';
 import { allBooksBaseRoot } from './reader/record-paths';
 import { positionModeOf } from './reader/stats-math';
 import {
@@ -2966,6 +2967,14 @@ export class OrbisSettings extends PluginSettingTab {
       move: (from, to) => this.persistMove(this.plugin.settings.lookupWebDestinations, from, to),
       log: (msg) => logSettings(this, `destinations ${msg}`),
     });
+
+    // The recall list's one setting, the switch the Recall list tab's checkbox and the command flip. Kept on this
+    // device, as the note icons' switch is, so it is read from local storage rather than the synced settings.
+    new Setting(el).setName(t('lookup_page.recall_list')).setHeading();
+    new Setting(el)
+      .setName(t('recall.show_in_book'))
+      .setDesc(t('lookup_page.show_recall_desc'))
+      .addToggle((tog) => tog.setValue(recallShown(this.app)).onChange((on) => setRecallShown(this.app, on)));
   }
 
   /**

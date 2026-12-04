@@ -21,6 +21,7 @@ import { newRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from
 import { openRecallEntryEditor } from './RecallEntryEditor';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
+import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
 
 /** What the Look-up dialog needs of the recall list. */
 export interface RecallAccess {
@@ -70,6 +71,8 @@ export class RecallController implements RecallAccess {
   private readonly collapsed: Partial<Record<RecallSectionKey, boolean>> = {};
   /** Open editors, told when the book's search finds more. */
   private readonly watchers = new Set<() => void>();
+  /** The entries in the book's text, while the reader has them shown. */
+  private readonly marks: RecallMarks;
 
   constructor(
     private readonly ctx: ReaderContext,
@@ -79,8 +82,21 @@ export class RecallController implements RecallAccess {
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
+      this.marks.refresh();
       for (const changed of this.watchers) changed();
     });
+    this.marks = new RecallMarks(ctx, {
+      entries: () => this.state.entries,
+      placesOf: (entry) => this.index.placesOf(entry),
+      open: (entry) => this.openEditor(entry, () => {}),
+    });
+    // The switch, changed here, in another book, or in settings.
+    // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
+    const shownRef: EventRef = ctx.app.workspace.on(RECALL_SHOWN_EVENT, () => {
+      this.marks.refresh();
+      this.paintPane();
+    });
+    host.registerEvent(shownRef);
     // Another device's changes, or another view of the same book, arrive as this announcement.
     // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
     const ref: EventRef = ctx.app.workspace.on(RECALL_CHANGED_EVENT, (bookPath: string) => {
@@ -113,6 +129,37 @@ export class RecallController implements RecallAccess {
     const book = this.ctx.currentFile;
     if (book && this.loadedFor === normalizePath(book.path)) this.index.update(book, state.entries);
     this.paintPane();
+    this.marks.refresh();
+  }
+
+  /** A section's overlay was made again: draw the entries on it. */
+  overlayCreated(): void {
+    this.marks.refresh();
+  }
+
+  /** Make the layer the passages' bars go in. See `RecallMarks.buildLayer`. */
+  buildLayer(parent: HTMLElement): void {
+    this.marks.buildLayer(parent);
+  }
+
+  /** Follow the book's scrolling, for the passages' bars. */
+  follow(renderer: HTMLElement | undefined): void {
+    this.marks.follow(renderer);
+  }
+
+  /** The book settled at a new place. */
+  relocated(): void {
+    this.marks.relocated();
+  }
+
+  /** A section's document has loaded: watch it for taps on the entries. */
+  sectionLoaded(doc: Document, index: number): void {
+    this.marks.watch(doc, index);
+  }
+
+  /** **Toggle recall entries in the book**: the switch, for every book on this device. */
+  toggleShown(): void {
+    setRecallShown(this.ctx.app, !recallShown(this.ctx.app));
   }
 
   /**
@@ -140,6 +187,8 @@ export class RecallController implements RecallAccess {
       },
       remove: (entry) => this.confirmDelete(entry),
       toc: this.host.tocItems ?? [],
+      shown: recallShown(this.ctx.app),
+      setShown: (on) => setRecallShown(this.ctx.app, on),
       collapsed: (key) => this.collapsed[key] ?? false,
       toggle: (key) => {
         this.collapsed[key] = !this.collapsed[key];
@@ -351,6 +400,7 @@ export class RecallController implements RecallAccess {
   /** Forget the list when the book closes. */
   dispose(): void {
     this.index.dispose();
+    this.marks.dispose();
     this.state = EMPTY;
     this.loadedFor = null;
     this.pane = null;

@@ -218,7 +218,7 @@ Your answers to the setup questions for Library dashboards and Reading records a
 | **Appearance** | The **This device** display style, the display style in use, **Tooltip distance**, and every setting on the **Toolbar** page |
 | **Reading behavior** | **Turn pages with the keyboard**, **Show page arrows**, **Flash book text for navigation and search results**, **Link preview**, **Confirm before deleting notes**, the settings under **Opening a book**, the reading mode and bar for **Read in Orbis Reader**, and every setting under **Page numbers** and **Reading progress indicator** |
 | **Listening** | The **Live voice** and **Recorded voice** settings, **Downloaded voices**, every setting under **Playback**, and the playback speed |
-| **Look-up** | The offline dictionaries that are downloaded |
+| **Look-up** | The offline dictionaries that are downloaded, and **Show recall entries in the book** |
 | **Library dashboards** | **Show a notice when books are uncataloged**, the order of the dashboards, which dashboard is **Showing now**, and which dashboards are **Disabled** |
 | **Book sources** | **Book sources**, and the username and password for each feed |
 | **Conversions** | **Fetch remote images by default** |

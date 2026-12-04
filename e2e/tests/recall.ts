@@ -1,7 +1,16 @@
 // The recall list beyond the selection commands, which `palette-commands.ts` covers: what the Recall list tab shows.
 // See docs/design/look-up-recall-list.md.
 
-import { closeEveryTab, navigatorTabLines, openBook, popupShown, runCommand } from '../in-page';
+import {
+  closeEveryTab,
+  getDisplay,
+  goToSectionWith,
+  navigatorTabLines,
+  openBook,
+  popupShown,
+  runCommand,
+  setDisplay,
+} from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/annotation-workhorse.epub';
@@ -161,6 +170,105 @@ function anotherDevicesEntry(): string {
   return JSON.stringify({ version: 1, device, records: [record] });
 }
 
+/** A passage, the first 200 characters of the chapter's second paragraph, as another device would have written it. */
+function anotherDevicesPassage(): string {
+  const device = 'e2epassage';
+  const text =
+    'In Marrowgate the kitchen garden was narrow, and the workshop beyond it was patient too. Before breakfast, Esker painted the bell tower and thought about Farrow';
+  const item = {
+    id: 'e2e-passage',
+    text,
+    kind: 'passage',
+    question: 'What did Esker paint?',
+    source: { cfiRange: `epubcfi(/6/4!/4/10,/1:0,/1:${text.length})`, selectedText: text, sentence: text },
+    senses: [],
+    createdAt: 2,
+  };
+  const record = {
+    id: item.id,
+    type: 'recall',
+    device,
+    version: { clock: 0, at: '2026-12-01T00:00:00.000Z' },
+    deleted: false,
+    item,
+  };
+  return JSON.stringify({ version: 1, device, records: [record] });
+}
+
+/**
+ * Where the first passage bar is against the book's text, once there is one: how far left of the book view it starts,
+ * and whether it is inside its layer and so not cut off. Null when there is none.
+ */
+async function firstBar(timeoutMs: number): Promise<{ besideView: number; inLayer: boolean; height: number } | null> {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const bar = document.querySelector<HTMLElement>('.orbis-recall-bar');
+    const view = document.querySelector<HTMLElement>('foliate-view');
+    const layer = document.querySelector<HTMLElement>('.orbis-recall-layer');
+    if (bar && view && layer) {
+      const b = bar.getBoundingClientRect();
+      const l = layer.getBoundingClientRect();
+      return {
+        besideView: view.getBoundingClientRect().left - b.left,
+        inLayer: b.left >= l.left && b.right <= l.right,
+        height: b.height,
+      };
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return null;
+}
+
+/** How many dots and bars the recall marks draw on the sections showing, once there are `atLeast` dots. */
+async function recallDrawn(atLeast: number, timeoutMs: number): Promise<{ dots: number; bars: number }> {
+  type Content = { index: number; overlayer?: { element: SVGElement } };
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { foliateView?: { renderer: { getContents(): Content[] } } }
+    | undefined;
+  const started = Date.now();
+  let out = { dots: 0, bars: 0 };
+  while (Date.now() - started < timeoutMs) {
+    out = { dots: 0, bars: 0 };
+    for (const c of view?.foliateView?.renderer.getContents() ?? []) {
+      const svg = c.overlayer?.element;
+      out.dots += svg?.querySelectorAll('line[stroke-dasharray]').length ?? 0;
+    }
+    out.bars = document.querySelectorAll('.orbis-recall-bar').length;
+    if (out.dots >= atLeast) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return out;
+}
+
+/** Click the first place `word` appears in the section showing, as a mouse would. Says whether it was found. */
+function clickWord(word: string): boolean {
+  type Content = { doc: Document };
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { foliateView?: { renderer: { getContents(): Content[] } } }
+    | undefined;
+  for (const { doc } of view?.foliateView?.renderer.getContents() ?? []) {
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const at = (n as Text).data.indexOf(word);
+      if (at < 0) continue;
+      const range = doc.createRange();
+      range.setStart(n, at);
+      range.setEnd(n, at + word.length);
+      const r = range.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const target = doc.elementFromPoint(x, y) ?? doc.body;
+      const init = { bubbles: true, cancelable: true, clientX: x, clientY: y, detail: 1, view: doc.defaultView };
+      target.dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerType: 'mouse' }));
+      target.dispatchEvent(new MouseEvent('click', init));
+      return true;
+    }
+  }
+  return false;
+}
+
 export const recallTests: E2eTest[] = [
   {
     name: 'the recall list tab and the entry editor say how many times an entry appears, once the book has been searched for it',
@@ -237,6 +345,64 @@ export const recallTests: E2eTest[] = [
       await page.run(closeEveryTab);
       const saved = await page.run(indexed, 'fixtures/!orbis-data', 'annotation-workhorse.epub', 5000);
       expect(saved['w:marrowgate'] === count, `the index file held ${JSON.stringify(saved)}, the tab said ${count}`);
+    },
+  },
+  {
+    name: 'recall entries are shown in the book when the switch is on, and a tap on one opens it',
+    run: async ({ page }) => {
+      await page.run(
+        seed,
+        'fixtures/!orbis-data',
+        'fixtures/!orbis-data/annotation-workhorse.epub.recall.e2eother.json',
+        anotherDevicesEntry()
+      );
+      await page.run(
+        seed,
+        'fixtures/!orbis-data',
+        'fixtures/!orbis-data/annotation-workhorse.epub.recall.e2epassage.json',
+        anotherDevicesPassage()
+      );
+      await page.run(openBook, BOOK, 20000);
+      await page.run(goToSectionWith, 'Nobody in Marrowgate');
+      await sleep(800);
+
+      // Off at first: nothing drawn.
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      const tab = await page.run(navigatorTabLines, 'recall', 'Show recall entries in the book', 5000);
+      expect(tab[0] === 'Show recall entries in the book', `the recall list tab began ${JSON.stringify(tab)}`);
+      const before = await page.run(recallDrawn, 1, 1500);
+      expect(before.dots === 0 && before.bars === 0, `with the switch off, ${JSON.stringify(before)} were drawn`);
+
+      // On: the word is dotted everywhere it appears on the page, and the passage has its bar.
+      await dismissDialogs(page);
+      expect(await page.run(runCommand, 'orbis-reader:orbis-toggle-recall-entries'), 'no toggle command');
+      const drawn = await page.run(recallDrawn, 2, 15000);
+      expect(drawn.dots >= 2 && drawn.bars >= 1, `with the switch on, ${JSON.stringify(drawn)} were drawn`);
+
+      // At a margin of 0 the bar is still there, beside the book view in the page-arrow strip.
+      const margins = await page.run(getDisplay, 'orbis-margins');
+      await page.run(setDisplay, 'orbis-margins', '0');
+      await sleep(1500);
+      const atZero = await page.run(firstBar, 3000);
+      await page.run(setDisplay, 'orbis-margins', margins ?? '3');
+      await sleep(1000);
+      expect(
+        !!atZero && atZero.besideView > 0 && atZero.inLayer && atZero.height > 20,
+        `at a margin of 0 the passage's bar was ${JSON.stringify(atZero)}`
+      );
+
+      // A click on a dotted word opens its entry.
+      expect(await page.run(clickWord, 'Marrowgate'), 'Marrowgate is not on the page');
+      const editor = await page.run(popupShown, 3000);
+      expect(!!editor?.lines.includes('Marrowgate'), `the click opened ${JSON.stringify(editor)}`);
+      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel button');
+
+      // Off again: nothing drawn, and a click on the word does nothing.
+      await page.run(runCommand, 'orbis-reader:orbis-toggle-recall-entries');
+      const after = await page.run(recallDrawn, 1, 1000);
+      expect(after.dots === 0 && after.bars === 0, `with the switch off again, ${JSON.stringify(after)} were drawn`);
+      expect(await page.run(clickWord, 'Marrowgate'), 'Marrowgate is not on the page');
+      expect(!(await page.run(popupShown, 800)), 'with the switch off, a click on the word opened a dialog');
     },
   },
 ];

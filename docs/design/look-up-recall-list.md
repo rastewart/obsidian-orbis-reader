@@ -587,8 +587,19 @@ wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 p
 
 ## Showing entries in the book
 
-Decided 2026-12-03 and not built yet. How it reads and how the taps feel are to be tried once it is built, and this
-section changes with what that shows.
+Decided 2026-12-03. The switch, the dots, the bar and a tap on text with no mark are built (`RecallMarks.ts`). The
+**Recall** button and **From your note** are not yet. How it reads and how the taps feel are to be tried on devices,
+and this section changes with what that shows.
+
+**The dots are one entry in each section's overlay**, under a key of its own, so foliate redraws them whenever the
+page lays out again. The entry's own range is empty, so foliate's hit test never finds it and a tap on a mark under it
+still reaches the mark. The boxes are measured in its draw function from the entries' own ranges, and a tap is tested
+against those, a passage's as well as a word's.
+
+**The passages' bars are in a layer of the reader's own**, over the book and the page-arrow strips beside it, as the
+note icons' layer is. They were first in the overlay too, which covers only the book's columns and reaches half the
+gap between them. At a margin of 0 there was no room left of the text, and the bar was cut off. The bars are placed
+again when the overlay redraws, the book scrolls, a page turns and the book settles at a new place.
 
 **One switch, off at first.** **Show recall entries in the book** is a checkbox at the top of the Recall list tab. The
 command **Toggle recall entries in the book** and a setting flip the same switch. It is one switch for every book,
@@ -603,14 +614,14 @@ since a phone's small page and a computer's large one may want it differently.
 - **In the tab, not the toolbar.** A reader looks for the switch where the entries are, and the toolbar has no room
   to spare. The command and the setting are the other ways to it.
 
-**Words and phrases have a dotted underline**, in a muted theme color, at every place the book was found to have them
+**Words and phrases have a dotted underline**, in Obsidian's accent color, at every place the book was found to have them
 (see [Every place it appears](#every-place-it-appears)), so what the reader sees agrees with the count and with
 **Find all**.
 
 - **Dotted, because no mark is.** A mark's line is an underline, a double underline, a squiggle, a strikethrough or
   a box. A triple underline was considered and is too close to the double underline at reading size.
-- **Muted, not a highlight color**, so it never reads as a highlight, and quiet enough for a word found a hundred
-  times.
+- **The accent color, not a highlight color**, so it never reads as a highlight and stands out on any theme. The page's
+  text color, faded, was tried first, and the dots were too faint beside the bars.
 - **Only what is on screen is drawn**, a few places a page, however many the book has.
 - **Before the search ends**, only the place the entry was saved is shown, and the others come when it ends.
 - **Under a mark drawn as a line**, the dots go just below the mark's line, so both are seen.
@@ -618,6 +629,7 @@ since a phone's small page and a computer's large one may want it differently.
 **A passage has a thin bar in the left margin**, in the same color, beside the lines it covers. Dots under a whole
 paragraph would be heavy to read.
 
+- **8 pixels from the text**, at any margin. At a margin of 0 it is in the page-arrow strip.
 - **At the text column's edge**, not where the passage's first line starts, so the bar is straight when a passage
   begins partway through a line. A passage across two columns or two pages has a piece of bar in each.
 - **Beside the text, not on it**, so a passage that is also marked shows the mark and the bar, and dotted words in it
@@ -867,8 +879,8 @@ stays a passage.
 10. How much space index files from devices no longer used take in practice, and whether that ever needs a clean-up.
 11. How long hashing the largest books takes on a phone, and whether a device needs to keep the hash with the file's
     size and modified time (see [The index files](#the-index-files)).
-12. Whether foliate's overlay can draw a passage's bar in the page margin without the book giving up width, as the
-    note icons' strip makes it, and how the bar looks beside a book's own left rule on block quotes.
+12. How the passage's bar looks beside a book's own left rule on block quotes, and beside the ‹ page arrow at a margin
+    of 0, and that it keeps up with a page turn on a phone.
 13. Whether a tap on the page already does something on a phone that a passage's text would now take over, across a
     whole paragraph.
 14. How the dots read for a common word found hundreds of times, and against a mark drawn as an underline.

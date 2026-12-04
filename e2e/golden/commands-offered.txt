@@ -111,6 +111,7 @@ Orbis Reader: Toggle page arrows
 Orbis Reader: Toggle page breaks in the text
 Orbis Reader: Toggle page turn animation
 Orbis Reader: Toggle reading progress indicator
+Orbis Reader: Toggle recall entries in the book
 Orbis Reader: Toggle scrolled mode
 Orbis Reader: Toggle writing the debug log to a note
 Orbis Reader: Write this book's reading record…

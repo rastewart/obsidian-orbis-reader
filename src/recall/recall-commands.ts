@@ -3,6 +3,7 @@
 import { Notice } from 'obsidian';
 import { t } from '../i18n';
 import type OrbisReaderPlugin from '../main';
+import { recallShown, setRecallShown } from '../reader/recall/RecallMarks';
 
 export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
   /**
@@ -21,6 +22,17 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
       const view = plugin.getActiveView();
       if (!view) return false;
       if (!checking && !view.addSelectionToRecall()) new Notice(t('notices.select_a_passage_first'));
+      return true;
+    },
+  });
+
+  // The switch the Recall list tab's checkbox and the Look-up settings page flip. For every book on this device.
+  plugin.addCommand({
+    id: 'orbis-toggle-recall-entries',
+    name: t('command_palette.toggle_recall_entries'),
+    checkCallback: (checking) => {
+      if (!plugin.getActiveView()) return false;
+      if (!checking) setRecallShown(plugin.app, !recallShown(plugin.app));
       return true;
     },
   });
