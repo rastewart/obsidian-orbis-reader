@@ -2549,6 +2549,8 @@ const en = {
   'recall.no_definition': 'Needed to review this entry.',
   'recall.no_definition_checked': 'Check or write a definition to review this entry.',
   'recall.field_context': 'Extra context',
+  'recall.from_note': 'From your note',
+  'recall.from_notes': 'From your notes',
   'recall.context_placeholder': 'Who is speaking, what just happened, anything that helps you remember it…',
   'recall.section_terms': 'Words and phrases',
   'recall.section_passages': 'Passages',

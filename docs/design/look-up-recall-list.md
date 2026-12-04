@@ -624,7 +624,7 @@ wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 p
 ## Showing entries in the book
 
 Decided 2026-12-03. The switch, the dots, the bar, a tap on text with no mark (`RecallMarks.ts`) and the **Recall**
-button (`recall-button.ts`, `recall-menu.ts`) are built. **From your note** is not yet. How it reads and how the taps feel are to be tried on devices,
+button (`recall-button.ts`, `recall-menu.ts`) and **From your note** are built. How it reads and how the taps feel are to be tried on devices,
 and this section changes with what that shows.
 
 **The dots are one entry in each section's overlay**, under a key of its own, so foliate redraws them whenever the
@@ -709,11 +709,17 @@ only one item for.
 This is also how a reader makes an entry from a mark or a note in one press. Selecting the words and choosing **Look
 up** still works, as it did.
 
-**From your note.** When the editor opens from Note View for the note's own text, a read-only **From your note**
-block shows the note, for the reader to select and copy from into the entry's fields. It is not saved with the entry
-and keeps no link to the note, so there is no second copy to drift from the first. It is not shown for a word picked
-from the menu. A field of the entry's own was considered, and would have been one more field on a full screen, a
-name hard to tell from **Your own definition** and **Extra context**, and a copy kept in the synced files.
+**From your note.** When the entry is a note's own, the one Note View's **Recall** button would find for it, the
+editor shows the note in a read-only **From your note** block, for the reader to select and copy from into the entry's
+fields. However the editor is opened: from Note View, the Recall list tab, Look-up or a tap on the entry in the book.
+A note is the reader's notes on the passage whatever they were doing when they opened the entry, so it is decided by the
+entry rather than by where the reader came from. Decided 2026-12-04, after the first build showed it only from Note
+View. Each note on it has a box, under **From your notes** when there are more than one. They sit above the fields,
+under the editor's opening line, in boxes that scroll past about six lines. They are not saved with the entry and
+keep no link to the note, so there is no second copy to drift from the first. A word picked from the menu is not the
+note's own, so its editor shows none. `RecallController.notesOn`. A field of the entry's own was considered, and would
+have been one more field on a full screen, a name hard to tell from **Your own definition** and **Extra context**, and
+a copy kept in the synced files.
 
 ---
 

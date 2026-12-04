@@ -591,6 +591,12 @@ export const recallTests: E2eTest[] = [
       expect(await page.run(pressMenuRow, 'Add this passage'), 'no Add this passage in the menu');
       const editor = await page.run(dialogLinesUntil, '^Edit recall entry$', 5000);
       expect(editor[0] === 'Edit recall entry', `Add this passage opened ${JSON.stringify(editor)}`);
+      // The note is shown, to copy from, above the question.
+      const fromNote = editor.indexOf('From your note');
+      expect(
+        fromNote > 0 && editor[fromNote + 1] === 'A note' && fromNote < editor.indexOf('Question'),
+        `the editor from Note View showed ${JSON.stringify(editor)}`
+      );
       expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
       await sleep(300);
       const under = await page.run(popupShown, 1000);
@@ -600,6 +606,42 @@ export const recallTests: E2eTest[] = [
       expect(await page.run(recallButton, true), 'no Recall button in Note View');
       const again = await page.run(popupShown, 3000);
       expect(again?.lines.at(-1) === 'Open this passage', `the menu then showed ${JSON.stringify(again)}`);
+
+      // Opened, then Edit: the editor shows the note again. A word picked from the menu is not the note's, so its
+      // editor does not.
+      for (const [row, shows] of [
+        ['Open this passage', true],
+        ['Marrowgate', false],
+      ] as const) {
+        if (row !== 'Open this passage') {
+          expect(await page.run(recallButton, true), 'no Recall button in Note View');
+          await page.run(popupShown, 3000);
+        }
+        expect(await page.run(pressMenuRow, row), `no ${row} in the menu`);
+        const view = await page.run(popupShown, 3000);
+        expect(view?.lines[0] === 'Recall entry', `${row} opened ${JSON.stringify(view)}`);
+        expect(await page.run(pressInDialog, 'Edit'), `no Edit in the view from ${row}`);
+        const edit = await page.run(dialogLinesUntil, '^Edit recall entry$', 5000);
+        expect(
+          edit[0] === 'Edit recall entry' && edit.includes('From your note') === shows,
+          `the editor from ${row} showed ${JSON.stringify(edit)}`
+        );
+        expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
+        await sleep(300);
+      }
+      await dismissDialogs(page);
+
+      // From the Recall list tab, with no note open, the passage's editor shows its note all the same.
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await sleep(500);
+      expect(await page.run(openRow, 'Nobody in Marrowgate'), 'no row for the passage in the Recall list tab');
+      await page.run(popupShown, 3000);
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the view from the Recall list tab');
+      const fromTab = await page.run(dialogLinesUntil, '^Edit recall entry$', 5000);
+      expect(
+        fromTab.includes('From your note') && fromTab.includes('A note'),
+        `the editor from the Recall list tab showed ${JSON.stringify(fromTab)}`
+      );
       await dismissDialogs(page);
     },
   },

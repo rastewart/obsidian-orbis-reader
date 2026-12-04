@@ -8,6 +8,7 @@ import { compare } from 'foliate-js/epubcfi.js';
 import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
+import type { Note } from '../../progress';
 import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
 import { deleteRecallEntry, RECALL_CHANGED_EVENT, readRecall, saveRecallEntry } from '../../recall/recall-store';
@@ -107,7 +108,9 @@ export class RecallController implements RecallAccess {
     private readonly ctx: ReaderContext,
     private readonly host: RecallHost,
     private readonly dictionaries: Dictionaries,
-    private readonly search: PlaceFinder
+    private readonly search: PlaceFinder,
+    /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
+    private readonly notes: () => readonly Note[]
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
@@ -334,21 +337,41 @@ export class RecallController implements RecallAccess {
   }
 
   /**
+   * The entry that is the text on `cfiRange`: the same thing as the text, as a selection of it would find (`findSame`),
+   * or a word or phrase found at exactly this place, whose dictionary form the text may not be.
+   */
+  private ownAt(cfiRange: string, text: string): RecallEntry | null {
+    const entries = this.state.entries;
+    const kind = kindOf(text);
+    const same = (cfi: string): boolean => rangeWithin(cfi, cfiRange) && rangeWithin(cfiRange, cfi);
+    return (
+      findSame(entries, { kind, selectedText: text, cfiRange }) ??
+      (kind === 'term' ? (entries.find((e) => e.kind === 'term' && this.placesIn(e).some(same)) ?? null) : null)
+    );
+  }
+
+  /**
+   * The text of each note whose own entry is `entry`, as the **Recall** button in Note View would find it, for the
+   * editor's **From your note**. However the editor was opened.
+   */
+  private notesOn(entry: RecallEntry): string[] {
+    return this.notes()
+      .filter((n) => n.text?.trim() && n.selectedText?.trim())
+      .filter((n) => this.ownAt(n.cfiRange, n.selectedText?.trim() ?? '') === entry)
+      .map((n) => n.text.trim());
+  }
+
+  /**
    * What the recall list holds at the mark or note on `cfiRange`, whose text is `text`, for its **Recall** button.
    *
-   * - **Its own entry** is the same thing as the text, as a selection of it would find (`findSame`), or a word or
-   *   phrase found at exactly this place, whose dictionary form the text may not be.
+   * - **Its own entry**, as `ownAt` finds it.
    * - **The entries inside it** are those with a place inside it, other than its own: dotted words in a highlighted
    *   passage, most often. In the order they come in the book. A word the book has not been searched for yet counts
    *   when its words are in the text, as the search will find them there.
    */
   recallAt(cfiRange: string, text: string): RecallAtMark {
     const entries = this.state.entries;
-    const kind = kindOf(text);
-    const same = (cfi: string): boolean => rangeWithin(cfi, cfiRange) && rangeWithin(cfiRange, cfi);
-    const own =
-      findSame(entries, { kind, selectedText: text, cfiRange }) ??
-      (kind === 'term' ? (entries.find((e) => e.kind === 'term' && this.placesIn(e).some(same)) ?? null) : null);
+    const own = this.ownAt(cfiRange, text);
     const inside: { entry: RecallEntry; at: string }[] = [];
     const words = wordsOf(text);
     for (const entry of entries) {
@@ -488,7 +511,8 @@ export class RecallController implements RecallAccess {
           }),
         failed: (err) => this.saveFailed(err),
       },
-      entry
+      entry,
+      this.notesOn(entry)
     );
   }
 

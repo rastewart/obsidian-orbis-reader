@@ -152,6 +152,8 @@ What happens depends on what the book's recall list contains:
 
 **Recall** is in the accent color when the passage is in the recall list or has entries in it. It acts on the whole passage, not on the word you selected.
 
+When a recall entry is a note's own passage or word, the entry editor shows the note under **From your note**, above the fields, however you open the editor. You can copy from it into the question or definition. It is not saved with the entry, and changing the note later does not change the entry.
+
 ---
 
 ## Note icons

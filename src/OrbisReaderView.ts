@@ -530,7 +530,7 @@ export class OrbisReaderView
     this.bookmarkCtl = new BookmarkController(this, this);
     this.annot = new AnnotationController(this, this);
     this.pronStore = createPronunciationStore(plugin);
-    this.recall = new RecallController(this, this, this.plugin.dictionaries, this.search);
+    this.recall = new RecallController(this, this, this.plugin.dictionaries, this.search, () => this.annot.notes);
     this.lookup = new LookupController(
       this,
       this.plugin.dictionaries,

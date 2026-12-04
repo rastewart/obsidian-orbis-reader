@@ -75,8 +75,16 @@ function renderSenses(
   }
 }
 
-/** Open the editor for `entry`. Saving or deleting closes it. */
-export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDeps, entry: RecallEntry): void {
+/**
+ * Open the editor for `entry`. Saving or deleting closes it. `notes` are the texts of the reader's notes on the entry's
+ * own text, shown under **From your note**.
+ */
+export function openRecallEntryEditor(
+  host: OrbisPopupHost,
+  deps: RecallEditorDeps,
+  entry: RecallEntry,
+  notes: readonly string[] = []
+): void {
   const { popupEl, close } = createOrbisPopup(host, {
     scrollsInside: true, // the buttons sit outside the scroll region, below
     title: t('recall.editor_title'),
@@ -93,6 +101,13 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
   const passage = entry.kind === 'passage';
   // What review does with the entry, said once at the top, so each field explains itself.
   box.createDiv({ cls: 'orbis-recall-intro', text: t(passage ? 'recall.intro_passage' : 'recall.intro_term') });
+
+  // **From your note**, read-only, above the fields it is copied into. Not saved with the entry and not linked to the
+  // note, so there is no second copy of it to drift. See docs/design/look-up-recall-list.md, Showing entries in the book.
+  if (notes.length) {
+    const from = field(box, t(notes.length > 1 ? 'recall.from_notes' : 'recall.from_note')).wrap;
+    for (const note of notes) from.createDiv({ cls: 'orbis-recall-from-note', text: note });
+  }
 
   // The front of the card comes first, then the back. A passage's front is its question. A word is its own front.
   let questionInput: HTMLTextAreaElement | null = null;
