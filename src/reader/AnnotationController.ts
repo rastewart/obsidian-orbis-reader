@@ -2195,9 +2195,10 @@ export class AnnotationController {
       title: t('note_view.title'),
       icon: NOTE_ICON,
       dismissOnOutsideClick: true,
-      // No text input, so no keyboard to reserve for — use the full height so the passage + note + actions
-      // fit without the dialog scrolling on mobile.
+      // No text input, so no keyboard to reserve for. Most of the height, ending above the bottom fifth of the
+      // screen however long the note, so a tap on the book below always closes it.
       mobileFillHeight: true,
+      mobileMaxHeightPct: 0.8,
       // Use most of the width on tablets (iPad) instead of a fixed 360px; capped so it isn't absurd.
       mobileWidthPct: 0.92,
       mobileMaxWidth: 640,

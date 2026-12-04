@@ -15,11 +15,11 @@
   "src/main.ts": 2691,
   "src/markdown-epub.ts": 1336,
   "src/pdf-writer.ts": 1052,
-  "src/reader/AnnotationController.ts": 2940,
+  "src/reader/AnnotationController.ts": 2941,
   "src/reader/SearchController.ts": 1286,
   "src/reader/TtsController.ts": 3611,
   "src/reader/export-format.ts": 917,
   "src/reader/tts/recording.ts": 1223,
   "src/settings.ts": 1519,
-  "src/ui-utils.ts": 2324
+  "src/ui-utils.ts": 2330
 }

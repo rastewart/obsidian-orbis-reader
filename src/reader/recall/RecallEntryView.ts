@@ -58,9 +58,11 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     icon: RECALL_GLYPH,
     dismissOnOutsideClick: true,
     desktopWidth: '480px',
-    // No text field, so no keyboard to leave room for. The whole height, and most of a tablet's width, as the note
-    // view has them.
+    // No text field, so no keyboard to leave room for. Most of the height, and most of a tablet's width, as the note
+    // view has them. It ends above the bottom fifth of the screen, however long the entry, so a tap on the book below
+    // always closes it.
     mobileFillHeight: true,
+    mobileMaxHeightPct: 0.8,
     mobileWidthPct: 0.92,
     mobileMaxWidth: 640,
     onClose: () => {

@@ -718,6 +718,11 @@ export function createOrbisPopup(
     // mobile — so a flex child (e.g. the note editor's textarea, flex:1) grows to fill the space
     // instead of the dialog sitting content-short with a big gap above the keyboard.
     mobileFillAvailable?: boolean;
+    /**
+     * Where the popup must end on mobile, as a share of the visible height, however much it holds. For a read-only
+     * dialog that a tap outside closes: the screen below it is always there to tap. Taller content scrolls inside.
+     */
+    mobileMaxHeightPct?: number;
     // Off for the link preview popup — it's a lightweight, non-blocking preview
     // anchored next to a link, not meant to dim the whole reading view.
     showBackdrop?: boolean;
@@ -875,7 +880,8 @@ export function createOrbisPopup(
        * too: below the toolbar it would read as anchored to the selection, which it is not.
        */
       const top = viewTop + (Platform.isPhone ? MOBILE_DIALOG_TOP_PX : pinInsetPx(popupEl.doc));
-      const maxH = Math.max(120, viewTop + safeH - top - 10);
+      const bottom = viewTop + Math.min(safeH, availH * (opts.mobileMaxHeightPct ?? 1));
+      const maxH = Math.max(120, bottom - top - 10);
       popupEl.style.top = `${top}px`;
       popupEl.style.maxHeight = `${maxH}px`;
       /**

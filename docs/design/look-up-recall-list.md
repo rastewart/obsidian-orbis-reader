@@ -141,7 +141,8 @@ the Recall list tab's **Open** all open the view. Reading an entry while reading
 and the editor's text boxes and checkboxes are in the way of that. `RecallEntryView.ts`.
 
 - **It closes on a click outside**, as the note view does, since there is nothing in it to lose. A tap on the book
-  closes it.
+  closes it. On a phone or tablet it ends above the bottom fifth of the screen, however long the entry is, so there is
+  always book below it to tap. A long entry scrolls inside it.
 - **What the card will show, in the order the editor has it.** A word or phrase: the entry, then **Definition**, the
   senses kept under the dictionary each came from and then the reader's own, under **Your definition** when there are
   senses above it. A passage: **Question**, then the **Passage** in the page's colors with the accent bar the book
