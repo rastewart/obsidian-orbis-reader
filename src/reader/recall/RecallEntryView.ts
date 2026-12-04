@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 import type { RecallEntry } from '../../recall/recall-entry';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
 import { isDeleteKey } from '../bar-keys';
-import { byDictionary, field, savedFrom } from './recall-fields';
+import { drawDefinitions, field, savedFrom } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
 
 export interface RecallViewHost extends OrbisPopupHost {
@@ -103,18 +103,7 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     box.createDiv({ cls: 'orbis-recall-entry-text', text: entry.text });
     // The definitions kept, under the dictionary each came from, then the reader's own.
     const def = field(box, t('recall.field_definition')).wrap;
-    for (const [id, list] of byDictionary(entry.senses.map((sense) => ({ sense })))) {
-      def.createDiv({ cls: 'orbis-recall-dictionary', text: deps.dictionaryLabel(id) });
-      for (const { sense } of list) {
-        const line = def.createDiv({ cls: 'orbis-recall-sense' });
-        if (sense.pos) line.createSpan({ cls: 'orbis-lookup-pos', text: sense.pos });
-        line.createSpan({ text: sense.text });
-      }
-    }
-    if (entry.notes) {
-      if (entry.senses.length) def.createDiv({ cls: 'orbis-recall-dictionary', text: t('recall.own_definition') });
-      def.createDiv({ cls: 'orbis-recall-own', text: entry.notes });
-    }
+    drawDefinitions(def, entry, (id) => deps.dictionaryLabel(id));
     if (!entry.senses.length && !entry.notes) missing(def, t('recall.needs_definition'), edit);
     // A word saved with a question before words stopped being given one.
     if (entry.question) ownText(t('recall.field_question'), entry.question);

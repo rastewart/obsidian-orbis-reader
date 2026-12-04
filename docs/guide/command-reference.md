@@ -172,6 +172,7 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 | Open Linked vault notes tab | Opens the **Navigator** on the Linked vault notes tab, which lists the vault notes that link to the book |
 | Open Stats tab | Opens the **Navigator** on the Stats tab |
 | Open Recall list tab | Opens the **Navigator** on the Recall list tab, which lists the book's recall entries |
+| Review this book's recall list | Starts a review of the book's recall entries that are due, as the Recall list tab's **Review** button does. Offered when the book has entries due |
 
 ### Marking from the keyboard
 

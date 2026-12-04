@@ -728,6 +728,26 @@ a copy kept in the synced files.
 **A review starts** from the Recall list tab or the Recall list view (see
 [Finding the recall list](#finding-the-recall-list)).
 
+**Built for one book, with four of the five cards**, decided 2026-12-04. **Meaning**, **Reverse** and **Question**,
+and **Blank** from the sentence saved with the entry. **Choice**, and **Blank** from the book's other sentences, wait
+for [Open questions](#open-questions) 2 and 3. The view across books is step 7. The cards are worked out in
+`src/recall/cards.ts`, and the review is `RecallReviewDialog.ts`:
+
+- **A dialog over the book**, as the entry view is, so **Show in book** closes it on the sentence. It ends above the
+  bottom fifth of a phone's screen, as the entry view does, but a click outside does not close it, since a stray tap
+  would end the review. Its × and Escape do, keeping what was answered.
+- **Every entry due, once each.** An entry never reviewed is due at once. The longest overdue come first, then the
+  rest in the order they were made. An entry answered **Again** is not shown again in the same review.
+- **The cards take turns in this order**: **Meaning**, **Blank** when the saved sentence makes one, **Reverse**, then
+  **Question**. Each review shows the card after the one the entry's last review showed.
+- **Blank is offered for a word or phrase**, whose back is its definitions. A passage is reviewed by its question.
+- **A Reverse card's front takes the entry's own words out of its definitions**, as `___`, since Webster's examples
+  often quote the word.
+- **Above each front, a line says what the card asks**: *What does it mean?*, *Which word or phrase is this?*, *What
+  goes in the gap?* or *Recall the passage.*, with how far through the review is.
+- **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. It is shown,
+  disabled, when none are, so the tab keeps its shape.
+
 **Cards**, all from what the entry already holds, with no AI:
 
 | Card | Front | Back | Offered when |

@@ -1,4 +1,5 @@
-// The parts the entry view and the entry editor both draw: a labelled field, and where the entry was saved from.
+// The parts the entry view, the entry editor and a review's cards draw: a labelled field, the definitions, and where
+// the entry was saved from.
 //
 // See docs/design/look-up-recall-list.md, The entry view and The entry editor.
 
@@ -41,6 +42,31 @@ export function byDictionary<T extends { sense: RecallSense }>(rows: readonly T[
     else groups.set(row.sense.dictionary, [row]);
   }
   return groups;
+}
+
+/**
+ * The definitions an entry keeps, under the dictionary each came from, then the reader's own. The entry view and a
+ * review's cards show them. `shown` changes each line's text, as a **Reverse** card's front takes the entry's own words
+ * out of it.
+ */
+export function drawDefinitions(
+  parent: HTMLElement,
+  entry: RecallEntry,
+  dictionaryLabel: (id: string) => string,
+  shown: (text: string) => string = (text) => text
+): void {
+  for (const [id, list] of byDictionary(entry.senses.map((sense) => ({ sense })))) {
+    parent.createDiv({ cls: 'orbis-recall-dictionary', text: dictionaryLabel(id) });
+    for (const { sense } of list) {
+      const line = parent.createDiv({ cls: 'orbis-recall-sense' });
+      if (sense.pos) line.createSpan({ cls: 'orbis-lookup-pos', text: sense.pos });
+      line.createSpan({ text: shown(sense.text) });
+    }
+  }
+  if (entry.notes) {
+    if (entry.senses.length) parent.createDiv({ cls: 'orbis-recall-dictionary', text: t('recall.own_definition') });
+    parent.createDiv({ cls: 'orbis-recall-own', text: shown(entry.notes) });
+  }
 }
 
 /**

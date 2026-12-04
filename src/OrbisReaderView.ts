@@ -3295,6 +3295,11 @@ export class OrbisReaderView
     return true;
   }
 
+  /** The book's recall list, for its commands. */
+  get recallList(): RecallController {
+    return this.recall;
+  }
+
   openPanel(tab?: PanelTabId): void {
     this.closeDisplayMenu();
     this.panels.open(tab);

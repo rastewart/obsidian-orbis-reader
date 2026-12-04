@@ -6931,6 +6931,39 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   font-size: var(--font-ui-medium);
   font-weight: var(--font-semibold);
 }
+
+/* A review's card: how far through, what it asks, the front, then the back below a rule once turned. */
+.orbis-recall-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.orbis-recall-progress,
+.orbis-recall-prompt {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.orbis-recall-card-back {
+  padding-top: 12px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.orbis-recall-card-big {
+  font-size: var(--font-ui-larger);
+  font-weight: var(--font-semibold);
+}
+.orbis-recall-card-sentence {
+  font-size: var(--font-ui-medium);
+  line-height: 1.6;
+}
+/* The gap on a Blank card's front, and the words that fill it on the back, in the accent as the book marks entries. */
+.orbis-recall-gap {
+  color: var(--text-faint);
+  letter-spacing: 1px;
+}
+.orbis-recall-gap-filled {
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
+}
 .orbis-recall-label {
   font-size: var(--orbis-font-12);
   font-weight: var(--font-semibold);
@@ -9731,6 +9764,18 @@ body.orbis-inset-debug .orbis-focus-progress {
   font-size: var(--font-ui-small);
   color: var(--text-muted);
   cursor: var(--cursor);
+}
+
+/* The Recall list tab's Review button, with how many entries are due beside it. */
+.orbis-recall-review-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 8px;
+}
+.orbis-recall-review-due {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
 }
 
 /* Over the book and the page-arrow strips beside it, for the bars beside recall passages, as the note icons' layer is. */

@@ -37,6 +37,19 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
+  // Offered when the open book has entries due, as the design's table of commands has it. The Recall list tab's
+  // Review button is the way in that says how many are due.
+  plugin.addCommand({
+    id: 'orbis-review-book-recall-list',
+    name: t('command_palette.review_book_recall_list'),
+    checkCallback: (checking) => {
+      const view = plugin.getActiveView();
+      if (!view || view.recallList.dueCount() === 0) return false;
+      if (!checking) void view.recallList.review();
+      return true;
+    },
+  });
+
   // As each of the Navigator's other tabs has a command of its own.
   plugin.addCommand({
     id: 'orbis-open-recall-list-tab',

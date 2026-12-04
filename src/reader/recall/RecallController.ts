@@ -9,9 +9,16 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
+import { dueEntries, nextCard } from '../../recall/cards';
 import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
-import { deleteRecallEntry, RECALL_CHANGED_EVENT, readRecall, saveRecallEntry } from '../../recall/recall-store';
+import {
+  addRecallReviews,
+  deleteRecallEntry,
+  RECALL_CHANGED_EVENT,
+  readRecall,
+  saveRecallEntry,
+} from '../../recall/recall-store';
 import type { RecallState } from '../../sync/recall';
 import type { TocItemLike } from '../../toc-utils';
 import { LANDING_FLASH_COLOR } from '../flash-target';
@@ -25,6 +32,7 @@ import { openRecallEntryView } from './RecallEntryView';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
+import { openRecallReview, type ReviewCard } from './RecallReviewDialog';
 import { openRecallMenu } from './recall-menu';
 
 /** What the Look-up dialog needs of the recall list. */
@@ -219,6 +227,8 @@ export class RecallController implements RecallAccess {
         pane.navigated();
       },
       remove: (entry) => this.confirmDelete(entry),
+      due: this.dueCount(),
+      review: () => void this.review(pane.navigated),
       toc: this.host.tocItems ?? [],
       shown: recallShown(this.ctx.app),
       setShown: (on) => setRecallShown(this.ctx.app, on),
@@ -228,6 +238,48 @@ export class RecallController implements RecallAccess {
         this.paintPane();
       },
     });
+  }
+
+  /** How many of the book's entries are due for review now. */
+  dueCount(): number {
+    return dueEntries(this.state.entries, this.state.reviews, Date.now()).length;
+  }
+
+  /**
+   * **Review**: the book's due entries, each with the next of its cards, in a dialog over the book. The answers are
+   * saved once, at the end or when it is closed. `navigated` closes the Navigator after **Show in book**.
+   */
+  async review(navigated?: () => void): Promise<void> {
+    const open = await this.current();
+    if (!open) return;
+    const { book, state } = open;
+    const cards = dueEntries(state.entries, state.reviews, Date.now()).flatMap((entry): ReviewCard[] => {
+      const card = nextCard(entry, state.reviews);
+      return card ? [{ entry, card }] : [];
+    });
+    if (!cards.length) {
+      new Notice(t('recall.nothing_due'));
+      return;
+    }
+    openRecallReview(
+      this.ctx,
+      {
+        dictionaryLabel: (id) => this.dictionaryLabel(id),
+        save: (answers) => {
+          addRecallReviews(this.ctx.app, book, answers).then(
+            (saved) => {
+              if (this.ctx.currentFile === book) this.setState(saved);
+            },
+            (err: unknown) => this.saveFailed(err)
+          );
+        },
+        showInBook: (cfi) => {
+          this.showInBook(cfi);
+          navigated?.();
+        },
+      },
+      cards
+    );
   }
 
   /**

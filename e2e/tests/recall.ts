@@ -183,6 +183,86 @@ function anotherDevicesEntry(): string {
   return JSON.stringify({ version: 1, device, records: [record] });
 }
 
+/** A word with a definition, so it is reviewed, as another device would have written it. */
+function anotherDevicesWord(): string {
+  const device = 'e2eword';
+  const item = {
+    id: 'e2e-weathered',
+    text: 'weathered',
+    kind: 'term',
+    source: {
+      cfiRange: 'epubcfi(/6/4!/4/8,/1:39,/1:48)',
+      selectedText: 'weathered',
+      sentence: 'Nobody in Marrowgate could say why the weathered lantern had been left so distant.',
+    },
+    senses: [{ dictionary: 'wordnet', pos: 'adjective', text: 'worn by exposure to the weather' }],
+    createdAt: 1,
+  };
+  const record = {
+    id: item.id,
+    type: 'recall',
+    device,
+    version: { clock: 0, at: '2026-12-01T00:00:00.000Z' },
+    deleted: false,
+    item,
+  };
+  return JSON.stringify({ version: 1, device, records: [record] });
+}
+
+/** Deletes every recall file of the book whose names start `prefix`, so a test starts from the entries it seeds. */
+async function clearRecall(folder: string, prefix: string): Promise<void> {
+  const adapter = (
+    window as unknown as {
+      app: {
+        vault: {
+          adapter: {
+            exists(p: string): Promise<boolean>;
+            list(p: string): Promise<{ files: string[] }>;
+            remove(p: string): Promise<void>;
+          };
+        };
+      };
+    }
+  ).app.vault.adapter;
+  if (!(await adapter.exists(folder))) return;
+  for (const file of (await adapter.list(folder)).files) {
+    if (file.slice(folder.length + 1).startsWith(prefix)) await adapter.remove(file);
+  }
+}
+
+/** The reviews in the book's rebuilt recall file, once there are `n`, or what there are after `timeoutMs`. */
+async function savedReviews(path: string, n: number, timeoutMs: number): Promise<{ card: string; result: string }[]> {
+  const adapter = (window as unknown as { app: { vault: { adapter: { read(p: string): Promise<string> } } } }).app.vault
+    .adapter;
+  const started = Date.now();
+  let reviews: { card: string; result: string }[] = [];
+  while (Date.now() - started < timeoutMs) {
+    try {
+      reviews =
+        (JSON.parse(await adapter.read(path)) as { reviews?: { card: string; result: string }[] }).reviews ?? [];
+    } catch {
+      reviews = [];
+    }
+    if (reviews.length >= n) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return reviews.map(({ card, result }) => ({ card, result }));
+}
+
+/** Presses the Recall list tab's Review button. Says whether it was there to press. */
+function pressReview(): boolean {
+  const button = document.querySelector<HTMLButtonElement>('#orbis-panel-pane-recall .orbis-recall-review-row button');
+  if (!button || button.disabled) return false;
+  button.click();
+  return true;
+}
+
+/** Presses `key` in the dialog on top, on the dialog rather than a button in it. */
+function keyInDialog(key: string): void {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  popups[popups.length - 1]?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
+
 /** A passage, the first 200 characters of the chapter's second paragraph, as another device would have written it. */
 function anotherDevicesPassage(): string {
   const device = 'e2epassage';
@@ -369,6 +449,72 @@ function recallButton(press: boolean): { tinted: boolean; label: string } | null
 }
 
 export const recallTests: E2eTest[] = [
+  {
+    name: "a review shows each due entry's next card, takes the answers by button or key, and saves them at the end",
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
+        anotherDevicesPassage()
+      );
+      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
+      await page.run(openBook, BOOK, 20000);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      const before = await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
+      expect(before.includes('2 due for review'), `the recall list tab showed ${JSON.stringify(before)}`);
+      expect(await page.run(pressReview), 'no Review button to press');
+
+      // The passage first, as it was made first: its question, then the passage once turned.
+      const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
+      expect(
+        question.includes('Recall the passage.') &&
+          question.includes('What did Esker paint?') &&
+          !question.some((l) => l.startsWith('In Marrowgate the kitchen')),
+        `the first card showed ${JSON.stringify(question)}`
+      );
+      expect(await page.run(pressInDialog, 'Show answer'), 'no Show answer');
+      const passageBack = await page.run(dialogLinesUntil, '^In Marrowgate the kitchen', 3000);
+      expect(passageBack.includes('Good'), `the turned card showed ${JSON.stringify(passageBack)}`);
+      expect(await page.run(pressInDialog, 'Good'), 'no Good');
+
+      // The word's Meaning card, turned and answered from the keyboard.
+      const meaning = await page.run(dialogLinesUntil, '^2 of 2$', 3000);
+      expect(
+        meaning.includes('What does it mean?') && meaning.includes('weathered'),
+        `the second card showed ${JSON.stringify(meaning)}`
+      );
+      await page.run(keyInDialog, ' ');
+      const meaningBack = await page.run(dialogLinesUntil, 'worn by exposure', 3000);
+      expect(
+        meaningBack.some((l) => l.includes('worn by exposure')),
+        `Space showed ${JSON.stringify(meaningBack)}`
+      );
+      await page.run(keyInDialog, '1');
+      const done = await page.run(dialogLinesUntil, '^Review finished$', 3000);
+      expect(done.includes('You reviewed 2 entries.'), `the end of the review showed ${JSON.stringify(done)}`);
+
+      // Saved at the end, both answers, and the tab says nothing is due now.
+      const reviews = await page.run(savedReviews, `${folder}/annotation-workhorse.epub.recall.json`, 2, 5000);
+      expect(
+        JSON.stringify(reviews) ===
+          JSON.stringify([
+            { card: 'question', result: 'good' },
+            { card: 'meaning', result: 'again' },
+          ]),
+        `the saved reviews were ${JSON.stringify(reviews)}`
+      );
+      expect(await page.run(pressInDialog, 'Close'), 'no Close at the end of the review');
+      const after = await page.run(navigatorTabLines, 'recall', 'Nothing due', 5000);
+      expect(after.includes('Nothing due for review'), `after the review the tab showed ${JSON.stringify(after)}`);
+      await dismissDialogs(page);
+      // The tests after this one seed their own entries and expect none of these.
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
   {
     name: 'the recall list tab and the entry view say how many times an entry appears, once the book has been searched for it',
     run: async ({ page }) => {

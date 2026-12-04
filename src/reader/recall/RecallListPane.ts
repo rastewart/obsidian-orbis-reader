@@ -22,6 +22,10 @@ export interface RecallListActions {
   finish(entry: RecallEntry): void;
   showInBook(entry: RecallEntry): void;
   remove(entry: RecallEntry): void;
+  /** How many entries are due for review now. */
+  due: number;
+  /** Start a review of the due entries. */
+  review(): void;
   /** The book's contents, which name the chapter headers. */
   toc: readonly TocItemLike[];
   /** Is the section under `key` collapsed? Kept by the caller, as the Annotations tab keeps its own. */
@@ -86,6 +90,17 @@ export function renderRecallList(pane: HTMLElement, state: RecallState, actions:
     pane.createDiv({ cls: 'orbis-saved-empty', text: t('recall.list_empty') });
     return;
   }
+
+  // **Review**, above the entries, with how many are due. Still shown when none are, so the tab does not change shape,
+  // and says so.
+  const reviewRow = pane.createDiv({ cls: 'orbis-recall-review-row' });
+  const reviewBtn = reviewRow.createEl('button', { cls: 'mod-cta', text: t('recall.review') });
+  reviewBtn.disabled = actions.due === 0;
+  reviewBtn.addEventListener('click', () => actions.review());
+  reviewRow.createSpan({
+    cls: 'orbis-recall-review-due',
+    text: actions.due ? t('recall.review_due', { n: String(actions.due) }) : t('recall.review_none_due'),
+  });
 
   const sections = bySection(state.entries);
   const titles: Record<RecallSectionKey, string> = {
