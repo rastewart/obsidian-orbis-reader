@@ -622,8 +622,8 @@ wide (`.orbis-toc-panel` in `styles.css`), so a sixth icon still gets about 50 p
 
 ## Showing entries in the book
 
-Decided 2026-12-03. The switch, the dots, the bar and a tap on text with no mark are built (`RecallMarks.ts`). The
-**Recall** button and **From your note** are not yet. How it reads and how the taps feel are to be tried on devices,
+Decided 2026-12-03. The switch, the dots, the bar, a tap on text with no mark (`RecallMarks.ts`) and the **Recall**
+button (`recall-button.ts`, `recall-menu.ts`) are built. **From your note** is not yet. How it reads and how the taps feel are to be tried on devices,
 and this section changes with what that shows.
 
 **The dots are one entry in each section's overlay**, under a key of its own, so foliate redraws them whenever the
@@ -693,6 +693,17 @@ only one item for.
 | Is not an entry, and has none in it | **Add**, which saves the entry and opens the editor, as Look-up's button does |
 | Is an entry | Tinted. Opens its view |
 | Has entries in it, and may be one too | Tinted. A short menu of the entries in it, then **Add this passage** or **Open this passage**. Each opens the entry view, or the editor for a passage just added |
+
+- **What counts as in it.** A word or phrase whose places the search found inside the text, or, before the search
+  has found them, one whose words are in the text. A passage whose place is inside it. `RecallController.recallAt`.
+- **The text's own entry** is the one a selection of the same text would find (`findSame`), or a word found at
+  exactly that place, so a mark on *running* finds the entry *run*.
+- **The menu is a small Orbis dialog by the button**, as the list of marks is, not an Obsidian menu, which sits below
+  Orbis's dialogs and focus mode and would open behind Note View. Each entry shows the line the Recall list tab
+  gives it, under its words. A line divides them from the last row, which opens or adds the text's own entry: **Open
+  this passage** or **Add this passage**, or **Open** or **Add** with the words for a phrase.
+- **From Note View, the entry opens over the note**, and Go to or Find all close the note too, as from Look-up.
+- **On the marks bar, the bar closes first**, as it does for Look up.
 
 This is also how a reader makes an entry from a mark or a note in one press. Selecting the words and choosing **Look
 up** still works, as it did.

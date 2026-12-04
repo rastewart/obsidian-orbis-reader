@@ -124,7 +124,7 @@ import { ReaderPanels } from './reader/ReaderPanels';
 import { ReadingStats } from './reader/ReadingStats';
 import { RecordsController } from './reader/RecordsController';
 import type { RecallPlace } from './reader/recall/new-entry';
-import { RecallController } from './reader/recall/RecallController';
+import { type RecallAtMark, RecallController } from './reader/recall/RecallController';
 import { restampLocs } from './reader/restamp-locs';
 import { SearchController } from './reader/SearchController';
 import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
@@ -3275,6 +3275,16 @@ export class OrbisReaderView
   /** AnnotationHost: open the lookup popup for the selected text. */
   lookUp(text: string, onDismissed?: () => void, place?: RecallPlace): void {
     void this.lookup.open(text, onDismissed, place);
+  }
+
+  /** AnnotationHost: what the recall list holds at a mark or a note. */
+  recallAt(cfiRange: string, text: string): RecallAtMark {
+    return this.recall.recallAt(cfiRange, text);
+  }
+
+  /** AnnotationHost: the **Recall** button on a mark or a note. */
+  pressRecall(cfiRange: string, text: string, anchor: DOMRect, onLeft?: () => void): void {
+    this.recall.pressRecall(cfiRange, text, anchor, onLeft);
   }
 
   /** Add the selection to the book's recall list, or open its entry. False when nothing is selected. */

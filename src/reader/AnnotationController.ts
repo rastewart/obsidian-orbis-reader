@@ -65,6 +65,7 @@ import { NoteIcons } from './NoteIcons';
 import { claimPickerSlot } from './picker-slot';
 import type { ReaderContext } from './ReaderContext';
 import { tightenRange } from './range-utils';
+import { makeRecallButton, paintRecallButton } from './recall/recall-button';
 import { restamped } from './restamp-locs';
 import { paintRestoredSelection } from './restored-selection';
 
@@ -1160,6 +1161,8 @@ export class AnnotationController {
       for (const btn of [copyTextBtn, noteBtn, copyLinkBtn, lookupBtn, deleteBtn]) {
         btn.style.color = fc ? fc.fg : '';
       }
+      // Recall keeps its tint, which says the text is in the recall list. Only an untinted one takes the book's color.
+      recallBtn.style.color = fc && !recallBtn.hasClass('is-set') ? fc.fg : '';
       // The mark-name label belongs to this bar, so it follows it into the book's palette rather than
       // staying a dark chrome pill floating over a light page. It is a CHILD of the picker, so it is already
       // inside the brightness filter — only the two colors need setting.
@@ -1200,6 +1203,7 @@ export class AnnotationController {
       noteBtn.toggle(!annotated);
       swatchGroup.toggle(!annotated);
       lookupBtn.show();
+      recallBtn.hide(); // a selection reaches the recall list through Look up
       // Copy link to the selection — always available on a selection (clean or annotated).
       copyLinkBtn.toggle(!!cfi);
       // Before positioning, because a detached element has no layout to position against.
@@ -1242,6 +1246,10 @@ export class AnnotationController {
       noteBtn.show(); // add a note to this highlight (converts it)
       lookupBtn.hide(); // Look up is a select action, not a tap/edit one
       copyLinkBtn.show(); // copy link is available on the highlight bar
+      // Recall, for the whole of the passage, tinted when it is in the recall list or has entries in it.
+      const recallText = this.highlightText(cfiRange);
+      if (recallText) paintRecallButton(recallBtn, this.host.recallAt(cfiRange, recallText));
+      recallBtn.toggle(!!recallText);
       // Same claim as `showNew`: the bar about to be shown takes the slot, whichever section owns it.
       this.pickerEl = claimPickerSlot(activeDocument.body, picker, this.pickerEl);
       positionPicker();
@@ -1449,6 +1457,20 @@ export class AnnotationController {
       doc.defaultView?.getSelection()?.removeAllRanges();
       const place = range && { range, cfiRange: this.rangeCfi(range, sectionIndex) };
       if (text) this.host.lookUp(text, range && (() => this.reopenBar(doc, { range })), place ?? undefined);
+    });
+
+    // Recall button — edit mode only, after Look up's place. Acts on the whole passage, not the spot tapped.
+    const recallBtn = picker.createEl('button', { cls: 'orbis-note-btn orbis-picker-tool' });
+    recallBtn.hide();
+    const recallTarget = () => {
+      const text = this.highlightText(editCfiRange);
+      return text ? { cfiRange: editCfiRange, text } : null;
+    };
+    makeRecallButton(recallBtn, this.host, recallTarget, {
+      before: () => {
+        hidePicker();
+        doc.defaultView?.getSelection()?.removeAllRanges();
+      },
     });
 
     // Delete button — visible only in edit mode. A trash icon (not an '×') so it clearly reads as
@@ -2108,6 +2130,19 @@ export class AnnotationController {
       });
     }
 
+    // Recall button (edit mode only), where Look up is on a selection. Acts on the whole passage.
+    const recallText = mode === 'edit' ? this.highlightText(cfi) : '';
+    if (recallText) {
+      const recallBtn = this.highlightDrawer.createEl('button', { cls: 'orbis-note-btn' });
+      makeRecallButton(recallBtn, this.host, () => ({ cfiRange: cfi, text: recallText }), {
+        before: () => {
+          this.hideHighlightDrawer();
+          doc.defaultView?.getSelection()?.removeAllRanges();
+        },
+      });
+      paintRecallButton(recallBtn, this.host.recallAt(cfi, recallText));
+    }
+
     // Delete button (edit mode only) — a trash icon (not '×', to avoid confusion with close).
     // No margin-left:auto — let the whole row center (matching
     // the from-scratch marks bar) instead of pinning delete to the right edge.
@@ -2274,6 +2309,16 @@ export class AnnotationController {
       destructive: true,
       onClick: () => this.requestDeleteNote(note.id, () => close()),
     });
+    // Recall, for the note's passage, beside Copy link: tinted when it is in the recall list or has entries in it. An
+    // entry opened from here opens over the note, and going into the book from it closes the note too.
+    const recallText = note.selectedText?.trim() ?? '';
+    if (recallText) {
+      const recallBtn = actions.createEl('button', { cls: 'orbis-ctrl-btn orbis-note-view-recall' });
+      makeRecallButton(recallBtn, this.host, () => ({ cfiRange: note.cfiRange, text: recallText }), {
+        onLeft: () => close(),
+      });
+      paintRecallButton(recallBtn, this.host.recallAt(note.cfiRange, recallText));
+    }
     const copyBtn = actions.createEl('button', { cls: 'orbis-ctrl-btn orbis-note-view-copy' });
     copyBtn.setAttribute('aria-label', t('note_view.copy_link'));
     appendSvgIcons(copyBtn, [

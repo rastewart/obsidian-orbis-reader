@@ -48,6 +48,7 @@ These buttons are also on the bar:
 | **Add note** | Opens the note editor to add a note to the selected passage |
 | **Look up** | Looks up the selected text. See [Look-up](look-up.md) |
 | **Copy link to selection** | Copies a link that opens the book at the selected passage. The bar stays open, and the text stays selected |
+| **Recall** | Adds the passage selection to the book's recall list, or opens its entry. See [Add a mark or note to the recall list](#add-a-mark-or-note-to-the-recall-list) |
 | **Remove passage selection** | Deletes the passage selection |
 
 You can also open the **Marks manager** with the **Annotation marks** button on the toolbar. The commands **Annotation marks for this book** and **Manage annotation presets** also open it. See [Annotations and Presets](annotations-and-presets.md#open-the-marks-manager).
@@ -57,7 +58,7 @@ You can also open the **Marks manager** with the **Annotation marks** button on 
 | What you select | Buttons on the bar |
 |---|---|
 | Text with no annotation | **Copy text**, **Add note**, the marks, **All marks**, **Copy link to selection** and **Look up** |
-| A passage selection | **Copy text**, **Add note**, the marks, **All marks**, **Copy link to selection** and **Remove passage selection**. The current mark is ringed, and its name shows briefly below the bar, or above it when the bar is at the bottom of the screen. **Look up** is not on the bar |
+| A passage selection | **Copy text**, **Add note**, the marks, **All marks**, **Copy link to selection**, **Recall** and **Remove passage selection**. The current mark is ringed, and its name shows briefly below the bar, or above it when the bar is at the bottom of the screen. **Look up** is not on the bar |
 | Text that overlaps a passage selection or a note | **Copy text**, **Copy link to selection** and **Look up** |
 
 Text can have only one passage selection or annotation note, so when the selected text overlaps a passage selection or a note, the bar has no marks and no **Add note**. To change the annotation, select the passage selection itself.
@@ -133,6 +134,23 @@ For how to show or hide the note icons, see [Note icons](#note-icons).
 3. If the **Delete note** dialog opens, select **Delete**.
 
 To delete a note without the **Delete note** dialog, disable **Settings → Orbis Reader → Reading behavior → Confirm before deleting notes**.
+
+---
+
+## Add a mark or note to the recall list
+
+1. Select the passage selection, or the note icon beside a note. The marks bar or the note opens.
+2. Select **Recall** (the recall list icon).
+
+What happens depends on what the book's recall list contains:
+
+| The passage | Result |
+|---|---|
+| Is not in the recall list, and has no recall entries in it | It is added. If it needs a definition or a question before it can be reviewed, the entry editor opens |
+| Is in the recall list | Its entry opens |
+| Has recall entries in it | A short list shows the entries in it. Select one to open it. The last item adds the passage, or opens its entry when it is already in the list |
+
+**Recall** is in the accent color when the passage is in the recall list or has entries in it. It acts on the whole passage, not on the word you selected.
 
 ---
 

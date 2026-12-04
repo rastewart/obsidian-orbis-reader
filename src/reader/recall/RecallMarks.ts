@@ -216,6 +216,19 @@ export class RecallMarks {
     return out;
   }
 
+  /** The text at `cfi` in a section on screen, or null when it is not loaded. */
+  rangeOf(cfi: string): Range | null {
+    const at = this.resolve(cfi);
+    const doc = at && this.contents().find((c) => c.index === at.index)?.doc;
+    if (!at || !doc) return null;
+    try {
+      const range = at.anchor(doc);
+      return range && 'getClientRects' in range && !range.collapsed ? range : null;
+    } catch {
+      return null;
+    }
+  }
+
   private resolve(cfi: string): { index: number; anchor: (doc: Document) => Range | Node | null } | null {
     let at = this.resolved.get(cfi);
     if (!at) {

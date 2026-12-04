@@ -292,6 +292,82 @@ function clickWord(word: string, before = ''): boolean {
   return false;
 }
 
+/**
+ * Marks the paragraph that starts with `start`, or writes a note on it, then opens it as a tap does: the marks bar for a
+ * mark, Note View for a note. Says whether it was found.
+ */
+async function markAndOpen(start: string, asNote: boolean): Promise<boolean> {
+  type Content = { doc: Document; index: number };
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | {
+        foliateView?: { renderer: { getContents(): Content[] } };
+        openNoteView(id: string): void;
+        annot: {
+          offeredPreset(): unknown;
+          rangeCfi(r: Range, i: number): string;
+          highlightRange(r: Range, i: number): void;
+          saveNote(o: { cfiRange: string; text: string; selectedText: string }): void;
+          handleShowAnnotation(cfi: string, r: Range): void;
+          notes: { id: string; cfiRange: string }[];
+        };
+      }
+    | undefined;
+  if (!view) return false;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (let wait = 0; !view.annot.offeredPreset() && wait < 50; wait++) await sleep(200);
+  for (const { doc, index } of view.foliateView?.renderer.getContents() ?? []) {
+    const p = Array.from(doc.querySelectorAll('p')).find((el) => (el.textContent ?? '').trim().startsWith(start));
+    if (!p) continue;
+    const walker = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    const texts: Text[] = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if ((n as Text).data.trim()) texts.push(n as Text);
+    const range = doc.createRange();
+    range.setStart(texts[0], texts[0].data.length - texts[0].data.trimStart().length);
+    const last = texts[texts.length - 1];
+    range.setEnd(last, last.data.trimEnd().length);
+    const cfi = view.annot.rangeCfi(range, index);
+    if (asNote) {
+      view.annot.saveNote({
+        cfiRange: cfi,
+        text: 'A note',
+        selectedText: range.toString().replace(/\s+/g, ' ').trim(),
+      });
+      await sleep(300);
+      const note = view.annot.notes.find((n) => n.cfiRange === cfi);
+      if (!note) return false;
+      view.openNoteView(note.id);
+    } else {
+      view.annot.highlightRange(range, index);
+      await sleep(300);
+      view.annot.handleShowAnnotation(cfi, range);
+    }
+    return true;
+  }
+  return false;
+}
+
+/** Presses the Recall menu's row whose first line is `name`. Says whether there was one. */
+function pressMenuRow(name: string): boolean {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const row = Array.from(popups[popups.length - 1]?.querySelectorAll<HTMLElement>('.orbis-mark-pick-row') ?? []).find(
+    (r) => (r.querySelector('.orbis-mark-pick-name')?.textContent ?? '').trim() === name
+  );
+  row?.click();
+  return !!row;
+}
+
+/** The Recall button on screen, in the marks bar or Note View: whether it is tinted, and pressed when `press`. */
+function recallButton(press: boolean): { tinted: boolean; label: string } | null {
+  const button = Array.from(document.querySelectorAll<HTMLElement>('.orbis-recall-btn')).find(
+    (b) => b.offsetParent !== null
+  );
+  if (!button) return null;
+  const out = { tinted: button.classList.contains('is-set'), label: button.getAttribute('aria-label') ?? '' };
+  if (press) button.click();
+  return out;
+}
+
 export const recallTests: E2eTest[] = [
   {
     name: 'the recall list tab and the entry view say how many times an entry appears, once the book has been searched for it',
@@ -462,6 +538,69 @@ export const recallTests: E2eTest[] = [
       expect(after.dots === 0 && after.bars === 0, `with the switch off again, ${JSON.stringify(after)} were drawn`);
       expect(await page.run(clickWord, 'Marrowgate'), 'Marrowgate is not on the page');
       expect(!(await page.run(popupShown, 800)), 'with the switch off, a click on the word opened a dialog');
+    },
+  },
+  {
+    name: 'the Recall button on a mark or a note opens the entries in it, and opens or adds its own',
+    run: async ({ page }) => {
+      await page.run(
+        seed,
+        'fixtures/!orbis-data',
+        'fixtures/!orbis-data/annotation-workhorse.epub.recall.e2eother.json',
+        anotherDevicesEntry()
+      );
+      await page.run(
+        seed,
+        'fixtures/!orbis-data',
+        'fixtures/!orbis-data/annotation-workhorse.epub.recall.e2epassage.json',
+        anotherDevicesPassage()
+      );
+      await page.run(openBook, BOOK, 20000);
+      await page.run(goToSectionWith, 'Nobody in Marrowgate');
+      await sleep(800);
+
+      // A mark on the passage: its button is tinted, and its menu lists the word in it, then the passage itself.
+      expect(await page.run(markAndOpen, 'In Marrowgate the kitchen', false), 'the passage is not on the page');
+      await sleep(300);
+      const onMark = await page.run(recallButton, true);
+      expect(!!onMark?.tinted, `the marks bar's Recall button was ${JSON.stringify(onMark)}`);
+      const menu = await page.run(popupShown, 3000);
+      expect(
+        menu?.lines[0] === 'Recall' && menu.lines.includes('Marrowgate') && menu.lines.at(-1) === 'Open this passage',
+        `the Recall menu showed ${JSON.stringify(menu)}`
+      );
+      expect(await page.run(pressMenuRow, 'Marrowgate'), 'no Marrowgate in the menu');
+      const word = await page.run(popupShown, 3000);
+      expect(
+        word?.lines[0] === 'Recall entry' && word.lines.includes('Definition'),
+        `the menu's Marrowgate opened ${JSON.stringify(word)}`
+      );
+      expect(await page.run(closeTopDialog), 'no × on the entry view');
+
+      // A note on a paragraph that is not an entry but has the word in it: the menu offers to add the paragraph, which
+      // opens the editor for its question. Note View stays under it.
+      expect(await page.run(markAndOpen, 'Nobody in Marrowgate', true), 'the first paragraph is not on the page');
+      await sleep(300);
+      const onNote = await page.run(recallButton, true);
+      expect(!!onNote?.tinted, `Note View's Recall button was ${JSON.stringify(onNote)}`);
+      const noteMenu = await page.run(popupShown, 3000);
+      expect(
+        !!noteMenu?.lines.includes('Marrowgate') && noteMenu.lines.at(-1) === 'Add this passage',
+        `the Recall menu in Note View showed ${JSON.stringify(noteMenu)}`
+      );
+      expect(await page.run(pressMenuRow, 'Add this passage'), 'no Add this passage in the menu');
+      const editor = await page.run(dialogLinesUntil, '^Edit recall entry$', 5000);
+      expect(editor[0] === 'Edit recall entry', `Add this passage opened ${JSON.stringify(editor)}`);
+      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
+      await sleep(300);
+      const under = await page.run(popupShown, 1000);
+      expect(under?.lines[0] === 'Note', `after Cancel, the dialog on top was ${JSON.stringify(under)}`);
+
+      // Its own entry now: the button opens straight to the menu again, which offers to open it.
+      expect(await page.run(recallButton, true), 'no Recall button in Note View');
+      const again = await page.run(popupShown, 3000);
+      expect(again?.lines.at(-1) === 'Open this passage', `the menu then showed ${JSON.stringify(again)}`);
+      await dismissDialogs(page);
     },
   },
 ];

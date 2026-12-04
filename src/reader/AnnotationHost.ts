@@ -1,5 +1,6 @@
 import type { AnnotationPreset } from '../annotation-presets';
 import type { RecallPlace } from './recall/new-entry';
+import type { RecallAtMark } from './recall/RecallController';
 /**
  * The narrow host contract the annotation collaborators (`BookmarkController`, and
  * later `AnnotationController` for highlights/notes) need from `OrbisReaderView` —
@@ -23,6 +24,10 @@ export interface AnnotationHost {
   /** Look up the selected text (dictionary/vault/web) — opens the lookup popup. `onDismissed` runs when it is closed
    *  without leaving for a note or a search. `place` is where the selection is, for the recall list. */
   lookUp(text: string, onDismissed?: () => void, place?: RecallPlace): void;
+  /** What the recall list holds at the mark or note on `cfiRange`, for its **Recall** button. */
+  recallAt(cfiRange: string, text: string): RecallAtMark;
+  /** The **Recall** button on a mark or a note, pressed. See `RecallController.pressRecall`. */
+  pressRecall(cfiRange: string, text: string, anchor: DOMRect, onLeft?: () => void): void;
   /** Open the annotation-preset manager on This book — the reader's own marks. Routed through the host
    *  rather than imported here so the controller keeps its one-way dependency on the view's surface.
    *  `onClosed` runs when the manager closes: the mark list uses it to come back. */

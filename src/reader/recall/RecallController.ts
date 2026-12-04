@@ -4,10 +4,11 @@
 // recall list** through the view. The rules are `recall/` and `sync/recall.ts`, and the files `recall-store.ts`.
 // See docs/design/look-up-recall-list.md.
 
+import { compare } from 'foliate-js/epubcfi.js';
 import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
-import { findSame, kindOf, type RecallEntry } from '../../recall/recall-entry';
+import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
 import { deleteRecallEntry, RECALL_CHANGED_EVENT, readRecall, saveRecallEntry } from '../../recall/recall-store';
 import type { RecallState } from '../../sync/recall';
@@ -23,6 +24,7 @@ import { openRecallEntryView } from './RecallEntryView';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
+import { openRecallMenu } from './recall-menu';
 
 /** What the Look-up dialog needs of the recall list. */
 export interface RecallAccess {
@@ -53,6 +55,28 @@ export interface PlaceFinder {
     query: string,
     places: readonly { cfi: string; excerpt: string; chapterTitle: string; chapterHref: string }[]
   ): void;
+}
+
+/** What the recall list holds at a mark or a note: the entry that is its text, and the entries inside it. */
+export interface RecallAtMark {
+  own: RecallEntry | null;
+  inside: RecallEntry[];
+}
+
+/** How much of an entry's text a menu item shows. */
+const MENU_CHARS = 40;
+
+function clipped(text: string): string {
+  return text.length > MENU_CHARS ? `${text.slice(0, MENU_CHARS)}…` : text;
+}
+
+/** The words of `text`, lower-cased, one space apart, so a phrase can be looked for in a passage's words. */
+function wordsOf(text: string): string {
+  return ` ${text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .join(' ')} `;
 }
 
 const EMPTY: RecallState = { entries: [], settings: { addAutomatically: false }, reviews: [] };
@@ -285,12 +309,12 @@ export class RecallController implements RecallAccess {
    * writes one, and a passage, which the dictionaries are not asked about, has no question. A word a dictionary
    * answered is complete as it is, and a Notice says it was added.
    */
-  async addSelection(term: string, place: RecallPlace): Promise<void> {
+  async addSelection(term: string, place: RecallPlace, onLeft?: () => void): Promise<void> {
     // A passage keeps no definitions, so the dictionaries are not asked about one.
     const hits = kindOf(term) === 'term' ? await this.define(term) : [];
     const existing = await this.find(term, place, hits[0]?.headword);
     if (existing) {
-      this.openEntry(existing, () => {});
+      this.openEntry(existing, () => {}, onLeft);
       return;
     }
     try {
@@ -301,6 +325,82 @@ export class RecallController implements RecallAccess {
       this.ctx.debug(`recall: could not add — ${String(err)}`, 'annot');
       new Notice(t('recall.save_failed'));
     }
+  }
+
+  /** Where an entry is in the book: every place a word was found, or where it was saved until then and for a passage. */
+  private placesIn(entry: RecallEntry): string[] {
+    const found = entry.kind === 'passage' ? null : this.index.placesOf(entry);
+    return found?.length ? found.map((p) => p.cfi) : [entry.source.cfiRange];
+  }
+
+  /**
+   * What the recall list holds at the mark or note on `cfiRange`, whose text is `text`, for its **Recall** button.
+   *
+   * - **Its own entry** is the same thing as the text, as a selection of it would find (`findSame`), or a word or
+   *   phrase found at exactly this place, whose dictionary form the text may not be.
+   * - **The entries inside it** are those with a place inside it, other than its own: dotted words in a highlighted
+   *   passage, most often. In the order they come in the book. A word the book has not been searched for yet counts
+   *   when its words are in the text, as the search will find them there.
+   */
+  recallAt(cfiRange: string, text: string): RecallAtMark {
+    const entries = this.state.entries;
+    const kind = kindOf(text);
+    const same = (cfi: string): boolean => rangeWithin(cfi, cfiRange) && rangeWithin(cfiRange, cfi);
+    const own =
+      findSame(entries, { kind, selectedText: text, cfiRange }) ??
+      (kind === 'term' ? (entries.find((e) => e.kind === 'term' && this.placesIn(e).some(same)) ?? null) : null);
+    const inside: { entry: RecallEntry; at: string }[] = [];
+    const words = wordsOf(text);
+    for (const entry of entries) {
+      if (entry === own) continue;
+      const at = this.placesIn(entry).find((cfi) => rangeWithin(cfi, cfiRange));
+      if (at) inside.push({ entry, at });
+      else if (
+        entry.kind === 'term' &&
+        !this.index.placesOf(entry) &&
+        words.includes(wordsOf(plainWords(entry.text)))
+      ) {
+        inside.push({ entry, at: cfiRange });
+      }
+    }
+    inside.sort((a, b) => {
+      try {
+        return compare(a.at, b.at);
+      } catch {
+        return 0;
+      }
+    });
+    return { own, inside: inside.map((i) => i.entry) };
+  }
+
+  /**
+   * The **Recall** button on a mark or a note, pressed. With no entries inside the text, it opens the text's own entry,
+   * or adds one, as **Add or edit recall entry for selection** does. With entries inside, a short menu by `anchor`, the
+   * button, lists them, then offers to open or add the text's own. `onLeft` runs when the reader goes into the book
+   * from an entry, so a dialog it was pressed in can close too.
+   */
+  pressRecall(cfiRange: string, text: string, anchor: DOMRect, onLeft?: () => void): void {
+    const { own, inside } = this.recallAt(cfiRange, text);
+    const open = (entry: RecallEntry): void => this.openEntry(entry, () => {}, onLeft);
+    const add = (): void => {
+      const range = this.marks.rangeOf(cfiRange);
+      if (range) void this.addSelection(text, { range, cfiRange }, onLeft);
+      else new Notice(t('recall.save_failed'));
+    };
+    if (!inside.length) {
+      if (own) open(own);
+      else add();
+      return;
+    }
+    const passage = kindOf(text) === 'passage';
+    const label = own
+      ? passage
+        ? t('recall.menu_open_passage')
+        : t('recall.menu_open_named', { text: clipped(text) })
+      : passage
+        ? t('recall.menu_add_passage')
+        : t('recall.menu_add_named', { text: clipped(text) });
+    openRecallMenu(this.ctx, anchor, { inside, open, last: { label, run: () => (own ? open(own) : add()) } });
   }
 
   /** What the dictionaries say, with a failure treated as silence, as Look-up treats it. */

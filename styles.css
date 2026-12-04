@@ -1884,7 +1884,11 @@ body > .tooltip {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* One line, ending in an ellipsis when it runs past the row, as the name does. The Recall menu's definitions do. */
 .orbis-mark-pick-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--orbis-font-12);
   color: var(--text-muted);
 }
@@ -2015,6 +2019,15 @@ body > .tooltip {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
+}
+/* Recall, just left of Copy link: it takes the free space, so Copy link stays at the edge beside it. */
+.orbis-note-view-recall {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.orbis-note-view-recall + .orbis-note-view-copy {
+  margin-left: 0;
 }
 /* A small prompt popup's stacked body — a field and its buttons, one gap between everything.
    The name prompt uses it; every confirm uses the shared `ConfirmModal`. */
@@ -5910,6 +5923,15 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
+/* A phone's row is three marks, their …, and five buttons for a saved mark: copy, note, copy link, Recall and
+   Delete. At the usual spacing the … wraps to a second line on a 393px iPhone, so the spacing is halved there. */
+.is-phone .orbis-highlight-drawer-row .orbis-ctrl-drawer {
+  gap: 4px;
+}
+.is-phone .orbis-highlight-drawer-row .orbis-note-btn {
+  margin-left: 0;
+}
+
 /* In focus mode the drawer is re-parented into .orbis-focus-overlay (see
    FocusMode.enter) and bottom-anchored as a floating pill OVER the progress chip,
    so it never covers the top text lines a selection starts on and needs no reserved
@@ -6987,6 +7009,18 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   align-items: center;
   padding: 1px 2px;
   --icon-size: 14px;
+}
+
+/* The Recall button on the marks bar and in Note View, in the accent color when the text is in the recall list or has
+   entries in it, as Look-up's button is tinted. Three classes, to win over the bar's own button colors. */
+.orbis-note-btn.orbis-recall-btn.is-set,
+.orbis-ctrl-btn.orbis-recall-btn.is-set {
+  color: var(--color-accent);
+}
+/* The line between a Recall menu's entries and its last row, which opens or adds the text's own entry. */
+.orbis-recall-menu-rule {
+  border-top: 1px solid var(--background-modifier-border);
+  margin: 4px 0;
 }
 
 /* The entry view: the reader's own words, as they wrote them, line breaks and all. */

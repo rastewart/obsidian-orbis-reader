@@ -149,6 +149,18 @@ export function rangesOverlap(a: string, b: string): boolean {
   }
 }
 
+/** Is all of `inner` inside `outer`? The same range counts. */
+export function rangeWithin(inner: string, outer: string): boolean {
+  try {
+    return (
+      compare(collapse(outer, false), collapse(inner, false)) <= 0 &&
+      compare(collapse(inner, true), collapse(outer, true)) <= 0
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The entry in `entries` that `candidate` is the same thing as, or null.
  *

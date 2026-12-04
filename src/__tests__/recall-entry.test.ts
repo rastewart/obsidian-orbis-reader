@@ -6,6 +6,7 @@ import {
   type RecallCandidate,
   type RecallEntry,
   rangesOverlap,
+  rangeWithin,
 } from '../recall/recall-entry';
 
 const entry = (id: string, extra: Partial<RecallEntry> = {}): RecallEntry => ({
@@ -115,5 +116,23 @@ describe('rangesOverlap', () => {
 
   it('is false for a CFI it cannot read', () => {
     expect(rangesOverlap('nonsense', 'epubcfi(/6/4!/4/2,/1:10,/1:20)')).toBe(false);
+  });
+});
+
+describe('rangeWithin', () => {
+  const passage = 'epubcfi(/6/4!/4/10,/1:0,/1:160)';
+  it('is true for a word inside a passage, and for the same range', () => {
+    expect(rangeWithin('epubcfi(/6/4!/4/10,/1:3,/1:13)', passage)).toBe(true);
+    expect(rangeWithin(passage, passage)).toBe(true);
+  });
+
+  it('is false for a range that runs past either end, or is in another paragraph', () => {
+    expect(rangeWithin('epubcfi(/6/4!/4/10,/1:155,/1:170)', passage)).toBe(false);
+    expect(rangeWithin(passage, 'epubcfi(/6/4!/4/10,/1:3,/1:13)')).toBe(false);
+    expect(rangeWithin('epubcfi(/6/4!/4/12,/1:3,/1:13)', passage)).toBe(false);
+  });
+
+  it('is false for a CFI it cannot read', () => {
+    expect(rangeWithin('nonsense', passage)).toBe(false);
   });
 });
