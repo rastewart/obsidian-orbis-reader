@@ -2510,8 +2510,11 @@ const en = {
   // The recall list. See docs/design/look-up-recall-list.md.
   'recall.add': 'Add recall entry',
   'recall.add_tip': "Keep this in the book's recall list",
-  'recall.edit_entry': 'Edit recall entry',
-  'recall.edit_tip': "Already in the book's recall list. Edit its entry",
+  'recall.open_entry': 'Recall entry',
+  'recall.open_tip': "Already in the book's recall list. Open its entry",
+  'recall.open_entry_tip': 'Open entry',
+  'recall.view_title': 'Recall entry',
+  'recall.edit': 'Edit',
   'recall.added': 'Added “{{text}}” to the recall list',
   'recall.save_failed': 'Could not save the recall list.',
   'recall.editor_title': 'Edit recall entry',

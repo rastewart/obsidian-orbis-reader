@@ -96,18 +96,19 @@ The Look-up dialog's action row gains an **Add recall entry** button after **Spe
 together since both act on how the word sounds. It works as **Pronunciation** does. It is tinted when the book already
 has the entry, and then it opens the entry instead of adding it.
 
-**The entry editor opens over Look-up.** Save, Cancel and Delete close the editor and come back to Look-up, where the
-reader was. **Go to** and **Find all** go into the book, so they close Look-up as well, as opening a note from it
-does, and the marks bar does not come back over a selection the reader has moved away from.
+**An entry already in the list opens its view over Look-up** (see [The entry view](#the-entry-view)). Closing the
+view, or its **Edit** and then Save, Cancel or Delete in the editor, comes back to Look-up, where the reader was.
+**Go to** and **Find all** go into the book, so they close Look-up as well, as opening a note from it does, and the
+marks bar does not come back over a selection the reader has moved away from.
 
 **One press saves, and editing comes after.** Pressing the button saves the entry at once and changes the button to
-**Edit recall entry**. Checking definitions and writing one's own, or a passage's question, happen in the entry editor, opened from that button
-or from the recall list. Two reasons:
+**Recall entry**. Checking definitions and writing one's own, or a passage's question, happen in the entry editor,
+opened from the entry view's **Edit**. Two reasons:
 
 - On a phone, a web destination sends the reader to the browser. An entry that was only a draft inside the Look-up
   dialog could be lost on the way back, if the dialog or Obsidian did not survive the switch. Once saved, nothing is
   lost.
-- The editor is the same dialog wherever it is opened from, so there is one place to learn.
+- The view and the editor are the same dialogs wherever they are opened from, so there is one place to learn.
 
 One press saves:
 
@@ -132,6 +133,40 @@ no definition until the reader writes one. A passage, which the dictionaries are
 its question. A word a dictionary answered is complete as it is, so the command only says it was added. Cancel in the
 editor leaves the entry saved.
 
+### The entry view
+
+**An entry already in the list opens read-only first**, as a note does. A tap on an entry in the book, Look-up's
+**Recall entry** button, the command **Add or edit recall entry for selection** on an entry already in the list, and
+the Recall list tab's **Open** all open the view. Reading an entry while reading the book is a reminder, not an edit,
+and the editor's text boxes and checkboxes are in the way of that. `RecallEntryView.ts`.
+
+- **It closes on a click outside**, as the note view does, since there is nothing in it to lose. A tap on the book
+  closes it.
+- **What the card will show, in the order the editor has it.** A word or phrase: the entry, then **Definition**, the
+  senses kept under the dictionary each came from and then the reader's own, under **Your definition** when there are
+  senses above it. A passage: **Question**, then the **Passage** in the page's colors with the accent bar the book
+  shows beside it, then **Extra context** when there is some. A word saved with a question before words stopped being
+  given one shows it after the definition.
+- **What it lacks**, in the accent color, as the Recall list tab says it: *Add a definition to review this* or *Add a
+  question to review this*. Selecting it opens the editor.
+- **Saved from**, with **Go to**, and the count, with **Find all**, as the editor had them before the view (see
+  [Every place it appears](#every-place-it-appears)). Both close the view, and whatever it was opened from, and go
+  into the book.
+- **Delete** at the start of the button row and **Edit** at the end. Edit has the focus, so Enter edits, as the note
+  view's pencil does. Delete or Backspace is Delete, which asks first.
+- **Edit closes the view and opens the editor in its place.** Save, Cancel and Delete there close the editor and do
+  not come back to the view, as with notes.
+
+**The view is where the book is reached from, and the editor is where the entry is changed.** Go to and Find all were
+in the editor at first. Going into the book from there left what was typed with nowhere to go. It was lost without a
+word, then saved without a word. With them in the view, the editor has nothing that leaves, and Save and Cancel mean
+what they say. A single dialog that saved on closing, with a **Done** button, was considered. It would have kept the
+form in front of a reader who only wanted to be reminded, and given up Cancel.
+
+**A new entry opens the editor, not the view.** One that needs finishing, a word no dictionary answered or a passage
+without a question, is there to be finished. So does the accent line *Add a definition to review this* or *Add a
+question to review this* in the Recall list tab and in the view.
+
 ### The entry editor
 
 A dialog made with `createOrbisPopup`, as the note editor is. On a phone it fills the screen, with Delete, Cancel and
@@ -153,8 +188,7 @@ A word or phrase:
 |---|---|
 | **Entry** | The words on the card: the dictionary form, or the selection when no dictionary answered. Shown, not edited. A word a dictionary knows is kept in its dictionary form, which its definitions and its search follow, so changing the text would leave the card saying one word and meaning another. A selection that took the wrong words is deleted and selected again. An entry edited before this keeps its text |
 | **Definition** | Each sense saved, grouped by dictionary, each with a checkbox, then **Your definition**, a box for the reader's own. The senses checked and the reader's own are the back of the cards. With no senses, it says *No dictionary entry*, or *No dictionaries downloaded* on a device without them. When no sense is checked and the reader wrote none, a hint under the box says *Needed to review this entry*, or *Check or write a definition to review this entry* when there are senses to check. Unchecking every sense is allowed, for a word no dictionary sense fits |
-| **Saved from** | Where the entry was saved, as the label reads on into it: *A HOME BY THE WEIR · page 12*, the contents entry it falls under and its page. **Go to** beside it goes to the sentence and flashes it, as a landing from search does. The sentence is quoted under it. Without a contents entry or page, the sentence takes that line. Read-only, since it is the book's text |
-| *(the count)* | One sentence with no label: *Appears 113 times in this book*, *Appears once in this book*, or *Not found in this book*. With more than one, **Find all** beside it shows every place as book search's results, from the first (see [Finding every place](#finding-every-place)). Once has no button, since that place is the sentence above. Until the book has been searched for the entry it says *Searching the book…*, and the count replaces it when the search ends, with the editor still open. From [Every place it appears](#every-place-it-appears) |
+| **Saved from** | Where the entry was saved, as the label reads on into it: *A HOME BY THE WEIR · page 12*, the contents entry it falls under and its page. The sentence is quoted under it, since a definition is often written from it. Without a contents entry or page, the sentence takes that line. Read-only, since it is the book's text. **Go to** is in the view, not here |
 | **Delete** | At the start of the button row, in the destructive style, as the note view has it. Asks through the shared confirm dialog, as the Recall list tab's **×** does, then deletes the entry with its review history |
 
 A passage:
@@ -164,12 +198,12 @@ A passage:
 | **Question** | The front of its card. A text box two lines tall, so a long question wraps, and Enter starts a new line. While it is empty, a hint under it says *Needed to review this passage* |
 | **Passage** | The passage, in a box several lines tall. The reader can trim it to the part worth remembering |
 | **Extra context** | Optional. The reader's own text, shown under the passage on the back of the card, such as who is speaking or what just happened |
-| **Saved from** | Where the passage is, as for a word, with **Go to**. The sentence around it is shown only when it differs from the passage, since it is nearly always the passage itself |
+| **Saved from** | Where the passage is, as for a word. The sentence around it is shown only when it differs from the passage, since it is nearly always the passage itself |
 | **Delete** | At the start of the button row, in the destructive style, as the note view has it. Asks through the shared confirm dialog, as the Recall list tab's **×** does, then deletes the entry with its review history |
 
-**Go to and Find all save first.** Leaving for the book is not a choice to throw away what was typed, so a changed
-question, definition or check is saved as **Save** would save it, and then the editor closes and goes. With nothing
-changed they just go. **Cancel** is the one way to leave without saving.
+**Nothing in the editor goes into the book.** **Go to** and **Find all** are the view's (see
+[The entry view](#the-entry-view)), so **Save** and **Cancel** are the only ways out, and each does what it says. It
+does not close on a click outside, as the note editor does not, since what was typed would go with it.
 
 **A word or phrase has no question.** It is its own prompt, and the Reverse card already asks the other way, from the
 definition to the entry. For a name, the reader's own definition makes that card: *town by the weir where Nell grew
@@ -256,7 +290,7 @@ so there is no reason to search it again each time the reader opens an entry.
 
 What the list gives:
 
-- **The count and the first place at once**, in the entry editor and in the Recall list tab. For a character, the
+- **The count and the first place at once**, in the entry view and in the Recall list tab. For a character, the
   first place is usually where they are introduced. It is never later than the sentence the entry was saved from, so
   showing it gives nothing away.
 - **More Blank cards.** The Blank card can use any sentence the entry appears in, not only the one it was saved from
@@ -298,7 +332,7 @@ edited before it stopped allowing that is searched for by its edited words.
 
 ### Finding every place
 
-**Find all**, in the entry editor, shows every place the entry appears as book search's results, and goes to the
+**Find all**, in the entry view, shows every place the entry appears as book search's results, and goes to the
 first. The search bar's arrows, its Enter, and the Navigator's Search tab then step through them, as they do any
 search's results. The query shown is the entry's words, so Enter steps on, and changing the query runs an ordinary
 search. While its results are showing, the search bar's kind indicator is the recall list's glyph, labeled *Where
@@ -547,12 +581,13 @@ is a **Review** button, which starts a review of the book's due entries. Below i
   [Every place it appears](#every-place-it-appears)).
 - **The row goes to where the entry was saved**, closes the Navigator and flashes the place, as every other
   Navigator tab's rows go to their place. It once opened the entry editor instead, which broke that habit.
-- **Edit** (a pencil) and **Delete** are buttons on the row, revealed on hover as the Annotations tab's **×** is, and
-  always shown, dimmed, on a touch screen. A recall entry has no mark in the book to open it from, as a note has, so
-  the pencil is where the editor opens from the list. The accent line *Add a definition to review this* or *Add a
-  question to review this* opens it too, since that is when a reader is in the list to finish an entry.
+- **Open** (an info icon) and **Delete** are buttons on the row, revealed on hover as the Annotations tab's **×** is,
+  and always shown, dimmed, on a touch screen. Open opens the entry view, with **Find all** and **Edit**. It was a
+  pencil that opened the editor until the view was made, and became Open so that Find all can still be reached from
+  the list. A pencil would say it edits. The accent line *Add a definition to review this* or *Add a question to
+  review this* opens the editor itself, since that is when a reader is in the list to finish an entry.
 - **Delete asks first**, through the shared confirm dialog, since the entry's review history goes with it. The entry
-  editor's Delete asks the same question.
+  view's and the editor's Delete ask the same question.
 - **The rows are the Annotations tab's rows** (`.orbis-saved-item`), so they look the same and the Navigator's arrow
   keys walk them.
 
@@ -643,8 +678,8 @@ the switch is on.
 
 | Tapped on, with the switch on | Result |
 |---|---|
-| Dotted words with no mark | The entry editor |
-| A passage's text with no mark | The entry editor |
+| Dotted words with no mark | The entry view |
+| A passage's text with no mark | The entry view |
 | A mark or a note | As without a recall list, with a **Recall** button |
 | The bar | Nothing. It is too thin to tap |
 
@@ -655,8 +690,8 @@ only one item for.
 | The highlighted or noted text | The button |
 |---|---|
 | Is not an entry, and has none in it | **Add**, which saves the entry and opens the editor, as Look-up's button does |
-| Is an entry | Tinted. Opens it |
-| Has entries in it, and may be one too | Tinted. A short menu of the entries in it, then **Add this passage** or **Edit this passage** |
+| Is an entry | Tinted. Opens its view |
+| Has entries in it, and may be one too | Tinted. A short menu of the entries in it, then **Add this passage** or **Open this passage**. Each opens the entry view, or the editor for a passage just added |
 
 This is also how a reader makes an entry from a mark or a note in one press. Selecting the words and choosing **Look
 up** still works, as it did.
@@ -803,6 +838,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | Method | Boxes first | Simple; Anki's method or FSRS later |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
+| Viewing and editing an entry | A read-only view with **Go to**, **Find all**, **Edit** and **Delete**, which closes on a click outside, and an editor with **Save** and **Cancel** and nothing that leaves, decided 2026-12-03 | As notes have it. Go to and Find all in the editor lost what was typed, then saved it without a word. One dialog that saved on closing, with **Done**, was considered |
 | Hidden-words card | Later | The Question field covers passages first |
 | Spaced Repetition | An export that only adds | The plugin keeps its schedule in the file |
 | A deleted book | Its recall list goes with it | As its annotations do; the export keeps a copy |
@@ -861,7 +897,7 @@ stays a passage.
    book in one leaves them as orphans. Nothing is deleted, but the release notes should say so, and a later version
    might find files left behind and offer to reattach them.
 2. Whether the Look-up dialog survives a trip to the browser and back, on iOS and Android. Saving at once makes this
-   matter less, but the dialog's own state (the **Edit recall entry** button) depends on it.
+   matter less, but the dialog's own state (the **Recall entry** button) depends on it.
 3. The size of a typical entry with its senses, Webster's especially, of a `<book>.recall.json` with 300 entries and
    a year of reviews, and of an index file for a book with 300 entries.
 4. Whether the sentence can always be found, for a selection in a footnote, a table or a heading, or one across a

@@ -6893,7 +6893,7 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   border-radius: 0;
 }
 
-/* Recall list entry editor — opened from Look-up's Edit entry button. */
+/* Recall list entry view and editor. The view shares the editor's layout. */
 .orbis-recall-editor {
   display: flex;
   flex-direction: column;
@@ -6981,12 +6981,22 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
     text-decoration: underline;
   }
 }
-/* Edit, beside the row's ×, and revealed with it. Obsidian's pencil, at the size of the ×. */
+/* Open, beside the row's ×, and revealed with it. Obsidian's info icon, at the size of the ×. */
 .orbis-recall-edit {
   display: flex;
   align-items: center;
   padding: 1px 2px;
   --icon-size: 14px;
+}
+
+/* The entry view: the reader's own words, as they wrote them, line breaks and all. */
+.orbis-recall-own {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* A passage in the page's colors, with the bar the book shows beside it, in the accent as the book has it. */
+.orbis-recall-quote {
+  border-left-color: var(--color-accent);
 }
 
 /* What review does with the entry, said once under the title. */

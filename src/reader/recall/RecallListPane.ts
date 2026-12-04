@@ -16,7 +16,10 @@ import { chapterGrouped, savedSection } from '../saved-sections';
 export interface RecallListActions {
   /** How many times the entry appears in the book, or null for a passage and until it has been searched for. */
   timesFound(entry: RecallEntry): number | null;
-  edit(entry: RecallEntry): void;
+  /** Open the entry view. */
+  open(entry: RecallEntry): void;
+  /** Open the entry editor, to add what the entry lacks. */
+  finish(entry: RecallEntry): void;
   showInBook(entry: RecallEntry): void;
   remove(entry: RecallEntry): void;
   /** The book's contents, which name the chapter headers. */
@@ -109,7 +112,7 @@ export function renderRecallList(pane: HTMLElement, state: RecallState, actions:
   }
 }
 
-/** One entry's row: its text, how often it appears, and its definition or question, with Edit and Delete. */
+/** One entry's row: its text, how often it appears, and its definition or question, with Open and Delete. */
 function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallListActions): void {
   const row = container.createDiv({ cls: 'orbis-saved-item' });
   const main = row.createDiv({ cls: 'orbis-saved-item-main' });
@@ -127,22 +130,23 @@ function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallLi
     cls: detail.missing ? 'orbis-recall-missing' : 'orbis-saved-item-excerpt',
     text: clip(detail.text),
   });
-  // What the entry lacks opens the editor to add it: the one time a reader is in the list to finish an entry. The
-  // pencil does the same from the keyboard.
+  // What the entry lacks opens the editor to add it: the one time a reader is in the list to finish an entry. From the
+  // keyboard, Open and then the view's Edit reach the same editor.
   if (detail.missing) {
-    // keyboard-audit-disable-next-line -- the row's pencil is the keyboard path to the same editor; a second stop per row adds nothing
+    // keyboard-audit-disable-next-line -- the row's Open, then the view's Edit, is the keyboard path to the same editor; a second stop per row adds nothing
     line.addEventListener('click', (e) => {
       e.stopPropagation();
-      actions.edit(entry);
+      actions.finish(entry);
     });
   }
 
-  const edit = row.createEl('button', { cls: 'orbis-saved-del orbis-recall-edit' });
-  setIcon(edit, 'pencil');
-  edit.setAttribute('aria-label', t('recall.edit_entry'));
-  edit.addEventListener('click', (e) => {
+  // The entry view, with Find all and Edit. The row itself goes to where it was saved.
+  const open = row.createEl('button', { cls: 'orbis-saved-del orbis-recall-edit' });
+  setIcon(open, 'info');
+  open.setAttribute('aria-label', t('recall.open_entry_tip'));
+  open.addEventListener('click', (e) => {
     e.stopPropagation();
-    actions.edit(entry);
+    actions.open(entry);
   });
   const del = row.createEl('button', { cls: 'orbis-saved-del', text: '×' });
   del.setAttribute('aria-label', t('action.delete'));
@@ -151,7 +155,7 @@ function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallLi
     actions.remove(entry);
   });
   // The row goes to where the entry was saved, as every other Navigator tab's rows go to their place. A recall entry
-  // has no mark in the book to open it from, so the pencil opens it here. No `aria-label` on the row, which Obsidian
+  // may have no mark in the book to open it from, so Open opens it here. No `aria-label` on the row, which Obsidian
   // would show as a tooltip. The row's text names it.
   onActivate(row, () => actions.showInBook(entry));
 }

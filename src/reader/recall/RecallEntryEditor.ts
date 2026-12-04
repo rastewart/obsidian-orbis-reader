@@ -1,14 +1,16 @@
 // The entry editor is where a recall list entry's words, definitions, question and context are changed, after one press
 // saved it.
 //
-// A dialog made with `createOrbisPopup`, as the note editor and the pronunciation editor are. See
-// docs/design/look-up-recall-list.md, The entry editor.
+// A dialog made with `createOrbisPopup`, as the note editor and the pronunciation editor are. Save or Cancel, and
+// nothing that goes into the book: Go to and Find all are the entry view's, so leaving never decides what happens to
+// what was typed. See docs/design/look-up-recall-list.md, The entry editor.
 
 import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import type { RecallEntry, RecallSense } from '../../recall/recall-entry';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
+import { byDictionary, field, hintFor, labelEl, savedFrom } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
 
 export interface RecallEditorDeps {
@@ -21,16 +23,6 @@ export interface RecallEditorDeps {
   save(entry: RecallEntry): Promise<void>;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
-  showInBook(cfi: string): void;
-  /**
-   * How many times the entry appears in the book. Null for a passage, which is not searched for. The count is null
-   * until the book has been searched for it.
-   */
-  inBook(): { count: number | null } | null;
-  /** Call `changed` whenever the book's search finds more. Gives back what stops it. */
-  watchInBook(changed: () => void): () => void;
-  /** Show every place it appears as book search's results, at the first. */
-  findAll(): void;
   failed(err: unknown): void;
 }
 
@@ -47,33 +39,6 @@ function keepCaretKeys(field: HTMLElement): void {
       e.stopPropagation();
     }
   });
-}
-
-/** Ids for the labels, unique across editors opened in one session. */
-let nextLabelId = 0;
-
-/**
- * A label, and the function that names a control by it through `aria-labelledby`. An `aria-label` would say the same
- * to a screen reader, but Obsidian shows one as a tooltip on hover, repeating the label over the dialog.
- */
-function labelEl(parent: HTMLElement, cls: string, text: string): (control: HTMLElement) => void {
-  const id = `orbis-recall-label-${nextLabelId++}`;
-  parent.createDiv({ cls, text, attr: { id } });
-  return (control) => control.setAttribute('aria-labelledby', id);
-}
-
-/** A labelled field. */
-function field(parent: HTMLElement, label: string): { wrap: HTMLElement; labelFor(control: HTMLElement): void } {
-  const wrap = parent.createDiv({ cls: 'orbis-recall-field' });
-  return { wrap, labelFor: labelEl(wrap, 'orbis-recall-label', label) };
-}
-
-/** A muted line under a control that says what it lacks, read with the control by a screen reader. */
-function hintFor(parent: HTMLElement, control: HTMLElement): HTMLElement {
-  const id = `orbis-recall-hint-${nextLabelId++}`;
-  const hint = parent.createDiv({ cls: 'orbis-recall-hint', attr: { id } });
-  control.setAttribute('aria-describedby', id);
-  return hint;
 }
 
 /** A text box several lines tall, whose caret keys stay in it. */
@@ -93,13 +58,7 @@ function renderSenses(
   changed: () => void
 ): void {
   box.empty();
-  const byDictionary = new Map<string, SenseRow[]>();
-  for (const row of rows) {
-    const list = byDictionary.get(row.sense.dictionary);
-    if (list) list.push(row);
-    else byDictionary.set(row.sense.dictionary, [row]);
-  }
-  for (const [id, list] of byDictionary) {
+  for (const [id, list] of byDictionary(rows)) {
     box.createDiv({ cls: 'orbis-recall-dictionary', text: label(id) });
     for (const row of list) {
       const line = box.createEl('label', { cls: 'orbis-recall-sense' });
@@ -118,7 +77,6 @@ function renderSenses(
 
 /** Open the editor for `entry`. Saving or deleting closes it. */
 export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDeps, entry: RecallEntry): void {
-  let unwatch = (): void => {};
   const { popupEl, close } = createOrbisPopup(host, {
     scrollsInside: true, // the buttons sit outside the scroll region, below
     title: t('recall.editor_title'),
@@ -129,7 +87,6 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
     // footer sits at the bottom rather than under the last field.
     mobileFillHeight: true,
     mobileFillAvailable: true,
-    onClose: () => unwatch(),
   });
   // The fields scroll. The buttons below them stay where they are.
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-editor' });
@@ -223,66 +180,20 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
       });
   }
 
-  // "Saved from" leads into where the entry was saved, with Go to beside it, then the sentence quoted below. For a
-  // passage, the sentence around it is nearly always the passage itself, so it is shown only when it differs.
-  const source = field(box, t('recall.field_saved_from')).wrap;
-  const showRow = source.createDiv({ cls: 'orbis-recall-source-row' });
-  const where = [entry.source.chapter, entry.source.page ? t('recall.page', { page: entry.source.page }) : '']
-    .filter(Boolean)
-    .join(' · ');
-  const sentence = entry.source.sentence;
-  const quoted = !passage || sentence.replace(/\s+/g, ' ').trim() !== entry.text;
-  // Without a place to name, the sentence takes its line, beside Go to.
-  if (where) showRow.createSpan({ text: where });
-  else if (quoted) showRow.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
-  showRow.createEl('button', { text: t('recall.go_to') }).addEventListener('click', () => {
-    leave(() => deps.showInBook(entry.source.cfiRange));
-  });
-  if (where && quoted) source.createDiv({ cls: 'orbis-recall-sentence', text: sentence });
-
-  // Every place it appears, as one sentence. A word not searched for yet says so, and the count replaces it once the
-  // search ends.
-  if (deps.inBook()) {
-    const row = box.createDiv({ cls: 'orbis-recall-field' }).createDiv({ cls: 'orbis-recall-source-row' });
-    // Drawn again only when the count changes, so a focused Find all is not taken away.
-    let shown: number | null | undefined;
-    const paintInBook = (): void => {
-      const count = deps.inBook()?.count ?? null;
-      if (count === shown) return;
-      shown = count;
-      row.empty();
-      const line =
-        count === null
-          ? t('recall.in_book_searching')
-          : count === 0
-            ? t('recall.in_book_none')
-            : count === 1
-              ? t('recall.in_book_once')
-              : t('recall.in_book_times', { n: String(count) });
-      row.createSpan({ text: line });
-      // One place is the sentence above, so stepping through places starts at two.
-      if (count !== null && count > 1) {
-        row.createEl('button', { text: t('recall.find_all') }).addEventListener('click', () => {
-          leave(() => deps.findAll());
-        });
-      }
-    };
-    paintInBook();
-    unwatch = deps.watchInBook(paintInBook);
-  }
+  // Where it was saved, and the sentence, which a definition or a question is often written from.
+  savedFrom(box, entry);
 
   // A word saved with a question before words stopped being given one keeps it, here where it can be changed.
   if (!passage && entry.question) questionInput = addQuestion();
 
   let busy = false;
-  /** Run `task`, then close and do `after`. A task that fails leaves the dialog open, with what was typed. */
-  const run = (task: () => Promise<void>, after?: () => void): void => {
+  /** Run `task`, then close. A task that fails leaves the dialog open, with what was typed. */
+  const run = (task: () => Promise<void>): void => {
     if (busy) return;
     busy = true;
     void task()
       .then(() => {
         close();
-        after?.();
       })
       .catch((err: unknown) => deps.failed(err))
       .finally(() => {
@@ -310,35 +221,9 @@ export function openRecallEntryEditor(host: OrbisPopupHost, deps: RecallEditorDe
     };
   };
 
-  /**
-   * Whether the fields differ from the entry as it was opened. The entry's own definitions come first in `rows`, all
-   * checked, and those the dictionaries offer again follow, unchecked, so a change is one of the first unchecked or
-   * one of the rest checked.
-   */
-  const changed = (next: RecallEntry): boolean =>
-    next.text !== entry.text ||
-    (next.question ?? '') !== (entry.question ?? '').trim() ||
-    (next.notes ?? '') !== (entry.notes ?? '').trim() ||
-    rows.some((r, i) => r.checked !== i < entry.senses.length);
-
   const save = (): void => {
     const next = edited();
     if (next) run(() => deps.save(next));
-  };
-
-  /**
-   * Go into the book: Go to and Find all. What was changed is saved first, as Save would, rather than lost without a
-   * word. Leaving is not a choice to throw it away, which Cancel is.
-   */
-  const leave = (go: () => void): void => {
-    const next = edited();
-    if (!next) return;
-    if (changed(next)) {
-      run(() => deps.save(next), go);
-    } else {
-      close();
-      go();
-    }
   };
 
   // Delete at the start of the row, in the destructive style, as the note view has it: apart from Cancel and Save, so

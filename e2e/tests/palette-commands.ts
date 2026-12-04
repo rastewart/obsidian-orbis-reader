@@ -181,23 +181,40 @@ export const paletteCommandTests: E2eTest[] = [
       // Adding leaves the sentence selected, so Look up opens on the same one.
       await page.run(runCommand, ID('look-up-selection'));
       let buttons: string[] = [];
-      for (let wait = 0; wait < 20 && !buttons.includes('Edit recall entry'); wait++) {
+      for (let wait = 0; wait < 20 && !buttons.includes('Recall entry'); wait++) {
         buttons = (await page.run(popupShown, 3000))?.buttons ?? [];
         await sleep(150);
       }
-      expect(buttons.includes('Edit recall entry'), `look up on an entry offered ${JSON.stringify(buttons)}`);
+      expect(buttons.includes('Recall entry'), `look up on an entry offered ${JSON.stringify(buttons)}`);
 
-      // The editor opens over Look up. Cancel comes back to it, and Go to goes into the book, closing both.
+      // The entry view opens over Look up, and its × comes back to it. Edit puts the editor in its place, still over Look
+      // up, and Cancel comes back to Look up too. Go to goes into the book, closing both.
       const popups = () => document.querySelectorAll('.orbis-popup').length;
-      expect(await page.run(pressLast, '.orbis-popup', 'Edit recall entry'), 'no Edit recall entry in Look up');
+      expect(await page.run(pressLast, '.orbis-popup', 'Recall entry'), 'no Recall entry in Look up');
       await sleep(300);
-      expect((await page.run(popups)) === 2, 'the entry editor did not open over Look up');
+      expect((await page.run(popups)) === 2, 'the entry view did not open over Look up');
+      expect(
+        await page.run(() => {
+          const all = document.querySelectorAll<HTMLElement>('.orbis-popup');
+          const x = all[all.length - 1]?.querySelector<HTMLElement>('.orbis-popup-close-btn');
+          x?.click();
+          return !!x;
+        }),
+        'no × on the entry view'
+      );
+      await sleep(300);
+      expect((await page.run(popups)) === 1, 'closing the entry view did not come back to Look up');
+      expect(await page.run(pressLast, '.orbis-popup', 'Recall entry'), 'no Recall entry after closing the view');
+      await sleep(300);
+      expect(await page.run(pressLast, '.orbis-popup', 'Edit'), 'no Edit in the entry view');
+      await sleep(300);
+      expect((await page.run(popups)) === 2, 'Edit did not put the editor over Look up');
       expect(await page.run(pressLast, '.orbis-popup', 'Cancel'), 'no Cancel in the entry editor');
       await sleep(300);
       expect((await page.run(popups)) === 1, 'Cancel did not come back to Look up');
-      expect(await page.run(pressLast, '.orbis-popup', 'Edit recall entry'), 'no Edit recall entry after Cancel');
+      expect(await page.run(pressLast, '.orbis-popup', 'Recall entry'), 'no Recall entry after Cancel');
       await sleep(300);
-      expect(await page.run(pressLast, '.orbis-popup', 'Go to'), 'no Go to in the entry editor');
+      expect(await page.run(pressLast, '.orbis-popup', 'Go to'), 'no Go to in the entry view');
       await sleep(300);
       expect((await page.run(popups)) === 0, 'Go to left Look up open');
       await dismissDialogs(page);

@@ -380,7 +380,7 @@ export class LookupController {
   }
 
   /**
-   * "Add to recall list" — one press saves the entry, and the button becomes "Edit entry". Tinted when the book's list
+   * "Add recall entry" — one press saves the entry, and the button becomes "Recall entry". Tinted when the book's list
    * already has it, as Pronunciation is when a respelling exists, and then it opens the entry instead of adding one.
    *
    * **It asks the dictionaries itself**, rather than waiting on the Definition section, because that section can be
@@ -389,8 +389,9 @@ export class LookupController {
    *
    * A press on a word no dictionary answered, or on a passage, also opens the editor, as the command does.
    *
-   * **The editor opens over this dialog.** Save, Cancel and Delete close it and come back here. **Go to** and **Find
-   * all** go into the book, so they close this dialog as well (`leave`), as opening a note from it does.
+   * **An entry already in the list opens its view, over this dialog.** Closing it, or Edit and then Save or Cancel,
+   * comes back here. **Go to** and **Find all** go into the book, so they close this dialog as well (`leave`), as
+   * opening a note from it does.
    */
   private buildRecallButton(row: HTMLElement, term: string, place: RecallPlace, leave: () => void): void {
     const btn = row.createEl('button', { cls: 'orbis-lookup-speak orbis-lookup-recall-btn' });
@@ -401,9 +402,9 @@ export class LookupController {
     let hits: DictionaryResult[] = [];
     let ready = false;
     const paint = (): void => {
-      label.setText(entry ? t('recall.edit_entry') : t('recall.add'));
+      label.setText(entry ? t('recall.open_entry') : t('recall.add'));
       btn.toggleClass('is-set', !!entry);
-      btn.setAttribute('aria-label', entry ? t('recall.edit_tip') : t('recall.add_tip'));
+      btn.setAttribute('aria-label', entry ? t('recall.open_tip') : t('recall.add_tip'));
       // Busy, not disabled — see `setBusy`.
       setBusy(btn, !ready);
     };
@@ -425,7 +426,7 @@ export class LookupController {
     btn.addEventListener('click', () => {
       if (!ready) return; // still asking the dictionaries; the press is declined rather than the button disabled
       if (entry) {
-        this.recall.openEditor(entry, () => void refind(), leave);
+        this.recall.openEntry(entry, () => void refind(), leave);
         return;
       }
       ready = false;
@@ -434,7 +435,7 @@ export class LookupController {
         try {
           entry = await this.recall.add(term, place, hits);
           // With no definition from a dictionary, a word needs the reader's own and a passage its question.
-          if (!entry.senses.length) this.recall.openEditor(entry, () => void refind(), leave);
+          if (!entry.senses.length) this.recall.openEditor(entry, () => void refind());
         } catch (err) {
           this.ctx.debug(`recall: could not add — ${String(err)}`, 'annot');
           new Notice(t('recall.save_failed'));

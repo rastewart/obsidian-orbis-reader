@@ -1,4 +1,4 @@
-// The open book's recall list, with what it holds, adding to it from a selection, and the entry editor.
+// The open book's recall list, with what it holds, adding to it from a selection, and the entry view and editor.
 //
 // A reader collaborator. The Look-up dialog reaches it through `RecallAccess`, and the command **Add selection to
 // recall list** through the view. The rules are `recall/` and `sync/recall.ts`, and the files `recall-store.ts`.
@@ -19,6 +19,7 @@ import type { ReaderContext } from '../ReaderContext';
 import { getReadingUnits } from '../tts/tts-blocks';
 import { newRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
 import { openRecallEntryEditor } from './RecallEntryEditor';
+import { openRecallEntryView } from './RecallEntryView';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
@@ -30,11 +31,13 @@ export interface RecallAccess {
   /** Save a new entry from the selection and what the dictionaries said. */
   add(term: string, place: RecallPlace, hits: readonly DictionaryResult[]): Promise<RecallEntry>;
   /**
-   * Open the entry editor. `onChanged` runs after a save or a delete. `onLeft` runs when **Go to** or **Find all** takes
-   * the reader into the book, so a dialog the editor was opened from can close too. Save, Cancel and Delete come
-   * back to it.
+   * Open the entry view, for an entry already in the list. `onChanged` runs after a save or a delete, from the view or
+   * the editor its Edit opens. `onLeft` runs when **Go to** or **Find all** takes the reader into the book, so a dialog
+   * the view was opened from can close too. Closing it any other way comes back to that dialog.
    */
-  openEditor(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void;
+  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void;
+  /** Open the entry editor, for an entry just added that needs finishing. `onChanged` runs after a save or a delete. */
+  openEditor(entry: RecallEntry, onChanged: () => void): void;
 }
 
 /** What only this collaborator, and the index it owns, need of the view. */
@@ -69,10 +72,12 @@ export class RecallController implements RecallAccess {
   private readonly index: RecallIndex;
   /** Which of the tab's sections are closed. For as long as the view is open, as the Annotations tab keeps its own. */
   private readonly collapsed: Partial<Record<RecallSectionKey, boolean>> = {};
-  /** Open editors, told when the book's search finds more. */
+  /** Open entry views, told when the book's search finds more. */
   private readonly watchers = new Set<() => void>();
   /** The entries in the book's text, while the reader has them shown. */
   private readonly marks: RecallMarks;
+  /** What closes the entry view on screen, so opening another replaces it rather than stacking on it. */
+  private closeView: (() => void) | null = null;
 
   constructor(
     private readonly ctx: ReaderContext,
@@ -88,7 +93,7 @@ export class RecallController implements RecallAccess {
     this.marks = new RecallMarks(ctx, {
       entries: () => this.state.entries,
       placesOf: (entry) => this.index.placesOf(entry),
-      open: (entry) => this.openEditor(entry, () => {}),
+      open: (entry) => this.openEntry(entry, () => {}),
     });
     // The switch, changed here, in another book, or in settings.
     // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
@@ -180,7 +185,8 @@ export class RecallController implements RecallAccess {
     if (!pane || (!always && !pane.el.isShown())) return;
     renderRecallList(pane.el, this.state, {
       timesFound: (entry) => this.index.placesOf(entry)?.length ?? null,
-      edit: (entry) => this.openEditor(entry, () => {}),
+      open: (entry) => this.openEntry(entry, () => {}),
+      finish: (entry) => this.openEditor(entry, () => {}),
       showInBook: (entry) => {
         this.showInBook(entry.source.cfiRange);
         pane.navigated();
@@ -198,8 +204,8 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * Delete an entry from the list, after asking, since its review history goes with it. The tab's × and the editor's
-   * Delete both ask here, so the question is the same. `deleted` runs once it is gone.
+   * Delete an entry from the list, after asking, since its review history goes with it. The tab's ×, and the view's and
+   * the editor's Delete, all ask here, so the question is the same. `deleted` runs once it is gone.
    */
   private confirmDelete(entry: RecallEntry, deleted?: () => void): void {
     const book = this.ctx.currentFile;
@@ -273,7 +279,7 @@ export class RecallController implements RecallAccess {
 
   /**
    * **Add or edit recall entry for selection**, from the keyboard. It does what the Look-up button does, without the dialog. It asks
-   * the dictionaries itself. A selection already in the list opens its entry instead.
+   * the dictionaries itself. A selection already in the list opens its entry's view instead.
    *
    * **An entry no dictionary answered opens the editor once saved.** A word then has no definition until the reader
    * writes one, and a passage, which the dictionaries are not asked about, has no question. A word a dictionary
@@ -284,7 +290,7 @@ export class RecallController implements RecallAccess {
     const hits = kindOf(term) === 'term' ? await this.define(term) : [];
     const existing = await this.find(term, place, hits[0]?.headword);
     if (existing) {
-      this.openEditor(existing, () => {});
+      this.openEntry(existing, () => {});
       return;
     }
     try {
@@ -306,16 +312,59 @@ export class RecallController implements RecallAccess {
     }
   }
 
-  openEditor(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void {
+  /** The name a reader would know a dictionary by, from its id. */
+  private dictionaryLabel(id: string): string {
+    const service = this.dictionaries.all.find((d) => d.source.id === id);
+    return service ? dictionaryName(service.source) : id;
+  }
+
+  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void {
+    if (!this.ctx.currentFile) return;
+    this.closeView?.();
+    const close = openRecallEntryView(
+      this.ctx,
+      {
+        dictionaryLabel: (id) => this.dictionaryLabel(id),
+        edit: () => this.openEditor(entry, onChanged),
+        remove: (deleted) =>
+          this.confirmDelete(entry, () => {
+            deleted();
+            onChanged();
+          }),
+        // Whatever opened the view closes first, so nothing is left over the place it goes to.
+        showInBook: (cfi) => {
+          onLeft?.();
+          this.showInBook(cfi);
+        },
+        inBook: () => {
+          if (!searchKey(entry)) return null;
+          const places = this.index.placesOf(entry);
+          return { count: places ? places.length : null };
+        },
+        watchInBook: (changed) => {
+          this.watchers.add(changed);
+          return () => this.watchers.delete(changed);
+        },
+        findAll: () => {
+          onLeft?.();
+          this.findAll(entry);
+        },
+        closed: () => {
+          if (this.closeView === close) this.closeView = null;
+        },
+      },
+      entry
+    );
+    this.closeView = close;
+  }
+
+  openEditor(entry: RecallEntry, onChanged: () => void): void {
     const book = this.ctx.currentFile;
     if (!book) return;
     openRecallEntryEditor(
       this.ctx,
       {
-        dictionaryLabel: (id) => {
-          const service = this.dictionaries.all.find((d) => d.source.id === id);
-          return service ? dictionaryName(service.source) : id;
-        },
+        dictionaryLabel: (id) => this.dictionaryLabel(id),
         // The senses the dictionaries have that the entry does not keep, offered again unchecked.
         moreSenses: async () => {
           if (entry.kind === 'passage') return [];
@@ -337,24 +386,6 @@ export class RecallController implements RecallAccess {
             deleted();
             onChanged();
           }),
-        // Whatever opened the editor closes first, so nothing is left over the place it goes to.
-        showInBook: (cfi) => {
-          onLeft?.();
-          this.showInBook(cfi);
-        },
-        inBook: () => {
-          if (!searchKey(entry)) return null;
-          const places = this.index.placesOf(entry);
-          return { count: places ? places.length : null };
-        },
-        watchInBook: (changed) => {
-          this.watchers.add(changed);
-          return () => this.watchers.delete(changed);
-        },
-        findAll: () => {
-          onLeft?.();
-          this.findAll(entry);
-        },
         failed: (err) => this.saveFailed(err),
       },
       entry
@@ -405,5 +436,6 @@ export class RecallController implements RecallAccess {
     this.loadedFor = null;
     this.pane = null;
     this.watchers.clear();
+    this.closeView?.();
   }
 }

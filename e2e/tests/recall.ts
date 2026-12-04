@@ -35,13 +35,26 @@ async function seed(folder: string, path: string, text: string): Promise<void> {
   await adapter.write(path, text);
 }
 
-/** Presses the pencil on the Recall list tab's row for `text`, which opens its entry. Says whether there was one. */
+/** Presses Open on the Recall list tab's row for `text`, which opens its entry's view. Says whether there was one. */
 function openRow(text: string): boolean {
   const rows = Array.from(document.querySelectorAll<HTMLElement>('#orbis-panel-pane-recall .orbis-saved-item'));
   const row = rows.find((r) => r.offsetParent !== null && (r.innerText ?? '').startsWith(text));
-  const pencil = row?.querySelector<HTMLElement>('button[aria-label="Edit recall entry"]');
-  pencil?.click();
-  return !!pencil;
+  const open = row?.querySelector<HTMLElement>('button[aria-label="Open entry"]');
+  open?.click();
+  return !!open;
+}
+
+/** How many dialogs are open. */
+function popupCount(): number {
+  return document.querySelectorAll('.orbis-popup').length;
+}
+
+/** Presses the × of the dialog on top. Says whether there was one. */
+function closeTopDialog(): boolean {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const x = popups[popups.length - 1]?.querySelector<HTMLElement>('.orbis-popup-close-btn');
+  x?.click();
+  return !!x;
 }
 
 /** Selects the Recall list tab's row for `text`, as a tap would. Says whether there was one. */
@@ -271,7 +284,7 @@ function clickWord(word: string): boolean {
 
 export const recallTests: E2eTest[] = [
   {
-    name: 'the recall list tab and the entry editor say how many times an entry appears, once the book has been searched for it',
+    name: 'the recall list tab and the entry view say how many times an entry appears, once the book has been searched for it',
     run: async ({ page }) => {
       await page.run(
         seed,
@@ -282,17 +295,20 @@ export const recallTests: E2eTest[] = [
       await page.run(openBook, BOOK, 20000);
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
 
-      // An editor opened before the search ends says it is searching, then shows the count without being reopened.
+      // A view opened before the search ends says it is searching, then shows the count without being reopened.
       // The search waits a few seconds after the book opens, then reads one section at a time while the page is idle.
       await page.run(navigatorTabLines, 'recall', 'Marrowgate', 5000);
       expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open');
       const early = await page.run(popupShown, 3000);
-      expect(!!early?.lines.includes('Searching the book…'), `the entry editor first showed ${JSON.stringify(early)}`);
+      expect(
+        early?.lines[0] === 'Recall entry' && early.lines.includes('Searching the book…'),
+        `the entry view first showed ${JSON.stringify(early)}`
+      );
       const later = await page.run(dialogLinesUntil, '^Appears \\d+ times in this book$', 30000);
       const count = Number(/(\d+) times/.exec(later.find((l) => l.startsWith('Appears ')) ?? '')?.[1]);
-      expect(count > 1, `the open entry editor went on to show ${JSON.stringify(later)}`);
-      // Cancel, not Escape, which can close the Navigator behind it too.
-      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel button');
+      expect(count > 1, `the open entry view went on to show ${JSON.stringify(later)}`);
+      // Its ×, not Escape, which can close the Navigator behind it too.
+      expect(await page.run(closeTopDialog), 'no × on the entry view');
 
       // The tab says the same.
       const lines = await page.run(navigatorTabLines, 'recall', 'times', 5000);
@@ -314,37 +330,49 @@ export const recallTests: E2eTest[] = [
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
       await page.run(navigatorTabLines, 'recall', 'Marrowgate', 5000);
 
-      // An editor opened after the search has the count and its buttons at once.
+      // A view opened after the search has the count and its buttons at once.
       expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open');
-      const editor = await page.run(popupShown, 3000);
+      const view = await page.run(popupShown, 3000);
       expect(
-        !!editor?.lines.includes(`Appears ${count} times in this book`) &&
-          !!editor?.buttons.includes('Find all') &&
-          !!editor?.buttons.includes('Go to'),
-        `the entry editor showed ${JSON.stringify(editor)}`
+        !!view?.lines.includes(`Appears ${count} times in this book`) &&
+          view.buttons.includes('Find all') &&
+          view.buttons.includes('Go to') &&
+          view.buttons.includes('Edit (accent)'),
+        `the entry view showed ${JSON.stringify(view)}`
       );
 
-      // Find all shows every place as the search's results, at the first. What was typed and not saved goes with it,
-      // rather than being lost.
+      // Edit opens the editor in its place, which has nothing that goes into the book. Save closes it, and the view
+      // opened again shows what was saved.
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit button');
+      const editor = await page.run(popupShown, 3000);
+      const open = await page.run(popupCount);
+      expect(
+        editor?.lines[0] === 'Edit recall entry' &&
+          open === 1 &&
+          !editor.buttons.includes('Find all') &&
+          !editor.buttons.includes('Go to'),
+        `Edit opened ${JSON.stringify(editor)}, with ${open} dialogs open`
+      );
       expect((await page.run(ownDefinition, 'town by the weir')) !== null, 'no own definition box');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save button');
+      await sleep(300);
+      expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open again');
+      const saved = await page.run(dialogLinesUntil, '^town by the weir$', 3000);
+      expect(saved.includes('town by the weir'), `after Save, the entry view showed ${JSON.stringify(saved)}`);
+
+      // Find all shows every place as the search's results, at the first.
       expect(await page.run(pressInDialog, 'Find all'), 'no Find all button');
       const shown = await page.run(searchCount, 3000);
       expect(shown === `1 / ${count}`, `the search bar counted ${JSON.stringify(shown)}, the tab said ${count}`);
       const kind = await page.run(searchKind);
       expect(kind === 'Where the recall entry appears', `the search bar's kind said ${JSON.stringify(kind)}`);
-      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
-      await page.run(navigatorTabLines, 'recall', 'Marrowgate', 5000);
-      expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open again');
-      await page.run(popupShown, 3000);
-      const kept = await page.run(ownDefinition);
-      expect(kept === 'town by the weir', `after Find all, the own definition was ${JSON.stringify(kept)}`);
-      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel button');
+      expect(!(await page.run(popupShown, 300)), 'Find all left the entry view open');
 
       // Closing the book saves what this device found, without waiting for the pause it otherwise waits for.
       await dismissDialogs(page);
       await page.run(closeEveryTab);
-      const saved = await page.run(indexed, 'fixtures/!orbis-data', 'annotation-workhorse.epub', 5000);
-      expect(saved['w:marrowgate'] === count, `the index file held ${JSON.stringify(saved)}, the tab said ${count}`);
+      const found = await page.run(indexed, 'fixtures/!orbis-data', 'annotation-workhorse.epub', 5000);
+      expect(found['w:marrowgate'] === count, `the index file held ${JSON.stringify(found)}, the tab said ${count}`);
     },
   },
   {
@@ -391,11 +419,14 @@ export const recallTests: E2eTest[] = [
         `at a margin of 0 the passage's bar was ${JSON.stringify(atZero)}`
       );
 
-      // A click on a dotted word opens its entry.
+      // A click on a dotted word opens its entry's view.
       expect(await page.run(clickWord, 'Marrowgate'), 'Marrowgate is not on the page');
-      const editor = await page.run(popupShown, 3000);
-      expect(!!editor?.lines.includes('Marrowgate'), `the click opened ${JSON.stringify(editor)}`);
-      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel button');
+      const view = await page.run(popupShown, 3000);
+      expect(
+        view?.lines[0] === 'Recall entry' && view.lines.includes('Marrowgate'),
+        `the click opened ${JSON.stringify(view)}`
+      );
+      expect(await page.run(closeTopDialog), 'no × on the entry view');
 
       // Off again: nothing drawn, and a click on the word does nothing.
       await page.run(runCommand, 'orbis-reader:orbis-toggle-recall-entries');
