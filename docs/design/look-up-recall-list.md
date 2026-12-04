@@ -748,6 +748,128 @@ for [Open questions](#open-questions) 2 and 3. The view across books is step 7. 
 - **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. It is shown,
   disabled, when none are, so the tab keeps its shape.
 
+[Reviewing when the reader likes](#reviewing-when-the-reader-likes) changes several of these. It is proposed and not
+built yet.
+
+### Reviewing when the reader likes
+
+Proposed 2026-12-04, after the reader tried the first build, and not built yet. The reader found that a review could
+only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
+they do. It changes how a review starts, adds **Skip**, shows each entry's box, names the answers by what they do,
+lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
+the start page coming back at the end of a review were decided the same day.
+
+**Why a schedule at all.** The ideas behind spaced review are well established, and the exact gaps are not.
+
+- **Forgetting follows a curve**, steep at first and then flatter, as Ebbinghaus measured in 1885. Each review
+  flattens it.
+- **Spaced reviews beat the same reviews crammed together.** It is among the most replicated findings in learning
+  research (Cepeda and others reviewed hundreds of studies in 2006).
+- **Recalling beats rereading.** Answering from memory before seeing the answer strengthens memory more than reading
+  it again (Roediger and Karpicke, 2006). That is why a card is turned only after the reader has tried.
+- **Gaps should grow as an entry is learned.** The best gap depends on how long it is to be remembered (Cepeda and
+  others, 2008).
+- **The doubling gaps are a rule of thumb**, from Leitner's box system of the 1970s. Anki's older method (SM-2) was
+  tuned by its author on his own learning. FSRS is fitted to large numbers of real reviews and aims for about a 90%
+  chance of remembering an entry when it comes back. It is the likeliest later choice for the setting below.
+
+These references are from memory and are to be checked before the guide quotes them.
+
+**A review can start whenever the reader likes.** The tab's **Review** button is never disabled. It opens the review
+dialog on a start page with three choices:
+
+| Choice | What it reviews |
+|---|---|
+| **Due now** | The entries due, with how many, as the first build does. Not offered when none are, or with **No schedule** |
+| **All entries** | Every entry that has a card, due or not, with how many |
+| **Choose** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked |
+
+- **Choose remembers the entries last chosen**, decided 2026-12-04. The list opens with them checked, so the same
+  set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since is not
+  checked. They are kept for each book on each device, as the switch for showing entries in the book is, since they
+  change every time the reader chooses and a synced record would be rewritten as often.
+- **Sets the reader saves**, decided 2026-12-04. A set the reader went to the trouble of naming is on every device. **Save as set** in the Choose list names the entries checked, and the
+  start page lists each saved set as a choice of its own, with how many entries it has. The Choose list can rename a
+  set, change its entries or delete it. Saved sets are kept with the book's recall list and synced, each set a record
+  of kind `recallSet` in the device's recall file, as each entry is a record of kind `recall`, so two devices changing
+  different sets do not overwrite each other. A set holds entry ids, so an entry deleted is dropped from it, and an
+  entry added is not put in it.
+- **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
+  up a box. A review of everything is a review, and nothing the reader answers is thrown away.
+- **Skip moves to the next card without an answer.** It is beside **Show answer**, and beside the answers once the
+  card is turned. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
+  practises without changing the schedule.
+- **The start page comes back at the end of a review**, with a line saying how many were answered, so the reader can go
+  straight into another. Its × closes the review. Decided 2026-12-04, for now. An entry answered **Forgot** is not
+  shown again in the same review.
+- **Review this book's recall list** opens the same start page, and is offered whenever the book has an entry with a
+  card.
+
+**Each entry's box is shown.**
+
+- **On the card**, at the top, under how far through the review is. *Box 3 · Last review 2 days ago · Review every 4
+  days*, or for an entry never answered, *Box 1 · Last review never · Review every day*. The reader's own wording,
+  2026-12-04. Every few days is the gap of the box the entry is in, so it says how often the entry is coming back as
+  well as where it is. With **No schedule** it leaves out how often.
+- **On each row of the Recall list tab**, beside how often it appears: *New*, *Box 2 · due*, or *Box 3 · due in 4
+  days*. An entry with nothing to ask shows what it lacks, as now.
+- **In the Choose list**, the same as the tab's rows, so the reader can pick what is weak.
+- With **No schedule**, the box is shown without when it is due.
+
+**The answers say what they do.** Each button has a name for how well the reader recalled the entry, and under it when
+the entry comes back. They are **Forgot**, **Hard**, **Got it** and **Easy**, decided 2026-12-04 for now. They are
+recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not change.
+
+- **From Forgot on the left to Easy on the right**, as a scale from worst to best, as Anki, SuperMemo and the Spaced
+  Repetition plugin order them. The keys 1 to 4 follow it, so a reader used to any of those finds them where their
+  hands expect. **Got it** is the one in the accent color and focused, since it is the usual answer.
+- **On a phone, the four share one row** when they fit, and wrap two and two when they do not, keeping the order.
+
+| Answer | The box | Comes back after |
+|---|---|---|
+| **Forgot** | Back to the first | The first box's gap |
+| **Hard** | Stays | That box's gap |
+| **Got it** | Up one | The next box's gap |
+| **Easy** | Up two | The gap two boxes up |
+
+**Easy goes up two boxes**, where it went up one as **Good** did, so the four answers do four different things.
+Kept, decided 2026-12-04 for now, rather than dropped. For a
+new entry **Forgot** and **Hard** still come back at the same time, as both leave it in the first box. The button
+says so.
+
+**The schedule is a setting**, **Review schedule** on the Look-up settings page, shared with the reader's other
+devices as the look-up sections are. It applies to every book.
+
+| Choice | What it does |
+|---|---|
+| **Spaced** (the default) | Gaps of 1, 2, 4, 8, 16, 32 and 64 days, one for each of seven boxes |
+| **Spaced, with my own gaps** | The reader types the gaps in days, such as `1, 3, 7, 14, 30`. One box for each gap |
+| **No schedule** | Nothing is due. A review is of all entries or the ones chosen. The answers are **Didn't know** and **Knew it**, recorded as `again` and `good` |
+
+- **Changing it changes every entry at once**, with nothing to convert, since when an entry is due is worked out from
+  its history and never stored (see [Review history](#review-history)). Turning **No schedule** off later finds each
+  entry where its answers put it.
+- **Each entry has a schedule of its own.** Its box, and so how often it comes back, follows its own answers. A
+  review of what is due gathers the entries whose day has come, whichever boxes they are in.
+- **Gaps are calendar days, and a day starts at 4 am**, decided 2026-12-04. An entry with a one-day gap is due from
+  the start of the next day, whatever time it was answered, and one answered at 12:30 am counts as answered the
+  evening before. The first build added the gap to the moment of the answer, so an entry answered at 9 pm was not due
+  until 9 pm the next day, and a reader who reviewed a little later each day saw entries slip to the session after.
+  The day is the device's own, in its time zone, so nothing more is stored or synced. Anki counts days the same way.
+- **An entry in the last box stays there** on **Got it** or **Easy**, coming back after the last gap. The first build's
+  boxes had no last one, so its gaps kept doubling. Seven boxes reach 64 days.
+- **Own gaps are whole days, 1 or more**, at least one of them. A list that cannot be read keeps the last one that
+  could, and the setting says why.
+
+**The card is larger and uses the screen.**
+
+- **On a computer**, the dialog takes most of the window, up to about 900 pixels wide and most of its height, rather
+  than 520 pixels.
+- **On a phone**, the whole screen. A review is not closed by a tap outside, so it needs no book showing below it, as
+  the entry view does.
+- **The front sits in the middle of the space**, in large type. A word or phrase is about twice the body size. A
+  question, a sentence or a definition is at least the size the book is read at. The answers stay at the bottom.
+
 **Cards**, all from what the entry already holds, with no AI:
 
 | Card | Front | Back | Offered when |
@@ -821,10 +943,12 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 |---|---|---|---|
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Look-up's settings | Off | No |
+| Review schedule (proposed) | Look-up's settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 There is no per-book setting. See [Not adding automatically](#not-adding-automatically).
 
-Nothing else at first. The cards and the box intervals are fixed until readers ask for a choice.
+**Review schedule** is proposed (see [Reviewing when the reader likes](#reviewing-when-the-reader-likes)), a reader
+having asked for a choice of gaps and for none. The cards stay fixed.
 
 ---
 
@@ -835,7 +959,7 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | **Add or edit recall entry for selection** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
 | **Open Recall list tab** | A book is open |
 | **Toggle recall entries in the book** | A book is open |
-| **Review this book's recall list** | A book is open and has entries due |
+| **Review this book's recall list** | A book is open and has entries due. Proposed: whenever it has an entry with a card, opening the review's start page |
 | **Review recall list** | Always; it opens the Recall list view across books |
 | **Export recall list for Spaced Repetition** | A book is open and has entries |
 
@@ -875,6 +999,9 @@ Nothing else at first. The cards and the box intervals are fixed until readers a
 | Saving reviews | At the end of a review | One write per review, not one per card |
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
+| Choosing entries to review | The entries last chosen are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
+| When an entry is due | On the day its gap ends, with days starting at 4 am in the device's time zone, decided 2026-12-04 | The first build counted 24 hours from the answer, so entries slipped to the next session for a reader who reviewed a little later each day |
+| Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or chosen ones, with **Skip**, every answer counting, each entry's box shown, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
 | Viewing and editing an entry | A read-only view with **Go to**, **Find all**, **Edit** and **Delete**, which closes on a click outside, and an editor with **Save** and **Cancel** and nothing that leaves, decided 2026-12-03 | As notes have it. Go to and Find all in the editor lost what was typed, then saved it without a word. One dialog that saved on closing, with **Done**, was considered |
@@ -909,8 +1036,8 @@ stays a passage.
 
 - [Look-up](look-up.md) gains the action row's new button.
 - [Book annotation sync](book-annotation-sync.md) gains a rebuild that can build `<book>.recall.json` from the recall
-  files as it builds the `.orbis` from the marks files, and the `recall`, `recallSettings` and `recallReviews` record
-  kinds.
+  files as it builds the `.orbis` from the marks files, and the `recall`, `recallSettings`, `recallReviews` and
+  `recallSet` record kinds.
 - [Reading Progress & Sync](reading-progress-system.md) adds the three new files to the file layout.
 - `SIDECAR_SUFFIX` in `src/sidecar-names.ts` gains the three new names, so the files move, are renamed and are
   deleted with the book.
