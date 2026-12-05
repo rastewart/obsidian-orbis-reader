@@ -7252,14 +7252,22 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-context-popup .orbis-actions-footer {
   margin-top: 12px;
 }
-/* The four answers, Forgot to Easy, in a row, each with when it brings the entry back under it, and Next review in
-   the first column labelling the times. Every cell is as tall as the tallest, and the label sits at the foot of its own,
-   so it lines up with the times. */
+/* The four answers, Forgot to Easy, in a row, each with when it brings the entry back under it, Back first and Next
+   review beside it labelling the times. Every cell is as tall as the tallest, and the label sits at the foot of its
+   own, so it lines up with the times. */
 .orbis-recall-answers {
   flex: 1 1 100%;
   display: grid;
-  grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: auto auto repeat(4, minmax(0, 1fr)) auto;
   gap: 8px;
+}
+/* Back, the leftmost, as tall as the answers, apart from them. */
+.orbis-recall-answers .orbis-recall-back:not(#orbis#important) {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  min-height: 44px;
+  margin-right: 8px;
 }
 .orbis-recall-answer-cell {
   display: flex;
@@ -7278,7 +7286,7 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 }
 .orbis-recall-answers-label {
   grid-row: 1;
-  grid-column: 1;
+  grid-column: 2;
   align-self: end;
   padding-right: 4px;
   white-space: nowrap;
@@ -7310,11 +7318,13 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-/* Skip below them, across both. */
-.is-phone .orbis-recall-answers .orbis-recall-skip:not(#orbis#important) {
+/* Back and Skip below them, side by side. */
+.is-phone .orbis-recall-answers .orbis-recall-skip:not(#orbis#important),
+.is-phone .orbis-recall-answers .orbis-recall-back:not(#orbis#important) {
   grid-row: auto;
-  grid-column: 1 / -1;
+  grid-column: auto;
   order: 1;
+  margin-right: 0;
 }
 .is-phone .orbis-recall-answers-label {
   grid-row: auto;

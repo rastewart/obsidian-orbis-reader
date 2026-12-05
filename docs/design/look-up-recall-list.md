@@ -826,6 +826,11 @@ dialog on a start page with three choices:
 - **Skip moves to the next card without an answer.** It is the rightmost button, after **Show answer**, and after
   **Easy** once the card is turned, decided 2026-12-05. On a phone it is below the answers, across both columns. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
   practises without changing the schedule. The key S skips, decided 2026-12-05.
+- **Back goes to the card before**, its front again, decided 2026-12-05. It is the leftmost button, apart from those
+  that move on, beside **Show answer** before the card is turned and before **Forgot** after. On a phone it is below
+  the answers, beside **Skip**. The key B presses it. An answer given to that card is taken back, so it can be
+  answered again. Nothing is saved until the review ends, so the answer taken back is only ever this review's. It is
+  disabled on the first card.
 - **The start page comes back at the end of a review**, with a line saying how many were answered, so the reader can go
   straight into another. The answers are saved then, and its counts include them.
 - **End review**, a link beside how far through the review is, goes back to the start page before the last card,
@@ -1008,7 +1013,7 @@ All from what the entry already holds, with no AI. Each is built.
   are hidden. The entry view marks them in the passage. It is the Spaced Repetition plugin's `==hidden words==`.
 - Each review picks one card for an entry, in turn, from the cards it can make.
 - Every card has **Show in context**, which shows the book's paragraph around the entry over the card.
-- **From the keyboard**, Space turns the card, 1 to 4 answer, and S skips. On a computer, each button shows its key
+- **From the keyboard**, Space turns the card, 1 to 4 answer, S skips, and B goes back. On a computer, each button shows its key
   after its name, decided 2026-12-05. A phone has no keys, so it shows none. No other keys, decided the same day. A
   screen reader announces the front, the back and the answer, and each button's key from its `aria-keyshortcuts`.
   See [Accessibility](accessibility.md) and [Reading with the keyboard](keyboard.md).

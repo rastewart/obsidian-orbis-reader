@@ -689,7 +689,8 @@ export const recallTests: E2eTest[] = [
       expect(await page.run(pressInDialog, 'Show answer'), 'no Show answer');
       const turnedHints = await page.run(keyHints);
       expect(
-        JSON.stringify(turnedHints) === JSON.stringify(['Forgot=1', 'Hard=2', 'Got it=3', 'Easy=4', 'Skip=S']),
+        JSON.stringify(turnedHints) ===
+          JSON.stringify(['Back=B', 'Forgot=1', 'Hard=2', 'Got it=3', 'Easy=4', 'Skip=S']),
         `the turned card's keys were ${JSON.stringify(turnedHints)}`
       );
       const passageBack = await page.run(dialogLinesUntil, '^In Marrowgate the kitchen', 3000);
@@ -704,6 +705,19 @@ export const recallTests: E2eTest[] = [
           JSON.stringify(['Forgot · Tomorrow', 'Hard · Tomorrow', 'Got it · In 2 days', 'Easy · In 4 days']),
         `the answers were ${JSON.stringify(answers)}`
       );
+
+      // The word's Meaning card. B goes back to the passage's question, taking its answer back, and it is answered
+      // again.
+      await page.run(dialogLinesUntil, '^2 of 2$', 3000);
+      await page.run(keyInDialog, 'b');
+      const backAgain = await page.run(dialogLinesUntil, '^1 of 2$', 3000);
+      expect(
+        backAgain.includes('What did Esker paint?') && !backAgain.includes('Next review'),
+        `B showed ${JSON.stringify(backAgain)}`
+      );
+      expect(await page.run(pressInDialog, 'Show answer'), 'no Show answer after going back');
+      await page.run(dialogLinesUntil, '^Next review$', 3000);
+      await page.run(reviewAnswers, 'Got it');
 
       // The word's Meaning card, turned and answered from the keyboard.
       const meaning = await page.run(dialogLinesUntil, '^2 of 2$', 3000);
@@ -760,7 +774,7 @@ export const recallTests: E2eTest[] = [
       // On a computer each button shows its key. S skips, as the Skip button does.
       const hints = await page.run(keyHints);
       expect(
-        JSON.stringify(hints) === JSON.stringify(['Show answer=Space', 'Skip=S']),
+        JSON.stringify(hints) === JSON.stringify(['Back=B', 'Show answer=Space', 'Skip=S']),
         `the card's keys were ${JSON.stringify(hints)}`
       );
       await page.run(keyInDialog, 's');

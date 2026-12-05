@@ -44,6 +44,8 @@ interface ReviewCard {
   sentence?: BlankSentence;
   choice?: ChoiceOptions;
   picked?: number;
+  /** The answer given to it in this review, taken back when the reader goes back to it. */
+  given?: RecallReview;
 }
 
 export interface RecallReviewDeps {
@@ -401,6 +403,22 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     }
   };
 
+  /**
+   * **Back**: to the card before, its front again, at the start of the row, apart from the buttons that move on. Not on
+   * the first card.
+   */
+  const backButton = (parent: HTMLElement): HTMLButtonElement => {
+    const btn = parent.createEl('button', {
+      cls: 'orbis-recall-back',
+      text: t('action.back'),
+      attr: { type: 'button', 'aria-keyshortcuts': 'B' },
+    });
+    keyHint(btn, 'B');
+    btn.disabled = index === 0;
+    btn.addEventListener('click', goBack);
+    return btn;
+  };
+
   /** **Skip**: on to the next card with nothing recorded, so the entry's schedule does not change. */
   const skipButton = (parent: HTMLElement): HTMLButtonElement => {
     const btn = parent.createEl('button', {
@@ -455,6 +473,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
 
     // Skip the rightmost, after Show answer, and after the answers once the card is turned. A Choice card is turned by
     // picking a meaning, so it has Skip alone.
+    if (!turned) backButton(footer).addClass('orbis-action-aside');
     if (!turned && current.card === 'choice') {
       skipButton(footer);
       return;
@@ -473,6 +492,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
      * after, or two and two on a phone, each time under its button, and Skip below (styles.css).
      */
     const grid = footer.createDiv({ cls: 'orbis-recall-answers' });
+    backButton(grid);
     grid.createDiv({ cls: 'orbis-recall-answers-label', text: t('recall.next_review') });
     // **Got it** is the usual answer, in the accent and focused. After a Choice card picked wrong, **Forgot** is.
     const usual: RecallResult =
@@ -516,17 +536,38 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     paintCard();
   }
 
+  /**
+   * Back to the card before, its front again. An answer given to it is taken back, so it can be answered again: nothing
+   * is saved until the review ends, so it is only ever this review's.
+   */
+  function goBack(): void {
+    const before = cards[index - 1];
+    if (!before) return;
+    const given = before.given;
+    if (given) {
+      reviews.splice(reviews.indexOf(given), 1);
+      unsaved.splice(unsaved.indexOf(given), 1);
+      answered--;
+      before.given = undefined;
+    }
+    before.picked = undefined;
+    index--;
+    turned = false;
+    paintCard();
+  }
+
   function answer(result: RecallResult): void {
     const current = cards[index];
     if (!current) return;
     const given: RecallReview = { entryId: current.entry.id, at: Date.now(), card: current.card, result };
     reviews.push(given);
     unsaved.push(given);
+    current.given = given;
     answered++;
     next();
   }
 
-  // Space turns the card, 1 to 4 answer, and S skips, as the buttons say. Kept from the reader behind, which has keys
+  // Space turns the card, 1 to 4 answer, S skips and B goes back, as the buttons say. Kept from the reader behind, which has keys
   // of its own.
   popupEl.addEventListener('keydown', (e) => {
     if (!reviewing || !cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -549,6 +590,10 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       e.preventDefault();
       e.stopPropagation();
       next();
+    } else if (e.key === 'b' || e.key === 'B') {
+      e.preventDefault();
+      e.stopPropagation();
+      goBack();
     }
   });
 
