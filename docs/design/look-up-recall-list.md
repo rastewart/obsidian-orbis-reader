@@ -983,6 +983,11 @@ devices as the look-up sections are. It applies to every book.
 - **The front sits in the middle of the space**, in large type. A word or phrase is about twice the body size. A
   question, a sentence or a definition is at least the size the book is read at. The answers stay at the bottom.
 - **A long card scrolls**, between the top line and the answers, which stay where they are.
+- **The front and the back scroll on their own**, decided 2026-12-05. Each is sized to what it holds. When they do
+  not fit, a short part, as a word, is shown whole, and only the part too long for what is left scrolls. Two long
+  parts take half each. **Show in context** stays under them. When the whole card scrolled as one, a long definition
+  on a **Word from definition** card pushed the word on its back out of view. A first build that capped the back at
+  three quarters of the card left a large word on a Definition card's front a few pixels short, scrolling.
 
 ### Cards
 

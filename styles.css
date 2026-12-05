@@ -6973,19 +6973,34 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   font-size: var(--font-ui-medium);
   color: var(--text-normal);
 }
-/* The card fills what is left and sits in the middle of it. `margin: auto` rather than centering the column, which
-   would cut off the top of a card taller than the space instead of letting it scroll. */
+/* The card fills what is left and sits in the middle of it. Its front and its back each scroll on their own, so a long
+   one never pushes the other out of sight: on Word from definition, a long definition kept the word below it out of
+   view. Each is a grid row sized to what it holds, `minmax(0, auto)`, and when they do not fit, the grid shares the
+   space out evenly until a row has all it needs: a short part, as a word, is shown whole, and only a part too long for
+   what is left scrolls. Two long parts take half each. Show in context stays under them. `safe` keeps the top in view
+   if even that is too tall, as on a phone on its side, where the review's own scroll takes over. */
 .orbis-recall-card {
-  flex: 1 0 auto;
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 .orbis-recall-card-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: auto 0;
-  padding: 8px 4px;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, auto);
+  align-content: safe center;
+  row-gap: 16px;
+  padding: 4px 0;
+}
+/* Room for a focus ring inside each scroll, as on a Choice card's meanings. */
+.orbis-recall-card-front,
+.orbis-recall-card-back {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px;
 }
 .orbis-recall-card-back {
   padding-top: 16px;
@@ -7022,7 +7037,8 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 /* Quiet links: Show in book, under the card, as it is about the card and not an answer to it, and Choose's Select all
    and Select none. */
 .orbis-recall-show-in-book {
-  align-self: flex-start;
+  justify-self: start;
+  margin-left: 4px;
 }
 .orbis-recall-link:not(#orbis#important) {
   height: auto;

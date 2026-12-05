@@ -480,7 +480,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     where.createDiv({ cls: 'orbis-recall-review-kind', text: t(CARD_NAMES[current.card]) });
     const status = top.createDiv({ cls: 'orbis-recall-review-status' });
     for (const line of statusLines(current.status)) status.createDiv({ text: line });
-    // The card in the middle of the space, the front and then the back below it once turned.
+    // The card in the middle of the space, the front and then the back below it once turned. Each scrolls on its own,
+    // the back sized to what it holds, so a long front never hides the answer (styles.css, .orbis-recall-card).
     const card = box.createDiv({ cls: 'orbis-recall-card' }).createDiv({ cls: 'orbis-recall-card-inner' });
     front(card.createDiv({ cls: 'orbis-recall-card-front' }), current);
     if (turned) back(card.createDiv({ cls: 'orbis-recall-card-back' }), current);

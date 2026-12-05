@@ -364,6 +364,33 @@ function keyHints(): string[] {
   );
 }
 
+/**
+ * The turned card's layout with one side made very long, as a dictionary's long definition makes the front of a Word
+ * from definition card or the back of a Definition card: whether that side scrolls on its own, whether the other side
+ * is shown whole without a scroll, and whether Show in context is in view.
+ */
+function longSideLayout(side: 'front' | 'back'): { longScrolls: boolean; shortWhole: boolean; contextInView: boolean } {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const pop = popups[popups.length - 1];
+  const front = pop?.querySelector<HTMLElement>('.orbis-recall-card-front');
+  const back = pop?.querySelector<HTMLElement>('.orbis-recall-card-back');
+  const context = pop?.querySelector<HTMLElement>('.orbis-recall-show-in-book');
+  const box = pop?.querySelector<HTMLElement>('.orbis-recall-review');
+  if (!front || !back || !context || !box) return { longScrolls: false, shortWhole: false, contextInView: false };
+  const [long, short] = side === 'front' ? [front, back] : [back, front];
+  long.createDiv({ text: 'A very long definition. '.repeat(400) });
+  const frame = box.getBoundingClientRect();
+  const inView = (el: HTMLElement): boolean => {
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1;
+  };
+  return {
+    longScrolls: long.scrollHeight > long.clientHeight + 10 && box.scrollHeight <= box.clientHeight + 1,
+    shortWhole: inView(short) && short.scrollHeight <= short.clientHeight,
+    contextInView: inView(context),
+  };
+}
+
 /** Presses `key` in the dialog on top, on the dialog rather than a button in it. */
 function keyInDialog(key: string): void {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -779,6 +806,12 @@ export const recallTests: E2eTest[] = [
         meaningBack.some((l) => l.includes('worn by exposure')),
         `Space showed ${JSON.stringify(meaningBack)}`
       );
+      // With a very long back, the back scrolls on its own and the word on the front is shown whole, with no scroll.
+      const longBack = await page.run(longSideLayout, 'back');
+      expect(
+        longBack.longScrolls && longBack.shortWhole && longBack.contextInView,
+        `a long Definition card was laid out ${JSON.stringify(longBack)}`
+      );
       await page.run(keyInDialog, '1');
       // The start page comes back, saying how many were answered. Nothing is due now, and All entries still has both.
       const done = await page.run(dialogLinesUntil, '^Review finished$', 3000);
@@ -892,6 +925,14 @@ export const recallTests: E2eTest[] = [
       expect(await page.run(closeDialog), 'no × on the context');
       const backToCard = await page.run(dialogLinesUntil, '^1 of 2$', 3000);
       expect(backToCard.includes('Word from definition'), `closing the context showed ${JSON.stringify(backToCard)}`);
+      // Turned with a very long front, the front scrolls on its own and the word on the back is shown whole.
+      await page.run(keyInDialog, ' ');
+      await page.run(dialogLinesUntil, '^Next review$', 3000);
+      const layout = await page.run(longSideLayout, 'front');
+      expect(
+        layout.longScrolls && layout.shortWhole && layout.contextInView,
+        `a long Word from definition card was laid out ${JSON.stringify(layout)}`
+      );
       expect(await page.run(closeDialog), 'no × on the review');
       await page.run(setRecallSettings, []);
 
