@@ -58,7 +58,7 @@ export interface RecallIndexFile {
  * **Keyed by what is searched for, not by entry**, so the same word in two entries is one search.
  */
 export function searchKey(entry: RecallEntry): string | null {
-  if (entry.kind === 'passage') return null;
+  if (entry.kind !== 'term') return null;
   if (entry.headword) return `h:${entry.headword}`;
   const words = plainWords(entry.text);
   return words ? `w:${words}` : null;

@@ -73,6 +73,12 @@ describe('rebuildRecall: entries', () => {
     expect(ids([file('mac', [bad])])).toEqual([]);
   });
 
+  it('keeps a question and answer the reader wrote, and skips a kind it does not know', () => {
+    const card = entryRecord(entry('c', 1, { kind: 'card', own: true, notes: 'An answer' }), 'mac', at(1));
+    const later = entryRecord(entry('l', 2, { kind: 'later' as RecallEntry['kind'] }), 'mac', at(1));
+    expect(ids([file('mac', [card, later])])).toEqual(['c']);
+  });
+
   it('gives the same result for the files in any order', () => {
     const a = file('a', [entryRecord(entry('x', 1), 'a', at(1)), reviewsRecord([review('x', 5)], 'a', at(2))]);
     const b = file('b', [

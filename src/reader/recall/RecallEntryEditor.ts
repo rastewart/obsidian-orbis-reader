@@ -33,13 +33,13 @@ export interface RecallEditorDeps {
 }
 
 /** One sense as the editor holds it: kept or not. */
-interface SenseRow {
+export interface SenseRow {
   sense: RecallSense;
   checked: boolean;
 }
 
 /** Keys that move the caret stay in the field: the dialog sits over the reader, which acts on them otherwise. */
-function keepCaretKeys(field: HTMLElement): void {
+export function keepCaretKeys(field: HTMLElement): void {
   field.addEventListener('keydown', (e: KeyboardEvent) => {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
       e.stopPropagation();
@@ -48,7 +48,7 @@ function keepCaretKeys(field: HTMLElement): void {
 }
 
 /** A text box several lines tall, whose caret keys stay in it. */
-function textBox(parent: HTMLElement, value: string, rows: number): HTMLTextAreaElement {
+export function textBox(parent: HTMLElement, value: string, rows: number): HTMLTextAreaElement {
   const box = parent.createEl('textarea', { cls: 'orbis-recall-text' });
   box.value = value;
   box.rows = rows;
@@ -57,7 +57,7 @@ function textBox(parent: HTMLElement, value: string, rows: number): HTMLTextArea
 }
 
 /** The senses, grouped by the dictionary that gave them, each with its checkbox. */
-function renderSenses(
+export function renderSenses(
   box: HTMLElement,
   rows: readonly SenseRow[],
   label: (id: string) => string,
@@ -105,8 +105,10 @@ export function openRecallEntryEditor(
   // The fields scroll. The buttons below them stay where they are.
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-editor' });
   const passage = entry.kind === 'passage';
+  const isCard = entry.kind === 'card';
   // What review does with the entry, said once at the top, so each field explains itself.
-  box.createDiv({ cls: 'orbis-recall-intro', text: t(passage ? 'recall.intro_passage' : 'recall.intro_term') });
+  const intro = passage ? 'recall.intro_passage' : isCard ? 'recall.intro_card' : 'recall.intro_term';
+  box.createDiv({ cls: 'orbis-recall-intro', text: t(intro) });
 
   // **From your note**, read-only, above the fields it is copied into. Not saved with the entry and not linked to the
   // note, so there is no second copy of it to drift. See docs/design/look-up-recall-list.md, Showing entries in the book.
@@ -233,6 +235,14 @@ export function openRecallEntryEditor(
     contextInput = textBox(c.wrap, entry.notes ?? '', 3);
     contextInput.placeholder = t('recall.context_placeholder');
     c.labelFor(contextInput);
+  } else if (isCard) {
+    // A question and answer the reader wrote: the question is the front, the answer the back.
+    const q = field(box, t('recall.field_question'));
+    textInput = textBox(q.wrap, entry.text, 2);
+    q.labelFor(textInput);
+    const a = field(box, t('recall.field_answer'));
+    contextInput = textBox(a.wrap, entry.notes ?? '', 4);
+    a.labelFor(contextInput);
   } else {
     // Shown, not edited. A word a dictionary knows is kept in its dictionary form, which its definitions and its
     // search follow, so changing the text would leave the card saying one word and meaning another. A selection that
@@ -413,7 +423,7 @@ export function openRecallEntryEditor(
   // reader taps the field they want. On a computer, the field the entry most needs: a passage's question, or a
   // word's own definition when no dictionary gave one.
   if (!Platform.isMobile) {
-    const first = passage ? questionInput : rows.length ? null : contextInput;
+    const first = passage ? questionInput : isCard ? textInput : rows.length ? null : contextInput;
     if (first) window.setTimeout(() => first.focus(), 50);
   }
 }

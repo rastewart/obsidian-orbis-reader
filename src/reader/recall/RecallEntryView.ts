@@ -114,6 +114,12 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     quote.style.color = fg;
     quote.style.filter = filter;
     if (entry.notes) ownText(t('recall.field_context'), entry.notes);
+  } else if (entry.kind === 'card') {
+    // A question and answer the reader wrote: the front, then the back.
+    ownText(t('recall.field_question'), entry.text);
+    const answer = field(box, t('recall.field_answer')).wrap;
+    if (entry.notes) answer.createDiv({ cls: 'orbis-recall-own', text: entry.notes });
+    else missing(answer, t('recall.needs_answer'), edit);
   } else {
     box.createDiv({ cls: 'orbis-recall-entry-text', text: entry.text });
     // The definitions kept, under the dictionary each came from, then the reader's own.

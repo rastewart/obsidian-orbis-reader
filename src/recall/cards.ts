@@ -91,6 +91,7 @@ function canMake(entry: RecallEntry, card: RecallCard, rules: CardRules): boolea
  * makes one. For a passage, **Passage recall** when it has a question, and **Hidden words** when words are hidden.
  */
 export function choosableCards(entry: RecallEntry, rules: CardRules = ANY_CARD): RecallCard[] {
+  if (entry.kind === 'card') return [];
   const kinds = entry.kind === 'passage' ? PASSAGE_CARDS : TERM_CARDS;
   return kinds.filter((c) => rules.allowed(c) && canMake(entry, c, rules));
 }
@@ -112,11 +113,13 @@ export function entryCards(entry: RecallEntry): RecallCard[] | null {
  * - **A word or phrase with a definition**: **Meaning**, then **Blank** when a sentence makes one, then **Reverse**,
  *   then **Choice** when the book has enough other entries with one. A word saved with a question, before words stopped being given one, keeps its **Question** card after them.
  * - **A passage**: **Question** when it has one, then **Hidden words** when words are hidden.
+ * - **A question and answer**: **Answer**, its only card, once it has both.
  *
  * None for an entry with nothing to ask, such as a passage with neither, or a word whose every kind of card is
  * turned off. It is kept, but not reviewed.
  */
 export function cardsFor(entry: RecallEntry, rules: CardRules = ANY_CARD): RecallCard[] {
+  if (entry.kind === 'card') return entry.text.trim() && entry.notes?.trim() ? ['answer'] : [];
   const chosen = entryCards(entry);
   const mine = (c: RecallCard): boolean => !chosen || chosen.includes(c);
   if (entry.kind === 'passage') return choosableCards(entry, rules).filter(mine);

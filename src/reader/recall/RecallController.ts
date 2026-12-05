@@ -41,12 +41,13 @@ import { dictionaryName } from '../lookup/DictionaryService';
 import type { ReaderContext } from '../ReaderContext';
 import { getReadingUnits } from '../tts/tts-blocks';
 import { contextAround, type EntryContext } from './entry-context';
-import { newRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
+import { newRecallEntry, ownRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
 import { openRecallEntryEditor } from './RecallEntryEditor';
 import { openRecallEntryView } from './RecallEntryView';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
+import { openNewRecallEntry } from './RecallNewEntry';
 import { openRecallReview } from './RecallReviewDialog';
 import { openRecallMenu } from './recall-menu';
 
@@ -252,6 +253,7 @@ export class RecallController implements RecallAccess {
       remove: (entry) => this.confirmDelete(entry),
       due: this.dueCount(),
       review: () => void this.review(),
+      newEntry: () => this.newEntry(),
       toc: this.host.tocItems ?? [],
       shown: recallShown(this.ctx.app),
       setShown: (on) => setRecallShown(this.ctx.app, on),
@@ -409,18 +411,63 @@ export class RecallController implements RecallAccess {
   private sourceOf(place: RecallPlace): Omit<RecallEntry['source'], 'selectedText'> {
     const doc = place.range.startContainer.ownerDocument;
     const sentence = doc ? sentenceAround(getReadingUnits(doc), place.range) : place.range.toString();
-    // The heading the passage is under, as a note has it. See `toc-entry.ts`.
-    const entry = this.ctx.tocEntryAt(place.cfiRange);
-    const loc = this.ctx.getLocForCfi(place.cfiRange) ?? undefined;
-    const page = this.ctx.pageForCfi(place.cfiRange)?.label;
+    return { ...this.placeAt(place.cfiRange), sentence };
+  }
+
+  /** Where `cfi` is: the place, and the heading, location and page a note carries. */
+  private placeAt(cfi: string): Omit<RecallEntry['source'], 'selectedText' | 'sentence'> {
+    // The heading the place is under, as a note has it. See `toc-entry.ts`.
+    const entry = this.ctx.tocEntryAt(cfi);
+    const loc = this.ctx.getLocForCfi(cfi) ?? undefined;
+    const page = this.ctx.pageForCfi(cfi)?.label;
     return {
-      cfiRange: place.cfiRange,
-      sentence,
+      cfiRange: cfi,
       ...(entry?.label ? { chapter: entry.label } : {}),
       ...(entry?.href ? { chapterHref: entry.href } : {}),
       ...(loc !== undefined ? { loc } : {}),
       ...(page ? { page } : {}),
     };
+  }
+
+  /**
+   * **New entry**: the new-entry editor, for an entry made from scratch at the page the reader is on. A word already
+   * in the list is not made again: its entry opens instead, with a Notice saying so.
+   */
+  newEntry(): void {
+    const book = this.ctx.currentFile;
+    const cfi = this.ctx.lastLocationCfi;
+    if (!book || !cfi) return;
+    openNewRecallEntry(this.ctx, {
+      dictionaryLabel: (id) => this.dictionaryLabel(id),
+      lookUp: async (word) => {
+        const hits = hitsOf(await this.define(word));
+        return {
+          headword: hits[0]?.headword,
+          senses: hits.flatMap((h) => h.senses.map((s) => ({ dictionary: h.dictionary, ...s }))),
+        };
+      },
+      save: async (draft) => {
+        const entry = ownRecallEntry(draft, this.placeAt(cfi), crypto.randomUUID(), Date.now());
+        const state = (await this.current())?.state ?? this.state;
+        const same =
+          entry.kind === 'term'
+            ? findSame(state.entries, {
+                kind: 'term',
+                headword: entry.headword,
+                selectedText: entry.text,
+                cfiRange: cfi,
+              })
+            : null;
+        if (same) {
+          new Notice(t('recall.already_in_list', { text: same.text }));
+          window.setTimeout(() => this.openEntry(same, () => {}), 0);
+          return;
+        }
+        this.setState(await saveRecallEntry(this.ctx.app, book, entry));
+        this.ctx.debug(`recall: made "${entry.text}" (${entry.kind}) from scratch`, 'annot');
+      },
+      failed: (err) => this.saveFailed(err),
+    });
   }
 
   /**

@@ -58,6 +58,45 @@ export function newRecallEntry(n: NewRecallEntry): RecallEntry {
   };
 }
 
+/** What the reader wrote in the new-entry editor, for an entry made from scratch. */
+export interface OwnDraft {
+  kind: 'term' | 'card';
+  /** The word or phrase, or the question. */
+  text: string;
+  /** The reader's own definition, or the answer. */
+  notes: string;
+  /** The dictionary form that answered **Look up**, lower-cased, when one did and the word was not changed since. */
+  headword?: string;
+  /** The senses the reader kept from **Look up**. */
+  senses: RecallSense[];
+}
+
+/**
+ * An entry made from scratch, at the page the reader was on. **Marked `own`**, with no selected words and no sentence,
+ * so nothing in the book is marked as its saved place, and its place is named as where it was made.
+ */
+export function ownRecallEntry(
+  draft: OwnDraft,
+  page: Omit<RecallSource, 'selectedText' | 'sentence'>,
+  id: string,
+  now: number
+): RecallEntry {
+  const text = draft.text.trim().replace(/\s+/g, ' ');
+  const notes = draft.notes.trim();
+  const term = draft.kind === 'term';
+  return {
+    id,
+    text: term && draft.headword ? draft.headword : text,
+    kind: draft.kind,
+    ...(term && draft.headword ? { headword: draft.headword } : {}),
+    own: true,
+    source: { ...page, selectedText: '', sentence: '' },
+    senses: term ? draft.senses : [],
+    ...(notes ? { notes } : {}),
+    createdAt: now,
+  };
+}
+
 /**
  * The sentence or sentences holding `range`, found as Select sentence and listening find them. A selection that
  * spans sentences keeps all of them. Falls back to the selection itself when it is in no sentence the book's text

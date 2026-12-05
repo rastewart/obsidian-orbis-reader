@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { newRecallEntry, type RecallHit, sentenceAround } from '../reader/recall/new-entry';
+import { newRecallEntry, ownRecallEntry, type RecallHit, sentenceAround } from '../reader/recall/new-entry';
+import { rowDetail } from '../reader/recall/RecallListPane';
 import { getReadingUnits } from '../reader/tts/tts-blocks';
+import { cardsFor } from '../recall/cards';
+import { findSame } from '../recall/recall-entry';
+import { searchKey } from '../recall/recall-index';
 
 const source = { cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:7)', sentence: 'He ran on.', chapter: 'One', loc: 12 };
 const webster: RecallHit = { dictionary: 'webster', headword: 'run', senses: [{ text: 'To move swiftly.' }] };
@@ -80,5 +84,56 @@ describe('sentenceAround', () => {
     const d = doc('<p>It was cold. He remained obdurate. Then he left.</p>');
     const range = rangeOver(d, 'obdurate. Then');
     expect(sentenceAround(getReadingUnits(d), range)).toBe('He remained obdurate. Then he left.');
+  });
+});
+
+describe('an entry made from scratch', () => {
+  const page = { cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:5)', chapter: 'One', page: '12' };
+
+  it('is a question and answer, the question its text and the answer its notes, at the page', () => {
+    const entry = ownRecallEntry(
+      { kind: 'card', text: '  Why did  Esker leave? ', notes: ' To paint. ', senses: [] },
+      page,
+      'e',
+      5
+    );
+    expect(entry).toEqual({
+      id: 'e',
+      text: 'Why did Esker leave?',
+      kind: 'card',
+      own: true,
+      source: { ...page, selectedText: '', sentence: '' },
+      senses: [],
+      notes: 'To paint.',
+      createdAt: 5,
+    });
+    expect(cardsFor(entry)).toEqual(['answer']);
+    expect(cardsFor({ ...entry, notes: undefined })).toEqual([]);
+    expect(searchKey(entry)).toBeNull();
+    expect(rowDetail(entry)).toEqual({ text: 'To paint.', missing: false });
+    expect(rowDetail({ ...entry, notes: undefined })).toEqual({ text: 'Add an answer to review this', missing: true });
+  });
+
+  it('is a word in its dictionary form when Look up found one, with the senses kept, and no Fill in the blank', () => {
+    const entry = ownRecallEntry(
+      {
+        kind: 'term',
+        text: 'Weirs',
+        notes: '',
+        headword: 'weir',
+        senses: [{ dictionary: 'wordnet', text: 'a low dam' }],
+      },
+      page,
+      'w',
+      5
+    );
+    expect(entry.text).toBe('weir');
+    expect(entry.headword).toBe('weir');
+    expect(entry.notes).toBeUndefined();
+    expect(cardsFor(entry)).toEqual(['meaning', 'reverse']);
+    expect(searchKey(entry)).toBe('h:weir');
+    expect(findSame([entry], { kind: 'term', headword: 'weir', selectedText: 'weirs', cfiRange: page.cfiRange })).toBe(
+      entry
+    );
   });
 });

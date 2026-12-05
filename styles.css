@@ -10165,6 +10165,27 @@ body.orbis-inset-debug .orbis-focus-progress {
   font-size: var(--font-ui-small);
   color: var(--text-muted);
 }
+/* New entry, at the end of the row. */
+.orbis-recall-new {
+  margin-left: auto;
+}
+/* The new-entry editor: the two kinds side by side, then the word with Look up beside it. */
+.orbis-recall-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+}
+.orbis-recall-kind-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-semibold);
+}
+.orbis-recall-word {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 
 /* Over the book and the page-arrow strips beside it, for the bars beside recall passages, as the note icons' layer is. */
 .orbis-recall-layer {

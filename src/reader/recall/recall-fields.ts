@@ -30,6 +30,7 @@ export const CARD_NAMES: Record<RecallCard, Parameters<typeof t>[0]> = {
   choice: 'recall.prompt_choice',
   question: 'recall.prompt_question',
   hidden: 'recall.prompt_hidden',
+  answer: 'recall.prompt_answer',
 };
 
 /** A labelled field. */
@@ -92,10 +93,11 @@ export function savedFrom(box: HTMLElement, entry: RecallEntry, goTo?: () => voi
     .filter(Boolean)
     .join(' · ');
   const sentence = entry.source.sentence;
-  const quoted = entry.kind !== 'passage' || sentence.replace(/\s+/g, ' ').trim() !== entry.text;
+  // An entry made from scratch has no sentence: its place is the page it was made at.
+  const quoted = !entry.own && (entry.kind !== 'passage' || sentence.replace(/\s+/g, ' ').trim() !== entry.text);
   // Nothing to say: a passage that is its own sentence, with no place to name, in the editor.
   if (!where && !quoted && !goTo) return;
-  const source = field(box, t('recall.field_saved_from')).wrap;
+  const source = field(box, t(entry.own ? 'recall.field_made_at' : 'recall.field_saved_from')).wrap;
   const row = source.createDiv({ cls: 'orbis-recall-source-row' });
   // Without a place to name, the sentence takes its line, beside Go to.
   if (where) row.createSpan({ text: where });

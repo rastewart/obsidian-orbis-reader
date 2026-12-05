@@ -26,6 +26,19 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
+  // **New recall entry**: an entry made from scratch, at the page the reader is on, as the Recall list tab's New entry
+  // makes. Offered whenever a book is open.
+  plugin.addCommand({
+    id: 'orbis-new-recall-entry',
+    name: t('command_palette.new_recall_entry'),
+    checkCallback: (checking) => {
+      const view = plugin.getActiveView();
+      if (!view) return false;
+      if (!checking) view.recallList.newEntry();
+      return true;
+    },
+  });
+
   // The switch the Recall list tab's checkbox and the Look-up settings page flip. For every book on this device.
   plugin.addCommand({
     id: 'orbis-toggle-recall-entries',

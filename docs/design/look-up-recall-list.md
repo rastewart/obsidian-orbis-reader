@@ -223,6 +223,31 @@ reader chooses. An unchecked sense is dropped when the editor is saved, and the 
 dictionaries when this device has them. WordNet often has five or more senses for a word, and Webster's entries can
 be long. Keeping them all would make the recall files large for nothing.
 
+### From scratch
+
+Decided and built 2026-12-05. A reader may want to remember something the book prompted without its words being the
+thing to remember: a question about the plot, a fact, a word they thought of. **New entry**, beside **Review** in the
+Recall list tab, and the command **New recall entry**, open the new-entry editor (`RecallNewEntry.ts`).
+
+- **Two kinds, chosen at the top of the editor.** **Word or phrase**: its words, **Look up** to fill its definitions
+  from the dictionaries, all checked, and the reader's own definition. It takes the word cards, apart from **Fill in
+  the blank**, which has no sentence. **Question and answer**: the reader's question, the front, and answer, the back.
+  It has one card, *Question and answer*. What was typed in each kind is kept while the reader switches between them.
+- **Made at the page the reader is on**: the reader's current place, with the chapter, location and page a note
+  carries. It is listed under that chapter, its row goes there, and **Show in context** shows that page's paragraph,
+  which is often what prompted it. The entry view and the editor name it as **Made at**, with no sentence quoted.
+- **Marked `own`**, with no selected words and no sentence, so nothing in the book is marked as its saved place. An own
+  word is still searched for, so the count, **Find all** and the dots in the book work if the book has it.
+- **Nothing is saved until Save**, and a click outside does not close the editor. **Save** is refused, with the field
+  focused, while the word or the question is empty. A question without an answer is kept but not reviewed, and its row
+  says *Add an answer to review this*.
+- **A word already in the list is not made again.** Its entry opens instead, with a Notice saying so, as selecting
+  the same word in the book opens it.
+- **Questions and answers are a third section** of the Recall list tab and the Choose list, shown once there is one,
+  since most lists are of the book's own words.
+- **An older version skips a question and answer**, as it skips any kind of entry it does not know. It does not show
+  it, and nothing else is lost. An own word is a word to it.
+
 ### Not adding automatically
 
 **Every entry is added by the reader**, with the Look-up button or the command. An earlier version of this design had
@@ -424,8 +449,8 @@ interface RecallEntry {
   id: string;
   /** The words on the card, which are the dictionary form, the selection, or what the reader typed. */
   text: string;
-  /** A word or phrase, or a passage, decided when the entry is made. */
-  kind: 'term' | 'passage';
+  /** A word or phrase, a passage, or a question and answer the reader wrote, decided when the entry is made. */
+  kind: 'term' | 'passage' | 'card';
   /** The dictionary form that answered, lower-cased. Absent when no dictionary answered. */
   headword?: string;
   /** The reader's question, for a passage, which is not its own prompt. */
@@ -442,6 +467,8 @@ interface RecallEntry {
   sentences?: { cfi: string; sentence: string; words: string }[];
   /** For a passage, the places of the words hidden on a Hidden words card, among its words split at spaces. */
   hidden?: number[];
+  /** Made from scratch, at a page, not from selected words. See "From scratch". */
+  own?: true;
   createdAt: number;
 }
 
@@ -581,7 +608,8 @@ is the switch for showing entries in the book, then a **Review** button with how
 opens the review's start page (see [Reviewing when the reader likes](#reviewing-when-the-reader-likes)). Below them are
 the book's entries:
 
-- **In two sections, Words and phrases and Passages**, each collapsible with a count, as the Annotations tab's
+- **In two sections, Words and phrases and Passages**, and a third, **Questions and answers**, once the reader has
+  made one (see [From scratch](#from-scratch)), each collapsible with a count, as the Annotations tab's
   Bookmarks, Passage selections and Notes are. A word is reviewed by its definition and a passage by its question, so
   the two read differently down one list. A book with no entries shows a line saying how to add one instead.
 - **In the order they appear in the book, under a header for each chapter**, as the Annotations tab's marks are.
@@ -968,6 +996,7 @@ All from what the entry already holds, with no AI. Each is built.
 | **Choice** | *Multiple choice* | The entry and four meanings, one of them right | Right or wrong, then the senses | It has a definition, and the book has at least three other entries with one |
 | **Question** | *Passage recall* | The reader's question | The passage, then the reader's own text | It has a question, which only a passage is given |
 | **Hidden words** | *Hidden words* | The passage with the words the reader chose as gaps | The passage whole, those words marked, then the reader's own text | It is a passage with words chosen to hide |
+| **Answer** | *Question and answer* | The reader's question | The reader's answer | It is a question and answer made from scratch, with both |
 
 - **The Blank card is the best of them.** It asks about the words in a sentence from the book, and it costs the
   reader nothing to make:
@@ -1077,6 +1106,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 
 | Command | When it is offered |
 |---|---|
+| **New recall entry** | A book is open. It opens the new-entry editor at the page the reader is on |
 | **Add or edit recall entry for selection** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
 | **Open Recall list tab** | A book is open |
 | **Toggle recall entries in the book** | A book is open |
@@ -1125,6 +1155,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
 | Viewing and editing an entry | A read-only view with **Go to**, **Find all**, **Edit** and **Delete**, which closes on a click outside, and an editor with **Save** and **Cancel** and nothing that leaves, decided 2026-12-03 | As notes have it. Go to and Find all in the editor lost what was typed, then saved it without a word. One dialog that saved on closing, with **Done**, was considered |
+| Entries made from scratch | A word or phrase, or a question and answer, made at the page the reader is on, from **New entry** or a command, decided 2026-12-05 | Entries had to start from selected words, and a reader may want to remember what the book prompted rather than its words. With no place at all, an entry could not be listed by chapter or shown in context |
 | Hidden-words card | A second card for a passage, the words tapped one at a time in the editor, decided 2026-12-05 | The Question field gave passages a card first |
 | Choice card | Wrong meanings from the same book, offered with three other entries defined, then the four answers, decided 2026-12-05 | Marking it right or wrong alone, as first proposed, would lose how well the reader knew it |
 | The same kind of card after Forgot | Deferred, 2026-12-05 | Forgot already brings the entry back the next day, and it would be one more setting |

@@ -642,6 +642,38 @@ function pressHideWord(word: string): string[] {
   ).map((w) => w.textContent ?? '');
 }
 
+/**
+ * Fills the new-entry editor on top: picks the kind named `kind`, then the word or question, and the definition or
+ * answer. Says whether the fields were there.
+ */
+function fillNewEntry(kind: string, first: string, second: string): boolean {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const top = popups[popups.length - 1];
+  const choice = Array.from(top?.querySelectorAll<HTMLElement>('.orbis-recall-kind-choice') ?? []).find(
+    (l) => (l.textContent ?? '').trim() === kind
+  );
+  choice?.querySelector('input')?.click();
+  const shown = <T extends HTMLElement>(sel: string): T[] =>
+    Array.from(top?.querySelectorAll<T>(sel) ?? []).filter((el) => el.offsetParent !== null);
+  const set = (el: HTMLInputElement | HTMLTextAreaElement | undefined, value: string): boolean => {
+    if (!el) return false;
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  };
+  const boxes = shown<HTMLTextAreaElement>('textarea');
+  if (kind === 'Word or phrase')
+    return set(shown<HTMLInputElement>('input.orbis-recall-word')[0], first) && set(boxes[0], second);
+  return set(boxes[0], first) && set(boxes[1], second);
+}
+
+/** Presses the Recall list tab's New entry. */
+function pressNewEntry(): boolean {
+  const button = document.querySelector<HTMLButtonElement>('#orbis-panel-pane-recall .orbis-recall-new');
+  button?.click();
+  return !!button;
+}
+
 export const recallTests: E2eTest[] = [
   {
     name: "a review starts from a page of choices, shows each entry's next card, takes the answers by button or key or a skip, and remembers what was chosen",
@@ -1347,6 +1379,67 @@ export const recallTests: E2eTest[] = [
         JSON.stringify(kept) === JSON.stringify([{ card: 'choice', result: 'again' }]),
         `the saved reviews were ${JSON.stringify(kept)}`
       );
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'an entry made from scratch, a question and answer or a word, is made at the page and reviewed',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(openBook, BOOK, 20000);
+      await page.run(goToSectionWith, 'Nobody in Marrowgate');
+      await sleep(800);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'New entry', 5000);
+
+      // New entry, from the empty tab: a question and answer.
+      expect(await page.run(pressNewEntry), 'no New entry in the empty tab');
+      await page.run(dialogLinesUntil, '^New recall entry$', 3000);
+      expect(
+        await page.run(fillNewEntry, 'Question and answer', 'Who left the lantern?', 'Una, by the gate'),
+        'no question and answer fields'
+      );
+      expect(await page.run(pressInDialog, 'Save'), 'no Save in the new-entry editor');
+      const tab = await page.run(navigatorTabLines, 'recall', 'Questions and answers', 5000);
+      const at = tab.indexOf('Questions and answers');
+      expect(
+        at > 0 && tab.includes('Who left the lantern?') && tab.includes('Una, by the gate'),
+        `the tab showed ${JSON.stringify(tab)}`
+      );
+
+      // The command: a word with the reader's own definition, as this vault has no dictionaries.
+      await page.run(runCommand, 'orbis-reader:orbis-new-recall-entry');
+      await page.run(dialogLinesUntil, '^New recall entry$', 3000);
+      expect(await page.run(fillNewEntry, 'Word or phrase', 'Weir', 'A low dam across a river'), 'no word fields');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save for the word');
+      const words = await page.run(navigatorTabLines, 'recall', 'Weir', 5000);
+      expect(words.includes('A low dam across a river'), `the tab then showed ${JSON.stringify(words)}`);
+
+      // The word again: not made twice, its entry opens, made at the page.
+      await page.run(runCommand, 'orbis-reader:orbis-new-recall-entry');
+      await page.run(dialogLinesUntil, '^New recall entry$', 3000);
+      await page.run(fillNewEntry, 'Word or phrase', 'weir', 'again');
+      await page.run(pressInDialog, 'Save');
+      const view = await page.run(dialogLinesUntil, '^Made at$', 3000);
+      expect(view[0] === 'Recall entry' && view.includes('Weir'), `the second Weir opened ${JSON.stringify(view)}`);
+      await dismissDialogs(page);
+
+      // Reviewed: the question, then the answer.
+      await page.run(forgetChosen, BOOK);
+      expect(await page.run(pressReview), 'no Review button');
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      await page.run(pressChoice, 'All entries');
+      const front = await page.run(dialogLinesUntil, '^Question and answer$', 3000);
+      expect(
+        front.includes('Who left the lantern?') && !front.includes('Una, by the gate'),
+        `the card showed ${JSON.stringify(front)}`
+      );
+      await page.run(keyInDialog, ' ');
+      const back = await page.run(dialogLinesUntil, '^Una, by the gate$', 3000);
+      expect(back.includes('Next review'), `the turned card showed ${JSON.stringify(back)}`);
+      await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
     },

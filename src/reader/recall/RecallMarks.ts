@@ -197,9 +197,12 @@ export class RecallMarks {
     const out: Drawn[] = [];
     for (const entry of this.source.entries()) {
       // A word is drawn everywhere the book was found to have it, and where it was saved until then. A passage is
-      // drawn where it was saved, since it is not searched for.
+      // drawn where it was saved, since it is not searched for. A question and answer has no words in the book, and a
+      // word made from scratch was saved at a page, not at its words, so it is drawn only where it was found.
+      if (entry.kind === 'card') continue;
       const found = entry.kind === 'passage' ? null : this.source.placesOf(entry);
-      const cfis = found?.length ? found.map((p) => p.cfi) : [entry.source.cfiRange];
+      const saved = entry.own ? [] : [entry.source.cfiRange];
+      const cfis = found?.length ? found.map((p) => p.cfi) : saved;
       const ranges: Range[] = [];
       for (const cfi of cfis) {
         const at = this.resolve(cfi);

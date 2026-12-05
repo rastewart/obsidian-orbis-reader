@@ -86,7 +86,7 @@ function usableEntry(item: unknown): item is RecallEntry {
     isObject(item) &&
     typeof item.id === 'string' &&
     typeof item.text === 'string' &&
-    (item.kind === 'term' || item.kind === 'passage') &&
+    (item.kind === 'term' || item.kind === 'passage' || item.kind === 'card') &&
     isObject(item.source) &&
     typeof item.source.cfiRange === 'string'
   );

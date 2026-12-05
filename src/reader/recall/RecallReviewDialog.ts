@@ -28,7 +28,7 @@ import { createOrbisPopup } from '../../ui-utils';
 import { chapterGrouped } from '../saved-sections';
 import type { EntryContext } from './entry-context';
 import type { RecallViewHost } from './RecallEntryView';
-import { bySection } from './RecallListPane';
+import { bySection, RECALL_SECTIONS, sectionTitle } from './RecallListPane';
 import { CARD_NAMES, drawDefinitions, field } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
 import { backIn, rowStatus, statusLines } from './review-status';
@@ -280,11 +280,10 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     const count = bar.createDiv();
     const boxes: HTMLInputElement[] = [];
     const sections = bySection(reviewable);
-    const titles = { terms: t('recall.section_terms'), passages: t('recall.section_passages') };
-    for (const key of ['terms', 'passages'] as const) {
+    for (const key of RECALL_SECTIONS) {
       if (!sections[key].length) continue;
       const section = box.createDiv({ cls: 'orbis-recall-choose-section' });
-      section.createDiv({ cls: 'orbis-recall-choose-title', text: titles[key] });
+      section.createDiv({ cls: 'orbis-recall-choose-title', text: sectionTitle(key) });
       const placeOf = (e: RecallEntry) => ({
         cfi: e.source.cfiRange,
         chapter: e.source.chapter,
@@ -360,6 +359,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       drawOptions(parent, current);
     } else if (card === 'question')
       parent.createDiv({ cls: 'orbis-recall-own orbis-recall-card-big', text: entry.question });
+    else if (card === 'answer') parent.createDiv({ cls: 'orbis-recall-own orbis-recall-card-big', text: entry.text });
     else parent.createDiv({ cls: 'orbis-recall-card-big', text: entry.text });
   };
 
@@ -400,6 +400,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     } else if (card === 'blank') {
       drawSentence(parent, blankOfCard(current), true);
       drawDefinitions(parent, entry, label);
+    } else if (card === 'answer') {
+      parent.createDiv({ cls: 'orbis-recall-own', text: entry.notes ?? '' });
     } else if (entry.kind === 'passage') {
       // In the page's colors, with the bar the book shows beside it, as the entry view shows a passage. On a Hidden
       // words card, the words hidden on the front are marked.

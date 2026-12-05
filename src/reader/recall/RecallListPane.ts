@@ -31,6 +31,8 @@ export interface RecallListActions {
   due: number;
   /** Open the review dialog, on its start page. */
   review(): void;
+  /** Open the editor for a new entry made from scratch, at the page the reader is on. */
+  newEntry(): void;
   /** The book's contents, which name the chapter headers. */
   toc: readonly TocItemLike[];
   /** Is the section under `key` collapsed? Kept by the caller, as the Annotations tab keeps its own. */
@@ -42,8 +44,15 @@ export interface RecallListActions {
   setShown(on: boolean): void;
 }
 
-/** The tab's sections. */
-export type RecallSectionKey = 'terms' | 'passages';
+/** The tab's sections, in their order. */
+export const RECALL_SECTIONS = ['terms', 'passages', 'cards'] as const;
+export type RecallSectionKey = (typeof RECALL_SECTIONS)[number];
+
+/** A section's title. */
+export function sectionTitle(key: RecallSectionKey): string {
+  if (key === 'terms') return t('recall.section_terms');
+  return key === 'passages' ? t('recall.section_passages') : t('recall.section_cards');
+}
 
 /** How much of a long entry or line a row shows. */
 const ROW_CHARS = 100;
@@ -53,13 +62,15 @@ function clip(text: string): string {
 }
 
 /**
- * The entries by section: words and phrases, then passages. **Two lists, not one**, since a word is reviewed by its
- * definition and a passage by its question, and the two read differently down a list.
+ * The entries by section: words and phrases, passages, then questions and answers the reader wrote. **Apart, not one
+ * list**, since a word is reviewed by its definition, a passage by its question and a question by its answer, and they
+ * read differently down a list.
  */
 export function bySection(entries: readonly RecallEntry[]): Record<RecallSectionKey, RecallEntry[]> {
   return {
-    terms: entries.filter((e) => e.kind !== 'passage'),
+    terms: entries.filter((e) => e.kind === 'term'),
     passages: entries.filter((e) => e.kind === 'passage'),
+    cards: entries.filter((e) => e.kind === 'card'),
   };
 }
 
@@ -68,6 +79,10 @@ export function bySection(entries: readonly RecallEntry[]): Record<RecallSection
  * definition for a word. When it has none of them, what it lacks, since without it the entry is not reviewed.
  */
 export function rowDetail(entry: RecallEntry): { text: string; missing: boolean } {
+  if (entry.kind === 'card') {
+    const answer = entry.notes?.trim();
+    return answer ? { text: answer, missing: false } : { text: t('recall.needs_answer'), missing: true };
+  }
   if (entry.kind === 'passage') {
     if (entry.question) return { text: entry.question, missing: false };
     const hidden = hiddenIndexes(entry).length;
@@ -94,14 +109,22 @@ export function renderRecallList(pane: HTMLElement, state: RecallState, actions:
   box.addEventListener('change', () => actions.setShown(box.checked));
   show.createSpan({ text: t('recall.show_in_book') });
 
-  // An empty list says how to start one. Once there is an entry, both sections show, as the Annotations tab's do.
+  /** **New entry**, made from scratch at the page the reader is on, at the end of the row above the entries. */
+  const newButton = (row: HTMLElement): void => {
+    const btn = row.createEl('button', { cls: 'orbis-recall-new', text: t('recall.new_entry') });
+    btn.addEventListener('click', () => actions.newEntry());
+  };
+
+  // An empty list says how to start one, and offers New entry. Once there is an entry, the sections show, as the
+  // Annotations tab's do.
   if (!state.entries.length) {
     pane.createDiv({ cls: 'orbis-saved-empty', text: t('recall.list_empty') });
+    newButton(pane.createDiv({ cls: 'orbis-recall-review-row' }));
     return;
   }
 
   // **Review**, above the entries, with how many are due. Never disabled, since a review can be of every entry or the
-  // ones the reader chooses, due or not. The dialog opens on a page to choose which.
+  // ones the reader chooses, due or not. The dialog opens on a page to choose which. New entry at the other end.
   const reviewRow = pane.createDiv({ cls: 'orbis-recall-review-row' });
   const reviewBtn = reviewRow.createEl('button', { cls: 'mod-cta', text: t('recall.review') });
   reviewBtn.addEventListener('click', () => actions.review());
@@ -109,16 +132,15 @@ export function renderRecallList(pane: HTMLElement, state: RecallState, actions:
     cls: 'orbis-recall-review-due',
     text: actions.due ? t('recall.review_due', { n: String(actions.due) }) : t('recall.review_none_due'),
   });
+  newButton(reviewRow);
 
   const sections = bySection(state.entries);
-  const titles: Record<RecallSectionKey, string> = {
-    terms: t('recall.section_terms'),
-    passages: t('recall.section_passages'),
-  };
-  for (const key of ['terms', 'passages'] as const) {
+  for (const key of RECALL_SECTIONS) {
     const entries = sections[key];
+    // Questions and answers only once there is one: most lists are of the book's own words.
+    if (key === 'cards' && !entries.length) continue;
     const section = {
-      title: titles[key],
+      title: sectionTitle(key),
       count: entries.length,
       collapsed: actions.collapsed(key),
       toggle: () => actions.toggle(key),

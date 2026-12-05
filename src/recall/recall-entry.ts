@@ -16,7 +16,7 @@ export interface RecallEntry {
   /** The words on the card, which are the dictionary form, the selection, or what the reader typed. */
   text: string;
   /**
-   * A word or phrase, or a passage, fixed when the entry is made.
+   * A word or phrase, a passage, or a question and answer the reader wrote, fixed when the entry is made.
    *
    * **Stored, not worked out from the words each time.** A passage is longer than any dictionary headword, and a
    * later dictionary with longer headwords would otherwise turn a saved passage into a phrase, changing how it is
@@ -31,8 +31,13 @@ export interface RecallEntry {
   source: RecallSource;
   /** The senses the reader kept, copied from the dictionaries. */
   senses: RecallSense[];
-  /** The reader's own text, as Markdown. */
+  /** The reader's own text, as Markdown. A question and answer's answer. */
   notes?: string;
+  /**
+   * Made from scratch, not from words selected in the book. Its `source` is the page the reader was on, with no
+   * selected words or sentence, so nothing in the book is marked as its saved place. See `ownSource`.
+   */
+  own?: true;
   /**
    * The kinds of card the reader chose for this entry in the editor, of those the settings allow. Absent when the
    * entry takes every kind the settings allow, so a kind turned on later reaches it. See `cardsFor`.
@@ -51,7 +56,12 @@ export interface RecallEntry {
   createdAt: number;
 }
 
-export type RecallKind = 'term' | 'passage';
+/**
+ * - **term**: a word or phrase, its `text`, with definitions.
+ * - **passage**: a passage from the book, its `text`, reviewed by a question or hidden words.
+ * - **card**: a question and answer the reader wrote, the question its `text` and the answer its `notes`.
+ */
+export type RecallKind = 'term' | 'passage' | 'card';
 
 export interface RecallSource {
   cfiRange: string;
@@ -81,7 +91,7 @@ export interface RecallReview {
   result: RecallResult;
 }
 
-export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question' | 'hidden';
+export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question' | 'hidden' | 'answer';
 export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
 
 /**
