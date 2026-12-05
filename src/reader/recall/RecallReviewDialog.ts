@@ -22,7 +22,6 @@ import {
 import { type ChoiceOptions, choiceOptions } from '../../recall/choice';
 import { hiddenParts } from '../../recall/hidden-words';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../../recall/recall-entry';
-import type { ReviewChoice } from '../../recall/recall-settings';
 import { daysAfter, type RecallStatus, statusOf } from '../../recall/schedule';
 import type { TocItemLike } from '../../toc-utils';
 import { createOrbisPopup } from '../../ui-utils';
@@ -59,8 +58,6 @@ export interface RecallReviewDeps {
   /** Does the book let **Fill in the blank** take sentences from anywhere in it? Its own setting, and keeping it. */
   anywhere: boolean;
   setAnywhere(on: boolean): void;
-  /** The choices the start page offers, in its order. At least one. */
-  choices: readonly ReviewChoice[];
   /** The book's contents, which name the chapters in the Choose list. */
   toc: readonly TocItemLike[];
   /** The name a reader would know a dictionary by, from its id. */
@@ -208,7 +205,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   };
 
   /**
-   * The start page: **Due now**, **All entries** and **Choose**. `finished` is set when it comes back at the end of a
+   * The start page: **Due today**, **All entries** and **Choose**, always all three. `finished` is set when it comes back at the end of a
    * review, which it then says, with how many were answered.
    */
   const paintStart = (finished = false): void => {
@@ -225,21 +222,14 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       }
     }
     const choices = page.createDiv({ cls: 'orbis-recall-choices' });
-    const offered = new Set(deps.choices);
     const buttons: HTMLButtonElement[] = [];
-    if (offered.has('due')) {
-      // Due today only when something is. The line in its place says so, so the page keeps its shape.
-      const due = dueEntries(deps.entries, reviews, Date.now(), rules);
-      if (due.length) buttons.push(choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due)));
-      else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
-    }
-    if (offered.has('all')) {
-      const all = () => begin(inDueOrder(reviewable, reviews, rules));
-      buttons.push(choice(choices, t('recall.start_all'), entriesCount(reviewable.length), all));
-    }
-    if (offered.has('choose')) {
-      buttons.push(choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), paintChoose));
-    }
+    // Due today only when something is. The line in its place says so, so the page keeps its shape.
+    const due = dueEntries(deps.entries, reviews, Date.now(), rules);
+    if (due.length) buttons.push(choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due)));
+    else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
+    const all = () => begin(inDueOrder(reviewable, reviews, rules));
+    buttons.push(choice(choices, t('recall.start_all'), entriesCount(reviewable.length), all));
+    buttons.push(choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), paintChoose));
     // Where Fill in the blank takes its sentences from, for this book, under the choices it changes. Only when the
     // card is on and a word or phrase could use it.
     if (rules.allowed('blank') && deps.entries.some((e) => e.kind === 'term')) {
@@ -257,22 +247,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     }
     const first = buttons[0];
     if (first) focusLater(first);
-  };
-
-  /**
-   * Where the dialog opens. **With one choice offered, that choice**, with no page to choose from: the reader turned
-   * the others off to go straight in. Due today with nothing due opens the start page, which says so. The start page
-   * comes back at the end either way.
-   */
-  const open = (): void => {
-    const only = deps.choices.length === 1 ? deps.choices[0] : null;
-    if (only === 'all' && reviewable.length) begin(inDueOrder(reviewable, reviews, rules));
-    else if (only === 'choose') paintChoose();
-    else if (only === 'due') {
-      const due = dueEntries(deps.entries, reviews, Date.now(), rules);
-      if (due.length) begin(due);
-      else paintStart();
-    } else paintStart();
   };
 
   /**
@@ -619,6 +593,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     });
   };
 
-  open();
+  paintStart();
   return close;
 }

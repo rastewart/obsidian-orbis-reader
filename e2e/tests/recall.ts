@@ -293,8 +293,8 @@ function forgetChosen(bookPath: string): void {
   app.saveLocalStorage(`orbis-recall-chosen:${bookPath}`, null);
 }
 
-/** Sets the recall review's synced settings: which kinds of card it shows and which choices it offers. */
-async function setRecallSettings(cards: unknown[], choices: unknown[]): Promise<void> {
+/** Sets the recall review's synced setting: which kinds of card it shows. */
+async function setRecallSettings(cards: unknown[]): Promise<void> {
   const app = (
     window as unknown as {
       app: {
@@ -304,7 +304,6 @@ async function setRecallSettings(cards: unknown[], choices: unknown[]): Promise<
   ).app;
   const plugin = app.plugins.plugins['orbis-reader'];
   plugin.settings.recallCards = cards;
-  plugin.settings.recallReviewChoices = choices;
   await plugin.saveSettings();
 }
 
@@ -796,21 +795,20 @@ export const recallTests: E2eTest[] = [
         `after the review the tab showed ${JSON.stringify(after)}`
       );
 
-      // With All entries the only choice, Review goes straight to the first card. With Fill in the blank turned off, the
-      // word's next card after Definition is Word from definition.
-      await page.run(
-        setRecallSettings,
-        [{ id: 'blank', visible: false }],
-        [
-          { id: 'due', visible: false },
-          { id: 'choose', visible: false },
-        ]
+      // With Fill in the blank turned off, the word's next card after Definition is Word from definition, and the start
+      // page has no checkbox for its sentences.
+      await page.run(setRecallSettings, [{ id: 'blank', visible: false }]);
+      expect(await page.run(pressReview), 'no Review button to press');
+      const noBlank = await page.run(dialogLinesUntil, '^All entries$', 5000);
+      expect(
+        !noBlank.some((l) => l.startsWith('Fill in the blank uses')),
+        `with Fill in the blank off, the start page showed ${JSON.stringify(noBlank)}`
       );
-      expect(await page.run(pressReview), 'no Review button to press with one choice');
+      await page.run(pressChoice, 'All entries');
       const straight = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
       expect(
-        straight.includes('Word from definition') && !straight.includes('Choose'),
-        `with one choice, Review showed ${JSON.stringify(straight)}`
+        straight.includes('Word from definition'),
+        `with Fill in the blank off, Review showed ${JSON.stringify(straight)}`
       );
       // Show in context opens the paragraph over the card, with nothing that leaves for the book, and closing it goes
       // back to the card.
@@ -826,7 +824,7 @@ export const recallTests: E2eTest[] = [
       const backToCard = await page.run(dialogLinesUntil, '^1 of 2$', 3000);
       expect(backToCard.includes('Word from definition'), `closing the context showed ${JSON.stringify(backToCard)}`);
       expect(await page.run(closeDialog), 'no × on the review');
-      await page.run(setRecallSettings, [], []);
+      await page.run(setRecallSettings, []);
 
       // The editor's Cards: every kind the word can make, all checked. Definition alone, saved, is what it opens with.
       expect(await page.run(openRow, 'weathered'), 'no weathered row to open');

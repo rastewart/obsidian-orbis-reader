@@ -109,8 +109,8 @@ Look-up                                                              [imperative
    ── Web search ──          destinations, add/edit/delete/reorder  [our own list]
 
 Recall list
-   ── Review choices ──      due today · all entries · choose   (one stays on)
-   ── Card types ──          definition · fill in the blank · word from definition   (one stays on)
+   ── Card types ──          definition · fill in the blank · word from definition · multiple choice
+                             passage recall · hidden words   (one stays on in each group)
 
 Library dashboards
    show the library · title-note folder · covers · status · uncataloged notice
@@ -148,8 +148,8 @@ for. `confirmDeleteNote` stays on Reading behavior: it guards deleting the note 
 question about how careful a tap should be rather than about the marks you curate.
 
 **Recall list is a page of its own, after Look-up**, decided 2026-12-05. Recall list entries are made from Look-up,
-but reviewing them is a different activity from looking a word up, and its settings (the review choices, the card
-types, and later the review schedule and saved sets) would have made Look-up long and mixed the dictionary with
+but reviewing them is a different activity from looking a word up, and its settings (the card types, and later the
+review schedule and saved sets) would have made Look-up long and mixed the dictionary with
 reviewing. **Show recall entries** is on Reading behavior instead, beside the other things the page shows while you read, and
 stays on each device.
 

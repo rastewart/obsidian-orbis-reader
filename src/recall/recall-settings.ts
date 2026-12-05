@@ -1,5 +1,5 @@
-// The recall review's settings: which kinds of card it shows and which choices its start page offers. Both are on/off
-// lists in the synced settings, for every book, and both keep at least one member on.
+// The recall review's setting: which kinds of card it shows. An on/off list in the synced settings, for every book,
+// that keeps at least one kind on for a word and one for a passage.
 //
 // Pure, so the rules are tests. See docs/design/look-up-recall-list.md, Choosing the cards and the choices.
 
@@ -17,10 +17,6 @@ export const CHOOSABLE_CARDS: readonly RecallCard[] = [...TERM_CARDS, ...PASSAGE
 
 /** The kinds in groups that each keep at least one on: a word's, and a passage's. */
 export const CARD_GROUPS: readonly (readonly RecallCard[])[] = [TERM_CARDS, PASSAGE_CARDS];
-
-/** The start page's choices, in its order. */
-export const REVIEW_CHOICES = ['due', 'all', 'choose'] as const;
-export type ReviewChoice = (typeof REVIEW_CHOICES)[number];
 
 /** A stored on/off list, with anything that is not a member left out. Not a list at all reads as none set: all on. */
 export function recallToggles(stored: unknown): RecallToggle[] {
@@ -47,10 +43,4 @@ export function cardsAllowed(list: readonly RecallToggle[] | undefined): (card: 
     if (!group) return true;
     return isOn(list, card) || !group.some((c) => isOn(list, c));
   };
-}
-
-/** The choices the start page offers, in its order. Every one, if the settings turn them all off. */
-export function choicesOffered(list: readonly RecallToggle[] | undefined): ReviewChoice[] {
-  const on = REVIEW_CHOICES.filter((c) => isOn(list, c));
-  return on.length ? on : [...REVIEW_CHOICES];
 }

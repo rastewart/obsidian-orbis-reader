@@ -21,7 +21,7 @@ import {
   rangeWithin,
 } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
-import { cardsAllowed, choicesOffered } from '../../recall/recall-settings';
+import { cardsAllowed } from '../../recall/recall-settings';
 import {
   addRecallReviews,
   deleteRecallEntry,
@@ -138,8 +138,8 @@ export class RecallController implements RecallAccess {
     private readonly search: PlaceFinder,
     /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
     private readonly notes: () => readonly Note[],
-    /** The review's settings: which kinds of card it shows and which choices it offers. */
-    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallReviewChoices'>
+    /** The review's setting: which kinds of card it shows. */
+    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards'>
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
@@ -309,7 +309,6 @@ export class RecallController implements RecallAccess {
           (err: unknown) => this.saveFailed(err)
         );
       },
-      choices: choicesOffered(this.settings().recallReviewChoices),
       toc: this.host.tocItems ?? [],
       dictionaryLabel: (id) => this.dictionaryLabel(id),
       save: (answers) => {

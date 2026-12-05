@@ -16,12 +16,9 @@ function toggles(settings: OrbisPluginSettings): { key: string; desc: string; lo
 }
 
 describe('the Recall list settings page', () => {
-  it("has a toggle for each review choice and each kind of card, a word's then a passage's, all on and none locked", () => {
+  it("has a toggle for each kind of card, a word's then a passage's, all on and none locked", () => {
     const rows = toggles({ ...DEFAULT_PLUGIN_SETTINGS });
     expect(rows.map((r) => r.key)).toEqual([
-      'recallReviewChoices.due',
-      'recallReviewChoices.all',
-      'recallReviewChoices.choose',
       'recallCards.meaning',
       'recallCards.blank',
       'recallCards.reverse',
@@ -35,10 +32,6 @@ describe('the Recall list settings page', () => {
   it('locks the last one on in each group, and says why', () => {
     const rows = toggles({
       ...DEFAULT_PLUGIN_SETTINGS,
-      recallReviewChoices: [
-        { id: 'due', visible: false },
-        { id: 'choose', visible: false },
-      ],
       recallCards: [
         { id: 'meaning', visible: false },
         { id: 'blank', visible: false },
@@ -47,11 +40,7 @@ describe('the Recall list settings page', () => {
       ],
     });
     const locked = rows.filter((r) => r.locked);
-    expect(locked.map((r) => r.key)).toEqual(['recallReviewChoices.all', 'recallCards.reverse', 'recallCards.hidden']);
-    expect(locked.map((r) => r.desc)).toEqual([
-      'At least one choice stays on.',
-      'At least one card type stays on.',
-      'At least one card type stays on.',
-    ]);
+    expect(locked.map((r) => r.key)).toEqual(['recallCards.reverse', 'recallCards.hidden']);
+    expect(locked.map((r) => r.desc)).toEqual(['At least one card type stays on.', 'At least one card type stays on.']);
   });
 });

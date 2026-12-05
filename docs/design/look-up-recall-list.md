@@ -839,9 +839,9 @@ dialog on a start page with three choices:
 
 ### Choosing the cards and the choices
 
-Decided 2026-12-05. The reader may not like a kind of card, may want fewer for one entry, or may only ever review
-everything. The settings are on a **Recall list** settings page of their own, after Look-up, for every book, and
-shared with the reader's other devices (`recall-settings.ts`, `settings-recall.ts`).
+Decided 2026-12-05. The reader may not like a kind of card, or may want fewer for one entry. The settings are on a
+**Recall list** settings page of their own, after Look-up, for every book, and shared with the reader's other devices
+(`recall-settings.ts`, `settings-recall.ts`).
 
 - **Card types**, in two groups, each on or off. For a word or phrase, **Definition**, **Fill in the blank**, **Word
   from definition** and **Multiple choice**. For a passage, **Passage recall** and **Hidden words**, added 2026-12-05. At least one in
@@ -854,11 +854,13 @@ shared with the reader's other devices (`recall-settings.ts`, `settings-recall.t
   show, keep what the entry had, so turning one back on finds the entry's choice.
 - **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
   question nor words hidden is.
-- **Review choices**: **Due today**, **All entries** and **Choose**, each on or off, at least one on. The start page
-  shows those on. **With only one on, Review starts it straight away**, with no start page: Choose opens its list, and
-  Due today with nothing due opens the start page, which says so. The start page comes back at the end either way.
-- **Stored as on/off lists**, `recallCards` and `recallReviewChoices` in the synced settings, where a kind absent from
-  the list is on. A kind of card added later, as **Multiple choice** and **Hidden words** were, is on for everyone who
+- **The start page always offers all three choices**, **Due today**, **All entries** and **Choose**, and every review
+  starts on it, decided 2026-12-05. A **Review choices** setting, built the same day, turned each choice on or off,
+  and with only one on, Review skipped the start page. The start page also holds **Fill in the blank uses sentences
+  from anywhere in the book**, which a reader with one choice on could reach only by ending a review, so the setting
+  was removed. A value saved by it is left in `data.json` and not read, as other moved settings are, since deleting it
+  could race between synced devices.
+- **Stored as an on/off list**, `recallCards` in the synced settings, where a kind absent from the list is on. A kind of card added later, as **Multiple choice** and **Hidden words** were, is on for everyone who
   upgrades.
 - **The card's next kind follows the filter.** The kinds take turns as before, among those left.
 
@@ -1047,7 +1049,6 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 |---|---|---|---|
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
-| Review choices | Recall list settings | **Due today**, **All entries** and **Choose** all on | Yes |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
 | Fill in the blank uses sentences from anywhere in the book | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |

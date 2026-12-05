@@ -367,17 +367,7 @@ Look-up shows definitions from each dictionary that is downloaded. To stop showi
 
 ## Recall list
 
-These settings are in **Settings → Orbis Reader → Recall list**. They change how a review of a book's recall list starts, and which cards it shows. They apply to every book, and are shared with your other devices.
-
-### Review choices
-
-The choices on the page that a review opens on. At least one must stay on. When only one is on, **Review** starts it without showing the page.
-
-| Setting | What it does |
-|---|---|
-| **Due today** | Reviews the entries whose next review is today or earlier |
-| **All entries** | Reviews every entry that has a card, whether it is due or not |
-| **Choose** | Shows a list of the entries, so that you can select the ones to review |
+These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows. They apply to every book, and are shared with your other devices.
 
 ### Card types
 

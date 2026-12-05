@@ -415,12 +415,6 @@ const en = {
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
   'settings_pages.recall_desc': 'Which cards a review shows, and how a review starts.',
-  'recall_page.choices_heading': 'Review choices',
-  'recall_page.choices_lead': "What the review's start page offers. With only one on, Review starts it straight away.",
-  'recall_page.choice_due_desc': 'The entries whose next review is today or earlier.',
-  'recall_page.choice_all_desc': 'Every entry that has a card, whether it is due or not.',
-  'recall_page.choice_choose_desc': 'A list of the entries, to pick the ones to review.',
-  'recall_page.choice_last': 'At least one choice stays on.',
   'recall_page.cards_heading': 'Card types',
   'recall_page.cards_lead':
     "For a word or phrase, the cards a review takes turns with. An entry can use fewer, chosen in its editor's Cards.",

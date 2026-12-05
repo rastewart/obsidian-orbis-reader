@@ -2426,7 +2426,6 @@ export default class OrbisReaderPlugin extends Plugin {
       for (const s of DEFAULT_LOOKUP_SECTIONS) if (!have.has(s.id)) this.settings.lookupSections.push({ ...s });
     }
     this.settings.recallCards = recallToggles(this.settings.recallCards);
-    this.settings.recallReviewChoices = recallToggles(this.settings.recallReviewChoices);
     const stored = Array.isArray(this.settings.lookupWebDestinations) ? this.settings.lookupWebDestinations : [];
     const builtinById = new Map(BUILTIN_LOOKUP_DESTINATIONS.map((b) => [b.id, b]));
     const merged: LookupWebDestination[] = [];

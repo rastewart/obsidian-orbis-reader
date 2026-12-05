@@ -24,7 +24,7 @@ const bag = (store: KeyedStore): Record<string, unknown> => store as Record<stri
 /** An array of `{ id, visible }` addressed as `<field>.<id>` — the collections that are toggled per member
  *  rather than set as a whole. Order matters in some of them (`lookupSections` is display order), which the
  *  member key deliberately says nothing about: reordering moves the array, toggling addresses a member. */
-const VISIBILITY_ARRAYS = ['progressModes', 'lookupSections', 'recallCards', 'recallReviewChoices'] as const;
+const VISIBILITY_ARRAYS = ['progressModes', 'lookupSections', 'recallCards'] as const;
 type VisibilityArray = (typeof VISIBILITY_ARRAYS)[number];
 
 function splitKey(key: string): { field: string; member: string | null } {
