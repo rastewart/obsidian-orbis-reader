@@ -2623,7 +2623,7 @@ const en = {
   'recall.start_all': 'All entries',
   'recall.start_choose': 'Choose',
   'recall.start_choose_detail': 'Pick the entries to review',
-  'recall.start_anywhere': 'Fill in the blank: sentences from anywhere in this book',
+  'recall.start_anywhere': 'Fill in the blank uses sentences from anywhere in the book',
   'recall.entries_one': '1 entry',
   'recall.entries_count': '{{n}} entries',
   'recall.choose_count': '{{n}} of {{total}} chosen',

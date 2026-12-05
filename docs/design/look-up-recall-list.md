@@ -971,7 +971,7 @@ All from what the entry already holds, with no AI. Each is built.
      button on the same word somewhere else in the book. The editor lists them, each with × to take it off.
   3. The other sentences the search found (see [Every place it appears](#every-place-it-appears)) **before the
      place the entry was saved**. In a book read from the start, the reader has passed them.
-  4. With **Fill in the blank: sentences from anywhere in this book** on, the rest of them too. It is a choice for
+  4. With **Fill in the blank uses sentences from anywhere in the book** on, the rest of them too. It is a choice for
      each book, on the review start page and kept with the book's recall list, for a book read again or one where
      nothing can be spoiled. Off at first.
 - **Why not how far the reader has read.** Orbis does not keep the furthest point reached, and the current place
@@ -1049,7 +1049,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Review choices | Recall list settings | **Due today**, **All entries** and **Choose** all on | Yes |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
-| Fill in the blank: sentences from anywhere in this book | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
+| Fill in the blank uses sentences from anywhere in the book | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 The one setting for each book is where **Fill in the blank** takes its sentences from, kept in the book's

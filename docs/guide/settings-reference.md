@@ -392,7 +392,7 @@ The cards a review uses, for a word or phrase and for a passage. At least one of
 | **Passage recall** | Shows your question about a passage. You recall the passage |
 | **Hidden words** | Shows a passage with the words that you chose hidden. You recall them. To choose the words, open the entry, select **Edit**, and select each word under **Words to hide** |
 
-**Fill in the blank** uses the sentence that the entry was saved from, the sentences that you added, and the other sentences that come before it in the book. To add a sentence, select the word somewhere else in the book, select **Recall entry** in the Look-up dialog, then select **Add this sentence**. To use sentences from anywhere in the book, select **Fill in the blank: sentences from anywhere in this book** at the start of a review. This is set for each book.
+**Fill in the blank** uses the sentence that the entry was saved from, the sentences that you added, and the other sentences that come before it in the book. To add a sentence, select the word somewhere else in the book, select **Recall entry** in the Look-up dialog, then select **Add this sentence**. To use sentences from anywhere in the book, select **Fill in the blank uses sentences from anywhere in the book** at the start of a review. This is set for each book.
 
 ---
 
