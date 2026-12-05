@@ -319,6 +319,22 @@ function editorCards(toggle: string[] = []): string[] {
   return lines;
 }
 
+/** Sets Show recall entries as the Reading behavior setting does, and gives back the tab's checkbox after a moment. */
+async function setRecallSwitch(on: boolean): Promise<boolean | null> {
+  const app = (
+    window as unknown as {
+      app: {
+        saveLocalStorage(key: string, value: string): void;
+        workspace: { trigger(name: string, on: boolean): void };
+      };
+    }
+  ).app;
+  app.saveLocalStorage('orbis-recall-visible', String(on));
+  app.workspace.trigger('orbis-reader:recall-shown', on);
+  await new Promise((r) => setTimeout(r, 300));
+  return document.querySelector<HTMLInputElement>('#orbis-panel-pane-recall .orbis-recall-show input')?.checked ?? null;
+}
+
 /** Closes the dialog on top with its ×. */
 function closeDialog(): boolean {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -846,6 +862,9 @@ export const recallTests: E2eTest[] = [
       expect(tab[0] === 'Show recall entries in the book', `the recall list tab began ${JSON.stringify(tab)}`);
       const before = await page.run(recallDrawn, 1, 1500);
       expect(before.dots === 0 && before.bars === 0, `with the switch off, ${JSON.stringify(before)} were drawn`);
+      // The setting, changed with the tab showing, is followed by the tab's checkbox, both ways.
+      expect((await page.run(setRecallSwitch, true)) === true, "the tab's checkbox did not follow the setting on");
+      expect((await page.run(setRecallSwitch, false)) === false, "the tab's checkbox did not follow the setting off");
 
       // On: the word is dotted everywhere it appears on the page, and the passage has its bar.
       await dismissDialogs(page);

@@ -137,13 +137,7 @@ import { NoteStylesPage } from './settings-note-styles';
 import { recallSettingsItems } from './settings-recall';
 import { openOnce } from './settings-row-tap';
 import { leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
-import {
-  isFeatureSwitch,
-  NOTE_ICONS_SHOWN_CONTROL,
-  RECALL_SHOWN_CONTROL,
-  readFeatureSwitch,
-  writeFeatureSwitch,
-} from './settings-switches';
+import { featureSwitchRow, NOTE_ICONS_SWITCH, RECALL_SWITCH, watchFeatureSwitches } from './settings-switches';
 import { buildThemeManagerPage } from './settings-themes';
 import {
   resolveSetupItems,
@@ -402,6 +396,8 @@ export class OrbisSettings extends PluginSettingTab {
     // Listening entry and the full-screen player would disagree. Registered for the plugin's lifetime for the
     // same reason as the event above: the answer can move while no page of this tab is on screen.
     this.plugin.register(onVoiceReadinessChanged(() => this.refreshLiveVoiceReadiness()));
+    // The rows of switches the toolbar, a command or the Recall list tab also flip, kept showing what they hold.
+    watchFeatureSwitches(this.plugin);
   }
 
   /**
@@ -550,7 +546,6 @@ export class OrbisSettings extends PluginSettingTab {
     // per-device on purpose (a server URL is a LAN address, Piper voices are per-device downloads). The prefix is
     // how one flat key namespace addresses more than one store.
     if (key.startsWith('gen.')) return readGenConfig()[key.slice(4) as keyof GenConfig];
-    if (isFeatureSwitch(key)) return readFeatureSwitch(this.app, key);
     // The same trick for the settings that describe this DEVICE — which toolbar buttons it shows, to begin with. One
     // flat key namespace, three stores behind it. See `device-settings.ts`.
     // `isDeviceSettingField`, not `isDeviceSettingKey`: `progressModes.book-locs` names a member of a device
@@ -569,10 +564,6 @@ export class OrbisSettings extends PluginSettingTab {
    * the `disabled` predicates, which is how the last visible panel tab locks itself.
    */
   async setControlValue(key: string, value: unknown): Promise<void> {
-    if (isFeatureSwitch(key)) {
-      writeFeatureSwitch(this.app, key, Boolean(value));
-      return;
-    }
     if (key.startsWith('gen.')) {
       setGenConfig({ [key.slice(4)]: value });
       this.renderSettings(); // the Recorded voice entry names the preferred engine's voice
@@ -3572,19 +3563,15 @@ export class OrbisSettings extends PluginSettingTab {
         desc: t('reading_page.flash_navigation_desc'),
         control: { type: 'toggle', key: 'flashOnNavigation' },
       },
-      {
-        // The switch the toolbar's note icons button and its command flip, kept on this device, so it is read from local
-        // storage rather than the synced settings — see `getControlValue`.
-        name: t('reading_page.show_note_icons'),
-        desc: t('reading_page.show_note_icons_desc'),
-        control: { type: 'toggle', key: NOTE_ICONS_SHOWN_CONTROL },
-      },
-      {
-        // The switch the Recall list tab's checkbox and the command flip, kept on this device in the same way.
-        name: t('reading_page.show_recall'),
-        desc: t('reading_page.show_recall_desc'),
-        control: { type: 'toggle', key: RECALL_SHOWN_CONTROL },
-      },
+      // The switches the toolbar's note icons button, the Recall list tab's checkbox and their commands also flip, kept
+      // on this device by the features themselves — see `settings-switches.ts`.
+      featureSwitchRow(
+        this.app,
+        NOTE_ICONS_SWITCH,
+        t('reading_page.show_note_icons'),
+        t('reading_page.show_note_icons_desc')
+      ),
+      featureSwitchRow(this.app, RECALL_SWITCH, t('reading_page.show_recall'), t('reading_page.show_recall_desc')),
       {
         /**
          * **Here, not on Annotations.** It reads as a setting about

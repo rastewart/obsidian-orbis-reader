@@ -157,7 +157,11 @@ stays on each device.
 somewhere in the book (a link's preview, the flash where you land), what is drawn over the text (the note icons, the
 recall entries), then the guard on deleting a note, beside the note icons. **Show note icons** was added then. The
 toolbar button and the command had been the only way to it. It is the same switch, on this device, and like the
-recall entries it tells every open book (`setNoteIconsShown`), where the button had changed only the book it was in.
+recall entries it tells every open book (`setNoteIconsShown`), where the button had changed only the book it was in. The
+two rows draw their own toggles and keep them, as the Appearance page's rows do (`syncStyleControl`), and a change
+from the toolbar, the command or the Recall list tab is written into the toggle on screen (`watchFeatureSwitches`). A
+declarative `control` row reads its value once, when the page is drawn, and redrawing the tab did not reach a page in
+the settings window, so the rows showed what they were when the page opened.
 
 **There is no Notes page and no Export page.** An Export page would answer *what do I do with what I wrote* and
 *what format do I want this book in* from one list, and Reading records answers neither, being a standing

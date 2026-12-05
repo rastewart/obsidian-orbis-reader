@@ -3,11 +3,17 @@
 import { generateNotes, markParagraphs, notesProblems, openBook, runCommand } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
-/** Is the strip of note icons beside the book shown, and what the switch in local storage says. */
-function noteIconsState(): { shown: boolean; stored: string | null } {
+/** Is the strip of note icons beside the book shown, is the toolbar's button on, and what the stored switch says. */
+function noteIconsState(): { shown: boolean; stored: string | null; buttons: boolean[] } {
   const col = document.querySelector<HTMLElement>('.orbis-notes-col');
   const app = (window as unknown as { app: { loadLocalStorage(key: string): string | null } }).app;
-  return { shown: !!col && col.style.display !== 'none', stored: app.loadLocalStorage('orbis-notes-visible') };
+  return {
+    shown: !!col && col.style.display !== 'none',
+    stored: app.loadLocalStorage('orbis-notes-visible'),
+    buttons: Array.from(document.querySelectorAll('button[aria-label="Toggle note icons"]')).map((b) =>
+      b.classList.contains('is-active')
+    ),
+  };
 }
 
 /** Sets Show note icons as the Reading behavior setting does. */
@@ -35,14 +41,19 @@ export const notesTests: E2eTest[] = [
       await new Promise((r) => setTimeout(r, 300));
       const toggled = await page.run(noteIconsState);
       expect(
-        toggled.shown === !before.shown && toggled.stored === String(!before.shown),
+        toggled.shown === !before.shown &&
+          toggled.stored === String(!before.shown) &&
+          toggled.buttons.every((on) => on === toggled.shown),
         `the command left the icons ${JSON.stringify(toggled)}, from ${JSON.stringify(before)}`
       );
       // The setting, changed while the book is open, reaches it.
       await page.run(setNoteIconsSetting, true);
       await new Promise((r) => setTimeout(r, 300));
       const set = await page.run(noteIconsState);
-      expect(set.shown && set.stored === 'true', `the setting left the icons ${JSON.stringify(set)}`);
+      expect(
+        set.shown && set.stored === 'true' && set.buttons.every((on) => on),
+        `the setting left the icons ${JSON.stringify(set)}`
+      );
     },
   },
   {
