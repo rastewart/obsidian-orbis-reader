@@ -906,8 +906,8 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
   question nor words hidden is.
 - **The start page always offers all three choices**, **Due today**, **All entries** and **Choose**, and every review
   starts on it, decided 2026-12-05. A **Review choices** setting, built the same day, turned each choice on or off,
-  and with only one on, Review skipped the start page. The start page also holds **Fill in the blank uses sentences
-  from anywhere in the book**, which a reader with one choice on could reach only by ending a review, so the setting
+  and with only one on, Review skipped the start page. The start page also holds **Fill in the blank can use sentences
+  you may not have read yet**, which a reader with one choice on could reach only by ending a review, so the setting
   was removed. A value saved by it is left in `data.json` and not read, as other moved settings are, since deleting it
   could race between synced devices.
 - **Stored as an on/off list**, `recallCards` in the synced settings, where a kind absent from the list is on. A kind of card added later, as **Multiple choice** and **Hidden words** were, is on for everyone who
@@ -1029,7 +1029,7 @@ All from what the entry already holds, with no AI. Each is built.
      button on the same word somewhere else in the book. The editor lists them, each with × to take it off.
   3. The other sentences the search found (see [Every place it appears](#every-place-it-appears)) **before the
      place the entry was saved**. In a book read from the start, the reader has passed them.
-  4. With **Fill in the blank uses sentences from anywhere in the book** on, the rest of them too. It is a choice for
+  4. With **Fill in the blank can use sentences you may not have read yet** on, the rest of them too. It is a choice for
      each book, on the review start page and kept with the book's recall list, for a book read again or one where
      nothing can be spoiled. Off at first.
 - **Why not how far the reader has read.** Orbis does not keep the furthest point reached, and the current place
@@ -1106,7 +1106,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
-| Fill in the blank uses sentences from anywhere in the book | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
+| Fill in the blank can use sentences you may not have read yet | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 The one setting for each book is where **Fill in the blank** takes its sentences from, kept in the book's
@@ -1175,6 +1175,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | Hidden-words card | A second card for a passage, the words tapped one at a time in the editor, decided 2026-12-05 | The Question field gave passages a card first |
 | Choice card | Wrong meanings from the same book, offered with three other entries defined, then the four answers, decided 2026-12-05 | Marking it right or wrong alone, as first proposed, would lose how well the reader knew it |
 | The same kind of card after Forgot | Deferred, 2026-12-05 | Forgot already brings the entry back the next day, and it would be one more setting |
+| The sentences setting's label | **Fill in the blank can use sentences you may not have read yet**, said as what the reader may see, decided 2026-12-05. When it suits a book is in the guide, not under the checkbox | **Fill in the blank uses sentences from anywhere in the book** read as a fact whether checked or not, and "anywhere" meant something only to a reader who knew how the cards are made |
 | Spaced Repetition | An export that only adds | The plugin keeps its schedule in the file |
 | A deleted book | Its recall list goes with it | As its annotations do; the export keeps a copy |
 

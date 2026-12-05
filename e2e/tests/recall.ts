@@ -780,7 +780,7 @@ export const recallTests: E2eTest[] = [
       expect(
         start.includes('All entries') &&
           start.includes('Choose') &&
-          start.includes('Fill in the blank uses sentences from anywhere in the book') &&
+          start.includes('Fill in the blank can use sentences you may not have read yet') &&
           !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
