@@ -30,6 +30,7 @@ export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefin
     meaning: 'recall_page.card_meaning_desc',
     blank: 'recall_page.card_blank_desc',
     reverse: 'recall_page.card_reverse_desc',
+    choice: 'recall_page.card_choice_desc',
     question: 'recall_page.card_question_desc',
     hidden: 'recall_page.card_hidden_desc',
   };

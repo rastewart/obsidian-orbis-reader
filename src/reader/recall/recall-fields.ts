@@ -27,7 +27,7 @@ export const CARD_NAMES: Record<RecallCard, Parameters<typeof t>[0]> = {
   meaning: 'recall.prompt_meaning',
   reverse: 'recall.prompt_reverse',
   blank: 'recall.prompt_blank',
-  choice: 'recall.prompt_meaning',
+  choice: 'recall.prompt_choice',
   question: 'recall.prompt_question',
   hidden: 'recall.prompt_hidden',
 };

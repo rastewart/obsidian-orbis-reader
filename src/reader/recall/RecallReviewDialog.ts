@@ -19,6 +19,7 @@ import {
   sentencesFor,
   withoutEntry,
 } from '../../recall/cards';
+import { type ChoiceOptions, choiceOptions } from '../../recall/choice';
 import { hiddenParts } from '../../recall/hidden-words';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../../recall/recall-entry';
 import type { ReviewChoice } from '../../recall/recall-settings';
@@ -34,14 +35,16 @@ import { RECALL_GLYPH } from './recall-glyph';
 import { backIn, rowStatus, statusLines } from './review-status';
 
 /**
- * One card of the review: the entry, which of its cards it shows, where the entry stood as the review began, and for
- * **Fill in the blank**, the sentence it shows.
+ * One card of the review: the entry, which of its cards it shows, where the entry stood as the review began, for
+ * **Fill in the blank** the sentence it shows, and for **Choice** its meanings and the one the reader picked.
  */
 interface ReviewCard {
   entry: RecallEntry;
   card: RecallCard;
   status: RecallStatus;
   sentence?: BlankSentence;
+  choice?: ChoiceOptions;
+  picked?: number;
 }
 
 export interface RecallReviewDeps {
@@ -179,6 +182,11 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       const card = nextCard(entry, reviews, rules);
       if (!card) return [];
       const status = statusOf(entry.id, reviews, now);
+      if (card === 'choice') {
+        // Three wrong meanings that read alike to the right one, or to each other, leave too few: the Definition card.
+        const choice = choiceOptions(entry, rules.entries ?? [], reviews);
+        return [choice ? { entry, card, status, choice } : { entry, card: 'meaning', status }];
+      }
       if (card !== 'blank') return [{ entry, card, status }];
       const sentence = blankFor(entry, reviews, sentencesFor(entry, rules));
       return sentence ? [{ entry, card, status, sentence }] : [];
@@ -356,14 +364,47 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     if (card === 'reverse') drawDefinitions(parent, entry, label, (text) => withoutEntry(text, entry));
     else if (card === 'blank') drawSentence(parent, blankOfCard(current), false);
     else if (card === 'hidden') drawSentence(parent, hiddenParts(entry) ?? [], false);
-    else if (card === 'question')
+    else if (card === 'choice') {
+      parent.createDiv({ cls: 'orbis-recall-card-big', text: entry.text });
+      drawOptions(parent, current);
+    } else if (card === 'question')
       parent.createDiv({ cls: 'orbis-recall-own orbis-recall-card-big', text: entry.question });
     else parent.createDiv({ cls: 'orbis-recall-card-big', text: entry.text });
   };
 
+  /**
+   * A **Choice** card's meanings, numbered by the keys that pick them on a computer. Before it is turned, picking one
+   * turns it. Once turned, the right one is marked, and the one picked if it was wrong.
+   */
+  const drawOptions = (parent: HTMLElement, current: ReviewCard): void => {
+    const choice = current.choice;
+    if (!choice) return;
+    const list = parent.createDiv({ cls: 'orbis-recall-options' });
+    choice.options.forEach((text, i) => {
+      const btn = list.createEl('button', { cls: 'orbis-recall-option', text, attr: { type: 'button' } });
+      if (!turned) {
+        btn.setAttribute('aria-keyshortcuts', String(i + 1));
+        keyHint(btn, String(i + 1));
+        btn.addEventListener('click', () => pick(i));
+        if (i === 0) focusLater(btn);
+        return;
+      }
+      btn.disabled = true;
+      if (i === choice.right) btn.addClass('is-right');
+      else if (i === current.picked) btn.addClass('is-wrong');
+    });
+    if (turned) {
+      const right = current.picked === choice.right;
+      parent.createDiv({
+        cls: right ? 'orbis-recall-choice-said is-right' : 'orbis-recall-choice-said is-wrong',
+        text: right ? t('recall.choice_right') : t('recall.choice_wrong'),
+      });
+    }
+  };
+
   const back = (parent: HTMLElement, current: ReviewCard): void => {
     const { entry, card } = current;
-    if (card === 'meaning') {
+    if (card === 'meaning' || card === 'choice') {
       drawDefinitions(parent, entry, label);
     } else if (card === 'blank') {
       drawSentence(parent, blankOfCard(current), true);
@@ -438,7 +479,12 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     });
     showContext.addEventListener('click', () => openContext(current));
 
-    // Skip the rightmost, after Show answer, and after the answers once the card is turned.
+    // Skip the rightmost, after Show answer, and after the answers once the card is turned. A Choice card is turned by
+    // picking a meaning, so it has Skip alone.
+    if (!turned && current.card === 'choice') {
+      skipButton(footer);
+      return;
+    }
     if (!turned) {
       const turn = actionButton(footer, { label: t('recall.review_show_answer'), cta: true, onClick: turnCard });
       turn.setAttribute('aria-keyshortcuts', 'Space');
@@ -454,6 +500,9 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
      */
     const grid = footer.createDiv({ cls: 'orbis-recall-answers' });
     grid.createDiv({ cls: 'orbis-recall-answers-label', text: t('recall.next_review') });
+    // **Got it** is the usual answer, in the accent and focused. After a Choice card picked wrong, **Forgot** is.
+    const usual: RecallResult =
+      current.card === 'choice' && current.picked !== current.choice?.right ? 'again' : 'good';
     RESULTS.forEach((result, i) => {
       const cell = grid.createDiv({ cls: 'orbis-recall-answer-cell' });
       const btn = cell.createEl('button', {
@@ -461,7 +510,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         text: t(RESULT_LABELS[result]),
         attr: { type: 'button' },
       });
-      if (result === 'good') btn.addClass('mod-cta');
+      if (result === usual) btn.addClass('mod-cta');
       // Read with the button, as *Got it, In 2 days*, by a screen reader.
       const when = cell.createDiv({ cls: 'orbis-recall-answer-when', attr: { id: `orbis-recall-when-${i}` } });
       when.setText(backIn(daysAfter(current.status.box, result)));
@@ -469,7 +518,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       btn.setAttribute('aria-keyshortcuts', String(i + 1));
       keyHint(btn, String(i + 1));
       btn.addEventListener('click', () => answer(result));
-      if (result === 'good') focusLater(btn);
+      if (result === usual) focusLater(btn);
     });
     skipButton(grid);
   }
@@ -477,6 +526,14 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   function turnCard(): void {
     turned = true;
     paintCard();
+  }
+
+  /** A **Choice** card's meaning picked: the card turns, marking it. */
+  function pick(i: number): void {
+    const current = cards[index];
+    if (!current || turned) return;
+    current.picked = i;
+    turnCard();
   }
 
   function next(): void {
@@ -499,9 +556,14 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   // of its own.
   popupEl.addEventListener('keydown', (e) => {
     if (!reviewing || !cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === ' ' && !turned) {
-      // A focused button takes Space itself, and Show answer is the one focused.
-      if (e.target instanceof HTMLButtonElement) return;
+    const choosing = !turned && cards[index].card === 'choice';
+    if (choosing && /^[1-4]$/.test(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      pick(Number(e.key) - 1);
+    } else if (e.key === ' ' && !turned) {
+      // A focused button takes Space itself, and Show answer is the one focused. A Choice card is turned by a pick.
+      if (e.target instanceof HTMLButtonElement || choosing) return;
       e.preventDefault();
       e.stopPropagation();
       turnCard();

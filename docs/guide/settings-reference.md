@@ -388,6 +388,7 @@ The cards a review uses, for a word or phrase and for a passage. At least one of
 | **Definition** | Shows the word or phrase. You recall what it means |
 | **Fill in the blank** | Shows a sentence from the book, with a gap in place of the word or phrase |
 | **Word from definition** | Shows the definitions. You recall the word or phrase |
+| **Multiple choice** | Shows the word or phrase with four meanings, three of them from other entries in the book. You select the right one, or press 1 to 4. It is used when the book has at least three other entries with a definition |
 | **Passage recall** | Shows your question about a passage. You recall the passage |
 | **Hidden words** | Shows a passage with the words that you chose hidden. You recall them. To choose the words, open the entry, select **Edit**, and select each word under **Words to hide** |
 

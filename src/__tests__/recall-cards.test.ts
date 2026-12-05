@@ -218,6 +218,7 @@ describe('choosing the cards', () => {
         { id: 'meaning', visible: false },
         { id: 'blank', visible: false },
         { id: 'reverse', visible: false },
+        { id: 'choice', visible: false },
       ]),
     };
     expect(cardsFor(calm, none)).toEqual(['meaning', 'blank', 'reverse']);
@@ -231,6 +232,6 @@ describe('choosing the cards', () => {
 
   it("reads an entry's choice, leaving out what it does not know", () => {
     expect(entryCards(calm)).toBeNull();
-    expect(entryCards({ ...calm, cards: ['reverse', 'choice'] })).toEqual(['reverse']);
+    expect(entryCards({ ...calm, cards: ['reverse', 'flashcard' as RecallCard] })).toEqual(['reverse']);
   });
 });

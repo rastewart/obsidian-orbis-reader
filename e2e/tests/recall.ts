@@ -600,6 +600,39 @@ async function savedEntries(path: string, field: string, timeoutMs: number): Pro
   return entries;
 }
 
+/** A device file of words, each with one sense, as another device would have written them. `first` takes only Choice. */
+function deviceWords(device: string, words: [string, string][]): string {
+  const records = words.map(([text, sense], i) => ({
+    id: `e2e-${text}`,
+    type: 'recall',
+    device,
+    version: { clock: 0, at: '2026-12-01T00:00:00.000Z' },
+    deleted: false,
+    item: {
+      id: `e2e-${text}`,
+      text,
+      kind: 'term',
+      source: {
+        cfiRange: `epubcfi(/6/4!/4/8,/1:${i},/1:${i + 1})`,
+        selectedText: text,
+        sentence: `${text}.`,
+      },
+      senses: [{ dictionary: 'wordnet', pos: 'noun', text: sense }],
+      ...(i === 0 ? { cards: ['choice'] } : {}),
+      createdAt: i + 1,
+    },
+  }));
+  return JSON.stringify({ version: 1, device, records });
+}
+
+/** A Choice card's meanings, in order, each with its key, as `1 a low dam`. */
+function choiceOptionLines(): string[] {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  return Array.from(popups[popups.length - 1]?.querySelectorAll<HTMLElement>('.orbis-recall-option') ?? []).map(
+    (b) => `${b.getAttribute('data-orbis-key') ?? ''} ${b.textContent ?? ''}`
+  );
+}
+
 /** Presses the editor's word `word` in Words to hide, and gives back the words hidden then. */
 function pressHideWord(word: string): string[] {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -1203,6 +1236,82 @@ export const recallTests: E2eTest[] = [
         `the turned card showed ${JSON.stringify(back)}`
       );
       await dismissDialogs(page);
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'a Choice card shows four meanings from the book, picked by key, then marked and answered',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      const words: [string, string][] = [
+        ['weir', 'a low dam built across a river'],
+        ['kiln', 'an oven for firing pottery'],
+        ['loom', 'a frame for weaving cloth'],
+        ['quay', 'a landing place beside water'],
+      ];
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2echoice.json`,
+        deviceWords('e2echoice', words)
+      );
+      await page.run(openBook, BOOK, 20000);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'weir', 5000);
+      await page.run(forgetChosen, BOOK);
+      expect(await page.run(pressReview), 'no Review button to press');
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      await page.run(pressChoice, 'All entries');
+
+      // Weir first, made first, which takes only Choice: the word, and the four meanings numbered by their keys.
+      const front = await page.run(dialogLinesUntil, '^Multiple choice$', 3000);
+      expect(front.includes('weir') && front.includes('1 of 4'), `the Choice card showed ${JSON.stringify(front)}`);
+      const options = await page.run(choiceOptionLines);
+      expect(
+        options.length === 4 &&
+          options.map((o) => o.slice(0, 2)).join('') === '1 2 3 4 ' &&
+          words.every(([, sense]) => options.some((o) => o.endsWith(sense))),
+        `the meanings were ${JSON.stringify(options)}`
+      );
+      // A wrong one picked by its key: marked, the right one marked, and Forgot focused.
+      const wrong = options.findIndex((o) => !o.endsWith(words[0][1]));
+      await page.run(keyInDialog, String(wrong + 1));
+      const back = await page.run(dialogLinesUntil, '^Next review$', 3000);
+      expect(
+        back.includes('Not that one. The right meaning is marked.'),
+        `the turned card showed ${JSON.stringify(back)}`
+      );
+      const marked = await page.run(() =>
+        Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-option')).map((b) =>
+          b.classList.contains('is-right') ? 'right' : b.classList.contains('is-wrong') ? 'wrong' : ''
+        )
+      );
+      expect(
+        marked.filter((m) => m === 'right').length === 1 && marked[wrong] === 'wrong',
+        `the meanings were marked ${JSON.stringify(marked)}`
+      );
+      // Forgot in the accent, as the answer to give, where Got it is after a right pick.
+      const accent = await page.run(() =>
+        Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-answer.mod-cta')).map(
+          (b) => b.textContent ?? ''
+        )
+      );
+      expect(
+        JSON.stringify(accent) === JSON.stringify(['Forgot']),
+        `the accent answers were ${JSON.stringify(accent)}`
+      );
+      await page.run(keyInDialog, '1');
+      const saved = await page.run(savedReviews, `${folder}/annotation-workhorse.epub.recall.json`, 1, 100);
+      expect(saved.length === 0, 'saved before the review ended');
+      await page.run(dialogLinesUntil, '^2 of 4$', 3000);
+      await dismissDialogs(page);
+      const kept = await page.run(savedReviews, `${folder}/annotation-workhorse.epub.recall.json`, 1, 5000);
+      expect(
+        JSON.stringify(kept) === JSON.stringify([{ card: 'choice', result: 'again' }]),
+        `the saved reviews were ${JSON.stringify(kept)}`
+      );
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
     },

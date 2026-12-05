@@ -7,7 +7,7 @@ import type { RecallToggle } from '../settings';
 import type { RecallCard } from './recall-entry';
 
 /** The kinds of card for a word or phrase, in the order they take turns. */
-export const TERM_CARDS: readonly RecallCard[] = ['meaning', 'blank', 'reverse'];
+export const TERM_CARDS: readonly RecallCard[] = ['meaning', 'blank', 'reverse', 'choice'];
 
 /** The kinds of card for a passage, in the order they take turns: **Passage recall**, then **Hidden words**. */
 export const PASSAGE_CARDS: readonly RecallCard[] = ['question', 'hidden'];

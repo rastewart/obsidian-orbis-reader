@@ -46,6 +46,26 @@ export type CardsAllowed = (card: RecallCard) => boolean;
 export interface CardRules {
   allowed: CardsAllowed;
   sentences?: (entry: RecallEntry) => readonly BlankSentence[];
+  /** The book's entries, whose definitions are a **Choice** card's wrong answers. Without them, no Choice card. */
+  entries?: readonly RecallEntry[];
+}
+
+/** How many other entries with a definition a book needs for a **Choice** card: one for each wrong answer. */
+export const CHOICE_OTHERS = 3;
+
+/** A **Choice** card's possible wrong answers: the book's other words and phrases with a definition. */
+export function choiceOthers(entry: RecallEntry, entries: readonly RecallEntry[]): RecallEntry[] {
+  return entries.filter((e) => e.id !== entry.id && e.kind === 'term' && !!definitionOf(e));
+}
+
+/**
+ * The definition an entry is known by on a **Choice** card: its first sense kept, or the first line of the reader's
+ * own. Empty when it has neither.
+ */
+export function definitionOf(entry: RecallEntry): string {
+  const sense = entry.senses[0]?.text.trim();
+  if (sense) return sense;
+  return (entry.notes ?? '').trim().split('\n')[0]?.trim() ?? '';
 }
 
 const ANY_CARD: CardRules = { allowed: () => true };
@@ -61,6 +81,7 @@ function canMake(entry: RecallEntry, card: RecallCard, rules: CardRules): boolea
   if (card === 'blank') return sentencesFor(entry, rules).length > 0;
   if (card === 'question') return !!entry.question?.trim();
   if (card === 'hidden') return !!hiddenParts(entry);
+  if (card === 'choice') return choiceOthers(entry, rules.entries ?? []).length >= CHOICE_OTHERS;
   return true;
 }
 
@@ -88,8 +109,8 @@ export function entryCards(entry: RecallEntry): RecallCard[] | null {
  * The cards the entry can make, in the order they take turns: those the settings allow, of the ones the reader chose
  * for it.
  *
- * - **A word or phrase with a definition**: **Meaning**, then **Blank** when a sentence makes one, then **Reverse**.
- *   A word saved with a question, before words stopped being given one, keeps its **Question** card after them.
+ * - **A word or phrase with a definition**: **Meaning**, then **Blank** when a sentence makes one, then **Reverse**,
+ *   then **Choice** when the book has enough other entries with one. A word saved with a question, before words stopped being given one, keeps its **Question** card after them.
  * - **A passage**: **Question** when it has one, then **Hidden words** when words are hidden.
  *
  * None for an entry with nothing to ask, such as a passage with neither, or a word whose every kind of card is

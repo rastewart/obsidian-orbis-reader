@@ -25,6 +25,7 @@ describe('the Recall list settings page', () => {
       'recallCards.meaning',
       'recallCards.blank',
       'recallCards.reverse',
+      'recallCards.choice',
       'recallCards.question',
       'recallCards.hidden',
     ]);
@@ -41,6 +42,7 @@ describe('the Recall list settings page', () => {
       recallCards: [
         { id: 'meaning', visible: false },
         { id: 'blank', visible: false },
+        { id: 'choice', visible: false },
         { id: 'question', visible: false },
       ],
     });

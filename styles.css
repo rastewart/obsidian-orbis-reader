@@ -7084,6 +7084,44 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   padding: 8px 16px;
   text-align: center;
 }
+/* A Choice card's four meanings, one under another, each a button the width of the card, its text wrapping. Once turned,
+   the right one is marked green and a wrong pick red. */
+.orbis-recall-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+.orbis-recall-option:not(#orbis#important) {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.4;
+}
+.orbis-recall-option.is-right:not(#orbis#important) {
+  border: 2px solid var(--color-green);
+  color: var(--text-normal);
+  opacity: 1;
+}
+.orbis-recall-option.is-wrong:not(#orbis#important) {
+  border: 2px solid var(--color-red);
+  color: var(--text-normal);
+  opacity: 1;
+}
+.orbis-recall-choice-said {
+  margin-top: 10px;
+  font-weight: var(--font-semibold);
+}
+.orbis-recall-choice-said.is-right {
+  color: var(--color-green);
+}
+.orbis-recall-choice-said.is-wrong {
+  color: var(--color-red);
+}
 /* The editor's Words to hide: the passage's words, each a toggle, a hidden one in the accent and struck through. */
 .orbis-recall-hide-words {
   margin-top: 6px;

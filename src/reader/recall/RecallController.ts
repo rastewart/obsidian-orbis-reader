@@ -271,6 +271,7 @@ export class RecallController implements RecallAccess {
     return {
       allowed: cardsAllowed(this.settings().recallCards),
       sentences: (entry) => blankSentences(entry, this.index.placesOf(entry), anywhere),
+      entries: this.state.entries,
     };
   }
 

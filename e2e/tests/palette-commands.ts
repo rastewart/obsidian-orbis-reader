@@ -224,12 +224,15 @@ export const paletteCommandTests: E2eTest[] = [
       const tab = await page.run(navigatorTabLines, 'recall', 'Leave the lantern', 3000);
       const at = tab.findIndex((l) => l.includes('Leave the lantern'));
       expect(
-        at >= 0 && tab[at + 1] === 'Add a question to review this',
+        at >= 0 && tab[at + 1] === 'Add a question or hide words to review this',
         `the recall list showed ${JSON.stringify(tab)}`
       );
 
       // What it lacks opens its editor, and the editor's Delete asks through the shared confirm before deleting it.
-      expect(await page.run(clickText, '.orbis-recall-missing', 'Add a question to review this'), 'no missing line');
+      expect(
+        await page.run(clickText, '.orbis-recall-missing', 'Add a question or hide words to review this'),
+        'no missing line'
+      );
       const opened = await page.run(popupShown, 3000);
       expect(!!opened?.buttons.includes('Delete (red)'), `the entry editor offered ${JSON.stringify(opened?.buttons)}`);
       expect(await page.run(pressLast, '.orbis-popup', 'Delete'), 'no Delete in the editor');
