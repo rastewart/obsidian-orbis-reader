@@ -257,6 +257,43 @@ function pressReview(): boolean {
   return true;
 }
 
+/** Presses the review start page's choice named `name`, such as *Due now*, and gives back what it says beside it. */
+function pressChoice(name: string): string | null {
+  const choice = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-choice')).find(
+    (c) => c.querySelector('.orbis-recall-choice-name')?.textContent === name
+  );
+  choice?.click();
+  return choice ? (choice.querySelector('.orbis-recall-choice-detail')?.textContent ?? '') : null;
+}
+
+/** The Choose list's rows, each as its entry and its status, with ✓ before those checked, and the one for `toggle` clicked. */
+function chooseRows(toggle?: string): string[] {
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-choose-row'));
+  const lines = rows.map((r) => {
+    const box = r.querySelector('input');
+    return `${box?.checked ? '✓ ' : ''}${r.querySelector('.orbis-recall-choose-entry')?.textContent ?? ''} · ${r.querySelector('.orbis-recall-status')?.textContent ?? ''}`;
+  });
+  rows
+    .find((r) => r.querySelector('.orbis-recall-choose-entry')?.textContent === toggle)
+    ?.querySelector('input')
+    ?.click();
+  return lines;
+}
+
+/** Forget the entries last chosen for `bookPath`, as a device that never chose would have none. */
+function forgetChosen(bookPath: string): void {
+  const app = (window as unknown as { app: { saveLocalStorage(key: string, value: string | null): void } }).app;
+  app.saveLocalStorage(`orbis-recall-chosen:${bookPath}`, null);
+}
+
+/** Closes the dialog on top with its ×. */
+function closeDialog(): boolean {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const x = popups[popups.length - 1]?.querySelector<HTMLButtonElement>('.orbis-popup-close-btn');
+  x?.click();
+  return !!x;
+}
+
 /** The review's answers, each as its name and the time under it, and the one named `press` pressed. */
 function reviewAnswers(press?: string): string[] {
   const cells = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-answer-cell'));
@@ -464,7 +501,7 @@ function recallButton(press: boolean): { tinted: boolean; label: string } | null
 
 export const recallTests: E2eTest[] = [
   {
-    name: "a review shows each due entry's next card, takes the answers by button or key, and saves them at the end",
+    name: "a review starts from a page of choices, shows each entry's next card, takes the answers by button or key or a skip, and remembers what was chosen",
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
@@ -482,7 +519,16 @@ export const recallTests: E2eTest[] = [
         before.includes('2 due for review') && before.filter((l) => l === 'New').length === 2,
         `the recall list tab showed ${JSON.stringify(before)}`
       );
+      await page.run(forgetChosen, BOOK);
       expect(await page.run(pressReview), 'no Review button to press');
+
+      // The start page: Due now and All entries both review the two, and Choose picks.
+      const start = await page.run(dialogLinesUntil, '^Due now$', 5000);
+      expect(
+        start.includes('All entries') && start.includes('Choose') && !start.includes('Review finished'),
+        `the start page showed ${JSON.stringify(start)}`
+      );
+      expect((await page.run(pressChoice, 'Due now')) === '2 entries', 'Due now did not say 2 entries');
 
       // The passage first, as it was made first: its question, then the passage once turned.
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
@@ -521,8 +567,15 @@ export const recallTests: E2eTest[] = [
         `Space showed ${JSON.stringify(meaningBack)}`
       );
       await page.run(keyInDialog, '1');
+      // The start page comes back, saying how many were answered. Nothing is due now, and All entries still has both.
       const done = await page.run(dialogLinesUntil, '^Review finished$', 3000);
-      expect(done.includes('You reviewed 2 entries.'), `the end of the review showed ${JSON.stringify(done)}`);
+      expect(
+        done.includes('You reviewed 2 entries.') &&
+          done.includes('Nothing due for review') &&
+          !done.includes('Due now') &&
+          done.includes('All entries'),
+        `the end of the review showed ${JSON.stringify(done)}`
+      );
 
       // Saved at the end, both answers, and the tab says nothing is due now.
       const reviews = await page.run(savedReviews, `${folder}/annotation-workhorse.epub.recall.json`, 2, 5000);
@@ -534,7 +587,39 @@ export const recallTests: E2eTest[] = [
           ]),
         `the saved reviews were ${JSON.stringify(reviews)}`
       );
-      expect(await page.run(pressInDialog, 'Close'), 'no Close at the end of the review');
+
+      // Choose: nothing checked on a device that never chose. The word alone, then Skip, which records nothing.
+      expect((await page.run(pressChoice, 'Choose')) !== null, 'no Choose on the start page');
+      await page.run(dialogLinesUntil, 'chosen$', 3000);
+      const rows = await page.run(chooseRows, 'weathered');
+      expect(
+        rows.length === 2 &&
+          rows.some((r) => r === 'weathered · Due tomorrow') &&
+          rows.some((r) => r.endsWith(' · Due in 2 days')),
+        `the Choose list showed ${JSON.stringify(rows)}`
+      );
+      expect(await page.run(pressInDialog, 'Start'), 'no Start in the Choose list');
+      const chosen = await page.run(dialogLinesUntil, '^1 of 1$', 3000);
+      // The word's next card in turn, after the Meaning card it was answered on: Blank, from its sentence.
+      expect(chosen.includes('What goes in the gap?'), `the chosen review showed ${JSON.stringify(chosen)}`);
+      expect(await page.run(pressInDialog, 'Skip'), 'no Skip on the card');
+      const skipped = await page.run(dialogLinesUntil, '^Review finished$', 3000);
+      expect(
+        !skipped.some((l) => l.startsWith('You reviewed')),
+        `after Skip the dialog showed ${JSON.stringify(skipped)}`
+      );
+      // Choose again opens with the word checked, as last chosen.
+      await page.run(pressChoice, 'Choose');
+      await page.run(dialogLinesUntil, 'chosen$', 3000);
+      const again = await page.run(chooseRows);
+      expect(
+        again.includes('✓ weathered · Due tomorrow') && again.filter((r) => r.startsWith('✓')).length === 1,
+        `Choose did not remember the word: ${JSON.stringify(again)}`
+      );
+      expect(await page.run(closeDialog), 'no × on the review');
+      // Skip saved nothing: still the two answers, after waiting a moment for a third.
+      const kept = await page.run(savedReviews, `${folder}/annotation-workhorse.epub.recall.json`, 3, 1500);
+      expect(kept.length === 2, `after Skip the saved reviews were ${JSON.stringify(kept)}`);
       const after = await page.run(navigatorTabLines, 'recall', 'Nothing due', 5000);
       expect(
         after.includes('Nothing due for review') && after.includes('Due in 2 days') && after.includes('Due tomorrow'),
@@ -544,6 +629,7 @@ export const recallTests: E2eTest[] = [
       // The tests after this one seed their own entries and expect none of these.
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(forgetChosen, BOOK);
     },
   },
   {

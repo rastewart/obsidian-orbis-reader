@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blankOf, cardsFor, dueEntries, nextCard, withoutEntry } from '../recall/cards';
+import { blankOf, cardsFor, dueEntries, inDueOrder, nextCard, withoutEntry } from '../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../recall/recall-entry';
 
 const word = (text: string, sentence: string, extra: Partial<RecallEntry> = {}): RecallEntry => ({
@@ -142,7 +142,7 @@ describe('nextCard', () => {
   });
 });
 
-describe('dueEntries', () => {
+describe('dueEntries and inDueOrder', () => {
   const a = word('a', 'An a here, and more words after it.');
   const b = word('b', 'A b here, and more words after it.');
   const c = word('c', 'A c here, and more words after it.');
@@ -167,5 +167,11 @@ describe('dueEntries', () => {
   it('puts those never reviewed first, then the longest overdue', () => {
     const reviews = [review('a', at(17, 9), 'meaning'), review('b', at(10, 9), 'meaning')];
     expect(dueEntries([a, b, c], reviews, now).map((e) => e.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('takes every entry with a card for All entries, due or not, those due first and then the soonest due', () => {
+    // a is due in two days, b tomorrow, and c has never been reviewed. The passage has no question, so no card.
+    const reviews = [review('a', at(20, 9), 'meaning'), review('b', at(20, 9), 'meaning', 'again')];
+    expect(inDueOrder([a, b, c, passage()], reviews).map((e) => e.id)).toEqual(['c', 'b', 'a']);
   });
 });

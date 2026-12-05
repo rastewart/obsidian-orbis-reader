@@ -28,7 +28,7 @@ export interface RecallListActions {
   remove(entry: RecallEntry): void;
   /** How many entries are due for review now. */
   due: number;
-  /** Start a review of the due entries. */
+  /** Open the review dialog, on its start page. */
   review(): void;
   /** The book's contents, which name the chapter headers. */
   toc: readonly TocItemLike[];
@@ -95,11 +95,10 @@ export function renderRecallList(pane: HTMLElement, state: RecallState, actions:
     return;
   }
 
-  // **Review**, above the entries, with how many are due. Still shown when none are, so the tab does not change shape,
-  // and says so.
+  // **Review**, above the entries, with how many are due. Never disabled, since a review can be of every entry or the
+  // ones the reader chooses, due or not. The dialog opens on a page to choose which.
   const reviewRow = pane.createDiv({ cls: 'orbis-recall-review-row' });
   const reviewBtn = reviewRow.createEl('button', { cls: 'mod-cta', text: t('recall.review') });
-  reviewBtn.disabled = actions.due === 0;
   reviewBtn.addEventListener('click', () => actions.review());
   reviewRow.createSpan({
     cls: 'orbis-recall-review-due',

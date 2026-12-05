@@ -1,35 +1,47 @@
-// A review of a book's recall list: one card at a time, its front, then its back once turned, answered **Again**,
-// **Hard**, **Good** or **Easy**.
+// A review of a book's recall list. A start page chooses what to review, **Due now**, **All entries** or the entries the
+// reader picks in **Choose**. Then one card at a time, its front, then its back once turned, answered **Forgot**,
+// **Hard**, **Got it** or **Easy**, or skipped. The start page comes back at the end, so another review can follow.
 //
-// A dialog over the book, as the entry view is, so **Show in book** can close it on the sentence. Closing it before the
-// end keeps what was answered. See docs/design/look-up-recall-list.md, Reviewing.
+// A dialog over the book, as the entry view is, so **Show in book** can close it on the sentence. Closing it keeps what
+// was answered. See docs/design/look-up-recall-list.md, Reviewing when the reader likes.
 
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
-import { type BlankPart, blankOf, withoutEntry } from '../../recall/cards';
+import { type BlankPart, blankOf, cardsFor, dueEntries, inDueOrder, nextCard, withoutEntry } from '../../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../../recall/recall-entry';
-import { daysAfter, type RecallStatus } from '../../recall/schedule';
+import { daysAfter, type RecallStatus, statusOf } from '../../recall/schedule';
+import type { TocItemLike } from '../../toc-utils';
 import { createOrbisPopup } from '../../ui-utils';
+import { chapterGrouped } from '../saved-sections';
 import type { RecallViewHost } from './RecallEntryView';
+import { bySection } from './RecallListPane';
 import { drawDefinitions, field } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
-import { backIn, statusLines } from './review-status';
+import { backIn, rowStatus, statusLines } from './review-status';
 
 /** One card of the review: the entry, which of its cards it shows, and where the entry stood as the review began. */
-export interface ReviewCard {
+interface ReviewCard {
   entry: RecallEntry;
   card: RecallCard;
   status: RecallStatus;
 }
 
 export interface RecallReviewDeps {
+  /** The book's entries, and every review of them so far. */
+  entries: readonly RecallEntry[];
+  reviews: readonly RecallReview[];
+  /** The book's contents, which name the chapters in the Choose list. */
+  toc: readonly TocItemLike[];
   /** The name a reader would know a dictionary by, from its id. */
   dictionaryLabel(id: string): string;
   /**
-   * Keep the answers given. Called once: when the last card is answered, or when the review is closed before then. Not
-   * called when nothing was answered.
+   * Keep the answers given. Called at the end of each review, and when the dialog is closed in the middle of one, with
+   * the answers not yet kept. Not called when there are none.
    */
   save(answers: RecallReview[]): void;
+  /** The ids of the entries last chosen in **Choose** for this book, on this device, and keeping them. */
+  chosen(): readonly string[];
+  setChosen(ids: readonly string[]): void;
   /** Go to the sentence the entry was saved from. The review has closed by then. */
   showInBook(cfi: string): void;
 }
@@ -64,18 +76,22 @@ function drawSentence(parent: HTMLElement, parts: readonly BlankPart[], filled: 
   }
 }
 
-/** Open a review of `cards`, in that order. Gives back what closes it. */
-export function openRecallReview(
-  host: RecallViewHost,
-  deps: RecallReviewDeps,
-  cards: readonly ReviewCard[]
-): () => void {
-  const answers: RecallReview[] = [];
-  let saved = false;
+/** "1 entry" or "4 entries". */
+function entriesCount(n: number): string {
+  return n === 1 ? t('recall.entries_one') : t('recall.entries_count', { n: String(n) });
+}
+
+/** Open the review dialog on its start page. Gives back what closes it. */
+export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): () => void {
+  /** Every review so far, this dialog's answers included, so the start page and each card see them before they save. */
+  const reviews: RecallReview[] = [...deps.reviews];
+  /** The answers not yet given to `save`. */
+  let unsaved: RecallReview[] = [];
   const keep = (): void => {
-    if (saved || !answers.length) return;
-    saved = true;
-    deps.save([...answers]);
+    if (!unsaved.length) return;
+    const answers = unsaved;
+    unsaved = [];
+    deps.save(answers);
   };
   const { popupEl, close } = createOrbisPopup(host, {
     scrollsInside: true, // the answers sit outside the scroll region, below
@@ -100,8 +116,152 @@ export function openRecallReview(
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-review', attr: { 'aria-live': 'polite' } });
   const footer = actionRow(popupEl, { placement: 'footer', wrap: true });
   const label = (id: string): string => deps.dictionaryLabel(id);
+  /** The entries that can be reviewed, those with a card to show. */
+  const reviewable = deps.entries.filter((e) => cardsFor(e).length > 0);
+
+  /** The review under way: its cards, how far through, whether the card is turned, and how many were answered. */
+  let cards: ReviewCard[] = [];
   let index = 0;
   let turned = false;
+  let answered = 0;
+  /** Is a card showing, rather than the start page or the Choose list? Only then do the keys answer. */
+  let reviewing = false;
+
+  const clear = (): void => {
+    top.empty();
+    box.empty();
+    footer.empty();
+  };
+
+  const focusLater = (el: HTMLElement): void => {
+    // Deferred, as the dialog takes focus itself as it opens.
+    window.setTimeout(() => el.focus(), 0);
+  };
+
+  /** Review `entries`, each with the next of its cards, in the order given. */
+  const begin = (entries: readonly RecallEntry[]): void => {
+    const now = Date.now();
+    cards = entries.flatMap((entry): ReviewCard[] => {
+      const card = nextCard(entry, reviews);
+      return card ? [{ entry, card, status: statusOf(entry.id, reviews, now) }] : [];
+    });
+    index = 0;
+    turned = false;
+    answered = 0;
+    reviewing = true;
+    paintCard();
+  };
+
+  /** One of the start page's choices: its name, and how many entries it reviews or what it does. */
+  const choice = (parent: HTMLElement, name: string, detail: string, onClick: () => void): HTMLButtonElement => {
+    const btn = parent.createEl('button', { cls: 'orbis-recall-choice', attr: { type: 'button' } });
+    btn.createSpan({ cls: 'orbis-recall-choice-name', text: name });
+    btn.createSpan({ cls: 'orbis-recall-choice-detail', text: detail });
+    btn.addEventListener('click', onClick);
+    return btn;
+  };
+
+  /**
+   * The start page: **Due now**, **All entries** and **Choose**. `finished` is set when it comes back at the end of a
+   * review, which it then says, with how many were answered.
+   */
+  const paintStart = (finished = false): void => {
+    reviewing = false;
+    clear();
+    const page = box.createDiv({ cls: 'orbis-recall-start' });
+    if (finished) {
+      const end = page.createDiv({ cls: 'orbis-recall-start-finished' });
+      end.createDiv({ cls: 'orbis-recall-start-finished-title', text: t('recall.review_finished') });
+      if (answered) {
+        end.createDiv({
+          text: answered === 1 ? t('recall.review_done_one') : t('recall.review_done', { n: String(answered) }),
+        });
+      }
+    }
+    const choices = page.createDiv({ cls: 'orbis-recall-choices' });
+    const due = dueEntries(deps.entries, reviews, Date.now());
+    let first: HTMLButtonElement | null = null;
+    // Due now only when something is. The line in its place says so, so the page keeps its shape.
+    if (due.length) first = choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due));
+    else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
+    const all = choice(choices, t('recall.start_all'), entriesCount(reviewable.length), () =>
+      begin(inDueOrder(reviewable, reviews))
+    );
+    choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), paintChoose);
+    focusLater(first ?? all);
+  };
+
+  /**
+   * **Choose**: the entries in the tab's two sections and chapter order, each with a checkbox and where it stands. It
+   * opens with the entries last chosen checked, and **Start** keeps the ones checked for next time.
+   */
+  const paintChoose = (): void => {
+    reviewing = false;
+    clear();
+    const ids = new Set(reviewable.map((e) => e.id));
+    const checked = new Set(deps.chosen().filter((id) => ids.has(id)));
+    const bar = top.createDiv({ cls: 'orbis-recall-choose-bar' });
+    const count = bar.createDiv();
+    const boxes: HTMLInputElement[] = [];
+    const sections = bySection(reviewable);
+    const titles = { terms: t('recall.section_terms'), passages: t('recall.section_passages') };
+    for (const key of ['terms', 'passages'] as const) {
+      if (!sections[key].length) continue;
+      const section = box.createDiv({ cls: 'orbis-recall-choose-section' });
+      section.createDiv({ cls: 'orbis-recall-choose-title', text: titles[key] });
+      const placeOf = (e: RecallEntry) => ({
+        cfi: e.source.cfiRange,
+        chapter: e.source.chapter,
+        chapterHref: e.source.chapterHref,
+      });
+      chapterGrouped(section, sections[key], deps.toc, placeOf, (container, entry) => {
+        const row = container.createEl('label', { cls: 'orbis-recall-choose-row' });
+        const input = row.createEl('input', { type: 'checkbox' });
+        input.checked = checked.has(entry.id);
+        input.addEventListener('change', () => {
+          if (input.checked) checked.add(entry.id);
+          else checked.delete(entry.id);
+          update();
+        });
+        boxes.push(input);
+        const text = row.createDiv({ cls: 'orbis-recall-choose-text' });
+        text.createDiv({ cls: 'orbis-recall-choose-entry', text: entry.text });
+        const status = statusOf(entry.id, reviews, Date.now());
+        const due = status.lastDaysAgo !== null && status.dueIn <= 0;
+        text.createDiv({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
+      });
+    }
+    const setAll = (on: boolean): void => {
+      for (const input of boxes) input.checked = on;
+      if (on) for (const id of ids) checked.add(id);
+      else checked.clear();
+      update();
+    };
+    const selectAll = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.choose_all') });
+    selectAll.addEventListener('click', () => setAll(true));
+    const selectNone = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.choose_none') });
+    selectNone.addEventListener('click', () => setAll(false));
+    actionButton(footer, { label: t('action.back'), onClick: () => paintStart() });
+    const start = actionButton(footer, {
+      label: t('recall.choose_start'),
+      cta: true,
+      onClick: () => {
+        deps.setChosen([...checked]);
+        begin(
+          inDueOrder(
+            reviewable.filter((e) => checked.has(e.id)),
+            reviews
+          )
+        );
+      },
+    });
+    function update(): void {
+      count.setText(t('recall.choose_count', { n: String(checked.size), total: String(ids.size) }));
+      start.disabled = checked.size === 0;
+    }
+    update();
+    focusLater(boxes[0] ?? start);
+  };
 
   const front = (parent: HTMLElement, { entry, card }: ReviewCard): void => {
     if (card === 'reverse') drawDefinitions(parent, entry, label, (text) => withoutEntry(text, entry));
@@ -131,28 +291,23 @@ export function openRecallReview(
     }
   };
 
-  const focusLater = (el: HTMLElement): void => {
-    // Deferred, as the dialog takes focus itself as it opens.
-    window.setTimeout(() => el.focus(), 0);
-  };
-
-  const finish = (): void => {
-    keep();
-    const end = box.createDiv({ cls: 'orbis-recall-card' }).createDiv({ cls: 'orbis-recall-card-inner' });
-    end.createDiv({ cls: 'orbis-recall-card-big', text: t('recall.review_finished') });
-    end.createDiv({
-      text: answers.length === 1 ? t('recall.review_done_one') : t('recall.review_done', { n: String(answers.length) }),
+  /** **Skip**: on to the next card with nothing recorded, so the entry's schedule does not change. */
+  const skipButton = (parent: HTMLElement): HTMLButtonElement => {
+    const btn = parent.createEl('button', {
+      cls: 'orbis-recall-skip',
+      text: t('recall.review_skip'),
+      attr: { type: 'button' },
     });
-    focusLater(actionButton(footer, { label: t('action.close'), cta: true, onClick: () => close() }));
+    btn.addEventListener('click', next);
+    return btn;
   };
 
-  const paint = (): void => {
-    top.empty();
-    box.empty();
-    footer.empty();
+  function paintCard(): void {
+    clear();
     const current = cards[index];
     if (!current) {
-      finish();
+      keep();
+      paintStart(true);
       return;
     }
     // How far through, then when the entry was last reviewed and how often it comes back, a line each.
@@ -167,7 +322,7 @@ export function openRecallReview(
 
     // Show in book under the card, as it is about the card, not an answer to it.
     const showInBook = card.createEl('button', {
-      cls: 'orbis-recall-show-in-book',
+      cls: 'orbis-recall-link orbis-recall-show-in-book',
       text: t('recall.review_show_in_book'),
       attr: { type: 'button' },
     });
@@ -177,6 +332,7 @@ export function openRecallReview(
     });
 
     if (!turned) {
+      skipButton(footer);
       const turn = actionButton(footer, { label: t('recall.review_show_answer'), cta: true, onClick: turnCard });
       turn.setAttribute('aria-keyshortcuts', 'Space');
       focusLater(turn);
@@ -184,8 +340,8 @@ export function openRecallReview(
     }
     /**
      * The answers, from Forgot on the left to Easy on the right, and under each when it brings the entry back, so each
-     * reads as a choice of when to see the card again. A row of four, with **Next review** labelling the times beside
-     * them, or two and two on a phone, each time under its button (styles.css).
+     * reads as a choice of when to see the card again. A row of four, with **Skip** and **Next review** before them,
+     * or two and two on a phone, each time under its button, and Skip below (styles.css).
      */
     const grid = footer.createDiv({ cls: 'orbis-recall-answers' });
     grid.createDiv({ cls: 'orbis-recall-answers-label', text: t('recall.next_review') });
@@ -205,25 +361,33 @@ export function openRecallReview(
       btn.addEventListener('click', () => answer(result));
       if (result === 'good') focusLater(btn);
     });
-  };
+    skipButton(grid);
+  }
 
   function turnCard(): void {
     turned = true;
-    paint();
+    paintCard();
+  }
+
+  function next(): void {
+    index++;
+    turned = false;
+    paintCard();
   }
 
   function answer(result: RecallResult): void {
     const current = cards[index];
     if (!current) return;
-    answers.push({ entryId: current.entry.id, at: Date.now(), card: current.card, result });
-    index++;
-    turned = false;
-    paint();
+    const given: RecallReview = { entryId: current.entry.id, at: Date.now(), card: current.card, result };
+    reviews.push(given);
+    unsaved.push(given);
+    answered++;
+    next();
   }
 
   // Space turns the card, and 1 to 4 answer, as the buttons say. Kept from the reader behind, which has keys of its own.
   popupEl.addEventListener('keydown', (e) => {
-    if (!cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!reviewing || !cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === ' ' && !turned) {
       // A focused button takes Space itself, and Show answer is the one focused.
       if (e.target instanceof HTMLButtonElement) return;
@@ -237,6 +401,6 @@ export function openRecallReview(
     }
   });
 
-  paint();
+  paintStart();
   return close;
 }

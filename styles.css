@@ -6955,7 +6955,8 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   font-size: var(--font-ui-small);
   color: var(--text-muted);
 }
-.orbis-recall-review-top:empty {
+.orbis-recall-review-top:empty,
+.orbis-recall-review-popup .orbis-actions-footer:empty {
   display: none;
 }
 .orbis-recall-review-status {
@@ -7012,9 +7013,12 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   color: var(--text-accent);
   font-weight: var(--font-semibold);
 }
-/* Show in book, under the card, as a quiet link: it is about the card, not an answer to it. */
-.orbis-recall-show-in-book:not(#orbis#important) {
+/* Quiet links: Show in book, under the card, as it is about the card and not an answer to it, and Choose's Select all
+   and Select none. */
+.orbis-recall-show-in-book {
   align-self: flex-start;
+}
+.orbis-recall-link:not(#orbis#important) {
   height: auto;
   padding: 0;
   background: none;
@@ -7024,8 +7028,101 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   text-decoration: underline;
   cursor: var(--cursor);
 }
-.orbis-recall-show-in-book:hover:not(#orbis#important) {
+.orbis-recall-link:hover:not(#orbis#important) {
   color: var(--text-normal);
+}
+/* The start page: the end of the review just finished, when there was one, then the choices, in the middle. */
+.orbis-recall-start {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  padding: 8px 4px;
+}
+.orbis-recall-start-finished {
+  text-align: center;
+  color: var(--text-muted);
+}
+.orbis-recall-start-finished-title {
+  font-size: var(--font-ui-large);
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+.orbis-recall-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Each choice, its name on the left and how many entries it reviews on the right. */
+.orbis-recall-choice:not(#orbis#important) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  height: auto;
+  min-height: 56px;
+  padding: 12px 16px;
+  font-size: var(--font-ui-medium);
+}
+.orbis-recall-choice-name {
+  font-weight: var(--font-semibold);
+}
+.orbis-recall-choice-detail,
+.orbis-recall-choice-none {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.orbis-recall-choice-none {
+  padding: 8px 16px;
+  text-align: center;
+}
+/* Choose: how many are chosen, with Select all and Select none, above the list. */
+.orbis-recall-choose-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.orbis-recall-choose-bar > :first-child {
+  flex: 1;
+}
+.orbis-recall-choose-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.orbis-recall-choose-section + .orbis-recall-choose-section {
+  margin-top: 16px;
+}
+.orbis-recall-choose-title {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+/* An entry and its checkbox, the whole row a target, with where it stands under it as on the tab's rows. */
+.orbis-recall-choose-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-s);
+  cursor: var(--cursor);
+}
+.orbis-recall-choose-row:hover {
+  background: var(--background-modifier-hover);
+}
+.orbis-recall-choose-row input {
+  flex: none;
+  margin-top: 3px;
+}
+.orbis-recall-choose-text {
+  min-width: 0;
+}
+.orbis-recall-choose-entry {
+  overflow-wrap: anywhere;
 }
 /* The four answers, Forgot to Easy, in a row, each with when it brings the entry back under it, and Next review in
    the first column labelling the times. Every cell is as tall as the tallest, and the label sits at the foot of its own,
@@ -7052,9 +7149,19 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   color: var(--text-muted);
 }
 .orbis-recall-answers-label {
+  grid-row: 1;
+  grid-column: 1;
   align-self: end;
   padding-right: 4px;
   white-space: nowrap;
+}
+/* Skip, in the first column above Next review, as tall as the answers. It shares the column's one cell with the label,
+   one at its top and the other at its foot. */
+.orbis-recall-answers .orbis-recall-skip:not(#orbis#important) {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  min-height: 44px;
 }
 .orbis-recall-answer-when {
   margin-top: 8px;
@@ -7065,7 +7172,14 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* Skip below them, across both. */
+.is-phone .orbis-recall-answers .orbis-recall-skip:not(#orbis#important) {
+  grid-row: auto;
+  grid-column: 1 / -1;
+  order: 1;
+}
 .is-phone .orbis-recall-answers-label {
+  grid-row: auto;
   grid-column: 1 / -1;
   align-self: auto;
   padding-top: 0;

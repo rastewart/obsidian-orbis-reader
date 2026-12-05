@@ -9,7 +9,7 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
-import { cardsFor, dueEntries, nextCard } from '../../recall/cards';
+import { cardsFor, dueEntries } from '../../recall/cards';
 import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
 import {
@@ -33,7 +33,7 @@ import { openRecallEntryView } from './RecallEntryView';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
-import { openRecallReview, type ReviewCard } from './RecallReviewDialog';
+import { openRecallReview } from './RecallReviewDialog';
 import { openRecallMenu } from './recall-menu';
 
 /** What the Look-up dialog needs of the recall list. */
@@ -88,6 +88,9 @@ function wordsOf(text: string): string {
     .filter(Boolean)
     .join(' ')} `;
 }
+
+/** Where the entries last chosen for a review are kept on this device, with the book's path after it. */
+const CHOSEN_KEY = 'orbis-recall-chosen';
 
 const EMPTY: RecallState = { entries: [], settings: { addAutomatically: false }, reviews: [] };
 
@@ -247,42 +250,49 @@ export class RecallController implements RecallAccess {
     return dueEntries(this.state.entries, this.state.reviews, Date.now()).length;
   }
 
+  /** Does the book have an entry with a card to review, due or not? */
+  canReview(): boolean {
+    return this.state.entries.some((e) => cardsFor(e).length > 0);
+  }
+
   /**
-   * **Review**: the book's due entries, each with the next of its cards, in a dialog over the book. The answers are
-   * saved once, at the end or when it is closed. `navigated` closes the Navigator after **Show in book**.
+   * **Review**: a dialog over the book, opening on the start page, **Due now**, **All entries** or **Choose**. The
+   * answers are saved at the end of each review, or when it is closed. `navigated` closes the Navigator after **Show in
+   * book**.
    */
   async review(navigated?: () => void): Promise<void> {
     const open = await this.current();
     if (!open) return;
     const { book, state } = open;
-    const now = Date.now();
-    const cards = dueEntries(state.entries, state.reviews, now).flatMap((entry): ReviewCard[] => {
-      const card = nextCard(entry, state.reviews);
-      return card ? [{ entry, card, status: statusOf(entry.id, state.reviews, now) }] : [];
-    });
-    if (!cards.length) {
-      new Notice(t('recall.nothing_due'));
-      return;
-    }
-    openRecallReview(
-      this.ctx,
-      {
-        dictionaryLabel: (id) => this.dictionaryLabel(id),
-        save: (answers) => {
-          addRecallReviews(this.ctx.app, book, answers).then(
-            (saved) => {
-              if (this.ctx.currentFile === book) this.setState(saved);
-            },
-            (err: unknown) => this.saveFailed(err)
-          );
-        },
-        showInBook: (cfi) => {
-          this.showInBook(cfi);
-          navigated?.();
-        },
+    // The entries last chosen, for each book on each device, since they change every time the reader chooses.
+    const chosenKey = `${CHOSEN_KEY}:${book.path}`;
+    openRecallReview(this.ctx, {
+      entries: state.entries,
+      reviews: state.reviews,
+      toc: this.host.tocItems ?? [],
+      dictionaryLabel: (id) => this.dictionaryLabel(id),
+      save: (answers) => {
+        addRecallReviews(this.ctx.app, book, answers).then(
+          (saved) => {
+            if (this.ctx.currentFile === book) this.setState(saved);
+          },
+          (err: unknown) => this.saveFailed(err)
+        );
       },
-      cards
-    );
+      chosen: () => {
+        try {
+          const ids: unknown = JSON.parse(String(this.ctx.app.loadLocalStorage(chosenKey) ?? '[]'));
+          return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+        } catch {
+          return [];
+        }
+      },
+      setChosen: (ids) => this.ctx.app.saveLocalStorage(chosenKey, JSON.stringify(ids)),
+      showInBook: (cfi) => {
+        this.showInBook(cfi);
+        navigated?.();
+      },
+    });
   }
 
   /**

@@ -739,7 +739,8 @@ for [Open questions](#open-questions) 2 and 3. The view across books is step 7. 
   bottom fifth of a phone's screen, as the entry view does, but a click outside does not close it, since a stray tap
   would end the review. Its × and Escape do, keeping what was answered.
 - **Every entry due, once each.** An entry never reviewed is due at once. The longest overdue come first, then the
-  rest in the order they were made. An entry answered **Again** is not shown again in the same review.
+  rest in the order they were made. An entry answered **Again** is not shown again in the same review. Step 2 added
+  **All entries** and **Choose** beside it.
 - **The cards take turns in this order**: **Meaning**, **Blank** when the saved sentence makes one, **Reverse**, then
   **Question**. Each review shows the card after the one the entry's last review showed.
 - **Blank is offered for a word or phrase**, whose back is its definitions. A passage is reviewed by its question.
@@ -747,8 +748,8 @@ for [Open questions](#open-questions) 2 and 3. The view across books is step 7. 
   often quote the word.
 - **Above each front, a line says what the card asks**: *What does it mean?*, *Which word or phrase is this?*, *What
   goes in the gap?* or *Recall the passage.*, with how far through the review is.
-- **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. It is shown,
-  disabled, when none are, so the tab keeps its shape.
+- **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. The first
+  build disabled it when none were. Step 2 made it always available.
 
 [Reviewing when the reader likes](#reviewing-when-the-reader-likes) changes several of these, and is being built in
 steps.
@@ -758,8 +759,8 @@ steps.
 Proposed 2026-12-04, after the reader tried the first build. Built in steps. The first step, the same day, is the
 larger card, the answers' names with the next review under each, the status in words on the card and on the tab's rows,
 **Show in book** under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
-`review-status.ts`). The start page,
-**Skip**, the **Review schedule** setting and saved sets are still to come. The reader found that a review could
+`review-status.ts`). The second is the start page, **Choose** remembering the entries last chosen, and **Skip**
+(`RecallReviewDialog.ts`). The **Review schedule** setting and saved sets are still to come. The reader found that a review could
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
 they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
 lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
@@ -786,9 +787,15 @@ dialog on a start page with three choices:
 
 | Choice | What it reviews |
 |---|---|
-| **Due now** | The entries due, with how many, as the first build does. Not offered when none are, or with **No schedule** |
+| **Due now** | The entries due, with how many, as the first build does. Not offered when none are, or with **No schedule**. *Nothing due for review* is in its place |
 | **All entries** | Every entry that has a card, due or not, with how many |
 | **Choose** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked |
+
+- **All entries and Choose take the entries in the order a due review does**: those never reviewed first, then the
+  longest overdue, then the soonest due. So what most needs a review comes first. An entry with nothing to ask, such
+  as a passage without a question, is not counted and is not in the Choose list.
+- **The Choose list has Select all and Select none**, and says how many of how many are chosen. **Start** is disabled
+  until one is. **Back** returns to the start page without keeping what was checked.
 
 - **Choose remembers the entries last chosen**, decided 2026-12-04. The list opens with them checked, so the same
   set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since is not
@@ -803,10 +810,11 @@ dialog on a start page with three choices:
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
 - **Skip moves to the next card without an answer.** It is beside **Show answer**, and beside the answers once the
-  card is turned. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
-  practises without changing the schedule.
+  card is turned. On a computer it is in the first column, above **Next review**. On a phone it is below the answers,
+  across both columns. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
+  practises without changing the schedule. It has no key yet.
 - **The start page comes back at the end of a review**, with a line saying how many were answered, so the reader can go
-  straight into another. Its × closes the review. Decided 2026-12-04, for now. An entry answered **Forgot** is not
+  straight into another. The answers are saved then, and its counts include them. Its × closes the review. Decided 2026-12-04, for now. An entry answered **Forgot** is not
   shown again in the same review.
 - **Review this book's recall list** opens the same start page, and is offered whenever the book has an entry with a
   card.
@@ -972,7 +980,7 @@ having asked for a choice of gaps and for none. The cards stay fixed.
 | **Add or edit recall entry for selection** | A book is open. With nothing selected, it says to select a passage first, as the other selection commands do |
 | **Open Recall list tab** | A book is open |
 | **Toggle recall entries in the book** | A book is open |
-| **Review this book's recall list** | A book is open and has entries due. Proposed: whenever it has an entry with a card, opening the review's start page |
+| **Review this book's recall list** | A book is open and has an entry with a card. It opens the review's start page |
 | **Review recall list** | Always; it opens the Recall list view across books |
 | **Export recall list for Spaced Repetition** | A book is open and has entries |
 

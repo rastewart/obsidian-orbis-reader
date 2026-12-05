@@ -109,10 +109,28 @@ export function nextCard(entry: RecallEntry, reviews: readonly RecallReview[]): 
   return at < 0 ? cards[0] : cards[(at + 1) % cards.length];
 }
 
+/** The entries with a card to show, each with the day it is due, longest overdue first. */
+function byDue(entries: readonly RecallEntry[], reviews: readonly RecallReview[], gaps: readonly number[]) {
+  return entries
+    .filter((e) => cardsFor(e).length > 0)
+    .map((entry, i) => ({ entry, i, due: dueDay(entry.id, reviews, gaps) ?? Number.NEGATIVE_INFINITY }))
+    .sort((a, b) => a.due - b.due || a.i - b.i);
+}
+
 /**
- * The entries due at `now` that have a card to show: those never reviewed first, then the longest overdue. Entries due
- * on the same day keep the list's order, which is the order they were made. `gaps` is the schedule's.
+ * The entries that have a card to show, in the order a review takes them: those never reviewed first, then the longest
+ * overdue, then the soonest due. Entries due on the same day keep the list's order, which is the order they were made.
+ * **All entries** and **Choose** review in this order, so what most needs a review comes first.
  */
+export function inDueOrder(
+  entries: readonly RecallEntry[],
+  reviews: readonly RecallReview[],
+  gaps: readonly number[] = DEFAULT_GAPS
+): RecallEntry[] {
+  return byDue(entries, reviews, gaps).map((d) => d.entry);
+}
+
+/** The entries due at `now` that have a card to show, in the order `inDueOrder` gives. `gaps` is the schedule's. */
 export function dueEntries(
   entries: readonly RecallEntry[],
   reviews: readonly RecallReview[],
@@ -120,10 +138,7 @@ export function dueEntries(
   gaps: readonly number[] = DEFAULT_GAPS
 ): RecallEntry[] {
   const today = dayOf(now);
-  return entries
-    .filter((e) => cardsFor(e).length > 0)
-    .map((entry, i) => ({ entry, i, due: dueDay(entry.id, reviews, gaps) ?? Number.NEGATIVE_INFINITY }))
+  return byDue(entries, reviews, gaps)
     .filter((d) => d.due <= today)
-    .sort((a, b) => a.due - b.due || a.i - b.i)
     .map((d) => d.entry);
 }
