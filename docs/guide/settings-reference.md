@@ -381,15 +381,17 @@ The choices on the page that a review opens on. At least one must stay on. When 
 
 ### Card types
 
-The cards a review uses for a word or phrase. At least one must stay on. To use fewer cards for one entry, open the entry, select **Edit**, and clear the cards that you do not want under **Cards**.
+The cards a review uses, for a word or phrase and for a passage. At least one of each must stay on. To use fewer cards for one entry, open the entry, select **Edit**, and clear the cards that you do not want under **Cards**.
 
 | Setting | What it does |
 |---|---|
 | **Definition** | Shows the word or phrase. You recall what it means |
-| **Fill in the blank** | Shows the sentence that the entry was saved from, with a gap in place of the word or phrase |
+| **Fill in the blank** | Shows a sentence from the book, with a gap in place of the word or phrase |
 | **Word from definition** | Shows the definitions. You recall the word or phrase |
+| **Passage recall** | Shows your question about a passage. You recall the passage |
+| **Hidden words** | Shows a passage with the words that you chose hidden. You recall them. To choose the words, open the entry, select **Edit**, and select each word under **Words to hide** |
 
-A passage is reviewed with its question, **Passage recall**. It is the only card for a passage.
+**Fill in the blank** uses the sentence that the entry was saved from, the sentences that you added, and the other sentences that come before it in the book. To add a sentence, select the word somewhere else in the book, select **Recall entry** in the Look-up dialog, then select **Add this sentence**. To use sentences from anywhere in the book, select **Fill in the blank: sentences from anywhere in this book** at the start of a review. This is set for each book.
 
 ---
 

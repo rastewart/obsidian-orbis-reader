@@ -8,6 +8,7 @@
 import { Notice } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
+import { hiddenParts } from '../../recall/hidden-words';
 import type { RecallEntry } from '../../recall/recall-entry';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
 import { isDeleteKey } from '../bar-keys';
@@ -92,14 +93,22 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
 
   if (passage) {
     // The front of the card, then the back: the question, then the passage it asks for.
-    const q = field(box, t('recall.field_question')).wrap;
-    if (entry.question) q.createDiv({ cls: 'orbis-recall-own', text: entry.question });
-    else missing(q, t('recall.needs_question'), edit);
-    // In the page's colors, with the bar the book shows beside it, so it reads as the piece of the book it is.
+    const parts = hiddenParts(entry);
+    // No question field for a passage reviewed by its hidden words alone.
+    if (entry.question || !parts) {
+      const q = field(box, t('recall.field_question')).wrap;
+      if (entry.question) q.createDiv({ cls: 'orbis-recall-own', text: entry.question });
+      else missing(q, t('recall.needs_question'), edit);
+    }
+    // In the page's colors, with the bar the book shows beside it, so it reads as the piece of the book it is. The
+    // words hidden on a Hidden words card are marked.
     const quote = field(box, t('recall.field_passage')).wrap.createDiv({
       cls: 'orbis-note-view-quote orbis-recall-quote',
-      text: entry.text,
     });
+    for (const part of parts ?? [{ text: entry.text, gap: false }]) {
+      if (part.gap) quote.createSpan({ cls: 'orbis-recall-gap-filled', text: part.text });
+      else quote.appendText(part.text);
+    }
     const { bg, fg, filter } = host.readerColors();
     quote.style.background = bg;
     quote.style.color = fg;

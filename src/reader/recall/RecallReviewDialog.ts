@@ -19,6 +19,7 @@ import {
   sentencesFor,
   withoutEntry,
 } from '../../recall/cards';
+import { hiddenParts } from '../../recall/hidden-words';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../../recall/recall-entry';
 import type { ReviewChoice } from '../../recall/recall-settings';
 import { daysAfter, type RecallStatus, statusOf } from '../../recall/schedule';
@@ -84,14 +85,18 @@ const RESULT_LABELS: Record<RecallResult, Parameters<typeof t>[0]> = {
   easy: 'recall.review_easy',
 };
 
-/** A **Blank** card's sentence: the gaps empty on the front, filled and marked on the back. */
-function drawSentence(parent: HTMLElement, parts: readonly BlankPart[], filled: boolean): void {
-  const line = parent.createDiv({ cls: 'orbis-recall-card-sentence' });
+/** Text with gaps, as a **Blank** card's sentence or a **Hidden words** card's passage: empty, or filled and marked. */
+function drawParts(line: HTMLElement, parts: readonly BlankPart[], filled: boolean): void {
   for (const part of parts) {
     if (!part.gap) line.appendText(part.text);
     else if (filled) line.createSpan({ cls: 'orbis-recall-gap-filled', text: part.text });
     else line.createSpan({ cls: 'orbis-recall-gap', text: '______' });
   }
+}
+
+/** A **Blank** card's sentence: the gaps empty on the front, filled and marked on the back. */
+function drawSentence(parent: HTMLElement, parts: readonly BlankPart[], filled: boolean): void {
+  drawParts(parent.createDiv({ cls: 'orbis-recall-card-sentence' }), parts, filled);
 }
 
 /**
@@ -350,6 +355,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     const { entry, card } = current;
     if (card === 'reverse') drawDefinitions(parent, entry, label, (text) => withoutEntry(text, entry));
     else if (card === 'blank') drawSentence(parent, blankOfCard(current), false);
+    else if (card === 'hidden') drawSentence(parent, hiddenParts(entry) ?? [], false);
     else if (card === 'question')
       parent.createDiv({ cls: 'orbis-recall-own orbis-recall-card-big', text: entry.question });
     else parent.createDiv({ cls: 'orbis-recall-card-big', text: entry.text });
@@ -363,8 +369,12 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       drawSentence(parent, blankOfCard(current), true);
       drawDefinitions(parent, entry, label);
     } else if (entry.kind === 'passage') {
-      // In the page's colors, with the bar the book shows beside it, as the entry view shows a passage.
-      const quote = parent.createDiv({ cls: 'orbis-note-view-quote orbis-recall-quote', text: entry.text });
+      // In the page's colors, with the bar the book shows beside it, as the entry view shows a passage. On a Hidden
+      // words card, the words hidden on the front are marked.
+      const quote = parent.createDiv({ cls: 'orbis-note-view-quote orbis-recall-quote' });
+      const parts = card === 'hidden' ? hiddenParts(entry) : null;
+      if (parts) drawParts(quote, parts, true);
+      else quote.setText(entry.text);
       const { bg, fg, filter } = host.readerColors();
       quote.style.background = bg;
       quote.style.color = fg;

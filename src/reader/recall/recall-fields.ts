@@ -29,6 +29,7 @@ export const CARD_NAMES: Record<RecallCard, Parameters<typeof t>[0]> = {
   blank: 'recall.prompt_blank',
   choice: 'recall.prompt_meaning',
   question: 'recall.prompt_question',
+  hidden: 'recall.prompt_hidden',
 };
 
 /** A labelled field. */

@@ -440,6 +440,8 @@ interface RecallEntry {
   cards?: RecallCard[];
   /** Sentences elsewhere in the book the reader added for Fill in the blank, with Add this sentence. */
   sentences?: { cfi: string; sentence: string; words: string }[];
+  /** For a passage, the places of the words hidden on a Hidden words card, among its words split at spaces. */
+  hidden?: number[];
   createdAt: number;
 }
 
@@ -537,7 +539,7 @@ interface RecallReview {
   entryId: string;
   at: number;
   /** The card shown. See "Reviewing". */
-  card: 'meaning' | 'reverse' | 'blank' | 'choice' | 'question';
+  card: 'meaning' | 'reverse' | 'blank' | 'choice' | 'question' | 'hidden';
   result: 'again' | 'hard' | 'good' | 'easy';
 }
 ```
@@ -740,8 +742,8 @@ a copy kept in the synced files.
 **A review starts** from the Recall list tab or the Recall list view (see
 [Finding the recall list](#finding-the-recall-list)).
 
-**Built for one book**, with **Meaning**, **Reverse**, **Question** and **Blank**. **Choice**, and a **Hidden words**
-card for a passage, were decided 2026-12-05 and are being built (see [Cards](#cards)). A review across books waits for a design of its own. The cards
+**Built for one book**, with **Meaning**, **Reverse**, **Blank**, and **Question** and **Hidden words** for a passage.
+**Choice** was decided 2026-12-05 and is being built (see [Cards](#cards)). A review across books waits for a design of its own. The cards
 are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.ts`:
 
 - **A dialog over the book**, as the entry view is, and nothing in it leaves for the book. On a computer, a card in
@@ -750,10 +752,11 @@ are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.t
 - **It opens on a start page**: **Due today**, **All entries** or **Choose** (see
   [Reviewing when the reader likes](#reviewing-when-the-reader-likes)). An entry never reviewed is due at once. An
   entry answered **Forgot** is not shown again in the same review.
-- **The cards take turns in this order**: **Meaning**, **Blank** when a sentence makes one, **Reverse**, then
-  **Question**. Each review shows the card after the one the entry's last review showed, among the kinds the
+- **The cards take turns in this order**: for a word or phrase, **Meaning**, **Blank** when a sentence makes one, then
+  **Reverse**. For a passage, **Question**, then **Hidden words**. Each review shows the card after the one the entry's last review showed, among the kinds the
   settings and the entry allow (see [Choosing the cards and the choices](#choosing-the-cards-and-the-choices)).
-- **Blank is offered for a word or phrase**, whose back is its definitions. A passage is reviewed by its question.
+- **Blank is offered for a word or phrase**, whose back is its definitions. A passage is reviewed by its question, or
+  by the words the reader hid in it.
 - **A Reverse card's front takes the entry's own words out of its definitions**, as `___`, since Webster's examples
   often quote the word.
 - **Under how far through the review is, a line names the kind of card**: *Definition*, *Word from definition*,
@@ -839,16 +842,17 @@ Decided 2026-12-05. The reader may not like a kind of card, may want fewer for o
 everything. The settings are on a **Recall list** settings page of their own, after Look-up, for every book, and
 shared with the reader's other devices (`recall-settings.ts`, `settings-recall.ts`).
 
-- **Card types**, for a word or phrase: **Definition**, **Fill in the blank** and **Word from definition**, each on or
-  off. At least one stays on, its row saying why, as the progress indicator's modes do. **Passage recall** is not
-  among them, being a passage's only card, and a line on the page says so.
+- **Card types**, in two groups, each on or off. For a word or phrase, **Definition**, **Fill in the blank** and
+  **Word from definition**. For a passage, **Passage recall** and **Hidden words**, added 2026-12-05. At least one in
+  each group stays on, its row saying why, as the progress indicator's modes do.
 - **Each entry can use fewer**, in the editor's **Cards**: a checkbox for each kind the settings allow that the entry
-  can make (**Fill in the blank** only when its sentence makes one), shown when there are two or more. The last one
+  can make (**Fill in the blank** only when a sentence makes one, **Passage recall** only with a question, **Hidden
+  words** only with words hidden), shown when there are two or more. The last one
   checked stays on. Saved as `cards` on the entry, the kinds chosen. **Absent means every kind the settings allow**, so
   a kind turned on later reaches an entry never narrowed. Kinds the settings have turned off, which the editor does not
   show, keep what the entry had, so turning one back on finds the entry's choice.
-- **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage without a
-  question is.
+- **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
+  question nor words hidden is.
 - **Review choices**: **Due today**, **All entries** and **Choose**, each on or off, at least one on. The start page
   shows those on. **With only one on, Review starts it straight away**, with no start page: Choose opens its list, and
   Due today with nothing due opens the start page, which says so. The start page comes back at the end either way.
@@ -939,8 +943,8 @@ devices as the look-up sections are. It applies to every book.
 
 ### Cards
 
-All from what the entry already holds, with no AI. **Meaning**, **Reverse**, **Question** and **Blank** are built.
-**Choice** and **Hidden words** were decided 2026-12-05 and are being built.
+All from what the entry already holds, with no AI. **Choice** was decided 2026-12-05 and is being built. The rest are
+built.
 
 | Card | Shown as | Front | Back | Offered when |
 |---|---|---|---|---|
@@ -988,11 +992,13 @@ All from what the entry already holds, with no AI. **Meaning**, **Reverse**, **Q
   front has. Borrowing from other books waits for the design across books. The reader picks one, and Orbis marks it
   right or wrong and shows the right one. Then the four answers, as on any card, with **Got it** focused after a
   right pick and **Forgot** after a wrong one. The keys 1 to 4 pick, then answer.
-- **Hidden words**, decided 2026-12-05. A second card for a passage, beside **Passage recall**. In the editor, under
-  the passage, **Words to hide** shows its words, and a tap hides or shows one. Words hidden side by side are one
-  gap. Kept as the words' places in the passage, so changing the passage's text clears them, and the editor says
-  so. A passage with words hidden and no question is reviewed. It is the Spaced Repetition plugin's
-  `==hidden words==`.
+- **Hidden words**, decided and built 2026-12-05 (`hidden-words.ts`). A second card for a passage, after **Passage
+  recall**. In the editor, under the passage, **Words to hide** shows its words, and a tap hides or shows one. From
+  the keyboard the words are one Tab stop, the arrow keys move between them, and Space or Enter hides or shows one.
+  The punctuation around a hidden word stays shown, and words hidden side by side are one gap. Kept as the words'
+  places in the passage, its text split at spaces, so changing the passage's text clears them, and the editor says
+  so. A passage with words hidden and no question is reviewed, and its row in the Recall list tab says how many words
+  are hidden. The entry view marks them in the passage. It is the Spaced Repetition plugin's `==hidden words==`.
 - Each review picks one card for an entry, in turn, from the cards it can make.
 - Every card has **Show in context**, which shows the book's paragraph around the entry over the card.
 - **From the keyboard**, Space turns the card, 1 to 4 answer, and S skips. On a computer, each button shows its key
@@ -1037,7 +1043,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Review choices | Recall list settings | **Due today**, **All entries** and **Choose** all on | Yes |
-| Card types | Recall list settings | **Definition**, **Fill in the blank** and **Word from definition** all on | Yes |
+| Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Passage recall** and **Hidden words** all on | Yes |
 | Fill in the blank: sentences from anywhere in this book | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 

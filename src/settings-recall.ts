@@ -5,7 +5,7 @@ import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { CARD_NAMES } from './reader/recall/recall-fields';
 import type { RecallCard } from './recall/recall-entry';
-import { CHOOSABLE_CARDS, isOn, REVIEW_CHOICES, type ReviewChoice } from './recall/recall-settings';
+import { isOn, PASSAGE_CARDS, REVIEW_CHOICES, type ReviewChoice, TERM_CARDS } from './recall/recall-settings';
 import type { OrbisPluginSettings } from './settings';
 import { visibleCount } from './settings-keys';
 import { leadRow } from './settings-rows';
@@ -30,9 +30,23 @@ export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefin
     meaning: 'recall_page.card_meaning_desc',
     blank: 'recall_page.card_blank_desc',
     reverse: 'recall_page.card_reverse_desc',
+    question: 'recall_page.card_question_desc',
+    hidden: 'recall_page.card_hidden_desc',
   };
   const choicesOn = visibleCount(settings, 'recallReviewChoices', REVIEW_CHOICES);
-  const cardsOn = visibleCount(settings, 'recallCards', CHOOSABLE_CARDS);
+  /** A group's toggles, its last one on locked, saying why. */
+  const cardRows = (group: readonly RecallCard[]) => {
+    const on = visibleCount(settings, 'recallCards', group);
+    return group.map((id) => {
+      const locked = isOn(settings.recallCards, id) && on === 1;
+      const desc = cardDescs[id];
+      return {
+        name: t(CARD_NAMES[id]),
+        desc: locked ? t('recall_page.card_last') : desc ? t(desc) : '',
+        control: { type: 'toggle' as const, key: `recallCards.${id}`, disabled: locked },
+      };
+    });
+  };
   return [
     {
       type: 'group',
@@ -54,16 +68,9 @@ export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefin
       heading: t('recall_page.cards_heading'),
       items: [
         leadRow(t('recall_page.cards_lead')),
-        ...CHOOSABLE_CARDS.map((id) => {
-          const locked = isOn(settings.recallCards, id) && cardsOn === 1;
-          const desc = cardDescs[id];
-          return {
-            name: t(CARD_NAMES[id]),
-            desc: locked ? t('recall_page.card_last') : desc ? t(desc) : '',
-            control: { type: 'toggle' as const, key: `recallCards.${id}`, disabled: locked },
-          };
-        }),
+        ...cardRows(TERM_CARDS),
         leadRow(t('recall_page.passages_lead')),
+        ...cardRows(PASSAGE_CARDS),
       ],
     },
   ];

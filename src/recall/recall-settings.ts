@@ -6,11 +6,17 @@
 import type { RecallToggle } from '../settings';
 import type { RecallCard } from './recall-entry';
 
-/**
- * The kinds of card a reader can turn off, for a word or phrase, in the order they take turns. **Passage recall** is
- * not among them, being a passage's only card.
- */
-export const CHOOSABLE_CARDS: readonly RecallCard[] = ['meaning', 'blank', 'reverse'];
+/** The kinds of card for a word or phrase, in the order they take turns. */
+export const TERM_CARDS: readonly RecallCard[] = ['meaning', 'blank', 'reverse'];
+
+/** The kinds of card for a passage, in the order they take turns: **Passage recall**, then **Hidden words**. */
+export const PASSAGE_CARDS: readonly RecallCard[] = ['question', 'hidden'];
+
+/** Every kind of card a reader can turn off, or choose for an entry: a word's, then a passage's. */
+export const CHOOSABLE_CARDS: readonly RecallCard[] = [...TERM_CARDS, ...PASSAGE_CARDS];
+
+/** The kinds in groups that each keep at least one on: a word's, and a passage's. */
+export const CARD_GROUPS: readonly (readonly RecallCard[])[] = [TERM_CARDS, PASSAGE_CARDS];
 
 /** The start page's choices, in its order. */
 export const REVIEW_CHOICES = ['due', 'all', 'choose'] as const;
@@ -32,12 +38,15 @@ export function isOn(list: readonly RecallToggle[] | undefined, id: string): boo
 }
 
 /**
- * Which kinds of card the settings allow. Those the reader cannot turn off are always allowed. If every kind that
- * can be turned off is off, which the settings page does not allow, all of them are, so no entry loses its cards.
+ * Which kinds of card the settings allow. Those the reader cannot turn off are always allowed. If every kind in a
+ * group is off, which the settings page does not allow, all of that group are, so no entry loses its cards.
  */
 export function cardsAllowed(list: readonly RecallToggle[] | undefined): (card: RecallCard) => boolean {
-  const any = CHOOSABLE_CARDS.some((c) => isOn(list, c));
-  return (card) => !any || !CHOOSABLE_CARDS.includes(card) || isOn(list, card);
+  return (card) => {
+    const group = CARD_GROUPS.find((g) => g.includes(card));
+    if (!group) return true;
+    return isOn(list, card) || !group.some((c) => isOn(list, c));
+  };
 }
 
 /** The choices the start page offers, in its order. Every one, if the settings turn them all off. */

@@ -600,6 +600,16 @@ async function savedEntries(path: string, field: string, timeoutMs: number): Pro
   return entries;
 }
 
+/** Presses the editor's word `word` in Words to hide, and gives back the words hidden then. */
+function pressHideWord(word: string): string[] {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const words = Array.from(popups[popups.length - 1]?.querySelectorAll<HTMLElement>('.orbis-recall-hide-word') ?? []);
+  words.find((w) => w.textContent === word)?.click();
+  return Array.from(
+    document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-hide-word[aria-pressed="true"]')
+  ).map((w) => w.textContent ?? '');
+}
+
 export const recallTests: E2eTest[] = [
   {
     name: "a review starts from a page of choices, shows each entry's next card, takes the answers by button or key or a skip, and remembers what was chosen",
@@ -1136,6 +1146,61 @@ export const recallTests: E2eTest[] = [
       expect(
         at > 0 && editor[at + 1].startsWith('In Marrowgate the kitchen garden was narrow'),
         `the editor showed ${JSON.stringify(editor)}`
+      );
+      await dismissDialogs(page);
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: "a passage's words hidden in the editor make a Hidden words card, taking turns with its question",
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
+        anotherDevicesPassage()
+      );
+      await page.run(openBook, BOOK, 20000);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'In Marrowgate', 5000);
+
+      // Words to hide: a tap hides a word, and two side by side.
+      expect(await page.run(openRow, 'In Marrowgate'), 'no row for the passage');
+      await page.run(dialogLinesUntil, '^Edit$', 3000);
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the entry view');
+      await page.run(dialogLinesUntil, '^Words to hide$', 3000);
+      await page.run(pressHideWord, 'bell');
+      const hidden = await page.run(pressHideWord, 'tower');
+      expect(JSON.stringify(hidden) === JSON.stringify(['bell', 'tower']), `hidden were ${JSON.stringify(hidden)}`);
+      expect(await page.run(pressInDialog, 'Save'), 'no Save in the editor');
+      await sleep(500);
+
+      // Its question first, then, in the next review, the passage with the words as one gap.
+      await page.run(forgetChosen, BOOK);
+      expect(await page.run(pressReview), 'no Review button to press');
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      await page.run(pressChoice, 'All entries');
+      const first = await page.run(dialogLinesUntil, '^1 of 1$', 3000);
+      expect(first.includes('Passage recall'), `the first card showed ${JSON.stringify(first)}`);
+      await page.run(keyInDialog, ' ');
+      await page.run(dialogLinesUntil, '^Next review$', 3000);
+      await page.run(keyInDialog, '3');
+      await page.run(dialogLinesUntil, '^Review finished$', 3000);
+      await page.run(pressChoice, 'All entries');
+      const front = await page.run(dialogLinesUntil, '^Hidden words$', 3000);
+      const text = front.find((l) => l.startsWith('In Marrowgate')) ?? '';
+      expect(
+        text.includes('Esker painted the ______ and thought') && !text.includes('bell'),
+        `the Hidden words card showed ${JSON.stringify(front)}`
+      );
+      await page.run(keyInDialog, ' ');
+      const back = await page.run(dialogLinesUntil, '^Next review$', 3000);
+      expect(
+        back.some((l) => l.includes('Esker painted the bell tower and thought')),
+        `the turned card showed ${JSON.stringify(back)}`
       );
       await dismissDialogs(page);
       await page.run(closeEveryTab);

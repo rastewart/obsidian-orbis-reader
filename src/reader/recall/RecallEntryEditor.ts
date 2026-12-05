@@ -10,6 +10,7 @@ import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import { addedSentences } from '../../recall/blank-sentences';
 import { type CardRules, choosableCards, entryCards } from '../../recall/cards';
+import { hiddenIndexes, passageWords } from '../../recall/hidden-words';
 import type { RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
 import { CHOOSABLE_CARDS } from '../../recall/recall-settings';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
@@ -120,6 +121,10 @@ export function openRecallEntryEditor(
   let textInput: HTMLTextAreaElement | null = null;
   let contextInput: HTMLTextAreaElement;
   const rows: SenseRow[] = entry.senses.map((sense) => ({ sense, checked: true }));
+  /** A passage's hidden words, by their place among its words. */
+  const hidden = new Set(passage ? hiddenIndexes(entry) : []);
+  /** Says again whether a passage's question is needed, which it is not once words are hidden. */
+  let questionNeeded = (): void => {};
 
   /**
    * A question, for a passage, or for a word that has one from before words stopped being given one. A text box two
@@ -133,21 +138,97 @@ export function openRecallEntryEditor(
       // A passage gives no prompt of its own, so without a question it is kept but not reviewed.
       const hint = hintFor(q.wrap, input);
       const paint = (): void => {
-        const empty = !input.value.trim();
-        hint.setText(empty ? t('recall.question_needed') : '');
-        hint.toggle(empty);
+        const needed = !input.value.trim() && !hidden.size;
+        hint.setText(needed ? t('recall.question_needed') : '');
+        hint.toggle(needed);
       };
       input.addEventListener('input', paint);
+      questionNeeded = paint;
       paint();
     }
     return input;
   };
+
+  /**
+   * **Words to hide**, under the passage: its words, each a toggle, for a **Hidden words** card. A tap hides a word or
+   * shows it again. From the keyboard, Tab reaches the words as one stop, the arrow keys move between them, and Space
+   * or Enter hides or shows one. Changing the passage's text clears them, as they are kept by place, and says so.
+   */
+  function wordsToHide(text: HTMLTextAreaElement): void {
+    const wrap = field(box, t('recall.field_hide')).wrap;
+    wrap.createDiv({ cls: 'orbis-recall-hint', text: t('recall.hide_hint') });
+    const group = wrap.createDiv({
+      cls: 'orbis-recall-hide-words',
+      attr: { role: 'group', 'aria-label': t('recall.field_hide') },
+    });
+    const cleared = wrap.createDiv({ cls: 'orbis-recall-hint', text: t('recall.hide_cleared') });
+    cleared.toggle(false);
+    let at = 0;
+    const words: HTMLElement[] = [];
+    const paint = (): void => {
+      group.empty();
+      words.length = 0;
+      passageWords(text.value).forEach((word, i) => {
+        if (i) group.appendText(' ');
+        const el = group.createSpan({
+          cls: hidden.has(i) ? 'orbis-recall-hide-word is-hidden' : 'orbis-recall-hide-word',
+          text: word,
+          attr: { role: 'button', tabindex: i === at ? '0' : '-1', 'aria-pressed': String(hidden.has(i)) },
+        });
+        // keyboard-audit-disable-next-line -- role="button" with a roving tabindex; the group's keydown below gives the arrows, Space and Enter
+        el.addEventListener('click', () => toggle(i));
+        words.push(el);
+      });
+    };
+    const toggle = (i: number): void => {
+      if (hidden.has(i)) hidden.delete(i);
+      else hidden.add(i);
+      at = i;
+      paint();
+      words[i]?.focus();
+      questionNeeded();
+    };
+    group.addEventListener('keydown', (e) => {
+      const last = words.length - 1;
+      const moves: Record<string, number> = {
+        ArrowRight: at + 1,
+        ArrowDown: at + 1,
+        ArrowLeft: at - 1,
+        ArrowUp: at - 1,
+        Home: 0,
+        End: last,
+      };
+      if (e.key in moves) {
+        e.preventDefault();
+        e.stopPropagation();
+        words[at]?.setAttribute('tabindex', '-1');
+        at = Math.max(0, Math.min(last, moves[e.key]));
+        words[at]?.setAttribute('tabindex', '0');
+        words[at]?.focus();
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle(at);
+      }
+    });
+    text.addEventListener('input', () => {
+      if (hidden.size) {
+        hidden.clear();
+        cleared.toggle(true);
+        questionNeeded();
+      }
+      at = 0;
+      paint();
+    });
+    paint();
+  }
 
   if (passage) {
     questionInput = addQuestion();
     const p = field(box, t('recall.field_passage'));
     textInput = textBox(p.wrap, entry.text, 4);
     p.labelFor(textInput);
+    wordsToHide(textInput);
     const c = field(box, t('recall.field_context'));
     contextInput = textBox(c.wrap, entry.notes ?? '', 3);
     contextInput.placeholder = t('recall.context_placeholder');
@@ -297,7 +378,7 @@ export function openRecallEntryEditor(
     const question = questionInput?.value.trim() ?? '';
     const notes = contextInput.value.trim();
     const cards = cardsToSave();
-    const { question: _q, notes: _n, cards: _c, sentences: _s, ...rest } = entry;
+    const { question: _q, notes: _n, cards: _c, sentences: _s, hidden: _h, ...rest } = entry;
     return {
       ...rest,
       text,
@@ -305,6 +386,7 @@ export function openRecallEntryEditor(
       ...(notes ? { notes } : {}),
       ...(cards ? { cards } : {}),
       ...(sentences.length ? { sentences } : {}),
+      ...(hidden.size ? { hidden: [...hidden].sort((a, b) => a - b) } : {}),
       // Only the definitions checked are kept. One unchecked is offered again from the dictionaries next time.
       senses: rows.filter((r) => r.checked).map((r) => r.sense),
     };

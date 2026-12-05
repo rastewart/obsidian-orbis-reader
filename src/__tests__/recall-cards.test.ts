@@ -226,7 +226,7 @@ describe('choosing the cards', () => {
   it('offers the editor only the kinds the settings allow, and Fill in the blank only when the sentence makes one', () => {
     expect(choosableCards(calm, noBlank)).toEqual(['meaning', 'reverse']);
     expect(choosableCards(word('calm', 'Calm.'))).toEqual(['meaning', 'reverse']);
-    expect(choosableCards(passage('Why?'))).toEqual([]);
+    expect(choosableCards(passage('Why?'))).toEqual(['question']);
   });
 
   it("reads an entry's choice, leaving out what it does not know", () => {

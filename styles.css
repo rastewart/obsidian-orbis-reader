@@ -7084,6 +7084,30 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   padding: 8px 16px;
   text-align: center;
 }
+/* The editor's Words to hide: the passage's words, each a toggle, a hidden one in the accent and struck through. */
+.orbis-recall-hide-words {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  line-height: 1.9;
+}
+.orbis-recall-hide-word {
+  padding: 1px 2px;
+  border-radius: var(--radius-s);
+  cursor: var(--cursor);
+}
+.orbis-recall-hide-word:hover {
+  background: var(--background-modifier-hover);
+}
+.orbis-recall-hide-word.is-hidden {
+  background: var(--background-modifier-active-hover);
+  color: var(--text-accent);
+  text-decoration: line-through;
+}
+.orbis-recall-hide-word:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
 /* Under the choices, where Fill in the blank takes its sentences from, for this book. */
 .orbis-recall-start-option {
   display: flex;

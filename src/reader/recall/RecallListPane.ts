@@ -6,6 +6,7 @@
 
 import { setIcon } from 'obsidian';
 import { t } from '../../i18n';
+import { hiddenIndexes } from '../../recall/hidden-words';
 import type { RecallEntry } from '../../recall/recall-entry';
 import type { RecallStatus } from '../../recall/schedule';
 import type { RecallState } from '../../sync/recall';
@@ -63,14 +64,18 @@ export function bySection(entries: readonly RecallEntry[]): Record<RecallSection
 }
 
 /**
- * The line under an entry: its question for a passage, or its first definition for a word. When it has neither, what
- * it lacks, since without it the entry is not reviewed.
+ * The line under an entry: its question for a passage, or how many words are hidden when it has none, or its first
+ * definition for a word. When it has none of them, what it lacks, since without it the entry is not reviewed.
  */
 export function rowDetail(entry: RecallEntry): { text: string; missing: boolean } {
   if (entry.kind === 'passage') {
-    return entry.question
-      ? { text: entry.question, missing: false }
-      : { text: t('recall.needs_question'), missing: true };
+    if (entry.question) return { text: entry.question, missing: false };
+    const hidden = hiddenIndexes(entry).length;
+    if (hidden) {
+      const text = hidden === 1 ? t('recall.hidden_one') : t('recall.hidden_count', { n: String(hidden) });
+      return { text, missing: false };
+    }
+    return { text: t('recall.needs_question'), missing: true };
   }
   const first = entry.senses[0];
   if (first) return { text: first.pos ? `${first.pos} · ${first.text}` : first.text, missing: false };

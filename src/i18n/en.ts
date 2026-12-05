@@ -425,10 +425,12 @@ const en = {
   'recall_page.cards_lead':
     "For a word or phrase, the cards a review takes turns with. An entry can use fewer, chosen in its editor's Cards.",
   'recall_page.card_meaning_desc': 'The entry on the front. Recall what it means.',
-  'recall_page.card_blank_desc': 'The sentence it was saved from, with a gap where it was.',
+  'recall_page.card_blank_desc': 'A sentence from the book, with a gap where it is.',
   'recall_page.card_reverse_desc': 'Its definitions on the front. Recall the word or phrase.',
   'recall_page.card_last': 'At least one card type stays on.',
-  'recall_page.passages_lead': 'A passage is reviewed by its question, Passage recall, its only card for now.',
+  'recall_page.passages_lead': 'For a passage, the cards a review takes turns with.',
+  'recall_page.card_question_desc': 'Your question on the front. Recall the passage.',
+  'recall_page.card_hidden_desc': 'The passage with the words you chose hidden. Recall them.',
   // Says only what is on this page: extracting marks and notes belongs to Annotations.
   //
   // ── "Obsidian notes" is this branch's word, top to bottom ────────────────────
@@ -2546,9 +2548,14 @@ const en = {
   'recall.field_entry': 'Entry',
   'recall.field_question': 'Question',
   'recall.intro_term': "In review, you'll recall the definition from this entry or vice versa.",
-  'recall.intro_passage': "In review, you'll recall the passage from your question.",
+  'recall.intro_passage': "In review, you'll recall the passage from your question, or the words you hide in it.",
+  'recall.field_hide': 'Words to hide',
+  'recall.hide_hint': 'Select a word to hide it on a Hidden words card. Select it again to show it.',
+  'recall.hide_cleared': 'Changing the passage cleared the hidden words.',
+  'recall.hidden_one': '1 word hidden',
+  'recall.hidden_count': '{{n}} words hidden',
   'recall.field_passage': 'Passage',
-  'recall.question_needed': 'Needed to review this passage.',
+  'recall.question_needed': 'Needed to review this passage, unless you hide words in it.',
   'recall.field_saved_from': 'Saved from',
   'recall.in_book_none': 'Not found in this book',
   'recall.in_book_searching': 'Searching the book…',
@@ -2586,6 +2593,7 @@ const en = {
   'recall.prompt_reverse': 'Word from definition',
   'recall.prompt_blank': 'Fill in the blank',
   'recall.prompt_question': 'Passage recall',
+  'recall.prompt_hidden': 'Hidden words',
   'recall.review_show_answer': 'Show answer',
   'recall.review_again': 'Forgot',
   'recall.review_hard': 'Hard',
@@ -2629,7 +2637,7 @@ const en = {
   'recall.review_done_one': 'You reviewed 1 entry.',
   'recall.list_empty':
     'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and press Add recall entry.',
-  'recall.needs_question': 'Add a question to review this',
+  'recall.needs_question': 'Add a question or hide words to review this',
   'recall.needs_definition': 'Add a definition to review this',
   'recall.delete_title': 'Delete recall entry',
   'recall.delete_named': 'Delete “{{text}}”, with its review history?',

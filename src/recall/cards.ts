@@ -4,8 +4,9 @@
 // they are device tests. Which sentences a **Blank** card may use is `blank-sentences.ts`.
 
 import { type BlankPart, type BlankSentence, blankParts, savedSentence, wholeWords } from './blank-sentences';
+import { hiddenParts } from './hidden-words';
 import type { RecallCard, RecallEntry, RecallReview } from './recall-entry';
-import { CHOOSABLE_CARDS } from './recall-settings';
+import { CHOOSABLE_CARDS, PASSAGE_CARDS, TERM_CARDS } from './recall-settings';
 import { DEFAULT_GAPS, dayOf, dueDay } from './schedule';
 
 export type { BlankPart, BlankSentence };
@@ -55,13 +56,22 @@ export function sentencesFor(entry: RecallEntry, rules: CardRules): readonly Bla
   return blankOf(entry) ? [savedSentence(entry)] : [];
 }
 
+/** Can the entry make a card of this kind, whatever the settings say? */
+function canMake(entry: RecallEntry, card: RecallCard, rules: CardRules): boolean {
+  if (card === 'blank') return sentencesFor(entry, rules).length > 0;
+  if (card === 'question') return !!entry.question?.trim();
+  if (card === 'hidden') return !!hiddenParts(entry);
+  return true;
+}
+
 /**
  * The kinds of card the reader can choose between for this entry in the editor: those the settings allow, of the
- * ones a word or phrase takes turns with. **Fill in the blank** only when a sentence makes one. None for a passage.
+ * ones its kind takes turns with, that it can make. For a word or phrase, **Fill in the blank** only when a sentence
+ * makes one. For a passage, **Passage recall** when it has a question, and **Hidden words** when words are hidden.
  */
 export function choosableCards(entry: RecallEntry, rules: CardRules = ANY_CARD): RecallCard[] {
-  if (entry.kind !== 'term') return [];
-  return CHOOSABLE_CARDS.filter((c) => rules.allowed(c) && (c !== 'blank' || sentencesFor(entry, rules).length > 0));
+  const kinds = entry.kind === 'passage' ? PASSAGE_CARDS : TERM_CARDS;
+  return kinds.filter((c) => rules.allowed(c) && canMake(entry, c, rules));
 }
 
 /**
@@ -79,15 +89,17 @@ export function entryCards(entry: RecallEntry): RecallCard[] | null {
  * for it.
  *
  * - **A word or phrase with a definition**: **Meaning**, then **Blank** when a sentence makes one, then **Reverse**.
- * - **A question**: **Question**. Only a passage is given one now. A word saved with one before keeps its card. It is
- *   not one the reader turns off, being a passage's only card.
+ *   A word saved with a question, before words stopped being given one, keeps its **Question** card after them.
+ * - **A passage**: **Question** when it has one, then **Hidden words** when words are hidden.
  *
- * None for an entry with nothing to ask, such as a passage without a question, or a word whose every kind of card is
+ * None for an entry with nothing to ask, such as a passage with neither, or a word whose every kind of card is
  * turned off. It is kept, but not reviewed.
  */
 export function cardsFor(entry: RecallEntry, rules: CardRules = ANY_CARD): RecallCard[] {
   const chosen = entryCards(entry);
-  const cards = defined(entry) ? choosableCards(entry, rules).filter((c) => !chosen || chosen.includes(c)) : [];
+  const mine = (c: RecallCard): boolean => !chosen || chosen.includes(c);
+  if (entry.kind === 'passage') return choosableCards(entry, rules).filter(mine);
+  const cards = defined(entry) ? choosableCards(entry, rules).filter(mine) : [];
   if (entry.question?.trim()) cards.push('question');
   return cards;
 }

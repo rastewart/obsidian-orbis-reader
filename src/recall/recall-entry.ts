@@ -43,6 +43,11 @@ export interface RecallEntry {
    * when none. See `blankSentences`.
    */
   sentences?: BlankSentence[];
+  /**
+   * For a passage, the words the reader chose to hide on a **Hidden words** card, by their place among the passage's
+   * words (its text split at spaces), first is 0. Absent when none. Changing the passage's text clears them.
+   */
+  hidden?: number[];
   createdAt: number;
 }
 
@@ -76,7 +81,7 @@ export interface RecallReview {
   result: RecallResult;
 }
 
-export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question';
+export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question' | 'hidden';
 export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
 
 /**
