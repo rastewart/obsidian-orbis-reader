@@ -201,6 +201,7 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 | **Annotations → Reading records** | **Write a reading record for each book as you read**, **Where each book's reading record goes**, **Folder for reading records**, **Create one base covering every book**, **Folder for the base covering every book**, and the settings under **What gets added to the vault** |
 | **Annotations → Save annotations as PDF** | **Default folder for PDF files**, **PDF folder path**, **Marked up by** and **Font** |
 | **Look-up** | **Look-up sections** and **Search destinations** |
+| **Recall list** | Every setting |
 | **Library dashboards** | **Enable the library**, **Folder for new title notes**, **Save cover images** and **Covers folder** |
 | **Book sources** | **Downloads folder**, and the feeds in **OPDS feeds** |
 | **Conversions → Save as Markdown** | **Default folder for Markdown files**, **Markdown folder path**, **Default format**, **Include images** and **Link format** |
@@ -216,9 +217,9 @@ Your answers to the setup questions for Library dashboards and Reading records a
 |---|---|
 | **Setup** | The **Book sources**, **Look-up**, **Listening** and **Devices** tasks |
 | **Appearance** | The **This device** display style, the display style in use, **Tooltip distance**, and every setting on the **Toolbar** page |
-| **Reading behavior** | **Turn pages with the keyboard**, **Show page arrows**, **Flash book text for navigation and search results**, **Link preview**, **Confirm before deleting notes**, the settings under **Opening a book**, the reading mode and bar for **Read in Orbis Reader**, and every setting under **Page numbers** and **Reading progress indicator** |
+| **Reading behavior** | **Turn pages with the keyboard**, **Show page arrows**, **Flash book text for navigation and search results**, **Link preview**, **Show recall entries in the book**, **Confirm before deleting notes**, the settings under **Opening a book**, the reading mode and bar for **Read in Orbis Reader**, and every setting under **Page numbers** and **Reading progress indicator** |
 | **Listening** | The **Live voice** and **Recorded voice** settings, **Downloaded voices**, every setting under **Playback**, and the playback speed |
-| **Look-up** | The offline dictionaries that are downloaded, and **Show recall entries in the book** |
+| **Look-up** | The offline dictionaries that are downloaded |
 | **Library dashboards** | **Show a notice when books are uncataloged**, the order of the dashboards, which dashboard is **Showing now**, and which dashboards are **Disabled** |
 | **Book sources** | **Book sources**, and the username and password for each feed |
 | **Conversions** | **Fetch remote images by default** |

@@ -413,6 +413,22 @@ const en = {
   // recorded" here — the page itself opens with that choice, and it means nothing until you know the feature exists.
   'settings_pages.listening_desc': 'Listen to books read aloud by text-to-speech.',
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
+  'settings_pages.recall': 'Recall list',
+  'settings_pages.recall_desc': 'Which cards a review shows, and how a review starts.',
+  'recall_page.choices_heading': 'Review choices',
+  'recall_page.choices_lead': "What the review's start page offers. With only one on, Review starts it straight away.",
+  'recall_page.choice_due_desc': 'The entries whose next review is today or earlier.',
+  'recall_page.choice_all_desc': 'Every entry that has a card, whether it is due or not.',
+  'recall_page.choice_choose_desc': 'A list of the entries, to pick the ones to review.',
+  'recall_page.choice_last': 'At least one choice stays on.',
+  'recall_page.cards_heading': 'Card types',
+  'recall_page.cards_lead':
+    "For a word or phrase, the cards a review takes turns with. An entry can use fewer, chosen in its editor's Cards.",
+  'recall_page.card_meaning_desc': 'The entry on the front. Recall what it means.',
+  'recall_page.card_blank_desc': 'The sentence it was saved from, with a gap where it was.',
+  'recall_page.card_reverse_desc': 'Its definitions on the front. Recall the word or phrase.',
+  'recall_page.card_last': 'At least one card type stays on.',
+  'recall_page.passages_lead': 'A passage is reviewed by its question, Passage recall, its only card for now.',
   // Says only what is on this page: extracting marks and notes belongs to Annotations.
   //
   // ── "Obsidian notes" is this branch's word, top to bottom ────────────────────
@@ -1195,6 +1211,8 @@ const en = {
   'book_sources_page.hide_password': 'Hide the password',
   'book_sources_page.invalid_name': 'Give the source a name',
   'book_sources_page.invalid_url': 'Enter the feed address, starting with http:// or https://',
+  'reading_page.show_recall_desc':
+    'A dotted underline under recall list words and phrases, and a bar beside passages. Select one to open its entry. On this device only.',
   'reading_page.confirm_delete_note': 'Confirm before deleting notes',
   'reading_page.confirm_delete_note_desc':
     'Ask for confirmation before a note is deleted, so a long note is not removed by accident.',
@@ -1787,9 +1805,6 @@ const en = {
   'lookup_page.sections_desc': "Reorder the sections or hide the ones you don't use. At least one must stay visible.",
   'lookup_page.section_min_one': 'At least one section must stay visible.',
   'lookup_page.web_search': 'Search destinations',
-  'lookup_page.recall_list': 'Recall list',
-  'lookup_page.show_recall_desc':
-    'A dotted underline under words and phrases, and a bar beside passages. Select one to open its entry. On this device only.',
   /**
    * **No mechanism, and no rule the row can state itself.** "Reorder them with the arrows" would name one of two ways
    * — the list has drag handles too — and "built-in ones cannot be deleted" is plain from a row with no trash.
@@ -2565,7 +2580,6 @@ const en = {
   'recall.prompt_blank': 'Fill in the blank',
   'recall.prompt_question': 'Passage recall',
   'recall.review_show_answer': 'Show answer',
-  'recall.review_show_in_book': 'Show in book',
   'recall.review_again': 'Forgot',
   'recall.review_hard': 'Hard',
   'recall.review_good': 'Got it',
@@ -2586,7 +2600,7 @@ const en = {
   'recall.status_due_tomorrow': 'Due tomorrow',
   'recall.status_due_in': 'Due in {{n}} days',
   'recall.review_finished': 'Review finished',
-  'recall.start_due': 'Due now',
+  'recall.start_due': 'Due today',
   'recall.start_all': 'All entries',
   'recall.start_choose': 'Choose',
   'recall.start_choose_detail': 'Pick the entries to review',
@@ -2598,6 +2612,11 @@ const en = {
   'recall.choose_start': 'Start',
   'recall.review_skip': 'Skip',
   'recall.review_end': 'End review',
+  'recall.review_show_context': 'Show in context',
+  'recall.context_title': 'In context',
+  'recall.context_go': 'Go to book',
+  'recall.field_cards': 'Cards',
+  'recall.cards_last': 'The last card left stays on.',
   'recall.review_done': 'You reviewed {{n}} entries.',
   'recall.review_done_one': 'You reviewed 1 entry.',
   'recall.list_empty':

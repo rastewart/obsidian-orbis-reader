@@ -5,6 +5,7 @@
 // sentence other than the one saved with the entry, wait for the open questions on them to be decided.
 
 import type { RecallCard, RecallEntry, RecallReview } from './recall-entry';
+import { CHOOSABLE_CARDS } from './recall-settings';
 import { DEFAULT_GAPS, dayOf, dueDay } from './schedule';
 
 /** The most of a sentence an entry's words can be, for the sentence to make a **Blank** card: about half. */
@@ -77,21 +78,43 @@ function defined(entry: RecallEntry): boolean {
   return entry.senses.length > 0 || !!entry.notes?.trim();
 }
 
+/** Which kinds of card are allowed: by the settings, for every book. */
+export type CardsAllowed = (card: RecallCard) => boolean;
+const ANY_CARD: CardsAllowed = () => true;
+
 /**
- * The cards the entry can make, in the order they take turns.
+ * The kinds of card the reader can choose between for this entry in the editor: those the settings allow, of the
+ * ones a word or phrase takes turns with. **Fill in the blank** only when its sentence makes one. None for a passage.
+ */
+export function choosableCards(entry: RecallEntry, allowed: CardsAllowed = ANY_CARD): RecallCard[] {
+  if (entry.kind !== 'term') return [];
+  return CHOOSABLE_CARDS.filter((c) => allowed(c) && (c !== 'blank' || !!blankOf(entry)));
+}
+
+/**
+ * The kinds of card the reader chose for the entry in the editor, or null when it takes every kind the settings
+ * allow. Anything not a kind of card that can be chosen is left out, as a newer device may know more.
+ */
+export function entryCards(entry: RecallEntry): RecallCard[] | null {
+  const chosen: unknown = entry.cards;
+  if (!Array.isArray(chosen)) return null;
+  return CHOOSABLE_CARDS.filter((c) => chosen.includes(c));
+}
+
+/**
+ * The cards the entry can make, in the order they take turns: those the settings allow, of the ones the reader chose
+ * for it.
  *
  * - **A word or phrase with a definition**: **Meaning**, then **Blank** when its sentence makes one, then **Reverse**.
- * - **A question**: **Question**. Only a passage is given one now. A word saved with one before keeps its card.
+ * - **A question**: **Question**. Only a passage is given one now. A word saved with one before keeps its card. It is
+ *   not one the reader turns off, being a passage's only card.
  *
- * None for an entry with nothing to ask, such as a passage without a question. It is kept, but not reviewed.
+ * None for an entry with nothing to ask, such as a passage without a question, or a word whose every kind of card is
+ * turned off. It is kept, but not reviewed.
  */
-export function cardsFor(entry: RecallEntry): RecallCard[] {
-  const cards: RecallCard[] = [];
-  if (entry.kind === 'term' && defined(entry)) {
-    cards.push('meaning');
-    if (blankOf(entry)) cards.push('blank');
-    cards.push('reverse');
-  }
+export function cardsFor(entry: RecallEntry, allowed: CardsAllowed = ANY_CARD): RecallCard[] {
+  const chosen = entryCards(entry);
+  const cards = defined(entry) ? choosableCards(entry, allowed).filter((c) => !chosen || chosen.includes(c)) : [];
   if (entry.question?.trim()) cards.push('question');
   return cards;
 }
@@ -100,8 +123,12 @@ export function cardsFor(entry: RecallEntry): RecallCard[] {
  * The card the entry shows in this review: the one after the card its last review showed, in turn. The first card for
  * an entry never reviewed, or whose last card it can no longer make.
  */
-export function nextCard(entry: RecallEntry, reviews: readonly RecallReview[]): RecallCard | null {
-  const cards = cardsFor(entry);
+export function nextCard(
+  entry: RecallEntry,
+  reviews: readonly RecallReview[],
+  allowed: CardsAllowed = ANY_CARD
+): RecallCard | null {
+  const cards = cardsFor(entry, allowed);
   if (!cards.length) return null;
   let last: RecallReview | null = null;
   for (const r of reviews) if (r.entryId === entry.id && (!last || r.at >= last.at)) last = r;
@@ -110,9 +137,14 @@ export function nextCard(entry: RecallEntry, reviews: readonly RecallReview[]): 
 }
 
 /** The entries with a card to show, each with the day it is due, longest overdue first. */
-function byDue(entries: readonly RecallEntry[], reviews: readonly RecallReview[], gaps: readonly number[]) {
+function byDue(
+  entries: readonly RecallEntry[],
+  reviews: readonly RecallReview[],
+  allowed: CardsAllowed,
+  gaps: readonly number[]
+) {
   return entries
-    .filter((e) => cardsFor(e).length > 0)
+    .filter((e) => cardsFor(e, allowed).length > 0)
     .map((entry, i) => ({ entry, i, due: dueDay(entry.id, reviews, gaps) ?? Number.NEGATIVE_INFINITY }))
     .sort((a, b) => a.due - b.due || a.i - b.i);
 }
@@ -125,9 +157,10 @@ function byDue(entries: readonly RecallEntry[], reviews: readonly RecallReview[]
 export function inDueOrder(
   entries: readonly RecallEntry[],
   reviews: readonly RecallReview[],
+  allowed: CardsAllowed = ANY_CARD,
   gaps: readonly number[] = DEFAULT_GAPS
 ): RecallEntry[] {
-  return byDue(entries, reviews, gaps).map((d) => d.entry);
+  return byDue(entries, reviews, allowed, gaps).map((d) => d.entry);
 }
 
 /** The entries due at `now` that have a card to show, in the order `inDueOrder` gives. `gaps` is the schedule's. */
@@ -135,10 +168,11 @@ export function dueEntries(
   entries: readonly RecallEntry[],
   reviews: readonly RecallReview[],
   now: number,
+  allowed: CardsAllowed = ANY_CARD,
   gaps: readonly number[] = DEFAULT_GAPS
 ): RecallEntry[] {
   const today = dayOf(now);
-  return byDue(entries, reviews, gaps)
+  return byDue(entries, reviews, allowed, gaps)
     .filter((d) => d.due <= today)
     .map((d) => d.entry);
 }

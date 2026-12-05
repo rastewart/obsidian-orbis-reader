@@ -172,7 +172,7 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 | Open Linked vault notes tab | Opens the **Navigator** on the Linked vault notes tab, which lists the vault notes that link to the book |
 | Open Stats tab | Opens the **Navigator** on the Stats tab |
 | Open Recall list tab | Opens the **Navigator** on the Recall list tab, which lists the book's recall entries |
-| Review this book's recall list | Opens a review of the book's recall entries, as the Recall list tab's **Review** button does. Choose **Due now**, **All entries**, or **Choose** to pick the entries. Offered when the book has an entry that can be reviewed |
+| Review this book's recall list | Opens a review of the book's recall entries, as the Recall list tab's **Review** button does. Choose **Due today**, **All entries**, or **Choose** to pick the entries. The choices offered are set in **Settings → Orbis Reader → Recall list**. Offered when the book has an entry that can be reviewed |
 
 ### Marking from the keyboard
 

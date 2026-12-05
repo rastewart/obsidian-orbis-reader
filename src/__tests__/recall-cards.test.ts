@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { blankOf, cardsFor, dueEntries, inDueOrder, nextCard, withoutEntry } from '../recall/cards';
+import {
+  blankOf,
+  cardsFor,
+  choosableCards,
+  dueEntries,
+  entryCards,
+  inDueOrder,
+  nextCard,
+  withoutEntry,
+} from '../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../recall/recall-entry';
+import { cardsAllowed } from '../recall/recall-settings';
 
 const word = (text: string, sentence: string, extra: Partial<RecallEntry> = {}): RecallEntry => ({
   id: text,
@@ -173,5 +183,50 @@ describe('dueEntries and inDueOrder', () => {
     // a is due in two days, b tomorrow, and c has never been reviewed. The passage has no question, so no card.
     const reviews = [review('a', at(20, 9), 'meaning'), review('b', at(20, 9), 'meaning', 'again')];
     expect(inDueOrder([a, b, c, passage()], reviews).map((e) => e.id)).toEqual(['c', 'b', 'a']);
+  });
+});
+
+describe('choosing the cards', () => {
+  const calm = word('calm', 'He remained calm despite every plea.');
+  const noBlank = cardsAllowed([{ id: 'blank', visible: false }]);
+
+  it('leaves out the kinds the settings turn off, and takes turns with the rest', () => {
+    expect(cardsFor(calm, noBlank)).toEqual(['meaning', 'reverse']);
+    expect(nextCard(calm, [{ entryId: 'calm', at: 1, card: 'meaning', result: 'good' }], noBlank)).toBe('reverse');
+  });
+
+  it("keeps to the entry's own choice, of the kinds the settings allow", () => {
+    const onlyMeaning = { ...calm, cards: ['meaning' as const] };
+    expect(cardsFor(onlyMeaning)).toEqual(['meaning']);
+    // Its choice turned off in the settings: no card, so it is not reviewed.
+    expect(cardsFor(onlyMeaning, cardsAllowed([{ id: 'meaning', visible: false }]))).toEqual([]);
+  });
+
+  it("never takes away a passage's question", () => {
+    const off = cardsAllowed([
+      { id: 'meaning', visible: false },
+      { id: 'blank', visible: false },
+    ]);
+    expect(cardsFor(passage('Why calm?'), off)).toEqual(['question']);
+  });
+
+  it('allows every kind if the settings somehow turn them all off', () => {
+    const none = cardsAllowed([
+      { id: 'meaning', visible: false },
+      { id: 'blank', visible: false },
+      { id: 'reverse', visible: false },
+    ]);
+    expect(cardsFor(calm, none)).toEqual(['meaning', 'blank', 'reverse']);
+  });
+
+  it('offers the editor only the kinds the settings allow, and Fill in the blank only when the sentence makes one', () => {
+    expect(choosableCards(calm, noBlank)).toEqual(['meaning', 'reverse']);
+    expect(choosableCards(word('calm', 'Calm.'))).toEqual(['meaning', 'reverse']);
+    expect(choosableCards(passage('Why?'))).toEqual([]);
+  });
+
+  it("reads an entry's choice, leaving out what it does not know", () => {
+    expect(entryCards(calm)).toBeNull();
+    expect(entryCards({ ...calm, cards: ['reverse', 'choice'] })).toEqual(['reverse']);
   });
 });

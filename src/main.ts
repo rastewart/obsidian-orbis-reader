@@ -123,6 +123,7 @@ import { normalizeForSpeech } from './reader/tts/tts-blocks';
 import { ORBIS_VOICES } from './reader/tts/voice-catalog';
 import { onVoiceReadinessChanged, voiceReadinessChanged } from './reader/tts/voice-readiness';
 import { settleThemeList } from './reader-themes';
+import { recallToggles } from './recall/recall-settings';
 import { BOOK_LOCATION, GLOBAL_LOCATION, resolveRecords } from './record-config';
 import { owedReleases } from './release-notes';
 import { removeRibbonAction } from './ribbon';
@@ -2424,6 +2425,8 @@ export default class OrbisReaderPlugin extends Plugin {
       const have = new Set(this.settings.lookupSections.map((s) => s.id));
       for (const s of DEFAULT_LOOKUP_SECTIONS) if (!have.has(s.id)) this.settings.lookupSections.push({ ...s });
     }
+    this.settings.recallCards = recallToggles(this.settings.recallCards);
+    this.settings.recallReviewChoices = recallToggles(this.settings.recallReviewChoices);
     const stored = Array.isArray(this.settings.lookupWebDestinations) ? this.settings.lookupWebDestinations : [];
     const builtinById = new Map(BUILTIN_LOOKUP_DESTINATIONS.map((b) => [b.id, b]));
     const merged: LookupWebDestination[] = [];

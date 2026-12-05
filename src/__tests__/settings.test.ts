@@ -256,6 +256,7 @@ describe('settings page names', () => {
     'settings_pages.listening',
     'settings_pages.annotations',
     'settings_pages.lookup',
+    'settings_pages.recall',
     'settings_pages.library',
     'settings_pages.sources',
     'settings_pages.conversions',

@@ -640,7 +640,8 @@ gap between them. At a margin of 0 there was no room left of the text, and the b
 again when the overlay redraws, the book scrolls, a page turns and the book settles at a new place.
 
 **One switch, off at first.** **Show recall entries in the book** is a checkbox at the top of the Recall list tab. The
-command **Toggle recall entries in the book** and a setting flip the same switch. It is one switch for every book,
+command **Toggle recall entries in the book** and a setting on Reading behavior flip the same switch. The setting moved
+there from Look-up, 2026-12-05. It is one switch for every book,
 since it is a choice about how the reader reads, and it is off until the reader turns it on, so a reader with many
 entries does not open a book full of marks without knowing why. With it off, the book is as it is without a recall
 list. It is kept on each device and not synced, as the note icons' switch is (`orbis-notes-visible` in local storage),
@@ -735,7 +736,8 @@ and **Blank** from the sentence saved with the entry. **Choice**, and **Blank** 
 for [Open questions](#open-questions) 2 and 3. The view across books is step 7. The cards are worked out in
 `src/recall/cards.ts`, and the review is `RecallReviewDialog.ts`:
 
-- **A dialog over the book**, as the entry view is, so **Show in book** closes it on the sentence. It ends above the
+- **A dialog over the book**, as the entry view is. The first build's **Show in book** closed it on the sentence.
+  **Show in context** replaced it, 2026-12-05. It ends above the
   bottom fifth of a phone's screen, as the entry view does, but a click outside does not close it, since a stray tap
   would end the review. Its × and Escape do, keeping what was answered.
 - **Every entry due, once each.** An entry never reviewed is due at once. The longest overdue come first, then the
@@ -759,7 +761,7 @@ steps.
 
 Proposed 2026-12-04, after the reader tried the first build. Built in steps. The first step, the same day, is the
 larger card, the answers' names with the next review under each, the status in words on the card and on the tab's rows,
-**Show in book** under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
+**Show in book** (now **Show in context**) under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
 `review-status.ts`). The second is the start page, **Choose** remembering the entries last chosen, and **Skip**
 (`RecallReviewDialog.ts`). The **Review schedule** setting and saved sets are still to come. The reader found that a review could
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
@@ -788,7 +790,7 @@ dialog on a start page with three choices:
 
 | Choice | What it reviews |
 |---|---|
-| **Due now** | The entries due, with how many, as the first build does. Not offered when none are, or with **No schedule**. *Nothing due for review* is in its place |
+| **Due today** | The entries due, with how many, as the first build does. Not offered when none are, or with **No schedule**. *Nothing due for review* is in its place. Named **Due now** until 2026-12-05, which the reader found unclear |
 | **All entries** | Every entry that has a card, due or not, with how many |
 | **Choose** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked |
 
@@ -821,6 +823,29 @@ dialog on a start page with three choices:
 - **Review this book's recall list** opens the same start page, and is offered whenever the book has an entry with a
   card.
 
+### Choosing the cards and the choices
+
+Decided 2026-12-05. The reader may not like a kind of card, may want fewer for one entry, or may only ever review
+everything. The settings are on a **Recall list** settings page of their own, after Look-up, for every book, and
+shared with the reader's other devices (`recall-settings.ts`, `settings-recall.ts`).
+
+- **Card types**, for a word or phrase: **Definition**, **Fill in the blank** and **Word from definition**, each on or
+  off. At least one stays on, its row saying why, as the progress indicator's modes do. **Passage recall** is not
+  among them, being a passage's only card, and a line on the page says so.
+- **Each entry can use fewer**, in the editor's **Cards**: a checkbox for each kind the settings allow that the entry
+  can make (**Fill in the blank** only when its sentence makes one), shown when there are two or more. The last one
+  checked stays on. Saved as `cards` on the entry, the kinds chosen. **Absent means every kind the settings allow**, so
+  a kind turned on later reaches an entry never narrowed. Kinds the settings have turned off, which the editor does not
+  show, keep what the entry had, so turning one back on finds the entry's choice.
+- **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage without a
+  question is.
+- **Review choices**: **Due today**, **All entries** and **Choose**, each on or off, at least one on. The start page
+  shows those on. **With only one on, Review starts it straight away**, with no start page: Choose opens its list, and
+  Due today with nothing due opens the start page, which says so. The start page comes back at the end either way.
+- **Stored as on/off lists**, `recallCards` and `recallReviewChoices` in the synced settings, where a kind absent from
+  the list is on. A kind of card added later, such as **Choice**, is on for everyone who upgrades.
+- **The card's next kind follows the filter.** The kinds take turns as before, among those left.
+
 **Where each entry stands is shown in plain words, and its box is not named**, decided 2026-12-04. The box was shown
 at first, as *Box 1*, and the reader found it meant little without knowing the system. How often an entry comes back
 says the same thing in words.
@@ -846,7 +871,13 @@ recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not 
 - **From Forgot on the left to Easy on the right**, as a scale from worst to best, as Anki, SuperMemo and the Spaced
   Repetition plugin order them. The keys 1 to 4 follow it, so a reader used to any of those finds them where their
   hands expect. **Got it** is the one in the accent color and focused, since it is the usual answer.
-- **Show in book is under the card**, as a quiet link, since it is about the card and not an answer to it.
+- **Show in context is under the card**, as a quiet link, since it is about the card and not an answer to it.
+  Decided 2026-12-05, in place of **Show in book**, which went to the book and so ended the review: the reader found it
+  an exit. It opens a dialog over the card with the book's paragraph around the entry, its words in the accent, in
+  the page's colors as the link preview's text is. The paragraph is read from its chapter as a document of its own
+  (`entry-context.ts`), so it is found whichever chapter is on screen, and is cut about 600 characters each side of the
+  words. Until it is read, and if it cannot be, the sentence saved with the entry is shown. Closing it goes back to
+  the card. **Go to book** in it ends the review there, keeping what was answered.
 
 | Answer | The box | Comes back after |
 |---|---|---|
@@ -860,7 +891,7 @@ Kept, decided 2026-12-04 for now, rather than dropped. For a
 new entry **Forgot** and **Hard** still come back at the same time, as both leave it in the first box. The button
 says so.
 
-**The schedule is a setting**, **Review schedule** on the Look-up settings page, shared with the reader's other
+**The schedule is a setting**, **Review schedule** on the Recall list settings page, shared with the reader's other
 devices as the look-up sections are. It applies to every book.
 
 | Choice | What it does |
@@ -924,7 +955,7 @@ devices as the look-up sections are. It applies to every book.
   **Hard**, **Good** or **Easy**. A **Choice** card is marked by Orbis. Right counts as **Good** and wrong as
   **Again**.
 - Each review picks one card for an entry, in turn, from the cards it can make.
-- Every card has **Show in book**, which goes to the sentence.
+- Every card has **Show in context**, which shows the book's paragraph around the entry over the card.
 - **From the keyboard**, Space turns the card, and 1 to 4 answer. A screen reader announces the front, the back and
   the answer. See [Accessibility](accessibility.md) and [Reading with the keyboard](keyboard.md).
 
@@ -967,8 +998,10 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Setting | Where | Default | Synced |
 |---|---|---|---|
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
-| Show recall entries in the book | The Recall list tab, the command, and Look-up's settings | Off | No |
-| Review schedule (proposed) | Look-up's settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
+| Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
+| Review choices | Recall list settings | **Due today**, **All entries** and **Choose** all on | Yes |
+| Card types | Recall list settings | **Definition**, **Fill in the blank** and **Word from definition** all on | Yes |
+| Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 There is no per-book setting. See [Not adding automatically](#not-adding-automatically).
 

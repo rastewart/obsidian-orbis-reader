@@ -135,6 +135,7 @@ import { buildFontsPage } from './settings-fonts';
 import { coerceSettingValue, readSettingKey, visibleCount, writeSettingKey } from './settings-keys';
 import { type ReorderRow, renderReorderList } from './settings-list';
 import { NoteStylesPage } from './settings-note-styles';
+import { recallSettingsItems } from './settings-recall';
 import { openOnce } from './settings-row-tap';
 import { leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
 import { buildThemeManagerPage } from './settings-themes';
@@ -155,6 +156,9 @@ import { watchTooltipElement } from './tooltip-gap';
 import { liveDialogTitles, rebuildKeepingFocus, setSvgIcon } from './ui-utils';
 import { openWhatsNew } from './WhatsNewModal';
 import { renderDashboardBody } from './WidgetModal';
+
+/** The control key of **Show recall entries in the book**, kept on this device rather than in the settings. */
+const RECALL_SHOWN_CONTROL = 'recallShown';
 
 /** Sentinel `previewingVoiceId` for the generation-voice audition (vs the catalog voice ids). */
 const GEN_PREVIEW_ID = '__gen_voice__';
@@ -497,6 +501,13 @@ export class OrbisSettings extends PluginSettingTab {
       // After Annotations, being the other thing a selection can lead to: mark the passage, or look the word up.
       // Imperative, because both of its lists reorder — see `buildLookupPage`.
       this.subPage(t(PAGE_I18N_KEYS.Lookup), t('settings_pages.lookup_desc'), (el) => this.buildLookupPage(el)),
+      // After Look-up, where recall list entries are made: how a review of them starts and which cards it shows.
+      {
+        type: 'page',
+        name: t('settings_pages.recall'),
+        desc: t('settings_pages.recall_desc'),
+        items: recallSettingsItems(this.plugin.settings),
+      },
       {
         type: 'page',
         name: t('settings_pages.library'),
@@ -536,6 +547,7 @@ export class OrbisSettings extends PluginSettingTab {
     // per-device on purpose (a server URL is a LAN address, Piper voices are per-device downloads). The prefix is
     // how one flat key namespace addresses more than one store.
     if (key.startsWith('gen.')) return readGenConfig()[key.slice(4) as keyof GenConfig];
+    if (key === RECALL_SHOWN_CONTROL) return recallShown(this.app);
     // The same trick for the settings that describe this DEVICE — which toolbar buttons it shows, to begin with. One
     // flat key namespace, three stores behind it. See `device-settings.ts`.
     // `isDeviceSettingField`, not `isDeviceSettingKey`: `progressModes.book-locs` names a member of a device
@@ -554,6 +566,10 @@ export class OrbisSettings extends PluginSettingTab {
    * the `disabled` predicates, which is how the last visible panel tab locks itself.
    */
   async setControlValue(key: string, value: unknown): Promise<void> {
+    if (key === RECALL_SHOWN_CONTROL) {
+      setRecallShown(this.app, Boolean(value));
+      return;
+    }
     if (key.startsWith('gen.')) {
       setGenConfig({ [key.slice(4)]: value });
       this.renderSettings(); // the Recorded voice entry names the preferred engine's voice
@@ -2967,14 +2983,6 @@ export class OrbisSettings extends PluginSettingTab {
       move: (from, to) => this.persistMove(this.plugin.settings.lookupWebDestinations, from, to),
       log: (msg) => logSettings(this, `destinations ${msg}`),
     });
-
-    // The recall list's one setting, the switch the Recall list tab's checkbox and the command flip. Kept on this
-    // device, as the note icons' switch is, so it is read from local storage rather than the synced settings.
-    new Setting(el).setName(t('lookup_page.recall_list')).setHeading();
-    new Setting(el)
-      .setName(t('recall.show_in_book'))
-      .setDesc(t('lookup_page.show_recall_desc'))
-      .addToggle((tog) => tog.setValue(recallShown(this.app)).onChange((on) => setRecallShown(this.app, on)));
   }
 
   /**
@@ -3555,6 +3563,14 @@ export class OrbisSettings extends PluginSettingTab {
         name: t('reading_page.link_preview'),
         desc: t('reading_page.link_preview_desc'),
         control: { type: 'toggle', key: 'linkPreviewEnabled' },
+      },
+      {
+        // Here, with the other things the page shows while you read, not with the recall list's review settings. The
+        // switch the Recall list tab's checkbox and the command flip, kept on this device, so it is read from local
+        // storage rather than the synced settings — see `getControlValue`.
+        name: t('recall.show_in_book'),
+        desc: t('reading_page.show_recall_desc'),
+        control: { type: 'toggle', key: RECALL_SHOWN_CONTROL },
       },
       {
         /**

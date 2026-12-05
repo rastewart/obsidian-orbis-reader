@@ -4,7 +4,7 @@
 // See docs/design/look-up-recall-list.md, The entry view and The entry editor.
 
 import { t } from '../../i18n';
-import type { RecallEntry, RecallSense } from '../../recall/recall-entry';
+import type { RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
 
 /** Ids for the labels, unique across dialogs opened in one session. */
 let nextLabelId = 0;
@@ -18,6 +18,18 @@ export function labelEl(parent: HTMLElement, cls: string, text: string): (contro
   parent.createDiv({ cls, text, attr: { id } });
   return (control) => control.setAttribute('aria-labelledby', id);
 }
+
+/**
+ * What each kind of card is called: under how far through a review is, in the Choose list, in the entry editor's
+ * Cards and on the Recall list settings page.
+ */
+export const CARD_NAMES: Record<RecallCard, Parameters<typeof t>[0]> = {
+  meaning: 'recall.prompt_meaning',
+  reverse: 'recall.prompt_reverse',
+  blank: 'recall.prompt_blank',
+  choice: 'recall.prompt_meaning',
+  question: 'recall.prompt_question',
+};
 
 /** A labelled field. */
 export function field(parent: HTMLElement, label: string): { wrap: HTMLElement; labelFor(control: HTMLElement): void } {

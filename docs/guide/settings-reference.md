@@ -30,7 +30,7 @@ The results include the matching Orbis Reader settings.
 
 ## Settings pages
 
-The Orbis Reader settings open on a list of eleven pages. Each row describes what its page contains. The last row shows the version of the plugin. Its **What's new** button shows the changes in each release, and its **User guide** button opens this guide in your browser.
+The Orbis Reader settings open on a list of twelve pages. Each row describes what its page contains. The last row shows the version of the plugin. Its **What's new** button shows the changes in each release, and its **User guide** button opens this guide in your browser.
 
 | Page | What it contains |
 |---|---|
@@ -41,6 +41,7 @@ The Orbis Reader settings open on a list of eleven pages. Each row describes wha
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
 | [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
+| [Recall list](#recall-list) | How a review starts, and which cards it shows |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
 | [Conversions](#conversions) | Converting books and Obsidian notes to Markdown, PDF and EPUB |
@@ -202,6 +203,7 @@ These settings are in **Settings → Orbis Reader → Reading behavior**. They c
 | **Show page arrows** | Shows the ‹ and › at the edges of the page. When they are hidden, selecting either edge still turns the page. Enabled by default |
 | **Flash book text for navigation and search results** | Flashes the passage when a search result, a bookmark or a link takes you to it. Enabled by default |
 | **Link preview** | Shows a preview of the destination when you select a link in a book. Enabled by default |
+| **Show recall entries in the book** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. Off at first, and set on each device |
 | **Confirm before deleting notes** | Prompts you before an annotation note is deleted. Enabled by default |
 
 ### Opening a book
@@ -355,11 +357,38 @@ These settings are in **Settings → Orbis Reader → Look-up**. They change the
 | **WordNet 2025** | Downloads or removes Open English WordNet, a modern English dictionary. About 21 MB |
 | **Look-up sections** | Lists the sections of the Look-up dialog: **Definition**, **In your vault** and **Search the web**. You can reorder them and hide them. At least one must stay visible |
 | **Search destinations** | Lists the websites in the **Search the web** section. You can add, edit, reorder and disable them. At least one must stay active |
-| **Show recall entries in the book** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. Off at first, and set on each device |
 
 The dictionaries are under **Offline dictionaries**. Each has a **Download** button, which changes to **Remove** after the download.
 
 Look-up shows definitions from each dictionary that is downloaded. To stop showing the definitions from a dictionary, select **Remove**.
+
+---
+
+## Recall list
+
+These settings are in **Settings → Orbis Reader → Recall list**. They change how a review of a book's recall list starts, and which cards it shows. They apply to every book, and are shared with your other devices.
+
+### Review choices
+
+The choices on the page that a review opens on. At least one must stay on. When only one is on, **Review** starts it without showing the page.
+
+| Setting | What it does |
+|---|---|
+| **Due today** | Reviews the entries whose next review is today or earlier |
+| **All entries** | Reviews every entry that has a card, whether it is due or not |
+| **Choose** | Shows a list of the entries, so that you can select the ones to review |
+
+### Card types
+
+The cards a review uses for a word or phrase. At least one must stay on. To use fewer cards for one entry, open the entry, select **Edit**, and clear the cards that you do not want under **Cards**.
+
+| Setting | What it does |
+|---|---|
+| **Definition** | Shows the word or phrase. You recall what it means |
+| **Fill in the blank** | Shows the sentence that the entry was saved from, with a gap in place of the word or phrase |
+| **Word from definition** | Shows the definitions. You recall the word or phrase |
+
+A passage is reviewed with its question, **Passage recall**. It is the only card for a passage.
 
 ---
 

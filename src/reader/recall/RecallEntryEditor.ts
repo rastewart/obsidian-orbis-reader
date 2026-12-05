@@ -8,9 +8,11 @@
 import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
-import type { RecallEntry, RecallSense } from '../../recall/recall-entry';
+import { type CardsAllowed, choosableCards, entryCards } from '../../recall/cards';
+import type { RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
+import { CHOOSABLE_CARDS } from '../../recall/recall-settings';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
-import { byDictionary, field, hintFor, labelEl, savedFrom } from './recall-fields';
+import { byDictionary, CARD_NAMES, field, hintFor, labelEl, savedFrom } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
 
 export interface RecallEditorDeps {
@@ -21,6 +23,8 @@ export interface RecallEditorDeps {
   /** Does this device have any dictionary? Without one, an entry with no senses was never asked about. */
   anyDictionary(): Promise<boolean>;
   save(entry: RecallEntry): Promise<void>;
+  /** Which kinds of card the settings allow, which are the ones the entry can be given. */
+  allowed: CardsAllowed;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
   failed(err: unknown): void;
@@ -195,6 +199,49 @@ export function openRecallEntryEditor(
       });
   }
 
+  /**
+   * **Cards**: which kinds of card this entry takes turns with, of those the settings allow. Shown when there are two or
+   * more to choose between. The last one checked stays on, since an entry with none is not reviewed.
+   */
+  const shown = choosableCards(entry, deps.allowed);
+  const chosen = entryCards(entry);
+  const cardsChecked = new Set(shown.filter((c) => !chosen || chosen.includes(c)));
+  if (!cardsChecked.size) for (const c of shown) cardsChecked.add(c);
+  if (shown.length > 1) {
+    const wrap = field(box, t('recall.field_cards')).wrap;
+    const inputs = new Map<RecallCard, HTMLInputElement>();
+    const lastHint = wrap.createDiv({ cls: 'orbis-recall-hint' });
+    const lock = (): void => {
+      const one = cardsChecked.size === 1;
+      for (const [card, input] of inputs) input.disabled = one && cardsChecked.has(card);
+      lastHint.setText(one ? t('recall.cards_last') : '');
+      lastHint.toggle(one);
+    };
+    for (const card of shown) {
+      const line = wrap.createEl('label', { cls: 'orbis-recall-sense' });
+      const cb = line.createEl('input', { type: 'checkbox' });
+      cb.checked = cardsChecked.has(card);
+      cb.addEventListener('change', () => {
+        if (cb.checked) cardsChecked.add(card);
+        else cardsChecked.delete(card);
+        lock();
+      });
+      inputs.set(card, cb);
+      line.createSpan({ text: t(CARD_NAMES[card]) });
+    }
+    wrap.appendChild(lastHint);
+    lock();
+  }
+  /**
+   * The kinds of card to save with the entry, or null to take every kind the settings allow. Kinds the settings have
+   * turned off, which the editor does not show, stay as they were, so turning one back on finds the entry's choice.
+   */
+  const cardsToSave = (): RecallCard[] | null => {
+    const hidden = (chosen ?? []).filter((c) => !shown.includes(c));
+    if (!chosen && shown.every((c) => cardsChecked.has(c))) return null;
+    return CHOOSABLE_CARDS.filter((c) => cardsChecked.has(c) || hidden.includes(c));
+  };
+
   // Where it was saved, and the sentence, which a definition or a question is often written from.
   savedFrom(box, entry);
 
@@ -225,12 +272,14 @@ export function openRecallEntryEditor(
     }
     const question = questionInput?.value.trim() ?? '';
     const notes = contextInput.value.trim();
-    const { question: _q, notes: _n, ...rest } = entry;
+    const cards = cardsToSave();
+    const { question: _q, notes: _n, cards: _c, ...rest } = entry;
     return {
       ...rest,
       text,
       ...(question ? { question } : {}),
       ...(notes ? { notes } : {}),
+      ...(cards ? { cards } : {}),
       // Only the definitions checked are kept. One unchecked is offered again from the dictionaries next time.
       senses: rows.filter((r) => r.checked).map((r) => r.sense),
     };

@@ -9,9 +9,10 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
-import { cardsFor, dueEntries } from '../../recall/cards';
+import { type CardsAllowed, cardsFor, dueEntries } from '../../recall/cards';
 import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
+import { cardsAllowed, choicesOffered } from '../../recall/recall-settings';
 import {
   addRecallReviews,
   deleteRecallEntry,
@@ -20,13 +21,16 @@ import {
   saveRecallEntry,
 } from '../../recall/recall-store';
 import { statusOf } from '../../recall/schedule';
+import type { OrbisPluginSettings } from '../../settings';
 import type { RecallState } from '../../sync/recall';
 import type { TocItemLike } from '../../toc-utils';
 import { LANDING_FLASH_COLOR } from '../flash-target';
+import type { RawSection } from '../foliate-view';
 import type { Dictionaries, DictionaryResult } from '../lookup/DictionaryService';
 import { dictionaryName } from '../lookup/DictionaryService';
 import type { ReaderContext } from '../ReaderContext';
 import { getReadingUnits } from '../tts/tts-blocks';
+import { contextAround, type EntryContext } from './entry-context';
 import { newRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
 import { openRecallEntryEditor } from './RecallEntryEditor';
 import { openRecallEntryView } from './RecallEntryView';
@@ -122,7 +126,9 @@ export class RecallController implements RecallAccess {
     private readonly dictionaries: Dictionaries,
     private readonly search: PlaceFinder,
     /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
-    private readonly notes: () => readonly Note[]
+    private readonly notes: () => readonly Note[],
+    /** The review's settings: which kinds of card it shows and which choices it offers. */
+    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallReviewChoices'>
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
@@ -224,7 +230,8 @@ export class RecallController implements RecallAccess {
     if (!pane || (!always && !pane.el.isShown())) return;
     renderRecallList(pane.el, this.state, {
       timesFound: (entry) => this.index.placesOf(entry)?.length ?? null,
-      status: (entry) => (cardsFor(entry).length ? statusOf(entry.id, this.state.reviews, Date.now()) : null),
+      status: (entry) =>
+        cardsFor(entry, this.allowed()).length ? statusOf(entry.id, this.state.reviews, Date.now()) : null,
       open: (entry) => this.openEntry(entry, () => {}),
       finish: (entry) => this.openEditor(entry, () => {}),
       showInBook: (entry) => {
@@ -245,14 +252,20 @@ export class RecallController implements RecallAccess {
     });
   }
 
+  /** Which kinds of card the settings allow. */
+  private allowed(): CardsAllowed {
+    return cardsAllowed(this.settings().recallCards);
+  }
+
   /** How many of the book's entries are due for review now. */
   dueCount(): number {
-    return dueEntries(this.state.entries, this.state.reviews, Date.now()).length;
+    return dueEntries(this.state.entries, this.state.reviews, Date.now(), this.allowed()).length;
   }
 
   /** Does the book have an entry with a card to review, due or not? */
   canReview(): boolean {
-    return this.state.entries.some((e) => cardsFor(e).length > 0);
+    const allowed = this.allowed();
+    return this.state.entries.some((e) => cardsFor(e, allowed).length > 0);
   }
 
   /**
@@ -269,6 +282,8 @@ export class RecallController implements RecallAccess {
     openRecallReview(this.ctx, {
       entries: state.entries,
       reviews: state.reviews,
+      allowed: this.allowed(),
+      choices: choicesOffered(this.settings().recallReviewChoices),
       toc: this.host.tocItems ?? [],
       dictionaryLabel: (id) => this.dictionaryLabel(id),
       save: (answers) => {
@@ -288,11 +303,29 @@ export class RecallController implements RecallAccess {
         }
       },
       setChosen: (ids) => this.ctx.app.saveLocalStorage(chosenKey, JSON.stringify(ids)),
+      context: (cfi) => this.contextOf(cfi),
       showInBook: (cfi) => {
         this.showInBook(cfi);
         navigated?.();
       },
     });
+  }
+
+  /**
+   * The book's paragraph around `cfi`, read from its chapter as a document of its own, so it is found whichever chapter
+   * is on screen. Null when it cannot be read.
+   */
+  private async contextOf(cfi: string): Promise<EntryContext | null> {
+    try {
+      const at = this.ctx.foliateView?.resolveNavigation(cfi);
+      if (!at) return null;
+      const section = (this.ctx.bookSections as unknown as RawSection[])[at.index];
+      const doc = await section?.createDocument?.();
+      const range = doc ? at.anchor(doc) : null;
+      return range && 'startContainer' in range ? contextAround(range) : null;
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -565,6 +598,7 @@ export class RecallController implements RecallAccess {
           );
         },
         anyDictionary: () => this.dictionaries.anyDownloaded(),
+        allowed: this.allowed(),
         save: async (edited) => {
           this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();

@@ -179,11 +179,12 @@ These settings are in **Settings → Orbis Reader → Look-up**.
 | **Offline dictionaries** | Downloads or removes each of the two dictionaries |
 | **Look-up sections** | Sets the order of the three sections, and hides the sections that you do not use. At least one section must stay visible |
 | **Search destinations** | Sets which web destinations show and in what order. Adds your own destinations |
-| **Show recall entries in the book** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. Off at first, and set on each device |
 
 The pronunciation glossary is in **Settings → Orbis Reader → Listening → Pronunciation glossary**. See [Manage the pronunciation glossary](listening.md#manage-the-pronunciation-glossary).
 
-The dictionaries are downloaded on each device, and **Show recall entries in the book** is set on each device. The look-up sections, the search destinations and the pronunciation glossary are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+**Show recall entries in the book** is in **Settings → Orbis Reader → Reading behavior**. How a review starts, and which cards it shows, are in **Settings → Orbis Reader → Recall list**. See [Settings reference](settings-reference.md#recall-list).
+
+The dictionaries are downloaded on each device. The look-up sections, the search destinations and the pronunciation glossary are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
 ---
 

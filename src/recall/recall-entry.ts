@@ -32,6 +32,11 @@ export interface RecallEntry {
   senses: RecallSense[];
   /** The reader's own text, as Markdown. */
   notes?: string;
+  /**
+   * The kinds of card the reader chose for this entry in the editor, of those the settings allow. Absent when the
+   * entry takes every kind the settings allow, so a kind turned on later reaches it. See `cardsFor`.
+   */
+  cards?: RecallCard[];
   createdAt: number;
 }
 

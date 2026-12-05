@@ -407,6 +407,16 @@ export function asReadingHighlightMode(v: unknown): ReadingHighlightMode {
   return v === 'off' || v === 'word' || v === 'paragraph' ? v : 'sentence';
 }
 
+/**
+ * One member of a recall setting that is on or off member by member: a kind of card, or a review choice. A member
+ * absent from the list reads as on, so a kind added later is on for everyone who upgrades. See
+ * src/recall/recall-settings.ts.
+ */
+export interface RecallToggle {
+  id: string;
+  visible: boolean;
+}
+
 export type LookupSectionId = 'definition' | 'vault' | 'web';
 export interface LookupSection {
   id: LookupSectionId;
@@ -880,6 +890,10 @@ export interface OrbisPluginSettings {
   lookupSections: LookupSection[];
   /** Web-search destinations for the lookup popup's "Search the web" section. */
   lookupWebDestinations: LookupWebDestination[];
+  /** Which kinds of card a recall review shows, for every book. Synced. See src/recall/recall-settings.ts. */
+  recallCards: RecallToggle[];
+  /** Which choices a recall review's start page offers. Synced. */
+  recallReviewChoices: RecallToggle[];
   /** The catalogs, in the reader's order — see `BookSource`. */
   bookSources: BookSource[];
   /**
@@ -1179,6 +1193,8 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   pronunciations: [], // none: every word is spoken as written
   lookupSections: DEFAULT_LOOKUP_SECTIONS.map((s) => ({ ...s })),
   lookupWebDestinations: BUILTIN_LOOKUP_DESTINATIONS.map((d) => ({ ...d })),
+  recallCards: [], // every kind on
+  recallReviewChoices: [], // every choice on
   bookSources: BUILTIN_BOOK_SOURCES.map((b) => ({ ...b })),
   bookSourcesFolder: '',
   libraryCollections: [],

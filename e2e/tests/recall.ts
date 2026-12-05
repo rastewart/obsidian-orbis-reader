@@ -257,7 +257,7 @@ function pressReview(): boolean {
   return true;
 }
 
-/** Presses the review start page's choice named `name`, such as *Due now*, and gives back what it says beside it. */
+/** Presses the review start page's choice named `name`, such as *Due today*, and gives back what it says beside it. */
 function pressChoice(name: string): string | null {
   const choice = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-choice')).find(
     (c) => c.querySelector('.orbis-recall-choice-name')?.textContent === name
@@ -291,6 +291,32 @@ function chooseRows(toggle?: string): string[] {
 function forgetChosen(bookPath: string): void {
   const app = (window as unknown as { app: { saveLocalStorage(key: string, value: string | null): void } }).app;
   app.saveLocalStorage(`orbis-recall-chosen:${bookPath}`, null);
+}
+
+/** Sets the recall review's synced settings: which kinds of card it shows and which choices it offers. */
+async function setRecallSettings(cards: unknown[], choices: unknown[]): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        plugins: { plugins: Record<string, { settings: Record<string, unknown>; saveSettings(): Promise<void> }> };
+      };
+    }
+  ).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  plugin.settings.recallCards = cards;
+  plugin.settings.recallReviewChoices = choices;
+  await plugin.saveSettings();
+}
+
+/** The entry editor's Cards, each as its name, with ✓ before those checked, and those named in `toggle` clicked. */
+function editorCards(toggle: string[] = []): string[] {
+  const names = ['Definition', 'Fill in the blank', 'Word from definition'];
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup label.orbis-recall-sense')).filter((r) =>
+    names.includes((r.textContent ?? '').trim())
+  );
+  const lines = rows.map((r) => `${r.querySelector('input')?.checked ? '✓ ' : ''}${(r.textContent ?? '').trim()}`);
+  for (const r of rows) if (toggle.includes((r.textContent ?? '').trim())) r.querySelector('input')?.click();
+  return lines;
 }
 
 /** Closes the dialog on top with its ×. */
@@ -529,13 +555,13 @@ export const recallTests: E2eTest[] = [
       await page.run(forgetChosen, BOOK);
       expect(await page.run(pressReview), 'no Review button to press');
 
-      // The start page: Due now and All entries both review the two, and Choose picks.
-      const start = await page.run(dialogLinesUntil, '^Due now$', 5000);
+      // The start page: Due today and All entries both review the two, and Choose picks.
+      const start = await page.run(dialogLinesUntil, '^Due today$', 5000);
       expect(
         start.includes('All entries') && start.includes('Choose') && !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
-      expect((await page.run(pressChoice, 'Due now')) === '2 entries', 'Due now did not say 2 entries');
+      expect((await page.run(pressChoice, 'Due today')) === '2 entries', 'Due today did not say 2 entries');
 
       // The passage first, as it was made first: its question, then the passage once turned.
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
@@ -579,7 +605,7 @@ export const recallTests: E2eTest[] = [
       expect(
         done.includes('You reviewed 2 entries.') &&
           done.includes('Nothing due for review') &&
-          !done.includes('Due now') &&
+          !done.includes('Due today') &&
           done.includes('All entries'),
         `the end of the review showed ${JSON.stringify(done)}`
       );
@@ -644,6 +670,58 @@ export const recallTests: E2eTest[] = [
         after.includes('Nothing due for review') && after.includes('Due in 2 days') && after.includes('Due tomorrow'),
         `after the review the tab showed ${JSON.stringify(after)}`
       );
+
+      // With All entries the only choice, Review goes straight to the first card. With Fill in the blank turned off, the
+      // word's next card after Definition is Word from definition.
+      await page.run(
+        setRecallSettings,
+        [{ id: 'blank', visible: false }],
+        [
+          { id: 'due', visible: false },
+          { id: 'choose', visible: false },
+        ]
+      );
+      expect(await page.run(pressReview), 'no Review button to press with one choice');
+      const straight = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
+      expect(
+        straight.includes('Word from definition') && !straight.includes('Choose'),
+        `with one choice, Review showed ${JSON.stringify(straight)}`
+      );
+      // Show in context opens the paragraph over the card, and closing it goes back to the card.
+      expect(await page.run(pressInDialog, 'Show in context'), 'no Show in context on the card');
+      const context = await page.run(dialogLinesUntil, 'weathered', 5000);
+      expect(
+        context.includes('In context') && context.some((l) => l.includes('weathered')),
+        `Show in context showed ${JSON.stringify(context)}`
+      );
+      expect(await page.run(closeDialog), 'no × on the context');
+      const backToCard = await page.run(dialogLinesUntil, '^1 of 2$', 3000);
+      expect(backToCard.includes('Word from definition'), `closing the context showed ${JSON.stringify(backToCard)}`);
+      expect(await page.run(closeDialog), 'no × on the review');
+      await page.run(setRecallSettings, [], []);
+
+      // The editor's Cards: every kind the word can make, all checked. Definition alone, saved, is what it opens with.
+      expect(await page.run(openRow, 'weathered'), 'no weathered row to open');
+      await page.run(dialogLinesUntil, '^Edit$', 3000);
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the entry view');
+      await page.run(dialogLinesUntil, '^Cards$', 3000);
+      const cards = await page.run(editorCards, ['Fill in the blank', 'Word from definition']);
+      expect(
+        JSON.stringify(cards) === JSON.stringify(['✓ Definition', '✓ Fill in the blank', '✓ Word from definition']),
+        `the editor's Cards were ${JSON.stringify(cards)}`
+      );
+      expect(await page.run(pressInDialog, 'Save'), 'no Save in the editor');
+      await sleep(300);
+      expect(await page.run(openRow, 'weathered'), 'no weathered row to open again');
+      await page.run(dialogLinesUntil, '^Edit$', 3000);
+      await page.run(pressInDialog, 'Edit');
+      await page.run(dialogLinesUntil, '^Cards$', 3000);
+      const kept2 = await page.run(editorCards);
+      expect(
+        JSON.stringify(kept2) === JSON.stringify(['✓ Definition', 'Fill in the blank', 'Word from definition']),
+        `after Save the editor's Cards were ${JSON.stringify(kept2)}`
+      );
+
       await dismissDialogs(page);
       // The tests after this one seed their own entries and expect none of these.
       await page.run(closeEveryTab);

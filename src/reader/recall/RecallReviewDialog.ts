@@ -7,15 +7,26 @@
 
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
-import { type BlankPart, blankOf, cardsFor, dueEntries, inDueOrder, nextCard, withoutEntry } from '../../recall/cards';
+import {
+  type BlankPart,
+  blankOf,
+  type CardsAllowed,
+  cardsFor,
+  dueEntries,
+  inDueOrder,
+  nextCard,
+  withoutEntry,
+} from '../../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../../recall/recall-entry';
+import type { ReviewChoice } from '../../recall/recall-settings';
 import { daysAfter, type RecallStatus, statusOf } from '../../recall/schedule';
 import type { TocItemLike } from '../../toc-utils';
 import { createOrbisPopup } from '../../ui-utils';
 import { chapterGrouped } from '../saved-sections';
+import type { EntryContext } from './entry-context';
 import type { RecallViewHost } from './RecallEntryView';
 import { bySection } from './RecallListPane';
-import { drawDefinitions, field } from './recall-fields';
+import { CARD_NAMES, drawDefinitions, field } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
 import { backIn, rowStatus, statusLines } from './review-status';
 
@@ -30,6 +41,10 @@ export interface RecallReviewDeps {
   /** The book's entries, and every review of them so far. */
   entries: readonly RecallEntry[];
   reviews: readonly RecallReview[];
+  /** Which kinds of card the settings allow. */
+  allowed: CardsAllowed;
+  /** The choices the start page offers, in its order. At least one. */
+  choices: readonly ReviewChoice[];
   /** The book's contents, which name the chapters in the Choose list. */
   toc: readonly TocItemLike[];
   /** The name a reader would know a dictionary by, from its id. */
@@ -42,6 +57,8 @@ export interface RecallReviewDeps {
   /** The ids of the entries last chosen in **Choose** for this book, on this device, and keeping them. */
   chosen(): readonly string[];
   setChosen(ids: readonly string[]): void;
+  /** The book's paragraph around an entry, for **Show in context**. Null when it cannot be read. */
+  context(cfi: string): Promise<EntryContext | null>;
   /** Go to the sentence the entry was saved from. The review has closed by then. */
   showInBook(cfi: string): void;
 }
@@ -55,15 +72,6 @@ const RESULT_LABELS: Record<RecallResult, Parameters<typeof t>[0]> = {
   hard: 'recall.review_hard',
   good: 'recall.review_good',
   easy: 'recall.review_easy',
-};
-
-/** What kind of card it is, under how far through the review is. */
-const PROMPTS: Record<RecallCard, Parameters<typeof t>[0]> = {
-  meaning: 'recall.prompt_meaning',
-  reverse: 'recall.prompt_reverse',
-  blank: 'recall.prompt_blank',
-  choice: 'recall.prompt_meaning',
-  question: 'recall.prompt_question',
 };
 
 /** A **Blank** card's sentence: the gaps empty on the front, filled and marked on the back. */
@@ -117,7 +125,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   const footer = actionRow(popupEl, { placement: 'footer', wrap: true });
   const label = (id: string): string => deps.dictionaryLabel(id);
   /** The entries that can be reviewed, those with a card to show. */
-  const reviewable = deps.entries.filter((e) => cardsFor(e).length > 0);
+  const reviewable = deps.entries.filter((e) => cardsFor(e, deps.allowed).length > 0);
 
   /** The review under way: its cards, how far through, whether the card is turned, and how many were answered. */
   let cards: ReviewCard[] = [];
@@ -142,7 +150,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   const begin = (entries: readonly RecallEntry[]): void => {
     const now = Date.now();
     cards = entries.flatMap((entry): ReviewCard[] => {
-      const card = nextCard(entry, reviews);
+      const card = nextCard(entry, reviews, deps.allowed);
       return card ? [{ entry, card, status: statusOf(entry.id, reviews, now) }] : [];
     });
     index = 0;
@@ -179,16 +187,39 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       }
     }
     const choices = page.createDiv({ cls: 'orbis-recall-choices' });
-    const due = dueEntries(deps.entries, reviews, Date.now());
-    let first: HTMLButtonElement | null = null;
-    // Due now only when something is. The line in its place says so, so the page keeps its shape.
-    if (due.length) first = choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due));
-    else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
-    const all = choice(choices, t('recall.start_all'), entriesCount(reviewable.length), () =>
-      begin(inDueOrder(reviewable, reviews))
-    );
-    choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), paintChoose);
-    focusLater(first ?? all);
+    const offered = new Set(deps.choices);
+    const buttons: HTMLButtonElement[] = [];
+    if (offered.has('due')) {
+      // Due today only when something is. The line in its place says so, so the page keeps its shape.
+      const due = dueEntries(deps.entries, reviews, Date.now(), deps.allowed);
+      if (due.length) buttons.push(choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due)));
+      else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
+    }
+    if (offered.has('all')) {
+      const all = () => begin(inDueOrder(reviewable, reviews, deps.allowed));
+      buttons.push(choice(choices, t('recall.start_all'), entriesCount(reviewable.length), all));
+    }
+    if (offered.has('choose')) {
+      buttons.push(choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), paintChoose));
+    }
+    const first = buttons[0];
+    if (first) focusLater(first);
+  };
+
+  /**
+   * Where the dialog opens. **With one choice offered, that choice**, with no page to choose from: the reader turned
+   * the others off to go straight in. Due today with nothing due opens the start page, which says so. The start page
+   * comes back at the end either way.
+   */
+  const open = (): void => {
+    const only = deps.choices.length === 1 ? deps.choices[0] : null;
+    if (only === 'all' && reviewable.length) begin(inDueOrder(reviewable, reviews, deps.allowed));
+    else if (only === 'choose') paintChoose();
+    else if (only === 'due') {
+      const due = dueEntries(deps.entries, reviews, Date.now(), deps.allowed);
+      if (due.length) begin(due);
+      else paintStart();
+    } else paintStart();
   };
 
   /**
@@ -233,8 +264,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         const due = status.lastDaysAgo !== null && status.dueIn <= 0;
         const meta = text.createDiv({ cls: 'orbis-recall-choose-meta' });
         meta.createSpan({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
-        const card = nextCard(entry, reviews);
-        if (card) meta.createSpan({ cls: 'orbis-recall-choose-kind', text: t(PROMPTS[card]) });
+        const card = nextCard(entry, reviews, deps.allowed);
+        if (card) meta.createSpan({ cls: 'orbis-recall-choose-kind', text: t(CARD_NAMES[card]) });
         for (const line of statusLines(status)) meta.createSpan({ text: line });
       });
     }
@@ -332,7 +363,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       keep();
       paintStart(true);
     });
-    where.createDiv({ cls: 'orbis-recall-review-kind', text: t(PROMPTS[current.card]) });
+    where.createDiv({ cls: 'orbis-recall-review-kind', text: t(CARD_NAMES[current.card]) });
     const status = top.createDiv({ cls: 'orbis-recall-review-status' });
     for (const line of statusLines(current.status)) status.createDiv({ text: line });
     // The card in the middle of the space, the front and then the back below it once turned.
@@ -340,16 +371,14 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     front(card.createDiv({ cls: 'orbis-recall-card-front' }), current);
     if (turned) back(card.createDiv({ cls: 'orbis-recall-card-back' }), current);
 
-    // Show in book under the card, as it is about the card, not an answer to it.
-    const showInBook = card.createEl('button', {
+    // Show in context under the card, as it is about the card, not an answer to it. Over the card, so the review goes
+    // on when it is closed.
+    const showContext = card.createEl('button', {
       cls: 'orbis-recall-link orbis-recall-show-in-book',
-      text: t('recall.review_show_in_book'),
+      text: t('recall.review_show_context'),
       attr: { type: 'button' },
     });
-    showInBook.addEventListener('click', () => {
-      close();
-      deps.showInBook(current.entry.source.cfiRange);
-    });
+    showContext.addEventListener('click', () => openContext(current.entry));
 
     // Skip the rightmost, after Show answer, and after the answers once the card is turned.
     if (!turned) {
@@ -422,6 +451,51 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     }
   });
 
-  paintStart();
+  /**
+   * **Show in context**: the book's paragraph around the entry, its words marked, in the page's colors, in a dialog
+   * over the card. Closing it goes back to the card. **Go to book** ends the review there, keeping what was answered.
+   */
+  const openContext = (entry: RecallEntry): void => {
+    const { popupEl: pop, close: closeContext } = createOrbisPopup(host, {
+      title: t('recall.context_title'),
+      icon: RECALL_GLYPH,
+      desktopWidth: '600px',
+      dismissOnOutsideClick: true,
+    });
+    pop.addClass('orbis-recall-context-popup');
+    if (entry.source.chapter) pop.createDiv({ cls: 'orbis-recall-context-chapter', text: entry.source.chapter });
+    const text = pop.createDiv({ cls: 'orbis-link-preview-text orbis-recall-context' });
+    const { bg, fg, filter } = host.readerColors();
+    text.style.background = bg;
+    text.style.color = fg;
+    text.style.filter = filter;
+    const btns = actionRow(pop, { placement: 'footer', wrap: true });
+    actionButton(btns, {
+      label: t('recall.context_go'),
+      onClick: () => {
+        closeContext();
+        close();
+        deps.showInBook(entry.source.cfiRange);
+      },
+    });
+    focusLater(actionButton(btns, { label: t('action.close'), cta: true, onClick: () => closeContext() }));
+    // The sentence saved with the entry until the paragraph is read, and in its place if it cannot be.
+    const fill = (around: EntryContext | null): void => {
+      text.empty();
+      if (!around) {
+        text.setText(entry.source.sentence || entry.text);
+        return;
+      }
+      text.appendText(around.before);
+      text.createSpan({ cls: 'orbis-recall-gap-filled', text: around.words });
+      text.appendText(around.after);
+    };
+    fill(null);
+    void deps.context(entry.source.cfiRange).then((around) => {
+      if (around && pop.isConnected) fill(around);
+    });
+  };
+
+  open();
   return close;
 }
