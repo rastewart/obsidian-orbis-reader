@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { blankOf, cardsFor, dueEntries, nextCard, withoutEntry } from '../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../recall/recall-entry';
 
-const DAY = 24 * 60 * 60 * 1000;
-
 const word = (text: string, sentence: string, extra: Partial<RecallEntry> = {}): RecallEntry => ({
   id: text,
   text,
@@ -148,19 +146,26 @@ describe('dueEntries', () => {
   const a = word('a', 'An a here, and more words after it.');
   const b = word('b', 'A b here, and more words after it.');
   const c = word('c', 'A c here, and more words after it.');
-  const now = 100 * DAY;
+  const at = (day: number, hour: number) => new Date(2026, 11, day, hour).getTime();
+  const now = at(20, 9);
 
   it('gives every entry never reviewed, in the order they were made', () => {
     expect(dueEntries([a, b, c], [], now).map((e) => e.id)).toEqual(['a', 'b', 'c']);
   });
 
   it('leaves out entries not due yet, and entries with nothing to ask', () => {
-    const reviews = [review('b', now - DAY / 2, 'meaning')];
+    // Got it last night puts b in the second box, due the day after tomorrow.
+    const reviews = [review('b', at(19, 22), 'meaning')];
     expect(dueEntries([a, b, passage()], reviews, now).map((e) => e.id)).toEqual(['a']);
   });
 
-  it('puts the longest overdue first, after those never reviewed', () => {
-    const reviews = [review('a', now - 2 * DAY, 'meaning'), review('b', now - 5 * DAY, 'meaning')];
+  it('counts calendar days, so an entry answered late yesterday with a one-day gap is due this morning', () => {
+    const reviews = [review('b', at(19, 23), 'meaning', 'again')];
+    expect(dueEntries([b], reviews, now).map((e) => e.id)).toEqual(['b']);
+  });
+
+  it('puts those never reviewed first, then the longest overdue', () => {
+    const reviews = [review('a', at(17, 9), 'meaning'), review('b', at(10, 9), 'meaning')];
     expect(dueEntries([a, b, c], reviews, now).map((e) => e.id)).toEqual(['c', 'b', 'a']);
   });
 });

@@ -7,15 +7,19 @@
 import { setIcon } from 'obsidian';
 import { t } from '../../i18n';
 import type { RecallEntry } from '../../recall/recall-entry';
+import type { RecallStatus } from '../../recall/schedule';
 import type { RecallState } from '../../sync/recall';
 import type { TocItemLike } from '../../toc-utils';
 import { onActivate } from '../../ui-utils';
 import { chapterGrouped, savedSection } from '../saved-sections';
+import { rowStatus } from './review-status';
 
 /** What a row shows and does, given by the controller. */
 export interface RecallListActions {
   /** How many times the entry appears in the book, or null for a passage and until it has been searched for. */
   timesFound(entry: RecallEntry): number | null;
+  /** Where the entry stands in review, or null when it has nothing to ask. */
+  status(entry: RecallEntry): RecallStatus | null;
   /** Open the entry view. */
   open(entry: RecallEntry): void;
   /** Open the entry editor, to add what the entry lacks. */
@@ -139,6 +143,13 @@ function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallLi
       cls: 'orbis-recall-times',
       text: times === 1 ? t('recall.found_once') : t('recall.found_times', { n: String(times) }),
     });
+  }
+  // Where it stands in review, on a line of its own so it never wraps into the entry's text: New, or when it is due,
+  // in the accent once it is.
+  const status = actions.status(entry);
+  if (status) {
+    const due = status.lastDaysAgo !== null && status.dueIn <= 0;
+    main.createDiv({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
   }
   const detail = rowDetail(entry);
   const line = main.createDiv({

@@ -257,6 +257,20 @@ function pressReview(): boolean {
   return true;
 }
 
+/** The review's answers, each as its name and the time under it, and the one named `press` pressed. */
+function reviewAnswers(press?: string): string[] {
+  const cells = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-answer-cell'));
+  const answers = cells.map(
+    (c) =>
+      `${c.querySelector('.orbis-recall-answer')?.textContent ?? ''} · ${c.querySelector('.orbis-recall-answer-when')?.textContent ?? ''}`
+  );
+  cells
+    .map((c) => c.querySelector<HTMLElement>('.orbis-recall-answer'))
+    .find((b) => b?.textContent === press)
+    ?.click();
+  return answers;
+}
+
 /** Presses `key` in the dialog on top, on the dialog rather than a button in it. */
 function keyInDialog(key: string): void {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -464,21 +478,34 @@ export const recallTests: E2eTest[] = [
       await page.run(openBook, BOOK, 20000);
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
       const before = await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
-      expect(before.includes('2 due for review'), `the recall list tab showed ${JSON.stringify(before)}`);
+      expect(
+        before.includes('2 due for review') && before.filter((l) => l === 'New').length === 2,
+        `the recall list tab showed ${JSON.stringify(before)}`
+      );
       expect(await page.run(pressReview), 'no Review button to press');
 
       // The passage first, as it was made first: its question, then the passage once turned.
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
       expect(
         question.includes('Recall the passage.') &&
+          question.includes('Last review: Never · Review frequency: Daily') &&
           question.includes('What did Esker paint?') &&
           !question.some((l) => l.startsWith('In Marrowgate the kitchen')),
         `the first card showed ${JSON.stringify(question)}`
       );
       expect(await page.run(pressInDialog, 'Show answer'), 'no Show answer');
       const passageBack = await page.run(dialogLinesUntil, '^In Marrowgate the kitchen', 3000);
-      expect(passageBack.includes('Good'), `the turned card showed ${JSON.stringify(passageBack)}`);
-      expect(await page.run(pressInDialog, 'Good'), 'no Good');
+      expect(
+        passageBack.some((l) => l.startsWith('In Marrowgate the kitchen')) && passageBack.includes('Next review'),
+        `the turned card showed ${JSON.stringify(passageBack)}`
+      );
+      // Each answer says when it brings a new entry back, from Forgot on the left to Easy on the right.
+      const answers = await page.run(reviewAnswers, 'Got it');
+      expect(
+        JSON.stringify(answers) ===
+          JSON.stringify(['Forgot · Tomorrow', 'Hard · Tomorrow', 'Got it · In 2 days', 'Easy · In 4 days']),
+        `the answers were ${JSON.stringify(answers)}`
+      );
 
       // The word's Meaning card, turned and answered from the keyboard.
       const meaning = await page.run(dialogLinesUntil, '^2 of 2$', 3000);
@@ -508,7 +535,10 @@ export const recallTests: E2eTest[] = [
       );
       expect(await page.run(pressInDialog, 'Close'), 'no Close at the end of the review');
       const after = await page.run(navigatorTabLines, 'recall', 'Nothing due', 5000);
-      expect(after.includes('Nothing due for review'), `after the review the tab showed ${JSON.stringify(after)}`);
+      expect(
+        after.includes('Nothing due for review') && after.includes('Due in 2 days') && after.includes('Due tomorrow'),
+        `after the review the tab showed ${JSON.stringify(after)}`
+      );
       await dismissDialogs(page);
       // The tests after this one seed their own entries and expect none of these.
       await page.run(closeEveryTab);

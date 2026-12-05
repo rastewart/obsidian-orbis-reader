@@ -555,9 +555,11 @@ it closes.
 answer from the same reviews, so there is nothing to sync and nothing to conflict. It also means the method can
 change later, from simple boxes to FSRS, say, with no migration. The new method reads the same history.
 
-**The proposed method for a first version is boxes** (the Leitner system). An entry moves up a box when the answer is
-**Good** or **Easy**, and back to the first box on **Again**. **Hard** keeps it where it is. An entry in box *n* is
-due 2<sup>*n*−1</sup> days after its last review. It is simple to explain and to test. Anki's method (the Spaced
+**The method is boxes** (the Leitner system). An entry moves up a box on **Got it** (`good`) and two on **Easy**,
+and back to the first box on **Forgot** (`again`). **Hard** keeps it where it is. Each of the seven boxes has a gap of
+1, 2, 4, 8, 16, 32 or 64 days, and an entry is due on the calendar day its box's gap ends after its last review (see
+[Reviewing when the reader likes](#reviewing-when-the-reader-likes)). The first build had no last box and counted 24
+hours rather than days. It is simple to explain and to test. Anki's method (the Spaced
 Repetition plugin uses a variant) and FSRS are the alternatives, and either can replace it later.
 
 **The history grows for as long as a reader reviews.** How large it gets, and whether old reviews should be
@@ -748,14 +750,18 @@ for [Open questions](#open-questions) 2 and 3. The view across books is step 7. 
 - **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. It is shown,
   disabled, when none are, so the tab keeps its shape.
 
-[Reviewing when the reader likes](#reviewing-when-the-reader-likes) changes several of these. It is proposed and not
-built yet.
+[Reviewing when the reader likes](#reviewing-when-the-reader-likes) changes several of these, and is being built in
+steps.
 
 ### Reviewing when the reader likes
 
-Proposed 2026-12-04, after the reader tried the first build, and not built yet. The reader found that a review could
+Proposed 2026-12-04, after the reader tried the first build. Built in steps. The first step, the same day, is the
+larger card, the answers' names with the next review under each, the status in words on the card and on the tab's rows,
+**Show in book** under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
+`review-status.ts`). The start page,
+**Skip**, the **Review schedule** setting and saved sets are still to come. The reader found that a review could
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
-they do. It changes how a review starts, adds **Skip**, shows each entry's box, names the answers by what they do,
+they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
 lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
 the start page coming back at the end of a review were decided the same day.
 
@@ -805,25 +811,29 @@ dialog on a start page with three choices:
 - **Review this book's recall list** opens the same start page, and is offered whenever the book has an entry with a
   card.
 
-**Each entry's box is shown.**
+**Where each entry stands is shown in plain words, and its box is not named**, decided 2026-12-04. The box was shown
+at first, as *Box 1*, and the reader found it meant little without knowing the system. How often an entry comes back
+says the same thing in words.
 
-- **On the card**, at the top, under how far through the review is. *Box 3 · Last review 2 days ago · Review every 4
-  days*, or for an entry never answered, *Box 1 · Last review never · Review every day*. The reader's own wording,
-  2026-12-04. Every few days is the gap of the box the entry is in, so it says how often the entry is coming back as
-  well as where it is. With **No schedule** it leaves out how often.
-- **On each row of the Recall list tab**, beside how often it appears: *New*, *Box 2 · due*, or *Box 3 · due in 4
-  days*. An entry with nothing to ask shows what it lacks, as now.
-- **In the Choose list**, the same as the tab's rows, so the reader can pick what is weak.
-- With **No schedule**, the box is shown without when it is due.
+- **On the card**, at the top, beside how far through the review is: *Last review: 2 days ago · Review frequency:
+  Every 4 days*, or for an entry never answered, *Last review: Never · Review frequency: Daily*. The frequency is the
+  gap of the box the entry is in. With **No schedule** it is left out.
+- **On each row of the Recall list tab**, on a line of its own under the entry so it never wraps into the entry's text:
+  *New*, *Due now*, *Due tomorrow* or *Due in 4 days*, in the accent once it is due.
+- **In the Choose list**, the same as the tab's rows, so the reader can pick what is due or weak.
 
 **The answers say what they do.** Each button has a name for how well the reader recalled the entry, and under it when
 the entry comes back. They are **Forgot**, **Hard**, **Got it** and **Easy**, decided 2026-12-04 for now. They are
 recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not change.
 
+- **Laid out as a choice of when to see the card again**, decided 2026-12-04. On a computer, the four buttons in a
+  row, and under them a row of times labelled **Next review**, each under its button. On a phone, two and two, each
+  time under its button, with **Next review** above them. A screen reader reads each button with its time, as *Got
+  it, In 2 days*.
 - **From Forgot on the left to Easy on the right**, as a scale from worst to best, as Anki, SuperMemo and the Spaced
   Repetition plugin order them. The keys 1 to 4 follow it, so a reader used to any of those finds them where their
   hands expect. **Got it** is the one in the accent color and focused, since it is the usual answer.
-- **On a phone, the four share one row** when they fit, and wrap two and two when they do not, keeping the order.
+- **Show in book is under the card**, as a quiet link, since it is about the card and not an answer to it.
 
 | Answer | The box | Comes back after |
 |---|---|---|
@@ -1001,7 +1011,7 @@ having asked for a choice of gaps and for none. The cards stay fixed.
 | Method | Boxes first | Simple; Anki's method or FSRS later |
 | Choosing entries to review | The entries last chosen are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
 | When an entry is due | On the day its gap ends, with days starting at 4 am in the device's time zone, decided 2026-12-04 | The first build counted 24 hours from the answer, so entries slipped to the next session for a reader who reviewed a little later each day |
-| Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or chosen ones, with **Skip**, every answer counting, each entry's box shown, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
+| Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or chosen ones, with **Skip**, every answer counting, where each entry stands shown in words, with its box not named, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
 | Viewing and editing an entry | A read-only view with **Go to**, **Find all**, **Edit** and **Delete**, which closes on a click outside, and an editor with **Save** and **Cancel** and nothing that leaves, decided 2026-12-03 | As notes have it. Go to and Find all in the editor lost what was typed, then saved it without a word. One dialog that saved on closing, with **Done**, was considered |

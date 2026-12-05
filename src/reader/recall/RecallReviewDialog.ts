@@ -8,15 +8,18 @@ import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import { type BlankPart, blankOf, withoutEntry } from '../../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../../recall/recall-entry';
+import { daysAfter, type RecallStatus } from '../../recall/schedule';
 import { createOrbisPopup } from '../../ui-utils';
 import type { RecallViewHost } from './RecallEntryView';
 import { drawDefinitions, field } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
+import { backIn, statusLine } from './review-status';
 
-/** One card of the review: the entry, and which of its cards it shows. */
+/** One card of the review: the entry, which of its cards it shows, and where the entry stood as the review began. */
 export interface ReviewCard {
   entry: RecallEntry;
   card: RecallCard;
+  status: RecallStatus;
 }
 
 export interface RecallReviewDeps {
@@ -80,15 +83,17 @@ export function openRecallReview(
     icon: RECALL_GLYPH,
     // A stray click would end the review. The × and Escape close it, keeping what was answered.
     dismissOnOutsideClick: false,
-    desktopWidth: '520px',
-    // No text field, so no keyboard to leave room for. Most of the height and of a tablet's width, as the entry view.
+    // Large, to read a card by: most of a computer's window, and the whole of a phone's screen. A tap outside does not
+    // close it, so it needs no book showing below, as the entry view does.
+    desktopWidth: 'min(900px, 90vw)',
     lockMobileHeights: false,
     mobileFillHeight: true,
-    mobileMaxHeightPct: 0.8,
-    mobileWidthPct: 0.92,
-    mobileMaxWidth: 640,
+    mobileFillAvailable: true,
+    mobileWidthPct: 1,
+    mobileMaxWidth: 900,
     onClose: keep,
   });
+  popupEl.addClass('orbis-recall-review-popup');
   // Announced as it changes, so a screen reader reads the front, then the back once it is turned.
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-review', attr: { 'aria-live': 'polite' } });
   const footer = actionRow(popupEl, { placement: 'footer', wrap: true });
@@ -131,8 +136,9 @@ export function openRecallReview(
 
   const finish = (): void => {
     keep();
-    box.createDiv({ cls: 'orbis-recall-card-big', text: t('recall.review_finished') });
-    box.createDiv({
+    const end = box.createDiv({ cls: 'orbis-recall-card' }).createDiv({ cls: 'orbis-recall-card-inner' });
+    end.createDiv({ cls: 'orbis-recall-card-big', text: t('recall.review_finished') });
+    end.createDiv({
       text: answers.length === 1 ? t('recall.review_done_one') : t('recall.review_done', { n: String(answers.length) }),
     });
     focusLater(actionButton(footer, { label: t('action.close'), cta: true, onClick: () => close() }));
@@ -146,35 +152,54 @@ export function openRecallReview(
       finish();
       return;
     }
-    box.createDiv({
-      cls: 'orbis-recall-progress',
-      text: t('recall.review_progress', { n: String(index + 1), total: String(cards.length) }),
-    });
-    box.createDiv({ cls: 'orbis-recall-prompt', text: t(PROMPTS[current.card]) });
-    front(box.createDiv(), current);
-    if (turned) back(box.createDiv({ cls: 'orbis-recall-card-back' }), current);
+    // How far through, and where the entry stands: its box, when it was last reviewed, and how often it comes back.
+    const top = box.createDiv({ cls: 'orbis-recall-review-top' });
+    top.createSpan({ text: t('recall.review_progress', { n: String(index + 1), total: String(cards.length) }) });
+    top.createSpan({ text: statusLine(current.status) });
+    // The card in the middle of the space, the front and then the back below it once turned.
+    const card = box.createDiv({ cls: 'orbis-recall-card' }).createDiv({ cls: 'orbis-recall-card-inner' });
+    card.createDiv({ cls: 'orbis-recall-prompt', text: t(PROMPTS[current.card]) });
+    front(card.createDiv({ cls: 'orbis-recall-card-front' }), current);
+    if (turned) back(card.createDiv({ cls: 'orbis-recall-card-back' }), current);
 
-    // Show in book at the start of the row, apart from the answers, as Delete is in the entry view.
-    actionButton(footer, {
-      label: t('recall.review_show_in_book'),
-      onClick: () => {
-        close();
-        deps.showInBook(current.entry.source.cfiRange);
-      },
-    }).addClass('orbis-action-aside');
+    // Show in book under the card, as it is about the card, not an answer to it.
+    const showInBook = card.createEl('button', {
+      cls: 'orbis-recall-show-in-book',
+      text: t('recall.review_show_in_book'),
+      attr: { type: 'button' },
+    });
+    showInBook.addEventListener('click', () => {
+      close();
+      deps.showInBook(current.entry.source.cfiRange);
+    });
+
     if (!turned) {
       const turn = actionButton(footer, { label: t('recall.review_show_answer'), cta: true, onClick: turnCard });
       turn.setAttribute('aria-keyshortcuts', 'Space');
       focusLater(turn);
       return;
     }
+    /**
+     * The answers, from Forgot on the left to Easy on the right, and under each when it brings the entry back, so each
+     * reads as a choice of when to see the card again. A row of four, with **Next review** labelling the times beside
+     * them, or two and two on a phone, each time under its button (styles.css).
+     */
+    const grid = footer.createDiv({ cls: 'orbis-recall-answers' });
+    grid.createDiv({ cls: 'orbis-recall-answers-label', text: t('recall.next_review') });
     RESULTS.forEach((result, i) => {
-      const btn = actionButton(footer, {
-        label: t(RESULT_LABELS[result]),
-        cta: result === 'good',
-        onClick: () => answer(result),
+      const cell = grid.createDiv({ cls: 'orbis-recall-answer-cell' });
+      const btn = cell.createEl('button', {
+        cls: 'orbis-recall-answer',
+        text: t(RESULT_LABELS[result]),
+        attr: { type: 'button' },
       });
+      if (result === 'good') btn.addClass('mod-cta');
+      // Read with the button, as *Got it, In 2 days*, by a screen reader.
+      const when = cell.createDiv({ cls: 'orbis-recall-answer-when', attr: { id: `orbis-recall-when-${i}` } });
+      when.setText(backIn(daysAfter(current.status.box, result)));
+      btn.setAttribute('aria-describedby', when.id);
       btn.setAttribute('aria-keyshortcuts', String(i + 1));
+      btn.addEventListener('click', () => answer(result));
       if (result === 'good') focusLater(btn);
     });
   };

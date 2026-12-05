@@ -5,7 +5,7 @@
 // sentence other than the one saved with the entry, wait for the open questions on them to be decided.
 
 import type { RecallCard, RecallEntry, RecallReview } from './recall-entry';
-import { dueAt } from './schedule';
+import { DEFAULT_GAPS, dayOf, dueDay } from './schedule';
 
 /** The most of a sentence an entry's words can be, for the sentence to make a **Blank** card: about half. */
 const MOST_BLANK_SHARE = 0.5;
@@ -110,18 +110,20 @@ export function nextCard(entry: RecallEntry, reviews: readonly RecallReview[]): 
 }
 
 /**
- * The entries due at `now` that have a card to show, the longest overdue first. An entry never reviewed is due at once.
- * Entries due at the same time keep the list's order, which is the order they were made.
+ * The entries due at `now` that have a card to show: those never reviewed first, then the longest overdue. Entries due
+ * on the same day keep the list's order, which is the order they were made. `gaps` is the schedule's.
  */
 export function dueEntries(
   entries: readonly RecallEntry[],
   reviews: readonly RecallReview[],
-  now: number
+  now: number,
+  gaps: readonly number[] = DEFAULT_GAPS
 ): RecallEntry[] {
+  const today = dayOf(now);
   return entries
     .filter((e) => cardsFor(e).length > 0)
-    .map((entry, i) => ({ entry, i, due: dueAt(entry.id, reviews) }))
-    .filter((d) => d.due <= now)
+    .map((entry, i) => ({ entry, i, due: dueDay(entry.id, reviews, gaps) ?? Number.NEGATIVE_INFINITY }))
+    .filter((d) => d.due <= today)
     .sort((a, b) => a.due - b.due || a.i - b.i)
     .map((d) => d.entry);
 }

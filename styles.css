@@ -6932,28 +6932,66 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   font-weight: var(--font-semibold);
 }
 
-/* A review's card: how far through, what it asks, the front, then the back below a rule once turned. */
+/* A review, large enough to read a card by. On a computer it takes most of the window's height, as the mobile branch's
+   mobileFillAvailable gives it a phone's, so the card has room to sit in the middle of. */
+body:not(.is-mobile) .orbis-recall-review-popup {
+  height: calc(100vh - var(--orbis-pin-inset) - var(--orbis-pin-bottom));
+}
 .orbis-recall-review {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.orbis-recall-progress,
-.orbis-recall-prompt {
+/* How far through the review is, then where the entry stands: its box, its last review, how often it comes back. */
+.orbis-recall-review-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
   font-size: var(--font-ui-small);
   color: var(--text-muted);
 }
+/* The card fills what is left and sits in the middle of it. `margin: auto` rather than centering the column, which
+   would cut off the top of a card taller than the space instead of letting it scroll. */
+.orbis-recall-card {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.orbis-recall-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: auto 0;
+  padding: 8px 4px;
+}
+.orbis-recall-prompt {
+  margin-bottom: -6px;
+  font-size: var(--font-ui-medium);
+  color: var(--text-muted);
+}
 .orbis-recall-card-back {
-  padding-top: 12px;
+  padding-top: 16px;
   border-top: 1px solid var(--background-modifier-border);
 }
+/* A word or phrase at about twice the body size. A question, a sentence or a definition a little above it. */
 .orbis-recall-card-big {
-  font-size: var(--font-ui-larger);
+  font-size: calc(var(--font-text-size, 16px) * 2);
   font-weight: var(--font-semibold);
+  line-height: 1.25;
 }
-.orbis-recall-card-sentence {
-  font-size: var(--font-ui-medium);
+.orbis-recall-card-front .orbis-recall-own.orbis-recall-card-big {
+  font-size: calc(var(--font-text-size, 16px) * 1.5);
+}
+.orbis-recall-card-sentence,
+.orbis-recall-card .orbis-recall-sense,
+.orbis-recall-card .orbis-recall-own,
+.orbis-recall-card .orbis-recall-quote {
+  font-size: calc(var(--font-text-size, 16px) * 1.2);
   line-height: 1.6;
+}
+.orbis-recall-card .orbis-recall-dictionary {
+  font-size: var(--font-ui-small);
 }
 /* The gap on a Blank card's front, and the words that fill it on the back, in the accent as the book marks entries. */
 .orbis-recall-gap {
@@ -6963,6 +7001,71 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
 .orbis-recall-gap-filled {
   color: var(--text-accent);
   font-weight: var(--font-semibold);
+}
+/* Show in book, under the card, as a quiet link: it is about the card, not an answer to it. */
+.orbis-recall-show-in-book:not(#orbis#important) {
+  align-self: flex-start;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: var(--cursor);
+}
+.orbis-recall-show-in-book:hover:not(#orbis#important) {
+  color: var(--text-normal);
+}
+/* The four answers, Forgot to Easy, in a row, each with when it brings the entry back under it, and Next review in
+   the first column labelling the times. Every cell is as tall as the tallest, and the label sits at the foot of its own,
+   so it lines up with the times. */
+.orbis-recall-answers {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.orbis-recall-answer-cell {
+  display: flex;
+  flex-direction: column;
+}
+.orbis-recall-answer:not(#orbis#important) {
+  min-height: 44px;
+  font-weight: var(--font-semibold);
+}
+.orbis-recall-answers-label,
+.orbis-recall-answer-when {
+  padding-top: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.orbis-recall-answers-label {
+  align-self: end;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+.orbis-recall-answer-when {
+  margin-top: 8px;
+  text-align: center;
+}
+/* On a phone, two and two, each time under its button, with Next review above them all. */
+.is-phone .orbis-recall-answers {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.is-phone .orbis-recall-answers-label {
+  grid-column: 1 / -1;
+  align-self: auto;
+  padding-top: 0;
+  border-top: none;
+  text-align: center;
+}
+.is-phone .orbis-recall-answer-when {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: none;
 }
 .orbis-recall-label {
   font-size: var(--orbis-font-12);
@@ -7020,6 +7123,14 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   margin-left: 6px;
   font-size: var(--orbis-font-11);
   color: var(--text-faint);
+}
+/* Where an entry stands in review, on a line of its own under the entry. In the accent once it is due. */
+.orbis-recall-status {
+  font-size: var(--orbis-font-11);
+  color: var(--text-faint);
+}
+.orbis-recall-status.is-due {
+  color: var(--text-accent);
 }
 /* What an entry lacks before it can be reviewed: a call to act, so in the accent color, not italic like an excerpt. */
 .orbis-recall-missing {

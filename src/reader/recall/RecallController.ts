@@ -9,7 +9,7 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
-import { dueEntries, nextCard } from '../../recall/cards';
+import { cardsFor, dueEntries, nextCard } from '../../recall/cards';
 import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
 import {
@@ -19,6 +19,7 @@ import {
   readRecall,
   saveRecallEntry,
 } from '../../recall/recall-store';
+import { statusOf } from '../../recall/schedule';
 import type { RecallState } from '../../sync/recall';
 import type { TocItemLike } from '../../toc-utils';
 import { LANDING_FLASH_COLOR } from '../flash-target';
@@ -220,6 +221,7 @@ export class RecallController implements RecallAccess {
     if (!pane || (!always && !pane.el.isShown())) return;
     renderRecallList(pane.el, this.state, {
       timesFound: (entry) => this.index.placesOf(entry)?.length ?? null,
+      status: (entry) => (cardsFor(entry).length ? statusOf(entry.id, this.state.reviews, Date.now()) : null),
       open: (entry) => this.openEntry(entry, () => {}),
       finish: (entry) => this.openEditor(entry, () => {}),
       showInBook: (entry) => {
@@ -253,9 +255,10 @@ export class RecallController implements RecallAccess {
     const open = await this.current();
     if (!open) return;
     const { book, state } = open;
-    const cards = dueEntries(state.entries, state.reviews, Date.now()).flatMap((entry): ReviewCard[] => {
+    const now = Date.now();
+    const cards = dueEntries(state.entries, state.reviews, now).flatMap((entry): ReviewCard[] => {
       const card = nextCard(entry, state.reviews);
-      return card ? [{ entry, card }] : [];
+      return card ? [{ entry, card, status: statusOf(entry.id, state.reviews, now) }] : [];
     });
     if (!cards.length) {
       new Notice(t('recall.nothing_due'));
