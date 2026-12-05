@@ -2625,6 +2625,7 @@ const en = {
   'recall.choose_none': 'Select none',
   'recall.choose_start': 'Start',
   'recall.review_skip': 'Skip',
+  'recall.review_next': 'Next',
   'recall.key_space': 'Space',
   'recall.review_end': 'End review',
   'recall.review_show_context': 'Show in context',

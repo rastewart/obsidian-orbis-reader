@@ -419,14 +419,20 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     return btn;
   };
 
-  /** **Skip**: on to the next card with nothing recorded, so the entry's schedule does not change. */
+  /**
+   * On to the next card with nothing recorded, so the entry's schedule does not change. **Next** before the card is
+   * turned, as nothing has been skipped yet, and with Back it reads as moving through the cards. **Skip** once it is,
+   * beside the answers, where it says the card is not answered. N and S both press it on either side, so a key the
+   * reader is used to keeps working, and each name shows its own.
+   */
   const skipButton = (parent: HTMLElement): HTMLButtonElement => {
+    const key = turned ? 'S' : 'N';
     const btn = parent.createEl('button', {
       cls: 'orbis-recall-skip',
-      text: t('recall.review_skip'),
-      attr: { type: 'button', 'aria-keyshortcuts': 'S' },
+      text: turned ? t('recall.review_skip') : t('recall.review_next'),
+      attr: { type: 'button', 'aria-keyshortcuts': turned ? 'S N' : 'N S' },
     });
-    keyHint(btn, 'S');
+    keyHint(btn, key);
     btn.addEventListener('click', next);
     return btn;
   };
@@ -567,7 +573,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     next();
   }
 
-  // Space turns the card, 1 to 4 answer, S skips and B goes back, as the buttons say. Kept from the reader behind, which has keys
+  // Space turns the card, 1 to 4 answer, N or S moves on and B goes back, as the buttons say. Kept from the reader behind, which has keys
   // of its own.
   popupEl.addEventListener('keydown', (e) => {
     if (!reviewing || !cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -586,7 +592,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       e.preventDefault();
       e.stopPropagation();
       answer(RESULTS[Number(e.key) - 1]);
-    } else if (e.key === 's' || e.key === 'S') {
+    } else if (['s', 'S', 'n', 'N'].includes(e.key)) {
       e.preventDefault();
       e.stopPropagation();
       next();

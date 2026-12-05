@@ -771,13 +771,13 @@ export const recallTests: E2eTest[] = [
       const chosen = await page.run(dialogLinesUntil, '^1 of 1$', 3000);
       // The word's next card in turn, after the Meaning card it was answered on: Blank, from its sentence.
       expect(chosen.includes('Fill in the blank'), `the chosen review showed ${JSON.stringify(chosen)}`);
-      // On a computer each button shows its key. S skips, as the Skip button does.
+      // On a computer each button shows its key: Next, before the card is turned. N moves on, as Next does.
       const hints = await page.run(keyHints);
       expect(
-        JSON.stringify(hints) === JSON.stringify(['Back=B', 'Show answer=Space', 'Skip=S']),
+        JSON.stringify(hints) === JSON.stringify(['Back=B', 'Show answer=Space', 'Next=N']),
         `the card's keys were ${JSON.stringify(hints)}`
       );
-      await page.run(keyInDialog, 's');
+      await page.run(keyInDialog, 'n');
       const skipped = await page.run(dialogLinesUntil, '^Review finished$', 3000);
       expect(
         !skipped.some((l) => l.startsWith('You reviewed')),
@@ -796,6 +796,13 @@ export const recallTests: E2eTest[] = [
       await page.run(dialogLinesUntil, '^All entries$', 3000);
       await page.run(pressChoice, 'All entries');
       await page.run(dialogLinesUntil, 'of 2', 3000);
+      // Turned, the button is Skip, with S, and N still moves on, recording nothing.
+      await page.run(keyInDialog, ' ');
+      await page.run(dialogLinesUntil, '^Next review$', 3000);
+      const turnedKeys = await page.run(keyHints);
+      expect(turnedKeys.at(-1) === 'Skip=S', `the turned card's keys were ${JSON.stringify(turnedKeys)}`);
+      await page.run(keyInDialog, 'n');
+      await page.run(dialogLinesUntil, '^2 of 2$', 3000);
       expect(await page.run(pressInDialog, 'End review'), 'no End review on the card');
       const ended = await page.run(dialogLinesUntil, '^Review finished$', 3000);
       expect(ended.includes('All entries'), `End review showed ${JSON.stringify(ended)}`);
