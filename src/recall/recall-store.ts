@@ -19,12 +19,14 @@ import {
   type RecallState,
   rebuildRecall,
   reviewsRecord,
+  setDeletion,
+  setRecord,
   settingsRecord,
   usableRecallRecord,
   withRecallChanges,
 } from '../sync/recall';
 import type { SyncRecord, SyncVersion } from '../sync/records';
-import type { RecallEntry, RecallReview, RecallSettings } from './recall-entry';
+import type { RecallEntry, RecallReview, RecallSet, RecallSettings } from './recall-entry';
 
 /** Announce that a book's recall list changed, here or on another device, so every open view of it can catch up. */
 export const RECALL_CHANGED_EVENT = 'orbis:recall-changed';
@@ -144,6 +146,16 @@ export function saveRecallEntry(app: App, bookFile: TFile, entry: RecallEntry): 
 /** Delete an entry, or discard a new one. Its reviews go too, as `rebuildRecall` and `ownReviews` say. */
 export function deleteRecallEntry(app: App, bookFile: TFile, id: string): Promise<RecallState> {
   return recordRecall(app, bookFile, (_files, device, version) => [entryDeletion(id, device, version())]);
+}
+
+/** Save a set made or changed on this device. */
+export function saveRecallSet(app: App, bookFile: TFile, set: RecallSet): Promise<RecallState> {
+  return recordRecall(app, bookFile, (_files, device, version) => [setRecord(set, device, version())]);
+}
+
+/** Delete a set. Its entries are kept. */
+export function deleteRecallSet(app: App, bookFile: TFile, id: string): Promise<RecallState> {
+  return recordRecall(app, bookFile, (_files, device, version) => [setDeletion(id, device, version())]);
 }
 
 /** Save the book's recall settings, such as its switch for adding automatically. */

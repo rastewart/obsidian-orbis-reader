@@ -91,6 +91,18 @@ export interface RecallReview {
   result: RecallResult;
 }
 
+/**
+ * A set of entries the reader named in **Choose**, to review again from the start page. On every device, since a set
+ * the reader went to the trouble of naming is worth having everywhere. It holds entry ids: an entry deleted is dropped
+ * from it, and an entry added is not put in it. See docs/design/look-up-recall-list.md, Reviewing when the reader likes.
+ */
+export interface RecallSet {
+  id: string;
+  name: string;
+  entryIds: string[];
+  createdAt: number;
+}
+
 export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question' | 'hidden' | 'answer';
 export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
 

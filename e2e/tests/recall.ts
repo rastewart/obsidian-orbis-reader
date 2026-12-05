@@ -391,6 +391,57 @@ function longSideLayout(side: 'front' | 'back'): { longScrolls: boolean; shortWh
   };
 }
 
+/** Types `name` into the set editor's Name field. Says whether there was one. */
+function setName(name: string): boolean {
+  const input = document.querySelector<HTMLInputElement>('.orbis-popup .orbis-recall-set-name input');
+  if (!input) return false;
+  input.value = name;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+}
+
+/** The start page's saved sets, each as its name and count, and the Edit beside the one named `edit` pressed. */
+function startSets(edit?: string): string[] {
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-set-row'));
+  const lines = rows.map(
+    (r) =>
+      `${r.querySelector('.orbis-recall-choice-name')?.textContent ?? ''} · ${r.querySelector('.orbis-recall-choice-detail')?.textContent ?? ''}`
+  );
+  rows
+    .find((r) => r.querySelector('.orbis-recall-choice-name')?.textContent === edit)
+    ?.querySelector<HTMLButtonElement>('.orbis-recall-set-edit')
+    ?.click();
+  return lines;
+}
+
+/** Presses the button named `label` in the confirm on top. Says whether there was one. */
+function pressInConfirm(label: string): boolean {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('.modal-container'));
+  const button = Array.from(all[all.length - 1]?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(
+    (b) => (b.textContent ?? '').trim() === label
+  );
+  button?.click();
+  return !!button;
+}
+
+/** The book's saved sets in its rebuilt recall file, once there are `n`, or what there are after `timeoutMs`. */
+async function savedSets(path: string, n: number, timeoutMs: number): Promise<{ name: string; entryIds: string[] }[]> {
+  const adapter = (window as unknown as { app: { vault: { adapter: { read(p: string): Promise<string> } } } }).app.vault
+    .adapter;
+  const started = Date.now();
+  let sets: { name: string; entryIds: string[] }[] = [];
+  while (Date.now() - started < timeoutMs) {
+    try {
+      sets = (JSON.parse(await adapter.read(path)) as { sets?: { name: string; entryIds: string[] }[] }).sets ?? [];
+    } catch {
+      sets = [];
+    }
+    if (sets.length === n) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return sets.map(({ name, entryIds }) => ({ name, entryIds }));
+}
+
 /** Presses `key` in the dialog on top, on the dialog rather than a button in it. */
 function keyInDialog(key: string): void {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -1480,6 +1531,91 @@ export const recallTests: E2eTest[] = [
       await page.run(keyInDialog, ' ');
       const back = await page.run(dialogLinesUntil, '^Una, by the gate$', 3000);
       expect(back.includes('Next review'), `the turned card showed ${JSON.stringify(back)}`);
+      await dismissDialogs(page);
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'a saved set is made in Choose, listed on the start page, reviewed, edited and deleted',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      const combined = `${folder}/annotation-workhorse.epub.recall.json`;
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
+        anotherDevicesPassage()
+      );
+      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
+      await page.run(openBook, BOOK, 20000);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
+      await page.run(forgetChosen, BOOK);
+
+      // Choose, both checked, Save as set: an empty name is refused, then the set is saved and listed.
+      expect(await page.run(pressReview), 'no Review button to press');
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      expect((await page.run(startSets)).length === 0, 'the start page listed a set before any was saved');
+      await page.run(pressChoice, 'Choose');
+      await page.run(dialogLinesUntil, 'chosen$', 3000);
+      expect(await page.run(pressInDialog, 'Select all'), 'no Select all');
+      expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set in Choose');
+      await page.run(dialogLinesUntil, '^Name$', 3000);
+      expect(await page.run(pressInDialog, 'Save'), 'no Save in the set editor');
+      const refused = await page.run(dialogLinesUntil, 'Give the set a name', 3000);
+      expect(refused.includes('Give the set a name'), `an empty name showed ${JSON.stringify(refused)}`);
+      expect(await page.run(setName, 'Lantern words'), 'no Name field');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save after naming');
+      await page.run(dialogLinesUntil, '^Lantern words$', 3000);
+      const listed = await page.run(startSets);
+      expect(
+        JSON.stringify(listed) === JSON.stringify(['Lantern words · 2 entries']),
+        `the start page listed ${JSON.stringify(listed)}`
+      );
+      const saved = await page.run(savedSets, combined, 1, 5000);
+      expect(
+        saved.length === 1 && saved[0].name === 'Lantern words' && saved[0].entryIds.length === 2,
+        `the saved sets were ${JSON.stringify(saved)}`
+      );
+
+      // Pressing the set reviews its two entries.
+      await page.run(pressChoice, 'Lantern words');
+      const reviewing = await page.run(dialogLinesUntil, '^1 of 2$', 3000);
+      expect(reviewing.includes('1 of 2'), `the set's review showed ${JSON.stringify(reviewing)}`);
+      expect(await page.run(pressInDialog, 'End review'), 'no End review');
+      await page.run(dialogLinesUntil, '^Lantern words$', 3000);
+
+      // Edit: its entries checked and its name filled in. One unchecked and renamed, then saved.
+      await page.run(startSets, 'Lantern words');
+      await page.run(dialogLinesUntil, '^Name$', 3000);
+      const editing = await page.run(chooseRows, 'weathered');
+      expect(
+        editing.filter((l) => l.startsWith('✓ ')).length === 2,
+        `Edit opened with the rows ${JSON.stringify(editing)}`
+      );
+      expect(await page.run(setName, 'The passage'), 'no Name field when editing');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save when editing');
+      await page.run(dialogLinesUntil, '^The passage$', 3000);
+      const renamed = await page.run(startSets);
+      expect(
+        JSON.stringify(renamed) === JSON.stringify(['The passage · 1 entry']),
+        `after editing the start page listed ${JSON.stringify(renamed)}`
+      );
+
+      // Delete asks first, and keeps the entries.
+      await page.run(startSets, 'The passage');
+      await page.run(dialogLinesUntil, '^Name$', 3000);
+      expect(await page.run(pressInDialog, 'Delete'), 'no Delete in the set editor');
+      await sleep(300);
+      expect(await page.run(pressInConfirm, 'Delete'), 'Delete did not ask first');
+      await page.run(dialogLinesUntil, '^All entries$', 3000);
+      const gone = await page.run(startSets);
+      expect(gone.length === 0, `after Delete the start page listed ${JSON.stringify(gone)}`);
+      expect((await page.run(savedSets, combined, 0, 5000)).length === 0, 'the set was still saved after Delete');
+      const all = await page.run(pressChoice, 'All entries');
+      expect(all === '2 entries', `after Delete, All entries said ${JSON.stringify(all)}`);
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');

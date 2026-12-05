@@ -506,16 +506,18 @@ senses checked and no definition of the reader's own. The list shows it with a p
 
 | File | Written by | Holds |
 |---|---|---|
-| `<book>.recall.<deviceId>.json` | That device | Its changes to the book's entries and to the book's recall settings, and its reviews |
-| `<book>.recall.json` | Rebuilt on every device | The entries, the settings, and every device's reviews together |
+| `<book>.recall.<deviceId>.json` | That device | Its changes to the book's entries, its saved sets and the book's recall settings, and its reviews |
+| `<book>.recall.json` | Rebuilt on every device | The entries, the settings, every device's reviews together, and the saved sets |
 | `<book>.recall-index.<deviceId>.json` | A device that searched the book | Every place each entry appears (see [The index files](#the-index-files)) |
 
 **Changes travel as Book annotation sync carries annotations**, in these files instead of the marks files. An entry
 added, edited or deleted is a record of kind `recall` in this device's recall file, with the version the sync engine
 gives every record. The book's recall settings are one record of kind `recallSettings`, as a book's preset is one
-record of kind `preset`. Nothing offers a setting yet (see [Not adding automatically](#not-adding-automatically)). The
+record of kind `preset`. A set the reader saves is a record of kind `recallSet`, holding its name, its entry ids and
+when it was made. Nothing offers a setting yet (see [Not adding automatically](#not-adding-automatically)). The
 rebuild works as it does for the `.orbis`. The newest record for each id wins, a winning deletion removes the entry,
-the same inputs give the same file, and it is written only when it differs. A reader needs no setup for it, as for annotations.
+the same inputs give the same file, and it is written only when it differs. A set loses the ids of entries that no
+longer exist as it is rebuilt. A reader needs no setup for it, as for annotations.
 
 **Not in the `.orbis` or the marks files**, for three reasons:
 
@@ -801,7 +803,7 @@ Proposed 2026-12-04, after the reader tried the first build. Built in steps. The
 larger card, the answers' names with the next review under each, the status in words on the card and on the tab's rows,
 **Show in book** (now **Show in context**) under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
 `review-status.ts`). The second is the start page, **Choose** remembering the entries last chosen, and **Skip**
-(`RecallReviewDialog.ts`). The **Review schedule** setting and saved sets are still to come. The reader found that a review could
+(`RecallReviewDialog.ts`). Saved sets were built 2026-12-05. The **Review schedule** setting is still to come. The reader found that a review could
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
 they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
 lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
@@ -851,7 +853,16 @@ dialog on a start page with three choices:
   set, change its entries or delete it. Saved sets are kept with the book's recall list and synced, each set a record
   of kind `recallSet` in the device's recall file, as each entry is a record of kind `recall`, so two devices changing
   different sets do not overwrite each other. A set holds entry ids, so an entry deleted is dropped from it, and an
-  entry added is not put in it.
+  entry added is not put in it. Built 2026-12-05:
+  - **Each set is a choice on the start page**, between **All entries** and **Choose**, in the order the sets were
+    made, counting its entries that can be reviewed now. One with none left is listed but cannot be started, so it can
+    still be edited or deleted. The up and down arrows move only between the choices.
+  - **Edit beside each set**, decided with the reader 2026-12-05, rather than a set menu in the Choose list. It opens
+    the set editor: the Choose list with the set's entries checked and a **Name** above it, and **Delete**, **Back**,
+    **Save** and **Start**. **Start** reviews the entries checked without saving the set.
+  - **Save as set** in the Choose list opens the same editor for a new set, keeping what is checked, with the name
+    empty. A set needs a name no other set of the book has, ignoring case, and at least one entry.
+  - **Delete** asks first, as deleting an entry does. The set's entries are kept.
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
 - **Skip moves to the next card without an answer.** It is the rightmost button, after **Show answer**, and after
@@ -1154,7 +1165,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | Saving reviews | At the end of a review | One write per review, not one per card |
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
-| Choosing entries to review | The entries last chosen are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
+| Choosing entries to review | The entries last chosen are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day, and edited from **Edit** beside each on the start page, decided 2026-12-05 | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
 | When an entry is due | On the day its gap ends, with days starting at 4 am in the device's time zone, decided 2026-12-04 | The first build counted 24 hours from the answer, so entries slipped to the next session for a reader who reviewed a little later each day |
 | Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or chosen ones, with **Skip**, every answer counting, where each entry stands shown in words, with its box not named, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
@@ -1178,7 +1189,7 @@ reading position (see [Cards](#cards)).
 
 1. **Where the export's bookkeeping is kept.** An export records which entries it has written (see
    [The Spaced Repetition format](#the-spaced-repetition-format)), and the export's destination is a synced setting
-   (see [Settings](#settings)). Neither is in `RecallEntry` or in the three record kinds yet. The export is deferred,
+   (see [Settings](#settings)). Neither is in `RecallEntry` or in the record kinds yet. The export is deferred,
    2026-12-05.
 
 ---

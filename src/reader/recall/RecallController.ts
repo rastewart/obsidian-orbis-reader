@@ -6,7 +6,7 @@
 
 import { compare } from 'foliate-js/epubcfi.js';
 import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
-import { confirmThen } from '../../ConfirmModal';
+import { askToConfirm, confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
 import { addedSentences, type BlankSentence, blankParts, blankSentences } from '../../recall/blank-sentences';
@@ -25,9 +25,11 @@ import { cardsAllowed } from '../../recall/recall-settings';
 import {
   addRecallReviews,
   deleteRecallEntry,
+  deleteRecallSet,
   RECALL_CHANGED_EVENT,
   readRecall,
   saveRecallEntry,
+  saveRecallSet,
   saveRecallSettings,
 } from '../../recall/recall-store';
 import { statusOf } from '../../recall/schedule';
@@ -108,7 +110,7 @@ function wordsOf(text: string): string {
 /** Where the entries last chosen for a review are kept on this device, with the book's path after it. */
 const CHOSEN_KEY = 'orbis-recall-chosen';
 
-const EMPTY: RecallState = { entries: [], settings: { ...DEFAULT_RECALL_SETTINGS }, reviews: [] };
+const EMPTY: RecallState = { entries: [], settings: { ...DEFAULT_RECALL_SETTINGS }, reviews: [], sets: [] };
 
 /** What the dictionaries answered, as an entry keeps it. */
 function hitsOf(results: readonly DictionaryResult[]): RecallHit[] {
@@ -331,6 +333,26 @@ export class RecallController implements RecallAccess {
       },
       setChosen: (ids) => this.ctx.app.saveLocalStorage(chosenKey, JSON.stringify(ids)),
       context: (cfi) => this.contextOf(cfi),
+      sets: state.sets,
+      newSetId: () => crypto.randomUUID(),
+      saveSet: async (set) => {
+        const saved = await saveRecallSet(this.ctx.app, book, set);
+        if (this.ctx.currentFile === book) this.setState(saved);
+        return saved.sets;
+      },
+      // Asked here, as deleting an entry is, so the question looks the same. Null when the reader says no.
+      deleteSet: async (set) => {
+        const ok = await askToConfirm(this.ctx.app, {
+          title: t('recall.set_delete_title'),
+          message: t('recall.set_delete_named', { name: set.name }),
+          confirmText: t('action.delete'),
+        });
+        if (!ok) return null;
+        const saved = await deleteRecallSet(this.ctx.app, book, set.id);
+        if (this.ctx.currentFile === book) this.setState(saved);
+        return saved.sets;
+      },
+      failed: (err) => this.saveFailed(err),
     });
   }
 

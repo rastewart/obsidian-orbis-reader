@@ -7197,6 +7197,38 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   color: var(--text-muted);
 }
 /* Choose: how many are chosen, with Select all and Select none, above the list. */
+/* A saved set on the start page: its choice, which grows, with Edit beside it. A set with no entries left to review is
+   listed, dimmed, so it can still be edited or deleted. */
+.orbis-recall-set-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.orbis-recall-set-row > .orbis-recall-choice {
+  flex: 1;
+  min-width: 0;
+}
+.orbis-recall-set-row > .orbis-recall-choice:disabled {
+  opacity: 0.6;
+}
+.orbis-recall-set-edit:not(#orbis#important) {
+  flex: none;
+  height: auto;
+}
+/* The set editor's Name, above Choose's count, the width of the dialog. Under it, what is wrong with the name. */
+.orbis-recall-set-name {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.orbis-recall-set-name input {
+  width: 100%;
+}
+.orbis-recall-set-name .orbis-recall-hint:empty {
+  display: none;
+}
 .orbis-recall-choose-bar {
   display: flex;
   align-items: center;

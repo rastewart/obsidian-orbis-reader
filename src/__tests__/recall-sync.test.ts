@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RecallEntry, RecallReview } from '../recall/recall-entry';
+import type { RecallEntry, RecallReview, RecallSet } from '../recall/recall-entry';
 import {
   type DeviceRecallFile,
   entryDeletion,
@@ -8,6 +8,8 @@ import {
   ownReviews,
   rebuildRecall,
   reviewsRecord,
+  setDeletion,
+  setRecord,
   settingsRecord,
   usableRecallRecord,
   withRecallChanges,
@@ -46,6 +48,7 @@ describe('rebuildRecall: entries', () => {
       entries: [],
       settings: { addAutomatically: false, sentencesAnywhere: false },
       reviews: [],
+      sets: [],
     });
   });
 
@@ -114,6 +117,47 @@ describe('rebuildRecall: reviews', () => {
       reviewsRecord([review('a', 10), review('b', 20)], 'phone', at(2)),
     ]);
     expect(rebuildRecall([mac, phone]).reviews.map((r) => r.entryId)).toEqual(['b']);
+  });
+});
+
+describe('rebuildRecall: sets', () => {
+  const set = (id: string, createdAt: number, entryIds: string[], name = id): RecallSet => ({
+    id,
+    name,
+    entryIds,
+    createdAt,
+  });
+  const sets = (files: DeviceRecallFile[]) => rebuildRecall(files).sets;
+  const entries = [entryRecord(entry('a', 1), 'mac', at(1)), entryRecord(entry('b', 2), 'mac', at(1))];
+
+  it('keeps sets saved on two devices, in the order they were made', () => {
+    const mac = file('mac', [...entries, setRecord(set('later', 20, ['a']), 'mac', at(2))]);
+    const phone = file('phone', [setRecord(set('first', 10, ['b']), 'phone', at(3))]);
+    expect(sets([mac, phone]).map((s) => s.id)).toEqual(['first', 'later']);
+  });
+
+  it('lets the newest change to a set win, its name and its entries', () => {
+    const mac = file('mac', [...entries, setRecord(set('s', 1, ['a'], 'Old'), 'mac', at(2))]);
+    const phone = file('phone', [setRecord(set('s', 1, ['a', 'b'], 'New'), 'phone', at(3))]);
+    expect(sets([mac, phone])).toEqual([set('s', 1, ['a', 'b'], 'New')]);
+  });
+
+  it('removes a set whose deletion is newest, and keeps its entries', () => {
+    const mac = file('mac', [...entries, setRecord(set('s', 1, ['a']), 'mac', at(2))]);
+    const phone = file('phone', [setDeletion('s', 'phone', at(3))]);
+    expect(sets([mac, phone])).toEqual([]);
+    expect(ids([mac, phone])).toEqual(['a', 'b']);
+  });
+
+  it('leaves a deleted entry out of a set, and keeps the set', () => {
+    const mac = file('mac', [...entries, setRecord(set('s', 1, ['a', 'b']), 'mac', at(2))]);
+    const phone = file('phone', [entryDeletion('a', 'phone', at(3))]);
+    expect(sets([mac, phone])).toEqual([set('s', 1, ['b'])]);
+  });
+
+  it('skips a set it cannot read', () => {
+    const damaged = { ...setRecord(set('s', 1, ['a']), 'mac', at(2)), item: { id: 's', name: 's', entryIds: [3] } };
+    expect(sets([file('mac', [...entries, damaged])])).toEqual([]);
   });
 });
 

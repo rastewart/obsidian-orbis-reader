@@ -12,13 +12,14 @@ import {
   DEFAULT_RECALL_SETTINGS,
   type RecallEntry,
   type RecallReview,
+  type RecallSet,
   type RecallSettings,
 } from '../recall/recall-entry';
 import { usableRecord } from './book-marks';
 import { compareVersions, newestOf, type SyncRecord, type SyncVersion } from './records';
 
 /** The kinds of record a device's recall file holds. */
-export type RecallItemType = 'recall' | 'recallSettings' | 'recallReviews';
+export type RecallItemType = 'recall' | 'recallSettings' | 'recallReviews' | 'recallSet';
 
 /** One device's recall file for one book: `<book stem>.recall.<deviceId>.json`. */
 export interface DeviceRecallFile {
@@ -33,6 +34,8 @@ export interface RecallState {
   settings: RecallSettings;
   /** Every device's reviews of the entries that still exist, in the order they happened. */
   reviews: RecallReview[];
+  /** The sets the reader saved, in the order they were made, each holding only entries that still exist. */
+  sets: RecallSet[];
 }
 
 /** The id the book's recall settings are recorded under, one value for the book. */
@@ -48,6 +51,16 @@ export function entryRecord(entry: RecallEntry, device: string, version: SyncVer
 /** The record for an entry deleted here, or a new entry discarded. */
 export function entryDeletion(id: string, device: string, version: SyncVersion): SyncRecord {
   return { id, type: 'recall', device, version, deleted: true };
+}
+
+/** The record for a set saved or changed here. */
+export function setRecord(set: RecallSet, device: string, version: SyncVersion): SyncRecord<RecallSet> {
+  return { id: set.id, type: 'recallSet', device, version, deleted: false, item: set };
+}
+
+/** The record for a set deleted here. Its entries are kept. */
+export function setDeletion(id: string, device: string, version: SyncVersion): SyncRecord {
+  return { id, type: 'recallSet', device, version, deleted: true };
 }
 
 /** The record for the book's recall settings. */
@@ -89,6 +102,17 @@ function usableEntry(item: unknown): item is RecallEntry {
     (item.kind === 'term' || item.kind === 'passage' || item.kind === 'card') &&
     isObject(item.source) &&
     typeof item.source.cfiRange === 'string'
+  );
+}
+
+/** Is `item` a set the start page can list? A damaged one is skipped. */
+function usableSet(item: unknown): item is RecallSet {
+  return (
+    isObject(item) &&
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    Array.isArray(item.entryIds) &&
+    item.entryIds.every((id) => typeof id === 'string')
   );
 }
 
@@ -147,7 +171,7 @@ function winners(files: readonly DeviceRecallFile[], type: RecallItemType): Map<
 }
 
 /** Creation order, then id, which is the same on every device. */
-function byCreation(entries: RecallEntry[]): RecallEntry[] {
+function byCreation<T extends { id: string; createdAt: number }>(entries: T[]): T[] {
   return entries.sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
@@ -158,6 +182,8 @@ function byCreation(entries: RecallEntry[]): RecallEntry[] {
  * - **Settings**: the newest record wins. A book no device has set is off.
  * - **Reviews**: added up, not decided. Every device's own reviews count, and none overwrites another. The reviews of
  *   an entry that no longer exists are left out.
+ * - **Sets**: the newest record for each id wins, as for entries, and an entry that no longer exists is left out of
+ *   each.
  *
  * The same files in any order give the same result.
  */
@@ -183,7 +209,19 @@ export function rebuildRecall(files: readonly DeviceRecallFile[]): RecallState {
     .sort((a, b) => a.r.at - b.r.at || a.i - b.i)
     .map(({ r }) => r);
 
-  return { entries: byCreation(entries), settings, reviews };
+  const sets: RecallSet[] = [];
+  for (const r of winners(sorted, 'recallSet').values()) {
+    if (r.deleted || !usableSet(r.item)) continue;
+    const set = r.item;
+    sets.push({
+      id: set.id,
+      name: set.name,
+      entryIds: set.entryIds.filter((id) => live.has(id)),
+      createdAt: typeof set.createdAt === 'number' ? set.createdAt : 0,
+    });
+  }
+
+  return { entries: byCreation(entries), settings, reviews, sets: byCreation(sets) };
 }
 
 /** The newest version in any file but this device's, so this device's clock can be lifted past it. */
