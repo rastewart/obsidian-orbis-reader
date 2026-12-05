@@ -488,7 +488,8 @@ export const recallTests: E2eTest[] = [
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
       expect(
         question.includes('Recall the passage.') &&
-          question.includes('Last review: Never · Review frequency: Daily') &&
+          question.includes('Last review: Never') &&
+          question.includes('Review frequency: Daily') &&
           question.includes('What did Esker paint?') &&
           !question.some((l) => l.startsWith('In Marrowgate the kitchen')),
         `the first card showed ${JSON.stringify(question)}`

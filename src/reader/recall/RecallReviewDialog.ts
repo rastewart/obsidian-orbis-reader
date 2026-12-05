@@ -13,7 +13,7 @@ import { createOrbisPopup } from '../../ui-utils';
 import type { RecallViewHost } from './RecallEntryView';
 import { drawDefinitions, field } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
-import { backIn, statusLine } from './review-status';
+import { backIn, statusLines } from './review-status';
 
 /** One card of the review: the entry, which of its cards it shows, and where the entry stood as the review began. */
 export interface ReviewCard {
@@ -83,8 +83,8 @@ export function openRecallReview(
     icon: RECALL_GLYPH,
     // A stray click would end the review. The × and Escape close it, keeping what was answered.
     dismissOnOutsideClick: false,
-    // Large, to read a card by: most of a computer's window, and the whole of a phone's screen. A tap outside does not
-    // close it, so it needs no book showing below, as the entry view does.
+    // Large, to read a card by: a landscape card on a computer (styles.css), and the whole of a phone's screen. A tap
+    // outside does not close it, so it needs no book showing below, as the entry view does.
     desktopWidth: 'min(900px, 90vw)',
     lockMobileHeights: false,
     mobileFillHeight: true,
@@ -94,6 +94,8 @@ export function openRecallReview(
     onClose: keep,
   });
   popupEl.addClass('orbis-recall-review-popup');
+  // How far through, and where the entry stands, above the card and outside its scroll, so a long card scrolls under it.
+  const top = popupEl.createDiv({ cls: 'orbis-recall-review-top' });
   // Announced as it changes, so a screen reader reads the front, then the back once it is turned.
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-review', attr: { 'aria-live': 'polite' } });
   const footer = actionRow(popupEl, { placement: 'footer', wrap: true });
@@ -145,6 +147,7 @@ export function openRecallReview(
   };
 
   const paint = (): void => {
+    top.empty();
     box.empty();
     footer.empty();
     const current = cards[index];
@@ -152,10 +155,10 @@ export function openRecallReview(
       finish();
       return;
     }
-    // How far through, and where the entry stands: its box, when it was last reviewed, and how often it comes back.
-    const top = box.createDiv({ cls: 'orbis-recall-review-top' });
-    top.createSpan({ text: t('recall.review_progress', { n: String(index + 1), total: String(cards.length) }) });
-    top.createSpan({ text: statusLine(current.status) });
+    // How far through, then when the entry was last reviewed and how often it comes back, a line each.
+    top.createDiv({ text: t('recall.review_progress', { n: String(index + 1), total: String(cards.length) }) });
+    const status = top.createDiv({ cls: 'orbis-recall-review-status' });
+    for (const line of statusLines(current.status)) status.createDiv({ text: line });
     // The card in the middle of the space, the front and then the back below it once turned.
     const card = box.createDiv({ cls: 'orbis-recall-card' }).createDiv({ cls: 'orbis-recall-card-inner' });
     card.createDiv({ cls: 'orbis-recall-prompt', text: t(PROMPTS[current.card]) });

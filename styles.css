@@ -6932,24 +6932,34 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   font-weight: var(--font-semibold);
 }
 
-/* A review, large enough to read a card by. On a computer it takes most of the window's height, as the mobile branch's
-   mobileFillAvailable gives it a phone's, so the card has room to sit in the middle of. */
+/* A review, large enough to read a card by. On a computer it is a card in landscape, two thirds as tall as it is wide
+   (the width is `desktopWidth`), and no taller than the window. A long card scrolls between the top line and the
+   answers. A phone's takes the whole screen, from the mobile branch's mobileFillAvailable. */
 body:not(.is-mobile) .orbis-recall-review-popup {
-  height: calc(100vh - var(--orbis-pin-inset) - var(--orbis-pin-bottom));
+  height: min(600px, 60vw, calc(100vh - var(--orbis-pin-inset) - var(--orbis-pin-bottom)));
 }
 .orbis-recall-review {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-/* How far through the review is, then where the entry stands: its box, its last review, how often it comes back. */
+/* How far through the review is on the left, and on the right where the entry stands, its last review over how often
+   it comes back. */
 .orbis-recall-review-top {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
+  padding: 0 4px 10px;
   font-size: var(--font-ui-small);
   color: var(--text-muted);
+}
+.orbis-recall-review-top:empty {
+  display: none;
+}
+.orbis-recall-review-status {
+  text-align: end;
 }
 /* The card fills what is left and sits in the middle of it. `margin: auto` rather than centering the column, which
    would cut off the top of a card taller than the space instead of letting it scroll. */

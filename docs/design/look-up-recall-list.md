@@ -815,9 +815,10 @@ dialog on a start page with three choices:
 at first, as *Box 1*, and the reader found it meant little without knowing the system. How often an entry comes back
 says the same thing in words.
 
-- **On the card**, at the top, beside how far through the review is: *Last review: 2 days ago · Review frequency:
-  Every 4 days*, or for an entry never answered, *Last review: Never · Review frequency: Daily*. The frequency is the
-  gap of the box the entry is in. With **No schedule** it is left out.
+- **On the card**, at the top, beside how far through the review is, a line each: *Last review: 2 days ago* over
+  *Review frequency: Every 4 days*, or for an entry never answered, *Last review: Never* over *Review frequency:
+  Daily*. A line each, decided 2026-12-04, so a phone does not break the pair in the middle of a phrase. The frequency
+  is the gap of the box the entry is in. With **No schedule** it is left out.
 - **On each row of the Recall list tab**, on a line of its own under the entry so it never wraps into the entry's text:
   *New*, *Due now*, *Due tomorrow* or *Due in 4 days*, in the accent once it is due.
 - **In the Choose list**, the same as the tab's rows, so the reader can pick what is due or weak.
@@ -873,12 +874,14 @@ devices as the look-up sections are. It applies to every book.
 
 **The card is larger and uses the screen.**
 
-- **On a computer**, the dialog takes most of the window, up to about 900 pixels wide and most of its height, rather
-  than 520 pixels.
+- **On a computer**, a card in landscape, decided 2026-12-04. Up to about 900 pixels wide rather than 520, and two
+  thirds as tall as it is wide, as an index card is, no taller than the window. Taking most of the window's height
+  left a short card in a tall, mostly empty dialog.
 - **On a phone**, the whole screen. A review is not closed by a tap outside, so it needs no book showing below it, as
   the entry view does.
 - **The front sits in the middle of the space**, in large type. A word or phrase is about twice the body size. A
   question, a sentence or a definition is at least the size the book is read at. The answers stay at the bottom.
+- **A long card scrolls**, between the top line and the answers, which stay where they are.
 
 **Cards**, all from what the entry already holds, with no AI:
 
