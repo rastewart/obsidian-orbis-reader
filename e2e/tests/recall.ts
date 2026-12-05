@@ -266,12 +266,19 @@ function pressChoice(name: string): string | null {
   return choice ? (choice.querySelector('.orbis-recall-choice-detail')?.textContent ?? '') : null;
 }
 
-/** The Choose list's rows, each as its entry and its status, with ✓ before those checked, and the one for `toggle` clicked. */
+/**
+ * The Choose list's rows, each as its entry and the line under it, with ✓ before those checked, and the one for
+ * `toggle` clicked.
+ */
 function chooseRows(toggle?: string): string[] {
   const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-choose-row'));
   const lines = rows.map((r) => {
     const box = r.querySelector('input');
-    return `${box?.checked ? '✓ ' : ''}${r.querySelector('.orbis-recall-choose-entry')?.textContent ?? ''} · ${r.querySelector('.orbis-recall-status')?.textContent ?? ''}`;
+    const meta = Array.from(r.querySelectorAll('.orbis-recall-choose-meta > span')).map((s) => s.textContent ?? '');
+    return [
+      `${box?.checked ? '✓ ' : ''}${r.querySelector('.orbis-recall-choose-entry')?.textContent ?? ''}`,
+      ...meta,
+    ].join(' · ');
   });
   rows
     .find((r) => r.querySelector('.orbis-recall-choose-entry')?.textContent === toggle)
@@ -594,8 +601,12 @@ export const recallTests: E2eTest[] = [
       const rows = await page.run(chooseRows, 'weathered');
       expect(
         rows.length === 2 &&
-          rows.some((r) => r === 'weathered · Due tomorrow') &&
-          rows.some((r) => r.endsWith(' · Due in 2 days')),
+          rows.includes(
+            'weathered · Due tomorrow · Fill in the blank · Last review: Today · Review frequency: Daily'
+          ) &&
+          rows.some((r) =>
+            r.endsWith(' · Due in 2 days · Passage recall · Last review: Today · Review frequency: Every 2 days')
+          ),
         `the Choose list showed ${JSON.stringify(rows)}`
       );
       expect(await page.run(pressInDialog, 'Start'), 'no Start in the Choose list');
@@ -613,7 +624,7 @@ export const recallTests: E2eTest[] = [
       await page.run(dialogLinesUntil, 'chosen$', 3000);
       const again = await page.run(chooseRows);
       expect(
-        again.includes('✓ weathered · Due tomorrow') && again.filter((r) => r.startsWith('✓')).length === 1,
+        again.some((r) => r.startsWith('✓ weathered · ')) && again.filter((r) => r.startsWith('✓')).length === 1,
         `Choose did not remember the word: ${JSON.stringify(again)}`
       );
       // End review, partway through All entries, goes back to the start page.

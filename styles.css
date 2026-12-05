@@ -7130,6 +7130,21 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-choose-entry {
   overflow-wrap: anywhere;
 }
+/* When it is due, the kind of card it shows next, its last review and how often it comes back, in a line that wraps. */
+.orbis-recall-choose-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.orbis-recall-choose-kind {
+  color: var(--text-normal);
+}
+/* The status at the line's size, not the tab's smaller one, so the four read as one line. */
+.orbis-recall-choose-meta .orbis-recall-status {
+  font-size: inherit;
+}
 /* The four answers, Forgot to Easy, in a row, each with when it brings the entry back under it, and Next review in
    the first column labelling the times. Every cell is as tall as the tallest, and the label sits at the foot of its own,
    so it lines up with the times. */

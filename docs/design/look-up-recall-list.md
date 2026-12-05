@@ -831,7 +831,9 @@ says the same thing in words.
   is the gap of the box the entry is in. With **No schedule** it is left out.
 - **On each row of the Recall list tab**, on a line of its own under the entry so it never wraps into the entry's text:
   *New*, *Due now*, *Due tomorrow* or *Due in 4 days*, in the accent once it is due.
-- **In the Choose list**, the same as the tab's rows, so the reader can pick what is due or weak.
+- **In the Choose list**, the tab's status, then the kind of card the entry shows next, its last review and its review
+  frequency, as the card's top line says them, decided 2026-12-05. So the reader can pick what is due or weak. They are
+  one line that wraps on a narrow screen.
 
 **The answers say what they do.** Each button has a name for how well the reader recalled the entry, and under it when
 the entry comes back. They are **Forgot**, **Hard**, **Got it** and **Easy**, decided 2026-12-04 for now. They are

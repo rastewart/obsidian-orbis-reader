@@ -192,7 +192,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   };
 
   /**
-   * **Choose**: the entries in the tab's two sections and chapter order, each with a checkbox and where it stands. It
+   * **Choose**: the entries in the tab's two sections and chapter order, each with a checkbox, where it stands and the
+   * kind of card it shows next. It
    * opens with the entries last chosen checked, and **Start** keeps the ones checked for next time.
    */
   const paintChoose = (): void => {
@@ -226,9 +227,15 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         boxes.push(input);
         const text = row.createDiv({ cls: 'orbis-recall-choose-text' });
         text.createDiv({ cls: 'orbis-recall-choose-entry', text: entry.text });
+        // Under it, when it is due, the kind of card it shows next, when it was last reviewed and how often it comes
+        // back, as the card's top line says them. They wrap on a narrow screen.
         const status = statusOf(entry.id, reviews, Date.now());
         const due = status.lastDaysAgo !== null && status.dueIn <= 0;
-        text.createDiv({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
+        const meta = text.createDiv({ cls: 'orbis-recall-choose-meta' });
+        meta.createSpan({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
+        const card = nextCard(entry, reviews);
+        if (card) meta.createSpan({ cls: 'orbis-recall-choose-kind', text: t(PROMPTS[card]) });
+        for (const line of statusLines(status)) meta.createSpan({ text: line });
       });
     }
     const setAll = (on: boolean): void => {
