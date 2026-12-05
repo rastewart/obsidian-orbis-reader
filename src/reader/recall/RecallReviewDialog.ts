@@ -232,6 +232,10 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     const all = () => begin(inDueOrder(reviewable, reviews, rules));
     buttons.push(choice(choices, t('recall.start_all'), entriesCount(reviewable.length), all));
     buttons.push(choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), paintChoose));
+    startChoices = buttons;
+    // Tab moves the selection too, so Enter always starts the choice that is ringed.
+    buttons.forEach((b, i) => b.addEventListener('focus', () => markChoice(i)));
+    selectChoice(0);
     // Where Fill in the blank takes its sentences from, for this book, under the choices it changes. Only when the
     // card is on and a word or phrase could use it.
     if (rules.allowed('blank') && deps.entries.some((e) => e.kind === 'term')) {
@@ -247,8 +251,19 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         paintStart(finished);
       });
     }
-    const first = buttons[0];
-    if (first) focusLater(first);
+  };
+
+  /** The start page's choices, which the up and down arrows move between, and the one selected, which Enter starts. */
+  let startChoices: HTMLButtonElement[] = [];
+  let startAt = 0;
+  const markChoice = (i: number): void => {
+    startAt = Math.max(0, Math.min(startChoices.length - 1, i));
+    startChoices.forEach((b, n) => b.toggleClass('is-selected', n === startAt));
+  };
+  const selectChoice = (i: number): void => {
+    markChoice(i);
+    const chosen = startChoices[startAt];
+    if (chosen) focusLater(chosen);
   };
 
   /**
@@ -576,7 +591,22 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   // Space turns the card, 1 to 4 answer, N or S moves on and B goes back, as the buttons say. Kept from the reader behind, which has keys
   // of its own.
   popupEl.addEventListener('keydown', (e) => {
-    if (!reviewing || !cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // On the start page, the up and down arrows move between the choices, stopping at the ends, and Enter starts the
+    // one selected. Kept from the reader behind, which turns pages with the arrows.
+    if (!reviewing && startChoices[0]?.isConnected) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        e.stopPropagation();
+        selectChoice(startAt + (e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault();
+        e.stopPropagation();
+        startChoices[startAt]?.click();
+      }
+      return;
+    }
+    if (!reviewing || !cards[index]) return;
     const choosing = !turned && cards[index].card === 'choice';
     if (choosing && /^[1-4]$/.test(e.key)) {
       e.preventDefault();

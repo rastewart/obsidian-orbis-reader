@@ -808,6 +808,9 @@ dialog on a start page with three choices:
 - **All entries and Choose take the entries in the order a due review does**: those never reviewed first, then the
   longest overdue, then the soonest due. So what most needs a review comes first. An entry with nothing to ask, such
   as a passage without a question, is not counted and is not in the Choose list.
+- **The up and down arrows move between the start page's choices**, stopping at the ends, and Enter starts the one
+  selected, decided 2026-12-05. The first is selected as the page opens, ringed in the accent so it shows before a key
+  is pressed. Tab moves the selection too.
 - **The Choose list has Select all and Select none**, and says how many of how many are chosen. **Start** is disabled
   until one is. **Back** returns to the start page without keeping what was checked.
 

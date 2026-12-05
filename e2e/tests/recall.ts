@@ -674,7 +674,23 @@ export const recallTests: E2eTest[] = [
           !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
-      expect((await page.run(pressChoice, 'Due today')) === '2 entries', 'Due today did not say 2 entries');
+      // The arrows move the selection between the choices, stopping at the ends, and Enter starts the one selected.
+      const selected = () =>
+        document.querySelector('.orbis-popup .orbis-recall-choice.is-selected .orbis-recall-choice-name')
+          ?.textContent ?? '';
+      expect((await page.run(selected)) === 'Due today', 'Due today was not selected at first');
+      const dueDetail = await page.run(
+        () => document.querySelector('.orbis-popup .orbis-recall-choice .orbis-recall-choice-detail')?.textContent ?? ''
+      );
+      expect(dueDetail === '2 entries', `Due today said ${dueDetail}`);
+      await page.run(keyInDialog, 'ArrowDown');
+      await page.run(keyInDialog, 'ArrowDown');
+      await page.run(keyInDialog, 'ArrowDown');
+      expect((await page.run(selected)) === 'Choose', `after three downs, ${await page.run(selected)} was selected`);
+      await page.run(keyInDialog, 'ArrowUp');
+      await page.run(keyInDialog, 'ArrowUp');
+      expect((await page.run(selected)) === 'Due today', `after two ups, ${await page.run(selected)} was selected`);
+      await page.run(keyInDialog, 'Enter');
 
       // The passage first, as it was made first: its question, then the passage once turned.
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);

@@ -7072,6 +7072,11 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   padding: 12px 16px;
   font-size: var(--font-ui-medium);
 }
+/* The choice selected, which Enter starts and the arrows move from, ringed in the accent so it shows from the moment
+   the page opens, not only after a key is pressed. */
+.orbis-recall-choice.is-selected:not(#orbis#important) {
+  box-shadow: 0 0 0 2px var(--interactive-accent);
+}
 .orbis-recall-choice-name {
   font-weight: var(--font-semibold);
 }
