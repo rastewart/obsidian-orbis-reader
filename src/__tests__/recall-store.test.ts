@@ -132,7 +132,7 @@ describe('saving', () => {
   it('saves the switch for adding automatically', async () => {
     const { app } = fakeApp();
     expect((await readRecall(app, book)).settings.addAutomatically).toBe(false);
-    await saveRecallSettings(app, book, { addAutomatically: true });
+    await saveRecallSettings(app, book, { addAutomatically: true, sentencesAnywhere: false });
     expect((await readRecall(app, book)).settings.addAutomatically).toBe(true);
   });
 });

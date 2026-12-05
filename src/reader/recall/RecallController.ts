@@ -9,8 +9,17 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
-import { type CardsAllowed, cardsFor, dueEntries } from '../../recall/cards';
-import { findSame, kindOf, plainWords, type RecallEntry, rangeWithin } from '../../recall/recall-entry';
+import { addedSentences, type BlankSentence, blankParts, blankSentences } from '../../recall/blank-sentences';
+import { type CardRules, cardsFor, dueEntries } from '../../recall/cards';
+import {
+  DEFAULT_RECALL_SETTINGS,
+  findSame,
+  kindOf,
+  plainWords,
+  type RecallEntry,
+  rangesOverlap,
+  rangeWithin,
+} from '../../recall/recall-entry';
 import { searchKey } from '../../recall/recall-index';
 import { cardsAllowed, choicesOffered } from '../../recall/recall-settings';
 import {
@@ -19,6 +28,7 @@ import {
   RECALL_CHANGED_EVENT,
   readRecall,
   saveRecallEntry,
+  saveRecallSettings,
 } from '../../recall/recall-store';
 import { statusOf } from '../../recall/schedule';
 import type { OrbisPluginSettings } from '../../settings';
@@ -49,9 +59,10 @@ export interface RecallAccess {
   /**
    * Open the entry view, for an entry already in the list. `onChanged` runs after a save or a delete, from the view or
    * the editor its Edit opens. `onLeft` runs when **Go to** or **Find all** takes the reader into the book, so a dialog
-   * the view was opened from can close too. Closing it any other way comes back to that dialog.
+   * the view was opened from can close too. Closing it any other way comes back to that dialog. `place` is where the
+   * reader selected it, which the view offers as a sentence for **Fill in the blank** when it is somewhere else.
    */
-  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void;
+  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void, place?: RecallPlace): void;
   /** Open the entry editor, for an entry just added that needs finishing. `onChanged` runs after a save or a delete. */
   openEditor(entry: RecallEntry, onChanged: () => void): void;
 }
@@ -96,7 +107,7 @@ function wordsOf(text: string): string {
 /** Where the entries last chosen for a review are kept on this device, with the book's path after it. */
 const CHOSEN_KEY = 'orbis-recall-chosen';
 
-const EMPTY: RecallState = { entries: [], settings: { addAutomatically: false }, reviews: [] };
+const EMPTY: RecallState = { entries: [], settings: { ...DEFAULT_RECALL_SETTINGS }, reviews: [] };
 
 /** What the dictionaries answered, as an entry keeps it. */
 function hitsOf(results: readonly DictionaryResult[]): RecallHit[] {
@@ -231,7 +242,7 @@ export class RecallController implements RecallAccess {
     renderRecallList(pane.el, this.state, {
       timesFound: (entry) => this.index.placesOf(entry)?.length ?? null,
       status: (entry) =>
-        cardsFor(entry, this.allowed()).length ? statusOf(entry.id, this.state.reviews, Date.now()) : null,
+        cardsFor(entry, this.rules()).length ? statusOf(entry.id, this.state.reviews, Date.now()) : null,
       open: (entry) => this.openEntry(entry, () => {}),
       finish: (entry) => this.openEditor(entry, () => {}),
       showInBook: (entry) => {
@@ -252,20 +263,26 @@ export class RecallController implements RecallAccess {
     });
   }
 
-  /** Which kinds of card the settings allow. */
-  private allowed(): CardsAllowed {
-    return cardsAllowed(this.settings().recallCards);
+  /**
+   * What decides each entry's cards: the kinds the settings allow, and the sentences **Fill in the blank** may use,
+   * from the book's search, before where the entry was saved or, as the book's own setting may say, from anywhere.
+   */
+  private rules(anywhere = this.state.settings.sentencesAnywhere === true): CardRules {
+    return {
+      allowed: cardsAllowed(this.settings().recallCards),
+      sentences: (entry) => blankSentences(entry, this.index.placesOf(entry), anywhere),
+    };
   }
 
   /** How many of the book's entries are due for review now. */
   dueCount(): number {
-    return dueEntries(this.state.entries, this.state.reviews, Date.now(), this.allowed()).length;
+    return dueEntries(this.state.entries, this.state.reviews, Date.now(), this.rules()).length;
   }
 
   /** Does the book have an entry with a card to review, due or not? */
   canReview(): boolean {
-    const allowed = this.allowed();
-    return this.state.entries.some((e) => cardsFor(e, allowed).length > 0);
+    const rules = this.rules();
+    return this.state.entries.some((e) => cardsFor(e, rules).length > 0);
   }
 
   /**
@@ -281,7 +298,16 @@ export class RecallController implements RecallAccess {
     openRecallReview(this.ctx, {
       entries: state.entries,
       reviews: state.reviews,
-      allowed: this.allowed(),
+      rules: (anywhere) => this.rules(anywhere),
+      anywhere: state.settings.sentencesAnywhere === true,
+      setAnywhere: (on) => {
+        saveRecallSettings(this.ctx.app, book, { ...state.settings, sentencesAnywhere: on }).then(
+          (saved) => {
+            if (this.ctx.currentFile === book) this.setState(saved);
+          },
+          (err: unknown) => this.saveFailed(err)
+        );
+      },
       choices: choicesOffered(this.settings().recallReviewChoices),
       toc: this.host.tocItems ?? [],
       dictionaryLabel: (id) => this.dictionaryLabel(id),
@@ -410,7 +436,7 @@ export class RecallController implements RecallAccess {
     const hits = kindOf(term) === 'term' ? await this.define(term) : [];
     const existing = await this.find(term, place, hits[0]?.headword);
     if (existing) {
-      this.openEntry(existing, () => {}, onLeft);
+      this.openEntry(existing, () => {}, onLeft, place);
       return;
     }
     try {
@@ -534,14 +560,18 @@ export class RecallController implements RecallAccess {
     return service ? dictionaryName(service.source) : id;
   }
 
-  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void): void {
-    if (!this.ctx.currentFile) return;
+  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void, place?: RecallPlace): void {
+    const book = this.ctx.currentFile;
+    if (!book) return;
+    const offered = place ? this.sentenceAt(entry, place) : null;
+    /** The entry as saved now, since **Add this sentence** may have saved it since the view opened. */
+    const latest = (): RecallEntry => this.state.entries.find((e) => e.id === entry.id) ?? entry;
     this.closeView?.();
     const close = openRecallEntryView(
       this.ctx,
       {
         dictionaryLabel: (id) => this.dictionaryLabel(id),
-        edit: () => this.openEditor(entry, onChanged),
+        edit: () => this.openEditor(latest(), onChanged),
         remove: (deleted) =>
           this.confirmDelete(entry, () => {
             deleted();
@@ -565,6 +595,17 @@ export class RecallController implements RecallAccess {
           onLeft?.();
           this.findAll(entry);
         },
+        addSentence: offered
+          ? {
+              sentence: offered.sentence,
+              add: async () => {
+                const now = latest();
+                const sentences = [...addedSentences(now), offered];
+                this.setState(await saveRecallEntry(this.ctx.app, book, { ...now, sentences }));
+                onChanged();
+              },
+            }
+          : null,
         closed: () => {
           if (this.closeView === close) this.closeView = null;
         },
@@ -572,6 +613,24 @@ export class RecallController implements RecallAccess {
       entry
     );
     this.closeView = close;
+  }
+
+  /**
+   * The sentence at `place`, for the entry view's **Add this sentence**, or null when there is nothing to add: a
+   * passage, **Fill in the blank** turned off, the place the entry was saved, a sentence it already has, or one where
+   * the words would be most of it.
+   */
+  private sentenceAt(entry: RecallEntry, place: RecallPlace): BlankSentence | null {
+    if (entry.kind !== 'term' || !cardsAllowed(this.settings().recallCards)('blank')) return null;
+    if (rangesOverlap(place.cfiRange, entry.source.cfiRange)) return null;
+    const doc = place.range.startContainer.ownerDocument;
+    const sentence = (doc ? sentenceAround(getReadingUnits(doc), place.range) : '').replace(/\s+/g, ' ').trim();
+    const words = place.range.toString().replace(/\s+/g, ' ').trim();
+    if (!blankParts(sentence, words)) return null;
+    const same = (other: string) => other.replace(/\s+/g, ' ').trim().toLowerCase() === sentence.toLowerCase();
+    const has = [{ cfi: entry.source.cfiRange, sentence: entry.source.sentence }, ...addedSentences(entry)];
+    if (has.some((s) => same(s.sentence) || rangesOverlap(s.cfi, place.cfiRange))) return null;
+    return { cfi: place.cfiRange, sentence, words };
   }
 
   openEditor(entry: RecallEntry, onChanged: () => void): void {
@@ -593,7 +652,7 @@ export class RecallController implements RecallAccess {
           );
         },
         anyDictionary: () => this.dictionaries.anyDownloaded(),
-        allowed: this.allowed(),
+        rules: this.rules(),
         save: async (edited) => {
           this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();

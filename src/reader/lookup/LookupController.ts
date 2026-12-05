@@ -426,7 +426,7 @@ export class LookupController {
     btn.addEventListener('click', () => {
       if (!ready) return; // still asking the dictionaries; the press is declined rather than the button disabled
       if (entry) {
-        this.recall.openEntry(entry, () => void refind(), leave);
+        this.recall.openEntry(entry, () => void refind(), leave, place);
         return;
       }
       ready = false;

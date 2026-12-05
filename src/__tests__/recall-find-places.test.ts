@@ -37,6 +37,7 @@ describe('placesInDocument', () => {
     const d = doc('<p>Pip ran home. Nobody saw <em>Pip</em> leave.</p><p>Later, pip again.</p>');
     const places = placesInDocument(d, 'epubcfi(/6/4!)', wantedFor(['w:pip'])).get('w:pip') ?? [];
     expect(places.map((p) => p.sentence)).toEqual(['Pip ran home.', 'Nobody saw Pip leave.', 'Later, pip again.']);
+    expect(places.map((p) => p.words)).toEqual(['Pip', 'Pip', 'pip']);
     expect(new Set(places.map((p) => p.cfi)).size).toBe(3);
     expect(places.every((p) => p.cfi.startsWith('epubcfi(/6/4!'))).toBe(true);
   });

@@ -556,6 +556,50 @@ function recallButton(press: boolean): { tinted: boolean; label: string } | null
   return out;
 }
 
+/** Selects `word` in the paragraph on screen that starts with `start`, as a reader would. Says whether it was there. */
+function selectWord(start: string, word: string): boolean {
+  type Content = { doc: Document };
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { foliateView?: { renderer: { getContents(): Content[] } } }
+    | undefined;
+  for (const { doc } of view?.foliateView?.renderer.getContents() ?? []) {
+    const p = Array.from(doc.querySelectorAll('p')).find((el) => (el.textContent ?? '').trim().startsWith(start));
+    if (!p) continue;
+    const walker = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      const at = n.data.indexOf(word);
+      if (at < 0) continue;
+      const range = doc.createRange();
+      range.setStart(n, at);
+      range.setEnd(n, at + word.length);
+      const selection = doc.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The entries saved in the book's rebuilt recall file, once one has `field`, or after `timeoutMs`. */
+async function savedEntries(path: string, field: string, timeoutMs: number): Promise<Record<string, unknown>[]> {
+  const adapter = (window as unknown as { app: { vault: { adapter: { read(p: string): Promise<string> } } } }).app.vault
+    .adapter;
+  const started = Date.now();
+  let entries: Record<string, unknown>[] = [];
+  while (Date.now() - started < timeoutMs) {
+    try {
+      entries = (JSON.parse(await adapter.read(path)) as { entries: Record<string, unknown>[] }).entries;
+      if (entries.some((e) => field in e)) break;
+    } catch {
+      /* not written yet */
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return entries;
+}
+
 export const recallTests: E2eTest[] = [
   {
     name: "a review starts from a page of choices, shows each entry's next card, takes the answers by button or key or a skip, and remembers what was chosen",
@@ -582,7 +626,10 @@ export const recallTests: E2eTest[] = [
       // The start page: Due today and All entries both review the two, and Choose picks.
       const start = await page.run(dialogLinesUntil, '^Due today$', 5000);
       expect(
-        start.includes('All entries') && start.includes('Choose') && !start.includes('Review finished'),
+        start.includes('All entries') &&
+          start.includes('Choose') &&
+          start.includes('Fill in the blank: sentences from anywhere in this book') &&
+          !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
       expect((await page.run(pressChoice, 'Due today')) === '2 entries', 'Due today did not say 2 entries');
@@ -1044,6 +1091,55 @@ export const recallTests: E2eTest[] = [
         `the editor from the Recall list tab showed ${JSON.stringify(fromTab)}`
       );
       await dismissDialogs(page);
+    },
+  },
+  {
+    name: 'selecting an entry somewhere else offers its sentence to Fill in the blank, and the editor lists it',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      // The name with the reader's own definition, so it has cards, and Fill in the blank among them.
+      const file = JSON.parse(anotherDevicesEntry()) as { records: { item: Record<string, unknown> }[] };
+      file.records[0].item.notes = 'The town by the river';
+      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eother.json`, JSON.stringify(file));
+      await page.run(openBook, BOOK, 20000);
+      await page.run(goToSectionWith, 'Nobody in Marrowgate');
+      await sleep(800);
+
+      // The name in the next paragraph, not where it was saved: the entry view offers that sentence.
+      expect(
+        await page.run(selectWord, 'In Marrowgate the kitchen', 'Marrowgate'),
+        'the second paragraph is not on the page'
+      );
+      await sleep(300);
+      await page.run(runCommand, 'orbis-reader:orbis-add-selection-to-recall-list');
+      const view = await page.run(dialogLinesUntil, '^Add this sentence$', 5000);
+      expect(
+        view[0] === 'Recall entry' &&
+          view.includes('This sentence') &&
+          view.some((l) => l.startsWith('In Marrowgate the kitchen garden was narrow')),
+        `the entry view showed ${JSON.stringify(view)}`
+      );
+      expect(await page.run(pressInDialog, 'Add this sentence'), 'no Add this sentence in the entry view');
+      const added = await page.run(dialogLinesUntil, '^Added', 3000);
+      expect(
+        added.includes('Added. Fill in the blank can use it.'),
+        `after adding, the view showed ${JSON.stringify(added)}`
+      );
+      const saved = await page.run(savedEntries, `${folder}/annotation-workhorse.epub.recall.json`, 'sentences', 5000);
+      const sentences = saved.find((e) => e.id === 'e2e-marrowgate')?.sentences as { words: string }[] | undefined;
+      expect(sentences?.length === 1 && sentences[0].words === 'Marrowgate', `saved ${JSON.stringify(sentences)}`);
+
+      // Edit lists it, with × to take it off.
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the entry view');
+      const editor = await page.run(dialogLinesUntil, '^Other sentences for Fill in the blank$', 3000);
+      const at = editor.indexOf('Other sentences for Fill in the blank');
+      expect(
+        at > 0 && editor[at + 1].startsWith('In Marrowgate the kitchen garden was narrow'),
+        `the editor showed ${JSON.stringify(editor)}`
+      );
+      await dismissDialogs(page);
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
     },
   },
 ];

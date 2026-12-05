@@ -5,6 +5,7 @@
 // and the Recall list tab. Read-only, as the note view is, so a click outside closes it: there is nothing in it to lose.
 // Changes are made in the entry editor, which Edit opens. See docs/design/look-up-recall-list.md, The entry view.
 
+import { Notice } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import type { RecallEntry } from '../../recall/recall-entry';
@@ -35,6 +36,11 @@ export interface RecallViewDeps {
   watchInBook(changed: () => void): () => void;
   /** Show every place it appears as book search's results, at the first. */
   findAll(): void;
+  /**
+   * The sentence the reader selected the entry in, somewhere other than where it was saved, offered to **Fill in the
+   * blank** with **Add this sentence**. Null when there is none to offer.
+   */
+  addSentence: { sentence: string; add(): Promise<void> } | null;
   /** The view has closed, however it was closed. */
   closed(): void;
 }
@@ -140,6 +146,29 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     };
     paintInBook();
     unwatch = deps.watchInBook(paintInBook);
+  }
+
+  // **Add this sentence**: the sentence the reader selected the word in, here, for Fill in the blank to use too. Once
+  // added, the line says so in place of the button.
+  const offered = deps.addSentence;
+  if (offered) {
+    const wrap = field(box, t('recall.field_this_sentence')).wrap;
+    wrap.createDiv({ cls: 'orbis-recall-own', text: offered.sentence });
+    const row = wrap.createDiv({ cls: 'orbis-recall-source-row' });
+    const add = row.createEl('button', { text: t('recall.add_sentence') });
+    add.addEventListener('click', () => {
+      add.disabled = true;
+      offered.add().then(
+        () => {
+          row.empty();
+          row.createSpan({ text: t('recall.sentence_added') });
+        },
+        () => {
+          add.disabled = false;
+          new Notice(t('recall.save_failed'));
+        }
+      );
+    });
   }
 
   // Delete at the start of the row, apart from Edit, as the editor has it. Delete or Backspace is the same button,

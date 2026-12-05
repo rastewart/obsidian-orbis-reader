@@ -42,7 +42,11 @@ const ids = (files: DeviceRecallFile[]) => rebuildRecall(files).entries.map((e) 
 
 describe('rebuildRecall: entries', () => {
   it('is empty with no files, and the switch is off', () => {
-    expect(rebuildRecall([])).toEqual({ entries: [], settings: { addAutomatically: false }, reviews: [] });
+    expect(rebuildRecall([])).toEqual({
+      entries: [],
+      settings: { addAutomatically: false, sentencesAnywhere: false },
+      reviews: [],
+    });
   });
 
   it('keeps entries added on two devices while apart, in creation order', () => {
@@ -81,8 +85,10 @@ describe('rebuildRecall: entries', () => {
 
 describe('rebuildRecall: settings', () => {
   it('takes the newest switch from any device', () => {
-    const mac = file('mac', [settingsRecord({ addAutomatically: true }, 'mac', at(1))]);
-    const phone = file('phone', [settingsRecord({ addAutomatically: false }, 'phone', at(2))]);
+    const mac = file('mac', [settingsRecord({ addAutomatically: true, sentencesAnywhere: false }, 'mac', at(1))]);
+    const phone = file('phone', [
+      settingsRecord({ addAutomatically: false, sentencesAnywhere: false }, 'phone', at(2)),
+    ]);
     expect(rebuildRecall([mac, phone]).settings.addAutomatically).toBe(false);
     expect(rebuildRecall([mac]).settings.addAutomatically).toBe(true);
   });
@@ -118,7 +124,10 @@ describe('ownReviews', () => {
 
 describe('withRecallChanges', () => {
   it('replaces the record each change supersedes, by kind and id', () => {
-    const before = [entryRecord(entry('a', 1), 'mac', at(1)), settingsRecord({ addAutomatically: true }, 'mac', at(1))];
+    const before = [
+      entryRecord(entry('a', 1), 'mac', at(1)),
+      settingsRecord({ addAutomatically: true, sentencesAnywhere: false }, 'mac', at(1)),
+    ];
     const after = withRecallChanges(before, [entryDeletion('a', 'mac', at(2))]);
     expect(after).toHaveLength(2);
     expect(after.find((r) => r.type === 'recall')?.deleted).toBe(true);

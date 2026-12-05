@@ -436,6 +436,10 @@ interface RecallEntry {
   senses: RecallSense[];
   /** The reader's own text, as Markdown: a word's own definition, or a passage's extra context. */
   notes?: string;
+  /** The kinds of card the reader chose in the editor. Absent means every kind the settings allow. */
+  cards?: RecallCard[];
+  /** Sentences elsewhere in the book the reader added for Fill in the blank, with Add this sentence. */
+  sentences?: { cfi: string; sentence: string; words: string }[];
   createdAt: number;
 }
 
@@ -736,9 +740,8 @@ a copy kept in the synced files.
 **A review starts** from the Recall list tab or the Recall list view (see
 [Finding the recall list](#finding-the-recall-list)).
 
-**Built for one book**, with **Meaning**, **Reverse**, **Question**, and **Blank** from the sentence saved with the
-entry. **Blank** from the book's other sentences, **Choice**, and a **Hidden words** card for a passage were decided
-2026-12-05 and are being built (see [Cards](#cards)). A review across books waits for a design of its own. The cards
+**Built for one book**, with **Meaning**, **Reverse**, **Question** and **Blank**. **Choice**, and a **Hidden words**
+card for a passage, were decided 2026-12-05 and are being built (see [Cards](#cards)). A review across books waits for a design of its own. The cards
 are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.ts`:
 
 - **A dialog over the book**, as the entry view is, and nothing in it leaves for the book. On a computer, a card in
@@ -936,8 +939,8 @@ devices as the look-up sections are. It applies to every book.
 
 ### Cards
 
-All from what the entry already holds, with no AI. **Meaning**, **Reverse**, **Question**, and **Blank** from the
-sentence saved with the entry are built. The rest were decided 2026-12-05 and are being built.
+All from what the entry already holds, with no AI. **Meaning**, **Reverse**, **Question** and **Blank** are built.
+**Choice** and **Hidden words** were decided 2026-12-05 and are being built.
 
 | Card | Shown as | Front | Back | Offered when |
 |---|---|---|---|---|
@@ -956,7 +959,7 @@ sentence saved with the entry are built. The rest were decided 2026-12-05 and ar
   It needs enough of the sentence left to be a clue. If the entry is the whole sentence, the card is a gap and asks
   nothing, and if it is most of the sentence, the two or three words left are too few to suggest the answer. So a
   sentence is used when the entry's words are at most about half of its words.
-- **Which sentence**, decided 2026-12-05. **One card, Fill in the blank**, takes turns through the sentences it may
+- **Which sentence**, decided and built 2026-12-05 (`blank-sentences.ts`). **One card, Fill in the blank**, takes turns through the sentences it may
   use, one more each time it is answered. Skip does not move it on. They are, in this order:
   1. The sentence saved with the entry.
   2. Sentences the reader added. **Add this sentence** is in the entry view, opened from Look-up's **Recall entry**
@@ -970,7 +973,12 @@ sentence saved with the entry are built. The rest were decided 2026-12-05 and ar
   jumps with searches and links. Keeping, for each entry, the sentences that were on screen was considered: it would
   count pages reached through search results, and miss an entry added near the start of a book read well past it.
   It may come later if the four sources above prove too few.
-- **Until the book has been searched** for the entry, only the sentences in 1 and 2 are used.
+- **Until the book has been searched** for the entry, only the sentences in 1 and 2 are used. Each place the search
+  finds keeps the words found as well as its sentence, from matching rules 3, so results made under rules 2 are
+  searched for again.
+- **Add this sentence is offered** for a word or phrase with **Fill in the blank** on, at a place that is not where
+  it was saved, in a sentence it does not have yet, where the words are at most about half of it. Once added, the
+  view says so in place of the button.
 - **The gap hides the words as they are in that sentence**, not the entry's text. An entry changed to *to run out of*
   from a selection of *ran out of* hides *ran out of* in the sentence saved with it. In another sentence, it hides
   the words the search found there, so *ran* for an entry *run*.
@@ -1030,7 +1038,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Review choices | Recall list settings | **Due today**, **All entries** and **Choose** all on | Yes |
 | Card types | Recall list settings | **Definition**, **Fill in the blank** and **Word from definition** all on | Yes |
-| Fill in the blank: sentences from anywhere in this book (being built) | The review's start page, for each book | Off | Yes, with the book's recall list |
+| Fill in the blank: sentences from anywhere in this book | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 The one setting for each book is where **Fill in the blank** takes its sentences from, kept in the book's

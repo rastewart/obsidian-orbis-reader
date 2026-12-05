@@ -7084,6 +7084,35 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   padding: 8px 16px;
   text-align: center;
 }
+/* Under the choices, where Fill in the blank takes its sentences from, for this book. */
+.orbis-recall-start-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+/* The editor's sentences added for Fill in the blank, each with its ×, always shown, as the editor has no rows to
+   hover. */
+.orbis-recall-sentence-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.orbis-recall-sentence-row + .orbis-recall-sentence-row {
+  margin-top: 6px;
+}
+.orbis-recall-sentence-row > .orbis-recall-own {
+  flex: 1 1 auto;
+}
+.orbis-recall-sentence-remove:not(#orbis#important) {
+  flex: none;
+  padding: 0 6px;
+  box-shadow: none;
+  background: none;
+  color: var(--text-muted);
+}
 /* Choose: how many are chosen, with Select all and Select none, above the list. */
 .orbis-recall-choose-bar {
   display: flex;

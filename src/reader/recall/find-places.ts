@@ -136,7 +136,8 @@ export function placesInDocument(
       } catch {
         continue;
       }
-      const place: FoundPlace = { cfi, sentence, ...chapterAt(range.startContainer, range.startOffset) };
+      const words = text.slice(match.start, match.end).replace(/\s+/g, ' ').trim();
+      const place: FoundPlace = { cfi, sentence, words, ...chapterAt(range.startContainer, range.startOffset) };
       const list = out.get(match.key);
       if (list) list.push(place);
       else out.set(match.key, [place]);

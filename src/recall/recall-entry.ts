@@ -4,6 +4,7 @@
 // device tests. The CFI comparison is foliate's, which the tests run as they do for search.
 
 import { collapse, compare } from 'foliate-js/epubcfi.js';
+import type { BlankSentence } from './blank-sentences';
 
 /**
  * One item in a book's recall list: a word, phrase, name or passage the reader kept.
@@ -37,6 +38,11 @@ export interface RecallEntry {
    * entry takes every kind the settings allow, so a kind turned on later reaches it. See `cardsFor`.
    */
   cards?: RecallCard[];
+  /**
+   * Sentences elsewhere in the book the reader added for **Fill in the blank**, with **Add this sentence**. Absent
+   * when none. See `blankSentences`.
+   */
+  sentences?: BlankSentence[];
   createdAt: number;
 }
 
@@ -74,16 +80,19 @@ export type RecallCard = 'meaning' | 'reverse' | 'blank' | 'choice' | 'question'
 export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
 
 /**
- * The book's own recall settings, one record for the book. Nothing offers one yet. The record is kept in the file format
- * so a per-book setting can be added later without changing it. See docs/design/look-up-recall-list.md, Not adding
- * automatically.
+ * The book's own recall settings, one record for the book. See docs/design/look-up-recall-list.md, Settings.
  */
 export interface RecallSettings {
   /** Add an entry for every look-up a dictionary answers. Not offered, so always off. */
   addAutomatically: boolean;
+  /**
+   * **Fill in the blank** may take sentences from anywhere in the book, not only before where each entry was saved:
+   * for a book read again, or one with nothing to spoil. On the review's start page.
+   */
+  sentencesAnywhere: boolean;
 }
 
-export const DEFAULT_RECALL_SETTINGS: RecallSettings = { addAutomatically: false };
+export const DEFAULT_RECALL_SETTINGS: RecallSettings = { addAutomatically: false, sentencesAnywhere: false };
 
 /** Words in a selection, counted as Look-up's `wordCount` counts them, after collapsing whitespace. */
 function words(text: string): number {

@@ -8,7 +8,8 @@
 import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
-import { type CardsAllowed, choosableCards, entryCards } from '../../recall/cards';
+import { addedSentences } from '../../recall/blank-sentences';
+import { type CardRules, choosableCards, entryCards } from '../../recall/cards';
 import type { RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
 import { CHOOSABLE_CARDS } from '../../recall/recall-settings';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
@@ -23,8 +24,8 @@ export interface RecallEditorDeps {
   /** Does this device have any dictionary? Without one, an entry with no senses was never asked about. */
   anyDictionary(): Promise<boolean>;
   save(entry: RecallEntry): Promise<void>;
-  /** Which kinds of card the settings allow, which are the ones the entry can be given. */
-  allowed: CardsAllowed;
+  /** Which kinds of card the settings allow, which are the ones the entry can be given, and Blank's sentences. */
+  rules: CardRules;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
   failed(err: unknown): void;
@@ -200,10 +201,33 @@ export function openRecallEntryEditor(
   }
 
   /**
+   * The sentences the reader added for **Fill in the blank**, each with × to take it off. Shown when there are any.
+   * They are added from the entry view, opened from Look-up on the same word elsewhere in the book.
+   */
+  const sentences = addedSentences(entry);
+  if (sentences.length) {
+    const list = field(box, t('recall.field_sentences')).wrap.createDiv();
+    const paintSentences = (): void => {
+      list.empty();
+      for (const added of sentences) {
+        const row = list.createDiv({ cls: 'orbis-recall-sentence-row' });
+        row.createDiv({ cls: 'orbis-recall-own', text: added.sentence });
+        const remove = row.createEl('button', { cls: 'orbis-recall-sentence-remove', text: '×' });
+        remove.setAttribute('aria-label', t('recall.remove_sentence'));
+        remove.addEventListener('click', () => {
+          sentences.splice(sentences.indexOf(added), 1);
+          paintSentences();
+        });
+      }
+    };
+    paintSentences();
+  }
+
+  /**
    * **Cards**: which kinds of card this entry takes turns with, of those the settings allow. Shown when there are two or
    * more to choose between. The last one checked stays on, since an entry with none is not reviewed.
    */
-  const shown = choosableCards(entry, deps.allowed);
+  const shown = choosableCards(entry, deps.rules);
   const chosen = entryCards(entry);
   const cardsChecked = new Set(shown.filter((c) => !chosen || chosen.includes(c)));
   if (!cardsChecked.size) for (const c of shown) cardsChecked.add(c);
@@ -273,13 +297,14 @@ export function openRecallEntryEditor(
     const question = questionInput?.value.trim() ?? '';
     const notes = contextInput.value.trim();
     const cards = cardsToSave();
-    const { question: _q, notes: _n, cards: _c, ...rest } = entry;
+    const { question: _q, notes: _n, cards: _c, sentences: _s, ...rest } = entry;
     return {
       ...rest,
       text,
       ...(question ? { question } : {}),
       ...(notes ? { notes } : {}),
       ...(cards ? { cards } : {}),
+      ...(sentences.length ? { sentences } : {}),
       // Only the definitions checked are kept. One unchecked is offered again from the dictionaries next time.
       senses: rows.filter((r) => r.checked).map((r) => r.sense),
     };

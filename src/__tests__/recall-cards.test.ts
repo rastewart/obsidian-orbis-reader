@@ -188,7 +188,7 @@ describe('dueEntries and inDueOrder', () => {
 
 describe('choosing the cards', () => {
   const calm = word('calm', 'He remained calm despite every plea.');
-  const noBlank = cardsAllowed([{ id: 'blank', visible: false }]);
+  const noBlank = { allowed: cardsAllowed([{ id: 'blank', visible: false }]) };
 
   it('leaves out the kinds the settings turn off, and takes turns with the rest', () => {
     expect(cardsFor(calm, noBlank)).toEqual(['meaning', 'reverse']);
@@ -199,23 +199,27 @@ describe('choosing the cards', () => {
     const onlyMeaning = { ...calm, cards: ['meaning' as const] };
     expect(cardsFor(onlyMeaning)).toEqual(['meaning']);
     // Its choice turned off in the settings: no card, so it is not reviewed.
-    expect(cardsFor(onlyMeaning, cardsAllowed([{ id: 'meaning', visible: false }]))).toEqual([]);
+    expect(cardsFor(onlyMeaning, { allowed: cardsAllowed([{ id: 'meaning', visible: false }]) })).toEqual([]);
   });
 
   it("never takes away a passage's question", () => {
-    const off = cardsAllowed([
-      { id: 'meaning', visible: false },
-      { id: 'blank', visible: false },
-    ]);
+    const off = {
+      allowed: cardsAllowed([
+        { id: 'meaning', visible: false },
+        { id: 'blank', visible: false },
+      ]),
+    };
     expect(cardsFor(passage('Why calm?'), off)).toEqual(['question']);
   });
 
   it('allows every kind if the settings somehow turn them all off', () => {
-    const none = cardsAllowed([
-      { id: 'meaning', visible: false },
-      { id: 'blank', visible: false },
-      { id: 'reverse', visible: false },
-    ]);
+    const none = {
+      allowed: cardsAllowed([
+        { id: 'meaning', visible: false },
+        { id: 'blank', visible: false },
+        { id: 'reverse', visible: false },
+      ]),
+    };
     expect(cardsFor(calm, none)).toEqual(['meaning', 'blank', 'reverse']);
   });
 
