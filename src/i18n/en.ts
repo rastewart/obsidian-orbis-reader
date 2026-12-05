@@ -1211,8 +1211,10 @@ const en = {
   'book_sources_page.hide_password': 'Hide the password',
   'book_sources_page.invalid_name': 'Give the source a name',
   'book_sources_page.invalid_url': 'Enter the feed address, starting with http:// or https://',
-  'reading_page.show_recall_desc':
-    'A dotted underline under recall list words and phrases, and a bar beside passages. Select one to open its entry. On this device only.',
+  'reading_page.show_recall': 'Show recall entries',
+  'reading_page.show_recall_desc': 'A dotted underline under recall list words and phrases, and a bar beside passages.',
+  'reading_page.show_note_icons': 'Show note icons',
+  'reading_page.show_note_icons_desc': 'An icon beside each note, in the margin beside the book.',
   'reading_page.confirm_delete_note': 'Confirm before deleting notes',
   'reading_page.confirm_delete_note_desc':
     'Ask for confirmation before a note is deleted, so a long note is not removed by accident.',

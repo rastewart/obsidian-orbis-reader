@@ -201,9 +201,10 @@ These settings are in **Settings → Orbis Reader → Reading behavior**. They c
 |---|---|
 | **Turn pages with the keyboard** | Moves through the book with the Left and Right arrow keys, Space, Page Up and Page Down. Other hotkeys that you set keep working. Enabled by default |
 | **Show page arrows** | Shows the ‹ and › at the edges of the page. When they are hidden, selecting either edge still turns the page. Enabled by default |
-| **Flash book text for navigation and search results** | Flashes the passage when a search result, a bookmark or a link takes you to it. Enabled by default |
 | **Link preview** | Shows a preview of the destination when you select a link in a book. Enabled by default |
-| **Show recall entries in the book** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. Off at first, and set on each device |
+| **Flash book text for navigation and search results** | Flashes the passage when a search result, a bookmark or a link takes you to it. Enabled by default |
+| **Show note icons** | Shows an icon beside each annotation note, in the margin beside the book. The **Toggle note icons** button and command change the same setting. Enabled by default, and set on each device |
+| **Show recall entries** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. The checkbox on the Navigator's **Recall list** tab changes the same setting. Off at first, and set on each device |
 | **Confirm before deleting notes** | Prompts you before an annotation note is deleted. Enabled by default |
 
 ### Opening a book

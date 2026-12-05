@@ -1,9 +1,50 @@
-// Generate notes writes what it wrote before, with passages in book order.
+// Generate notes writes what it wrote before, with passages in book order. The note icons show and hide as one switch.
 
-import { generateNotes, markParagraphs, notesProblems, openBook } from '../in-page';
+import { generateNotes, markParagraphs, notesProblems, openBook, runCommand } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
+/** Is the strip of note icons beside the book shown, and what the switch in local storage says. */
+function noteIconsState(): { shown: boolean; stored: string | null } {
+  const col = document.querySelector<HTMLElement>('.orbis-notes-col');
+  const app = (window as unknown as { app: { loadLocalStorage(key: string): string | null } }).app;
+  return { shown: !!col && col.style.display !== 'none', stored: app.loadLocalStorage('orbis-notes-visible') };
+}
+
+/** Sets Show note icons as the Reading behavior setting does. */
+function setNoteIconsSetting(on: boolean): void {
+  const app = (
+    window as unknown as {
+      app: {
+        saveLocalStorage(key: string, value: string): void;
+        workspace: { trigger(name: string, on: boolean): void };
+      };
+    }
+  ).app;
+  app.saveLocalStorage('orbis-notes-visible', String(on));
+  app.workspace.trigger('orbis-reader:note-icons-shown', on);
+}
+
 export const notesTests: E2eTest[] = [
+  {
+    name: 'the note icons button, its command and the setting are one switch',
+    async run({ page }) {
+      await page.run(openBook, 'fixtures/parts-and-chapters.epub', 30_000);
+      await dismissDialogs(page);
+      const before = await page.run(noteIconsState);
+      expect(await page.run(runCommand, 'orbis-reader:orbis-toggle-note-icons'), 'no Toggle note icons command');
+      await new Promise((r) => setTimeout(r, 300));
+      const toggled = await page.run(noteIconsState);
+      expect(
+        toggled.shown === !before.shown && toggled.stored === String(!before.shown),
+        `the command left the icons ${JSON.stringify(toggled)}, from ${JSON.stringify(before)}`
+      );
+      // The setting, changed while the book is open, reaches it.
+      await page.run(setNoteIconsSetting, true);
+      await new Promise((r) => setTimeout(r, 300));
+      const set = await page.run(noteIconsState);
+      expect(set.shown && set.stored === 'true', `the setting left the icons ${JSON.stringify(set)}`);
+    },
+  },
   {
     name: 'generate notes lists passages in book order',
     async run({ page, golden }) {

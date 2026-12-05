@@ -158,7 +158,7 @@ When a recall entry is a note's own passage or word, the entry editor shows the 
 
 ## Note icons
 
-Note icons in the margin show where your annotation notes are. To show or hide them, select **Toggle note icons** on the toolbar, or run **Toggle note icons** from the command palette.
+Note icons in the margin show where your annotation notes are. To show or hide them, select **Toggle note icons** on the toolbar, run **Toggle note icons** from the command palette, or use **Settings → Orbis Reader → Reading behavior → Show note icons**. All three change the same setting, in every open book.
 
 Hiding the icons does not hide or delete your notes. When the icons are shown, the reader keeps space for them in the right margin. On a phone, you can hide the icons to get this space back.
 
@@ -285,6 +285,7 @@ For more about the links that **Copy link to current location** and **Copy link 
 |---|---|
 | **Settings → Orbis Reader → Listening → Full-screen audio player → How much the mark button marks** | Sets how much text **Mark the passage** marks: **Sentence** or **Paragraph** |
 | **Settings → Orbis Reader → Listening → Full-screen audio player → How much the note button captures** | Sets how much text **Add note** captures: **Sentence** or **Paragraph** |
+| **Settings → Orbis Reader → Reading behavior → Show note icons** | Shows the note icon beside each annotation note |
 | **Settings → Orbis Reader → Reading behavior → Confirm before deleting notes** | Shows the **Delete note** dialog before a note is deleted |
 | **Settings → Orbis Reader → Reading behavior → Flash book text for navigation and search results** | Flashes the text when you go to an annotation, a link or a search result |
 | **Settings → Orbis Reader → Appearance → Toolbar → Show bookmark button** | Shows the bookmark button on the toolbar |

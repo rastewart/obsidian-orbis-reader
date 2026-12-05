@@ -640,8 +640,8 @@ gap between them. At a margin of 0 there was no room left of the text, and the b
 again when the overlay redraws, the book scrolls, a page turns and the book settles at a new place.
 
 **One switch, off at first.** **Show recall entries in the book** is a checkbox at the top of the Recall list tab. The
-command **Toggle recall entries in the book** and a setting on Reading behavior flip the same switch. The setting moved
-there from Look-up, 2026-12-05. It is one switch for every book,
+command **Toggle recall entries in the book** and **Show recall entries** on Reading behavior flip the same switch. The
+setting moved there from Look-up, and its name and description were shortened, 2026-12-05. It is one switch for every book,
 since it is a choice about how the reader reads, and it is off until the reader turns it on, so a reader with many
 entries does not open a book full of marks without knowing why. With it off, the book is as it is without a recall
 list. It is kept on each device and not synced, as the note icons' switch is (`orbis-notes-visible` in local storage),

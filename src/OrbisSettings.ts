@@ -70,7 +70,6 @@ import { logToLibrary } from './reader/DebugLog';
 import type { DictionaryService } from './reader/lookup/DictionaryService';
 import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionaryService';
 import type { DictionarySource } from './reader/lookup/dictionary-sources';
-import { recallShown, setRecallShown } from './reader/recall/RecallMarks';
 import { allBooksBaseRoot } from './reader/record-paths';
 import { positionModeOf } from './reader/stats-math';
 import {
@@ -138,6 +137,13 @@ import { NoteStylesPage } from './settings-note-styles';
 import { recallSettingsItems } from './settings-recall';
 import { openOnce } from './settings-row-tap';
 import { leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
+import {
+  isFeatureSwitch,
+  NOTE_ICONS_SHOWN_CONTROL,
+  RECALL_SHOWN_CONTROL,
+  readFeatureSwitch,
+  writeFeatureSwitch,
+} from './settings-switches';
 import { buildThemeManagerPage } from './settings-themes';
 import {
   resolveSetupItems,
@@ -156,9 +162,6 @@ import { watchTooltipElement } from './tooltip-gap';
 import { liveDialogTitles, rebuildKeepingFocus, setSvgIcon } from './ui-utils';
 import { openWhatsNew } from './WhatsNewModal';
 import { renderDashboardBody } from './WidgetModal';
-
-/** The control key of **Show recall entries in the book**, kept on this device rather than in the settings. */
-const RECALL_SHOWN_CONTROL = 'recallShown';
 
 /** Sentinel `previewingVoiceId` for the generation-voice audition (vs the catalog voice ids). */
 const GEN_PREVIEW_ID = '__gen_voice__';
@@ -547,7 +550,7 @@ export class OrbisSettings extends PluginSettingTab {
     // per-device on purpose (a server URL is a LAN address, Piper voices are per-device downloads). The prefix is
     // how one flat key namespace addresses more than one store.
     if (key.startsWith('gen.')) return readGenConfig()[key.slice(4) as keyof GenConfig];
-    if (key === RECALL_SHOWN_CONTROL) return recallShown(this.app);
+    if (isFeatureSwitch(key)) return readFeatureSwitch(this.app, key);
     // The same trick for the settings that describe this DEVICE — which toolbar buttons it shows, to begin with. One
     // flat key namespace, three stores behind it. See `device-settings.ts`.
     // `isDeviceSettingField`, not `isDeviceSettingKey`: `progressModes.book-locs` names a member of a device
@@ -566,8 +569,8 @@ export class OrbisSettings extends PluginSettingTab {
    * the `disabled` predicates, which is how the last visible panel tab locks itself.
    */
   async setControlValue(key: string, value: unknown): Promise<void> {
-    if (key === RECALL_SHOWN_CONTROL) {
-      setRecallShown(this.app, Boolean(value));
+    if (isFeatureSwitch(key)) {
+      writeFeatureSwitch(this.app, key, Boolean(value));
       return;
     }
     if (key.startsWith('gen.')) {
@@ -3544,6 +3547,11 @@ export class OrbisSettings extends PluginSettingTab {
   private readingItems(): SettingDefinitionItem[] {
     const modeIds = PROGRESS_MODE_DISPLAY_ORDER;
     return [
+      /**
+       * **In families, decided 2026-12-05**: turning the page (the keys, the arrows), then going somewhere in the book
+       * (a link's preview, the flash where you land), then what is drawn over the text (the note icons, the recall
+       * entries), then the guard on deleting a note, beside the note icons.
+       */
       {
         name: t('reading_page.keyboard_page_turn'),
         desc: t('reading_page.keyboard_page_turn_desc'),
@@ -3555,20 +3563,25 @@ export class OrbisSettings extends PluginSettingTab {
         control: { type: 'toggle', key: 'showPageArrows' },
       },
       {
-        name: t('reading_page.flash_navigation'),
-        desc: t('reading_page.flash_navigation_desc'),
-        control: { type: 'toggle', key: 'flashOnNavigation' },
-      },
-      {
         name: t('reading_page.link_preview'),
         desc: t('reading_page.link_preview_desc'),
         control: { type: 'toggle', key: 'linkPreviewEnabled' },
       },
       {
-        // Here, with the other things the page shows while you read, not with the recall list's review settings. The
-        // switch the Recall list tab's checkbox and the command flip, kept on this device, so it is read from local
+        name: t('reading_page.flash_navigation'),
+        desc: t('reading_page.flash_navigation_desc'),
+        control: { type: 'toggle', key: 'flashOnNavigation' },
+      },
+      {
+        // The switch the toolbar's note icons button and its command flip, kept on this device, so it is read from local
         // storage rather than the synced settings — see `getControlValue`.
-        name: t('recall.show_in_book'),
+        name: t('reading_page.show_note_icons'),
+        desc: t('reading_page.show_note_icons_desc'),
+        control: { type: 'toggle', key: NOTE_ICONS_SHOWN_CONTROL },
+      },
+      {
+        // The switch the Recall list tab's checkbox and the command flip, kept on this device in the same way.
+        name: t('reading_page.show_recall'),
         desc: t('reading_page.show_recall_desc'),
         control: { type: 'toggle', key: RECALL_SHOWN_CONTROL },
       },

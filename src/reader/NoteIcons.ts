@@ -3,6 +3,7 @@
 // the toggle that shows or hides them, and the space the book gives up for the strip. The placement arithmetic is
 // note-icon-place.ts's.
 
+import type { App } from 'obsidian';
 import { t } from '../i18n';
 import type { Note } from '../progress';
 import { setSvgIcon } from '../ui-utils';
@@ -15,6 +16,22 @@ const NOTE_ICON_MARGIN = 36; // px — width of the note icons column
 const NAV_BTN_WIDTH = 50; // px — width of the right nav button area
 
 /** What the icons need of the reader view. */
+/** Where the switch is kept, on this device. */
+const NOTES_VISIBLE_KEY = 'orbis-notes-visible';
+/** Told to every open book when the switch changes, from its toolbar button, the command or the setting. */
+export const NOTE_ICONS_SHOWN_EVENT = 'orbis-reader:note-icons-shown';
+
+/** Are the note icons shown, on this device? On until the reader turns them off. */
+export function noteIconsShown(app: App): boolean {
+  return ((app.loadLocalStorage(NOTES_VISIBLE_KEY) as string | null) ?? 'true') === 'true';
+}
+
+/** Show or hide the note icons, and tell every open book. */
+export function setNoteIconsShown(app: App, on: boolean): void {
+  app.saveLocalStorage(NOTES_VISIBLE_KEY, String(on));
+  app.workspace.trigger(NOTE_ICONS_SHOWN_EVENT, on);
+}
+
 export interface NoteIconsHost {
   applyHostBg(): void;
   reloadAdjacentSections(): void;
@@ -42,7 +59,7 @@ export class NoteIcons {
     /** Open a note, for its icon. */
     private readonly open: (note: Note) => void
   ) {
-    this.visible = ((ctx.app.loadLocalStorage('orbis-notes-visible') as string | null) ?? 'true') === 'true';
+    this.visible = noteIconsShown(ctx.app);
   }
 
   /** The note-icons toggle button, for visibility toggling by the toolbar. */
@@ -160,9 +177,15 @@ export class NoteIcons {
     this.host.applyHostBg();
   }
 
+  /** The toolbar button and the command: the switch, for every open book on this device. */
   toggle(): void {
-    this.visible = !this.visible;
-    this.ctx.app.saveLocalStorage('orbis-notes-visible', String(this.visible));
+    setNoteIconsShown(this.ctx.app, !this.visible);
+  }
+
+  /** The switch changed, here, in another book, or in settings. */
+  setVisible(on: boolean): void {
+    if (on === this.visible) return;
+    this.visible = on;
     this.applyVisibility();
     // Let foliate reflow at the new width
     this.host.reloadAdjacentSections();

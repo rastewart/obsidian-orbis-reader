@@ -78,8 +78,8 @@ Appearance
    live preview
 
 Reading behavior
-   turn pages with the keyboard · flash book text for results · link preview
-   show recall entries in the book (this device) · confirm before deleting notes
+   turn pages with the keyboard · show page arrows · link preview · flash book text for results
+   show note icons (this device) · show recall entries (this device) · confirm before deleting notes
    ── Reading progress indicator ──   the switch and the six modes, one group
    ── Opening a book ──               how the book opens · open with
    └ Read in Orbis Reader ........... its own opening settings · type for new books
@@ -150,8 +150,14 @@ question about how careful a tap should be rather than about the marks you curat
 **Recall list is a page of its own, after Look-up**, decided 2026-12-05. Recall list entries are made from Look-up,
 but reviewing them is a different activity from looking a word up, and its settings (the review choices, the card
 types, and later the review schedule and saved sets) would have made Look-up long and mixed the dictionary with
-reviewing. **Show recall entries in the book** is on Reading behavior instead, beside the other things the page shows
-while you read, and stays on each device.
+reviewing. **Show recall entries** is on Reading behavior instead, beside the other things the page shows while you read, and
+stays on each device.
+
+**Reading behavior's rows are in families**, decided 2026-12-05: turning the page (the keys, the arrows), going
+somewhere in the book (a link's preview, the flash where you land), what is drawn over the text (the note icons, the
+recall entries), then the guard on deleting a note, beside the note icons. **Show note icons** was added then. The
+toolbar button and the command had been the only way to it. It is the same switch, on this device, and like the
+recall entries it tells every open book (`setNoteIconsShown`), where the button had changed only the book it was in.
 
 **There is no Notes page and no Export page.** An Export page would answer *what do I do with what I wrote* and
 *what format do I want this book in* from one list, and Reading records answers neither, being a standing

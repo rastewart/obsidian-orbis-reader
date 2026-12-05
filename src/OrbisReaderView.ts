@@ -8,7 +8,7 @@ import {
 import { Overlayer } from 'foliate-js/overlayer.js';
 // Static imports force esbuild to bundle foliate-js into main.js.
 import * as FoliateViewMod from 'foliate-js/view.js';
-import { App, FileView, Menu, Notice, normalizePath, Platform, TFile, WorkspaceLeaf } from 'obsidian';
+import { App, type EventRef, FileView, Menu, Notice, normalizePath, Platform, TFile, WorkspaceLeaf } from 'obsidian';
 import { AnnotationCleanupModal, removedMessage, repairedMessage } from './AnnotationCleanupModal';
 import { openAnnotationPresets } from './AnnotationPresetsModal';
 import {
@@ -112,6 +112,7 @@ import { locAtCfi, locStartsOf } from './reader/loc-lookup';
 import { LookupController } from './reader/lookup/LookupController';
 import { metadataText } from './reader/metadata-text';
 import { NavSuppressor } from './reader/NavSuppressor';
+import { NOTE_ICONS_SHOWN_EVENT } from './reader/NoteIcons';
 import { NotesExporter } from './reader/NotesExporter';
 import { watchBookChanges } from './reader/orbis-file-watch';
 import type { PanelsHost } from './reader/PanelsHost';
@@ -4716,6 +4717,12 @@ export class OrbisReaderView
     // And everything else that can move an Obsidian theme's note colors: another theme, a theme's own options, a
     // snippet. Only a book matching Obsidian's theme moves with them — `refreshTheme` compares before it repaints.
     this.registerEvent(this.app.workspace.on('css-change', () => this.refreshTheme('Obsidian styles changed')));
+    // The note icons' switch, changed in this book, another, or in settings.
+    // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
+    const noteIconsRef: EventRef = this.app.workspace.on(NOTE_ICONS_SHOWN_EVENT, (on: boolean) =>
+      this.annot.noteIcons.setVisible(on)
+    );
+    this.registerEvent(noteIconsRef);
 
     // Listen for device-specific setting changes dispatched by the settings tab.
     const onStorage = (key: string, newValue: string | null) => {
