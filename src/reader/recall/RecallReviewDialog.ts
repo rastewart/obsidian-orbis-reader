@@ -57,7 +57,7 @@ const RESULT_LABELS: Record<RecallResult, Parameters<typeof t>[0]> = {
   easy: 'recall.review_easy',
 };
 
-/** What each card asks, above its front. */
+/** What kind of card it is, under how far through the review is. */
 const PROMPTS: Record<RecallCard, Parameters<typeof t>[0]> = {
   meaning: 'recall.prompt_meaning',
   reverse: 'recall.prompt_reverse',
@@ -310,13 +310,26 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       paintStart(true);
       return;
     }
-    // How far through, then when the entry was last reviewed and how often it comes back, a line each.
-    top.createDiv({ text: t('recall.review_progress', { n: String(index + 1), total: String(cards.length) }) });
+    // How far through, with End review beside it, and what kind of card it is under them. On the right, when the entry
+    // was last reviewed and how often it comes back, a line each.
+    const where = top.createDiv();
+    const progress = where.createDiv({ cls: 'orbis-recall-review-progress' });
+    progress.createSpan({ text: t('recall.review_progress', { n: String(index + 1), total: String(cards.length) }) });
+    // **End review**: back to the start page, keeping what was answered, as the end of the last card does.
+    const end = progress.createEl('button', {
+      cls: 'orbis-recall-link',
+      text: t('recall.review_end'),
+      attr: { type: 'button' },
+    });
+    end.addEventListener('click', () => {
+      keep();
+      paintStart(true);
+    });
+    where.createDiv({ cls: 'orbis-recall-review-kind', text: t(PROMPTS[current.card]) });
     const status = top.createDiv({ cls: 'orbis-recall-review-status' });
     for (const line of statusLines(current.status)) status.createDiv({ text: line });
     // The card in the middle of the space, the front and then the back below it once turned.
     const card = box.createDiv({ cls: 'orbis-recall-card' }).createDiv({ cls: 'orbis-recall-card-inner' });
-    card.createDiv({ cls: 'orbis-recall-prompt', text: t(PROMPTS[current.card]) });
     front(card.createDiv({ cls: 'orbis-recall-card-front' }), current);
     if (turned) back(card.createDiv({ cls: 'orbis-recall-card-back' }), current);
 
@@ -331,17 +344,18 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       deps.showInBook(current.entry.source.cfiRange);
     });
 
+    // Skip the rightmost, after Show answer, and after the answers once the card is turned.
     if (!turned) {
-      skipButton(footer);
       const turn = actionButton(footer, { label: t('recall.review_show_answer'), cta: true, onClick: turnCard });
       turn.setAttribute('aria-keyshortcuts', 'Space');
+      skipButton(footer);
       focusLater(turn);
       return;
     }
     /**
      * The answers, from Forgot on the left to Easy on the right, and under each when it brings the entry back, so each
-     * reads as a choice of when to see the card again. A row of four, with **Skip** and **Next review** before them,
-     * or two and two on a phone, each time under its button, and Skip below (styles.css).
+     * reads as a choice of when to see the card again. A row of four, with **Next review** before them and **Skip**
+     * after, or two and two on a phone, each time under its button, and Skip below (styles.css).
      */
     const grid = footer.createDiv({ cls: 'orbis-recall-answers' });
     grid.createDiv({ cls: 'orbis-recall-answers-label', text: t('recall.next_review') });

@@ -533,7 +533,7 @@ export const recallTests: E2eTest[] = [
       // The passage first, as it was made first: its question, then the passage once turned.
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
       expect(
-        question.includes('Recall the passage.') &&
+        question.includes('Passage recall') &&
           question.includes('Last review: Never') &&
           question.includes('Review frequency: Daily') &&
           question.includes('What did Esker paint?') &&
@@ -557,7 +557,7 @@ export const recallTests: E2eTest[] = [
       // The word's Meaning card, turned and answered from the keyboard.
       const meaning = await page.run(dialogLinesUntil, '^2 of 2$', 3000);
       expect(
-        meaning.includes('What does it mean?') && meaning.includes('weathered'),
+        meaning.includes('Definition') && meaning.includes('weathered'),
         `the second card showed ${JSON.stringify(meaning)}`
       );
       await page.run(keyInDialog, ' ');
@@ -601,7 +601,7 @@ export const recallTests: E2eTest[] = [
       expect(await page.run(pressInDialog, 'Start'), 'no Start in the Choose list');
       const chosen = await page.run(dialogLinesUntil, '^1 of 1$', 3000);
       // The word's next card in turn, after the Meaning card it was answered on: Blank, from its sentence.
-      expect(chosen.includes('What goes in the gap?'), `the chosen review showed ${JSON.stringify(chosen)}`);
+      expect(chosen.includes('Fill in the blank'), `the chosen review showed ${JSON.stringify(chosen)}`);
       expect(await page.run(pressInDialog, 'Skip'), 'no Skip on the card');
       const skipped = await page.run(dialogLinesUntil, '^Review finished$', 3000);
       expect(
@@ -616,6 +616,14 @@ export const recallTests: E2eTest[] = [
         again.includes('✓ weathered · Due tomorrow') && again.filter((r) => r.startsWith('✓')).length === 1,
         `Choose did not remember the word: ${JSON.stringify(again)}`
       );
+      // End review, partway through All entries, goes back to the start page.
+      expect(await page.run(pressInDialog, 'Back'), 'no Back in the Choose list');
+      await page.run(dialogLinesUntil, '^All entries$', 3000);
+      await page.run(pressChoice, 'All entries');
+      await page.run(dialogLinesUntil, 'of 2', 3000);
+      expect(await page.run(pressInDialog, 'End review'), 'no End review on the card');
+      const ended = await page.run(dialogLinesUntil, '^Review finished$', 3000);
+      expect(ended.includes('All entries'), `End review showed ${JSON.stringify(ended)}`);
       expect(await page.run(closeDialog), 'no × on the review');
       // Skip saved nothing: still the two answers, after waiting a moment for a third.
       const kept = await page.run(savedReviews, `${folder}/annotation-workhorse.epub.recall.json`, 3, 1500);

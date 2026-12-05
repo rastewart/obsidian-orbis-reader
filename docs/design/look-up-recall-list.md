@@ -746,8 +746,9 @@ for [Open questions](#open-questions) 2 and 3. The view across books is step 7. 
 - **Blank is offered for a word or phrase**, whose back is its definitions. A passage is reviewed by its question.
 - **A Reverse card's front takes the entry's own words out of its definitions**, as `___`, since Webster's examples
   often quote the word.
-- **Above each front, a line says what the card asks**: *What does it mean?*, *Which word or phrase is this?*, *What
-  goes in the gap?* or *Recall the passage.*, with how far through the review is.
+- **Under how far through the review is, a line names the kind of card**: *Definition*, *Word from definition*,
+  *Fill in the blank* or *Passage recall*. Renamed, and moved from above the front, 2026-12-05. The first build
+  asked a question above each front, as *What does it mean?*. *Word from definition* and *Passage recall* are for now.
 - **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. The first
   build disabled it when none were. Step 2 made it always available.
 
@@ -809,12 +810,13 @@ dialog on a start page with three choices:
   entry added is not put in it.
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
-- **Skip moves to the next card without an answer.** It is beside **Show answer**, and beside the answers once the
-  card is turned. On a computer it is in the first column, above **Next review**. On a phone it is below the answers,
-  across both columns. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
+- **Skip moves to the next card without an answer.** It is the rightmost button, after **Show answer**, and after
+  **Easy** once the card is turned, decided 2026-12-05. On a phone it is below the answers, across both columns. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
   practises without changing the schedule. It has no key yet.
 - **The start page comes back at the end of a review**, with a line saying how many were answered, so the reader can go
-  straight into another. The answers are saved then, and its counts include them. Its × closes the review. Decided 2026-12-04, for now. An entry answered **Forgot** is not
+  straight into another. The answers are saved then, and its counts include them.
+- **End review**, a link beside how far through the review is, goes back to the start page before the last card,
+  keeping what was answered. Added 2026-12-05. Its × closes the review. Decided 2026-12-04, for now. An entry answered **Forgot** is not
   shown again in the same review.
 - **Review this book's recall list** opens the same start page, and is offered whenever the book has an entry with a
   card.

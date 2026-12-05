@@ -6962,6 +6962,17 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-review-status {
   text-align: end;
 }
+/* How far through, with End review beside it, over what kind of card it is. */
+.orbis-recall-review-progress {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.orbis-recall-review-kind {
+  margin-top: 4px;
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
 /* The card fills what is left and sits in the middle of it. `margin: auto` rather than centering the column, which
    would cut off the top of a card taller than the space instead of letting it scroll. */
 .orbis-recall-card {
@@ -6975,11 +6986,6 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   gap: 16px;
   margin: auto 0;
   padding: 8px 4px;
-}
-.orbis-recall-prompt {
-  margin-bottom: -6px;
-  font-size: var(--font-ui-medium);
-  color: var(--text-muted);
 }
 .orbis-recall-card-back {
   padding-top: 16px;
@@ -7130,7 +7136,7 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-answers {
   flex: 1 1 100%;
   display: grid;
-  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
   gap: 8px;
 }
 .orbis-recall-answer-cell {
@@ -7155,11 +7161,10 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   padding-right: 4px;
   white-space: nowrap;
 }
-/* Skip, in the first column above Next review, as tall as the answers. It shares the column's one cell with the label,
-   one at its top and the other at its foot. */
+/* Skip, the rightmost, in a column of its own after Easy, as tall as the answers. */
 .orbis-recall-answers .orbis-recall-skip:not(#orbis#important) {
   grid-row: 1;
-  grid-column: 1;
+  grid-column: -2;
   align-self: start;
   min-height: 44px;
 }
