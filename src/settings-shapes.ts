@@ -33,6 +33,8 @@ const LISTS: Record<string, Shape> = {
   pronunciations: { strings: ['word'], optionalStrings: ['id', 'say'] },
   lookupSections: { strings: ['id'] },
   lookupWebDestinations: { strings: ['id', 'url'] },
+  recallCards: { strings: ['id'] },
+  recallReviewChoices: { strings: ['id'] },
   bookSources: { strings: ['id', 'url'] },
   libraryCollections: { strings: ['id'] },
   libraryFields: { strings: ['key'] },

@@ -94,6 +94,10 @@ export const SHARED_SETTINGS_KEYS = [
   // by device.
   'lookupSections',
   'lookupWebDestinations',
+  // The recall list's review: which kinds of card it takes turns with, and which choices its start page offers. For
+  // every book, and the reader's choice, as the look-up sections are.
+  'recallCards',
+  'recallReviewChoices',
   // The reader themes: every one but the two that match Obsidian, in order, each with its switch, and the reader's own
   // whole — the theme list's vocabulary, as the destinations are the popup's. A display style that travels names one,
   // and the list it is chosen from should be the same list everywhere.

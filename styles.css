@@ -7203,6 +7203,17 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   margin-top: 8px;
   text-align: center;
 }
+/* The key that presses a button, after its name, on a computer only (RecallReviewDialog.ts). Quiet, as a keycap. */
+.orbis-recall-review-popup button[data-orbis-key]::after {
+  content: attr(data-orbis-key);
+  margin-left: 8px;
+  padding: 0 5px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-normal);
+  opacity: 0.6;
+}
 /* On a phone, two and two, each time under its button, with Next review above them all. */
 .is-phone .orbis-recall-answers {
   grid-template-columns: 1fr 1fr;

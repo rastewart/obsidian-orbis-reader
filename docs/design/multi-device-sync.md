@@ -70,6 +70,7 @@ does not, however much it looks like a setting.
 | Export defaults: book export, Marks → PDF, note-to-EPUB | Reading behavior: page-turn keys, flash navigation, link preview |
 | The pronunciation glossary | Book sources' consent switch and their credentials |
 | Look-up sections and web destinations | Voice preferences (`voicePrefs`) |
+| The recall list's card types and review choices | |
 | **Where things are written, and whether they are written at all** | Recording/generation config (`localStorage`) |
 | | The Piper cache and downloaded voices |
 | | Debug flags, panel state, the device id and name |

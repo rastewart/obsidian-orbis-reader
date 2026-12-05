@@ -357,6 +357,14 @@ function reviewAnswers(press?: string): string[] {
   return answers;
 }
 
+/** The keys shown on the buttons of the dialog on top, as `Skip=S`, in their order. */
+function keyHints(): string[] {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  return Array.from(popups[popups.length - 1]?.querySelectorAll<HTMLElement>('button[data-orbis-key]') ?? []).map(
+    (b) => `${(b.textContent ?? '').trim()}=${b.getAttribute('data-orbis-key') ?? ''}`
+  );
+}
+
 /** Presses `key` in the dialog on top, on the dialog rather than a button in it. */
 function keyInDialog(key: string): void {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -590,6 +598,11 @@ export const recallTests: E2eTest[] = [
         `the first card showed ${JSON.stringify(question)}`
       );
       expect(await page.run(pressInDialog, 'Show answer'), 'no Show answer');
+      const turnedHints = await page.run(keyHints);
+      expect(
+        JSON.stringify(turnedHints) === JSON.stringify(['Forgot=1', 'Hard=2', 'Got it=3', 'Easy=4', 'Skip=S']),
+        `the turned card's keys were ${JSON.stringify(turnedHints)}`
+      );
       const passageBack = await page.run(dialogLinesUntil, '^In Marrowgate the kitchen', 3000);
       expect(
         passageBack.some((l) => l.startsWith('In Marrowgate the kitchen')) && passageBack.includes('Next review'),
@@ -655,7 +668,13 @@ export const recallTests: E2eTest[] = [
       const chosen = await page.run(dialogLinesUntil, '^1 of 1$', 3000);
       // The word's next card in turn, after the Meaning card it was answered on: Blank, from its sentence.
       expect(chosen.includes('Fill in the blank'), `the chosen review showed ${JSON.stringify(chosen)}`);
-      expect(await page.run(pressInDialog, 'Skip'), 'no Skip on the card');
+      // On a computer each button shows its key. S skips, as the Skip button does.
+      const hints = await page.run(keyHints);
+      expect(
+        JSON.stringify(hints) === JSON.stringify(['Show answer=Space', 'Skip=S']),
+        `the card's keys were ${JSON.stringify(hints)}`
+      );
+      await page.run(keyInDialog, 's');
       const skipped = await page.run(dialogLinesUntil, '^Review finished$', 3000);
       expect(
         !skipped.some((l) => l.startsWith('You reviewed')),
@@ -703,11 +722,14 @@ export const recallTests: E2eTest[] = [
         straight.includes('Word from definition') && !straight.includes('Choose'),
         `with one choice, Review showed ${JSON.stringify(straight)}`
       );
-      // Show in context opens the paragraph over the card, and closing it goes back to the card.
+      // Show in context opens the paragraph over the card, with nothing that leaves for the book, and closing it goes
+      // back to the card.
       expect(await page.run(pressInDialog, 'Show in context'), 'no Show in context on the card');
       const context = await page.run(dialogLinesUntil, 'weathered', 5000);
       expect(
-        context.includes('In context') && context.some((l) => l.includes('weathered')),
+        context.includes('In context') &&
+          context.some((l) => l.includes('weathered')) &&
+          !context.includes('Go to book'),
         `Show in context showed ${JSON.stringify(context)}`
       );
       expect(await page.run(closeDialog), 'no × on the context');

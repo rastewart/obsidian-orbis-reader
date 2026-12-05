@@ -39,6 +39,16 @@ describe('pickShared', () => {
       expect(picked[key], key).toBeUndefined();
   });
 
+  it("carries the recall list's card types and review choices", () => {
+    const from = fresh();
+    from.recallCards = [{ id: 'blank', visible: false }];
+    from.recallReviewChoices = [{ id: 'due', visible: false }];
+    const to = fresh();
+    expect(applyShared(to, pickShared(from)).sort()).toEqual(['recallCards', 'recallReviewChoices']);
+    expect(to.recallCards).toEqual([{ id: 'blank', visible: false }]);
+    expect(to.recallReviewChoices).toEqual([{ id: 'due', visible: false }]);
+  });
+
   it('leaves out a key this device does not hold, rather than publishing undefined', () => {
     const s = fresh();
     delete s.librarySetupDone;

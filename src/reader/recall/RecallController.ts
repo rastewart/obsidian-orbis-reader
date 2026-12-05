@@ -240,7 +240,7 @@ export class RecallController implements RecallAccess {
       },
       remove: (entry) => this.confirmDelete(entry),
       due: this.dueCount(),
-      review: () => void this.review(pane.navigated),
+      review: () => void this.review(),
       toc: this.host.tocItems ?? [],
       shown: recallShown(this.ctx.app),
       setShown: (on) => setRecallShown(this.ctx.app, on),
@@ -269,11 +269,10 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * **Review**: a dialog over the book, opening on the start page, **Due now**, **All entries** or **Choose**. The
-   * answers are saved at the end of each review, or when it is closed. `navigated` closes the Navigator after **Show in
-   * book**.
+   * **Review**: a dialog over the book, opening on the start page, **Due today**, **All entries** or **Choose**. The
+   * answers are saved at the end of each review, or when it is closed.
    */
-  async review(navigated?: () => void): Promise<void> {
+  async review(): Promise<void> {
     const open = await this.current();
     if (!open) return;
     const { book, state } = open;
@@ -304,10 +303,6 @@ export class RecallController implements RecallAccess {
       },
       setChosen: (ids) => this.ctx.app.saveLocalStorage(chosenKey, JSON.stringify(ids)),
       context: (cfi) => this.contextOf(cfi),
-      showInBook: (cfi) => {
-        this.showInBook(cfi);
-        navigated?.();
-      },
     });
   }
 

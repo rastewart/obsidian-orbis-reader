@@ -296,7 +296,8 @@ What the list gives:
   showing it gives nothing away.
 - **More Blank cards.** The Blank card can use any sentence the entry appears in, not only the one it was saved from
   (see [Reviewing](#reviewing)).
-- **No spoilers in review.** Cards use only sentences before the reading position.
+- **No spoilers in review.** A card uses only sentences before the place the entry was saved, unless the reader says
+  the whole book may be used (see [Cards](#cards)).
 - **A start on a bigger idea.** Finding any selection elsewhere in the book from Look-up is on the
   [Roadmap](roadmap.md), with its own questions about spoilers. For anything in the recall list, this list already
   has the answer.
@@ -570,7 +571,9 @@ summarized, is a check for the build (see [To check while building](#to-check-wh
 ## Finding the recall list
 
 **A Recall list tab in the Navigator**, for the open book, is where the reader finds what they have added. At the top
-is a **Review** button, which starts a review of the book's due entries. Below it are the book's entries:
+is the switch for showing entries in the book, then a **Review** button with how many entries are due beside it. Review
+opens the review's start page (see [Reviewing when the reader likes](#reviewing-when-the-reader-likes)). Below them are
+the book's entries:
 
 - **In two sections, Words and phrases and Passages**, each collapsible with a count, as the Annotations tab's
   Bookmarks, Passage selections and Notes are. A word is reviewed by its definition and a passage by its question, so
@@ -597,8 +600,10 @@ is a **Review** button, which starts a review of the book's due entries. Below i
 The tab is drawn by `RecallListPane.ts` and driven by `RecallController`, which redraws it whenever the list changes
 while it is showing, here or on another device.
 
-**A Recall list view across books**, opened by the command **Review recall list**, in the main window as the Library
-is. It lists every book's entries, can be filtered by book, and reviews the due entries of all of them.
+**A Recall list view across books** is not built. It is to be designed before it is built, decided 2026-12-05, since
+it touches Choice's wrong answers, saved sets and where a review across books starts. The first idea was a view
+opened by a command **Review recall list**, in the main window as the Library is, listing every book's entries,
+filtered by book, reviewing the due entries of all of them.
 
 From the book, the Look-up button opens an entry that is already in the list, and the command **Open Recall list
 tab** opens the tab.
@@ -731,31 +736,29 @@ a copy kept in the synced files.
 **A review starts** from the Recall list tab or the Recall list view (see
 [Finding the recall list](#finding-the-recall-list)).
 
-**Built for one book, with four of the five cards**, decided 2026-12-04. **Meaning**, **Reverse** and **Question**,
-and **Blank** from the sentence saved with the entry. **Choice**, and **Blank** from the book's other sentences, wait
-for [Open questions](#open-questions) 2 and 3. The view across books is step 7. The cards are worked out in
-`src/recall/cards.ts`, and the review is `RecallReviewDialog.ts`:
+**Built for one book**, with **Meaning**, **Reverse**, **Question**, and **Blank** from the sentence saved with the
+entry. **Blank** from the book's other sentences, **Choice**, and a **Hidden words** card for a passage were decided
+2026-12-05 and are being built (see [Cards](#cards)). A review across books waits for a design of its own. The cards
+are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.ts`:
 
-- **A dialog over the book**, as the entry view is. The first build's **Show in book** closed it on the sentence.
-  **Show in context** replaced it, 2026-12-05. It ends above the
-  bottom fifth of a phone's screen, as the entry view does, but a click outside does not close it, since a stray tap
-  would end the review. Its × and Escape do, keeping what was answered.
-- **Every entry due, once each.** An entry never reviewed is due at once. The longest overdue come first, then the
-  rest in the order they were made. An entry answered **Again** is not shown again in the same review. Step 2 added
-  **All entries** and **Choose** beside it.
-- **The cards take turns in this order**: **Meaning**, **Blank** when the saved sentence makes one, **Reverse**, then
-  **Question**. Each review shows the card after the one the entry's last review showed.
+- **A dialog over the book**, as the entry view is, and nothing in it leaves for the book. On a computer, a card in
+  landscape. On a phone, the whole screen. A click outside does not close it, since a stray tap would end the review.
+  Its × and Escape do, keeping what was answered.
+- **It opens on a start page**: **Due today**, **All entries** or **Choose** (see
+  [Reviewing when the reader likes](#reviewing-when-the-reader-likes)). An entry never reviewed is due at once. An
+  entry answered **Forgot** is not shown again in the same review.
+- **The cards take turns in this order**: **Meaning**, **Blank** when a sentence makes one, **Reverse**, then
+  **Question**. Each review shows the card after the one the entry's last review showed, among the kinds the
+  settings and the entry allow (see [Choosing the cards and the choices](#choosing-the-cards-and-the-choices)).
 - **Blank is offered for a word or phrase**, whose back is its definitions. A passage is reviewed by its question.
 - **A Reverse card's front takes the entry's own words out of its definitions**, as `___`, since Webster's examples
   often quote the word.
 - **Under how far through the review is, a line names the kind of card**: *Definition*, *Word from definition*,
   *Fill in the blank* or *Passage recall*. Renamed, and moved from above the front, 2026-12-05. The first build
-  asked a question above each front, as *What does it mean?*. *Word from definition* and *Passage recall* are for now.
-- **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. The first
-  build disabled it when none were. Step 2 made it always available.
-
-[Reviewing when the reader likes](#reviewing-when-the-reader-likes) changes several of these, and is being built in
-steps.
+  asked a question above each front, as *What does it mean?*. The names are kept for now, decided 2026-12-05.
+- **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. It is never
+  disabled, since a review can be of every entry or of the ones chosen. The first build disabled it when none were
+  due.
 
 ### Reviewing when the reader likes
 
@@ -767,7 +770,8 @@ larger card, the answers' names with the next review under each, the status in w
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
 they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
 lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
-the start page coming back at the end of a review were decided the same day.
+the start page coming back at the end of a review were decided the same day. The **Review schedule** setting is held
+back for now, decided 2026-12-05.
 
 **Why a schedule at all.** The ideas behind spaced review are well established, and the exact gaps are not.
 
@@ -814,12 +818,15 @@ dialog on a start page with three choices:
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
 - **Skip moves to the next card without an answer.** It is the rightmost button, after **Show answer**, and after
   **Easy** once the card is turned, decided 2026-12-05. On a phone it is below the answers, across both columns. Nothing is recorded, so the entry's box and when it is due do not change. It is how a reader
-  practises without changing the schedule. It has no key yet.
+  practises without changing the schedule. The key S skips, decided 2026-12-05.
 - **The start page comes back at the end of a review**, with a line saying how many were answered, so the reader can go
   straight into another. The answers are saved then, and its counts include them.
 - **End review**, a link beside how far through the review is, goes back to the start page before the last card,
-  keeping what was answered. Added 2026-12-05. Its × closes the review. Decided 2026-12-04, for now. An entry answered **Forgot** is not
-  shown again in the same review.
+  keeping what was answered. Added 2026-12-05. The dialog's × closes the review.
+- **An entry answered Forgot is not shown again in the same review**, decided 2026-12-04, for now. It comes back the
+  next day.
+- **The kind of card takes its turn whatever the answer.** Showing the same kind again after **Forgot** until it is
+  answered right was considered and deferred, 2026-12-05. **Forgot** already brings the entry back the next day.
 - **Review this book's recall list** opens the same start page, and is offered whenever the book has an entry with a
   card.
 
@@ -877,7 +884,8 @@ recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not 
   the page's colors as the link preview's text is. The paragraph is read from its chapter as a document of its own
   (`entry-context.ts`), so it is found whichever chapter is on screen, and is cut about 600 characters each side of the
   words. Until it is read, and if it cannot be, the sentence saved with the entry is shown. Closing it goes back to
-  the card. **Go to book** in it ends the review there, keeping what was answered.
+  the card. It had a **Go to book** button, which ended the review there. It was removed, 2026-12-05, so nothing in
+  a review leaves it.
 
 | Answer | The box | Comes back after |
 |---|---|---|
@@ -926,15 +934,19 @@ devices as the look-up sections are. It applies to every book.
   question, a sentence or a definition is at least the size the book is read at. The answers stay at the bottom.
 - **A long card scrolls**, between the top line and the answers, which stay where they are.
 
-**Cards**, all from what the entry already holds, with no AI:
+### Cards
 
-| Card | Front | Back | Offered when |
-|---|---|---|---|
-| **Meaning** | The entry | The checked senses and the reader's own definition | It is a word or phrase with either |
-| **Reverse** | The checked senses and the reader's own definition | The entry | It is a word or phrase with either |
-| **Blank** | A sentence the entry appears in, with its words replaced by a gap | The sentence whole, then the senses | A sentence before the reading position has the entry's words as at most about half of it |
-| **Choice** | The entry and four meanings, one of them right | Right or wrong, then the senses | It has senses, and the book has at least four entries with senses |
-| **Question** | The reader's question | The entry, then the reader's own text | It has a question, which only a passage is given |
+All from what the entry already holds, with no AI. **Meaning**, **Reverse**, **Question**, and **Blank** from the
+sentence saved with the entry are built. The rest were decided 2026-12-05 and are being built.
+
+| Card | Shown as | Front | Back | Offered when |
+|---|---|---|---|---|
+| **Meaning** | *Definition* | The entry | The checked senses and the reader's own definition | It is a word or phrase with either |
+| **Reverse** | *Word from definition* | The checked senses and the reader's own definition | The entry | It is a word or phrase with either |
+| **Blank** | *Fill in the blank* | A sentence the entry appears in, with its words replaced by a gap | The sentence whole, then the senses | One of the sentences it may use has the entry's words as at most about half of it |
+| **Choice** | *Multiple choice* | The entry and four meanings, one of them right | Right or wrong, then the senses | It has a definition, and the book has at least three other entries with one |
+| **Question** | *Passage recall* | The reader's question | The passage, then the reader's own text | It has a question, which only a passage is given |
+| **Hidden words** | *Hidden words* | The passage with the words the reader chose as gaps | The passage whole, those words marked, then the reader's own text | It is a passage with words chosen to hide |
 
 - **The Blank card is the best of them.** It asks about the words in a sentence from the book, and it costs the
   reader nothing to make:
@@ -944,24 +956,41 @@ devices as the look-up sections are. It applies to every book.
   It needs enough of the sentence left to be a clue. If the entry is the whole sentence, the card is a gap and asks
   nothing, and if it is most of the sentence, the two or three words left are too few to suggest the answer. So a
   sentence is used when the entry's words are at most about half of its words.
-- **Which sentence.** The first Blank card for an entry uses the sentence saved with it. Later ones take the
-  other sentences it appears in, in turn (see [Every place it appears](#every-place-it-appears)), but only those
-  before the reading position, so a card never shows a part of the book the reader has not reached.
+- **Which sentence**, decided 2026-12-05. **One card, Fill in the blank**, takes turns through the sentences it may
+  use, one more each time it is answered. Skip does not move it on. They are, in this order:
+  1. The sentence saved with the entry.
+  2. Sentences the reader added. **Add this sentence** is in the entry view, opened from Look-up's **Recall entry**
+     button on the same word somewhere else in the book. The editor lists them, each with × to take it off.
+  3. The other sentences the search found (see [Every place it appears](#every-place-it-appears)) **before the
+     place the entry was saved**. In a book read from the start, the reader has passed them.
+  4. With **Fill in the blank: sentences from anywhere in this book** on, the rest of them too. It is a choice for
+     each book, on the review start page and kept with the book's recall list, for a book read again or one where
+     nothing can be spoiled. Off at first.
+- **Why not how far the reader has read.** Orbis does not keep the furthest point reached, and the current place
+  jumps with searches and links. Keeping, for each entry, the sentences that were on screen was considered: it would
+  count pages reached through search results, and miss an entry added near the start of a book read well past it.
+  It may come later if the four sources above prove too few.
+- **Until the book has been searched** for the entry, only the sentences in 1 and 2 are used.
 - **The gap hides the words as they are in that sentence**, not the entry's text. An entry changed to *to run out of*
   from a selection of *ran out of* hides *ran out of* in the sentence saved with it. In another sentence, it hides
-  the words found there.
-- The wrong meanings on a **Choice** card come from other entries, from the same book first.
-- On a **Meaning**, **Reverse**, **Blank** or **Question** card, the reader turns the card and answers **Again**,
-  **Hard**, **Good** or **Easy**. A **Choice** card is marked by Orbis. Right counts as **Good** and wrong as
-  **Again**.
+  the words the search found there, so *ran* for an entry *run*.
+- **Show in context** shows the paragraph around the sentence on the card.
+- **Choice**, decided 2026-12-05. Its three wrong meanings are other entries' first definitions, from the same book,
+  of the same part of speech where there are enough, each with its own entry's words taken out, as a Reverse card's
+  front has. Borrowing from other books waits for the design across books. The reader picks one, and Orbis marks it
+  right or wrong and shows the right one. Then the four answers, as on any card, with **Got it** focused after a
+  right pick and **Forgot** after a wrong one. The keys 1 to 4 pick, then answer.
+- **Hidden words**, decided 2026-12-05. A second card for a passage, beside **Passage recall**. In the editor, under
+  the passage, **Words to hide** shows its words, and a tap hides or shows one. Words hidden side by side are one
+  gap. Kept as the words' places in the passage, so changing the passage's text clears them, and the editor says
+  so. A passage with words hidden and no question is reviewed. It is the Spaced Repetition plugin's
+  `==hidden words==`.
 - Each review picks one card for an entry, in turn, from the cards it can make.
 - Every card has **Show in context**, which shows the book's paragraph around the entry over the card.
-- **From the keyboard**, Space turns the card, and 1 to 4 answer. A screen reader announces the front, the back and
-  the answer. See [Accessibility](accessibility.md) and [Reading with the keyboard](keyboard.md).
-
-**Later, a hidden-words card for a passage.** In the editor, the reader marks words in the passage to hide, and the
-card shows the passage with those words as gaps. It is the Spaced Repetition plugin's `==hidden words==`. It is not
-in the first version, since the **Question** field already gives a passage a card.
+- **From the keyboard**, Space turns the card, 1 to 4 answer, and S skips. On a computer, each button shows its key
+  after its name, decided 2026-12-05. A phone has no keys, so it shows none. No other keys, decided the same day. A
+  screen reader announces the front, the back and the answer, and each button's key from its `aria-keyshortcuts`.
+  See [Accessibility](accessibility.md) and [Reading with the keyboard](keyboard.md).
 
 ---
 
@@ -1001,12 +1030,15 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Review choices | Recall list settings | **Due today**, **All entries** and **Choose** all on | Yes |
 | Card types | Recall list settings | **Definition**, **Fill in the blank** and **Word from definition** all on | Yes |
+| Fill in the blank: sentences from anywhere in this book (being built) | The review's start page, for each book | Off | Yes, with the book's recall list |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
-There is no per-book setting. See [Not adding automatically](#not-adding-automatically).
+The one setting for each book is where **Fill in the blank** takes its sentences from, kept in the book's
+`recallSettings` record (see [Cards](#cards)). Adding automatically is not offered (see
+[Not adding automatically](#not-adding-automatically)).
 
 **Review schedule** is proposed (see [Reviewing when the reader likes](#reviewing-when-the-reader-likes)), a reader
-having asked for a choice of gaps and for none. The cards stay fixed.
+having asked for a choice of gaps and for none, and held back for now, 2026-12-05.
 
 ---
 
@@ -1018,7 +1050,6 @@ having asked for a choice of gaps and for none. The cards stay fixed.
 | **Open Recall list tab** | A book is open |
 | **Toggle recall entries in the book** | A book is open |
 | **Review this book's recall list** | A book is open and has an entry with a card. It opens the review's start page |
-| **Review recall list** | Always; it opens the Recall list view across books |
 | **Export recall list for Spaced Repetition** | A book is open and has entries |
 
 ---
@@ -1052,7 +1083,7 @@ having asked for a choice of gaps and for none. The cards stay fixed.
 | What identifies the book file | Its SHA-256 hash, made from the bytes the reader already loaded for a book with a recall list, or, when a book gets its first entry, from the file foliate still holds | The same on every device and different after any change. `crypto.subtle` has it and Orbis already uses it. MD5 would need code of its own |
 | A passage's card | The reader's **Question**; without one, not reviewed | A passage is not its own prompt |
 | Senses kept | The checked ones; all checked at first | Keeps the recall files small without losing anything before the reader chooses |
-| The Blank card | A sentence before the reading position, where the entry's words are at most about half of it | Enough of the sentence left to be a clue, and nothing given away |
+| The Blank card | One card that takes turns through the saved sentence, the ones the reader added, and the search's sentences before the saved place, or from anywhere in a book the reader allows, decided 2026-12-05. Each has the entry's words as at most about half of it | Enough of the sentence left to be a clue, and nothing given away. How far the reader has read is not kept, and the sentences seen on screen would count search results |
 | Review history | Per device, added up; the schedule worked out, never stored | No conflicts, and the method can change without a migration |
 | Saving reviews | At the end of a review | One write per review, not one per card |
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
@@ -1063,7 +1094,9 @@ having asked for a choice of gaps and for none. The cards stay fixed.
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
 | Viewing and editing an entry | A read-only view with **Go to**, **Find all**, **Edit** and **Delete**, which closes on a click outside, and an editor with **Save** and **Cancel** and nothing that leaves, decided 2026-12-03 | As notes have it. Go to and Find all in the editor lost what was typed, then saved it without a word. One dialog that saved on closing, with **Done**, was considered |
-| Hidden-words card | Later | The Question field covers passages first |
+| Hidden-words card | A second card for a passage, the words tapped one at a time in the editor, decided 2026-12-05 | The Question field gave passages a card first |
+| Choice card | Wrong meanings from the same book, offered with three other entries defined, then the four answers, decided 2026-12-05 | Marking it right or wrong alone, as first proposed, would lose how well the reader knew it |
+| The same kind of card after Forgot | Deferred, 2026-12-05 | Forgot already brings the entry back the next day, and it would be one more setting |
 | Spaced Repetition | An export that only adds | The plugin keeps its schedule in the file |
 | A deleted book | Its recall list goes with it | As its annotations do; the export keeps a copy |
 
@@ -1071,22 +1104,15 @@ having asked for a choice of gaps and for none. The cards stay fixed.
 
 ## Open questions
 
-These came up in review on 2026-12-01 and are not decided yet. Three others from that review were decided the same
-day and are in the design: how a deleted entry's reviews go, whether a possessive matches, and whether a passage
-stays a passage.
+These came up in review on 2026-12-01. Three others from that review were decided the same day and are in the
+design: how a deleted entry's reviews go, whether a possessive matches, and whether a passage stays a passage. Two
+more were decided 2026-12-05: what a Choice card needs, and which sentences a Blank card may use, in place of a
+reading position (see [Cards](#cards)).
 
 1. **Where the export's bookkeeping is kept.** An export records which entries it has written (see
    [The Spaced Repetition format](#the-spaced-repetition-format)), and the export's destination is a synced setting
-   (see [Settings](#settings)). Neither is in `RecallEntry` or in the three record kinds yet.
-2. **What a Choice card needs.** The [Reviewing](#reviewing) table offers it when the book has at least four entries
-   with senses. Its wrong meanings come from the same book first, which implies other books in a review across
-   books. Whether the condition should be three other entries with senses, from any book, is still open.
-3. **What the reading position is.** Cards use only sentences before it (see [Reviewing](#reviewing)), and the first
-   place an entry appears is said to give nothing away (see [Every place it appears](#every-place-it-appears)). If it
-   is the current location, a reader who jumps ahead, to a search result say, or who reads the ending first, would
-   see spoilers, and one who goes back to reread would lose cards. The furthest point reached may be the better
-   measure, if Orbis can know it. The first Blank card also uses the sentence saved with the entry, without that
-   check.
+   (see [Settings](#settings)). Neither is in `RecallEntry` or in the three record kinds yet. The export is deferred,
+   2026-12-05.
 
 ---
 

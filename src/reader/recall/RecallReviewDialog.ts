@@ -1,10 +1,11 @@
-// A review of a book's recall list. A start page chooses what to review, **Due now**, **All entries** or the entries the
+// A review of a book's recall list. A start page chooses what to review, **Due today**, **All entries** or the entries the
 // reader picks in **Choose**. Then one card at a time, its front, then its back once turned, answered **Forgot**,
 // **Hard**, **Got it** or **Easy**, or skipped. The start page comes back at the end, so another review can follow.
 //
-// A dialog over the book, as the entry view is, so **Show in book** can close it on the sentence. Closing it keeps what
-// was answered. See docs/design/look-up-recall-list.md, Reviewing when the reader likes.
+// A dialog over the book, as the entry view is. Nothing in it leaves for the book: **Show in context** shows the
+// paragraph over the card. Closing it keeps what was answered. See docs/design/look-up-recall-list.md, Reviewing when the reader likes.
 
+import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import {
@@ -59,8 +60,6 @@ export interface RecallReviewDeps {
   setChosen(ids: readonly string[]): void;
   /** The book's paragraph around an entry, for **Show in context**. Null when it cannot be read. */
   context(cfi: string): Promise<EntryContext | null>;
-  /** Go to the sentence the entry was saved from. The review has closed by then. */
-  showInBook(cfi: string): void;
 }
 
 /** The answers, in the order of the keys 1 to 4 that give them. */
@@ -82,6 +81,14 @@ function drawSentence(parent: HTMLElement, parts: readonly BlankPart[], filled: 
     else if (filled) line.createSpan({ cls: 'orbis-recall-gap-filled', text: part.text });
     else line.createSpan({ cls: 'orbis-recall-gap', text: '______' });
   }
+}
+
+/**
+ * The key that presses a button, shown after its name, on a computer only, since a phone has no keys to press. Drawn by
+ * styles.css from the attribute, so it is not part of the button's name: a screen reader has `aria-keyshortcuts`.
+ */
+function keyHint(btn: HTMLElement, key: string): void {
+  if (!Platform.isMobile) btn.setAttribute('data-orbis-key', key);
 }
 
 /** "1 entry" or "4 entries". */
@@ -334,8 +341,9 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     const btn = parent.createEl('button', {
       cls: 'orbis-recall-skip',
       text: t('recall.review_skip'),
-      attr: { type: 'button' },
+      attr: { type: 'button', 'aria-keyshortcuts': 'S' },
     });
+    keyHint(btn, 'S');
     btn.addEventListener('click', next);
     return btn;
   };
@@ -384,6 +392,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     if (!turned) {
       const turn = actionButton(footer, { label: t('recall.review_show_answer'), cta: true, onClick: turnCard });
       turn.setAttribute('aria-keyshortcuts', 'Space');
+      keyHint(turn, t('recall.key_space'));
       skipButton(footer);
       focusLater(turn);
       return;
@@ -408,6 +417,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       when.setText(backIn(daysAfter(current.status.box, result)));
       btn.setAttribute('aria-describedby', when.id);
       btn.setAttribute('aria-keyshortcuts', String(i + 1));
+      keyHint(btn, String(i + 1));
       btn.addEventListener('click', () => answer(result));
       if (result === 'good') focusLater(btn);
     });
@@ -435,7 +445,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     next();
   }
 
-  // Space turns the card, and 1 to 4 answer, as the buttons say. Kept from the reader behind, which has keys of its own.
+  // Space turns the card, 1 to 4 answer, and S skips, as the buttons say. Kept from the reader behind, which has keys
+  // of its own.
   popupEl.addEventListener('keydown', (e) => {
     if (!reviewing || !cards[index] || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === ' ' && !turned) {
@@ -448,12 +459,16 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       e.preventDefault();
       e.stopPropagation();
       answer(RESULTS[Number(e.key) - 1]);
+    } else if (e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      e.stopPropagation();
+      next();
     }
   });
 
   /**
    * **Show in context**: the book's paragraph around the entry, its words marked, in the page's colors, in a dialog
-   * over the card. Closing it goes back to the card. **Go to book** ends the review there, keeping what was answered.
+   * over the card. Closing it goes back to the card. Nothing in it goes to the book, which would end the review.
    */
   const openContext = (entry: RecallEntry): void => {
     const { popupEl: pop, close: closeContext } = createOrbisPopup(host, {
@@ -470,14 +485,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     text.style.color = fg;
     text.style.filter = filter;
     const btns = actionRow(pop, { placement: 'footer', wrap: true });
-    actionButton(btns, {
-      label: t('recall.context_go'),
-      onClick: () => {
-        closeContext();
-        close();
-        deps.showInBook(entry.source.cfiRange);
-      },
-    });
     focusLater(actionButton(btns, { label: t('action.close'), cta: true, onClick: () => closeContext() }));
     // The sentence saved with the entry until the paragraph is read, and in its place if it cannot be.
     const fill = (around: EntryContext | null): void => {
