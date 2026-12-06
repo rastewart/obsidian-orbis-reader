@@ -846,6 +846,17 @@ dialog on a start page with three choices:
   at the top as the list scrolls, and a hairline between rows. It first had its own **Select all** and
   **Select none** as links above the list. **Start** is disabled until one is checked. **Back** returns to the start
   page without keeping what was checked.
+- **An entry is cut at 100 characters in the Select entries list, and opened from it**, decided 2026-12-06. A passage
+  took four or five lines, so the list showed three or four entries at a time. It is cut as the Recall list tab cuts
+  it (`clip`), and each row has the tab's **Open entry** (the info icon), outside the row's checkbox target, which
+  opens the entry view over the review with its whole text. **Go to** and **Find all** are left out, since nothing in
+  the review leaves for the book. **Edit** and **Delete** are there, and after either the list is drawn again with
+  what was checked, the name typed and where it was scrolled, and the keyboard back on the entry's info button. An
+  entry deleted is dropped from the set being edited.
+- **A passage's question is under it in the Select entries list**, decided 2026-12-06, or how many words it hides
+  when it has none, cut at 100 characters, as the tab's row has it (`rowDetail`). Passages from one chapter can begin
+  alike, and a passage card asks its question first. The passage stays first, as on the tab, so the same entry looks
+  the same in both lists, and a passage with no question keeps the shape of the others.
 
 - **Select entries remembers the entries last selected**, decided 2026-12-04. The list opens with them checked, so the
   same set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since
@@ -945,9 +956,10 @@ says the same thing in words.
   of the box the entry is in. With **No schedule** it is left out.
 - **On each row of the Recall list tab**, on a line of its own under the entry so it never wraps into the entry's text:
   *New*, *Due now*, *Due tomorrow* or *Due in 4 days*, in the accent once it is due.
-- **In the Select entries list**, the tab's status, then the kind of card the entry shows next, its last review and
-  its review frequency, as the card's top line says them, decided 2026-12-05. So the reader can select what is due or
-  weak. They are one line that wraps on a narrow screen.
+- **In the Select entries list**, the tab's status, its last review and its review frequency, as the card's top line
+  says them, then *Next card: Definition*, decided 2026-12-05. So the reader can select what is due or weak. They are
+  one line that wraps on a narrow screen. The card's name was second and unlabeled until 2026-12-06: beside *Due now*,
+  *Definition* read as something the entry had, not the card it shows next.
 
 **The answers say what they do.** Each button has a name for how well the reader recalled the entry, and under it when
 the entry comes back. They are **Forgot**, **Hard**, **Got it** and **Easy**, decided 2026-12-04 for now. They are

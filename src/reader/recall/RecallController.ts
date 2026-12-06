@@ -357,6 +357,16 @@ export class RecallController implements RecallAccess {
         if (this.ctx.currentFile === book) this.setState(saved);
         return saved.sets;
       },
+      // The entry view without Go to or Find all, which would leave the review. After a change, the book's entries
+      // and sets as they now are.
+      openEntry: (entry, changed) =>
+        this.openEntry(
+          entry,
+          () => changed({ entries: this.state.entries, sets: this.state.sets }),
+          undefined,
+          undefined,
+          true
+        ),
       failed: (err) => this.saveFailed(err),
     });
   }
@@ -636,7 +646,8 @@ export class RecallController implements RecallAccess {
     return service ? dictionaryName(service.source) : id;
   }
 
-  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void, place?: RecallPlace): void {
+  /** As `RecallAccess.openEntry`, and with `stay`, for the review dialog, without **Go to** or **Find all**. */
+  openEntry(entry: RecallEntry, onChanged: () => void, onLeft?: () => void, place?: RecallPlace, stay = false): void {
     const book = this.ctx.currentFile;
     if (!book) return;
     const offered = place ? this.sentenceAt(entry, place) : null;
@@ -654,10 +665,12 @@ export class RecallController implements RecallAccess {
             onChanged();
           }),
         // Whatever opened the view closes first, so nothing is left over the place it goes to.
-        showInBook: (cfi) => {
-          onLeft?.();
-          this.showInBook(cfi);
-        },
+        showInBook: stay
+          ? undefined
+          : (cfi) => {
+              onLeft?.();
+              this.showInBook(cfi);
+            },
         inBook: () => {
           if (!searchKey(entry)) return null;
           const places = this.index.placesOf(entry);
@@ -667,10 +680,12 @@ export class RecallController implements RecallAccess {
           this.watchers.add(changed);
           return () => this.watchers.delete(changed);
         },
-        findAll: () => {
-          onLeft?.();
-          this.findAll(entry);
-        },
+        findAll: stay
+          ? undefined
+          : () => {
+              onLeft?.();
+              this.findAll(entry);
+            },
         addSentence: offered
           ? {
               sentence: offered.sentence,

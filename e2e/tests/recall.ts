@@ -287,6 +287,16 @@ function chooseRows(toggle?: string): string[] {
   return lines;
 }
 
+/** Presses the ⓘ beside the Select entries row for `text`. Says whether there was one. */
+function openFromList(text: string): boolean {
+  const item = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-choose-item')).find(
+    (i) => i.querySelector('.orbis-recall-choose-entry')?.textContent === text
+  );
+  const open = item?.querySelector<HTMLElement>('.orbis-recall-choose-open');
+  open?.click();
+  return !!open;
+}
+
 /** Forget the entries last chosen for `bookPath`, as a device that never chose would have none. */
 function forgetChosen(bookPath: string): void {
   const app = (window as unknown as { app: { saveLocalStorage(key: string, value: string | null): void } }).app;
@@ -905,8 +915,12 @@ export const recallTests: E2eTest[] = [
       const rows = await page.run(chooseRows, 'weathered');
       expect(
         rows.length === 2 &&
-          rows.includes('weathered · Due tomorrow · Fill in the blank · Last reviewed today · Shown daily') &&
-          rows.some((r) => r.endsWith(' · Due in 2 days · Passage recall · Last reviewed today · Shown every 2 days')),
+          rows.includes(
+            'weathered · Due tomorrow · Last reviewed today · Shown daily · Next card: Fill in the blank'
+          ) &&
+          rows.some((r) =>
+            r.endsWith(' · Due in 2 days · Last reviewed today · Shown every 2 days · Next card: Passage recall')
+          ),
         `the Select entries list showed ${JSON.stringify(rows)}`
       );
       expect(await page.run(pressInDialog, 'Start'), 'no Start in the Select entries list');
@@ -1682,6 +1696,73 @@ export const recallTests: E2eTest[] = [
       expect((await page.run(savedSets, combined, 0, 5000)).length === 0, 'the set was still saved after Delete');
       const all = await page.run(pressChoice, 'All entries');
       expect(all === '2 entries', `after Delete, All entries said ${JSON.stringify(all)}`);
+      await dismissDialogs(page);
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'Select entries cuts a long passage and opens an entry, without Go to, keeping what is checked after an edit',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
+        anotherDevicesPassage()
+      );
+      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
+      await page.run(openBook, BOOK, 20000);
+      // The welcome and the prompts a book open raises, which would take the keyboard this test follows.
+      await dismissDialogs(page);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
+      await page.run(forgetChosen, BOOK);
+      expect(await page.run(pressReview), 'no Review button to press');
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      await page.run(pressChoice, 'Select entries');
+      await page.run(dialogLinesUntil, '^Entries · \\d+ of \\d+$', 3000);
+
+      // The passage is cut at 100 characters, as the Recall list tab cuts it.
+      const rows = await page.run(chooseRows, 'weathered');
+      const passage = rows.find((r) => r.startsWith('In Marrowgate'))?.split(' · ')[0] ?? '';
+      expect(passage.length === 101 && passage.endsWith('…'), `the passage row read ${JSON.stringify(passage)}`);
+      // Its question under it, as the tab's row has it.
+      const question = await page.run(
+        () => document.querySelector('.orbis-popup .orbis-recall-choose-detail')?.textContent ?? ''
+      );
+      expect(question === 'What did Esker paint?', `under the passage was ${JSON.stringify(question)}`);
+
+      // Its ⓘ opens the entry view over the list, with Edit and Delete and nothing that goes into the book.
+      expect(await page.run(openFromList, 'weathered'), 'no ⓘ beside weathered');
+      const view = await page.run(popupShown, 3000);
+      expect(
+        (await page.run(popupCount)) === 2 &&
+          view?.buttons.includes('Edit (accent)') === true &&
+          !view.buttons.includes('Go to') &&
+          !view.buttons.includes('Find all'),
+        `the ⓘ opened ${JSON.stringify(view)}`
+      );
+
+      // An edit saved: the list is drawn again with the word still checked, and the keyboard on its ⓘ.
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the entry view');
+      await page.run(dialogLinesUntil, '^Edit recall entry$', 3000);
+      expect((await page.run(ownDefinition, 'worn by wind and rain')) !== null, 'no own definition box');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save in the editor');
+      await sleep(500);
+      const after = await page.run(chooseRows);
+      expect(
+        (await page.run(popupCount)) === 1 && after.some((r) => r.startsWith('✓ weathered')),
+        `after the edit the list showed ${JSON.stringify(after)}`
+      );
+      const focused = await page.run(() => (document.activeElement as HTMLElement | null)?.dataset.orbisFocus ?? '');
+      expect(focused === 'recall-entry:e2e-weathered', `after the edit the keyboard was on ${JSON.stringify(focused)}`);
+      const saved = await page.run(savedEntries, `${folder}/annotation-workhorse.epub.recall.json`, 'notes', 5000);
+      expect(
+        saved.some((e) => e.notes === 'worn by wind and rain'),
+        `the saved entries were ${JSON.stringify(saved)}`
+      );
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');

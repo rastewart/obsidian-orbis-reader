@@ -28,7 +28,11 @@ export interface RecallViewDeps {
   edit(): void;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
-  showInBook(cfi: string): void;
+  /**
+   * Go to where it was saved. Absent, with **Find all**, when the view is opened from the review dialog, which nothing
+   * in leaves for the book.
+   */
+  showInBook?: (cfi: string) => void;
   /**
    * How many times the entry appears in the book. Null for a passage, which is not searched for. The count is null
    * until the book has been searched for it.
@@ -36,8 +40,8 @@ export interface RecallViewDeps {
   inBook(): { count: number | null } | null;
   /** Call `changed` whenever the book's search finds more. Gives back what stops it. */
   watchInBook(changed: () => void): () => void;
-  /** Show every place it appears as book search's results, at the first. */
-  findAll(): void;
+  /** Show every place it appears as book search's results, at the first. Absent as **Go to** is. */
+  findAll?: () => void;
   /**
    * The sentence the reader selected the entry in, somewhere other than where it was saved, offered to **Fill in the
    * blank** with **Add this sentence**. Null when there is none to offer.
@@ -131,7 +135,8 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     if (entry.question) ownText(t('recall.field_question'), entry.question);
   }
 
-  savedFrom(box, entry, () => leave(() => deps.showInBook(entry.source.cfiRange)));
+  const { showInBook, findAll } = deps;
+  savedFrom(box, entry, showInBook && (() => leave(() => showInBook(entry.source.cfiRange))));
 
   // Every place it appears, as one sentence. A word not searched for yet says so, and the count replaces it once the
   // search ends.
@@ -154,9 +159,9 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
               : t('recall.in_book_times', { n: String(count) });
       row.createSpan({ text: line });
       // One place is the sentence above, so stepping through places starts at two.
-      if (count !== null && count > 1) {
+      if (findAll && count !== null && count > 1) {
         row.createEl('button', { text: t('recall.find_all') }).addEventListener('click', () => {
-          leave(() => deps.findAll());
+          leave(() => findAll());
         });
       }
     };

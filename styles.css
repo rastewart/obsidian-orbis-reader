@@ -1625,7 +1625,8 @@ body > .tooltip {
 .orbis-recording-mix-source-label:focus-visible,
 .orbis-recording-mix-rename:focus-visible,
 .orbis-recording-lib-act:focus-visible,
-.orbis-recall-set-act:focus-visible {
+.orbis-recall-set-act:focus-visible,
+.orbis-recall-choose-open:focus-visible {
   outline: 2px solid var(--background-modifier-border-focus);
   outline-offset: 2px;
 }
@@ -7231,7 +7232,8 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-set-row > .orbis-recall-choice:disabled {
   opacity: 0.6;
 }
-.orbis-recall-set-act {
+.orbis-recall-set-act,
+.orbis-recall-choose-open {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -7239,18 +7241,21 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   color: var(--text-muted);
   cursor: var(--cursor);
 }
-.orbis-recall-set-act:not(#orbis#important) {
+.orbis-recall-set-act:not(#orbis#important),
+.orbis-recall-choose-open:not(#orbis#important) {
   padding: 6px;
   background: none;
   border: none;
   box-shadow: none;
 }
-.is-mobile .orbis-recall-set-act:not(#orbis#important) {
+.is-mobile .orbis-recall-set-act:not(#orbis#important),
+.is-mobile .orbis-recall-choose-open:not(#orbis#important) {
   min-height: 0;
   height: auto;
 }
 @media (hover: hover) and (pointer: fine) {
-  .orbis-recall-set-act:hover {
+  .orbis-recall-set-act:hover,
+  .orbis-recall-choose-open:hover {
     color: var(--text-normal);
   }
 }
@@ -7281,6 +7286,9 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   margin: 0 0 4px;
   padding: 4px 0;
   background: var(--background-secondary);
+  /* An edge for the rows to go under. Without it, the tops of a line's letters cut off under the header showed as
+     specks below it. */
+  border-bottom: 1px solid var(--background-modifier-border);
 }
 .orbis-recall-choose-section {
   display: flex;
@@ -7297,22 +7305,28 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-/* An entry and its checkbox, the whole row a target, with where it stands under it as on the tab's rows. A hairline
-   between two rows of a chapter, as the other lists have, since each row is two lines. */
+/* An entry and its checkbox, the whole row a target, with where it stands under it as on the tab's rows, and its ⓘ
+   beside it. A hairline between two entries of a chapter, as the other lists have, since each row is two lines. */
+.orbis-recall-choose-item {
+  display: flex;
+  align-items: flex-start;
+}
+.orbis-recall-choose-item + .orbis-recall-choose-item {
+  border-top: 1px solid var(--background-modifier-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .orbis-recall-choose-item:hover {
+    background: var(--background-modifier-hover);
+  }
+}
 .orbis-recall-choose-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 6px 8px;
   cursor: var(--cursor);
-}
-.orbis-recall-choose-row + .orbis-recall-choose-row {
-  border-top: 1px solid var(--background-modifier-border);
-}
-@media (hover: hover) and (pointer: fine) {
-  .orbis-recall-choose-row:hover {
-    background: var(--background-modifier-hover);
-  }
 }
 .orbis-recall-choose-row input {
   flex: none;
@@ -7324,16 +7338,20 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-choose-entry {
   overflow-wrap: anywhere;
 }
-/* When it is due, the kind of card it shows next, its last review and how often it comes back, in a line that wraps. */
+/* A passage's question, or how many words it hides, under it: muted and in italics, as on the tab's row. */
+.orbis-recall-choose-detail {
+  font-size: var(--font-ui-small);
+  font-style: italic;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+/* When it is due, its last review, how often it comes back and the card it shows next, in a line that wraps. */
 .orbis-recall-choose-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
   font-size: var(--font-ui-small);
   color: var(--text-muted);
-}
-.orbis-recall-choose-kind {
-  color: var(--text-normal);
 }
 /* The status at the line's size, not the tab's smaller one, so the four read as one line. */
 .orbis-recall-choose-meta .orbis-recall-status {

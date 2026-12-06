@@ -144,6 +144,8 @@ This setting applies to every book, on the device where you set it.
 
 On a computer, press the up and down arrow keys to move between the choices. Press Enter to start the one selected.
 
+In the **Select entries** list, a long passage is shortened. To see the whole entry, select **Open entry** (the info icon) on its row. You can edit or delete the entry from there. **Go to** and **Find all** are not shown, because they would leave the review. The entries that you checked stay checked.
+
 #### The order of entries
 
 **All entries**, a saved set and **Select entries** take the entries in the order that **Due today** does. Entries that you have not reviewed come first, then the longest overdue, then the soonest due.

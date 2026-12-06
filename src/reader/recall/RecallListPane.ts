@@ -57,7 +57,7 @@ export function sectionTitle(key: RecallSectionKey): string {
 /** How much of a long entry or line a row shows. */
 const ROW_CHARS = 100;
 
-function clip(text: string): string {
+export function clip(text: string): string {
   return text.length > ROW_CHARS ? `${text.slice(0, ROW_CHARS)}…` : text;
 }
 

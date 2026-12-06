@@ -26,14 +26,15 @@ import { hiddenParts } from '../../recall/hidden-words';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview, RecallSet } from '../../recall/recall-entry';
 import { daysAfter, type RecallStatus, statusOf } from '../../recall/schedule';
 import type { TocItemLike } from '../../toc-utils';
-import { createOrbisPopup } from '../../ui-utils';
+import { createOrbisPopup, topmostPopupEl } from '../../ui-utils';
 import { chapterGrouped } from '../saved-sections';
 import type { EntryContext } from './entry-context';
 import type { RecallViewHost } from './RecallEntryView';
 import { bySection, RECALL_SECTIONS, sectionTitle } from './RecallListPane';
 import { CARD_NAMES, drawDefinitions, field, hintFor, labelEl } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
-import { backIn, rowStatus, statusLines } from './review-status';
+import { backIn, statusLines } from './review-status';
+import { drawSelectEntryRow, selectEntryFocusKey } from './select-entry-row';
 
 /**
  * One card of the review: the entry, which of its cards it shows, where the entry stood as the review began, for
@@ -84,6 +85,14 @@ export interface RecallReviewDeps {
   saveSet(set: RecallSet): Promise<readonly RecallSet[]>;
   /** Delete a set, after asking. Gives back the book's sets, or null when the reader said no. Its entries are kept. */
   deleteSet(set: RecallSet): Promise<readonly RecallSet[] | null>;
+  /**
+   * Open the entry view over the dialog, without **Go to** or **Find all**, which would leave it. `changed` runs after
+   * the entry is edited or deleted, from the view or the editor its Edit opens, with the book's entries and sets.
+   */
+  openEntry(
+    entry: RecallEntry,
+    changed: (now: { entries: readonly RecallEntry[]; sets: readonly RecallSet[] }) => void
+  ): void;
   /** Saving or deleting a set failed. */
   failed(err: unknown): void;
 }
@@ -126,10 +135,21 @@ function entriesCount(n: number): string {
   return n === 1 ? t('recall.entries_one') : t('recall.entries_count', { n: String(n) });
 }
 
+/** What the Select entries list keeps when it is drawn again after an entry changed: see `paintChoose`. */
+interface KeptList {
+  checked: ReadonlySet<string>;
+  name: string;
+  scrollTop: number;
+  /** The entry whose view it was, whose ⓘ the keyboard goes back to. */
+  id: string;
+}
+
 /** Open the review dialog on its start page. Gives back what closes it. */
 export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): () => void {
   /** The book's saved sets, replaced by what each save or delete gives back. */
   let sets: readonly RecallSet[] = deps.sets;
+  /** The book's entries, replaced after one is edited or deleted from Select entries. */
+  let entries: readonly RecallEntry[] = deps.entries;
   /** Every review so far, this dialog's answers included, so the start page and each card see them before they save. */
   const reviews: RecallReview[] = [...deps.reviews];
   /** The answers not yet given to `save`. */
@@ -167,7 +187,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   let anywhere = deps.anywhere;
   let rules = deps.rules(anywhere);
   /** The entries that can be reviewed, those with a card to show. */
-  const reviewableNow = (): RecallEntry[] => deps.entries.filter((e) => cardsFor(e, rules).length > 0);
+  const reviewableNow = (): RecallEntry[] => entries.filter((e) => cardsFor(e, rules).length > 0);
   let reviewable = reviewableNow();
 
   /** The review under way: its cards, how far through, whether the card is turned, and how many were answered. */
@@ -187,6 +207,27 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   const focusLater = (el: HTMLElement): void => {
     // Deferred, as the dialog takes focus itself as it opens.
     window.setTimeout(() => el.focus(), 0);
+  };
+
+  /**
+   * Focus `el` once this dialog is on top again: after the entry editor over it has closed, whose own hand-back finds
+   * the button that opened it gone, and which hands the keyboard elsewhere a moment after it closes. Every 50 ms, for
+   * two seconds at most, until this dialog is on top, then again for a quarter of a second while the keyboard is
+   * outside it. Timers, not animation frames, which a window in the background does not run.
+   */
+  const focusOnTop = (el: HTMLElement): void => {
+    let tries = 40;
+    let onTop = 0;
+    const claim = (): void => {
+      if (!el.isConnected) return;
+      if (topmostPopupEl() !== popupEl) {
+        if (--tries > 0) window.setTimeout(claim, 50);
+        return;
+      }
+      if (!popupEl.contains(el.ownerDocument.activeElement)) el.focus();
+      if (++onTop < 6) window.setTimeout(claim, 50);
+    };
+    window.setTimeout(claim, 0);
   };
 
   /** Review `entries`, each with the next of its cards, in the order given. */
@@ -267,7 +308,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     const choices = page.createDiv({ cls: 'orbis-recall-choices' });
     const buttons: HTMLButtonElement[] = [];
     // Due today only when something is. The line in its place says so, so the page keeps its shape.
-    const due = dueEntries(deps.entries, reviews, Date.now(), rules);
+    const due = dueEntries(entries, reviews, Date.now(), rules);
     if (due.length) buttons.push(choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due)));
     else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
     const all = () => begin(inDueOrder(reviewable, reviews, rules));
@@ -301,7 +342,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     // Where Fill in the blank takes its sentences from, for this book, at the left of the footer, which the start page
     // has no buttons in. There it stays in sight however many saved sets push the page into scrolling, and it changes
     // whichever choice is started. Only when the card is on and a word or phrase could use it.
-    if (rules.allowed('blank') && deps.entries.some((e) => e.kind === 'term')) {
+    if (rules.allowed('blank') && entries.some((e) => e.kind === 'term')) {
       const option = footer.createEl('label', { cls: 'orbis-recall-start-option orbis-action-aside' });
       const toggle = option.createEl('input', { type: 'checkbox' });
       toggle.checked = anywhere;
@@ -344,12 +385,18 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
    * saved, reached by its pencil on the start page, its entries are checked and its name is filled in. For a new one,
    * from Save as set, `checked` is what was checked. A set is deleted from its trash on the start page, as the
    * plugin's other lists delete, not from in here.
+   *
+   * Each row has **Open entry**, the entry view without **Go to** or **Find all**. `kept` is the list as it was, when
+   * it is drawn again after an entry was edited or deleted there.
    */
-  const paintChoose = (editing?: { set?: RecallSet; checked?: ReadonlySet<string> }): void => {
+  const paintChoose = (editing?: { set?: RecallSet; checked?: ReadonlySet<string> }, kept?: KeptList): void => {
     reviewing = false;
     clear();
     const ids = new Set(reviewable.map((e) => e.id));
-    const startWith = editing?.set?.entryIds ?? (editing?.checked ? [...editing.checked] : deps.lastSelected());
+    const startWith =
+      (kept && [...kept.checked]) ??
+      editing?.set?.entryIds ??
+      (editing?.checked ? [...editing.checked] : deps.lastSelected());
     const checked = new Set(startWith.filter((id) => ids.has(id)));
     let nameInput: HTMLInputElement | null = null;
     let nameHint: HTMLElement | null = null;
@@ -357,7 +404,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       const nameRow = top.createDiv({ cls: 'orbis-recall-set-name' });
       const labelFor = labelEl(nameRow, 'orbis-recall-label', t('recall.set_name'));
       const input = nameRow.createEl('input', { type: 'text' });
-      input.value = editing.set?.name ?? '';
+      input.value = kept?.name ?? editing.set?.name ?? '';
       labelFor(input);
       nameHint = hintFor(nameRow, input);
       input.addEventListener('input', () => nameHint?.setText(''));
@@ -398,28 +445,32 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         chapterHref: e.source.chapterHref,
       });
       chapterGrouped(section, sections[key], deps.toc, placeOf, (container, entry) => {
-        const row = container.createEl('label', { cls: 'orbis-recall-choose-row' });
-        const input = row.createEl('input', { type: 'checkbox' });
-        input.checked = checked.has(entry.id);
-        input.addEventListener('change', () => {
-          if (input.checked) checked.add(entry.id);
-          else checked.delete(entry.id);
-          update();
+        const input = drawSelectEntryRow(container, entry, reviews, rules, {
+          checked: checked.has(entry.id),
+          onCheck: (on) => {
+            if (on) checked.add(entry.id);
+            else checked.delete(entry.id);
+            update();
+          },
+          onOpen: () => deps.openEntry(entry, (now) => changed(now, entry.id)),
         });
         boxes.push({ input, id: entry.id });
-        const text = row.createDiv({ cls: 'orbis-recall-choose-text' });
-        text.createDiv({ cls: 'orbis-recall-choose-entry', text: entry.text });
-        // Under it, when it is due, the kind of card it shows next, when it was last reviewed and how often it comes
-        // back, as the card's top line says them. They wrap on a narrow screen.
-        const status = statusOf(entry.id, reviews, Date.now());
-        const due = status.lastDaysAgo !== null && status.dueIn <= 0;
-        const meta = text.createDiv({ cls: 'orbis-recall-choose-meta' });
-        meta.createSpan({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
-        const card = nextCard(entry, reviews, rules);
-        if (card) meta.createSpan({ cls: 'orbis-recall-choose-kind', text: t(CARD_NAMES[card]) });
-        for (const line of statusLines(status)) meta.createSpan({ text: line });
       });
     }
+    /**
+     * After an entry is edited or deleted from its view: the list again, with what is checked, the name typed and where
+     * it was scrolled to, and the keyboard back on the entry's ⓘ. Not when the reader has left the list.
+     */
+    const changed = (now: { entries: readonly RecallEntry[]; sets: readonly RecallSet[] }, id: string): void => {
+      entries = now.entries;
+      sets = now.sets;
+      reviewable = reviewableNow();
+      if (!list.isConnected) return;
+      // The set as saved now, which no longer holds an entry deleted.
+      const set = editing?.set && (sets.find((s) => s.id === editing.set?.id) ?? editing.set);
+      const name = nameInput?.value ?? '';
+      paintChoose(editing && { ...editing, set }, { checked: new Set(checked), name, scrollTop: box.scrollTop, id });
+    };
     let busy = false;
     /** Keep the set, its name and the entries checked, and go back to the start page. */
     function saveSet(): void {
@@ -437,7 +488,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         return;
       }
       // Entries in the set that cannot be reviewed now, so not listed, stay in it.
-      const unlisted = (editing.set?.entryIds ?? []).filter((id) => !ids.has(id));
+      const unlisted = (editing.set?.entryIds ?? []).filter((id) => !ids.has(id) && entries.some((e) => e.id === id));
       const set: RecallSet = {
         id: editing.set?.id ?? deps.newSetId(),
         name,
@@ -488,6 +539,14 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       keepButton.disabled = checked.size === 0;
     }
     update();
+    // Drawn again after a change: where it was, with the keyboard on the entry's ⓘ, or the first entry when it was
+    // deleted.
+    if (kept) {
+      box.scrollTop = kept.scrollTop;
+      const again = list.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(selectEntryFocusKey(kept.id))}"]`);
+      focusOnTop(again ?? boxes[0]?.input ?? keepButton);
+      return;
+    }
     // A new set's name, ready to type, on a computer. Otherwise the first entry, as Select entries has it.
     if (nameInput && !editing?.set && !Platform.isMobile) focusLater(nameInput);
     else focusLater(boxes[0]?.input ?? start ?? keepButton);

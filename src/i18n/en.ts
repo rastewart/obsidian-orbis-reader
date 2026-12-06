@@ -2635,6 +2635,8 @@ const en = {
   'recall.entries_one': '1 entry',
   'recall.entries_count': '{{n}} entries',
   'recall.select_list': 'Entries',
+  // In the Select entries list, last on an entry's line: the kind of card its next review shows.
+  'recall.next_card': 'Next card: {{card}}',
   'recall.select_start': 'Start',
   'recall.sets_heading': 'Saved sets',
   'recall.sets_none': 'To save a set, check its entries in Select entries and then select Save as set.',
