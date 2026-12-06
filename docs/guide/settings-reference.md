@@ -386,7 +386,7 @@ The cards a review uses, for a word or phrase and for a passage. At least one of
 
 | Setting | What it does |
 |---|---|
-| **Earlier sentences from the book** | Also uses other sentences with the word, up to the furthest sentence that the entry has. On by default. Turn it off to use only the sentences that you saved and added. To change this for one entry, check or uncheck **Also use earlier sentences from the book** in its editor |
+| **Sentences for Fill in the blank** | Chooses which sentences a **Fill in the blank** card uses. **Only sentences you chose** uses the sentence that you saved the entry from and the ones that you added. **Any sentence up to the furthest you chose** also uses other sentences with the word, up to the furthest of those. This is the default. Shown when **Fill in the blank** is on. To change this for one entry, select an option under **Sentences for Fill in the blank** in its editor |
 
 To add a sentence, select the word somewhere else in the book and select **Recall entry** in the Look-up dialog. Then select **Add** under **This sentence**. See [Which sentences Fill in the blank uses](recall-list.md#which-sentences-fill-in-the-blank-uses).
 

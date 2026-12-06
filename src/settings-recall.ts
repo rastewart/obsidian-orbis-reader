@@ -13,8 +13,8 @@ import { leadRow } from './settings-rows';
 /**
  * The Recall list page: which kinds of card a review shows, and which sentences Fill in the blank uses. Card types is an
  * on/off list in the synced settings, for every book, whose groups each keep their last member on, saying why, as the
- * progress modes do. The start page's three choices are always offered. **Earlier sentences from the book** is the
- * default each entry's editor can change, disabled while Fill in the blank is off. See
+ * progress modes do. The start page's three choices are always offered. **Sentences for Fill in the blank** is the
+ * default each entry's editor can change, shown while Fill in the blank is on. See
  * docs/design/look-up-recall-list.md, Choosing the cards and Which sentence.
  */
 export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefinitionItem[] {
@@ -50,20 +50,25 @@ export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefin
         ...cardRows(PASSAGE_CARDS),
       ],
     },
-    {
-      type: 'group',
-      heading: t('recall_page.blank_heading'),
-      items: [
-        {
-          name: t('recall_page.earlier_sentences'),
-          desc: t('recall_page.earlier_sentences_desc'),
-          control: {
-            type: 'toggle' as const,
-            key: 'recallEarlierSentences',
-            disabled: !isOn(settings.recallCards, 'blank'),
+    // Only while Fill in the blank is on, since a dropdown cannot be shown disabled as a toggle can.
+    ...(isOn(settings.recallCards, 'blank')
+      ? [
+          {
+            type: 'group' as const,
+            heading: t('recall_page.blank_heading'),
+            items: [
+              {
+                name: t('recall.blank_from'),
+                desc: t('recall_page.blank_from_desc'),
+                control: {
+                  type: 'dropdown' as const,
+                  key: 'recallBlankFrom',
+                  options: { chosen: t('recall.blank_from_chosen'), furthest: t('recall.blank_from_furthest') },
+                },
+              },
+            ],
           },
-        },
-      ],
-    },
+        ]
+      : []),
   ];
 }

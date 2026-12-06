@@ -9,7 +9,13 @@ import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { askToConfirm, confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
 import type { Note } from '../../progress';
-import { addedSentences, type BlankSentence, blankParts, blankSentences } from '../../recall/blank-sentences';
+import {
+  addedSentences,
+  asBlankFrom,
+  type BlankSentence,
+  blankParts,
+  blankSentences,
+} from '../../recall/blank-sentences';
 import { type CardRules, cardsFor, dueEntries } from '../../recall/cards';
 import {
   DEFAULT_RECALL_SETTINGS,
@@ -144,7 +150,7 @@ export class RecallController implements RecallAccess {
     /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
     private readonly notes: () => readonly Note[],
     /** The review's setting: which kinds of card it shows. */
-    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallEarlierSentences'>
+    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallBlankFrom'>
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
@@ -279,7 +285,7 @@ export class RecallController implements RecallAccess {
     return {
       allowed: cardsAllowed(settings.recallCards),
       sentences: (entry) =>
-        blankSentences(entry, this.index.placesOf(entry), settings.recallEarlierSentences !== false),
+        blankSentences(entry, this.index.placesOf(entry), asBlankFrom(settings.recallBlankFrom, 'furthest')),
       entries: this.state.entries,
     };
   }
@@ -735,7 +741,7 @@ export class RecallController implements RecallAccess {
         },
         anyDictionary: () => this.dictionaries.anyDownloaded(),
         rules: this.rules(),
-        earlierSentences: this.settings().recallEarlierSentences !== false,
+        blankFrom: asBlankFrom(this.settings().recallBlankFrom, 'furthest'),
         save: async (edited) => {
           this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();

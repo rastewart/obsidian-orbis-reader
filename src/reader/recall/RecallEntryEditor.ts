@@ -8,10 +8,10 @@
 import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
-import { addedSentences, usesEarlierSentences } from '../../recall/blank-sentences';
+import { addedSentences, asBlankFrom } from '../../recall/blank-sentences';
 import { type CardRules, choosableCards, entryCards } from '../../recall/cards';
 import { hiddenIndexes, passageWords } from '../../recall/hidden-words';
-import type { RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
+import type { BlankFrom, RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
 import { CHOOSABLE_CARDS } from '../../recall/recall-settings';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
 import { byDictionary, CARD_NAMES, field, hintFor, labelEl, savedFrom } from './recall-fields';
@@ -27,8 +27,8 @@ export interface RecallEditorDeps {
   save(entry: RecallEntry): Promise<void>;
   /** Which kinds of card the settings allow, which are the ones the entry can be given, and Blank's sentences. */
   rules: CardRules;
-  /** The Recall list settings' **Earlier sentences from the book**, which an entry follows unless it says otherwise. */
-  earlierSentences: boolean;
+  /** The Recall list settings' **Sentences for Fill in the blank**, which an entry follows unless it says otherwise. */
+  blankFrom: BlankFrom;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
   failed(err: unknown): void;
@@ -346,11 +346,13 @@ export function openRecallEntryEditor(
    * **Other sentences for Fill in the blank**, for a word or phrase whose card the settings allow. The sentences the
    * reader added, each with × to take it off, under Saved from and quoted as its sentence is, since they are the book's
    * sentences too. They are added from the entry view, opened from Look-up on the same word elsewhere in the book. With
-   * none, a line says how. Under them, whether the card also uses the book's earlier sentences, which follows the
-   * settings until the reader changes it here.
+   * none, a line says how. Then **Sentences for Fill in the blank**, as a book's reading record has it: **Follow the
+   * vault setting** first, then the two choices, with what the setting is now on the line under it.
    */
   const sentences = addedSentences(entry);
-  let earlier: boolean | undefined = entry.earlierSentences;
+  // A value this version cannot read follows the setting, as an absent one does.
+  let blankFrom: BlankFrom | undefined =
+    entry.blankFrom === 'chosen' || entry.blankFrom === 'furthest' ? entry.blankFrom : undefined;
   if (!passage && !isCard && deps.rules.allowed('blank')) {
     const wrap = field(box, t('recall.field_sentences')).wrap;
     const list = wrap.createDiv();
@@ -369,14 +371,22 @@ export function openRecallEntryEditor(
       }
     };
     paintSentences();
-    const line = wrap.createEl('label', { cls: 'orbis-recall-sense' });
-    const cb = line.createEl('input', { type: 'checkbox' });
-    cb.checked = usesEarlierSentences(entry, deps.earlierSentences);
-    line.createSpan({ text: t('recall.earlier_sentences') });
-    // The entry's own choice from the first change. Until then it follows the settings, and a later change there
-    // reaches it.
-    cb.addEventListener('change', () => {
-      earlier = cb.checked;
+    const from = field(box, t('recall.blank_from'));
+    const select = from.wrap.createEl('select', { cls: 'dropdown orbis-recall-blank-from' });
+    from.labelFor(select);
+    const options: [string, Parameters<typeof t>[0]][] = [
+      ['follow', 'recall.blank_from_follow'],
+      ['chosen', 'recall.blank_from_chosen'],
+      ['furthest', 'recall.blank_from_furthest'],
+    ];
+    for (const [value, label] of options) select.createEl('option', { value, text: t(label) });
+    select.value = blankFrom ?? 'follow';
+    hintFor(from.wrap, select).setText(
+      t(deps.blankFrom === 'chosen' ? 'recall.blank_from_vault_chosen' : 'recall.blank_from_vault_furthest')
+    );
+    // Following the setting is the field's absence, not a third value kept in it, so a later change there reaches it.
+    select.addEventListener('change', () => {
+      blankFrom = select.value === 'follow' ? undefined : asBlankFrom(select.value, deps.blankFrom);
     });
   }
 
@@ -408,7 +418,7 @@ export function openRecallEntryEditor(
     const question = questionInput?.value.trim() ?? '';
     const notes = contextInput.value.trim();
     const cards = cardsToSave();
-    const { question: _q, notes: _n, cards: _c, sentences: _s, hidden: _h, earlierSentences: _e, ...rest } = entry;
+    const { question: _q, notes: _n, cards: _c, sentences: _s, hidden: _h, blankFrom: _b, ...rest } = entry;
     return {
       ...rest,
       text,
@@ -416,7 +426,7 @@ export function openRecallEntryEditor(
       ...(notes ? { notes } : {}),
       ...(cards ? { cards } : {}),
       ...(sentences.length ? { sentences } : {}),
-      ...(earlier === undefined ? {} : { earlierSentences: earlier }),
+      ...(blankFrom === undefined ? {} : { blankFrom }),
       ...(hidden.size ? { hidden: [...hidden].sort((a, b) => a - b) } : {}),
       // Only the definitions checked are kept. One unchecked is offered again from the dictionaries next time.
       senses: rows.filter((r) => r.checked).map((r) => r.sense),

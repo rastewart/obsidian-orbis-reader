@@ -99,7 +99,7 @@ To open the editor, select **Edit** in the entry view. The fields depend on the 
 | **Words to hide** | For a passage, the words that a **Hidden words** card hides. Select a word to hide it, and select it again to show it |
 | **Extra context** | Text shown under a passage on the back of its card, for example who is speaking |
 | **Cards** | The kinds of card that this entry uses. The last one left stays on |
-| **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added under **This sentence** in the entry view. Select **Remove this sentence** to remove one. **Also use earlier sentences from the book** is under them. See [Which sentences Fill in the blank uses](#which-sentences-fill-in-the-blank-uses) |
+| **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added under **This sentence** in the entry view. Select **Remove this sentence** to remove one. **Sentences for Fill in the blank** is under them. See [Which sentences Fill in the blank uses](#which-sentences-fill-in-the-blank-uses) |
 
 If the entry comes from one of your annotation notes, the note is shown under **From your note**, above the fields. You can copy from it. It is not saved with the entry.
 
@@ -180,7 +180,7 @@ A **Fill in the blank** card takes turns through these sentences:
 
 For example, you save a word in chapter 1 and add a sentence from chapter 6. The card can then use any sentence with the word up to chapter 6. It does not use later sentences, so it does not show you a part of the book that you have not reached.
 
-To use only the sentences that you saved and added, turn off **Earlier sentences from the book** in **Settings → Orbis Reader → Recall list**. To change this for one entry, check or uncheck **Also use earlier sentences from the book** in its editor.
+To use only the sentences that you chose, select **Only sentences you chose** under **Sentences for Fill in the blank** in **Settings → Orbis Reader → Recall list**. To change this for one entry, open its editor and select an option under **Sentences for Fill in the blank**. **Follow the vault setting** uses the setting.
 
 ### Answer a card
 

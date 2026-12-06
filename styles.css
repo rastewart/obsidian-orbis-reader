@@ -7169,6 +7169,11 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-hide-word:focus-visible {
   outline: 2px solid var(--background-modifier-border-focus);
 }
+/* The editor's Sentences for Fill in the blank, as wide as its longest choice rather than the dialog. */
+.orbis-recall-blank-from {
+  align-self: flex-start;
+  max-width: 100%;
+}
 /* The editor's sentences added for Fill in the blank, each with its ×, always shown, as the editor has no rows to
    hover. */
 .orbis-recall-sentence-row {

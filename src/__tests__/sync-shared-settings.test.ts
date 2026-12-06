@@ -47,12 +47,12 @@ describe('pickShared', () => {
     expect(to.recallCards).toEqual([{ id: 'blank', visible: false }]);
   });
 
-  it("carries whether Fill in the blank uses the book's earlier sentences", () => {
+  it('carries which sentences Fill in the blank uses', () => {
     const from = fresh();
-    from.recallEarlierSentences = false;
+    from.recallBlankFrom = 'chosen';
     const to = fresh();
-    expect(applyShared(to, pickShared(from))).toEqual(['recallEarlierSentences']);
-    expect(to.recallEarlierSentences).toBe(false);
+    expect(applyShared(to, pickShared(from))).toEqual(['recallBlankFrom']);
+    expect(to.recallBlankFrom).toBe('chosen');
   });
 
   it('leaves out a key this device does not hold, rather than publishing undefined', () => {

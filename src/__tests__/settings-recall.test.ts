@@ -16,7 +16,7 @@ function toggles(settings: OrbisPluginSettings): { key: string; desc: string; lo
 }
 
 describe('the Recall list settings page', () => {
-  it("has a toggle for each kind of card, a word's then a passage's, then earlier sentences, all on and none locked", () => {
+  it("has a toggle for each kind of card, a word's then a passage's, all on and none locked", () => {
     const rows = toggles({ ...DEFAULT_PLUGIN_SETTINGS });
     expect(rows.map((r) => r.key)).toEqual([
       'recallCards.meaning',
@@ -25,7 +25,6 @@ describe('the Recall list settings page', () => {
       'recallCards.choice',
       'recallCards.question',
       'recallCards.hidden',
-      'recallEarlierSentences',
     ]);
     expect(rows.some((r) => r.locked)).toBe(false);
   });
@@ -40,15 +39,26 @@ describe('the Recall list settings page', () => {
         { id: 'question', visible: false },
       ],
     });
-    const locked = rows.filter((r) => r.locked && r.key.startsWith('recallCards.'));
+    const locked = rows.filter((r) => r.locked);
     expect(locked.map((r) => r.key)).toEqual(['recallCards.reverse', 'recallCards.hidden']);
     expect(locked.map((r) => r.desc)).toEqual(['At least one card type stays on.', 'At least one card type stays on.']);
   });
 
-  it('disables Earlier sentences from the book while Fill in the blank is off', () => {
-    const earlier = (settings: OrbisPluginSettings) =>
-      toggles(settings).find((r) => r.key === 'recallEarlierSentences');
-    expect(earlier({ ...DEFAULT_PLUGIN_SETTINGS })?.locked).toBe(false);
-    expect(earlier({ ...DEFAULT_PLUGIN_SETTINGS, recallCards: [{ id: 'blank', visible: false }] })?.locked).toBe(true);
+  it('has Sentences for Fill in the blank, its two choices, only while Fill in the blank is on', () => {
+    const dropdown = (settings: OrbisPluginSettings) => {
+      for (const group of recallSettingsItems(settings) as unknown as { items: Record<string, unknown>[] }[]) {
+        for (const item of group.items) {
+          const control = item.control as { type: string; key: string; options?: Record<string, string> } | undefined;
+          if (control?.type === 'dropdown') return { key: control.key, name: item.name, options: control.options };
+        }
+      }
+      return null;
+    };
+    expect(dropdown({ ...DEFAULT_PLUGIN_SETTINGS })).toEqual({
+      key: 'recallBlankFrom',
+      name: 'Sentences for Fill in the blank',
+      options: { chosen: 'Only sentences you chose', furthest: 'Any sentence up to the furthest you chose' },
+    });
+    expect(dropdown({ ...DEFAULT_PLUGIN_SETTINGS, recallCards: [{ id: 'blank', visible: false }] })).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addedSentences, blankFor, blankParts, blankSentences, usesEarlierSentences } from '../recall/blank-sentences';
+import { addedSentences, blankFor, blankFromOf, blankParts, blankSentences } from '../recall/blank-sentences';
 import { cardsFor, nextCard } from '../recall/cards';
 import type { RecallEntry, RecallReview } from '../recall/recall-entry';
 import type { FoundPlace } from '../recall/recall-index';
@@ -55,12 +55,12 @@ describe('blankSentences', () => {
   const added = { cfi: cfiAt(30), sentence: 'At the end, he runs home to his mother.', words: 'runs' };
 
   it('takes the saved sentence, then the places before it, and none past it', () => {
-    expect(blankSentences(run(), places, true).map((s) => s.words)).toEqual(['ran', 'runs']);
+    expect(blankSentences(run(), places, 'furthest').map((s) => s.words)).toEqual(['ran', 'runs']);
   });
 
   it('puts the sentences the reader added after the saved one, and takes the places up to the furthest of them', () => {
     const entry = run({ sentences: [added] });
-    expect(blankSentences(entry, places, true).map((s) => s.sentence)).toEqual([
+    expect(blankSentences(entry, places, 'furthest').map((s) => s.sentence)).toEqual([
       'She ran to the gate before dawn.',
       added.sentence,
       'Earlier, the dog runs past the mill.',
@@ -70,29 +70,33 @@ describe('blankSentences', () => {
 
   it('takes no places past the furthest sentence added', () => {
     const near = { cfi: cfiAt(15), sentence: 'Soon after, the boys run along the wall.', words: 'run' };
-    expect(blankSentences(run({ sentences: [near] }), places, true).map((s) => s.words)).toEqual([
+    expect(blankSentences(run({ sentences: [near] }), places, 'furthest').map((s) => s.words)).toEqual([
       'ran',
       'run',
       'runs',
     ]);
   });
 
-  it('takes only the saved and added sentences with earlier sentences off', () => {
+  it('takes only the saved and added sentences with only sentences chosen', () => {
     const entry = run({ sentences: [added] });
-    expect(blankSentences(entry, places, false).map((s) => s.words)).toEqual(['ran', 'runs']);
-    expect(blankSentences(entry, places, false).map((s) => s.cfi)).toEqual([cfiAt(SAVED_AT), cfiAt(30)]);
+    expect(blankSentences(entry, places, 'chosen').map((s) => s.words)).toEqual(['ran', 'runs']);
+    expect(blankSentences(entry, places, 'chosen').map((s) => s.cfi)).toEqual([cfiAt(SAVED_AT), cfiAt(30)]);
   });
 
-  it("follows the entry's own choice over the setting, both ways", () => {
-    expect(usesEarlierSentences(run(), true)).toBe(true);
-    expect(usesEarlierSentences(run({ earlierSentences: false }), true)).toBe(false);
-    expect(usesEarlierSentences(run({ earlierSentences: true }), false)).toBe(true);
-    expect(blankSentences(run({ earlierSentences: false }), places, true).map((s) => s.words)).toEqual(['ran']);
-    expect(blankSentences(run({ earlierSentences: true }), places, false).map((s) => s.words)).toEqual(['ran', 'runs']);
+  it("follows the entry's own choice over the setting, both ways, and the setting for a value it cannot read", () => {
+    expect(blankFromOf(run(), 'furthest')).toBe('furthest');
+    expect(blankFromOf(run({ blankFrom: 'chosen' }), 'furthest')).toBe('chosen');
+    expect(blankFromOf(run({ blankFrom: 'furthest' }), 'chosen')).toBe('furthest');
+    expect(blankFromOf(run({ blankFrom: 'everywhere' as never }), 'chosen')).toBe('chosen');
+    expect(blankSentences(run({ blankFrom: 'chosen' }), places, 'furthest').map((s) => s.words)).toEqual(['ran']);
+    expect(blankSentences(run({ blankFrom: 'furthest' }), places, 'chosen').map((s) => s.words)).toEqual([
+      'ran',
+      'runs',
+    ]);
   });
 
   it('has only the saved and added sentences until the book has been searched', () => {
-    expect(blankSentences(run(), null, true).map((s) => s.words)).toEqual(['ran']);
+    expect(blankSentences(run(), null, 'furthest').map((s) => s.words)).toEqual(['ran']);
   });
 
   it('leaves out a place without its words, a sentence read before, and one the words are most of', () => {
@@ -101,17 +105,17 @@ describe('blankSentences', () => {
       place(3, 'She ran to the gate before dawn.', 'ran'),
       place(4, 'Run!', 'Run'),
     ];
-    expect(blankSentences(run(), more, true).map((s) => s.cfi)).toEqual([cfiAt(SAVED_AT)]);
+    expect(blankSentences(run(), more, 'furthest').map((s) => s.cfi)).toEqual([cfiAt(SAVED_AT)]);
   });
 
   it('starts from the other sentences when the saved one makes no card', () => {
     const entry = run({ source: { ...run().source, sentence: 'Ran!' } });
-    expect(blankSentences(entry, places, true).map((s) => s.words)).toEqual(['runs']);
+    expect(blankSentences(entry, places, 'furthest').map((s) => s.words)).toEqual(['runs']);
   });
 });
 
 describe('blankFor', () => {
-  const sentences = blankSentences(run(), [place(2, 'Earlier, the dog runs past the mill.', 'runs')], true);
+  const sentences = blankSentences(run(), [place(2, 'Earlier, the dog runs past the mill.', 'runs')], 'furthest');
 
   it('takes the sentences in turn, one more for each Fill in the blank answered', () => {
     expect(blankFor(run(), [], sentences)?.words).toBe('ran');
@@ -143,7 +147,7 @@ describe('cards with the book’s sentences', () => {
     const rules = {
       allowed: () => true,
       sentences: (e: RecallEntry) =>
-        blankSentences(e, [place(2, 'Earlier, the dog runs past the mill.', 'runs')], true),
+        blankSentences(e, [place(2, 'Earlier, the dog runs past the mill.', 'runs')], 'furthest'),
     };
     expect(cardsFor(entry)).toEqual(['meaning', 'reverse']);
     expect(cardsFor(entry, rules)).toEqual(['meaning', 'blank', 'reverse']);

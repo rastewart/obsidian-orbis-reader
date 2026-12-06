@@ -416,9 +416,8 @@ const en = {
   'settings_pages.recall': 'Recall list',
   'settings_pages.recall_desc': 'Which cards a review shows, and the sentences Fill in the blank uses.',
   'recall_page.blank_heading': 'Fill in the blank',
-  'recall_page.earlier_sentences': 'Earlier sentences from the book',
-  'recall_page.earlier_sentences_desc':
-    'Uses other sentences with the word, up to the furthest one that an entry has. An entry can change this in its editor.',
+  'recall_page.blank_from_desc':
+    'Chooses which sentences a Fill in the blank card uses. An entry can change this in its editor.',
   'recall_page.cards_heading': 'Card types',
   'recall_page.cards_lead':
     'For a word or phrase, the cards that a review takes turns showing. An entry can use fewer, selected under Cards in its editor.',
@@ -2567,7 +2566,14 @@ const en = {
   'recall.sentence_added': 'Added',
   'recall.field_sentences': 'Other sentences for Fill in the blank',
   'recall.sentences_none': 'None added yet. Look the word up somewhere else in the book to add one.',
-  'recall.earlier_sentences': 'Also use earlier sentences from the book',
+  // The Recall list setting and each entry's choice in its editor, which follows the setting until it is changed, as a
+  // book's reading record follows the vault's.
+  'recall.blank_from': 'Sentences for Fill in the blank',
+  'recall.blank_from_follow': 'Follow the vault setting',
+  'recall.blank_from_chosen': 'Only sentences you chose',
+  'recall.blank_from_furthest': 'Any sentence up to the furthest you chose',
+  'recall.blank_from_vault_chosen': 'Vault setting: only sentences you chose.',
+  'recall.blank_from_vault_furthest': 'Vault setting: any sentence up to the furthest you chose.',
   'recall.remove_sentence': 'Remove this sentence',
   'recall.go_to': 'Go to',
   'recall.found_once': 'once',

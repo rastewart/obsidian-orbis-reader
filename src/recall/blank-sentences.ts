@@ -4,7 +4,7 @@
 // are device tests. The CFI comparison is foliate's, as `recall-entry.ts` uses it.
 
 import { collapse, compare } from 'foliate-js/epubcfi.js';
-import { type RecallEntry, type RecallReview, rangesOverlap } from './recall-entry';
+import { type BlankFrom, type RecallEntry, type RecallReview, rangesOverlap } from './recall-entry';
 import type { FoundPlace } from './recall-index';
 
 /** The most of a sentence an entry's words can be, for the sentence to make a **Blank** card: about half. */
@@ -116,13 +116,17 @@ function furthestSentence(entry: RecallEntry): string {
   return furthest;
 }
 
+/** `value` as a `BlankFrom`, or `fallback` when it is not one, as a newer device or a damaged file may have written. */
+export function asBlankFrom(value: unknown, fallback: BlankFrom): BlankFrom {
+  return value === 'chosen' || value === 'furthest' ? value : fallback;
+}
+
 /**
- * Does the entry's **Fill in the blank** also use the book's other sentences before the furthest one picked? The
- * entry's own choice, made in its editor, or else `setting`, the Recall list settings' **Earlier sentences from the
- * book**.
+ * Which sentences the entry's **Fill in the blank** uses: its own choice, made in its editor, or else `setting`, the
+ * Recall list settings' **Sentences for Fill in the blank**.
  */
-export function usesEarlierSentences(entry: RecallEntry, setting: boolean): boolean {
-  return entry.earlierSentences ?? setting;
+export function blankFromOf(entry: RecallEntry, setting: BlankFrom): BlankFrom {
+  return asBlankFrom(entry.blankFrom, setting);
 }
 
 /**
@@ -131,7 +135,7 @@ export function usesEarlierSentences(entry: RecallEntry, setting: boolean): bool
  * 1. **The sentence saved with it.**
  * 2. **The sentences the reader added.**
  * 3. **The other places the search found**, `places`, **before the furthest of 1 and 2**, which the reader has passed.
- *    Only when the entry uses earlier sentences (`usesEarlierSentences`, with `earlier` the setting). None until the
+ *    Only when the entry uses `furthest` (`blankFromOf`, with `setting` the Recall list setting). None until the
  *    book has been searched for it, when `places` is null.
  *
  * Each makes a card only if the words are at most about half of it (`blankParts`). A sentence that reads the same as
@@ -140,11 +144,11 @@ export function usesEarlierSentences(entry: RecallEntry, setting: boolean): bool
 export function blankSentences(
   entry: RecallEntry,
   places: readonly FoundPlace[] | null,
-  earlier: boolean
+  setting: BlankFrom
 ): BlankSentence[] {
   const saved = savedSentence(entry);
   const found: BlankSentence[] = [];
-  if (usesEarlierSentences(entry, earlier)) {
+  if (blankFromOf(entry, setting) === 'furthest') {
     const furthest = furthestSentence(entry);
     for (const place of places ?? []) {
       if (!place.words || rangesOverlap(place.cfi, saved.cfi) || !before(place.cfi, furthest)) continue;

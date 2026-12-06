@@ -84,18 +84,23 @@ function pressInDialog(text: string): boolean {
 }
 
 /**
- * The editor's **Also use earlier sentences from the book**: whether it is checked, after clicking it when `click` is
- * given. Null when the dialog on top has none.
+ * The editor's **Sentences for Fill in the blank**: the value chosen and the line under it, after choosing `choose`
+ * when it is given. Null when the dialog on top has none.
  */
-function earlierSentencesBox(click: boolean): boolean | null {
+function blankFromField(choose: string | null): { value: string; options: string[]; hint: string } | null {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
-  const label = Array.from(popups[popups.length - 1]?.querySelectorAll('label') ?? []).find(
-    (l) => (l.textContent ?? '').trim() === 'Also use earlier sentences from the book'
-  );
-  const input = label?.querySelector('input');
-  if (!input) return null;
-  if (click) input.click();
-  return input.checked;
+  const select = popups[popups.length - 1]?.querySelector<HTMLSelectElement>('select.orbis-recall-blank-from');
+  if (!select) return null;
+  if (choose !== null) {
+    select.value = choose;
+    select.dispatchEvent(new Event('change'));
+  }
+  const hintId = select.getAttribute('aria-describedby') ?? '';
+  return {
+    value: select.value,
+    options: Array.from(select.options).map((o) => o.text),
+    hint: (hintId ? document.getElementById(hintId)?.textContent : '') ?? '',
+  };
 }
 
 /** The dialog on top's text box, a word's own definition when it has no question. Set to `value` when one is given. */
@@ -349,8 +354,8 @@ function forgetChosen(bookPath: string): void {
   app.saveLocalStorage(`orbis-recall-chosen:${bookPath}`, null);
 }
 
-/** Sets the synced **Earlier sentences from the book**, the default each entry's editor starts from. */
-async function setEarlierSentences(on: boolean): Promise<void> {
+/** Sets the synced **Sentences for Fill in the blank**, which each entry follows unless its editor says otherwise. */
+async function setBlankFrom(value: string): Promise<void> {
   const app = (
     window as unknown as {
       app: {
@@ -359,7 +364,7 @@ async function setEarlierSentences(on: boolean): Promise<void> {
     }
   ).app;
   const plugin = app.plugins.plugins['orbis-reader'];
-  plugin.settings.recallEarlierSentences = on;
+  plugin.settings.recallBlankFrom = value;
   await plugin.saveSettings();
 }
 
@@ -1170,19 +1175,34 @@ export const recallTests: E2eTest[] = [
           editor.lines.includes('None added yet. Look the word up somewhere else in the book to add one.'),
         `Edit opened ${JSON.stringify(editor)}, with ${open} dialogs open`
       );
-      // Its Also use earlier sentences from the book follows the settings until the entry is given its own choice.
-      const followed = await page.run(earlierSentencesBox, false);
-      expect(followed === true, `with the setting on, the checkbox was ${JSON.stringify(followed)}`);
-      await page.run(setEarlierSentences, false);
+      // Its Sentences for Fill in the blank follows the vault setting, first of three, and says what the setting is.
+      const followed = await page.run(blankFromField, null);
+      expect(
+        JSON.stringify(followed) ===
+          JSON.stringify({
+            value: 'follow',
+            options: [
+              'Follow the vault setting',
+              'Only sentences you chose',
+              'Any sentence up to the furthest you chose',
+            ],
+            hint: 'Vault setting: any sentence up to the furthest you chose.',
+          }),
+        `the editor's Sentences for Fill in the blank was ${JSON.stringify(followed)}`
+      );
+      await page.run(setBlankFrom, 'chosen');
       expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
       await sleep(300);
       expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open after Cancel');
       await page.run(dialogLinesUntil, '^Edit$', 3000);
       expect(await page.run(pressInDialog, 'Edit'), 'no Edit button after Cancel');
       await page.run(dialogLinesUntil, '^Edit recall entry$', 3000);
-      const off = await page.run(earlierSentencesBox, false);
-      await page.run(setEarlierSentences, true);
-      expect(off === false, `with the setting off, the checkbox was ${JSON.stringify(off)}`);
+      const changed = await page.run(blankFromField, null);
+      await page.run(setBlankFrom, 'furthest');
+      expect(
+        changed?.value === 'follow' && changed.hint === 'Vault setting: only sentences you chose.',
+        `with the setting changed, the editor showed ${JSON.stringify(changed)}`
+      );
       expect((await page.run(ownDefinition, 'town by the weir')) !== null, 'no own definition box');
       expect(await page.run(pressInDialog, 'Save'), 'no Save button');
       await sleep(300);
@@ -1493,21 +1513,15 @@ export const recallTests: E2eTest[] = [
         `the editor showed ${JSON.stringify(editor)}`
       );
 
-      // Under them, whether the card also uses the book's earlier sentences, checked as the settings have it. Unchecked
-      // and saved, the entry keeps its own choice.
-      const before = await page.run(earlierSentencesBox, false);
-      expect(before === true, `the earlier sentences checkbox was ${JSON.stringify(before)}`);
-      const after = await page.run(earlierSentencesBox, true);
-      expect(after === false, `the earlier sentences checkbox was ${JSON.stringify(after)} after a click`);
+      // Then Sentences for Fill in the blank, following the vault setting. A choice of its own is saved with the entry.
+      const before = await page.run(blankFromField, null);
+      expect(before?.value === 'follow', `Sentences for Fill in the blank was ${JSON.stringify(before)}`);
+      const after = await page.run(blankFromField, 'chosen');
+      expect(after?.value === 'chosen', `Sentences for Fill in the blank was ${JSON.stringify(after)} after choosing`);
       expect(await page.run(pressInDialog, 'Save'), 'no Save in the editor');
-      const own = await page.run(
-        savedEntries,
-        `${folder}/annotation-workhorse.epub.recall.json`,
-        'earlierSentences',
-        5000
-      );
-      const choice = own.find((e) => e.id === 'e2e-marrowgate')?.earlierSentences;
-      expect(choice === false, `the entry saved earlierSentences as ${JSON.stringify(choice)}`);
+      const own = await page.run(savedEntries, `${folder}/annotation-workhorse.epub.recall.json`, 'blankFrom', 5000);
+      const choice = own.find((e) => e.id === 'e2e-marrowgate')?.blankFrom;
+      expect(choice === 'chosen', `the entry saved blankFrom as ${JSON.stringify(choice)}`);
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');

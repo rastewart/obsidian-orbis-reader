@@ -97,9 +97,9 @@ export const SHARED_SETTINGS_KEYS = [
   // The recall list's review: which kinds of card it takes turns with. For every book, and the reader's choice, as the
   // look-up sections are.
   'recallCards',
-  // Whether Fill in the blank also uses the book's earlier sentences, unless an entry says otherwise. The reader's
-  // default, as the card types are.
-  'recallEarlierSentences',
+  // Which sentences Fill in the blank uses, unless an entry says otherwise. The reader's default, as the card types
+  // are.
+  'recallBlankFrom',
   // The reader themes: every one but the two that match Obsidian, in order, each with its switch, and the reader's own
   // whole — the theme list's vocabulary, as the destinations are the popup's. A display style that travels names one,
   // and the list it is chosen from should be the same list everywhere.

@@ -49,11 +49,10 @@ export interface RecallEntry {
    */
   sentences?: BlankSentence[];
   /**
-   * Whether **Fill in the blank** also uses the book's other sentences before the furthest one picked, as the reader
-   * chose in the editor. Absent when the entry follows the Recall list settings' **Earlier sentences from the book**.
-   * See `usesEarlierSentences`.
+   * Which sentences **Fill in the blank** uses, as the reader chose in the editor. Absent when the entry follows the
+   * Recall list settings' **Sentences for Fill in the blank**. See `blankFromOf`.
    */
-  earlierSentences?: boolean;
+  blankFrom?: BlankFrom;
   /**
    * For a passage, the words the reader chose to hide on a **Hidden words** card, by their place among the passage's
    * words (its text split at spaces), first is 0. Absent when none. Changing the passage's text clears them.
@@ -61,6 +60,15 @@ export interface RecallEntry {
   hidden?: number[];
   createdAt: number;
 }
+
+/**
+ * Which sentences a **Fill in the blank** card uses (`blankSentences`):
+ *
+ * - **chosen**: *Only sentences you chose*, the one the entry was saved from and the ones the reader added.
+ * - **furthest**: *Any sentence up to the furthest you chose*, those and the book's other sentences before the furthest
+ *   of them.
+ */
+export type BlankFrom = 'chosen' | 'furthest';
 
 /**
  * - **term**: a word or phrase, its `text`, with definitions.
