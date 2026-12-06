@@ -7188,7 +7188,7 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-sentence-row + .orbis-recall-sentence-row {
   margin-top: 6px;
 }
-.orbis-recall-sentence-row > .orbis-recall-own {
+.orbis-recall-sentence-row > .orbis-recall-sentence {
   flex: 1 1 auto;
 }
 .orbis-recall-sentence-remove:not(#orbis#important) {
@@ -7474,6 +7474,13 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   padding-left: 10px;
   border-left: 2px solid var(--background-modifier-border);
   font-style: italic;
+}
+/* **Added**, in the entry view, where Add this sentence was: in the accent color and set apart from the sentence
+   above, so it is not read as more of it. */
+.orbis-recall-added {
+  margin-top: 4px;
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
 }
 /* A line with its button at the right: Saved from's place and Go to, and the count and Find all. The button never
    wraps under the text, which on a phone left Find all at the left of a line of its own. The text wraps instead. */

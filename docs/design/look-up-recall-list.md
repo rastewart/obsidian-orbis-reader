@@ -1078,8 +1078,13 @@ All from what the entry already holds, with no AI. Each is built.
   finds keeps the words found as well as its sentence, from matching rules 3, so results made under rules 2 are
   searched for again.
 - **Add this sentence is offered** for a word or phrase with **Fill in the blank** on, at a place that is not where
-  it was saved, in a sentence it does not have yet, where the words are at most about half of it. Once added, the
-  view says so in place of the button.
+  it was saved, in a sentence it does not have yet, where the words are at most about half of it. The sentence is
+  quoted as Saved from's is. Once added, **Added** takes the button's place, in the accent color, decided with the
+  reader 2026-12-06. *Added. Fill in the blank can use it.* stood there before, in the sentence's own color, and read
+  as more of the sentence. What the sentence is for is in the guide.
+- **The editor lists the added sentences under Saved from**, decided with the reader 2026-12-06, quoted as its
+  sentence is, since they are the book's sentences too. Above **Cards**, under **Your definition**, they read as more
+  of the definition.
 - **The gap hides the words as they are in that sentence**, not the entry's text. An entry changed to *to run out of*
   from a selection of *ran out of* hides *ran out of* in the sentence saved with it. In another sentence, it hides
   the words the search found there, so *ran* for an entry *run*.

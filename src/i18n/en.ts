@@ -2560,7 +2560,7 @@ const en = {
   'recall.find_all': 'Find all',
   'recall.field_this_sentence': 'This sentence',
   'recall.add_sentence': 'Add this sentence',
-  'recall.sentence_added': 'Added. Fill in the blank can use it.',
+  'recall.sentence_added': 'Added',
   'recall.field_sentences': 'Other sentences for Fill in the blank',
   'recall.remove_sentence': 'Remove this sentence',
   'recall.go_to': 'Go to',

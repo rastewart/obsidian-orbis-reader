@@ -293,29 +293,6 @@ export function openRecallEntryEditor(
   }
 
   /**
-   * The sentences the reader added for **Fill in the blank**, each with × to take it off. Shown when there are any.
-   * They are added from the entry view, opened from Look-up on the same word elsewhere in the book.
-   */
-  const sentences = addedSentences(entry);
-  if (sentences.length) {
-    const list = field(box, t('recall.field_sentences')).wrap.createDiv();
-    const paintSentences = (): void => {
-      list.empty();
-      for (const added of sentences) {
-        const row = list.createDiv({ cls: 'orbis-recall-sentence-row' });
-        row.createDiv({ cls: 'orbis-recall-own', text: added.sentence });
-        const remove = row.createEl('button', { cls: 'orbis-recall-sentence-remove', text: '×' });
-        remove.setAttribute('aria-label', t('recall.remove_sentence'));
-        remove.addEventListener('click', () => {
-          sentences.splice(sentences.indexOf(added), 1);
-          paintSentences();
-        });
-      }
-    };
-    paintSentences();
-  }
-
-  /**
    * **Cards**: which kinds of card this entry takes turns with, of those the settings allow. Shown when there are two or
    * more to choose between. The last one checked stays on, since an entry with none is not reviewed.
    */
@@ -360,6 +337,30 @@ export function openRecallEntryEditor(
 
   // Where it was saved, and the sentence, which a definition or a question is often written from.
   savedFrom(box, entry);
+
+  /**
+   * The sentences the reader added for **Fill in the blank**, each with × to take it off. Shown when there are any,
+   * under Saved from and quoted as its sentence is, since they are the book's sentences too. They are added from the
+   * entry view, opened from Look-up on the same word elsewhere in the book.
+   */
+  const sentences = addedSentences(entry);
+  if (sentences.length) {
+    const list = field(box, t('recall.field_sentences')).wrap.createDiv();
+    const paintSentences = (): void => {
+      list.empty();
+      for (const added of sentences) {
+        const row = list.createDiv({ cls: 'orbis-recall-sentence-row' });
+        row.createDiv({ cls: 'orbis-recall-sentence', text: added.sentence });
+        const remove = row.createEl('button', { cls: 'orbis-recall-sentence-remove', text: '×' });
+        remove.setAttribute('aria-label', t('recall.remove_sentence'));
+        remove.addEventListener('click', () => {
+          sentences.splice(sentences.indexOf(added), 1);
+          paintSentences();
+        });
+      }
+    };
+    paintSentences();
+  }
 
   // A word saved with a question before words stopped being given one keeps it, here where it can be changed.
   if (!passage && entry.question) questionInput = addQuestion();

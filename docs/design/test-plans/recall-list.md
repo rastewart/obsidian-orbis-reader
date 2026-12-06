@@ -63,7 +63,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open **lantern** again and select **Find all**. The view closes, and book search shows each place the word appears, starting at the first.
 
-- [ ] `once` Select **lantern** in a different sentence, *The lantern was mentioned again, as it always was in Kettleby.*, and look it up. The button reads **Recall entry**. Select it. The view also has **This sentence** with that sentence and **Add this sentence**. Select **Add this sentence**. It reads **Added. Fill in the blank can use it.**
+- [ ] `once` Select **lantern** in a different sentence, *The lantern was mentioned again, as it always was in Kettleby.*, and look it up. The button reads **Recall entry**. Select it. The view also has **This sentence** with that sentence and **Add this sentence**. Select **Add this sentence**. **Added** takes its place, in the accent color.
 
 - [ ] `desktop` **Escape** closes the entry view.
 
@@ -72,7 +72,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open **lantern** and select **Edit**. **Definition** lists each dictionary's senses with a checkbox, all checked. Uncheck every sense. With **Your definition** empty, **Check or write a definition to review this entry.** shows. Check the first sense again.
 
-- [ ] `once` **Other sentences for Fill in the blank** lists the Kettleby sentence with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**, all checked. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
+- [ ] `once` Under **Saved from**, **Other sentences for Fill in the blank** lists the Kettleby sentence with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**, all checked. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
 
 - [ ] `once` Open the Esker passage and select **Edit**. Under **Words to hide**, select **Esker** and **bell**. Each is hidden. Select **bell** again. It is shown again. Select **Save**. The tab's row still shows the question.
 

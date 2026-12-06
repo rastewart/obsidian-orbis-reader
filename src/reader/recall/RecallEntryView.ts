@@ -171,12 +171,13 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     unwatch = deps.watchInBook(paintInBook);
   }
 
-  // **Add this sentence**: the sentence the reader selected the word in, here, for Fill in the blank to use too. Once
-  // added, the line says so in place of the button.
+  // **Add this sentence**: the sentence the reader selected the word in, here, for Fill in the blank to use too. Quoted
+  // as Saved from's sentence is, since both are the book's. Once added, **Added** takes the button's place, in the
+  // accent color, as Look-up's Recall entry is once added, so it is not read as more of the sentence.
   const offered = deps.addSentence;
   if (offered) {
     const wrap = field(box, t('recall.field_this_sentence')).wrap;
-    wrap.createDiv({ cls: 'orbis-recall-own', text: offered.sentence });
+    wrap.createDiv({ cls: 'orbis-recall-sentence', text: offered.sentence });
     const row = wrap.createDiv({ cls: 'orbis-recall-source-row' });
     const add = row.createEl('button', { text: t('recall.add_sentence') });
     add.addEventListener('click', () => {
@@ -184,7 +185,7 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
       offered.add().then(
         () => {
           row.empty();
-          row.createSpan({ text: t('recall.sentence_added') });
+          row.createSpan({ cls: 'orbis-recall-added', text: t('recall.sentence_added') });
         },
         () => {
           add.disabled = false;

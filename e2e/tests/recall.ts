@@ -1424,21 +1424,28 @@ export const recallTests: E2eTest[] = [
         `the entry view showed ${JSON.stringify(view)}`
       );
       expect(await page.run(pressInDialog, 'Add this sentence'), 'no Add this sentence in the entry view');
-      const added = await page.run(dialogLinesUntil, '^Added', 3000);
+      const added = await page.run(dialogLinesUntil, '^Added$', 3000);
+      const accent = await page.run(
+        () => [...document.querySelectorAll('.orbis-popup .orbis-recall-added')].pop()?.textContent ?? ''
+      );
       expect(
-        added.includes('Added. Fill in the blank can use it.'),
-        `after adding, the view showed ${JSON.stringify(added)}`
+        added.includes('Added') && accent === 'Added' && !added.includes('Add this sentence'),
+        `after adding, the view showed ${JSON.stringify({ added, accent })}`
       );
       const saved = await page.run(savedEntries, `${folder}/annotation-workhorse.epub.recall.json`, 'sentences', 5000);
       const sentences = saved.find((e) => e.id === 'e2e-marrowgate')?.sentences as { words: string }[] | undefined;
       expect(sentences?.length === 1 && sentences[0].words === 'Marrowgate', `saved ${JSON.stringify(sentences)}`);
 
-      // Edit lists it, with × to take it off.
+      // Edit lists it under Saved from, with × to take it off.
       expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the entry view');
       const editor = await page.run(dialogLinesUntil, '^Other sentences for Fill in the blank$', 3000);
       const at = editor.indexOf('Other sentences for Fill in the blank');
       expect(
-        at > 0 && editor[at + 1].startsWith('In Marrowgate the kitchen garden was narrow'),
+        at > 0 &&
+          editor.indexOf('Saved from') >= 0 &&
+          editor.indexOf('Saved from') < at &&
+          editor.indexOf('Cards') < at &&
+          editor[at + 1].startsWith('In Marrowgate the kitchen garden was narrow'),
         `the editor showed ${JSON.stringify(editor)}`
       );
       await dismissDialogs(page);
