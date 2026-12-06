@@ -16,7 +16,7 @@ export const PASSAGE_CARDS: readonly RecallCard[] = ['question', 'hidden'];
 export const CHOOSABLE_CARDS: readonly RecallCard[] = [...TERM_CARDS, ...PASSAGE_CARDS];
 
 /** The kinds in groups that each keep at least one on: a word's, and a passage's. */
-export const CARD_GROUPS: readonly (readonly RecallCard[])[] = [TERM_CARDS, PASSAGE_CARDS];
+const CARD_GROUPS: readonly (readonly RecallCard[])[] = [TERM_CARDS, PASSAGE_CARDS];
 
 /** A stored on/off list, with anything that is not a member left out. Not a list at all reads as none set: all on. */
 export function recallToggles(stored: unknown): RecallToggle[] {

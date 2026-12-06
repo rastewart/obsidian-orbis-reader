@@ -19,7 +19,7 @@ import { usableRecord } from './book-marks';
 import { compareVersions, newestOf, type SyncRecord, type SyncVersion } from './records';
 
 /** The kinds of record a device's recall file holds. */
-export type RecallItemType = 'recall' | 'recallSettings' | 'recallReviews' | 'recallSet';
+type RecallItemType = 'recall' | 'recallSettings' | 'recallReviews' | 'recallSet';
 
 /** One device's recall file for one book: `<book stem>.recall.<deviceId>.json`. */
 export interface DeviceRecallFile {

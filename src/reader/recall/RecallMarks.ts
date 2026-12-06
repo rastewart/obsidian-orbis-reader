@@ -20,7 +20,7 @@ import { hitNear, type OverlayerLike } from '../annotation-touch';
 import type { ReaderContext } from '../ReaderContext';
 
 /** Where this device keeps the switch. On each device and not synced, as the note icons' switch is. */
-export const RECALL_SHOWN_KEY = 'orbis-recall-visible';
+const RECALL_SHOWN_KEY = 'orbis-recall-visible';
 /** Announced to every open book when the switch changes, wherever it was changed. */
 export const RECALL_SHOWN_EVENT = 'orbis-reader:recall-shown';
 

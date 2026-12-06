@@ -132,7 +132,7 @@ function words(text: string): number {
  * longer ones, up to 11, but a selection of 6 to 11 words is nearly always a sentence or part of one, not a name for
  * something.
  */
-export const MOST_TERM_WORDS = 5;
+const MOST_TERM_WORDS = 5;
 
 /** Ends as a sentence does, with `.`, `?`, `!` or `…`, and any closing quotation marks or brackets after it. */
 const SENTENCE_END = /[.?!…]["'”’)\]]*$/;

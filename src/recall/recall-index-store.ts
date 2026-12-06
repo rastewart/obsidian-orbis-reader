@@ -11,12 +11,12 @@ import { sidecarStem } from '../sidecar-names';
 import type { RecallIndexFile, RecallIndexResult } from './recall-index';
 
 /** One device's index file for a book. */
-export function recallIndexFilePath(bookPath: string, deviceId: string): string {
+function recallIndexFilePath(bookPath: string, deviceId: string): string {
   return `${progressFolderPathFor(bookPath)}/${sidecarStem(bookPath)}.recall-index.${deviceId}.json`;
 }
 
 /** Is `path` a book's index file from one device, and whose? */
-export function recallIndexFileParts(path: string): { bookPath: string; device: string } | null {
+function recallIndexFileParts(path: string): { bookPath: string; device: string } | null {
   const m = /^(?:(.*)\/)?!orbis-data\/(.+)\.recall-index\.([a-z0-9]+)\.json$/.exec(path);
   return m ? { bookPath: m[1] ? `${m[1]}/${m[2]}` : m[2], device: m[3] } : null;
 }

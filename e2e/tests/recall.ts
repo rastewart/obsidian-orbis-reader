@@ -1,6 +1,7 @@
 // The recall list beyond the selection commands, which `palette-commands.ts` covers: what the Recall list tab shows.
 // See docs/design/look-up-recall-list.md.
 
+import type { Page } from '../cdp';
 import {
   closeEveryTab,
   getDisplay,
@@ -765,20 +766,26 @@ function pressNewEntry(): boolean {
   return !!button;
 }
 
+/**
+ * Opens the book with only the recall list another device wrote: its passage, and its word unless `word` is false.
+ * The book's recall files are cleared first, so the test starts from these.
+ */
+async function openSeeded(page: Page, { word = true }: { word?: boolean } = {}): Promise<void> {
+  const folder = 'fixtures/!orbis-data';
+  await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+  await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2epassage.json`, anotherDevicesPassage());
+  if (word) {
+    await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
+  }
+  await page.run(openBook, BOOK, 20000);
+}
+
 export const recallTests: E2eTest[] = [
   {
     name: "a review starts from a page of choices, shows each entry's next card, takes the answers by button or key or a skip, and remembers what was chosen",
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
-      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
-      await page.run(
-        seed,
-        folder,
-        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
-        anotherDevicesPassage()
-      );
-      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
-      await page.run(openBook, BOOK, 20000);
+      await openSeeded(page);
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
       const before = await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
       expect(
@@ -1372,14 +1379,7 @@ export const recallTests: E2eTest[] = [
     name: "a passage's words hidden in the editor make a Hidden words card, taking turns with its question",
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
-      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
-      await page.run(
-        seed,
-        folder,
-        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
-        anotherDevicesPassage()
-      );
-      await page.run(openBook, BOOK, 20000);
+      await openSeeded(page, { word: false });
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
       await page.run(navigatorTabLines, 'recall', 'In Marrowgate', 5000);
 
@@ -1565,15 +1565,7 @@ export const recallTests: E2eTest[] = [
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
       const combined = `${folder}/annotation-workhorse.epub.recall.json`;
-      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
-      await page.run(
-        seed,
-        folder,
-        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
-        anotherDevicesPassage()
-      );
-      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
-      await page.run(openBook, BOOK, 20000);
+      await openSeeded(page);
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
       await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
       await page.run(forgetChosen, BOOK);
@@ -1705,15 +1697,7 @@ export const recallTests: E2eTest[] = [
     name: 'Select entries cuts a long passage and opens an entry, without Go to, keeping what is checked after an edit',
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
-      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
-      await page.run(
-        seed,
-        folder,
-        `${folder}/annotation-workhorse.epub.recall.e2epassage.json`,
-        anotherDevicesPassage()
-      );
-      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2eword.json`, anotherDevicesWord());
-      await page.run(openBook, BOOK, 20000);
+      await openSeeded(page);
       // The welcome and the prompts a book open raises, which would take the keyboard this test follows.
       await dismissDialogs(page);
       await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
