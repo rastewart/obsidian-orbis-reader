@@ -28,6 +28,7 @@ Orbis Reader is an Obsidian plugin for reading books in your vault. It opens EPU
 | [Sync and Devices](sync-and-devices.md) | One vault on more than one device: reading locations and shared settings |
 | [Data and Storage](data-and-storage.md) | Where Orbis Reader stores your data, what it reads, and the items in the Community plugins directory's review |
 | [Look-up](look-up.md) | Definitions, vault notes and web results for selected text |
+| [Recall List](recall-list.md) | Words, phrases, passages and questions kept from a book, reviewed with cards, and saved sets |
 | [Library Dashboards](library-dashboards.md) | Title notes, cataloging, collections and dashboards |
 | [Book Sources](book-sources.md) | Browsing OPDS feeds and downloading books into your vault |
 | [Search](search.md) | Full-text search of a book and its annotations |

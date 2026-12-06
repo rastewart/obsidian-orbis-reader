@@ -1,0 +1,290 @@
+# Recall List
+
+← [User Guide](README.md)
+
+---
+
+## Overview
+
+The recall list contains the words, phrases and passages that you want to remember from a book and the questions that you write about it. You review them by reviewing cards. After reviewing each card, you select how well you knew the entry. Entries that you know well are shown less often, and entries that you forget are shown sooner. This method is called spaced repetition. The time between reviews of an entry grows from 1 day to 64 days as you get to know it. See [When an entry comes back](#when-an-entry-comes-back).
+
+Each book has its own recall list. It is stored beside the book in your vault and shared with your other devices. See [On more than one device](#on-more-than-one-device).
+
+---
+
+## The Recall list tab
+
+The Recall list tab is in the **Navigator**, after the **Annotations** tab. To open it, select the **Navigator** button (☰) and then the Recall list tab, or run **Open Recall list tab** from the command palette.
+
+The top of the tab has these items.
+
+| Item | What it does |
+|---|---|
+| **Show recall entries in the book** | Shows where your entries are in the book's text. See [Show entries in the book](#show-entries-in-the-book) |
+| **Review** | Starts a review. How many entries are due is shown beside it. See [Review](#review) |
+| **New entry** | Opens the editor for an entry of your own. See [Add an entry of your own](#add-an-entry-of-your-own) |
+
+Below them, the entries are in three sections, **Words and phrases**, **Passages** and **Questions and answers**. **Questions and answers** shows once you have written one. In each section, the entries are in the order that they appear in the book, under a header for each chapter.
+
+Each row shows the entry and one line under it. For a word or phrase, the line is its first definition. For a passage, it is your question or how many of its words are hidden. The row also shows how many times the entry appears in the book. It also shows when the entry is next due, as **New**, **Due now**, **Due tomorrow** or **Due in 4 days**.
+
+When an entry cannot be reviewed yet, the line under it shows what it needs, such as *Add a definition to review this*. The line is in the accent color. Select the line to open the editor.
+
+- Select a row to go to the place in the book where the entry was saved.
+- Select the **Open entry** button (the info icon) on a row to open the entry. See [Open, edit or delete an entry](#open-edit-or-delete-an-entry).
+- Select **Delete** on a row to delete the entry.
+
+On a computer, **Open entry** and **Delete** show when you hover over the row. On a touch screen, they are always shown.
+
+---
+
+## Add an entry
+
+### From Look-up
+
+1. Select a word, phrase or passage in the book.
+2. Select **Look up**. The Look-up dialog opens.
+3. Select **Add recall entry**.
+
+The entry is saved at once, with the sentence it is in, where it is in the book and the definitions that the dictionaries give. The button changes to **Recall entry**. Select it to open the entry.
+
+If no dictionary has the word, the entry editor opens so that you can write a definition. A passage always opens the editor, so that you can write a question about it.
+
+To add the selected text without opening the Look-up dialog, run **Add or edit recall entry for selection** from the command palette. If the selection is already in the recall list, its entry opens.
+
+### From a mark or note
+
+Select a passage selection or a note's icon, then select **Recall**. See [Add a mark or note to the recall list](marks-and-notes.md#add-a-mark-or-note-to-the-recall-list).
+
+### Add an entry of your own
+
+An entry of your own is something the book made you think of, rather than words that you selected in it. It might be a question about the plot or a word that you want to learn.
+
+1. In the Recall list tab, select **New entry**, or run **New recall entry** from the command palette.
+2. Select the kind of entry:
+   - **Word or phrase**. Type it, then select **Look up** to get its definitions from the dictionaries. You can add your own definition or use only your own.
+   - **Question and answer**. Type the question, which is the front of the card, and the answer, which is the back.
+3. Select **Save**.
+
+The entry is listed at the page that you are on. If the word or phrase is already in the recall list, its entry opens instead.
+
+---
+
+## Open, edit or delete an entry
+
+### The entry view
+
+To open an entry, select **Open entry** on its row in the Recall list tab. You can also select **Recall entry** in the Look-up dialog, or select the entry in the book when entries are shown in it. The entry view shows what its cards will show.
+
+| Item | What it does |
+|---|---|
+| **Saved from** and **Go to** | Shows where the entry was saved. **Go to** goes there |
+| The count and **Find all** | Shows how many times the entry appears in the book. **Find all** shows each place |
+| **Add this sentence** | Adds the sentence that you opened the word from, for **Fill in the blank** to use. Shown when you open a word from somewhere else in the book |
+| **Edit** | Opens the entry editor |
+| **Delete** | Deletes the entry |
+
+To close the entry view, select outside it.
+
+### The entry editor
+
+To open the editor, select **Edit** in the entry view. The fields depend on the kind of entry.
+
+| Field | What it contains |
+|---|---|
+| **Definition** | For a word or phrase, the definitions from each dictionary, each with a checkbox. Only the checked ones are kept and shown on the cards |
+| **Your definition** | Your own definition of a word or phrase |
+| **Question** | For a passage, the question that you answer from memory. A passage needs a question or hidden words to be reviewed |
+| **Passage** | The passage. You can shorten it to the part worth remembering |
+| **Words to hide** | For a passage, the words that a **Hidden words** card hides. Select a word to hide it, and select it again to show it |
+| **Extra context** | Text shown under a passage on the back of its card, for example who is speaking |
+| **Other sentences for Fill in the blank** | The sentences that you added with **Add this sentence**. Select **Remove this sentence** to remove one |
+| **Cards** | The kinds of card that this entry uses. The last one left stays on |
+
+If the entry comes from one of your annotation notes, the note is shown under **From your note**, above the fields. You can copy from it. It is not saved with the entry.
+
+Select **Save** to keep your changes or **Cancel** to leave without them. Selecting outside the editor does not close it, so that you do not lose what you typed.
+
+### Delete an entry
+
+1. Select **Delete** on the entry's row in the Recall list tab, in the entry view or in the editor.
+2. In the **Delete recall entry** dialog, select **Delete**.
+
+The entry's review history is deleted with it.
+
+---
+
+## Show entries in the book
+
+Check **Show recall entries in the book** at the top of the Recall list tab. You can also run **Toggle recall entries in the book** or use **Settings → Orbis Reader → Reading behavior → Show recall entries**. All three change the same setting.
+
+- Words and phrases have a dotted underline in the accent color, at every place they appear in the book.
+- Passages have a thin bar in the left margin.
+- Select a dotted word or a passage's text to open its entry.
+
+Selecting a mark or a note still opens the mark or note. Use its **Recall** button to reach the entry.
+
+This setting applies to every book, on the device that you set it on.
+
+---
+
+## Review
+
+### Start a review
+
+1. Select **Review** in the Recall list tab, or run **Review this book's recall list** from the command palette.
+2. On the start page, select what to review:
+
+| Choice | What it reviews |
+|---|---|
+| **Due today** | The entries that are due. An entry that you have not reviewed yet is due. When nothing is due, *Nothing due for review* is shown in its place |
+| **All entries** | Every entry that can be reviewed, due or not |
+| A saved set | The entries in the set. See [Saved sets](#saved-sets) |
+| **Choose** | A list of the entries, each with a checkbox. Check the ones that you want, then select **Start** |
+
+On a computer, press the up and down arrow keys to move between the choices. Press Enter to start the one selected.
+
+#### The order of entries
+
+**All entries**, a saved set and **Choose** take the entries in the order that **Due today** does. Entries that you have not reviewed come first, then the longest overdue, then the soonest due.
+
+#### Fill in the blank and sentences you may not have read yet
+
+By default, a **Fill in the blank** card uses only sentences from before the place where you saved the entry. It does not show you a part of the book that you have not reached.
+
+You can also use sentences from later in the book, for a book that you are reading again or one where nothing can be spoiled. To do this, check **Fill in the blank can use sentences you may not have read yet** on the start page. **Fill in the blank** then also uses sentences from later in the book. The checkbox shows when **Fill in the blank** is on and the book has a word or phrase in its recall list. This is set for each book and is shared with your other devices.
+
+### The cards
+
+Each time you review an entry, it shows one card. The next review of the entry shows the next kind of card, in turn.
+
+| Card | Front | Back |
+|---|---|---|
+| **Definition** | The word or phrase | Its definitions |
+| **Fill in the blank** | A sentence from the book, with a gap in place of the word or phrase | The whole sentence, then the definitions |
+| **Word from definition** | The definitions | The word or phrase |
+| **Multiple choice** | The word or phrase, with four meanings | Whether you selected the right meaning, then the definitions |
+| **Passage recall** | Your question about a passage | The passage, then your extra context |
+| **Hidden words** | The passage, with the words that you chose hidden | The whole passage, with those words marked |
+| **Question and answer** | Your question | Your answer |
+
+- For a word or phrase, the cards take turns in the order **Definition**, **Fill in the blank**, **Word from definition**, then **Multiple choice**. For a passage, **Passage recall**, then **Hidden words**.
+- **Fill in the blank** is used only when the book has a suitable sentence.
+- **Multiple choice** takes its wrong meanings from other entries in the same book. It is used when the book has at least three other entries with a definition.
+
+To disable a kind of card for every book, see [Settings Reference](settings-reference.md#recall-list). To stop using it for one entry, uncheck it under **Cards** in the entry editor.
+
+### Answer a card
+
+1. Read the front of the card and try to recall the back.
+2. Select **Show answer**. On a **Multiple choice** card, select a meaning instead.
+3. Select how well you knew it. Under each answer is when the entry will be shown again, for example *Tomorrow* or *In 4 days*.
+
+| Answer | Use it when |
+|---|---|
+| **Forgot** | You did not recall it |
+| **Hard** | You recalled it, but with difficulty |
+| **Got it** | You recalled it |
+| **Easy** | You recalled it at once |
+
+Your answers are saved when the review ends. If you select the **Close button** or press Escape, your answers are also saved. At the end of a review, the start page shows how many entries you reviewed, so that you can start another review.
+
+### Buttons on a card
+
+| Button | What it does |
+|---|---|
+| **Next** | Moves to the next card without an answer. Shown before the card is turned |
+| **Skip** | Moves to the next card without an answer. Shown after the card is turned |
+| **Back** | Goes back to the card before. Any answer that you gave it is taken back, so that you can answer it again |
+| **Show in context** | Shows the book's paragraph around the entry |
+| **End review** | Goes back to the start page, keeping what you answered |
+
+#### Keys
+
+On a computer, each button shows its key.
+
+| Key | What it does |
+|---|---|
+| Space | Shows the answer |
+| 1 to 4 | Answers **Forgot**, **Hard**, **Got it** or **Easy**. On a **Multiple choice** card, selects a meaning first |
+| N or S | **Next** or **Skip** |
+| B | **Back** |
+
+### When an entry comes back
+
+Each entry has its own schedule, set by your answers to it.
+
+| Answer | When the entry comes back |
+|---|---|
+| **Forgot** | Tomorrow. It is not shown again in the same review |
+| **Hard** | After the same gap as last time |
+| **Got it** | After a longer gap |
+| **Easy** | After a much longer gap |
+
+The gaps are 1, 2, 4, 8, 16, 32 and 64 days. **Got it** moves an entry to the next gap and **Easy** moves it two gaps. **Forgot** starts it again at 1 day. A day starts at 4 a.m., so a review just after midnight counts as the day before.
+
+- Every answer counts, even for an entry that is not due yet.
+- **Next** and **Skip** record nothing, so the entry's schedule does not change. Use them to practice without changing when entries come back.
+
+At the top of each card, **Last review** shows when you last reviewed the entry. **Review frequency** shows how often it is shown now.
+
+---
+
+## Saved sets
+
+A saved set is a group of entries with a name, which you can review again from the start page.
+
+### Make a saved set
+
+1. Start a review and select **Choose**.
+2. Check the entries that you want in the set.
+3. Select **Save as set**.
+4. Type a name, then select **Save**.
+
+The set is listed on the start page, with how many entries it has. Select it to review its entries.
+
+Each set in a book needs its own name. A set needs at least one entry.
+
+### Edit or delete a saved set
+
+1. Start a review. On the start page, select **Edit** beside the set.
+2. Change the name, or check or uncheck entries.
+3. Select **Save**. To review the checked entries without saving the set, select **Start**.
+
+To delete the set, select **Delete**, then select **Delete** in the **Delete set** dialog. The set's entries stay in the recall list.
+
+When you delete an entry, it is removed from every set. A new entry is not added to any set. A set with no entries left is still listed so that you can edit or delete it, but you cannot start it.
+
+### The entries last chosen
+
+When you select **Choose**, the entries that you last chose in the book are already checked. To review them again, select **Start**. These entries are stored only on the device where you chose them.
+
+---
+
+## On more than one device
+
+The recall list is stored with the book, so it is shared with your other devices when your vault syncs.
+
+### Shared with your other devices
+
+- The entries
+- Your answers to them
+- The saved sets
+- **Fill in the blank can use sentences you may not have read yet**
+- The settings on **Settings → Orbis Reader → Recall list**
+
+### Stored on each device
+
+- **Show recall entries in the book**
+- The entries last chosen in **Choose**
+
+See [Sync and Devices](sync-and-devices.md).
+
+---
+
+## See also
+
+- [Look-up](look-up.md): describes the dictionaries that give an entry its definitions
+- [Marks and Notes](marks-and-notes.md): describes how to add a mark or note to the recall list
+- [Settings Reference](settings-reference.md#recall-list): lists the kinds of card that a review uses
+- [Command Reference](command-reference.md): lists the recall list commands

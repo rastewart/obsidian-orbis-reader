@@ -637,7 +637,7 @@ the book's entries:
 The tab is drawn by `RecallListPane.ts` and driven by `RecallController`, which redraws it whenever the list changes
 while it is showing, here or on another device.
 
-**A Recall list view across books** is not built. It is to be designed before it is built, decided 2026-12-05, since
+**A Recall list view across books** is not built. It is deferred, and to be designed before it is built, decided 2026-12-05, since
 it touches Choice's wrong answers, saved sets and where a review across books starts. The first idea was a view
 opened by a command **Review recall list**, in the main window as the Library is, listing every book's entries,
 filtered by book, reviewing the due entries of all of them.
@@ -807,8 +807,8 @@ larger card, the answers' names with the next review under each, the status in w
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
 they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
 lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
-the start page coming back at the end of a review were decided the same day. The **Review schedule** setting is held
-back for now, decided 2026-12-05.
+the start page coming back at the end of a review were decided the same day. The **Review schedule** setting is deferred,
+decided 2026-12-05.
 
 **Why a schedule at all.** The ideas behind spaced review are well established, and the exact gaps are not.
 
@@ -1212,7 +1212,8 @@ reading position (see [Cards](#cards)).
 - [Palette Commands](palette-commands.md) adds the new commands.
 - [Terminology](terminology.md) and the [Glossary](glossary.md) add **recall list** and **entry**.
 - The user guide gains a new page for the recall list, and changes to Look-up, the Navigator's tabs in Reading a
-  Book, the command reference and the settings reference.
+  Book, the command reference and the settings reference. The page, [Recall List](../guide/recall-list.md), was written
+  2026-12-05, with links to it from those pages, Marks and Notes and the guide's contents.
 - The test plans gain a new page, and changes to Look-up's.
 - The [Roadmap](roadmap.md) gains an entry for this work.
 - The CHANGELOG gets an entry.

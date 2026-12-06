@@ -238,6 +238,10 @@ How to read the tables:
 | Webster's 1913 | The historical English dictionary | Webster's | Webster's 1913 Dictionary; Webster's Revised Unabridged Dictionary |
 | Open English WordNet | The modern English dictionary | WordNet | WordNet 2025 |
 | search destination | A website that Look-up offers as a button | — | web destination |
+| recall list | A book's words, phrases, passages and questions that you review with cards | — | flashcards; deck |
+| entry | One item in a recall list: a word or phrase, a passage, or a question and answer | recall entry (in UI labels) | card (for the item) |
+| card | One way that a review shows an entry, such as **Definition** or **Fill in the blank** | — | flashcard |
+| saved set | A named group of a book's entries that you can review from the start page | set | deck; group |
 
 ---
 

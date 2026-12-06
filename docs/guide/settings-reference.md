@@ -367,7 +367,7 @@ Look-up shows definitions from each dictionary that is downloaded. To stop showi
 
 ## Recall list
 
-These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows. They apply to every book, and are shared with your other devices.
+These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
 
 ### Card types
 

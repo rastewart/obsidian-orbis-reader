@@ -154,6 +154,8 @@ What happens depends on what the book's recall list contains:
 
 When a recall entry is a note's own passage or word, the entry editor shows the note under **From your note**, above the fields, however you open the editor. You can copy from it into the question or definition. It is not saved with the entry, and changing the note later does not change the entry.
 
+To review the recall list, see [Recall List](recall-list.md).
+
 ---
 
 ## Note icons
