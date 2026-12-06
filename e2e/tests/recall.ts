@@ -1416,20 +1416,28 @@ export const recallTests: E2eTest[] = [
       );
       await sleep(300);
       await page.run(runCommand, 'orbis-reader:orbis-add-selection-to-recall-list');
-      const view = await page.run(dialogLinesUntil, '^Add this sentence$', 5000);
+      const view = await page.run(dialogLinesUntil, '^This sentence$', 5000);
       expect(
         view[0] === 'Recall entry' &&
           view.includes('This sentence') &&
           view.some((l) => l.startsWith('In Marrowgate the kitchen garden was narrow')),
         `the entry view showed ${JSON.stringify(view)}`
       );
-      expect(await page.run(pressInDialog, 'Add this sentence'), 'no Add this sentence in the entry view');
+      // Add, under This sentence, which a screen reader names for what it adds.
+      const named = await page.run(
+        () =>
+          [...([...document.querySelectorAll('.orbis-popup')].pop()?.querySelectorAll('button') ?? [])]
+            .find((b) => b.textContent === 'Add')
+            ?.getAttribute('aria-label') ?? ''
+      );
+      expect(named === 'Add this sentence', `the Add button was named ${JSON.stringify(named)}`);
+      expect(await page.run(pressInDialog, 'Add'), 'no Add under This sentence in the entry view');
       const added = await page.run(dialogLinesUntil, '^Added$', 3000);
       const accent = await page.run(
         () => [...document.querySelectorAll('.orbis-popup .orbis-recall-added')].pop()?.textContent ?? ''
       );
       expect(
-        added.includes('Added') && accent === 'Added' && !added.includes('Add this sentence'),
+        added.includes('Added') && accent === 'Added' && !added.includes('Add'),
         `after adding, the view showed ${JSON.stringify({ added, accent })}`
       );
       const saved = await page.run(savedEntries, `${folder}/annotation-workhorse.epub.recall.json`, 'sentences', 5000);

@@ -44,7 +44,7 @@ export interface RecallViewDeps {
   findAll?: () => void;
   /**
    * The sentence the reader selected the entry in, somewhere other than where it was saved, offered to **Fill in the
-   * blank** with **Add this sentence**. Null when there is none to offer.
+   * blank** with its **Add** button. Null when there is none to offer.
    */
   addSentence: { sentence: string; add(): Promise<void> } | null;
   /** The view has closed, however it was closed. */
@@ -171,15 +171,18 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     unwatch = deps.watchInBook(paintInBook);
   }
 
-  // **Add this sentence**: the sentence the reader selected the word in, here, for Fill in the blank to use too. Quoted
-  // as Saved from's sentence is, since both are the book's. Once added, **Added** takes the button's place, in the
-  // accent color, as Look-up's Recall entry is once added, so it is not read as more of the sentence.
+  // **This sentence**: the sentence the reader selected the word in, here, for Fill in the blank to use too. Quoted as
+  // Saved from's sentence is, since both are the book's. **Add** under it, since the heading says what is added. A
+  // screen reader hears the button without the heading, so its name is *Add this sentence*. Once added, **Added** takes
+  // the button's place, in the accent color, as Look-up's Recall entry is once added, so it is not read as more of the
+  // sentence.
   const offered = deps.addSentence;
   if (offered) {
     const wrap = field(box, t('recall.field_this_sentence')).wrap;
     wrap.createDiv({ cls: 'orbis-recall-sentence', text: offered.sentence });
     const row = wrap.createDiv({ cls: 'orbis-recall-source-row' });
-    const add = row.createEl('button', { text: t('recall.add_sentence') });
+    const add = row.createEl('button', { text: t('action.add') });
+    add.setAttribute('aria-label', t('recall.add_sentence_label'));
     add.addEventListener('click', () => {
       add.disabled = true;
       offered.add().then(

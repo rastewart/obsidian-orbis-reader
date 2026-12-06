@@ -76,7 +76,7 @@ export function savedSentence(entry: RecallEntry): BlankSentence {
 }
 
 /**
- * The sentences the reader added to the entry with **Add this sentence**. Any of the wrong shape is left out, as a
+ * The sentences the reader added to the entry with **This sentence**'s **Add** in the entry view. Any of the wrong shape is left out, as a
  * newer device or a damaged file may have written it.
  */
 export function addedSentences(entry: RecallEntry): BlankSentence[] {

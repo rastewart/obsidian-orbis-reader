@@ -2559,7 +2559,7 @@ const en = {
   'recall.in_book_times': 'Appears {{n}} times in this book',
   'recall.find_all': 'Find all',
   'recall.field_this_sentence': 'This sentence',
-  'recall.add_sentence': 'Add this sentence',
+  'recall.add_sentence_label': 'Add this sentence',
   'recall.sentence_added': 'Added',
   'recall.field_sentences': 'Other sentences for Fill in the blank',
   'recall.remove_sentence': 'Remove this sentence',

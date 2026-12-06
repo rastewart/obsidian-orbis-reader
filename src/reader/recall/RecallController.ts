@@ -651,7 +651,7 @@ export class RecallController implements RecallAccess {
     const book = this.ctx.currentFile;
     if (!book) return;
     const offered = place ? this.sentenceAt(entry, place) : null;
-    /** The entry as saved now, since **Add this sentence** may have saved it since the view opened. */
+    /** The entry as saved now, since **This sentence**'s **Add** may have saved it since the view opened. */
     const latest = (): RecallEntry => this.state.entries.find((e) => e.id === entry.id) ?? entry;
     this.closeView?.();
     const close = openRecallEntryView(
@@ -707,7 +707,7 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * The sentence at `place`, for the entry view's **Add this sentence**, or null when there is nothing to add: a
+   * The sentence at `place`, for the entry view's **This sentence**, or null when there is nothing to add: a
    * passage, **Fill in the blank** turned off, the place the entry was saved, a sentence it already has, or one where
    * the words would be most of it.
    */

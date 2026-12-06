@@ -469,7 +469,7 @@ interface RecallEntry {
   notes?: string;
   /** The kinds of card the reader chose in the editor. Absent means every kind the settings allow. */
   cards?: RecallCard[];
-  /** Sentences elsewhere in the book the reader added for Fill in the blank, with Add this sentence. */
+  /** Sentences elsewhere in the book the reader added for Fill in the blank, with This sentence's Add. */
   sentences?: { cfi: string; sentence: string; words: string }[];
   /** For a passage, the places of the words hidden on a Hidden words card, among its words split at spaces. */
   hidden?: number[];
@@ -1063,8 +1063,8 @@ All from what the entry already holds, with no AI. Each is built.
 - **Which sentence**, decided and built 2026-12-05 (`blank-sentences.ts`). **One card, Fill in the blank**, takes turns through the sentences it may
   use, one more each time it is answered. Skip does not move it on. They are, in this order:
   1. The sentence saved with the entry.
-  2. Sentences the reader added. **Add this sentence** is in the entry view, opened from Look-up's **Recall entry**
-     button on the same word somewhere else in the book. The editor lists them, each with × to take it off.
+  2. Sentences the reader added. **This sentence**, with **Add**, is in the entry view, opened from Look-up's
+     **Recall entry** button on the same word somewhere else in the book. The editor lists them, each with × to take it off.
   3. The other sentences the search found (see [Every place it appears](#every-place-it-appears)) **before the
      place the entry was saved**. In a book read from the start, the reader has passed them.
   4. With **Fill in the blank can use sentences you may not have read yet** on, the rest of them too. It is a choice for
@@ -1077,11 +1077,13 @@ All from what the entry already holds, with no AI. Each is built.
 - **Until the book has been searched** for the entry, only the sentences in 1 and 2 are used. Each place the search
   finds keeps the words found as well as its sentence, from matching rules 3, so results made under rules 2 are
   searched for again.
-- **Add this sentence is offered** for a word or phrase with **Fill in the blank** on, at a place that is not where
-  it was saved, in a sentence it does not have yet, where the words are at most about half of it. The sentence is
-  quoted as Saved from's is. Once added, **Added** takes the button's place, in the accent color, decided with the
-  reader 2026-12-06. *Added. Fill in the blank can use it.* stood there before, in the sentence's own color, and read
-  as more of the sentence. What the sentence is for is in the guide.
+- **This sentence is offered** for a word or phrase with **Fill in the blank** on, at a place that is not where it was
+  saved, in a sentence it does not have yet, where the words are at most about half of it. The sentence is quoted as
+  Saved from's is. Its button is **Add**, decided with the reader 2026-12-06, since the heading above says what is
+  added. It was *Add this sentence*, which is still its name for a screen reader, since a screen reader hears the
+  button without the heading. Once added, **Added** takes the button's place, in the accent color, decided with the
+  reader the same day. *Added. Fill in the blank can use it.* stood there before, in the sentence's own color, and
+  read as more of the sentence. What the sentence is for is in the guide.
 - **The editor lists the added sentences under Saved from**, decided with the reader 2026-12-06, quoted as its
   sentence is, since they are the book's sentences too. Above **Cards**, under **Your definition**, they read as more
   of the definition.

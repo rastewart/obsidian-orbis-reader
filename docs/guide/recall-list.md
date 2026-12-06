@@ -80,7 +80,7 @@ To open an entry, select **Open entry** on its row in the Recall list tab. You c
 |---|---|
 | **Saved from** and **Go to** | Shows where the entry was saved. **Go to** goes there |
 | The count and **Find all** | Shows how many times the entry appears in the book. **Find all** shows each place |
-| **Add this sentence** | Adds the sentence that you opened the word from, for **Fill in the blank** to use. Shown when you open a word from somewhere else in the book. **Added** shows in its place once it is added |
+| **This sentence** and **Add** | The sentence that you opened the word from. **Add** adds it for **Fill in the blank** to use, and **Added** shows in its place. Shown when you open a word from somewhere else in the book |
 | **Edit** | Opens the entry editor |
 | **Delete** | Deletes the entry |
 
@@ -99,7 +99,7 @@ To open the editor, select **Edit** in the entry view. The fields depend on the 
 | **Words to hide** | For a passage, the words that a **Hidden words** card hides. Select a word to hide it, and select it again to show it |
 | **Extra context** | Text shown under a passage on the back of its card, for example who is speaking |
 | **Cards** | The kinds of card that this entry uses. The last one left stays on |
-| **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added with **Add this sentence**. Select **Remove this sentence** to remove one |
+| **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added under **This sentence** in the entry view. Select **Remove this sentence** to remove one |
 
 If the entry comes from one of your annotation notes, the note is shown under **From your note**, above the fields. You can copy from it. It is not saved with the entry.
 

@@ -63,7 +63,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open **lantern** again and select **Find all**. The view closes, and book search shows each place the word appears, starting at the first.
 
-- [ ] `once` Select **lantern** in a different sentence, *The lantern was mentioned again, as it always was in Kettleby.*, and look it up. The button reads **Recall entry**. Select it. The view also has **This sentence** with that sentence and **Add this sentence**. Select **Add this sentence**. **Added** takes its place, in the accent color.
+- [ ] `once` Select **lantern** in a different sentence, *The lantern was mentioned again, as it always was in Kettleby.*, and look it up. The button reads **Recall entry**. Select it. The view also has **This sentence** with that sentence and **Add** under it. Select **Add**. **Added** takes its place, in the accent color.
 
 - [ ] `desktop` **Escape** closes the entry view.
 

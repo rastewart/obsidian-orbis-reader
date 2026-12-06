@@ -44,7 +44,7 @@ export interface RecallEntry {
    */
   cards?: RecallCard[];
   /**
-   * Sentences elsewhere in the book the reader added for **Fill in the blank**, with **Add this sentence**. Absent
+   * Sentences elsewhere in the book the reader added for **Fill in the blank**, with **This sentence**'s **Add** in the entry view. Absent
    * when none. See `blankSentences`.
    */
   sentences?: BlankSentence[];
