@@ -83,6 +83,21 @@ function pressInDialog(text: string): boolean {
   return !!button;
 }
 
+/**
+ * The editor's **Also use earlier sentences from the book**: whether it is checked, after clicking it when `click` is
+ * given. Null when the dialog on top has none.
+ */
+function earlierSentencesBox(click: boolean): boolean | null {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const label = Array.from(popups[popups.length - 1]?.querySelectorAll('label') ?? []).find(
+    (l) => (l.textContent ?? '').trim() === 'Also use earlier sentences from the book'
+  );
+  const input = label?.querySelector('input');
+  if (!input) return null;
+  if (click) input.click();
+  return input.checked;
+}
+
 /** The dialog on top's text box, a word's own definition when it has no question. Set to `value` when one is given. */
 function ownDefinition(value?: string): string | null {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -332,6 +347,20 @@ function openFromList(text: string): boolean {
 function forgetChosen(bookPath: string): void {
   const app = (window as unknown as { app: { saveLocalStorage(key: string, value: string | null): void } }).app;
   app.saveLocalStorage(`orbis-recall-chosen:${bookPath}`, null);
+}
+
+/** Sets the synced **Earlier sentences from the book**, the default each entry's editor starts from. */
+async function setEarlierSentences(on: boolean): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        plugins: { plugins: Record<string, { settings: Record<string, unknown>; saveSettings(): Promise<void> }> };
+      };
+    }
+  ).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  plugin.settings.recallEarlierSentences = on;
+  await plugin.saveSettings();
 }
 
 /** Sets the recall review's synced setting: which kinds of card it shows. */
@@ -830,16 +859,14 @@ export const recallTests: E2eTest[] = [
       expect(
         start.includes('All entries') &&
           start.includes('Select entries') &&
-          start.includes('Fill in the blank can use sentences you may not have read yet') &&
+          !start.some((l) => l.startsWith('Fill in the blank can use')) &&
           !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
-      // The sentences checkbox is in the footer, so saved sets cannot push it out of sight.
+      // The start page has no checkbox: which sentences Fill in the blank uses is in the settings and each entry.
       expect(
-        await page.run(
-          () => !!document.querySelector('.orbis-popup .orbis-actions-footer .orbis-recall-start-option input')
-        ),
-        "the sentences checkbox was not in the start page's footer"
+        await page.run(() => !document.querySelector('.orbis-popup .orbis-actions-footer input[type="checkbox"]')),
+        "the start page's footer had a checkbox"
       );
       // The arrows move the selection between the choices, stopping at the ends, and Enter starts the one selected.
       const selected = () =>
@@ -1009,15 +1036,10 @@ export const recallTests: E2eTest[] = [
         `after the review the tab showed ${JSON.stringify(after)}`
       );
 
-      // With Fill in the blank turned off, the word's next card after Definition is Word from definition, and the start
-      // page has no checkbox for its sentences.
+      // With Fill in the blank turned off, the word's next card after Definition is Word from definition.
       await page.run(setRecallSettings, [{ id: 'blank', visible: false }]);
       expect(await page.run(pressReview), 'no Review button to press');
-      const noBlank = await page.run(dialogLinesUntil, '^All entries$', 5000);
-      expect(
-        !noBlank.some((l) => l.startsWith('Fill in the blank can use')),
-        `with Fill in the blank off, the start page showed ${JSON.stringify(noBlank)}`
-      );
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
       await page.run(pressChoice, 'All entries');
       const straight = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
       expect(
@@ -1144,9 +1166,23 @@ export const recallTests: E2eTest[] = [
         editor?.lines[0] === 'Edit recall entry' &&
           open === 1 &&
           !editor.buttons.includes('Find all') &&
-          !editor.buttons.includes('Go to'),
+          !editor.buttons.includes('Go to') &&
+          editor.lines.includes('None added yet. Look the word up somewhere else in the book to add one.'),
         `Edit opened ${JSON.stringify(editor)}, with ${open} dialogs open`
       );
+      // Its Also use earlier sentences from the book follows the settings until the entry is given its own choice.
+      const followed = await page.run(earlierSentencesBox, false);
+      expect(followed === true, `with the setting on, the checkbox was ${JSON.stringify(followed)}`);
+      await page.run(setEarlierSentences, false);
+      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
+      await sleep(300);
+      expect(await page.run(openRow, 'Marrowgate'), 'no Marrowgate row to open after Cancel');
+      await page.run(dialogLinesUntil, '^Edit$', 3000);
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit button after Cancel');
+      await page.run(dialogLinesUntil, '^Edit recall entry$', 3000);
+      const off = await page.run(earlierSentencesBox, false);
+      await page.run(setEarlierSentences, true);
+      expect(off === false, `with the setting off, the checkbox was ${JSON.stringify(off)}`);
       expect((await page.run(ownDefinition, 'town by the weir')) !== null, 'no own definition box');
       expect(await page.run(pressInDialog, 'Save'), 'no Save button');
       await sleep(300);
@@ -1456,6 +1492,22 @@ export const recallTests: E2eTest[] = [
           editor[at + 1].startsWith('In Marrowgate the kitchen garden was narrow'),
         `the editor showed ${JSON.stringify(editor)}`
       );
+
+      // Under them, whether the card also uses the book's earlier sentences, checked as the settings have it. Unchecked
+      // and saved, the entry keeps its own choice.
+      const before = await page.run(earlierSentencesBox, false);
+      expect(before === true, `the earlier sentences checkbox was ${JSON.stringify(before)}`);
+      const after = await page.run(earlierSentencesBox, true);
+      expect(after === false, `the earlier sentences checkbox was ${JSON.stringify(after)} after a click`);
+      expect(await page.run(pressInDialog, 'Save'), 'no Save in the editor');
+      const own = await page.run(
+        savedEntries,
+        `${folder}/annotation-workhorse.epub.recall.json`,
+        'earlierSentences',
+        5000
+      );
+      const choice = own.find((e) => e.id === 'e2e-marrowgate')?.earlierSentences;
+      expect(choice === false, `the entry saved earlierSentences as ${JSON.stringify(choice)}`);
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');

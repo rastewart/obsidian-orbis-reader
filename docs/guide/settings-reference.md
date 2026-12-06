@@ -41,7 +41,7 @@ The Orbis Reader settings open on a list of twelve pages. Each row describes wha
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
 | [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
-| [Recall list](#recall-list) | Which cards a review shows |
+| [Recall list](#recall-list) | Which cards a review shows, and the sentences Fill in the blank uses |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
 | [Conversions](#conversions) | Converting books and Obsidian notes to Markdown, PDF and EPUB |
@@ -367,7 +367,7 @@ Look-up shows definitions from each dictionary that is downloaded. To stop showi
 
 ## Recall list
 
-These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
+These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows, and which sentences **Fill in the blank** uses. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
 
 ### Card types
 
@@ -382,7 +382,13 @@ The cards a review uses, for a word or phrase and for a passage. At least one of
 | **Passage recall** | Shows your question about a passage. You recall the passage |
 | **Hidden words** | Shows a passage with the words that you selected to hide. You recall them. To select the words, open the entry, select **Edit**, and select each word under **Words to hide** |
 
-**Fill in the blank** uses the sentence that the entry was saved from, the sentences that you added, and the other sentences that come before it in the book. To add a sentence, select the word somewhere else in the book, select **Recall entry** in the Look-up dialog, then select **Add this sentence**. For a book that you're reading again, select **Fill in the blank can use sentences you may not have read yet** at the start of a review. Fill in the blank then also uses sentences from after the place where you saved each entry, which you may not have reached yet. This is set for each book.
+### Fill in the blank
+
+| Setting | What it does |
+|---|---|
+| **Earlier sentences from the book** | Also uses other sentences with the word, up to the furthest sentence that the entry has. On by default. Turn it off to use only the sentences that you saved and added. To change this for one entry, check or uncheck **Also use earlier sentences from the book** in its editor |
+
+To add a sentence, select the word somewhere else in the book and select **Recall entry** in the Look-up dialog. Then select **Add** under **This sentence**. See [Which sentences Fill in the blank uses](recall-list.md#which-sentences-fill-in-the-blank-uses).
 
 ---
 

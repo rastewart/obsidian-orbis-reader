@@ -7169,15 +7169,6 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-hide-word:focus-visible {
   outline: 2px solid var(--background-modifier-border-focus);
 }
-/* Fill in the blank's checkbox, at the left of the start page's footer. Its words wrap on a narrow screen. */
-.orbis-recall-start-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: var(--font-ui-small);
-  color: var(--text-muted);
-}
 /* The editor's sentences added for Fill in the blank, each with its ×, always shown, as the editor has no rows to
    hover. */
 .orbis-recall-sentence-row {

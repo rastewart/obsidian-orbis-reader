@@ -892,6 +892,8 @@ export interface OrbisPluginSettings {
   lookupWebDestinations: LookupWebDestination[];
   /** Which kinds of card a recall review shows, for every book. Synced. See src/recall/recall-settings.ts. */
   recallCards: RecallToggle[];
+  /** Fill in the blank also uses the book's sentences before an entry's furthest, unless the entry says otherwise. */
+  recallEarlierSentences: boolean;
   /** The catalogs, in the reader's order — see `BookSource`. */
   bookSources: BookSource[];
   /**
@@ -1192,6 +1194,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   lookupSections: DEFAULT_LOOKUP_SECTIONS.map((s) => ({ ...s })),
   lookupWebDestinations: BUILTIN_LOOKUP_DESTINATIONS.map((d) => ({ ...d })),
   recallCards: [], // every kind on
+  recallEarlierSentences: true,
   bookSources: BUILTIN_BOOK_SOURCES.map((b) => ({ ...b })),
   bookSourcesFolder: '',
   libraryCollections: [],

@@ -30,7 +30,6 @@ import {
   readRecall,
   saveRecallEntry,
   saveRecallSet,
-  saveRecallSettings,
 } from '../../recall/recall-store';
 import { statusOf } from '../../recall/schedule';
 import type { OrbisPluginSettings } from '../../settings';
@@ -145,7 +144,7 @@ export class RecallController implements RecallAccess {
     /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
     private readonly notes: () => readonly Note[],
     /** The review's setting: which kinds of card it shows. */
-    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards'>
+    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallEarlierSentences'>
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
@@ -271,13 +270,16 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * What decides each entry's cards: the kinds the settings allow, and the sentences **Fill in the blank** may use,
-   * from the book's search, before where the entry was saved or, as the book's own setting may say, from anywhere.
+   * What decides each entry's cards: the kinds the settings allow, and the sentences **Fill in the blank** may use. Those
+   * are the ones the reader picked and, unless the entry or the settings say otherwise, the book's search's sentences
+   * before the furthest of them.
    */
-  private rules(anywhere = this.state.settings.sentencesAnywhere === true): CardRules {
+  private rules(): CardRules {
+    const settings = this.settings();
     return {
-      allowed: cardsAllowed(this.settings().recallCards),
-      sentences: (entry) => blankSentences(entry, this.index.placesOf(entry), anywhere),
+      allowed: cardsAllowed(settings.recallCards),
+      sentences: (entry) =>
+        blankSentences(entry, this.index.placesOf(entry), settings.recallEarlierSentences !== false),
       entries: this.state.entries,
     };
   }
@@ -306,18 +308,7 @@ export class RecallController implements RecallAccess {
     openRecallReview(this.ctx, {
       entries: state.entries,
       reviews: state.reviews,
-      rules: (anywhere) => this.rules(anywhere),
-      anywhere: state.settings.sentencesAnywhere === true,
-      setAnywhere: (on) => {
-        // The settings as they are now, not as the review opened with, so a change from another device is kept.
-        const settings = this.ctx.currentFile === book ? this.state.settings : state.settings;
-        saveRecallSettings(this.ctx.app, book, { ...settings, sentencesAnywhere: on }).then(
-          (saved) => {
-            if (this.ctx.currentFile === book) this.setState(saved);
-          },
-          (err: unknown) => this.saveFailed(err)
-        );
-      },
+      rules: this.rules(),
       toc: this.host.tocItems ?? [],
       dictionaryLabel: (id) => this.dictionaryLabel(id),
       save: (answers) => {
@@ -744,6 +735,7 @@ export class RecallController implements RecallAccess {
         },
         anyDictionary: () => this.dictionaries.anyDownloaded(),
         rules: this.rules(),
+        earlierSentences: this.settings().recallEarlierSentences !== false,
         save: async (edited) => {
           this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();

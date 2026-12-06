@@ -28,7 +28,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` In **Settings → Orbis Reader → Look-up → Offline dictionaries**, download **Webster's 1913** and **WordNet 2025** if either is missing.
 
-- [ ] `once` In **Settings → Orbis Reader → Recall list**, all six card types under **Card types** are on. In **Settings → Orbis Reader → Reading behavior**, **Show recall entries** is off.
+- [ ] `once` In **Settings → Orbis Reader → Recall list**, all six card types under **Card types** are on, and so is **Earlier sentences from the book**. In **Settings → Orbis Reader → Reading behavior**, **Show recall entries** is off.
 
 - [ ] `once` Open `annotation-workhorse.epub`, open the **Navigator** and select the Recall list tab. If it lists entries from an earlier run, close the book, delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.recall` and open the book again.
 
@@ -74,6 +74,8 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Under **Saved from**, **Other sentences for Fill in the blank** lists the Kettleby sentence with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**, all checked. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
 
+- [ ] `once` Open **lantern** and select **Edit**. Under the Kettleby sentence, **Also use earlier sentences from the book** is checked. Uncheck it and select **Save**. Open the editor again. It is still unchecked. Check it and select **Save**.
+
 - [ ] `once` Open the Esker passage and select **Edit**. Under **Words to hide**, select **Esker** and **bell**. Each is hidden. Select **bell** again. It is shown again. Select **Save**. The tab's row still shows the question.
 
 - [ ] `once` Edit the passage again. Delete *Before breakfast,* from **Passage**. **Changing the passage cleared the hidden words.** shows. Select **Cancel**, then open the editor again. **Esker** is still hidden, since nothing was saved.
@@ -116,8 +118,6 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `each` Select **Review** on the tab. The **Review** dialog opens on its start page. **Due today** shows the same count as the tab's **N due for review**, and **All entries** shows how many can be reviewed. **Select entries** has no count. Under them, **Saved sets** says **To save a set, check its entries in Select entries and then select Save as set.**
 
-- [ ] `each` At the left of the dialog's footer is **Fill in the blank can use sentences you may not have read yet**, unchecked.
-
 - [ ] `desktop` **Due today** is ringed in the accent. The down arrow moves the ring to **All entries** and then **Select entries**, where it stops. The up arrow moves it back. Press **Enter** on **Due today**. The review starts.
 
 - [ ] `desktop` Close the dialog. Run **Review this book's recall list** from the command palette. It opens the same start page.
@@ -144,13 +144,15 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open **Settings → Orbis Reader → Recall list**. **Card types** has a line for words and phrases, then **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**, then a line for passages, then **Passage recall** and **Hidden words**, each on.
 
+- [ ] `once` Under **Fill in the blank**, **Earlier sentences from the book** is on. Turn it off. Open **Oakhallow**'s editor. **Also use earlier sentences from the book** is unchecked. Select **Cancel** and turn the setting back on.
+
 - [ ] `once` Turn off **Definition**, **Fill in the blank** and **Word from definition**. **Multiple choice**'s switch is disabled, and its line reads **At least one card type stays on.** Turn off **Passage recall**. **Hidden words** is locked in the same way.
 
 - [ ] `each` Start **All entries**. A word shows a **Multiple choice** card, with four meanings. Select a wrong one. **Not that one. The right meaning is marked.** shows, the right one in green and yours in red, and **Forgot** is focused. On the next word, select the right meaning. **Right.** shows, and **Got it** is focused.
 
 - [ ] `each` The Esker passage shows a **Hidden words** card, with **Esker** hidden. Select **Show answer**. The whole passage shows, with **Esker** marked.
 
-- [ ] `once` With **Fill in the blank** off, the start page no longer shows **Fill in the blank can use sentences you may not have read yet**. Turn every card type back on. It is shown again.
+- [ ] `once` With **Fill in the blank** off, **Earlier sentences from the book** is disabled. Turn every card type back on. It can be changed again.
 
 ---
 ## Select entries and saved sets
@@ -193,7 +195,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 
 - [ ] `once` On the Mac, save a set named *Shared*. On Android, the start page lists **Shared** under **Saved sets**.
 
-- [ ] `once` On the Mac, check **Fill in the blank can use sentences you may not have read yet**. On Android, the start page shows it checked. On the Mac, uncheck **Show recall entries in the book**. On Android, the entries are still shown.
+- [ ] `once` On the Mac, turn off **Earlier sentences from the book** in **Settings → Orbis Reader → Recall list**. On Android, the setting is off too. Turn it back on. On the Mac, uncheck **Show recall entries in the book**. On Android, the entries are still shown.
 
 - [ ] `once` On the Mac, turn off **Hidden words** in **Settings → Orbis Reader → Recall list**. On Android, the setting is off too. Turn it back on.
 

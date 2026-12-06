@@ -474,6 +474,8 @@ interface RecallEntry {
   cards?: RecallCard[];
   /** Sentences elsewhere in the book the reader added for Fill in the blank, with This sentence's Add. */
   sentences?: { cfi: string; sentence: string; words: string }[];
+  /** Whether Fill in the blank also uses the book's earlier sentences. Absent means it follows the setting. */
+  earlierSentences?: boolean;
   /** For a passage, the places of the words hidden on a Hidden words card, among its words split at spaces. */
   hidden?: number[];
   /** Made from scratch, at a page, not from selected words. See "From scratch". */
@@ -944,9 +946,9 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
   question nor words hidden is.
 - **The start page always offers all three choices**, **Due today**, **All entries** and **Select entries**, and every
   review starts on it, decided 2026-12-05. A **Review choices** setting, built the same day, turned each choice on or
-  off, and with only one on, Review skipped the start page. The start page also holds **Fill in the blank can use
+  off, and with only one on, Review skipped the start page. The start page then also held **Fill in the blank can use
   sentences you may not have read yet**, which a reader with one choice on could reach only by ending a review, so the
-  setting was removed. A value saved by it is left in `data.json` and not read, as other moved settings are, since
+  setting was removed. That checkbox was itself removed 2026-12-06 (see [Cards](#cards)). A value saved by it is left in `data.json` and not read, as other moved settings are, since
   deleting it could race between synced devices.
 - **Stored as an on/off list**, `recallCards` in the synced settings, where a kind absent from the list is on. A kind of card added later, as **Multiple choice** and **Hidden words** were, is on for everyone who
   upgrades.
@@ -1063,33 +1065,51 @@ All from what the entry already holds, with no AI. Each is built.
   It needs enough of the sentence left to be a clue. If the entry is the whole sentence, the card is a gap and asks
   nothing, and if it is most of the sentence, the two or three words left are too few to suggest the answer. So a
   sentence is used when the entry's words are at most about half of its words.
-- **Which sentence**, decided and built 2026-12-05 (`blank-sentences.ts`). **One card, Fill in the blank**, takes turns through the sentences it may
-  use, one more each time it is answered. Skip does not move it on. They are, in this order:
+- **Which sentence**, decided and built 2026-12-05 (`blank-sentences.ts`), changed with the reader 2026-12-06. **One
+  card, Fill in the blank**, takes turns through the sentences it may use, one more each time it is answered. Skip does
+  not move it on. They are, in this order:
   1. The sentence saved with the entry.
   2. Sentences the reader added. **This sentence**, with **Add**, is in the entry view, opened from Look-up's
-     **Recall entry** button on the same word somewhere else in the book. The editor lists them, each with × to take it off.
+     **Recall entry** button on the same word somewhere else in the book. The editor lists them, each with × to take
+     it off.
   3. The other sentences the search found (see [Every place it appears](#every-place-it-appears)) **before the
-     place the entry was saved**. In a book read from the start, the reader has passed them.
-  4. With **Fill in the blank can use sentences you may not have read yet** on, the rest of them too. It is a choice for
-     each book, on the review start page and kept with the book's recall list, for a book read again or one where
-     nothing can be spoiled. Off at first.
+     furthest of 1 and 2**, which the reader has passed. A word saved in chapter 1, with a sentence added from
+     chapter 6, uses every sentence with the word up to chapter 6, and none after it. Only when the entry uses earlier
+     sentences, below.
+- **Earlier sentences are a setting with each entry's own choice**, decided with the reader 2026-12-06. **Earlier
+  sentences from the book**, on the Recall list settings page, is on at first, for every book, and synced, as Card
+  types is. The editor's **Also use earlier sentences from the book**, under the added sentences, starts from it, and
+  once the reader changes it the entry keeps its own choice (`earlierSentences`). Until then the entry follows the
+  setting, so a later change there reaches it. Off, Fill in the blank uses only the sentences the reader picked, for a
+  reader who wants to choose every one. Both say on for more, as the settings' toggles do.
+- **No choice on the review's start page**, decided with the reader 2026-12-06. **Fill in the blank can use sentences
+  you may not have read yet**, a checkbox there for each book, let the search's sentences come from anywhere in the
+  book. Where a card's sentences came from was hard to follow: some the reader picked, some found, and how far the
+  finding reached set on a page about starting a review. Now every sentence on a card is one the reader picked or one
+  before the furthest of them, which they have read. A value it saved in the book's `recallSettings` record is left
+  there and not read.
 - **Why not how far the reader has read.** Orbis does not keep the furthest point reached, and the current place
   jumps with searches and links. Keeping, for each entry, the sentences that were on screen was considered: it would
   count pages reached through search results, and miss an entry added near the start of a book read well past it.
-  It may come later if the four sources above prove too few.
+  It may come later if the sources above prove too few. The furthest sentence the reader picked stands in for it, for
+  each entry.
 - **Until the book has been searched** for the entry, only the sentences in 1 and 2 are used. Each place the search
   finds keeps the words found as well as its sentence, from matching rules 3, so results made under rules 2 are
   searched for again.
 - **This sentence is offered** for a word or phrase with **Fill in the blank** on, at a place that is not where it was
-  saved, in a sentence it does not have yet, where the words are at most about half of it. The sentence is quoted as
-  Saved from's is. Its button is **Add**, decided with the reader 2026-12-06, since the heading above says what is
-  added. It was *Add this sentence*, which is still its name for a screen reader, since a screen reader hears the
-  button without the heading. Once added, **Added** takes the button's place, in the accent color, decided with the
-  reader the same day. *Added. Fill in the blank can use it.* stood there before, in the sentence's own color, and
-  read as more of the sentence. What the sentence is for is in the guide.
+  saved, in a sentence it does not have yet, where the words are at most about half of it. It is offered before or
+  after the sentences the entry has, decided with the reader 2026-12-06. A later one moves the furthest point on, and
+  an earlier one is how a reader who picks every sentence adds it. The sentence is quoted as Saved from's is. Its
+  button is **Add**, decided with the reader 2026-12-06, since the heading above says what is added. It was *Add this
+  sentence*, which is still its name for a screen reader, since a screen reader hears the button without the heading.
+  Once added, **Added** takes the button's place, in the accent color, decided with the reader the same day. *Added.
+  Fill in the blank can use it.* stood there before, in the sentence's own color, and read as more of the sentence.
+  What the sentence is for is in the guide.
 - **The editor lists the added sentences under Saved from**, decided with the reader 2026-12-06, quoted as its
   sentence is, since they are the book's sentences too. Above **Cards**, under **Your definition**, they read as more
-  of the definition.
+  of the definition. The section is shown for every word or phrase whose card the settings allow, decided the same
+  day. With none added, a line says how to add one, and **Also use earlier sentences from the book** is under the
+  list.
 - **The gap hides the words as they are in that sentence**, not the entry's text. An entry changed to *to run out of*
   from a selection of *ran out of* hides *ran out of* in the sentence saved with it. In another sentence, it hides
   the words the search found there, so *ran* for an entry *run*.
@@ -1154,11 +1174,11 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
-| Fill in the blank can use sentences you may not have read yet | The review's start page, for each book, when Fill in the blank is on | Off | Yes, with the book's recall list |
+| Earlier sentences from the book | Recall list settings, disabled while Fill in the blank is off. Each entry's editor can change it for that entry | On | Yes |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
-The one setting for each book is where **Fill in the blank** takes its sentences from, kept in the book's
-`recallSettings` record (see [Cards](#cards)). Adding automatically is not offered (see
+No setting is kept for each book now. The book's `recallSettings` record held where **Fill in the blank** took its
+sentences from until 2026-12-06 (see [Cards](#cards)), and adding automatically is not offered (see
 [Not adding automatically](#not-adding-automatically)).
 
 **Review schedule** is proposed (see [Reviewing when the reader likes](#reviewing-when-the-reader-likes)), a reader
@@ -1208,7 +1228,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | What identifies the book file | Its SHA-256 hash, made from the bytes the reader already loaded for a book with a recall list, or, when a book gets its first entry, from the file foliate still holds | The same on every device and different after any change. `crypto.subtle` has it and Orbis already uses it. MD5 would need code of its own |
 | A passage's card | The reader's **Question**; without one, not reviewed | A passage is not its own prompt |
 | Senses kept | The checked ones; all checked at first | Keeps the recall files small without losing anything before the reader chooses |
-| The Blank card | One card that takes turns through the saved sentence, the ones the reader added, and the search's sentences before the saved place, or from anywhere in a book the reader allows, decided 2026-12-05. Each has the entry's words as at most about half of it | Enough of the sentence left to be a clue, and nothing given away. How far the reader has read is not kept, and the sentences seen on screen would count search results |
+| The Blank card | One card that takes turns through the saved sentence, the ones the reader added, and the search's sentences before the furthest of those, decided 2026-12-05 and 2026-12-06. **Earlier sentences from the book** in the settings, and each entry's editor, can leave out the search's. Each has the entry's words as at most about half of it | Enough of the sentence left to be a clue, and nothing given away. How far the reader has read is not kept, and the sentences seen on screen would count search results. A checkbox on the start page for sentences from anywhere was hard to follow |
 | Review history | Per device, added up; the schedule worked out, never stored | No conflicts, and the method can change without a migration |
 | Saving reviews | At the end of a review | One write per review, not one per card |
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
@@ -1223,7 +1243,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | Hidden-words card | A second card for a passage, the words tapped one at a time in the editor, decided 2026-12-05 | The Question field gave passages a card first |
 | Choice card | Wrong meanings from the same book, offered with three other entries defined, then the four answers, decided 2026-12-05 | Marking it right or wrong alone, as first proposed, would lose how well the reader knew it |
 | The same kind of card after Forgot | Deferred, 2026-12-05 | Forgot already brings the entry back the next day, and it would be one more setting |
-| The sentences setting's label | **Fill in the blank can use sentences you may not have read yet**, said as what the reader may see, decided 2026-12-05. When it suits a book is in the guide, not under the checkbox | **Fill in the blank uses sentences from anywhere in the book** read as a fact whether checked or not, and "anywhere" meant something only to a reader who knew how the cards are made |
+| The sentences setting's label | **Earlier sentences from the book**, and **Also use earlier sentences from the book** in the editor, decided 2026-12-06. They replaced the start page's **Fill in the blank can use sentences you may not have read yet**, decided 2026-12-05 | On for more, as the settings' toggles are. **Fill in the blank uses sentences from anywhere in the book** read as a fact whether checked or not, and "anywhere" meant something only to a reader who knew how the cards are made |
 | Spaced Repetition | An export that only adds | The plugin keeps its schedule in the file |
 | A deleted book | Its recall list goes with it | As its annotations do; the export keeps a copy |
 

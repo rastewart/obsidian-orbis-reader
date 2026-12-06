@@ -80,7 +80,7 @@ To open an entry, select **Open entry** on its row in the Recall list tab. You c
 |---|---|
 | **Saved from** and **Go to** | Shows where the entry was saved. **Go to** goes there |
 | The count and **Find all** | Shows how many times the entry appears in the book. **Find all** shows each place |
-| **This sentence** and **Add** | The sentence that you opened the word from. **Add** adds it for **Fill in the blank** to use, and **Added** shows in its place. Shown when you open a word from somewhere else in the book |
+| **This sentence** and **Add** | The sentence that you opened the word from. **Add** adds it for **Fill in the blank** to use, and **Added** shows in its place. Shown when you open a word from somewhere else in the book, earlier or later |
 | **Edit** | Opens the entry editor |
 | **Delete** | Deletes the entry |
 
@@ -99,7 +99,7 @@ To open the editor, select **Edit** in the entry view. The fields depend on the 
 | **Words to hide** | For a passage, the words that a **Hidden words** card hides. Select a word to hide it, and select it again to show it |
 | **Extra context** | Text shown under a passage on the back of its card, for example who is speaking |
 | **Cards** | The kinds of card that this entry uses. The last one left stays on |
-| **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added under **This sentence** in the entry view. Select **Remove this sentence** to remove one |
+| **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added under **This sentence** in the entry view. Select **Remove this sentence** to remove one. **Also use earlier sentences from the book** is under them. See [Which sentences Fill in the blank uses](#which-sentences-fill-in-the-blank-uses) |
 
 If the entry comes from one of your annotation notes, the note is shown under **From your note**, above the fields. You can copy from it. It is not saved with the entry.
 
@@ -150,12 +150,6 @@ In the **Select entries** list, a long passage is shortened. To see the whole en
 
 **All entries**, a saved set and **Select entries** take the entries in the order that **Due today** does. Entries that you have not reviewed come first, then the longest overdue, then the soonest due.
 
-#### Fill in the blank and sentences you may not have read yet
-
-By default, a **Fill in the blank** card uses only sentences from before the place where you saved the entry. It does not show you a part of the book that you have not reached.
-
-You can also use sentences from later in the book, for a book that you are reading again or one where nothing can be spoiled. To do this, check **Fill in the blank can use sentences you may not have read yet** on the start page. **Fill in the blank** then also uses sentences from later in the book. The checkbox shows when **Fill in the blank** is on and the book has a word or phrase in its recall list. This is set for each book and is shared with your other devices.
-
 ### The cards
 
 Each time you review an entry, it shows one card. The next review of the entry shows the next kind of card, in turn.
@@ -175,6 +169,18 @@ Each time you review an entry, it shows one card. The next review of the entry s
 - **Multiple choice** takes its wrong meanings from other entries in the same book. It is used when the book has at least three other entries with a definition.
 
 To disable a kind of card for every book, see [Settings Reference](settings-reference.md#recall-list). To stop using it for one entry, uncheck it under **Cards** in the entry editor.
+
+#### Which sentences Fill in the blank uses
+
+A **Fill in the blank** card takes turns through these sentences:
+
+1. The sentence that you saved the entry from.
+2. The sentences that you added with **Add** in the entry view.
+3. Other sentences with the word, up to the furthest of those in the book.
+
+For example, you save a word in chapter 1 and add a sentence from chapter 6. The card can then use any sentence with the word up to chapter 6. It does not use later sentences, so it does not show you a part of the book that you have not reached.
+
+To use only the sentences that you saved and added, turn off **Earlier sentences from the book** in **Settings → Orbis Reader → Recall list**. To change this for one entry, check or uncheck **Also use earlier sentences from the book** in its editor.
 
 ### Answer a card
 
@@ -272,7 +278,6 @@ The recall list is stored with the book, so it is shared with your other devices
 - The entries
 - Your answers to them
 - The saved sets
-- **Fill in the blank can use sentences you may not have read yet**
 - The settings on **Settings → Orbis Reader → Recall list**
 
 ### Stored on each device

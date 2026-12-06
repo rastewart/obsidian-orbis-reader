@@ -76,8 +76,8 @@ export function savedSentence(entry: RecallEntry): BlankSentence {
 }
 
 /**
- * The sentences the reader added to the entry with **This sentence**'s **Add** in the entry view. Any of the wrong shape is left out, as a
- * newer device or a damaged file may have written it.
+ * The sentences the reader added to the entry with **This sentence**'s **Add** in the entry view. Any of the wrong shape
+ * is left out, as a newer device or a damaged file may have written it.
  */
 export function addedSentences(entry: RecallEntry): BlankSentence[] {
   const added: unknown = entry.sentences;
@@ -107,13 +107,32 @@ function sameText(sentence: string): string {
 }
 
 /**
+ * The furthest into the book of the sentences the reader picked: the one the entry was saved from and the ones added.
+ * The book's other sentences before it are ones the reader has passed. One whose place cannot be read never moves it.
+ */
+function furthestSentence(entry: RecallEntry): string {
+  let furthest = savedSentence(entry).cfi;
+  for (const added of addedSentences(entry)) if (before(furthest, added.cfi)) furthest = added.cfi;
+  return furthest;
+}
+
+/**
+ * Does the entry's **Fill in the blank** also use the book's other sentences before the furthest one picked? The
+ * entry's own choice, made in its editor, or else `setting`, the Recall list settings' **Earlier sentences from the
+ * book**.
+ */
+export function usesEarlierSentences(entry: RecallEntry, setting: boolean): boolean {
+  return entry.earlierSentences ?? setting;
+}
+
+/**
  * The sentences a **Fill in the blank** card for the entry may use, in the order it takes them:
  *
  * 1. **The sentence saved with it.**
  * 2. **The sentences the reader added.**
- * 3. **The other places the search found**, `places`, **before the place it was saved**, which a reader going through
- *    the book from the start has passed. With `anywhere`, the book's choice, all of them. None until the book has been
- *    searched for it, when `places` is null.
+ * 3. **The other places the search found**, `places`, **before the furthest of 1 and 2**, which the reader has passed.
+ *    Only when the entry uses earlier sentences (`usesEarlierSentences`, with `earlier` the setting). None until the
+ *    book has been searched for it, when `places` is null.
  *
  * Each makes a card only if the words are at most about half of it (`blankParts`). A sentence that reads the same as
  * one before it is left out.
@@ -121,14 +140,16 @@ function sameText(sentence: string): string {
 export function blankSentences(
   entry: RecallEntry,
   places: readonly FoundPlace[] | null,
-  anywhere: boolean
+  earlier: boolean
 ): BlankSentence[] {
   const saved = savedSentence(entry);
   const found: BlankSentence[] = [];
-  for (const place of places ?? []) {
-    if (!place.words || rangesOverlap(place.cfi, saved.cfi)) continue;
-    if (!anywhere && !before(place.cfi, saved.cfi)) continue;
-    found.push({ cfi: place.cfi, sentence: place.sentence, words: place.words });
+  if (usesEarlierSentences(entry, earlier)) {
+    const furthest = furthestSentence(entry);
+    for (const place of places ?? []) {
+      if (!place.words || rangesOverlap(place.cfi, saved.cfi) || !before(place.cfi, furthest)) continue;
+      found.push({ cfi: place.cfi, sentence: place.sentence, words: place.words });
+    }
   }
   const seen = new Set<string>();
   return [saved, ...addedSentences(entry), ...found].filter((s) => {

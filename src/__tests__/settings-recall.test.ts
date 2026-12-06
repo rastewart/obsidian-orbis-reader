@@ -16,7 +16,7 @@ function toggles(settings: OrbisPluginSettings): { key: string; desc: string; lo
 }
 
 describe('the Recall list settings page', () => {
-  it("has a toggle for each kind of card, a word's then a passage's, all on and none locked", () => {
+  it("has a toggle for each kind of card, a word's then a passage's, then earlier sentences, all on and none locked", () => {
     const rows = toggles({ ...DEFAULT_PLUGIN_SETTINGS });
     expect(rows.map((r) => r.key)).toEqual([
       'recallCards.meaning',
@@ -25,6 +25,7 @@ describe('the Recall list settings page', () => {
       'recallCards.choice',
       'recallCards.question',
       'recallCards.hidden',
+      'recallEarlierSentences',
     ]);
     expect(rows.some((r) => r.locked)).toBe(false);
   });
@@ -39,8 +40,15 @@ describe('the Recall list settings page', () => {
         { id: 'question', visible: false },
       ],
     });
-    const locked = rows.filter((r) => r.locked);
+    const locked = rows.filter((r) => r.locked && r.key.startsWith('recallCards.'));
     expect(locked.map((r) => r.key)).toEqual(['recallCards.reverse', 'recallCards.hidden']);
     expect(locked.map((r) => r.desc)).toEqual(['At least one card type stays on.', 'At least one card type stays on.']);
+  });
+
+  it('disables Earlier sentences from the book while Fill in the blank is off', () => {
+    const earlier = (settings: OrbisPluginSettings) =>
+      toggles(settings).find((r) => r.key === 'recallEarlierSentences');
+    expect(earlier({ ...DEFAULT_PLUGIN_SETTINGS })?.locked).toBe(false);
+    expect(earlier({ ...DEFAULT_PLUGIN_SETTINGS, recallCards: [{ id: 'blank', visible: false }] })?.locked).toBe(true);
   });
 });

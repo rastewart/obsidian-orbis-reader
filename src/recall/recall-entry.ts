@@ -44,10 +44,16 @@ export interface RecallEntry {
    */
   cards?: RecallCard[];
   /**
-   * Sentences elsewhere in the book the reader added for **Fill in the blank**, with **This sentence**'s **Add** in the entry view. Absent
-   * when none. See `blankSentences`.
+   * Sentences elsewhere in the book the reader added for **Fill in the blank**, with **This sentence**'s **Add** in the
+   * entry view. Absent when none. See `blankSentences`.
    */
   sentences?: BlankSentence[];
+  /**
+   * Whether **Fill in the blank** also uses the book's other sentences before the furthest one picked, as the reader
+   * chose in the editor. Absent when the entry follows the Recall list settings' **Earlier sentences from the book**.
+   * See `usesEarlierSentences`.
+   */
+  earlierSentences?: boolean;
   /**
    * For a passage, the words the reader chose to hide on a **Hidden words** card, by their place among the passage's
    * words (its text split at spaces), first is 0. Absent when none. Changing the passage's text clears them.
@@ -113,14 +119,13 @@ export type RecallResult = 'again' | 'hard' | 'good' | 'easy';
 export interface RecallSettings {
   /** Add an entry for every look-up a dictionary answers. Not offered, so always off. */
   addAutomatically: boolean;
-  /**
-   * **Fill in the blank** may take sentences from anywhere in the book, not only before where each entry was saved:
-   * for a book read again, or one with nothing to spoil. On the review's start page.
-   */
-  sentencesAnywhere: boolean;
 }
 
-export const DEFAULT_RECALL_SETTINGS: RecallSettings = { addAutomatically: false, sentencesAnywhere: false };
+/**
+ * A book's settings before any device has set one. A `sentencesAnywhere` an older version recorded (the review's start
+ * page choice, removed 2026-12-06) is carried along and not read.
+ */
+export const DEFAULT_RECALL_SETTINGS: RecallSettings = { addAutomatically: false };
 
 /** Words in a selection, counted as Look-up's `wordCount` counts them, after collapsing whitespace. */
 function words(text: string): number {

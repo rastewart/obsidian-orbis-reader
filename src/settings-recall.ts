@@ -11,9 +11,11 @@ import { visibleCount } from './settings-keys';
 import { leadRow } from './settings-rows';
 
 /**
- * The Recall list page: which kinds of card a review shows. An on/off list in the synced settings, for every book,
- * whose groups each keep their last member on, saying why, as the progress modes do. The start page's three choices
- * are always offered. See docs/design/look-up-recall-list.md, Choosing the cards.
+ * The Recall list page: which kinds of card a review shows, and which sentences Fill in the blank uses. Card types is an
+ * on/off list in the synced settings, for every book, whose groups each keep their last member on, saying why, as the
+ * progress modes do. The start page's three choices are always offered. **Earlier sentences from the book** is the
+ * default each entry's editor can change, disabled while Fill in the blank is off. See
+ * docs/design/look-up-recall-list.md, Choosing the cards and Which sentence.
  */
 export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefinitionItem[] {
   const cardDescs: Partial<Record<RecallCard, TranslationKey>> = {
@@ -46,6 +48,21 @@ export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefin
         ...cardRows(TERM_CARDS),
         leadRow(t('recall_page.passages_lead')),
         ...cardRows(PASSAGE_CARDS),
+      ],
+    },
+    {
+      type: 'group',
+      heading: t('recall_page.blank_heading'),
+      items: [
+        {
+          name: t('recall_page.earlier_sentences'),
+          desc: t('recall_page.earlier_sentences_desc'),
+          control: {
+            type: 'toggle' as const,
+            key: 'recallEarlierSentences',
+            disabled: !isOn(settings.recallCards, 'blank'),
+          },
+        },
       ],
     },
   ];

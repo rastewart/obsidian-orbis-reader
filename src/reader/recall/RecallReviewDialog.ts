@@ -55,14 +55,8 @@ export interface RecallReviewDeps {
   /** The book's entries, and every review of them so far. */
   entries: readonly RecallEntry[];
   reviews: readonly RecallReview[];
-  /**
-   * What decides each entry's cards: the kinds the settings allow, and the sentences **Fill in the blank** may use,
-   * from anywhere in the book or only before where each entry was saved.
-   */
-  rules(anywhere: boolean): CardRules;
-  /** Does the book let **Fill in the blank** take sentences from anywhere in it? Its own setting, and keeping it. */
-  anywhere: boolean;
-  setAnywhere(on: boolean): void;
+  /** What decides each entry's cards: the kinds the settings allow, and the sentences **Fill in the blank** may use. */
+  rules: CardRules;
   /** The book's contents, which name the chapters in the Select entries list. */
   toc: readonly TocItemLike[];
   /** The name a reader would know a dictionary by, from its id. */
@@ -184,8 +178,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-review', attr: { 'aria-live': 'polite' } });
   const footer = actionRow(popupEl, { placement: 'footer', wrap: true });
   const label = (id: string): string => deps.dictionaryLabel(id);
-  let anywhere = deps.anywhere;
-  let rules = deps.rules(anywhere);
+  const { rules } = deps;
   /** The entries that can be reviewed, those with a card to show. */
   const reviewableNow = (): RecallEntry[] => entries.filter((e) => cardsFor(e, rules).length > 0);
   let reviewable = reviewableNow();
@@ -339,22 +332,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     // Tab moves the selection too, so Enter always starts the choice that is ringed.
     buttons.forEach((b, i) => b.addEventListener('focus', () => markChoice(i)));
     selectChoice(selectAt);
-    // Where Fill in the blank takes its sentences from, for this book, at the left of the footer, which the start page
-    // has no buttons in. There it stays in sight however many saved sets push the page into scrolling, and it changes
-    // whichever choice is started. Only when the card is on and a word or phrase could use it.
-    if (rules.allowed('blank') && entries.some((e) => e.kind === 'term')) {
-      const option = footer.createEl('label', { cls: 'orbis-recall-start-option orbis-action-aside' });
-      const toggle = option.createEl('input', { type: 'checkbox' });
-      toggle.checked = anywhere;
-      option.createSpan({ text: t('recall.start_anywhere') });
-      toggle.addEventListener('change', () => {
-        anywhere = toggle.checked;
-        rules = deps.rules(anywhere);
-        reviewable = reviewableNow();
-        deps.setAnywhere(anywhere);
-        paintStart(finished);
-      });
-    }
   };
 
   /** The start page's choices, which the up and down arrows move between, and the one selected, which Enter starts. */

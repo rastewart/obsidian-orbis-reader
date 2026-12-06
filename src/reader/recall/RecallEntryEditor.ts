@@ -8,7 +8,7 @@
 import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
-import { addedSentences } from '../../recall/blank-sentences';
+import { addedSentences, usesEarlierSentences } from '../../recall/blank-sentences';
 import { type CardRules, choosableCards, entryCards } from '../../recall/cards';
 import { hiddenIndexes, passageWords } from '../../recall/hidden-words';
 import type { RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
@@ -27,6 +27,8 @@ export interface RecallEditorDeps {
   save(entry: RecallEntry): Promise<void>;
   /** Which kinds of card the settings allow, which are the ones the entry can be given, and Blank's sentences. */
   rules: CardRules;
+  /** The Recall list settings' **Earlier sentences from the book**, which an entry follows unless it says otherwise. */
+  earlierSentences: boolean;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
   failed(err: unknown): void;
@@ -341,15 +343,20 @@ export function openRecallEntryEditor(
   savedFrom(box, entry);
 
   /**
-   * The sentences the reader added for **Fill in the blank**, each with × to take it off. Shown when there are any,
-   * under Saved from and quoted as its sentence is, since they are the book's sentences too. They are added from the
-   * entry view, opened from Look-up on the same word elsewhere in the book.
+   * **Other sentences for Fill in the blank**, for a word or phrase whose card the settings allow. The sentences the
+   * reader added, each with × to take it off, under Saved from and quoted as its sentence is, since they are the book's
+   * sentences too. They are added from the entry view, opened from Look-up on the same word elsewhere in the book. With
+   * none, a line says how. Under them, whether the card also uses the book's earlier sentences, which follows the
+   * settings until the reader changes it here.
    */
   const sentences = addedSentences(entry);
-  if (sentences.length) {
-    const list = field(box, t('recall.field_sentences')).wrap.createDiv();
+  let earlier: boolean | undefined = entry.earlierSentences;
+  if (!passage && !isCard && deps.rules.allowed('blank')) {
+    const wrap = field(box, t('recall.field_sentences')).wrap;
+    const list = wrap.createDiv();
     const paintSentences = (): void => {
       list.empty();
+      if (!sentences.length) list.createDiv({ cls: 'orbis-recall-hint', text: t('recall.sentences_none') });
       for (const added of sentences) {
         const row = list.createDiv({ cls: 'orbis-recall-sentence-row' });
         row.createDiv({ cls: 'orbis-recall-sentence', text: added.sentence });
@@ -362,6 +369,15 @@ export function openRecallEntryEditor(
       }
     };
     paintSentences();
+    const line = wrap.createEl('label', { cls: 'orbis-recall-sense' });
+    const cb = line.createEl('input', { type: 'checkbox' });
+    cb.checked = usesEarlierSentences(entry, deps.earlierSentences);
+    line.createSpan({ text: t('recall.earlier_sentences') });
+    // The entry's own choice from the first change. Until then it follows the settings, and a later change there
+    // reaches it.
+    cb.addEventListener('change', () => {
+      earlier = cb.checked;
+    });
   }
 
   // A word saved with a question before words stopped being given one keeps it, here where it can be changed.
@@ -392,7 +408,7 @@ export function openRecallEntryEditor(
     const question = questionInput?.value.trim() ?? '';
     const notes = contextInput.value.trim();
     const cards = cardsToSave();
-    const { question: _q, notes: _n, cards: _c, sentences: _s, hidden: _h, ...rest } = entry;
+    const { question: _q, notes: _n, cards: _c, sentences: _s, hidden: _h, earlierSentences: _e, ...rest } = entry;
     return {
       ...rest,
       text,
@@ -400,6 +416,7 @@ export function openRecallEntryEditor(
       ...(notes ? { notes } : {}),
       ...(cards ? { cards } : {}),
       ...(sentences.length ? { sentences } : {}),
+      ...(earlier === undefined ? {} : { earlierSentences: earlier }),
       ...(hidden.size ? { hidden: [...hidden].sort((a, b) => a - b) } : {}),
       // Only the definitions checked are kept. One unchecked is offered again from the dictionaries next time.
       senses: rows.filter((r) => r.checked).map((r) => r.sense),
