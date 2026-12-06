@@ -37,7 +37,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `each` The Recall list tab shows **Show recall entries in the book** with a checkbox, then **Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up and select Add recall entry.**, then **New entry**. There is no **Review** button.
 
-- [ ] `desktop` Open the command palette and type *recall*. It offers **Add or edit recall entry for selection** only while text is selected. It offers **New recall entry**, **Open Recall list tab** and **Toggle recall entries in the book**, but not **Review this book's recall list**, since nothing can be reviewed yet.
+- [ ] `desktop` Open the command palette and type *recall*. It offers **Add or edit recall entry for selection**, **New recall entry**, **Open Recall list tab** and **Toggle recall entries in the book**, but not **Review this book's recall list**, since nothing can be reviewed yet. Run **Add or edit recall entry for selection** with nothing selected. The Notice **Select a passage first.** shows.
 
 ---
 ## Adding from Look-up
