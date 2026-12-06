@@ -14,6 +14,7 @@ import { hiddenIndexes, passageWords } from '../../recall/hidden-words';
 import type { BlankFrom, RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
 import { CHOOSABLE_CARDS } from '../../recall/recall-settings';
 import { createOrbisPopup, type OrbisPopupHost } from '../../ui-utils';
+import { cfiSortKey } from '../cfi-sort';
 import { byDictionary, CARD_NAMES, field, hintFor, labelEl, savedFrom } from './recall-fields';
 import { RECALL_GLYPH } from './recall-glyph';
 
@@ -29,6 +30,8 @@ export interface RecallEditorDeps {
   rules: CardRules;
   /** The Recall list settings' **Sentences for Fill in the blank**, which an entry follows unless it says otherwise. */
   blankFrom: BlankFrom;
+  /** The chapter `cfi` is in, as Saved from names it. Empty when it cannot be told. */
+  chapterAt(cfi: string): string;
   /** Ask whether to delete the entry, as the Recall list tab's × asks, and delete it if so. `deleted` runs after. */
   remove(deleted: () => void): void;
   failed(err: unknown): void;
@@ -356,10 +359,21 @@ export function openRecallEntryEditor(
   if (!passage && !isCard && deps.rules.allowed('blank')) {
     const wrap = field(box, t('recall.field_sentences')).wrap;
     const list = wrap.createDiv();
+    // In the order they are in the book, each chapter named once above its sentences, as Saved from names its own.
     const paintSentences = (): void => {
       list.empty();
       if (!sentences.length) list.createDiv({ cls: 'orbis-recall-hint', text: t('recall.sentences_none') });
-      for (const added of sentences) {
+      const inBook = sentences
+        .map((added) => ({ added, key: cfiSortKey(added.cfi), chapter: deps.chapterAt(added.cfi) }))
+        .sort((a, b) => a.key.localeCompare(b.key));
+      let named: string | null = null;
+      for (const { added, chapter } of inBook) {
+        if (chapter && chapter !== named) {
+          list
+            .createDiv({ cls: 'orbis-recall-source-row orbis-recall-sentence-chapter' })
+            .createSpan({ text: chapter });
+        }
+        named = chapter;
         const row = list.createDiv({ cls: 'orbis-recall-sentence-row' });
         row.createDiv({ cls: 'orbis-recall-sentence', text: added.sentence });
         const remove = row.createEl('button', { cls: 'orbis-recall-sentence-remove', text: '×' });

@@ -260,6 +260,41 @@ function anotherDevicesLongWord(): string {
   return JSON.stringify({ version: 1, device, records: [record] });
 }
 
+/**
+ * A word with sentences added in two chapters, out of the order they are in the book, as another device would have
+ * written it. The second chapter's is in the next section of the spine.
+ */
+function anotherDevicesSentences(): string {
+  const device = 'e2esentences';
+  const sentence = (cfi: string, text: string) => ({ cfi, sentence: text, words: 'lantern' });
+  const item = {
+    id: 'e2e-sentences',
+    text: 'lantern',
+    kind: 'term',
+    source: {
+      cfiRange: 'epubcfi(/6/4!/4/8,/1:49,/1:56)',
+      selectedText: 'lantern',
+      sentence: 'Nobody in Marrowgate could say why the weathered lantern had been left so distant.',
+    },
+    senses: [{ dictionary: 'wordnet', pos: 'noun', text: 'light in a transparent protective case' }],
+    sentences: [
+      sentence('epubcfi(/6/6!/4/4,/1:0,/1:7)', 'Second chapter, the lantern again.'),
+      sentence('epubcfi(/6/4!/4/12,/1:0,/1:7)', 'First chapter, the later lantern.'),
+      sentence('epubcfi(/6/4!/4/10,/1:0,/1:7)', 'First chapter, the earlier lantern.'),
+    ],
+    createdAt: 1,
+  };
+  const record = {
+    id: item.id,
+    type: 'recall',
+    device,
+    version: { clock: 0, at: '2026-12-01T00:00:00.000Z' },
+    deleted: false,
+    item,
+  };
+  return JSON.stringify({ version: 1, device, records: [record] });
+}
+
 /** Deletes every recall file of the book whose names start `prefix`, so a test starts from the entries it seeds. */
 async function clearRecall(folder: string, prefix: string): Promise<void> {
   const adapter = (
@@ -1267,6 +1302,52 @@ export const recallTests: E2eTest[] = [
     },
   },
   {
+    name: "the editor lists the sentences added in the book's order, each chapter named once above its own",
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2esentences.json`,
+        anotherDevicesSentences()
+      );
+      await page.run(openBook, BOOK, 20000);
+      await dismissDialogs(page);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'lantern', 5000);
+      expect(await page.run(openRow, 'lantern'), 'no lantern row to open');
+      await page.run(dialogLinesUntil, '^Edit$', 3000);
+      expect(await page.run(pressInDialog, 'Edit'), 'no Edit in the entry view');
+      await page.run(dialogLinesUntil, '^Other sentences for Fill in the blank$', 3000);
+      const listed = await page.run(() => {
+        const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+        const rows = popups[popups.length - 1]?.querySelectorAll<HTMLElement>(
+          '.orbis-recall-sentence-chapter, .orbis-recall-sentence-row .orbis-recall-sentence'
+        );
+        return Array.from(rows ?? []).map((r) =>
+          r.classList.contains('orbis-recall-sentence-chapter') ? `# ${r.textContent}` : (r.textContent ?? '')
+        );
+      });
+      const chapters = listed.filter((l) => l.startsWith('# '));
+      expect(
+        listed.length === 5 &&
+          chapters.length === 2 &&
+          chapters[0] !== chapters[1] &&
+          chapters.every((c) => c.length > 2) &&
+          listed[0] === chapters[0] &&
+          listed[1] === 'First chapter, the earlier lantern.' &&
+          listed[2] === 'First chapter, the later lantern.' &&
+          listed[3] === chapters[1] &&
+          listed[4] === 'Second chapter, the lantern again.',
+        `the editor listed ${JSON.stringify(listed)}`
+      );
+      expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
     name: 'a long dictionary entry scrolls inside the entry view, leaving Go to and its buttons in sight',
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
@@ -1550,7 +1631,8 @@ export const recallTests: E2eTest[] = [
           editor.indexOf('Saved from') >= 0 &&
           editor.indexOf('Saved from') < at &&
           editor.indexOf('Cards') < at &&
-          editor[at + 1].startsWith('In Marrowgate the kitchen garden was narrow'),
+          editor[at + 1] === 'A HOME BY THE WEIR' &&
+          editor[at + 2].startsWith('In Marrowgate the kitchen garden was narrow'),
         `the editor showed ${JSON.stringify(editor)}`
       );
 

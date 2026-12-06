@@ -7183,6 +7183,10 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   align-self: flex-start;
   max-width: 100%;
 }
+/* A chapter's name above its added sentences, as Saved from names its chapter, with room above each after the first. */
+.orbis-recall-sentence-chapter:not(:first-child) {
+  margin-top: 8px;
+}
 /* The editor's sentences added for Fill in the blank, each with its ×, always shown, as the editor has no rows to
    hover. */
 .orbis-recall-sentence-row {

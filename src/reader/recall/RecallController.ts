@@ -4,7 +4,7 @@
 // recall list** through the view. The rules are `recall/` and `sync/recall.ts`, and the files `recall-store.ts`.
 // See docs/design/look-up-recall-list.md.
 
-import { compare } from 'foliate-js/epubcfi.js';
+import { fake as cfiFake, parse as cfiParse, compare } from 'foliate-js/epubcfi.js';
 import { type EventRef, Notice, normalizePath, type TFile } from 'obsidian';
 import { askToConfirm, confirmThen } from '../../ConfirmModal';
 import { t } from '../../i18n';
@@ -456,6 +456,23 @@ export class RecallController implements RecallAccess {
     return { ...this.placeAt(place.cfiRange), sentence };
   }
 
+  /**
+   * The chapter `cfi` is in: the contents entry it is under when its section is laid out, as Saved from has it, and
+   * otherwise its section's chapter, as book search heads a result. Empty when the CFI cannot be read.
+   */
+  private chapterAt(cfi: string): string {
+    const label = this.ctx.tocEntryAt(cfi)?.label;
+    if (label) return label;
+    try {
+      const parsed = cfiParse(cfi);
+      const first = Array.isArray(parsed) ? parsed[0] : parsed.parent[0];
+      const index = first ? cfiFake.toIndex(first) : Number.NaN;
+      return Number.isInteger(index) && index >= 0 ? this.ctx.chapterDisplayForSection(index) : '';
+    } catch {
+      return '';
+    }
+  }
+
   /** Where `cfi` is: the place, and the heading, location and page a note carries. */
   private placeAt(cfi: string): Omit<RecallEntry['source'], 'selectedText' | 'sentence'> {
     // The heading the place is under, as a note has it. See `toc-entry.ts`.
@@ -750,6 +767,7 @@ export class RecallController implements RecallAccess {
         anyDictionary: () => this.dictionaries.anyDownloaded(),
         rules: this.rules(),
         blankFrom: asBlankFrom(this.settings().recallBlankFrom, 'furthest'),
+        chapterAt: (cfi) => this.chapterAt(cfi),
         save: async (edited) => {
           this.setState(await saveRecallEntry(this.ctx.app, book, edited));
           onChanged();

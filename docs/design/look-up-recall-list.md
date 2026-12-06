@@ -1113,7 +1113,10 @@ All from what the entry already holds, with no AI. Each is built.
 - **The editor lists the added sentences under Saved from**, decided with the reader 2026-12-06, quoted as its
   sentence is, since they are the book's sentences too. Above **Cards**, under **Your definition**, they read as more
   of the definition. The section is shown for every word or phrase whose card the settings allow, decided the same
-  day. With none added, a line says how to add one, and **Sentences for Fill in the blank** is under the list.
+  day. With none added, a line says how to add one, and **Sentences for Fill in the blank** is under the list. They
+  are in the order they are in the book, each chapter named once above its own sentences, as Saved from names its
+  chapter, decided with the reader 2026-12-06. Only Saved from named a chapter before. The chapter is the contents
+  entry when the sentence's section is laid out, and otherwise the section's chapter, as book search heads a result.
 - **The gap hides the words as they are in that sentence**, not the entry's text. An entry changed to *to run out of*
   from a selection of *ran out of* hides *ran out of* in the sentence saved with it. In another sentence, it hides
   the words the search found there, so *ran* for an entry *run*.

@@ -65,6 +65,8 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Select **lantern** in a different sentence, *The lantern was mentioned again, as it always was in Kettleby.*, and look it up. The button reads **Recall entry**. Select it. The view also has **This sentence** with that sentence and **Add** under it. Select **Add**. **Added** takes its place, in the accent color.
 
+- [ ] `once` Go to the second chapter, select **lantern** in any sentence and look it up. Select **Recall entry**, then **Add** under **This sentence**.
+
 - [ ] `desktop` **Escape** closes the entry view.
 
 ---
@@ -72,7 +74,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open **lantern** and select **Edit**. **Definition** lists each dictionary's senses with a checkbox, all checked. Uncheck every sense. With **Your definition** empty, **Check or write a definition to review this entry.** shows. Check the first sense again.
 
-- [ ] `once` Under **Saved from**, **Other sentences for Fill in the blank** lists the Kettleby sentence with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**, all checked. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
+- [ ] `once` Under **Saved from**, **Other sentences for Fill in the blank** lists the Kettleby sentence under the first chapter's name, then the second chapter's name with its sentence under it, each with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**, all checked. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
 
 - [ ] `once` Open **lantern** and select **Edit**. Under the Kettleby sentence, **Sentences for Fill in the blank** shows **Follow the vault setting**, with **Vault setting: any sentence up to the furthest you chose.** under it. Select **Only sentences you chose** and **Save**. Open the editor again. It still shows **Only sentences you chose**. Select **Follow the vault setting** and **Save**.
 
