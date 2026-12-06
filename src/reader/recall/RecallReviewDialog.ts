@@ -1,9 +1,10 @@
-// A review of a book's recall list. A start page chooses what to review, **Due today**, **All entries** or the entries the
-// reader picks in **Choose**. Then one card at a time, its front, then its back once turned, answered **Forgot**,
-// **Hard**, **Got it** or **Easy**, or skipped. The start page comes back at the end, so another review can follow.
+// A review of a book's recall list. A start page chooses what to review, **Due today**, **All entries** or the
+// entries the reader selects in **Select entries**. Then one card at a time, its front, then its back once turned,
+// answered **Forgot**, **Hard**, **Got it** or **Easy**, or skipped. The start page comes back at the end, so another review can follow.
 //
 // A dialog over the book, as the entry view is. Nothing in it leaves for the book: **Show in context** shows the
-// paragraph over the card. Closing it keeps what was answered. See docs/design/look-up-recall-list.md, Reviewing when the reader likes.
+// paragraph over the card. Closing it keeps what was answered. See docs/design/look-up-recall-list.md, Reviewing when
+// the reader likes.
 
 import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
@@ -60,7 +61,7 @@ export interface RecallReviewDeps {
   /** Does the book let **Fill in the blank** take sentences from anywhere in it? Its own setting, and keeping it. */
   anywhere: boolean;
   setAnywhere(on: boolean): void;
-  /** The book's contents, which name the chapters in the Choose list. */
+  /** The book's contents, which name the chapters in the Select entries list. */
   toc: readonly TocItemLike[];
   /** The name a reader would know a dictionary by, from its id. */
   dictionaryLabel(id: string): string;
@@ -69,7 +70,7 @@ export interface RecallReviewDeps {
    * the answers not yet kept. Not called when there are none.
    */
   save(answers: RecallReview[]): void;
-  /** The ids of the entries last chosen in **Choose** for this book, on this device, and keeping them. */
+  /** The ids of the entries last selected in **Select entries** for this book, on this device, and keeping them. */
   chosen(): readonly string[];
   setChosen(ids: readonly string[]): void;
   /** The book's paragraph around an entry, for **Show in context**. Null when it cannot be read. */
@@ -155,7 +156,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     onClose: keep,
   });
   popupEl.addClass('orbis-recall-review-popup');
-  // How far through, and where the entry stands, above the card and outside its scroll, so a long card scrolls under it.
+  // How far through, and where the entry stands, above the card and outside its scroll, so a long card scrolls under
+  // it.
   const top = popupEl.createDiv({ cls: 'orbis-recall-review-top' });
   // Announced as it changes, so a screen reader reads the front, then the back once it is turned.
   const box = popupEl.createDiv({ cls: 'orbis-popup-scroll orbis-recall-review', attr: { 'aria-live': 'polite' } });
@@ -172,7 +174,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   let index = 0;
   let turned = false;
   let answered = 0;
-  /** Is a card showing, rather than the start page or the Choose list? Only then do the keys answer. */
+  /** Is a card showing, rather than the start page or the Select entries list? Only then do the keys answer. */
   let reviewing = false;
 
   const clear = (): void => {
@@ -219,8 +221,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   };
 
   /**
-   * The start page: **Due today**, **All entries**, each saved set, and **Choose**. `finished` is set when it comes back
-   * at the end of a review, which it then says, with how many were answered.
+   * The start page: **Due today**, **All entries**, each saved set, and **Select entries**. `finished` is set when it
+   * comes back at the end of a review, which it then says, with how many were answered.
    */
   const paintStart = (finished = false): void => {
     reviewing = false;
@@ -302,9 +304,9 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   };
 
   /**
-   * **Choose**: the entries in the tab's sections and chapter order, each with a checkbox, where it stands and the kind
-   * of card it shows next. It opens with the entries last chosen checked, and **Start** keeps the ones checked for next
-   * time. **Save as set** turns it into the set editor, keeping what is checked.
+   * **Select entries**: the entries in the tab's sections and chapter order, each with a checkbox, where it stands and
+   * the kind of card it shows next. It opens with the entries last selected checked, and **Start** keeps the ones
+   * checked for next time. **Save as set** turns it into the set editor, keeping what is checked.
    *
    * With `editing`, the set editor: a **Name** above the list, and **Save**, which keeps the set. For a set already
    * saved, reached by its **Edit** on the start page, its entries are checked, its name is filled in, and **Delete**
@@ -468,7 +470,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       keepButton.disabled = checked.size === 0;
     }
     update();
-    // A new set's name, ready to type, on a computer. Otherwise the first entry, as Choose has it.
+    // A new set's name, ready to type, on a computer. Otherwise the first entry, as Select entries has it.
     if (nameInput && !editing?.set && !Platform.isMobile) focusLater(nameInput);
     else focusLater(boxes[0] ?? start);
   };
@@ -719,8 +721,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     next();
   }
 
-  // Space turns the card, 1 to 4 answer, N or S moves on and B goes back, as the buttons say. Kept from the reader behind, which has keys
-  // of its own.
+  // Space turns the card, 1 to 4 answer, N or S moves on and B goes back, as the buttons say. Kept from the reader
+  // behind, which has keys of its own.
   popupEl.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     // On the start page, the up and down arrows move between the choices, stopping at the ends, and Enter starts the

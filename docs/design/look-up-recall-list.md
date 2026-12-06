@@ -243,7 +243,7 @@ Recall list tab, and the command **New recall entry**, open the new-entry editor
   says *Add an answer to review this*.
 - **A word already in the list is not made again.** Its entry opens instead, with a Notice saying so, as selecting
   the same word in the book opens it.
-- **Questions and answers are a third section** of the Recall list tab and the Choose list, shown once there is one,
+- **Questions and answers are a third section** of the Recall list tab and the Select entries list, shown once there is one,
   since most lists are of the book's own words.
 - **An older version skips a question and answer**, as it skips any kind of entry it does not know. It does not show
   it, and nothing else is lost. An own word is a word to it.
@@ -780,7 +780,7 @@ are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.t
 - **A dialog over the book**, as the entry view is, and nothing in it leaves for the book. On a computer, a card in
   landscape. On a phone, the whole screen. A click outside does not close it, since a stray tap would end the review.
   Its × and Escape do, keeping what was answered.
-- **It opens on a start page**: **Due today**, **All entries** or **Choose** (see
+- **It opens on a start page**: **Due today**, **All entries** or **Select entries** (see
   [Reviewing when the reader likes](#reviewing-when-the-reader-likes)). An entry never reviewed is due at once. An
   entry answered **Forgot** is not shown again in the same review.
 - **The cards take turns in this order**: for a word or phrase, **Meaning**, **Blank** when a sentence makes one,
@@ -794,7 +794,7 @@ are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.t
   *Fill in the blank*, *Multiple choice*, *Passage recall* or *Hidden words*. Renamed, and moved from above the front, 2026-12-05. The first build
   asked a question above each front, as *What does it mean?*. The names are kept for now, decided 2026-12-05.
 - **The Recall list tab's Review button** is below the switch, with how many entries are due beside it. It is never
-  disabled, since a review can be of every entry or of the ones chosen. The first build disabled it when none were
+  disabled, since a review can be of every entry or of the ones selected. The first build disabled it when none were
   due.
 
 ### Reviewing when the reader likes
@@ -802,7 +802,7 @@ are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.t
 Proposed 2026-12-04, after the reader tried the first build. Built in steps. The first step, the same day, is the
 larger card, the answers' names with the next review under each, the status in words on the card and on the tab's rows,
 **Show in book** (now **Show in context**) under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
-`review-status.ts`). The second is the start page, **Choose** remembering the entries last chosen, and **Skip**
+`review-status.ts`). The second is the start page, **Select entries** remembering the entries last selected, and **Skip**
 (`RecallReviewDialog.ts`). Saved sets were built 2026-12-05. The **Review schedule** setting is still to come. The reader found that a review could
 only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
 they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
@@ -833,23 +833,23 @@ dialog on a start page with three choices:
 |---|---|
 | **Due today** | The entries due, with how many, as the first build does. Not offered when none are, or with **No schedule**. *Nothing due for review* is in its place. Named **Due now** until 2026-12-05, which the reader found unclear |
 | **All entries** | Every entry that has a card, due or not, with how many |
-| **Choose** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked |
+| **Select entries** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked. Named **Choose** until 2026-12-05, renamed because the interface says *select* for a UI action |
 
-- **All entries and Choose take the entries in the order a due review does**: those never reviewed first, then the
+- **All entries and Select entries take the entries in the order a due review does**: those never reviewed first, then the
   longest overdue, then the soonest due. So what most needs a review comes first. An entry with nothing to ask, such
-  as a passage without a question, is not counted and is not in the Choose list.
+  as a passage without a question, is not counted and is not in the Select entries list.
 - **The up and down arrows move between the start page's choices**, stopping at the ends, and Enter starts the one
   selected, decided 2026-12-05. The first is selected as the page opens, ringed in the accent so it shows before a key
   is pressed. Tab moves the selection too.
-- **The Choose list has Select all and Select none**, and says how many of how many are chosen. **Start** is disabled
+- **The Select entries list has Select all and Select none**, and says how many of how many are selected. **Start** is disabled
   until one is. **Back** returns to the start page without keeping what was checked.
 
-- **Choose remembers the entries last chosen**, decided 2026-12-04. The list opens with them checked, so the same
+- **Select entries remembers the entries last selected**, decided 2026-12-04. The list opens with them checked, so the same
   set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since is not
   checked. They are kept for each book on each device, as the switch for showing entries in the book is, since they
   change every time the reader chooses and a synced record would be rewritten as often.
-- **Sets the reader saves**, decided 2026-12-04. A set the reader went to the trouble of naming is on every device. **Save as set** in the Choose list names the entries checked, and the
-  start page lists each saved set as a choice of its own, with how many entries it has. The Choose list can rename a
+- **Sets the reader saves**, decided 2026-12-04. A set the reader went to the trouble of naming is on every device. **Save as set** in the Select entries list names the entries checked, and the
+  start page lists each saved set as a choice of its own, with how many entries it has. The Select entries list can rename a
   set, change its entries or delete it. Saved sets are kept with the book's recall list and synced, each set a record
   of kind `recallSet` in the device's recall file, as each entry is a record of kind `recall`, so two devices changing
   different sets do not overwrite each other. A set holds entry ids, so an entry deleted is dropped from it, and an
@@ -857,10 +857,10 @@ dialog on a start page with three choices:
   - **Each set is a choice on the start page**, between **All entries** and **Choose**, in the order the sets were
     made, counting its entries that can be reviewed now. One with none left is listed but cannot be started, so it can
     still be edited or deleted. The up and down arrows move only between the choices.
-  - **Edit beside each set**, decided with the reader 2026-12-05, rather than a set menu in the Choose list. It opens
-    the set editor: the Choose list with the set's entries checked and a **Name** above it, and **Delete**, **Back**,
+  - **Edit beside each set**, decided with the reader 2026-12-05, rather than a set menu in the Select entries list. It opens
+    the set editor: the Select entries list with the set's entries checked and a **Name** above it, and **Delete**, **Back**,
     **Save** and **Start**. **Start** reviews the entries checked without saving the set.
-  - **Save as set** in the Choose list opens the same editor for a new set, keeping what is checked, with the name
+  - **Save as set** in the Select entries list opens the same editor for a new set, keeping what is checked, with the name
     empty. A set needs a name no other set of the book has, ignoring case, and at least one entry.
   - **Delete** asks first, as deleting an entry does. The set's entries are kept.
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
@@ -904,7 +904,7 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
   show, keep what the entry had, so turning one back on finds the entry's choice.
 - **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
   question nor words hidden is.
-- **The start page always offers all three choices**, **Due today**, **All entries** and **Choose**, and every review
+- **The start page always offers all three choices**, **Due today**, **All entries** and **Select entries**, and every review
   starts on it, decided 2026-12-05. A **Review choices** setting, built the same day, turned each choice on or off,
   and with only one on, Review skipped the start page. The start page also holds **Fill in the blank can use sentences
   you may not have read yet**, which a reader with one choice on could reach only by ending a review, so the setting
@@ -918,14 +918,15 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
 at first, as *Box 1*, and the reader found it meant little without knowing the system. How often an entry comes back
 says the same thing in words.
 
-- **On the card**, at the top, beside how far through the review is, a line each: *Last review: 2 days ago* over
-  *Review frequency: Every 4 days*, or for an entry never answered, *Last review: Never* over *Review frequency:
-  Daily*. A line each, decided 2026-12-04, so a phone does not break the pair in the middle of a phrase. The frequency
-  is the gap of the box the entry is in. With **No schedule** it is left out.
+- **On the card**, at the top, beside how far through the review is, a line each, *Last reviewed 2 days ago* over
+  *Reviewed every 4 days*, or for an entry never answered, *Not reviewed yet* over *Reviewed daily*. A line each,
+  decided 2026-12-04, so a phone does not break the pair in the middle of a phrase. Worded without labels
+  2026-12-05, since a label and a colon read as a sentence broken in the middle. The frequency is the gap of the box
+  the entry is in. With **No schedule** it is left out.
 - **On each row of the Recall list tab**, on a line of its own under the entry so it never wraps into the entry's text:
   *New*, *Due now*, *Due tomorrow* or *Due in 4 days*, in the accent once it is due.
-- **In the Choose list**, the tab's status, then the kind of card the entry shows next, its last review and its review
-  frequency, as the card's top line says them, decided 2026-12-05. So the reader can pick what is due or weak. They are
+- **In the Select entries list**, the tab's status, then the kind of card the entry shows next, its last review and its review
+  frequency, as the card's top line says them, decided 2026-12-05. So the reader can select what is due or weak. They are
   one line that wraps on a narrow screen.
 
 **The answers say what they do.** Each button has a name for how well the reader recalled the entry, and under it when
@@ -967,7 +968,7 @@ devices as the look-up sections are. It applies to every book.
 |---|---|
 | **Spaced** (the default) | Gaps of 1, 2, 4, 8, 16, 32 and 64 days, one for each of seven boxes |
 | **Spaced, with my own gaps** | The reader types the gaps in days, such as `1, 3, 7, 14, 30`. One box for each gap |
-| **No schedule** | Nothing is due. A review is of all entries or the ones chosen. The answers are **Didn't know** and **Knew it**, recorded as `again` and `good` |
+| **No schedule** | Nothing is due. A review is of all entries or the ones selected. The answers are **Didn't know** and **Knew it**, recorded as `again` and `good` |
 
 - **Changing it changes every entry at once**, with nothing to convert, since when an entry is due is worked out from
   its history and never stored (see [Review history](#review-history)). Turning **No schedule** off later finds each
@@ -1011,7 +1012,7 @@ All from what the entry already holds, with no AI. Each is built.
 | **Blank** | *Fill in the blank* | A sentence the entry appears in, with its words replaced by a gap | The sentence whole, then the senses | One of the sentences it may use has the entry's words as at most about half of it |
 | **Choice** | *Multiple choice* | The entry and four meanings, one of them right | Right or wrong, then the senses | It has a definition, and the book has at least three other entries with one |
 | **Question** | *Passage recall* | The reader's question | The passage, then the reader's own text | It has a question, which only a passage is given |
-| **Hidden words** | *Hidden words* | The passage with the words the reader chose as gaps | The passage whole, those words marked, then the reader's own text | It is a passage with words chosen to hide |
+| **Hidden words** | *Hidden words* | The passage with the words the reader selected as gaps | The passage whole, those words marked, then the reader's own text | It is a passage with words chosen to hide |
 | **Answer** | *Question and answer* | The reader's question | The reader's answer | It is a question and answer made from scratch, with both |
 
 - **The Blank card is the best of them.** It asks about the words in a sentence from the book, and it costs the
@@ -1050,7 +1051,7 @@ All from what the entry already holds, with no AI. Each is built.
   definitions, or the first line of the reader's own, from the same book, of the same part of speech where there are
   enough, each with its own entry's words taken out, as a Reverse card's front has. No two read the same. Borrowing
   from other books waits for the design across books. The order is the same each time the card is drawn, and changes
-  after each Choice card the entry answers. The reader picks one, and Orbis marks it right or wrong, the right one in
+  after each Choice card the entry answers. The reader selects one, and Orbis marks it right or wrong, the right one in
   green and a wrong pick in red, with a line saying which. Then the definitions and the four answers, as on any card.
   **Got it** is in the accent and focused after a right pick, and **Forgot** after a wrong one. The keys 1 to 4 pick,
   then answer. Its front has **Skip** and no **Show answer**, since a pick turns it. If its meanings read too alike
@@ -1165,9 +1166,9 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | Saving reviews | At the end of a review | One write per review, not one per card |
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
-| Choosing entries to review | The entries last chosen are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day, and edited from **Edit** beside each on the start page, decided 2026-12-05 | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
+| Choosing entries to review | The entries last selected are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day, and edited from **Edit** beside each on the start page, decided 2026-12-05 | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
 | When an entry is due | On the day its gap ends, with days starting at 4 am in the device's time zone, decided 2026-12-04 | The first build counted 24 hours from the answer, so entries slipped to the next session for a reader who reviewed a little later each day |
-| Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or chosen ones, with **Skip**, every answer counting, where each entry stands shown in words, with its box not named, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
+| Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or selected ones, with **Skip**, every answer counting, where each entry stands shown in words, with its box not named, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
 | Entries in the text | Shown when the reader turns them on, decided 2026-12-03. Dotted words, a margin bar for a passage, and marks keep the tap | Not shown, for marks to own the overlay, was the first decision. A switch shared with the note icons, a triple underline, and dots on passages were considered |
 | Viewing and editing an entry | A read-only view with **Go to**, **Find all**, **Edit** and **Delete**, which closes on a click outside, and an editor with **Save** and **Cancel** and nothing that leaves, decided 2026-12-03 | As notes have it. Go to and Find all in the editor lost what was typed, then saved it without a word. One dialog that saved on closing, with **Done**, was considered |

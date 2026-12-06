@@ -267,7 +267,7 @@ function pressChoice(name: string): string | null {
 }
 
 /**
- * The Choose list's rows, each as its entry and the line under it, with ✓ before those checked, and the one for
+ * The Select entries list's rows, each as its entry and the line under it, with ✓ before those checked, and the one for
  * `toggle` clicked.
  */
 function chooseRows(toggle?: string): string[] {
@@ -775,11 +775,11 @@ export const recallTests: E2eTest[] = [
       await page.run(forgetChosen, BOOK);
       expect(await page.run(pressReview), 'no Review button to press');
 
-      // The start page: Due today and All entries both review the two, and Choose picks.
+      // The start page: Due today and All entries both review the two, and Select entries selects.
       const start = await page.run(dialogLinesUntil, '^Due today$', 5000);
       expect(
         start.includes('All entries') &&
-          start.includes('Choose') &&
+          start.includes('Select entries') &&
           start.includes('Fill in the blank can use sentences you may not have read yet') &&
           !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
@@ -796,7 +796,10 @@ export const recallTests: E2eTest[] = [
       await page.run(keyInDialog, 'ArrowDown');
       await page.run(keyInDialog, 'ArrowDown');
       await page.run(keyInDialog, 'ArrowDown');
-      expect((await page.run(selected)) === 'Choose', `after three downs, ${await page.run(selected)} was selected`);
+      expect(
+        (await page.run(selected)) === 'Select entries',
+        `after three downs, ${await page.run(selected)} was selected`
+      );
       await page.run(keyInDialog, 'ArrowUp');
       await page.run(keyInDialog, 'ArrowUp');
       expect((await page.run(selected)) === 'Due today', `after two ups, ${await page.run(selected)} was selected`);
@@ -806,8 +809,8 @@ export const recallTests: E2eTest[] = [
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
       expect(
         question.includes('Passage recall') &&
-          question.includes('Last review: Never') &&
-          question.includes('Review frequency: Daily') &&
+          question.includes('Not reviewed yet') &&
+          question.includes('Reviewed daily') &&
           question.includes('What did Esker paint?') &&
           !question.some((l) => l.startsWith('In Marrowgate the kitchen')),
         `the first card showed ${JSON.stringify(question)}`
@@ -885,21 +888,20 @@ export const recallTests: E2eTest[] = [
         `the saved reviews were ${JSON.stringify(reviews)}`
       );
 
-      // Choose: nothing checked on a device that never chose. The word alone, then Skip, which records nothing.
-      expect((await page.run(pressChoice, 'Choose')) !== null, 'no Choose on the start page');
-      await page.run(dialogLinesUntil, 'chosen$', 3000);
+      // Select entries: nothing checked on a device that never selected any. The word alone, then Skip, which records
+      // nothing.
+      expect((await page.run(pressChoice, 'Select entries')) !== null, 'no Select entries on the start page');
+      await page.run(dialogLinesUntil, 'selected$', 3000);
       const rows = await page.run(chooseRows, 'weathered');
       expect(
         rows.length === 2 &&
-          rows.includes(
-            'weathered · Due tomorrow · Fill in the blank · Last review: Today · Review frequency: Daily'
-          ) &&
+          rows.includes('weathered · Due tomorrow · Fill in the blank · Last reviewed today · Reviewed daily') &&
           rows.some((r) =>
-            r.endsWith(' · Due in 2 days · Passage recall · Last review: Today · Review frequency: Every 2 days')
+            r.endsWith(' · Due in 2 days · Passage recall · Last reviewed today · Reviewed every 2 days')
           ),
-        `the Choose list showed ${JSON.stringify(rows)}`
+        `the Select entries list showed ${JSON.stringify(rows)}`
       );
-      expect(await page.run(pressInDialog, 'Start'), 'no Start in the Choose list');
+      expect(await page.run(pressInDialog, 'Start'), 'no Start in the Select entries list');
       const chosen = await page.run(dialogLinesUntil, '^1 of 1$', 3000);
       // The word's next card in turn, after the Meaning card it was answered on: Blank, from its sentence.
       expect(chosen.includes('Fill in the blank'), `the chosen review showed ${JSON.stringify(chosen)}`);
@@ -915,16 +917,16 @@ export const recallTests: E2eTest[] = [
         !skipped.some((l) => l.startsWith('You reviewed')),
         `after Skip the dialog showed ${JSON.stringify(skipped)}`
       );
-      // Choose again opens with the word checked, as last chosen.
-      await page.run(pressChoice, 'Choose');
-      await page.run(dialogLinesUntil, 'chosen$', 3000);
+      // Select entries again opens with the word checked, as last selected.
+      await page.run(pressChoice, 'Select entries');
+      await page.run(dialogLinesUntil, 'selected$', 3000);
       const again = await page.run(chooseRows);
       expect(
         again.some((r) => r.startsWith('✓ weathered · ')) && again.filter((r) => r.startsWith('✓')).length === 1,
-        `Choose did not remember the word: ${JSON.stringify(again)}`
+        `Select entries did not remember the word: ${JSON.stringify(again)}`
       );
       // End review, partway through All entries, goes back to the start page.
-      expect(await page.run(pressInDialog, 'Back'), 'no Back in the Choose list');
+      expect(await page.run(pressInDialog, 'Back'), 'no Back in the Select entries list');
       await page.run(dialogLinesUntil, '^All entries$', 3000);
       await page.run(pressChoice, 'All entries');
       await page.run(dialogLinesUntil, 'of 2', 3000);
@@ -1537,7 +1539,7 @@ export const recallTests: E2eTest[] = [
     },
   },
   {
-    name: 'a saved set is made in Choose, listed on the start page, reviewed, edited and deleted',
+    name: 'a saved set is made in Select entries, listed on the start page, reviewed, edited and deleted',
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
       const combined = `${folder}/annotation-workhorse.epub.recall.json`;
@@ -1554,14 +1556,14 @@ export const recallTests: E2eTest[] = [
       await page.run(navigatorTabLines, 'recall', 'due for review', 5000);
       await page.run(forgetChosen, BOOK);
 
-      // Choose, both checked, Save as set: an empty name is refused, then the set is saved and listed.
+      // Select entries, both checked, Save as set: an empty name is refused, then the set is saved and listed.
       expect(await page.run(pressReview), 'no Review button to press');
       await page.run(dialogLinesUntil, '^All entries$', 5000);
       expect((await page.run(startSets)).length === 0, 'the start page listed a set before any was saved');
-      await page.run(pressChoice, 'Choose');
-      await page.run(dialogLinesUntil, 'chosen$', 3000);
+      await page.run(pressChoice, 'Select entries');
+      await page.run(dialogLinesUntil, 'selected$', 3000);
       expect(await page.run(pressInDialog, 'Select all'), 'no Select all');
-      expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set in Choose');
+      expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set in Select entries');
       await page.run(dialogLinesUntil, '^Name$', 3000);
       expect(await page.run(pressInDialog, 'Save'), 'no Save in the set editor');
       const refused = await page.run(dialogLinesUntil, 'Give the set a name', 3000);

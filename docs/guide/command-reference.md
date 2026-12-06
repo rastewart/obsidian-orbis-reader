@@ -172,8 +172,8 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 | Open Linked vault notes tab | Opens the **Navigator** on the Linked vault notes tab, which lists the vault notes that link to the book |
 | Open Stats tab | Opens the **Navigator** on the Stats tab |
 | Open Recall list tab | Opens the **Navigator** on the Recall list tab, which lists the book's recall entries |
-| New recall entry | Opens the editor for a recall entry of your own, a word or phrase or a question and answer, as the Recall list tab's **New entry** button does. The entry is listed at the page that you are on |
-| Review this book's recall list | Opens a review of the book's recall entries, as the Recall list tab's **Review** button does. Choose **Due today**, **All entries**, a saved set or **Choose** to pick the entries. Offered when the book has an entry that can be reviewed. See [Recall List](recall-list.md#review) |
+| New recall entry | Opens the editor for a recall entry of your own, a word or phrase or a question and answer, as the Recall list tab's **New entry** button does. The entry is listed at your current page |
+| Review this book's recall list | Opens a review of the book's recall entries, as the Recall list tab's **Review** button does. Select **Due today**, **All entries**, a saved set, or **Select entries** to select the entries yourself. Offered when the book has an entry that can be reviewed. See [Recall List](recall-list.md#review) |
 
 ### Marking from the keyboard
 

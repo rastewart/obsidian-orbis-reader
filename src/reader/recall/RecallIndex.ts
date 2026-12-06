@@ -1,8 +1,8 @@
 // Every place each of the open book's recall list entries appears, found once in the background and kept.
 //
 // A reader collaborator owned by `RecallController`. The rules are `recall/recall-index.ts`, the search
-// `find-places.ts`, and the files `recall/recall-index-store.ts`. See docs/design/look-up-recall-list.md, Every place it
-// appears.
+// `find-places.ts`, and the files `recall/recall-index-store.ts`. See docs/design/look-up-recall-list.md, Every
+// place it appears.
 
 import { fake as cfiFake } from 'foliate-js/epubcfi.js';
 import type { TFile } from 'obsidian';

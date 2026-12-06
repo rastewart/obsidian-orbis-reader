@@ -42,7 +42,9 @@ export function gapOf(box: number, gaps: readonly number[] = DEFAULT_GAPS): numb
   return gaps[Math.min(box, gaps.length) - 1] ?? 1;
 }
 
-/** Reviews in the order they happened. Ties keep the order given, which the rebuild already makes the same everywhere. */
+/**
+ * Reviews in the order they happened. Ties keep the order given, which the rebuild already makes the same everywhere.
+ */
 function inOrder(reviews: readonly RecallReview[]): RecallReview[] {
   return reviews
     .map((r, i) => ({ r, i }))

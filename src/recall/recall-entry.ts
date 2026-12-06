@@ -92,9 +92,10 @@ export interface RecallReview {
 }
 
 /**
- * A set of entries the reader named in **Choose**, to review again from the start page. On every device, since a set
- * the reader went to the trouble of naming is worth having everywhere. It holds entry ids: an entry deleted is dropped
- * from it, and an entry added is not put in it. See docs/design/look-up-recall-list.md, Reviewing when the reader likes.
+ * A set of entries the reader named in **Select entries**, to review again from the start page. On every device,
+ * since a set the reader went to the trouble of naming is worth having everywhere. It holds entry ids: an entry
+ * deleted is dropped from it, and an entry added is not put in it. See docs/design/look-up-recall-list.md, Reviewing
+ * when the reader likes.
  */
 export interface RecallSet {
   id: string;
@@ -152,8 +153,8 @@ export function kindOf(selectedText: string): RecallKind {
 }
 
 /**
- * The words of an entry no dictionary knows, as they are compared. They are lower-cased, with spaces collapsed, quotation
- * marks and other punctuation around them taken off, and a final possessive `'s` dropped.
+ * The words of an entry no dictionary knows, as they are compared. They are lower-cased, with spaces collapsed,
+ * quotation marks and other punctuation around them taken off, and a final possessive `'s` dropped.
  *
  * **The possessive goes** because the search for every place an entry appears finds *Pip's* for *Pip*, so looking up
  * *Miss Havisham's* should open the entry for *Miss Havisham* rather than make a second one.

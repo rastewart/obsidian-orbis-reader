@@ -291,8 +291,8 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * **Review**: a dialog over the book, opening on the start page, **Due today**, **All entries** or **Choose**. The
-   * answers are saved at the end of each review, or when it is closed.
+   * **Review**: a dialog over the book, opening on the start page, **Due today**, **All entries** or
+   * **Select entries**. The answers are saved at the end of each review, or when it is closed.
    */
   async review(): Promise<void> {
     const open = await this.current();
@@ -306,7 +306,9 @@ export class RecallController implements RecallAccess {
       rules: (anywhere) => this.rules(anywhere),
       anywhere: state.settings.sentencesAnywhere === true,
       setAnywhere: (on) => {
-        saveRecallSettings(this.ctx.app, book, { ...state.settings, sentencesAnywhere: on }).then(
+        // The settings as they are now, not as the review opened with, so a change from another device is kept.
+        const settings = this.ctx.currentFile === book ? this.state.settings : state.settings;
+        saveRecallSettings(this.ctx.app, book, { ...settings, sentencesAnywhere: on }).then(
           (saved) => {
             if (this.ctx.currentFile === book) this.setState(saved);
           },
@@ -493,8 +495,8 @@ export class RecallController implements RecallAccess {
   }
 
   /**
-   * **Add or edit recall entry for selection**, from the keyboard. It does what the Look-up button does, without the dialog. It asks
-   * the dictionaries itself. A selection already in the list opens its entry's view instead.
+   * **Add or edit recall entry for selection**, from the keyboard. It does what the Look-up button does, without the
+   * dialog. It asks the dictionaries itself. A selection already in the list opens its entry's view instead.
    *
    * **An entry no dictionary answered opens the editor once saved.** A word then has no definition until the reader
    * writes one, and a passage, which the dictionaries are not asked about, has no question. A word a dictionary
@@ -518,7 +520,9 @@ export class RecallController implements RecallAccess {
     }
   }
 
-  /** Where an entry is in the book: every place a word was found, or where it was saved until then and for a passage. */
+  /**
+   * Where an entry is in the book: every place a word was found, or where it was saved until then and for a passage.
+   */
   private placesIn(entry: RecallEntry): string[] {
     const found = entry.kind === 'passage' ? null : this.index.placesOf(entry);
     return found?.length ? found.map((p) => p.cfi) : [entry.source.cfiRange];

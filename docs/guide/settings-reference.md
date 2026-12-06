@@ -380,7 +380,7 @@ The cards a review uses, for a word or phrase and for a passage. At least one of
 | **Word from definition** | Shows the definitions. You recall the word or phrase |
 | **Multiple choice** | Shows the word or phrase with four meanings, three of them from other entries in the book. You select the right one, or press 1 to 4. It is used when the book has at least three other entries with a definition |
 | **Passage recall** | Shows your question about a passage. You recall the passage |
-| **Hidden words** | Shows a passage with the words that you chose hidden. You recall them. To choose the words, open the entry, select **Edit**, and select each word under **Words to hide** |
+| **Hidden words** | Shows a passage with the words that you selected to hide. You recall them. To select the words, open the entry, select **Edit**, and select each word under **Words to hide** |
 
 **Fill in the blank** uses the sentence that the entry was saved from, the sentences that you added, and the other sentences that come before it in the book. To add a sentence, select the word somewhere else in the book, select **Recall entry** in the Look-up dialog, then select **Add this sentence**. For a book that you're reading again, select **Fill in the blank can use sentences you may not have read yet** at the start of a review. Fill in the blank then also uses sentences from after the place where you saved each entry, which you may not have reached yet. This is set for each book.
 

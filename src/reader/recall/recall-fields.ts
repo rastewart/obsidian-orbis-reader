@@ -20,8 +20,8 @@ export function labelEl(parent: HTMLElement, cls: string, text: string): (contro
 }
 
 /**
- * What each kind of card is called: under how far through a review is, in the Choose list, in the entry editor's
- * Cards and on the Recall list settings page.
+ * What each kind of card is called: under how far through a review is, in the Select entries list, in the entry
+ * editor's Cards and on the Recall list settings page.
  */
 export const CARD_NAMES: Record<RecallCard, Parameters<typeof t>[0]> = {
   meaning: 'recall.prompt_meaning',

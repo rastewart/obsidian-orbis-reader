@@ -7,8 +7,7 @@ import { t } from '../../i18n';
 import type { RecallStatus } from '../../recall/schedule';
 
 /**
- * The card's status, a line each: *Last review: 2 days ago*, then *Review frequency: Every 4 days*. The box is not
- * named.
+ * The card's status, a line each: *Last reviewed 2 days ago*, then *Reviewed every 4 days*. The box is not named.
  */
 export function statusLines(status: RecallStatus): [string, string] {
   const ago = status.lastDaysAgo;
@@ -22,7 +21,7 @@ export function statusLines(status: RecallStatus): [string, string] {
           : t('recall.status_days_ago', { n: String(ago) });
   const every =
     status.every === 1 ? t('recall.status_daily') : t('recall.status_every_days', { n: String(status.every) });
-  return [t('recall.status_last', { when: last }), t('recall.status_frequency', { every })];
+  return [last, every];
 }
 
 /** A Recall list tab row's status: *New*, *Due now*, *Due tomorrow* or *Due in 4 days*. */

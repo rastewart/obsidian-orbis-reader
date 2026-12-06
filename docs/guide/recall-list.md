@@ -66,7 +66,7 @@ An entry of your own is something the book made you think of, rather than words 
    - **Question and answer**. Type the question, which is the front of the card, and the answer, which is the back.
 3. Select **Save**.
 
-The entry is listed at the page that you are on. If the word or phrase is already in the recall list, its entry opens instead.
+The entry is listed at your current page. If the word or phrase is already in the recall list, its entry opens instead.
 
 ---
 
@@ -124,7 +124,7 @@ Check **Show recall entries in the book** at the top of the Recall list tab. You
 
 Selecting a mark or a note still opens the mark or note. Use its **Recall** button to reach the entry.
 
-This setting applies to every book, on the device that you set it on.
+This setting applies to every book, on the device where you set it.
 
 ---
 
@@ -140,13 +140,13 @@ This setting applies to every book, on the device that you set it on.
 | **Due today** | The entries that are due. An entry that you have not reviewed yet is due. When nothing is due, *Nothing due for review* is shown in its place |
 | **All entries** | Every entry that can be reviewed, due or not |
 | A saved set | The entries in the set. See [Saved sets](#saved-sets) |
-| **Choose** | A list of the entries, each with a checkbox. Check the ones that you want, then select **Start** |
+| **Select entries** | A list of the entries, each with a checkbox. Check the ones that you want, then select **Start** |
 
 On a computer, press the up and down arrow keys to move between the choices. Press Enter to start the one selected.
 
 #### The order of entries
 
-**All entries**, a saved set and **Choose** take the entries in the order that **Due today** does. Entries that you have not reviewed come first, then the longest overdue, then the soonest due.
+**All entries**, a saved set and **Select entries** take the entries in the order that **Due today** does. Entries that you have not reviewed come first, then the longest overdue, then the soonest due.
 
 #### Fill in the blank and sentences you may not have read yet
 
@@ -165,7 +165,7 @@ Each time you review an entry, it shows one card. The next review of the entry s
 | **Word from definition** | The definitions | The word or phrase |
 | **Multiple choice** | The word or phrase, with four meanings | Whether you selected the right meaning, then the definitions |
 | **Passage recall** | Your question about a passage | The passage, then your extra context |
-| **Hidden words** | The passage, with the words that you chose hidden | The whole passage, with those words marked |
+| **Hidden words** | The passage, with the words that you selected to hide | The whole passage, with those words marked |
 | **Question and answer** | Your question | Your answer |
 
 - For a word or phrase, the cards take turns in the order **Definition**, **Fill in the blank**, **Word from definition**, then **Multiple choice**. For a passage, **Passage recall**, then **Hidden words**.
@@ -226,7 +226,7 @@ The gaps are 1, 2, 4, 8, 16, 32 and 64 days. **Got it** moves an entry to the ne
 - Every answer counts, even for an entry that is not due yet.
 - **Next** and **Skip** record nothing, so the entry's schedule does not change. Use them to practice without changing when entries come back.
 
-At the top of each card, **Last review** shows when you last reviewed the entry. **Review frequency** shows how often it is shown now.
+At the top of each card, the first line shows when you last reviewed the entry. The second shows how often it is shown now.
 
 ---
 
@@ -236,7 +236,7 @@ A saved set is a group of entries with a name, which you can review again from t
 
 ### Make a saved set
 
-1. Start a review and select **Choose**.
+1. Start a review and select **Select entries**.
 2. Check the entries that you want in the set.
 3. Select **Save as set**.
 4. Type a name, then select **Save**.
@@ -255,9 +255,9 @@ To delete the set, select **Delete**, then select **Delete** in the **Delete set
 
 When you delete an entry, it is removed from every set. A new entry is not added to any set. A set with no entries left is still listed so that you can edit or delete it, but you cannot start it.
 
-### The entries last chosen
+### The entries last selected
 
-When you select **Choose**, the entries that you last chose in the book are already checked. To review them again, select **Start**. These entries are stored only on the device where you chose them.
+When you select **Select entries**, the entries that you last selected in the book are already checked. To review them again, select **Start**. These entries are stored only on the device where you selected them.
 
 ---
 
@@ -276,7 +276,7 @@ The recall list is stored with the book, so it is shared with your other devices
 ### Stored on each device
 
 - **Show recall entries in the book**
-- The entries last chosen in **Choose**
+- The entries last selected in **Select entries**
 
 See [Sync and Devices](sync-and-devices.md).
 

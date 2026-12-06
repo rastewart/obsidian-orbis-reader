@@ -111,7 +111,8 @@ export function entryCards(entry: RecallEntry): RecallCard[] | null {
  * for it.
  *
  * - **A word or phrase with a definition**: **Meaning**, then **Blank** when a sentence makes one, then **Reverse**,
- *   then **Choice** when the book has enough other entries with one. A word saved with a question, before words stopped being given one, keeps its **Question** card after them.
+ *   then **Choice** when the book has enough other entries with one. A word saved with a question, before words
+ *   stopped being given one, keeps its **Question** card after them.
  * - **A passage**: **Question** when it has one, then **Hidden words** when words are hidden.
  * - **A question and answer**: **Answer**, its only card, once it has both.
  *
@@ -161,7 +162,7 @@ function byDue(
 /**
  * The entries that have a card to show, in the order a review takes them: those never reviewed first, then the longest
  * overdue, then the soonest due. Entries due on the same day keep the list's order, which is the order they were made.
- * **All entries** and **Choose** review in this order, so what most needs a review comes first.
+ * **All entries** and **Select entries** review in this order, so what most needs a review comes first.
  */
 export function inDueOrder(
   entries: readonly RecallEntry[],

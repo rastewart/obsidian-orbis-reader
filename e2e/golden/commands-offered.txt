@@ -70,6 +70,7 @@ Orbis Reader: Increase text margins
 Orbis Reader: Look up selection
 Orbis Reader: Manage annotation presets…
 Orbis Reader: Manage recordings and mixes…
+Orbis Reader: New recall entry
 Orbis Reader: Open Annotations tab
 Orbis Reader: Open Contents tab
 Orbis Reader: Open Linked vault notes tab

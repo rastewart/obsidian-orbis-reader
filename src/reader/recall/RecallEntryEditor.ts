@@ -111,7 +111,8 @@ export function openRecallEntryEditor(
   box.createDiv({ cls: 'orbis-recall-intro', text: t(intro) });
 
   // **From your note**, read-only, above the fields it is copied into. Not saved with the entry and not linked to the
-  // note, so there is no second copy of it to drift. See docs/design/look-up-recall-list.md, Showing entries in the book.
+  // note, so there is no second copy of it to drift. See docs/design/look-up-recall-list.md, Showing entries in the
+  // book.
   if (notes.length) {
     const from = field(box, t(notes.length > 1 ? 'recall.from_notes' : 'recall.from_note')).wrap;
     for (const note of notes) from.createDiv({ cls: 'orbis-recall-from-note', text: note });
