@@ -7,7 +7,7 @@
 // paragraph over the card. Closing it keeps what was answered. See docs/design/look-up-recall-list.md, Reviewing when
 // the reader likes.
 
-import { Platform } from 'obsidian';
+import { Platform, setIcon } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import { type BlankSentence, blankFor, blankParts } from '../../recall/blank-sentences';
@@ -212,18 +212,44 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     paintCard();
   };
 
-  /** One of the start page's choices: its name, and how many entries it reviews or what it does. */
+  /** One of the start page's choices: its name, and how many entries it reviews when it says. */
   const choice = (parent: HTMLElement, name: string, detail: string, onClick: () => void): HTMLButtonElement => {
     const btn = parent.createEl('button', { cls: 'orbis-recall-choice', attr: { type: 'button' } });
     btn.createSpan({ cls: 'orbis-recall-choice-name', text: name });
-    btn.createSpan({ cls: 'orbis-recall-choice-detail', text: detail });
+    if (detail) btn.createSpan({ cls: 'orbis-recall-choice-detail', text: detail });
     btn.addEventListener('click', onClick);
     return btn;
   };
 
+  /** A saved set's pencil or trash beside it, the icon buttons of the plugin's other lists, named for the set. */
+  const setAction = (row: HTMLElement, icon: string, label: string, onClick: () => void): void => {
+    const btn = row.createEl('button', { cls: 'orbis-recall-set-act', attr: { type: 'button', 'aria-label': label } });
+    setIcon(btn, icon);
+    btn.addEventListener('click', onClick);
+  };
+
+  /** Delete a set, after the shared confirm, from its trash on the start page. */
+  let deleting = false;
+  const deleteSet = (set: RecallSet): void => {
+    if (deleting) return;
+    deleting = true;
+    deps
+      .deleteSet(set)
+      .then((next) => {
+        if (!next) return;
+        sets = next;
+        paintStart();
+      })
+      .catch((err: unknown) => deps.failed(err))
+      .finally(() => {
+        deleting = false;
+      });
+  };
+
   /**
-   * The start page: **Due today**, **All entries**, each saved set, and **Select entries**. `finished` is set when it
-   * comes back at the end of a review, which it then says, with how many were answered.
+   * The start page: **Due today**, **All entries** and **Select entries**, which are always there and so keep their
+   * places, then **Saved sets**. `finished` is set when it comes back at the end of a review, which it then says, with
+   * how many were answered.
    */
   const paintStart = (finished = false): void => {
     reviewing = false;
@@ -246,24 +272,25 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
     const all = () => begin(inDueOrder(reviewable, reviews, rules));
     buttons.push(choice(choices, t('recall.start_all'), entriesCount(reviewable.length), all));
-    // Each saved set, counting its entries that can be reviewed now, as All entries counts, with **Edit** beside it.
-    // One with none left stays listed, so it can still be edited or deleted, but cannot be started.
-    for (const set of sets) {
+    buttons.push(choice(choices, t('recall.start_select'), '', () => paintChoose()));
+    // Saved sets, by name, each counting its entries that can be reviewed now, as All entries counts, with a pencil
+    // and a trash beside it. One with none left stays listed, so it can still be edited or deleted, but cannot be
+    // started. With none saved, the line under the heading says how one is made.
+    const group = page.createDiv({ cls: 'orbis-recall-sets' });
+    group.createEl('h3', { cls: 'orbis-recall-sets-heading', text: t('recall.sets_heading') });
+    if (!sets.length) group.createDiv({ cls: 'orbis-recall-sets-none', text: t('recall.sets_none') });
+    const byName = [...sets].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    for (const set of byName) {
       const members = setMembers(set);
-      const row = choices.createDiv({ cls: 'orbis-recall-set-row' });
+      const row = group.createDiv({ cls: 'orbis-recall-set-row' });
       const start = choice(row, set.name, entriesCount(members.length), () =>
         begin(inDueOrder(members, reviews, rules))
       );
       if (members.length) buttons.push(start);
       else start.disabled = true;
-      const edit = row.createEl('button', {
-        cls: 'orbis-recall-set-edit',
-        text: t('recall.set_edit'),
-        attr: { type: 'button', 'aria-label': t('recall.set_edit_label', { name: set.name }) },
-      });
-      edit.addEventListener('click', () => paintChoose({ set }));
+      setAction(row, 'pencil', t('recall.set_edit_label', { name: set.name }), () => paintChoose({ set }));
+      setAction(row, 'trash', t('recall.set_delete_label', { name: set.name }), () => deleteSet(set));
     }
-    buttons.push(choice(choices, t('recall.start_select'), t('recall.start_select_detail'), () => paintChoose()));
     startChoices = buttons;
     // Tab moves the selection too, so Enter always starts the choice that is ringed.
     buttons.forEach((b, i) => b.addEventListener('focus', () => markChoice(i)));
@@ -310,8 +337,9 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
    * checked for next time. **Save as set** turns it into the set editor, keeping what is checked.
    *
    * With `editing`, the set editor: a **Name** above the list, and **Save**, which keeps the set. For a set already
-   * saved, reached by its **Edit** on the start page, its entries are checked, its name is filled in, and **Delete**
-   * deletes it. For a new one, from Save as set, `checked` is what was checked.
+   * saved, reached by its pencil on the start page, its entries are checked and its name is filled in. For a new one,
+   * from Save as set, `checked` is what was checked. A set is deleted from its trash on the start page, as the
+   * plugin's other lists delete, not from in here.
    */
   const paintChoose = (editing?: { set?: RecallSet; checked?: ReadonlySet<string> }): void => {
     reviewing = false;
@@ -420,30 +448,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         });
     }
 
-    // In the set editor, Delete at the start of the row, in the destructive style, apart from the rest, as the entry
-    // editor has it. Only for a set already saved.
-    const existing = editing?.set;
-    if (existing) {
-      actionButton(footer, {
-        label: t('action.delete'),
-        destructive: true,
-        onClick: () => {
-          if (busy) return;
-          busy = true;
-          deps
-            .deleteSet(existing)
-            .then((next) => {
-              if (!next) return;
-              sets = next;
-              paintStart();
-            })
-            .catch((err: unknown) => deps.failed(err))
-            .finally(() => {
-              busy = false;
-            });
-        },
-      }).addClass('orbis-action-aside');
-    }
     actionButton(footer, { label: t('action.back'), onClick: () => paintStart() });
     const keepButton = editing
       ? actionButton(footer, { label: t('action.save'), cta: true, onClick: saveSet })

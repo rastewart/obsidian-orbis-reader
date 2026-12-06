@@ -1624,7 +1624,8 @@ body > .tooltip {
 .orbis-palette-swatch:focus-visible,
 .orbis-recording-mix-source-label:focus-visible,
 .orbis-recording-mix-rename:focus-visible,
-.orbis-recording-lib-act:focus-visible {
+.orbis-recording-lib-act:focus-visible,
+.orbis-recall-set-act:focus-visible {
   outline: 2px solid var(--background-modifier-border-focus);
   outline-offset: 2px;
 }
@@ -7197,23 +7198,62 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   color: var(--text-muted);
 }
 /* Choose: how many are chosen, with Select all and Select none, above the list. */
-/* A saved set on the start page: its choice, which grows, with Edit beside it. A set with no entries left to review is
-   listed, dimmed, so it can still be edited or deleted. */
+/* Saved sets, under the start page's three choices: a heading, then the sets by name, or the line that says how one
+   is made. */
+.orbis-recall-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+.orbis-recall-sets-heading:not(#orbis#important) {
+  margin: 0;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+.orbis-recall-sets-none {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+/* A saved set: its choice, which grows, with the pencil and trash of the plugin's other lists beside it (see
+   `.orbis-recording-lib-act`). A set with no entries left to review is listed, dimmed, so it can still be edited or
+   deleted. */
 .orbis-recall-set-row {
   display: flex;
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
 }
 .orbis-recall-set-row > .orbis-recall-choice {
   flex: 1;
   min-width: 0;
+  margin-right: 4px;
 }
 .orbis-recall-set-row > .orbis-recall-choice:disabled {
   opacity: 0.6;
 }
-.orbis-recall-set-edit:not(#orbis#important) {
-  flex: none;
+.orbis-recall-set-act {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: var(--cursor);
+}
+.orbis-recall-set-act:not(#orbis#important) {
+  padding: 6px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.is-mobile .orbis-recall-set-act:not(#orbis#important) {
+  min-height: 0;
   height: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .orbis-recall-set-act:hover {
+    color: var(--text-normal);
+  }
 }
 /* The set editor's Name, above Choose's count, the width of the dialog. Under it, what is wrong with the name. */
 .orbis-recall-set-name {

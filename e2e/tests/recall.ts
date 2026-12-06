@@ -400,16 +400,19 @@ function setName(name: string): boolean {
   return true;
 }
 
-/** The start page's saved sets, each as its name and count, and the Edit beside the one named `edit` pressed. */
-function startSets(edit?: string): string[] {
+/**
+ * The start page's saved sets, each as its name and count, and the pencil (`Edit`) or trash (`Delete`) beside the one
+ * named `name` pressed.
+ */
+function startSets(name?: string, action: 'Edit' | 'Delete' = 'Edit'): string[] {
   const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-set-row'));
   const lines = rows.map(
     (r) =>
       `${r.querySelector('.orbis-recall-choice-name')?.textContent ?? ''} · ${r.querySelector('.orbis-recall-choice-detail')?.textContent ?? ''}`
   );
   rows
-    .find((r) => r.querySelector('.orbis-recall-choice-name')?.textContent === edit)
-    ?.querySelector<HTMLButtonElement>('.orbis-recall-set-edit')
+    .find((r) => r.querySelector('.orbis-recall-choice-name')?.textContent === name)
+    ?.querySelector<HTMLButtonElement>(`.orbis-recall-set-act[aria-label^="${action} "]`)
     ?.click();
   return lines;
 }
@@ -1556,8 +1559,12 @@ export const recallTests: E2eTest[] = [
 
       // Select entries, both checked, Save as set: an empty name is refused, then the set is saved and listed.
       expect(await page.run(pressReview), 'no Review button to press');
-      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      const empty = await page.run(dialogLinesUntil, '^Saved sets$', 5000);
       expect((await page.run(startSets)).length === 0, 'the start page listed a set before any was saved');
+      expect(
+        empty.includes('To save a set, check its entries in Select entries and then select Save as set.'),
+        `with no sets the start page showed ${JSON.stringify(empty)}`
+      );
       await page.run(pressChoice, 'Select entries');
       await page.run(dialogLinesUntil, 'selected$', 3000);
       expect(await page.run(pressInDialog, 'Select all'), 'no Select all');
@@ -1604,13 +1611,53 @@ export const recallTests: E2eTest[] = [
         `after editing the start page listed ${JSON.stringify(renamed)}`
       );
 
-      // Delete asks first, and keeps the entries.
+      // A second set, made after it, is listed before it, by name. The arrows reach Select entries before the sets.
+      await page.run(pressChoice, 'Select entries');
+      await page.run(dialogLinesUntil, 'selected$', 3000);
+      expect(await page.run(pressInDialog, 'Select all'), 'no Select all for the second set');
+      expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set for the second set');
+      await page.run(dialogLinesUntil, '^Name$', 3000);
+      expect(await page.run(setName, 'A second set'), 'no Name field for the second set');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save for the second set');
+      await page.run(dialogLinesUntil, '^A second set$', 3000);
+      const both = await page.run(startSets);
+      expect(
+        JSON.stringify(both) === JSON.stringify(['A second set · 2 entries', 'The passage · 1 entry']),
+        `with two sets the start page listed ${JSON.stringify(both)}`
+      );
+      const selected = () =>
+        document.querySelector('.orbis-popup .orbis-recall-choice.is-selected .orbis-recall-choice-name')
+          ?.textContent ?? '';
+      for (const want of ['All entries', 'Select entries', 'A second set']) {
+        await page.run(keyInDialog, 'ArrowDown');
+        expect((await page.run(selected)) === want, `the arrows selected ${await page.run(selected)}, not ${want}`);
+      }
+
+      // Its trash asks first, then deletes it.
+      await page.run(startSets, 'A second set', 'Delete');
+      await sleep(300);
+      expect(await page.run(pressInConfirm, 'Delete'), 'the trash did not ask first');
+      await page.run(dialogLinesUntil, '^The passage$', 3000);
+      await sleep(300);
+      const one = await page.run(startSets);
+      expect(
+        JSON.stringify(one) === JSON.stringify(['The passage · 1 entry']),
+        `after the trash the start page listed ${JSON.stringify(one)}`
+      );
+
+      // The set editor has no Delete: a set is deleted from its trash. The entries are kept.
       await page.run(startSets, 'The passage');
       await page.run(dialogLinesUntil, '^Name$', 3000);
-      expect(await page.run(pressInDialog, 'Delete'), 'no Delete in the set editor');
+      const editorDelete = await page.run(() =>
+        Array.from(document.querySelectorAll('.orbis-popup button')).some((b) => b.textContent === 'Delete')
+      );
+      expect(!editorDelete, 'the set editor had a Delete button');
+      expect(await page.run(pressInDialog, 'Back'), 'no Back in the set editor');
+      await page.run(dialogLinesUntil, '^The passage$', 3000);
+      await page.run(startSets, 'The passage', 'Delete');
       await sleep(300);
-      expect(await page.run(pressInConfirm, 'Delete'), 'Delete did not ask first');
-      await page.run(dialogLinesUntil, '^All entries$', 3000);
+      expect(await page.run(pressInConfirm, 'Delete'), 'the trash did not ask first for the last set');
+      await page.run(dialogLinesUntil, '^To save a set', 3000);
       const gone = await page.run(startSets);
       expect(gone.length === 0, `after Delete the start page listed ${JSON.stringify(gone)}`);
       expect((await page.run(savedSets, combined, 0, 5000)).length === 0, 'the set was still saved after Delete');

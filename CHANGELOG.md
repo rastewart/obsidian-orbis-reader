@@ -23,7 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - **Recall list.** Keep the words, names and passages from a book that you want to remember, and review them as cards. Select **Add recall entry** in the Look-up dialog, or **Recall** on a mark or a note, to save an entry with its sentence and its definitions. To add a word or a question and answer of your own, select **New entry**. Each book has its own recall list, on a new **Recall list** tab in the Navigator, and it syncs to your other devices with the book.
   - **Review** shows one card at a time. For a word or phrase, the cards are **Definition**, **Fill in the blank**, **Word from definition** and **Multiple choice**. For a passage, they are **Passage recall** and **Hidden words**. A question and answer of your own has a **Question and answer** card.
   - After each card, you select how well you knew the entry. Entries that you know well are shown less often, from a day to 64 days apart.
-  - Start a review with **Due today**, **All entries**, a set that you saved, or **Select entries**.
+  - Start a review with **Due today**, **All entries**, **Select entries** or a set that you saved.
   - **Show recall entries** underlines the words and phrases in the book's recall list, and marks its passages with a bar. Select one to open its entry.
   - A new **Recall list** page in settings sets which kinds of card a review uses.
   - Five new commands, **Add or edit recall entry for selection**, **New recall entry**, **Open Recall list tab**, **Review this book's recall list** and **Toggle recall entries in the book**.

@@ -855,15 +855,24 @@ dialog on a start page with three choices:
   device's recall file, as each entry is a record of kind `recall`, so two devices changing different sets do not
   overwrite each other. A set holds entry ids, so an entry deleted is dropped from it, and an entry added is not put
   in it. Built 2026-12-05:
-  - **Each set is a choice on the start page**, between **All entries** and **Select entries**, in the order the sets
-    were made, counting its entries that can be reviewed now. One with none left is listed but cannot be started, so
-    it can still be edited or deleted. The up and down arrows move only between the choices.
-  - **Edit beside each set**, decided with the reader 2026-12-05, rather than a set menu in the Select entries list.
-    It opens the set editor: the Select entries list with the set's entries checked and a **Name** above it, and
-    **Delete**, **Back**, **Save** and **Start**. **Start** reviews the entries checked without saving the set.
+  - **The sets are under a Saved sets heading, below the three choices**, decided with the reader 2026-12-06. The
+    three are always there, so they keep their places, and a long list of sets does not push **Select entries** down.
+    The sets were at first between **All entries** and **Select entries**, in the order they were made. The heading
+    says what the rows are, and with no set saved, the line under it says how one is made.
+  - **By name**, decided 2026-12-06, numbers in order, so *Set 2* comes before *Set 10*. Each counts its entries that
+    can be reviewed now. One with none left is listed but cannot be started, so it can still be edited or deleted.
+    The up and down arrows move only between the choices, the three and then the sets.
+  - **A pencil and a trash beside each set**, as the plugin's other lists have (Recordings and mixes, the marks list),
+    decided 2026-12-06. Each is named for the set for a screen reader. They replaced an **Edit** button with its name
+    in words, decided 2026-12-05 rather than a set menu in the Select entries list. The pencil opens the set editor:
+    the Select entries list with the set's entries checked and a **Name** above it, and **Back**, **Save** and
+    **Start**. **Start** reviews the entries checked without saving the set.
   - **Save as set** in the Select entries list opens the same editor for a new set, keeping what is checked, with the
     name empty. A set needs a name no other set of the book has, ignoring case, and at least one entry.
-  - **Delete** asks first, as deleting an entry does. The set's entries are kept.
+  - **The trash asks first**, as deleting an entry does. The set's entries are kept. The set editor has no
+    **Delete**, decided 2026-12-06, as a recording or mix is deleted from its list and not from inside it.
+  - **Select entries has no line beside it**, decided 2026-12-06. *From a list of the book's entries* stood where the
+    other choices have a count, and said again what its name says.
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
 - **Skip moves to the next card without an answer.** It is the rightmost button, after **Show answer**, and after
@@ -1168,7 +1177,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | Saving reviews | At the end of a review | One write per review, not one per card |
 | A deleted entry's reviews | Left out by the rebuild at once, and dropped by each device from its own record when it next saves | A device writes only its own record, so none can remove another's |
 | Method | Boxes first | Simple; Anki's method or FSRS later |
-| Choosing entries to review | The entries last selected are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day, and edited from **Edit** beside each on the start page, decided 2026-12-05 | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
+| Choosing entries to review | The entries last selected are remembered, for each book on each device, decided 2026-12-04. Sets the reader names and saves are synced as a record each, decided the same day, and edited from a pencil beside each under **Saved sets** on the start page, decided 2026-12-05 and 2026-12-06 | Choosing the same entries again each time was a chore. One synced record for the last choice would be rewritten every time |
 | When an entry is due | On the day its gap ends, with days starting at 4 am in the device's time zone, decided 2026-12-04 | The first build counted 24 hours from the answer, so entries slipped to the next session for a reader who reviewed a little later each day |
 | Reviewing when the reader likes | Proposed 2026-12-04, its names and the start page coming back decided the same day. Due now, all entries, or selected ones, with **Skip**, every answer counting, where each entry stands shown in words, with its box not named, answers named **Forgot**, **Hard**, **Got it** and **Easy**, and a **Review schedule** setting with own gaps or none | The first build reviewed only what was due, and a reader new to spaced review found the answers' names unclear |
 | Finding and reviewing | A sixth Navigator tab, always shown, for the open book, and a view across books | The strip of icons has room for one more. Vertical tabs wait for a seventh or eighth tab |
