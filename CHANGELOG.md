@@ -20,8 +20,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
   - For the display, **Toggle bold text**, **Cycle hyphenation**, **Toggle page turn animation**, **Switch reader theme** and **Switch font**.
   - For the marks bar, **Look up selection**, **Add note to selection**, **Copy selected text** and **Copy link to selection**.
   - For listening, **Play or pause listening**, **Skip back**, **Skip forward**, **Increase listening speed** and **Decrease listening speed**.
+- **Recall list.** Keep the words, names and passages that you look up, and review them as cards. Select **Add recall entry** in the Look-up dialog, or **Recall** on a mark or a note, to save an entry with its sentence and its definitions. Each book has its own recall list, on a new **Recall list** tab in the Navigator, and it syncs to your other devices with the book.
+  - **Review** shows one card at a time. There are six kinds of card, **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words**. Your answer to each card sets when it comes back, from a day to 64 days later.
+  - Start a review with **Due today**, **All entries**, a set that you saved, or **Select entries**.
+  - **Show recall entries** underlines the words and phrases in the book's recall list, and marks its passages with a bar. Select one to open its entry.
+  - A new **Recall list** page in settings sets which kinds of card a review uses.
+  - Five new commands, **Add or edit recall entry for selection**, **New recall entry**, **Open Recall list tab**, **Review this book's recall list** and **Toggle recall entries in the book**.
 
 ### Changed
+
+- **Show note icons** is now a setting in **Reading behavior**, set on each device. The toolbar button and the command change the same setting, and every open book follows it. Before, the button changed only the current book.
 
 - **Copy text** and **Copy link to selection** on the marks bar leave the bar open and the text selected, so you can go on to mark the passage or add a note.
 - When you cancel the note editor or close the Look-up dialog, the marks bar opens again, and the text is still selected.

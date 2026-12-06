@@ -19,7 +19,7 @@ per-requirement detail behind §5.
 | **Blocking release** | Nothing: Orbis Reader is listed in the Community directory (2026-11-19). The announcement is left (§5.7) |
 | **Documentation** | The end-user guide (§4) — every page exists; what is left is read-throughs, not gaps |
 | **Development environment** | Two cross-platform items (§4b): the CLI reload off Windows, and CI on Ubuntu |
-| **In progress** | Commands for settings and menus (§8.17) |
+| **In progress** | Commands for settings and menus (§8.17), and the recall list (§8.18) |
 | **Not scheduled** | The [backlog](#backlog--ideas-unscheduled) |
 | **Deferred by choice** | Translations (§6), and the deferrals kept under §8.1, §8.2, §8.4, §8.5 and §8.14 |
 | **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
@@ -270,13 +270,26 @@ reading, each going through the path its control uses.
       and the CHANGELOG's `0.1.11` Unreleased entry — its wording to be agreed before a beta
 - [ ] **Released**
 
+### 8.18 Recall list
+
+See [Recall list](look-up-recall-list.md). Keep the words, names and passages a reader looks up, with the sentence
+each is in and its definitions, and review them as cards. What is still undecided is in its
+[Open questions](look-up-recall-list.md#open-questions).
+
+- [x] **The design** (2026-12-01 to 2026-12-05). Entries, matching, every place an entry appears, the recall files
+      and their sync, the review history and schedule, and the cards
+- [x] **The build** (2026-12-05). Look-up's button, the entry view and editor, entries made from scratch, the
+      Navigator's Recall list tab, entries shown in the book, the **Recall** button on a mark or a note, the review
+      with its start page and saved sets, the Recall list settings page and five commands
+- [x] **Docs and tests** (2026-12-05). The guide's Recall List page and its links, unit and e2e tests, and the
+      CHANGELOG's `0.1.11` Unreleased entry
+- [ ] **A test plan page**, and the line in [Annotations](annotations.md) saying entries are not annotations
+- [ ] **The Spaced Repetition export**, deferred 2026-12-05
+- [ ] **Released**
+
 ---
 
 ## Backlog / ideas (unscheduled)
-
-- **Recall list: keep what you look up, and review it.** A draft design for discussion, not agreed, is in
-  [Recall list](look-up-recall-list.md). Where review happens and the review method are among its open decisions,
-  and its [Open questions](look-up-recall-list.md#open-questions) list what review found still undecided.
 
 - **Look-up: find the selection elsewhere in this book.** An idea for later, not designed. Select a character's name,
   open Look-up, and see where else the name appears, for example to go back to where the character was introduced.
