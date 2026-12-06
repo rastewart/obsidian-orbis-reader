@@ -16,8 +16,8 @@ import {
   type CardRules,
   cardsFor,
   dueEntries,
-  inDueOrder,
   nextCard,
+  reviewOrder,
   sentencesFor,
   withoutEntry,
 } from '../../recall/cards';
@@ -57,6 +57,9 @@ export interface RecallReviewDeps {
   reviews: readonly RecallReview[];
   /** What decides each entry's cards: the kinds the settings allow, and the sentences **Fill in the blank** may use. */
   rules: CardRules;
+  /** The start page's **Shuffle all the cards**, a setting for every book, and keeping it. */
+  shuffleAll: boolean;
+  setShuffleAll(on: boolean): void;
   /** The book's contents, which name the chapters in the Select entries list. */
   toc: readonly TocItemLike[];
   /** The name a reader would know a dictionary by, from its id. */
@@ -179,6 +182,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   const footer = actionRow(popupEl, { placement: 'footer', wrap: true });
   const label = (id: string): string => deps.dictionaryLabel(id);
   const { rules } = deps;
+  let shuffleAll = deps.shuffleAll;
   /** The entries that can be reviewed, those with a card to show. */
   const reviewableNow = (): RecallEntry[] => entries.filter((e) => cardsFor(e, rules).length > 0);
   let reviewable = reviewableNow();
@@ -223,10 +227,13 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     window.setTimeout(claim, 0);
   };
 
-  /** Review `entries`, each with the next of its cards, in the order given. */
+  /**
+   * Review `entries`, each with the next of its cards, most due first with those due the same day shuffled, or all of
+   * them shuffled with **Shuffle all the cards**. The order is fixed for the review, so Back and Skip find their cards.
+   */
   const begin = (entries: readonly RecallEntry[]): void => {
     const now = Date.now();
-    cards = entries.flatMap((entry): ReviewCard[] => {
+    cards = reviewOrder(entries, reviews, rules, shuffleAll).flatMap((entry): ReviewCard[] => {
       const card = nextCard(entry, reviews, rules);
       if (!card) return [];
       const status = statusOf(entry.id, reviews, now);
@@ -304,7 +311,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     const due = dueEntries(entries, reviews, Date.now(), rules);
     if (due.length) buttons.push(choice(choices, t('recall.start_due'), entriesCount(due.length), () => begin(due)));
     else choices.createDiv({ cls: 'orbis-recall-choice-none', text: t('recall.review_none_due') });
-    const all = () => begin(inDueOrder(reviewable, reviews, rules));
+    const all = () => begin(reviewable);
     buttons.push(choice(choices, t('recall.start_all'), entriesCount(reviewable.length), all));
     buttons.push(choice(choices, t('recall.start_select'), '', () => paintChoose()));
     // Saved sets, by name, each counting its entries that can be reviewed now, as All entries counts, with a pencil
@@ -318,9 +325,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     for (const set of byName) {
       const members = setMembers(set);
       const row = group.createDiv({ cls: 'orbis-recall-set-row' });
-      const start = choice(row, set.name, entriesCount(members.length), () =>
-        begin(inDueOrder(members, reviews, rules))
-      );
+      const start = choice(row, set.name, entriesCount(members.length), () => begin(members));
       if (members.length) {
         if (set.id === selectSet) selectAt = buttons.length;
         buttons.push(start);
@@ -332,6 +337,16 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     // Tab moves the selection too, so Enter always starts the choice that is ringed.
     buttons.forEach((b, i) => b.addEventListener('focus', () => markChoice(i)));
     selectChoice(selectAt);
+    // **Shuffle all the cards**, at the left of the footer, which the start page has no buttons in. There it stays in
+    // sight however many saved sets push the page into scrolling, and it changes whichever choice is started.
+    const option = footer.createEl('label', { cls: 'orbis-recall-start-option orbis-action-aside' });
+    const toggle = option.createEl('input', { type: 'checkbox' });
+    toggle.checked = shuffleAll;
+    option.createSpan({ text: t('recall.shuffle_all') });
+    toggle.addEventListener('change', () => {
+      shuffleAll = toggle.checked;
+      deps.setShuffleAll(shuffleAll);
+    });
   };
 
   /** The start page's choices, which the up and down arrows move between, and the one selected, which Enter starts. */
@@ -501,13 +516,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
           cta: true,
           onClick: () => {
             deps.setLastSelected([...checked]);
-            begin(
-              inDueOrder(
-                reviewable.filter((e) => checked.has(e.id)),
-                reviews,
-                rules
-              )
-            );
+            begin(reviewable.filter((e) => checked.has(e.id)));
           },
         });
     function update(): void {

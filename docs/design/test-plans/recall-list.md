@@ -122,6 +122,8 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `desktop` Close the dialog. Run **Review this book's recall list** from the command palette. It opens the same start page.
 
+- [ ] `each` At the left of the dialog's footer is **Shuffle all the cards**, unchecked. Start **All entries** twice, closing the dialog between. The entries never reviewed come first both times, in a different order. Check **Shuffle all the cards** and start **All entries**. The entries come in any order. Uncheck it.
+
 ---
 ## Cards and answers
 
@@ -195,7 +197,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 
 - [ ] `once` On the Mac, save a set named *Shared*. On Android, the start page lists **Shared** under **Saved sets**.
 
-- [ ] `once` On the Mac, set **Sentences for Fill in the blank** to **Only sentences you chose** in **Settings → Orbis Reader → Recall list**. On Android, the setting shows the same. Set it back. On the Mac, uncheck **Show recall entries in the book**. On Android, the entries are still shown.
+- [ ] `once` On the Mac, set **Sentences for Fill in the blank** to **Only sentences you chose** in **Settings → Orbis Reader → Recall list**. On Android, the setting shows the same. Set it back. On the Mac, check **Shuffle all the cards** on the start page. On Android, the start page shows it checked. Uncheck it. On the Mac, uncheck **Show recall entries in the book**. On Android, the entries are still shown.
 
 - [ ] `once` On the Mac, turn off **Hidden words** in **Settings → Orbis Reader → Recall list**. On Android, the setting is off too. Turn it back on.
 

@@ -55,6 +55,14 @@ describe('pickShared', () => {
     expect(to.recallBlankFrom).toBe('chosen');
   });
 
+  it("carries the review start page's Shuffle all the cards", () => {
+    const from = fresh();
+    from.recallShuffleAll = true;
+    const to = fresh();
+    expect(applyShared(to, pickShared(from))).toEqual(['recallShuffleAll']);
+    expect(to.recallShuffleAll).toBe(true);
+  });
+
   it('leaves out a key this device does not hold, rather than publishing undefined', () => {
     const s = fresh();
     delete s.librarySetupDone;

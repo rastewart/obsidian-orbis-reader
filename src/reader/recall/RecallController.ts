@@ -150,7 +150,9 @@ export class RecallController implements RecallAccess {
     /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
     private readonly notes: () => readonly Note[],
     /** The review's setting: which kinds of card it shows. */
-    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallBlankFrom'>
+    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallBlankFrom' | 'recallShuffleAll'>,
+    /** Keep the plugin's settings, after the review's start page changes **Shuffle all the cards** in them. */
+    private readonly saveSettings: () => Promise<void>
   ) {
     this.index = new RecallIndex(ctx, host, () => {
       this.paintPane();
@@ -315,6 +317,12 @@ export class RecallController implements RecallAccess {
       entries: state.entries,
       reviews: state.reviews,
       rules: this.rules(),
+      shuffleAll: this.settings().recallShuffleAll === true,
+      setShuffleAll: (on) => {
+        // The plugin's own settings object, so the change is what `saveSettings` keeps and syncs.
+        this.settings().recallShuffleAll = on;
+        this.saveSettings().catch((err: unknown) => this.saveFailed(err));
+      },
       toc: this.host.tocItems ?? [],
       dictionaryLabel: (id) => this.dictionaryLabel(id),
       save: (answers) => {

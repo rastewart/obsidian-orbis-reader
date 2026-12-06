@@ -354,6 +354,22 @@ function forgetChosen(bookPath: string): void {
   app.saveLocalStorage(`orbis-recall-chosen:${bookPath}`, null);
 }
 
+/**
+ * Keeps the order entries were made in when a review starts, `on` before starting it and off after. Entries due the
+ * same day are shuffled, and with `Math.random` just under 1 the shuffle swaps nothing. Only around the start, since
+ * the page uses it for other things.
+ */
+function pinShuffle(on: boolean): void {
+  const w = window as unknown as { orbisE2eRandom?: () => number };
+  if (on) {
+    w.orbisE2eRandom = Math.random;
+    Math.random = () => 0.999999;
+  } else if (w.orbisE2eRandom) {
+    Math.random = w.orbisE2eRandom;
+    delete w.orbisE2eRandom;
+  }
+}
+
 /** Sets the synced **Sentences for Fill in the blank**, which each entry follows unless its editor says otherwise. */
 async function setBlankFrom(value: string): Promise<void> {
   const app = (
@@ -868,11 +884,30 @@ export const recallTests: E2eTest[] = [
           !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
-      // The start page has no checkbox: which sentences Fill in the blank uses is in the settings and each entry.
+      // Shuffle all the cards, at the left of the footer, unchecked at first. Checking it is the plugin's setting, for
+      // every book.
+      const shuffle = (click: boolean) => {
+        const label = Array.from(document.querySelectorAll('.orbis-popup .orbis-actions-footer label')).find(
+          (l) => (l.textContent ?? '').trim() === 'Shuffle all the cards'
+        );
+        const input = label?.querySelector('input');
+        if (click) input?.click();
+        const app = (
+          window as unknown as { app: { plugins: { plugins: Record<string, { settings: Record<string, unknown> }> } } }
+        ).app;
+        return input
+          ? { checked: input.checked, setting: app.plugins.plugins['orbis-reader'].settings.recallShuffleAll }
+          : null;
+      };
+      const unshuffled = await page.run(shuffle, false);
       expect(
-        await page.run(() => !document.querySelector('.orbis-popup .orbis-actions-footer input[type="checkbox"]')),
-        "the start page's footer had a checkbox"
+        unshuffled?.checked === false && unshuffled.setting === false,
+        `Shuffle all the cards was ${JSON.stringify(unshuffled)}`
       );
+      const shuffled = await page.run(shuffle, true);
+      expect(shuffled?.checked === true && shuffled.setting === true, `checked, it was ${JSON.stringify(shuffled)}`);
+      const back = await page.run(shuffle, true);
+      expect(back?.checked === false && back.setting === false, `unchecked again, it was ${JSON.stringify(back)}`);
       // The arrows move the selection between the choices, stopping at the ends, and Enter starts the one selected.
       const selected = () =>
         document.querySelector('.orbis-popup .orbis-recall-choice.is-selected .orbis-recall-choice-name')
@@ -892,7 +927,9 @@ export const recallTests: E2eTest[] = [
       await page.run(keyInDialog, 'ArrowUp');
       await page.run(keyInDialog, 'ArrowUp');
       expect((await page.run(selected)) === 'Due today', `after two ups, ${await page.run(selected)} was selected`);
+      await page.run(pinShuffle, true);
       await page.run(keyInDialog, 'Enter');
+      await page.run(pinShuffle, false);
 
       // The passage first, as it was made first: its question, then the passage once turned.
       const question = await page.run(dialogLinesUntil, '^1 of 2$', 5000);
@@ -1598,7 +1635,9 @@ export const recallTests: E2eTest[] = [
       await page.run(forgetChosen, BOOK);
       expect(await page.run(pressReview), 'no Review button to press');
       await page.run(dialogLinesUntil, '^All entries$', 5000);
+      await page.run(pinShuffle, true);
       await page.run(pressChoice, 'All entries');
+      await page.run(pinShuffle, false);
 
       // Weir first, made first, which takes only Choice: the word, and the four meanings numbered by their keys.
       const front = await page.run(dialogLinesUntil, '^Multiple choice$', 3000);

@@ -4,6 +4,7 @@
 
 import { CHOICE_OTHERS, choiceOthers, definitionOf, withoutEntry } from './cards';
 import type { RecallEntry, RecallReview } from './recall-entry';
+import { shuffled } from './shuffle';
 
 /** A **Choice** card's meanings, in the order shown, and which of them is right. */
 export interface ChoiceOptions {
@@ -30,15 +31,6 @@ function randomFrom(seed: number): () => number {
     x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function shuffled<T>(items: readonly T[], random: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }
 
 /**

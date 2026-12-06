@@ -148,7 +148,9 @@ In the **Select entries** list, a long passage is shortened. To see the whole en
 
 #### The order of entries
 
-**All entries**, a saved set and **Select entries** take the entries in the order that **Due today** does. Entries that you have not reviewed come first, then the longest overdue, then the soonest due.
+A review takes the entries that you have not reviewed first, then the longest overdue, then the soonest due. Entries due on the same day are shuffled, in a new order each time.
+
+To shuffle the whole review instead, check **Shuffle all the cards** at the bottom of the start page. The entries then come in any order, whether they are due or not. This is set for every book and is shared with your other devices.
 
 ### The cards
 
@@ -278,6 +280,7 @@ The recall list is stored with the book, so it is shared with your other devices
 - The entries
 - Your answers to them
 - The saved sets
+- **Shuffle all the cards**
 - The settings on **Settings → Orbis Reader → Recall list**
 
 ### Stored on each device

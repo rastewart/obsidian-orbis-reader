@@ -846,9 +846,18 @@ dialog on a start page with three choices:
 | **All entries** | Every entry that has a card, due or not, with how many |
 | **Select entries** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked. Named **Choose** until 2026-12-05, renamed because the interface says *select* for a UI action |
 
-- **All entries and Select entries take the entries in the order a due review does**: those never reviewed first, then
-  the longest overdue, then the soonest due. So what most needs a review comes first. An entry with nothing to ask,
-  such as a passage without a question, is not counted and is not in the Select entries list.
+- **Every review takes the entries most due first**: those never reviewed first, then the longest overdue, then the
+  soonest due. So what most needs a review comes first. An entry with nothing to ask, such as a passage without a
+  question, is not counted and is not in the Select entries list.
+- **Entries due on the same day are shuffled**, a new order for each review, decided with the reader 2026-12-06
+  (`reviewOrder`). They kept the order they were made in before, so a batch of words saved together always came up in
+  the same order, and the reader could lean on where a word fell in the run instead of recalling it. The order is
+  fixed as the review starts, so **Back** and **Skip** find their cards.
+- **Shuffle all the cards**, a checkbox at the left of the start page's footer, shuffles the whole review, so what is
+  due does not count, decided with the reader 2026-12-06. Off at first. It is for every book and synced, kept in the
+  plugin's settings (`recallShuffleAll`) though it is shown only here, since a reader who wants a shuffled review
+  wants it in every book. In the footer it stays in sight however many saved sets there are, as the Fill in the blank
+  checkbox there did.
 - **The up and down arrows move between the start page's choices**, stopping at the ends, and Enter starts the one
   selected, decided 2026-12-05. The first is selected as the page opens, ringed in the accent so it shows before a key
   is pressed. Tab moves the selection too.
@@ -1179,6 +1188,7 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
 | Sentences for Fill in the blank | Recall list settings, shown while Fill in the blank is on. Each entry's editor can change it for that entry | **Any sentence up to the furthest you chose** | Yes |
+| Shuffle all the cards | The review's start page, for every book | Off | Yes |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 No setting is kept for each book now. The book's `recallSettings` record held where **Fill in the blank** took its

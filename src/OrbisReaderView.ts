@@ -537,7 +537,8 @@ export class OrbisReaderView
       this.plugin.dictionaries,
       this.search,
       () => this.annot.notes,
-      () => this.plugin.settings
+      () => this.plugin.settings,
+      () => this.plugin.saveSettings()
     );
     this.lookup = new LookupController(
       this,

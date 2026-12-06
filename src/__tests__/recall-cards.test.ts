@@ -5,8 +5,8 @@ import {
   choosableCards,
   dueEntries,
   entryCards,
-  inDueOrder,
   nextCard,
+  reviewOrder,
   withoutEntry,
 } from '../recall/cards';
 import type { RecallCard, RecallEntry, RecallResult, RecallReview } from '../recall/recall-entry';
@@ -152,7 +152,7 @@ describe('nextCard', () => {
   });
 });
 
-describe('dueEntries and inDueOrder', () => {
+describe('dueEntries and reviewOrder', () => {
   const a = word('a', 'An a here, and more words after it.');
   const b = word('b', 'A b here, and more words after it.');
   const c = word('c', 'A c here, and more words after it.');
@@ -179,10 +179,55 @@ describe('dueEntries and inDueOrder', () => {
     expect(dueEntries([a, b, c], reviews, now).map((e) => e.id)).toEqual(['c', 'b', 'a']);
   });
 
-  it('takes every entry with a card for All entries, due or not, those due first and then the soonest due', () => {
+  /** A run of numbers from 0 to 1 that is the same for the same seed, so a shuffle can be tested. */
+  const seeded = (seed: number) => {
+    let n = seed;
+    return () => {
+      n = (n * 1103515245 + 12345) % 2147483648;
+      return n / 2147483648;
+    };
+  };
+  const any = { allowed: () => true };
+
+  it('takes every entry with a card for a review, due or not, those due first and then the soonest due', () => {
     // a is due in two days, b tomorrow, and c has never been reviewed. The passage has no question, so no card.
     const reviews = [review('a', at(20, 9), 'meaning'), review('b', at(20, 9), 'meaning', 'again')];
-    expect(inDueOrder([a, b, c, passage()], reviews).map((e) => e.id)).toEqual(['c', 'b', 'a']);
+    expect(reviewOrder([a, b, c, passage()], reviews, any, false, seeded(1)).map((e) => e.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('shuffles entries due the same day, a new order for a new shuffle', () => {
+    const many = ['d', 'e', 'f', 'g', 'h', 'i'].map((id) => word(id, `A ${id} here, and more words after it.`));
+    const orders = new Set(
+      [1, 2, 3, 4, 5].map((seed) =>
+        reviewOrder(many, [], any, false, seeded(seed))
+          .map((e) => e.id)
+          .join('')
+      )
+    );
+    expect(orders.size).toBeGreaterThan(1);
+    for (const order of orders) expect([...order].sort().join('')).toBe('defghi');
+  });
+
+  it('keeps what is most due first under the shuffle, whatever the seed', () => {
+    // c never reviewed, b overdue since the 11th, a due the day after tomorrow.
+    const reviews = [review('b', at(10, 9), 'meaning', 'again'), review('a', at(20, 9), 'meaning')];
+    for (let seed = 1; seed <= 30; seed++) {
+      expect(reviewOrder([a, b, c], reviews, any, false, seeded(seed)).map((e) => e.id)).toEqual(['c', 'b', 'a']);
+    }
+  });
+
+  it('shuffles the whole review with Shuffle all the cards, whatever is due', () => {
+    const reviews = [review('b', at(10, 9), 'meaning', 'again'), review('a', at(20, 9), 'meaning')];
+    const orders = new Set(
+      Array.from({ length: 30 }, (_, i) =>
+        reviewOrder([a, b, c, passage()], reviews, any, true, seeded(i + 1))
+          .map((e) => e.id)
+          .join('')
+      )
+    );
+    expect(orders.size).toBeGreaterThan(1);
+    expect([...orders].some((o) => o !== 'cba')).toBe(true);
+    for (const order of orders) expect([...order].sort().join('')).toBe('abc');
   });
 });
 

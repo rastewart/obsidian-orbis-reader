@@ -100,6 +100,8 @@ export const SHARED_SETTINGS_KEYS = [
   // Which sentences Fill in the blank uses, unless an entry says otherwise. The reader's default, as the card types
   // are.
   'recallBlankFrom',
+  // Whether a review is shuffled whole, the start page's checkbox, for every book.
+  'recallShuffleAll',
   // The reader themes: every one but the two that match Obsidian, in order, each with its switch, and the reader's own
   // whole — the theme list's vocabulary, as the destinations are the popup's. A display style that travels names one,
   // and the list it is chosen from should be the same list everywhere.

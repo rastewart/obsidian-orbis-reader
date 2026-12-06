@@ -7169,6 +7169,15 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-hide-word:focus-visible {
   outline: 2px solid var(--background-modifier-border-focus);
 }
+/* Shuffle all the cards, at the left of the start page's footer. Its words wrap on a narrow screen. */
+.orbis-recall-start-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
 /* The editor's Sentences for Fill in the blank, as wide as its longest choice rather than the dialog. */
 .orbis-recall-blank-from {
   align-self: flex-start;

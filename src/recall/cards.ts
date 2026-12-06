@@ -8,6 +8,7 @@ import { hiddenParts } from './hidden-words';
 import type { RecallCard, RecallEntry, RecallReview } from './recall-entry';
 import { CHOOSABLE_CARDS, PASSAGE_CARDS, TERM_CARDS } from './recall-settings';
 import { DEFAULT_GAPS, dayOf, dueDay } from './schedule';
+import { shuffled } from './shuffle';
 
 export type { BlankPart, BlankSentence };
 
@@ -161,19 +162,35 @@ function byDue(
 
 /**
  * The entries that have a card to show, in the order a review takes them: those never reviewed first, then the longest
- * overdue, then the soonest due. Entries due on the same day keep the list's order, which is the order they were made.
- * **All entries** and **Select entries** review in this order, so what most needs a review comes first.
+ * overdue, then the soonest due, so what most needs a review comes first. **Entries due on the same day are shuffled**,
+ * a new order each review, so a batch saved together is not always met in the order it was made, and its place in the
+ * run is no cue. With `all`, the start page's **Shuffle all the cards**, the whole review is shuffled and what is due
+ * does not count. `random` is the shuffle's, 0 to 1, given in tests.
  */
-export function inDueOrder(
+export function reviewOrder(
   entries: readonly RecallEntry[],
   reviews: readonly RecallReview[],
-  rules: CardRules = ANY_CARD,
+  rules: CardRules,
+  all: boolean,
+  random: () => number = Math.random,
   gaps: readonly number[] = DEFAULT_GAPS
 ): RecallEntry[] {
-  return byDue(entries, reviews, rules, gaps).map((d) => d.entry);
+  const mixed = shuffled(
+    entries.filter((e) => cardsFor(e, rules).length > 0),
+    random
+  );
+  if (all) return mixed;
+  // A stable sort, so entries due the same day keep the shuffled order.
+  return mixed
+    .map((entry) => ({ entry, due: dueDay(entry.id, reviews, gaps) ?? Number.NEGATIVE_INFINITY }))
+    .sort((a, b) => a.due - b.due)
+    .map((d) => d.entry);
 }
 
-/** The entries due at `now` that have a card to show, in the order `inDueOrder` gives. `gaps` is the schedule's. */
+/**
+ * The entries due at `now` that have a card to show, longest overdue first, those due the same day in the order made.
+ * The tab counts them and **Due today** reviews them, in `reviewOrder`. `gaps` is the schedule's.
+ */
 export function dueEntries(
   entries: readonly RecallEntry[],
   reviews: readonly RecallReview[],

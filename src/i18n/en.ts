@@ -2643,6 +2643,7 @@ const en = {
   'recall.start_due': 'Due today',
   'recall.start_all': 'All entries',
   'recall.start_select': 'Select entries',
+  'recall.shuffle_all': 'Shuffle all the cards',
   'recall.entries_one': '1 entry',
   'recall.entries_count': '{{n}} entries',
   'recall.select_list': 'Entries',

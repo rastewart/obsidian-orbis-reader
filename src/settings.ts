@@ -895,6 +895,8 @@ export interface OrbisPluginSettings {
   recallCards: RecallToggle[];
   /** Which sentences Fill in the blank uses, unless an entry says otherwise. Synced. See `BlankFrom`. */
   recallBlankFrom: BlankFrom;
+  /** The review start page's Shuffle all the cards, for every book. Synced. See `reviewOrder`. */
+  recallShuffleAll: boolean;
   /** The catalogs, in the reader's order — see `BookSource`. */
   bookSources: BookSource[];
   /**
@@ -1196,6 +1198,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   lookupWebDestinations: BUILTIN_LOOKUP_DESTINATIONS.map((d) => ({ ...d })),
   recallCards: [], // every kind on
   recallBlankFrom: 'furthest',
+  recallShuffleAll: false,
   bookSources: BUILTIN_BOOK_SOURCES.map((b) => ({ ...b })),
   bookSourcesFolder: '',
   libraryCollections: [],
