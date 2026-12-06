@@ -857,11 +857,10 @@ dialog on a start page with three choices:
   when it has none, cut at 100 characters, as the tab's row has it (`rowDetail`). Passages from one chapter can begin
   alike, and a passage card asks its question first. The passage stays first, as on the tab, so the same entry looks
   the same in both lists, and a passage with no question keeps the shape of the others.
-
 - **Select entries remembers the entries last selected**, decided 2026-12-04. The list opens with them checked, so the
   same set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since
   is not checked. They are kept for each book on each device, as the switch for showing entries in the book is, since
-  they change every time the reader chooses and a synced record would be rewritten as often.
+  they change every time the reader selects and a synced record would be rewritten as often.
 - **Sets the reader saves**, decided 2026-12-04. A set the reader went to the trouble of naming is on every device.
   **Save as set** in the Select entries list names the entries checked, and the start page lists each saved set as a
   choice of its own, with how many entries it has. The Select entries list can rename a set, change its entries or

@@ -802,6 +802,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   // behind, which has keys of its own.
   popupEl.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Checked with `instanceOf`, which works in a popout window, where `instanceof` is false for every element.
+    const target = e.target as Node | null;
     // On the start page, the up and down arrows move between the choices, stopping at the ends, and Enter starts the
     // one selected. Kept from the reader behind, which turns pages with the arrows.
     if (!reviewing && startChoices[0]?.isConnected) {
@@ -809,7 +811,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         e.preventDefault();
         e.stopPropagation();
         selectChoice(startAt + (e.key === 'ArrowDown' ? 1 : -1));
-      } else if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement)) {
+      } else if (e.key === 'Enter' && !target?.instanceOf(HTMLInputElement)) {
         e.preventDefault();
         e.stopPropagation();
         startChoices[startAt]?.click();
@@ -824,7 +826,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       pick(Number(e.key) - 1);
     } else if (e.key === ' ' && !turned) {
       // A focused button takes Space itself, and Show answer is the one focused. A Choice card is turned by a pick.
-      if (e.target instanceof HTMLButtonElement || choosing) return;
+      if (target?.instanceOf(HTMLButtonElement) || choosing) return;
       e.preventDefault();
       e.stopPropagation();
       turnCard();

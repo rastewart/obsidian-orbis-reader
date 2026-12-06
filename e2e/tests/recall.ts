@@ -1694,7 +1694,7 @@ export const recallTests: E2eTest[] = [
     },
   },
   {
-    name: 'Select entries cuts a long passage and opens an entry, without Go to, keeping what is checked after an edit',
+    name: 'Select entries cuts a long passage and opens an entry, without Go to, keeping what is checked after an edit or a delete',
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
       await openSeeded(page);
@@ -1746,6 +1746,52 @@ export const recallTests: E2eTest[] = [
       expect(
         saved.some((e) => e.notes === 'worn by wind and rain'),
         `the saved entries were ${JSON.stringify(saved)}`
+      );
+
+      // A set of both, then its pencil. An entry deleted from its view leaves the list and the set, and the list keeps
+      // the name typed and what is checked.
+      const combined = `${folder}/annotation-workhorse.epub.recall.json`;
+      expect(await page.run(pressInDialog, 'Select all'), 'no Select all');
+      expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set');
+      await page.run(dialogLinesUntil, '^Name$', 3000);
+      expect(await page.run(setName, 'Both'), 'no Name field');
+      expect(await page.run(pressInDialog, 'Save'), 'no Save for the set');
+      await page.run(dialogLinesUntil, '^Both$', 3000);
+      await page.run(startSets, 'Both');
+      await page.run(dialogLinesUntil, '^Name$', 3000);
+      expect(await page.run(setName, 'Both, renamed'), 'no Name field in the set editor');
+      expect(await page.run(openFromList, 'weathered'), 'no ⓘ beside weathered in the set editor');
+      await page.run(popupShown, 3000);
+      expect(await page.run(pressInDialog, 'Delete'), 'no Delete in the entry view');
+      await sleep(300);
+      expect(await page.run(pressInConfirm, 'Delete'), 'Delete in the entry view did not ask first');
+      await sleep(500);
+      const left = await page.run(chooseRows);
+      const typed = await page.run(
+        () => document.querySelector<HTMLInputElement>('.orbis-popup .orbis-recall-set-name input')?.value ?? ''
+      );
+      expect(
+        (await page.run(popupCount)) === 1 &&
+          left.length === 1 &&
+          left[0].startsWith('✓ In Marrowgate') &&
+          typed === 'Both, renamed',
+        `after the delete the set editor showed ${JSON.stringify({ left, typed })}`
+      );
+      expect(await page.run(pressInDialog, 'Save'), 'no Save after the delete');
+      await page.run(dialogLinesUntil, '^Both, renamed$', 3000);
+      const listed = await page.run(startSets);
+      expect(
+        JSON.stringify(listed) === JSON.stringify(['Both, renamed · 1 entry']),
+        `after the delete the start page listed ${JSON.stringify(listed)}`
+      );
+      let sets: { name: string; entryIds: string[] }[] = [];
+      for (let i = 0; i < 25 && sets[0]?.name !== 'Both, renamed'; i++) {
+        sets = await page.run(savedSets, combined, 1, 1000);
+        if (sets[0]?.name !== 'Both, renamed') await sleep(200);
+      }
+      expect(
+        JSON.stringify(sets) === JSON.stringify([{ name: 'Both, renamed', entryIds: ['e2e-passage'] }]),
+        `after the delete the saved sets were ${JSON.stringify(sets)}`
       );
       await dismissDialogs(page);
       await page.run(closeEveryTab);

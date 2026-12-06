@@ -7259,7 +7259,7 @@ body:not(.is-mobile) .orbis-recall-review-popup {
     color: var(--text-normal);
   }
 }
-/* The set editor's Name, above Choose's count, the width of the dialog. Under it, what is wrong with the name. */
+/* The set editor's Name, above the list, the width of the dialog. Under it, what is wrong with the name. */
 .orbis-recall-set-name {
   flex-basis: 100%;
   display: flex;
