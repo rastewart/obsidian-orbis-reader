@@ -991,36 +991,27 @@ recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not 
 - **From Forgot on the left to Easy on the right**, as a scale from worst to best, as Anki, SuperMemo and the Spaced
   Repetition plugin order them. The keys 1 to 4 follow it, so a reader used to any of those finds them where their
   hands expect. **Got it** is the one in the accent color and focused, since it is the usual answer.
-- **Show in context is under the card**, as a quiet link, since it is about the card and not an answer to it.
-  Decided 2026-12-05, in place of **Show in book**, which went to the book and so ended the review: the reader found it
-  an exit. It opens a dialog over the card with the book's paragraph around the entry, its words in the accent, in
-  the page's colors as the link preview's text is. The paragraph is read from its chapter as a document of its own
-  (`entry-context.ts`), so it is found whichever chapter is on screen, and is cut about 600 characters each side of the
-  words. Until it is read, and if it cannot be, the sentence saved with the entry is shown. Closing it goes back to
-  the card. It had a **Go to book** button, which ended the review there. It was removed, 2026-12-05, so nothing in
-  a review leaves it.
-
-| Answer | The box | Comes back after |
-|---|---|---|
-| **Forgot** | Back to the first | The first box's gap |
-| **Hard** | Stays | That box's gap |
-| **Got it** | Up one | The next box's gap |
-| **Easy** | Up two | The gap two boxes up |
-
-**Easy goes up two boxes**, where it went up one as **Good** did, so the four answers do four different things.
-Kept, decided 2026-12-04 for now, rather than dropped. For a
-new entry **Forgot** and **Hard** still come back at the same time, as both leave it in the first box. The button
-says so.
-
-**The schedule is a setting**, **Review schedule** on the Recall list settings page, shared with the reader's other
-devices as the look-up sections are. It applies to every book.
-
-| Choice | What it does |
-|---|---|
-| **Spaced** (the default) | Gaps of 1, 2, 4, 8, 16, 32 and 64 days, one for each of seven boxes |
-| **Spaced, with my own gaps** | The reader types the gaps in days, such as `1, 3, 7, 14, 30`. One box for each gap |
-| **No schedule** | Nothing is due. A review is of all entries or the ones selected. The answers are **Didn't know** and **Knew it**, recorded as `again` and `good` |
-
+- **Show in context is under the card once it is turned**, as a quiet link, since it is about the card and not an
+  answer to it. On a Choice card, once a meaning is picked. Only once turned, decided with the reader 2026-12-06: on
+  the front it gave most cards' answers away, the word marked for Fill in the blank and Word from definition, the
+  passage for Passage recall and Hidden words. The reader grades their own answer, but a review only helps after
+  trying to recall, and the link under the question made a look too easy. Decided 2026-12-05, in place of **Show in
+  book**, which went to the book and so ended the review: the reader found it an exit. It opens a dialog over the card
+  with the book's paragraph around the entry, its words in the accent, in the page's colors as the link preview's text
+  is. The paragraph is read from its chapter as a document of its own (`entry-context.ts`), so it is found whichever
+  chapter is on screen, and is cut about 600 characters each side of the words. Until it is read, and if it cannot be,
+  the sentence saved with the entry is shown. Closing it goes back to the card. It had a **Go to book** button, which
+  ended the review there. It was removed, 2026-12-05, so nothing in a review leaves it. | Answer | The box | Comes
+  back after | |---|---|---| | **Forgot** | Back to the first | The first box's gap | | **Hard** | Stays | That box's
+  gap | | **Got it** | Up one | The next box's gap | | **Easy** | Up two | The gap two boxes up | **Easy goes up two
+  boxes**, where it went up one as **Good** did, so the four answers do four different things. Kept, decided
+  2026-12-04 for now, rather than dropped. For a new entry **Forgot** and **Hard** still come back at the same time,
+  as both leave it in the first box. The button says so. **The schedule is a setting**, **Review schedule** on the
+  Recall list settings page, shared with the reader's other devices as the look-up sections are. It applies to every
+  book. | Choice | What it does | |---|---| | **Spaced** (the default) | Gaps of 1, 2, 4, 8, 16, 32 and 64 days, one
+  for each of seven boxes | | **Spaced, with my own gaps** | The reader types the gaps in days, such as `1, 3, 7, 14,
+  30`. One box for each gap | | **No schedule** | Nothing is due. A review is of all entries or the ones selected. The
+  answers are **Didn't know** and **Knew it**, recorded as `again` and `good` |
 - **Changing it changes every entry at once**, with nothing to convert, since when an entry is due is worked out from
   its history and never stored (see [Review history](#review-history)). Turning **No schedule** off later finds each
   entry where its answers put it.
@@ -1144,7 +1135,7 @@ All from what the entry already holds, with no AI. Each is built.
   so. A passage with words hidden and no question is reviewed, and its row in the Recall list tab says how many words
   are hidden. The entry view marks them in the passage. It is the Spaced Repetition plugin's `==hidden words==`.
 - Each review picks one card for an entry, in turn, from the cards it can make.
-- Every card has **Show in context**, which shows the book's paragraph around the entry over the card.
+- Every card has **Show in context** once it is turned, which shows the book's paragraph around the entry over the card.
 - **From the keyboard**, Space turns the card, 1 to 4 answer, N or S moves on, and B goes back. On a computer, each button shows its key
   after its name, decided 2026-12-05. A phone has no keys, so it shows none. No other keys, decided the same day. A
   screen reader announces the front, the back and the answer, and each button's key from its `aria-keyshortcuts`.

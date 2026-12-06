@@ -133,7 +133,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `each` Select **Back**. The first card shows again, and its answer is taken back. Select **Show answer** and **Got it** again.
 
-- [ ] `each` On a word's card, select **Show in context**. A dialog titled **In context** shows the book's paragraph around the word. Close it. The card is where it was.
+- [ ] `each` On a word's card, **Show in context** is not shown. Select **Show answer**. Select **Show in context**. A dialog titled **In context** shows the book's paragraph around the word. Close it. The card is where it was, turned.
 
 - [ ] `desktop` On a card, press **Space**. It turns. Press **3**. It is answered **Got it**. On the next card, press **N**. It moves on without an answer. Press **B**. It goes back.
 

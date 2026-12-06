@@ -679,14 +679,17 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     front(card.createDiv({ cls: 'orbis-recall-card-front' }), current);
     if (turned) back(card.createDiv({ cls: 'orbis-recall-card-back' }), current);
 
-    // Show in context under the card, as it is about the card, not an answer to it. Over the card, so the review goes
-    // on when it is closed.
-    const showContext = card.createEl('button', {
-      cls: 'orbis-recall-link orbis-recall-show-in-book',
-      text: t('recall.review_show_context'),
-      attr: { type: 'button' },
-    });
-    showContext.addEventListener('click', () => openContext(current));
+    // Show in context under the card once it is turned, a Choice card by its pick. Before then it gave most cards'
+    // answers away: the word marked for Fill in the blank and Word from definition, the passage for Passage recall and
+    // Hidden words. Over the card, so the review goes on when it is closed.
+    if (turned) {
+      const showContext = card.createEl('button', {
+        cls: 'orbis-recall-link orbis-recall-show-in-book',
+        text: t('recall.review_show_context'),
+        attr: { type: 'button' },
+      });
+      showContext.addEventListener('click', () => openContext(current));
+    }
 
     // Skip the rightmost, after Show answer, and after the answers once the card is turned. A Choice card is turned by
     // picking a meaning, so it has Skip alone.

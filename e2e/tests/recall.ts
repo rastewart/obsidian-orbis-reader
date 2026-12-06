@@ -1088,9 +1088,12 @@ export const recallTests: E2eTest[] = [
         straight.includes('Word from definition'),
         `with Fill in the blank off, Review showed ${JSON.stringify(straight)}`
       );
-      // Show in context opens the paragraph over the card, with nothing that leaves for the book, and closing it goes
-      // back to the card.
-      expect(await page.run(pressInDialog, 'Show in context'), 'no Show in context on the card');
+      // Show in context is not on the front, where it would mark the word the card asks for. Turned, it opens the
+      // paragraph over the card, with nothing that leaves for the book, and closing it goes back to the card.
+      expect(!(await page.run(pressInDialog, 'Show in context')), 'Show in context was on the front of the card');
+      await page.run(keyInDialog, ' ');
+      await page.run(dialogLinesUntil, '^Next review$', 3000);
+      expect(await page.run(pressInDialog, 'Show in context'), 'no Show in context on the turned card');
       const context = await page.run(dialogLinesUntil, 'weathered', 5000);
       expect(
         context.includes('In context') &&
@@ -1100,10 +1103,11 @@ export const recallTests: E2eTest[] = [
       );
       expect(await page.run(closeDialog), 'no × on the context');
       const backToCard = await page.run(dialogLinesUntil, '^1 of 2$', 3000);
-      expect(backToCard.includes('Word from definition'), `closing the context showed ${JSON.stringify(backToCard)}`);
+      expect(
+        backToCard.includes('Word from definition') && backToCard.includes('Next review'),
+        `closing the context showed ${JSON.stringify(backToCard)}`
+      );
       // Turned with a very long front, the front scrolls on its own and the word on the back is shown whole.
-      await page.run(keyInDialog, ' ');
-      await page.run(dialogLinesUntil, '^Next review$', 3000);
       const layout = await page.run(longSideLayout, 'front');
       expect(
         layout.longScrolls && layout.shortWhole && layout.contextInView,
@@ -1733,11 +1737,13 @@ export const recallTests: E2eTest[] = [
       expect(view[0] === 'Recall entry' && view.includes('Weir'), `the second Weir opened ${JSON.stringify(view)}`);
       await dismissDialogs(page);
 
-      // Reviewed: the question, then the answer.
+      // Reviewed: the question, then the answer. Made first, so first with the shuffle pinned.
       await page.run(forgetChosen, BOOK);
       expect(await page.run(pressReview), 'no Review button');
       await page.run(dialogLinesUntil, '^All entries$', 5000);
+      await page.run(pinShuffle, true);
       await page.run(pressChoice, 'All entries');
+      await page.run(pinShuffle, false);
       const front = await page.run(dialogLinesUntil, '^Question and answer$', 3000);
       expect(
         front.includes('Who left the lantern?') && !front.includes('Una, by the gate'),

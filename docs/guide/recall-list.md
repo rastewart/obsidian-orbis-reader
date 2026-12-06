@@ -206,7 +206,7 @@ Your answers are saved when the review ends. If you select the **Close button** 
 | **Next** | Moves to the next card without an answer. Shown before the card is turned |
 | **Skip** | Moves to the next card without an answer. Shown after the card is turned |
 | **Back** | Goes back to the card before. Any answer that you gave it is taken back, so that you can answer it again |
-| **Show in context** | Shows the book's paragraph around the entry |
+| **Show in context** | Shows the book's paragraph around the entry. Shown after you select **Show answer**, or a meaning on a **Multiple choice** card |
 | **End review** | Goes back to the start page, keeping what you answered |
 
 #### Keys
