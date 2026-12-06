@@ -10,6 +10,8 @@ All per-book annotations are persisted in a single JSON file alongside the epub:
 <book-folder>/!orbis-data/<book>.orbis
 ```
 
+Recall list entries are not annotations. They are kept in the book's recall files beside this one and are not drawn as marks, so a word inside a marked passage can still be an entry. A mark or a note reaches the entries in its text with its **Recall** button. See [Recall list](look-up-recall-list.md#separate-from-marks-and-notes).
+
 Three annotation types share this file:
 
 ### Highlight (`progress.ts`)

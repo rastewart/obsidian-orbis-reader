@@ -283,7 +283,8 @@ each is in and its definitions, and review them as cards. What is still undecide
       with its start page and saved sets, the Recall list settings page and five commands
 - [x] **Docs and tests** (2026-12-05). The guide's Recall List page and its links, unit and e2e tests, and the
       CHANGELOG's `0.1.11` Unreleased entry
-- [ ] **A test plan page**, and the line in [Annotations](annotations.md) saying entries are not annotations
+- [x] **A test plan page** (2026-12-06), [Recall list](test-plans/recall-list.md), and the line in
+      [Annotations](annotations.md) saying entries are not annotations
 - [ ] **The Spaced Repetition export**, deferred 2026-12-05
 - [ ] **Released**
 

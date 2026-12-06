@@ -414,7 +414,7 @@ const en = {
   'settings_pages.listening_desc': 'Listen to books read aloud by text-to-speech.',
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
-  'settings_pages.recall_desc': 'Which cards a review shows, and how a review starts.',
+  'settings_pages.recall_desc': 'Which cards a review shows.',
   'recall_page.cards_heading': 'Card types',
   'recall_page.cards_lead':
     'For a word or phrase, the cards that a review takes turns showing. An entry can use fewer, selected under Cards in its editor.',
@@ -2659,7 +2659,7 @@ const en = {
   'recall.review_done': 'You reviewed {{n}} entries.',
   'recall.review_done_one': 'You reviewed 1 entry.',
   'recall.list_empty':
-    'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and press Add recall entry.',
+    'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and select Add recall entry.',
   'recall.needs_question': 'Add a question or hide words to review this',
   'recall.needs_definition': 'Add a definition to review this',
   'recall.delete_title': 'Delete recall entry',
