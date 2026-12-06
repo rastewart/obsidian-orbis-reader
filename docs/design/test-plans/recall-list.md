@@ -2,7 +2,7 @@
 
 ← [Design Docs](../README.md)
 
-A book's recall list. It covers adding entries from Look-up, the command, a mark or a note and **New entry**, the Recall list tab, the entry view and editor, entries shown in the book, a review with its start page, cards and answers, **Select entries** and saved sets, the **Recall list** settings page, and the list on a second device. What a user sees is in the guide, [Recall List](../../guide/recall-list.md), and the design is [Recall list](../look-up-recall-list.md).
+A book's recall list. It covers adding entries from Look-up, the command, a mark or a note and **New entry**, the Recall list tab, the entry view and editor, entries shown in the book, a review with its start page, cards and answers, **Select entries** and saved sets, the **Recall list** settings page and the list on a second device. What a user sees is in the guide, [Recall List](../../guide/recall-list.md), and the design is [Recall list](../look-up-recall-list.md).
 
 **Not here.** The Look-up dialog's dictionaries and destinations are on [Look-up](look-up.md). Marking a passage and writing a note are on [Marks and notes](marks-and-notes.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
 
@@ -30,12 +30,12 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` In **Settings → Orbis Reader → Recall list**, all six card types under **Card types** are on. In **Settings → Orbis Reader → Reading behavior**, **Show recall entries** is off.
 
-- [ ] `once` Open `annotation-workhorse.epub`, open the **Navigator** and select the Recall list tab. If it lists entries from an earlier run, close the book, delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.recall`, and open the book again.
+- [ ] `once` Open `annotation-workhorse.epub`, open the **Navigator** and select the Recall list tab. If it lists entries from an earlier run, close the book, delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.recall` and open the book again.
 
 ---
 ## The empty list
 
-- [ ] `each` The Recall list tab shows **Show recall entries in the book** with a checkbox, then **Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and select Add recall entry.**, then **New entry**. There is no **Review** button.
+- [ ] `each` The Recall list tab shows **Show recall entries in the book** with a checkbox, then **Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up and select Add recall entry.**, then **New entry**. There is no **Review** button.
 
 - [ ] `desktop` Open the command palette and type *recall*. It offers **Add or edit recall entry for selection** only while text is selected. It offers **New recall entry**, **Open Recall list tab** and **Toggle recall entries in the book**, but not **Review this book's recall list**, since nothing can be reviewed yet.
 
@@ -50,14 +50,14 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` The tab lists **Oakhallow**, and its line reads **Add a definition to review this**, in the accent color. Select that line. The editor opens. Type *A village on the river* under **Your definition** and select **Save**. The row's line is now that definition.
 
-- [ ] `once` Select the sentence *Before breakfast, Esker painted the bell tower and thought about Farrow Cross.* in the first paragraph and look it up. Select **Add recall entry**. A passage always opens the editor, which has **Passage**, **Question** and **Words to hide**, with **Needed to review this passage, unless you hide words in it.** under **Question**. Type *What did Esker paint?* and select **Save**. The tab has a **Passages** section with the passage, and the question in italics under it.
+- [ ] `once` Select the sentence *Before breakfast, Esker painted the bell tower and thought about Farrow Cross.* in the second paragraph and look it up. Select **Add recall entry**. A passage always opens the editor, which has **Passage**, **Question** and **Words to hide**, with **Needed to review this passage, unless you hide words in it.** under **Question**. Type *What did Esker paint?* and select **Save**. The tab has a **Passages** section with the passage, and the question in italics under it.
 
 - [ ] `desktop` Select **windswept** anywhere in the book and run **Add or edit recall entry for selection**. The Notice **Added “windswept” to the recall list** shows, and the tab lists it. Select the same word again and run the command again. This time the entry view for **windswept** opens and nothing is added.
 
 ---
 ## The entry view
 
-- [ ] `each` On the tab, select **Open entry** (the info icon) on the **lantern** row. The view is titled **Recall entry**. It shows the definitions, then **Saved from** with the chapter and the page, and **Go to**, then **Appears N times in this book** with **Find all**, then **Edit** and **Delete**.
+- [ ] `each` On the tab, select **Open entry** (the info icon) on the **lantern** row. The view is titled **Recall entry**. It shows the definitions, then **Saved from** with the chapter, the page and **Go to**, then **Appears N times in this book** with **Find all**, then **Edit** and **Delete**.
 
 - [ ] `each` Select outside the view. It closes. Open it again and select **Go to**. The view closes, and the book shows the sentence that **lantern** was saved from.
 
@@ -118,7 +118,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `each` At the left of the dialog's footer is **Fill in the blank can use sentences you may not have read yet**, unchecked.
 
-- [ ] `desktop` **Due today** is ringed in the accent. The down arrow moves the ring to **All entries**, then **Select entries**, and stops there. The up arrow moves it back. Press **Enter** on **Due today**. The review starts.
+- [ ] `desktop` **Due today** is ringed in the accent. The down arrow moves the ring to **All entries** and then **Select entries**, where it stops. The up arrow moves it back. Press **Enter** on **Due today**. The review starts.
 
 - [ ] `desktop` Close the dialog. Run **Review this book's recall list** from the command palette. It opens the same start page.
 
@@ -155,7 +155,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 ---
 ## Select entries and saved sets
 
-- [ ] `each` On the start page, select **Select entries**. The list's header reads **Entries · 0 of N**, with **Select all**, **Clear** and **Invert**, and stays at the top as the list scrolls. The entries are in the tab's sections and chapters. Each row shows when it is due, its last review, how often it is shown, and **Next card:** with the kind of card it shows next. **Start** is disabled.
+- [ ] `each` On the start page, select **Select entries**. The list's header reads **Entries · 0 of N**, with **Select all**, **Clear** and **Invert**, and stays at the top as the list scrolls. The entries are in the tab's sections and chapters. Each row shows when it is due, its last review, how often it is shown and **Next card:** with the kind of card it shows next. **Start** is disabled.
 
 - [ ] `each` The marked passage is cut with **…** after 100 characters, and its question is under it in italics. Check **lantern** and **windswept**. The header reads **Entries · 2 of N**, and **Start** can be selected.
 
@@ -167,7 +167,9 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open the start page and select **Select entries**. Check the three passages, select **Save as set** and name the set *lantern words*. **Another set has this name** shows, since names ignore case. Name it *All my passages* instead and select **Save**. **Saved sets** lists **All my passages** before **Lantern words**.
 
-- [ ] `each` Beside each set are a pencil and a trash. Select the pencil beside **Lantern words**. The set editor opens with the name filled in and its two entries checked. Uncheck **windswept**, rename it *Lantern*, and select **Save**. The start page lists **Lantern** with **1 entry**.
+- [ ] `each` Beside each set are a pencil and a trash.
+
+- [ ] `once` Select the pencil beside **Lantern words**. The set editor opens with the name filled in and its two entries checked. Uncheck **windswept**, rename it *Lantern* and select **Save**. The start page lists **Lantern** with **1 entry**.
 
 - [ ] `once` Select the trash beside **All my passages**. The **Delete set** dialog asks **Delete “All my passages”? Its entries are kept.** Select **Delete**. The set is gone, and the tab still lists the passages.
 
@@ -178,7 +180,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` On the tab, select **Delete** (the **×**) on the **brindle** row. The **Delete recall entry** dialog asks **Delete “brindle”, with its review history?** Select **Delete**. It is gone from the tab.
 
-- [ ] `once` Open the start page and select the pencil beside **Lantern**. Select **Open entry** on **lantern**, then **Delete**, and confirm. **lantern** is gone from the list, nothing is checked, and **Save** is disabled. Select **Back**. **Lantern** is still listed, dimmed, with **0 entries**, and it cannot be started. Delete it with its trash.
+- [ ] `once` Open the start page and select the pencil beside **Lantern**. Select **Open entry** on **lantern**, then **Delete** and confirm. **lantern** is gone from the list, nothing is checked and **Save** is disabled. Select **Back**. **Lantern** is still listed, dimmed, with **0 entries**. It cannot be started. Delete it with its trash.
 
 ---
 ## On a second device

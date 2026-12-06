@@ -2659,7 +2659,7 @@ const en = {
   'recall.review_done': 'You reviewed {{n}} entries.',
   'recall.review_done_one': 'You reviewed 1 entry.',
   'recall.list_empty':
-    'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up, and select Add recall entry.',
+    'Nothing in this book’s recall list yet. Select a word, phrase or passage, open Look up and select Add recall entry.',
   'recall.needs_question': 'Add a question or hide words to review this',
   'recall.needs_definition': 'Add a definition to review this',
   'recall.delete_title': 'Delete recall entry',
