@@ -8,7 +8,7 @@
 // the reader likes.
 
 import { Platform, setIcon } from 'obsidian';
-import { actionButton, actionRow } from '../../controls';
+import { actionButton, actionRow, pickListHeader } from '../../controls';
 import { t } from '../../i18n';
 import { type BlankSentence, blankFor, blankParts } from '../../recall/blank-sentences';
 import {
@@ -249,9 +249,9 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
   /**
    * The start page: **Due today**, **All entries** and **Select entries**, which are always there and so keep their
    * places, then **Saved sets**. `finished` is set when it comes back at the end of a review, which it then says, with
-   * how many were answered.
+   * how many were answered. `selectSet` is a set just saved, which is selected so that Enter starts it.
    */
-  const paintStart = (finished = false): void => {
+  const paintStart = (finished = false, selectSet?: string): void => {
     reviewing = false;
     clear();
     const page = box.createDiv({ cls: 'orbis-recall-start' });
@@ -280,25 +280,29 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     group.createEl('h3', { cls: 'orbis-recall-sets-heading', text: t('recall.sets_heading') });
     if (!sets.length) group.createDiv({ cls: 'orbis-recall-sets-none', text: t('recall.sets_none') });
     const byName = [...sets].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    let selectAt = 0;
     for (const set of byName) {
       const members = setMembers(set);
       const row = group.createDiv({ cls: 'orbis-recall-set-row' });
       const start = choice(row, set.name, entriesCount(members.length), () =>
         begin(inDueOrder(members, reviews, rules))
       );
-      if (members.length) buttons.push(start);
-      else start.disabled = true;
+      if (members.length) {
+        if (set.id === selectSet) selectAt = buttons.length;
+        buttons.push(start);
+      } else start.disabled = true;
       setAction(row, 'pencil', t('recall.set_edit_label', { name: set.name }), () => paintChoose({ set }));
       setAction(row, 'trash', t('recall.set_delete_label', { name: set.name }), () => deleteSet(set));
     }
     startChoices = buttons;
     // Tab moves the selection too, so Enter always starts the choice that is ringed.
     buttons.forEach((b, i) => b.addEventListener('focus', () => markChoice(i)));
-    selectChoice(0);
-    // Where Fill in the blank takes its sentences from, for this book, under the choices it changes. Only when the
-    // card is on and a word or phrase could use it.
+    selectChoice(selectAt);
+    // Where Fill in the blank takes its sentences from, for this book, at the left of the footer, which the start page
+    // has no buttons in. There it stays in sight however many saved sets push the page into scrolling, and it changes
+    // whichever choice is started. Only when the card is on and a word or phrase could use it.
     if (rules.allowed('blank') && deps.entries.some((e) => e.kind === 'term')) {
-      const option = page.createEl('label', { cls: 'orbis-recall-start-option' });
+      const option = footer.createEl('label', { cls: 'orbis-recall-start-option orbis-action-aside' });
       const toggle = option.createEl('input', { type: 'checkbox' });
       toggle.checked = anywhere;
       option.createSpan({ text: t('recall.start_anywhere') });
@@ -364,13 +368,29 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       });
       nameInput = input;
     }
-    const bar = top.createDiv({ cls: 'orbis-recall-choose-bar' });
-    const count = bar.createDiv();
-    const boxes: HTMLInputElement[] = [];
+    // The list in the box the plugin's other lists you check are in, with their header: its name and how many are
+    // checked, and Select all, Clear and Invert. The header stays at the top as the list scrolls.
+    const list = box.createDiv({ cls: 'orbis-list-box orbis-recall-choose-list' });
+    const setAll = (on: (id: string, was: boolean) => boolean): void => {
+      for (const { input, id } of boxes) {
+        input.checked = on(id, input.checked);
+        if (input.checked) checked.add(id);
+        else checked.delete(id);
+      }
+      update();
+    };
+    const header = pickListHeader(list, {
+      label: t('recall.select_list'),
+      count: () => ({ selected: checked.size, total: ids.size }),
+      onSelectAll: () => setAll(() => true),
+      onClear: () => setAll(() => false),
+      onInvert: () => setAll((_id, was) => !was),
+    });
+    const boxes: { input: HTMLInputElement; id: string }[] = [];
     const sections = bySection(reviewable);
     for (const key of RECALL_SECTIONS) {
       if (!sections[key].length) continue;
-      const section = box.createDiv({ cls: 'orbis-recall-choose-section' });
+      const section = list.createDiv({ cls: 'orbis-recall-choose-section' });
       section.createDiv({ cls: 'orbis-recall-choose-title', text: sectionTitle(key) });
       const placeOf = (e: RecallEntry) => ({
         cfi: e.source.cfiRange,
@@ -386,7 +406,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
           else checked.delete(entry.id);
           update();
         });
-        boxes.push(input);
+        boxes.push({ input, id: entry.id });
         const text = row.createDiv({ cls: 'orbis-recall-choose-text' });
         text.createDiv({ cls: 'orbis-recall-choose-entry', text: entry.text });
         // Under it, when it is due, the kind of card it shows next, when it was last reviewed and how often it comes
@@ -400,17 +420,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         for (const line of statusLines(status)) meta.createSpan({ text: line });
       });
     }
-    const setAll = (on: boolean): void => {
-      for (const input of boxes) input.checked = on;
-      if (on) for (const id of ids) checked.add(id);
-      else checked.clear();
-      update();
-    };
-    const selectAll = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.select_all') });
-    selectAll.addEventListener('click', () => setAll(true));
-    const selectNone = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.select_none') });
-    selectNone.addEventListener('click', () => setAll(false));
-
     let busy = false;
     /** Keep the set, its name and the entries checked, and go back to the start page. */
     function saveSet(): void {
@@ -440,7 +449,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         .saveSet(set)
         .then((next) => {
           sets = next;
-          paintStart();
+          paintStart(false, set.id);
         })
         .catch((err: unknown) => deps.failed(err))
         .finally(() => {
@@ -455,29 +464,33 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
           label: t('recall.set_save_as'),
           onClick: () => paintChoose({ checked: new Set(checked) }),
         });
-    const start = actionButton(footer, {
-      label: t('recall.select_start'),
-      cta: !editing,
-      onClick: () => {
-        deps.setLastSelected([...checked]);
-        begin(
-          inDueOrder(
-            reviewable.filter((e) => checked.has(e.id)),
-            reviews,
-            rules
-          )
-        );
-      },
-    });
+    // Start in Select entries only. The set editor changes a set, and its set is started from the start page, where
+    // Save leaves it selected. Start there reviewed the entries without saving a set just named.
+    const start = editing
+      ? null
+      : actionButton(footer, {
+          label: t('recall.select_start'),
+          cta: true,
+          onClick: () => {
+            deps.setLastSelected([...checked]);
+            begin(
+              inDueOrder(
+                reviewable.filter((e) => checked.has(e.id)),
+                reviews,
+                rules
+              )
+            );
+          },
+        });
     function update(): void {
-      count.setText(t('recall.select_count', { n: String(checked.size), total: String(ids.size) }));
-      start.disabled = checked.size === 0;
+      header.sync();
+      if (start) start.disabled = checked.size === 0;
       keepButton.disabled = checked.size === 0;
     }
     update();
     // A new set's name, ready to type, on a computer. Otherwise the first entry, as Select entries has it.
     if (nameInput && !editing?.set && !Platform.isMobile) focusLater(nameInput);
-    else focusLater(boxes[0] ?? start);
+    else focusLater(boxes[0]?.input ?? start ?? keepButton);
   };
 
   /** The sentence of a **Fill in the blank** card, cut where its gap is. */

@@ -139,7 +139,7 @@ This setting applies to every book, on the device where you set it.
 |---|---|
 | **Due today** | The entries that are due. An entry that you have not reviewed yet is due. When nothing is due, *Nothing due for review* is shown in its place |
 | **All entries** | Every entry that can be reviewed, due or not |
-| **Select entries** | A list of the entries, each with a checkbox. Check the ones that you want, then select **Start** |
+| **Select entries** | A list of the entries, each with a checkbox. Check the ones that you want, then select **Start**. To change all of them, select **Select all**, **Clear** or **Invert** |
 | A set under **Saved sets** | The entries in the set. See [Saved sets](#saved-sets) |
 
 On a computer, press the up and down arrow keys to move between the choices. Press Enter to start the one selected.
@@ -241,7 +241,7 @@ A saved set is a group of entries with a name, which you can review again from t
 3. Select **Save as set**.
 4. Type a name, then select **Save**.
 
-The set is listed under **Saved sets** on the start page, with how many entries it has. The sets are in alphabetical order. Select a set to review its entries.
+The set is listed under **Saved sets** on the start page, with how many entries it has. The sets are in alphabetical order. Select a set to review its entries. After you save a set, it is selected on the start page. On a computer, press Enter to start it.
 
 Each set in a book needs its own name. A set needs at least one entry.
 
@@ -249,7 +249,7 @@ Each set in a book needs its own name. A set needs at least one entry.
 
 1. Start a review. On the start page, select the edit button (pencil icon) beside the set.
 2. Change the name, or check or uncheck entries.
-3. Select **Save**. To review the checked entries without saving the set, select **Start**.
+3. Select **Save**.
 
 To delete a set, select its delete button (trash icon) on the start page. Then select **Delete** in the **Delete set** dialog. The set's entries stay in the recall list.
 

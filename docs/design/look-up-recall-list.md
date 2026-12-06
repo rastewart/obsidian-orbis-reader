@@ -841,8 +841,11 @@ dialog on a start page with three choices:
 - **The up and down arrows move between the start page's choices**, stopping at the ends, and Enter starts the one
   selected, decided 2026-12-05. The first is selected as the page opens, ringed in the accent so it shows before a key
   is pressed. Tab moves the selection too.
-- **The Select entries list has Select all and Select none**, and says how many of how many are selected. **Start** is
-  disabled until one is. **Back** returns to the start page without keeping what was checked.
+- **The Select entries list is drawn as the plugin's other lists you check are**, decided 2026-12-06: in their box,
+  with their header, *Entries · 3 of 12* and **Select all**, **Clear** and **Invert** (`pickListHeader`), which stays
+  at the top as the list scrolls, and a hairline between rows. It first had its own **Select all** and
+  **Select none** as links above the list. **Start** is disabled until one is checked. **Back** returns to the start
+  page without keeping what was checked.
 
 - **Select entries remembers the entries last selected**, decided 2026-12-04. The list opens with them checked, so the
   same set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since
@@ -865,14 +868,20 @@ dialog on a start page with three choices:
   - **A pencil and a trash beside each set**, as the plugin's other lists have (Recordings and mixes, the marks list),
     decided 2026-12-06. Each is named for the set for a screen reader. They replaced an **Edit** button with its name
     in words, decided 2026-12-05 rather than a set menu in the Select entries list. The pencil opens the set editor:
-    the Select entries list with the set's entries checked and a **Name** above it, and **Back**, **Save** and
-    **Start**. **Start** reviews the entries checked without saving the set.
+    the Select entries list with the set's entries checked and a **Name** above it, and **Back** and **Save**.
+  - **The set editor has no Start**, decided 2026-12-06. It changes a set, and a set is started from the start page,
+    where **Save** leaves the set selected so Enter starts it. **Start** there reviewed the entries checked without
+    saving the set, which for a set just named lost the name.
   - **Save as set** in the Select entries list opens the same editor for a new set, keeping what is checked, with the
     name empty. A set needs a name no other set of the book has, ignoring case, and at least one entry.
   - **The trash asks first**, as deleting an entry does. The set's entries are kept. The set editor has no
     **Delete**, decided 2026-12-06, as a recording or mix is deleted from its list and not from inside it.
   - **Select entries has no line beside it**, decided 2026-12-06. *From a list of the book's entries* stood where the
     other choices have a count, and said again what its name says.
+  - **Fill in the blank's checkbox is at the left of the start page's footer**, decided 2026-12-06. Under the choices,
+    three or four saved sets pushed it below the bottom of the dialog, where a reader who did not scroll would not
+    know it was there. The start page has no buttons in the footer, and the checkbox changes whichever choice is
+    started.
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
 - **Skip moves to the next card without an answer.** It is the rightmost button, after **Show answer**, and after

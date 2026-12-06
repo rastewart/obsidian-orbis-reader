@@ -7168,12 +7168,12 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-hide-word:focus-visible {
   outline: 2px solid var(--background-modifier-border-focus);
 }
-/* Under the choices, where Fill in the blank takes its sentences from, for this book. */
+/* Fill in the blank's checkbox, at the left of the start page's footer. Its words wrap on a narrow screen. */
 .orbis-recall-start-option {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
+  min-width: 0;
   font-size: var(--font-ui-small);
   color: var(--text-muted);
 }
@@ -7197,7 +7197,6 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   background: none;
   color: var(--text-muted);
 }
-/* Choose: how many are chosen, with Select all and Select none, above the list. */
 /* Saved sets, under the start page's three choices: a heading, then the sets by name, or the line that says how one
    is made. */
 .orbis-recall-sets {
@@ -7269,13 +7268,19 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-recall-set-name .orbis-recall-hint:empty {
   display: none;
 }
-.orbis-recall-choose-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.orbis-recall-choose-bar > :first-child {
-  flex: 1;
+/* Select entries' list, in the box the plugin's other lists you check are in (`.orbis-list-box`). Its header, the
+   name and count with Select all, Clear and Invert, stays at the top as the list scrolls, as the track list's does,
+   on the box's own ground so rows do not show through it. */
+.orbis-recall-choose-list > .orbis-chapter-list-header {
+  position: sticky;
+  /* A sticky element stops inside its scroller's padding, and `.orbis-popup-scroll` has 4px at the top, so rows
+     showed in a strip above it. -4px puts it against the scroller's edge. No negative margin, which moved it the same
+     way: the rows are as wide as it is, so none show beside it. */
+  top: -4px;
+  z-index: 1;
+  margin: 0 0 4px;
+  padding: 4px 0;
+  background: var(--background-secondary);
 }
 .orbis-recall-choose-section {
   display: flex;
@@ -7292,17 +7297,22 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-/* An entry and its checkbox, the whole row a target, with where it stands under it as on the tab's rows. */
+/* An entry and its checkbox, the whole row a target, with where it stands under it as on the tab's rows. A hairline
+   between two rows of a chapter, as the other lists have, since each row is two lines. */
 .orbis-recall-choose-row {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 6px 8px;
-  border-radius: var(--radius-s);
   cursor: var(--cursor);
 }
-.orbis-recall-choose-row:hover {
-  background: var(--background-modifier-hover);
+.orbis-recall-choose-row + .orbis-recall-choose-row {
+  border-top: 1px solid var(--background-modifier-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .orbis-recall-choose-row:hover {
+    background: var(--background-modifier-hover);
+  }
 }
 .orbis-recall-choose-row input {
   flex: none;

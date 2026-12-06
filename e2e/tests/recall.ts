@@ -787,6 +787,13 @@ export const recallTests: E2eTest[] = [
           !start.includes('Review finished'),
         `the start page showed ${JSON.stringify(start)}`
       );
+      // The sentences checkbox is in the footer, so saved sets cannot push it out of sight.
+      expect(
+        await page.run(
+          () => !!document.querySelector('.orbis-popup .orbis-actions-footer .orbis-recall-start-option input')
+        ),
+        "the sentences checkbox was not in the start page's footer"
+      );
       // The arrows move the selection between the choices, stopping at the ends, and Enter starts the one selected.
       const selected = () =>
         document.querySelector('.orbis-popup .orbis-recall-choice.is-selected .orbis-recall-choice-name')
@@ -894,7 +901,7 @@ export const recallTests: E2eTest[] = [
       // Select entries: nothing checked on a device that never selected any. The word alone, then Skip, which records
       // nothing.
       expect((await page.run(pressChoice, 'Select entries')) !== null, 'no Select entries on the start page');
-      await page.run(dialogLinesUntil, 'selected$', 3000);
+      await page.run(dialogLinesUntil, '^Entries · \\d+ of \\d+$', 3000);
       const rows = await page.run(chooseRows, 'weathered');
       expect(
         rows.length === 2 &&
@@ -920,7 +927,7 @@ export const recallTests: E2eTest[] = [
       );
       // Select entries again opens with the word checked, as last selected.
       await page.run(pressChoice, 'Select entries');
-      await page.run(dialogLinesUntil, 'selected$', 3000);
+      await page.run(dialogLinesUntil, '^Entries · \\d+ of \\d+$', 3000);
       const again = await page.run(chooseRows);
       expect(
         again.some((r) => r.startsWith('✓ weathered · ')) && again.filter((r) => r.startsWith('✓')).length === 1,
@@ -957,7 +964,7 @@ export const recallTests: E2eTest[] = [
       expect(await page.run(pressReview), 'no Review button to press');
       const noBlank = await page.run(dialogLinesUntil, '^All entries$', 5000);
       expect(
-        !noBlank.some((l) => l.startsWith('Fill in the blank uses')),
+        !noBlank.some((l) => l.startsWith('Fill in the blank can use')),
         `with Fill in the blank off, the start page showed ${JSON.stringify(noBlank)}`
       );
       await page.run(pressChoice, 'All entries');
@@ -1566,16 +1573,26 @@ export const recallTests: E2eTest[] = [
         `with no sets the start page showed ${JSON.stringify(empty)}`
       );
       await page.run(pressChoice, 'Select entries');
-      await page.run(dialogLinesUntil, 'selected$', 3000);
+      await page.run(dialogLinesUntil, '^Entries · \\d+ of \\d+$', 3000);
       expect(await page.run(pressInDialog, 'Select all'), 'no Select all');
       expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set in Select entries');
       await page.run(dialogLinesUntil, '^Name$', 3000);
       expect(await page.run(pressInDialog, 'Save'), 'no Save in the set editor');
       const refused = await page.run(dialogLinesUntil, 'Give the set a name', 3000);
       expect(refused.includes('Give the set a name'), `an empty name showed ${JSON.stringify(refused)}`);
+      const editorStart = await page.run(() =>
+        Array.from(document.querySelectorAll('.orbis-popup button')).some((b) => b.textContent === 'Start')
+      );
+      expect(!editorStart, 'the set editor had a Start button');
       expect(await page.run(setName, 'Lantern words'), 'no Name field');
       expect(await page.run(pressInDialog, 'Save'), 'no Save after naming');
       await page.run(dialogLinesUntil, '^Lantern words$', 3000);
+      const ringed = await page.run(
+        () =>
+          document.querySelector('.orbis-popup .orbis-recall-choice.is-selected .orbis-recall-choice-name')
+            ?.textContent ?? ''
+      );
+      expect(ringed === 'Lantern words', `after Save, ${ringed} was selected rather than the set`);
       const listed = await page.run(startSets);
       expect(
         JSON.stringify(listed) === JSON.stringify(['Lantern words · 2 entries']),
@@ -1611,9 +1628,9 @@ export const recallTests: E2eTest[] = [
         `after editing the start page listed ${JSON.stringify(renamed)}`
       );
 
-      // A second set, made after it, is listed before it, by name. The arrows reach Select entries before the sets.
+      // A second set, made after it, is listed before it, by name.
       await page.run(pressChoice, 'Select entries');
-      await page.run(dialogLinesUntil, 'selected$', 3000);
+      await page.run(dialogLinesUntil, '^Entries · \\d+ of \\d+$', 3000);
       expect(await page.run(pressInDialog, 'Select all'), 'no Select all for the second set');
       expect(await page.run(pressInDialog, 'Save as set'), 'no Save as set for the second set');
       await page.run(dialogLinesUntil, '^Name$', 3000);
@@ -1628,8 +1645,10 @@ export const recallTests: E2eTest[] = [
       const selected = () =>
         document.querySelector('.orbis-popup .orbis-recall-choice.is-selected .orbis-recall-choice-name')
           ?.textContent ?? '';
-      for (const want of ['All entries', 'Select entries', 'A second set']) {
-        await page.run(keyInDialog, 'ArrowDown');
+      // Saved, it is selected, and the arrows go up through Select entries to the first choice.
+      expect((await page.run(selected)) === 'A second set', `after Save, ${await page.run(selected)} was selected`);
+      for (const want of ['Select entries', 'All entries', 'Due today']) {
+        await page.run(keyInDialog, 'ArrowUp');
         expect((await page.run(selected)) === want, `the arrows selected ${await page.run(selected)}, not ${want}`);
       }
 
