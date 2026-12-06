@@ -107,8 +107,11 @@ function wordsOf(text: string): string {
     .join(' ')} `;
 }
 
-/** Where the entries last chosen for a review are kept on this device, with the book's path after it. */
-const CHOSEN_KEY = 'orbis-recall-chosen';
+/**
+ * Where the entries last selected for a review are kept on this device, with the book's path after it. The value
+ * keeps the feature's first name, so a device that already has a list keeps it.
+ */
+const LAST_SELECTED_KEY = 'orbis-recall-chosen';
 
 const EMPTY: RecallState = { entries: [], settings: { ...DEFAULT_RECALL_SETTINGS }, reviews: [], sets: [] };
 
@@ -298,8 +301,8 @@ export class RecallController implements RecallAccess {
     const open = await this.current();
     if (!open) return;
     const { book, state } = open;
-    // The entries last chosen, for each book on each device, since they change every time the reader chooses.
-    const chosenKey = `${CHOSEN_KEY}:${book.path}`;
+    // The entries last selected, for each book on each device, since they change every time the reader selects.
+    const lastSelectedKey = `${LAST_SELECTED_KEY}:${book.path}`;
     openRecallReview(this.ctx, {
       entries: state.entries,
       reviews: state.reviews,
@@ -325,15 +328,15 @@ export class RecallController implements RecallAccess {
           (err: unknown) => this.saveFailed(err)
         );
       },
-      chosen: () => {
+      lastSelected: () => {
         try {
-          const ids: unknown = JSON.parse(String(this.ctx.app.loadLocalStorage(chosenKey) ?? '[]'));
+          const ids: unknown = JSON.parse(String(this.ctx.app.loadLocalStorage(lastSelectedKey) ?? '[]'));
           return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
         } catch {
           return [];
         }
       },
-      setChosen: (ids) => this.ctx.app.saveLocalStorage(chosenKey, JSON.stringify(ids)),
+      setLastSelected: (ids) => this.ctx.app.saveLocalStorage(lastSelectedKey, JSON.stringify(ids)),
       context: (cfi) => this.contextOf(cfi),
       sets: state.sets,
       newSetId: () => crypto.randomUUID(),

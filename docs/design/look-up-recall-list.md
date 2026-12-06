@@ -243,8 +243,8 @@ Recall list tab, and the command **New recall entry**, open the new-entry editor
   says *Add an answer to review this*.
 - **A word already in the list is not made again.** Its entry opens instead, with a Notice saying so, as selecting
   the same word in the book opens it.
-- **Questions and answers are a third section** of the Recall list tab and the Select entries list, shown once there is one,
-  since most lists are of the book's own words.
+- **Questions and answers are a third section** of the Recall list tab and the Select entries list, shown once there
+  is one, since most lists are of the book's own words.
 - **An older version skips a question and answer**, as it skips any kind of entry it does not know. It does not show
   it, and nothing else is lost. An own word is a word to it.
 
@@ -800,15 +800,15 @@ are worked out in `src/recall/cards.ts`, and the review is `RecallReviewDialog.t
 ### Reviewing when the reader likes
 
 Proposed 2026-12-04, after the reader tried the first build. Built in steps. The first step, the same day, is the
-larger card, the answers' names with the next review under each, the status in words on the card and on the tab's rows,
-**Show in book** (now **Show in context**) under the card, seven boxes with **Easy** going up two, and calendar days (`schedule.ts`,
-`review-status.ts`). The second is the start page, **Select entries** remembering the entries last selected, and **Skip**
-(`RecallReviewDialog.ts`). Saved sets were built 2026-12-05. The **Review schedule** setting is still to come. The reader found that a review could
-only be of what was due, could not be practised, and that **Again**, **Hard**, **Good** and **Easy** did not say what
-they do. It changes how a review starts, adds **Skip**, shows where each entry stands, names the answers by what they do,
-lets the reader set the schedule or have none, and makes the card larger. The answers' names, keeping **Easy**, and
-the start page coming back at the end of a review were decided the same day. The **Review schedule** setting is deferred,
-decided 2026-12-05.
+larger card, the answers' names with the next review under each, the status in words on the card and on the tab's
+rows, **Show in book** (now **Show in context**) under the card, seven boxes with **Easy** going up two, and calendar
+days (`schedule.ts`, `review-status.ts`). The second is the start page, **Select entries** remembering the entries
+last selected, and **Skip** (`RecallReviewDialog.ts`). Saved sets were built 2026-12-05. The **Review schedule**
+setting is still to come. The reader found that a review could only be of what was due, could not be practised, and
+that **Again**, **Hard**, **Good** and **Easy** did not say what they do. It changes how a review starts, adds
+**Skip**, shows where each entry stands, names the answers by what they do, lets the reader set the schedule or have
+none, and makes the card larger. The answers' names, keeping **Easy**, and the start page coming back at the end of a
+review were decided the same day. The **Review schedule** setting is deferred, decided 2026-12-05.
 
 **Why a schedule at all.** The ideas behind spaced review are well established, and the exact gaps are not.
 
@@ -835,33 +835,34 @@ dialog on a start page with three choices:
 | **All entries** | Every entry that has a card, due or not, with how many |
 | **Select entries** | A list of the entries, in the tab's two sections and chapter order, each with a checkbox and its status. **Start** reviews the ones checked. Named **Choose** until 2026-12-05, renamed because the interface says *select* for a UI action |
 
-- **All entries and Select entries take the entries in the order a due review does**: those never reviewed first, then the
-  longest overdue, then the soonest due. So what most needs a review comes first. An entry with nothing to ask, such
-  as a passage without a question, is not counted and is not in the Select entries list.
+- **All entries and Select entries take the entries in the order a due review does**: those never reviewed first, then
+  the longest overdue, then the soonest due. So what most needs a review comes first. An entry with nothing to ask,
+  such as a passage without a question, is not counted and is not in the Select entries list.
 - **The up and down arrows move between the start page's choices**, stopping at the ends, and Enter starts the one
   selected, decided 2026-12-05. The first is selected as the page opens, ringed in the accent so it shows before a key
   is pressed. Tab moves the selection too.
-- **The Select entries list has Select all and Select none**, and says how many of how many are selected. **Start** is disabled
-  until one is. **Back** returns to the start page without keeping what was checked.
+- **The Select entries list has Select all and Select none**, and says how many of how many are selected. **Start** is
+  disabled until one is. **Back** returns to the start page without keeping what was checked.
 
-- **Select entries remembers the entries last selected**, decided 2026-12-04. The list opens with them checked, so the same
-  set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since is not
-  checked. They are kept for each book on each device, as the switch for showing entries in the book is, since they
-  change every time the reader chooses and a synced record would be rewritten as often.
-- **Sets the reader saves**, decided 2026-12-04. A set the reader went to the trouble of naming is on every device. **Save as set** in the Select entries list names the entries checked, and the
-  start page lists each saved set as a choice of its own, with how many entries it has. The Select entries list can rename a
-  set, change its entries or delete it. Saved sets are kept with the book's recall list and synced, each set a record
-  of kind `recallSet` in the device's recall file, as each entry is a record of kind `recall`, so two devices changing
-  different sets do not overwrite each other. A set holds entry ids, so an entry deleted is dropped from it, and an
-  entry added is not put in it. Built 2026-12-05:
-  - **Each set is a choice on the start page**, between **All entries** and **Choose**, in the order the sets were
-    made, counting its entries that can be reviewed now. One with none left is listed but cannot be started, so it can
-    still be edited or deleted. The up and down arrows move only between the choices.
-  - **Edit beside each set**, decided with the reader 2026-12-05, rather than a set menu in the Select entries list. It opens
-    the set editor: the Select entries list with the set's entries checked and a **Name** above it, and **Delete**, **Back**,
-    **Save** and **Start**. **Start** reviews the entries checked without saving the set.
-  - **Save as set** in the Select entries list opens the same editor for a new set, keeping what is checked, with the name
-    empty. A set needs a name no other set of the book has, ignoring case, and at least one entry.
+- **Select entries remembers the entries last selected**, decided 2026-12-04. The list opens with them checked, so the
+  same set can be reviewed again with one press of **Start**. An entry deleted since is left out, and one added since
+  is not checked. They are kept for each book on each device, as the switch for showing entries in the book is, since
+  they change every time the reader chooses and a synced record would be rewritten as often.
+- **Sets the reader saves**, decided 2026-12-04. A set the reader went to the trouble of naming is on every device.
+  **Save as set** in the Select entries list names the entries checked, and the start page lists each saved set as a
+  choice of its own, with how many entries it has. The Select entries list can rename a set, change its entries or
+  delete it. Saved sets are kept with the book's recall list and synced, each set a record of kind `recallSet` in the
+  device's recall file, as each entry is a record of kind `recall`, so two devices changing different sets do not
+  overwrite each other. A set holds entry ids, so an entry deleted is dropped from it, and an entry added is not put
+  in it. Built 2026-12-05:
+  - **Each set is a choice on the start page**, between **All entries** and **Select entries**, in the order the sets
+    were made, counting its entries that can be reviewed now. One with none left is listed but cannot be started, so
+    it can still be edited or deleted. The up and down arrows move only between the choices.
+  - **Edit beside each set**, decided with the reader 2026-12-05, rather than a set menu in the Select entries list.
+    It opens the set editor: the Select entries list with the set's entries checked and a **Name** above it, and
+    **Delete**, **Back**, **Save** and **Start**. **Start** reviews the entries checked without saving the set.
+  - **Save as set** in the Select entries list opens the same editor for a new set, keeping what is checked, with the
+    name empty. A set needs a name no other set of the book has, ignoring case, and at least one entry.
   - **Delete** asks first, as deleting an entry does. The set's entries are kept.
 - **Every answer counts**, whichever way the review started. An entry answered **Got it** before it is due still moves
   up a box. A review of everything is a review, and nothing the reader answers is thrown away.
@@ -904,12 +905,12 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
   show, keep what the entry had, so turning one back on finds the entry's choice.
 - **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
   question nor words hidden is.
-- **The start page always offers all three choices**, **Due today**, **All entries** and **Select entries**, and every review
-  starts on it, decided 2026-12-05. A **Review choices** setting, built the same day, turned each choice on or off,
-  and with only one on, Review skipped the start page. The start page also holds **Fill in the blank can use sentences
-  you may not have read yet**, which a reader with one choice on could reach only by ending a review, so the setting
-  was removed. A value saved by it is left in `data.json` and not read, as other moved settings are, since deleting it
-  could race between synced devices.
+- **The start page always offers all three choices**, **Due today**, **All entries** and **Select entries**, and every
+  review starts on it, decided 2026-12-05. A **Review choices** setting, built the same day, turned each choice on or
+  off, and with only one on, Review skipped the start page. The start page also holds **Fill in the blank can use
+  sentences you may not have read yet**, which a reader with one choice on could reach only by ending a review, so the
+  setting was removed. A value saved by it is left in `data.json` and not read, as other moved settings are, since
+  deleting it could race between synced devices.
 - **Stored as an on/off list**, `recallCards` in the synced settings, where a kind absent from the list is on. A kind of card added later, as **Multiple choice** and **Hidden words** were, is on for everyone who
   upgrades.
 - **The card's next kind follows the filter.** The kinds take turns as before, among those left.
@@ -919,15 +920,16 @@ at first, as *Box 1*, and the reader found it meant little without knowing the s
 says the same thing in words.
 
 - **On the card**, at the top, beside how far through the review is, a line each, *Last reviewed 2 days ago* over
-  *Reviewed every 4 days*, or for an entry never answered, *Not reviewed yet* over *Reviewed daily*. A line each,
-  decided 2026-12-04, so a phone does not break the pair in the middle of a phrase. Worded without labels
-  2026-12-05, since a label and a colon read as a sentence broken in the middle. The frequency is the gap of the box
-  the entry is in. With **No schedule** it is left out.
+  *Shown every 4 days*, or for an entry never answered, *Not reviewed yet* over *Shown daily*. A line each, decided
+  2026-12-04, so a phone does not break the pair in the middle of a phrase. Worded without labels 2026-12-05, since a
+  label and a colon read as a sentence broken in the middle. The frequency says what is to come, *Shown*, not
+  *Reviewed*, which read as past and contradicted *Not reviewed yet*, decided the same day. The frequency is the gap
+  of the box the entry is in. With **No schedule** it is left out.
 - **On each row of the Recall list tab**, on a line of its own under the entry so it never wraps into the entry's text:
   *New*, *Due now*, *Due tomorrow* or *Due in 4 days*, in the accent once it is due.
-- **In the Select entries list**, the tab's status, then the kind of card the entry shows next, its last review and its review
-  frequency, as the card's top line says them, decided 2026-12-05. So the reader can select what is due or weak. They are
-  one line that wraps on a narrow screen.
+- **In the Select entries list**, the tab's status, then the kind of card the entry shows next, its last review and
+  its review frequency, as the card's top line says them, decided 2026-12-05. So the reader can select what is due or
+  weak. They are one line that wraps on a narrow screen.
 
 **The answers say what they do.** Each button has a name for how well the reader recalled the entry, and under it when
 the entry comes back. They are **Forgot**, **Hard**, **Got it** and **Easy**, decided 2026-12-04 for now. They are
@@ -1051,11 +1053,11 @@ All from what the entry already holds, with no AI. Each is built.
   definitions, or the first line of the reader's own, from the same book, of the same part of speech where there are
   enough, each with its own entry's words taken out, as a Reverse card's front has. No two read the same. Borrowing
   from other books waits for the design across books. The order is the same each time the card is drawn, and changes
-  after each Choice card the entry answers. The reader selects one, and Orbis marks it right or wrong, the right one in
-  green and a wrong pick in red, with a line saying which. Then the definitions and the four answers, as on any card.
-  **Got it** is in the accent and focused after a right pick, and **Forgot** after a wrong one. The keys 1 to 4 pick,
-  then answer. Its front has **Skip** and no **Show answer**, since a pick turns it. If its meanings read too alike
-  to make four, it is a **Meaning** card that time.
+  after each Choice card the entry answers. The reader selects one, and Orbis marks it right or wrong, the right one
+  in green and a wrong pick in red, with a line saying which. Then the definitions and the four answers, as on any
+  card. **Got it** is in the accent and focused after a right pick, and **Forgot** after a wrong one. The keys 1 to 4
+  pick, then answer. Its front has **Skip** and no **Show answer**, since a pick turns it. If its meanings read too
+  alike to make four, it is a **Meaning** card that time.
 - **Hidden words**, decided and built 2026-12-05 (`hidden-words.ts`). A second card for a passage, after **Passage
   recall**. In the editor, under the passage, **Words to hide** shows its words, and a tap hides or shows one. From
   the keyboard the words are one Tab stop, the arrow keys move between them, and Space or Enter hides or shows one.

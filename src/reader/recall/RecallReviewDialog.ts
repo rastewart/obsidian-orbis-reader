@@ -1,6 +1,7 @@
 // A review of a book's recall list. A start page chooses what to review, **Due today**, **All entries** or the
 // entries the reader selects in **Select entries**. Then one card at a time, its front, then its back once turned,
-// answered **Forgot**, **Hard**, **Got it** or **Easy**, or skipped. The start page comes back at the end, so another review can follow.
+// answered **Forgot**, **Hard**, **Got it** or **Easy**, or skipped. The start page comes back at the end, so another
+// review can follow.
 //
 // A dialog over the book, as the entry view is. Nothing in it leaves for the book: **Show in context** shows the
 // paragraph over the card. Closing it keeps what was answered. See docs/design/look-up-recall-list.md, Reviewing when
@@ -71,8 +72,8 @@ export interface RecallReviewDeps {
    */
   save(answers: RecallReview[]): void;
   /** The ids of the entries last selected in **Select entries** for this book, on this device, and keeping them. */
-  chosen(): readonly string[];
-  setChosen(ids: readonly string[]): void;
+  lastSelected(): readonly string[];
+  setLastSelected(ids: readonly string[]): void;
   /** The book's paragraph around an entry, for **Show in context**. Null when it cannot be read. */
   context(cfi: string): Promise<EntryContext | null>;
   /** The sets the reader saved for this book, in the order they were made, each a choice on the start page. */
@@ -262,7 +263,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       });
       edit.addEventListener('click', () => paintChoose({ set }));
     }
-    buttons.push(choice(choices, t('recall.start_choose'), t('recall.start_choose_detail'), () => paintChoose()));
+    buttons.push(choice(choices, t('recall.start_select'), t('recall.start_select_detail'), () => paintChoose()));
     startChoices = buttons;
     // Tab moves the selection too, so Enter always starts the choice that is ringed.
     buttons.forEach((b, i) => b.addEventListener('focus', () => markChoice(i)));
@@ -316,7 +317,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
     reviewing = false;
     clear();
     const ids = new Set(reviewable.map((e) => e.id));
-    const startWith = editing?.set?.entryIds ?? (editing?.checked ? [...editing.checked] : deps.chosen());
+    const startWith = editing?.set?.entryIds ?? (editing?.checked ? [...editing.checked] : deps.lastSelected());
     const checked = new Set(startWith.filter((id) => ids.has(id)));
     let nameInput: HTMLInputElement | null = null;
     let nameHint: HTMLElement | null = null;
@@ -377,9 +378,9 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       else checked.clear();
       update();
     };
-    const selectAll = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.choose_all') });
+    const selectAll = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.select_all') });
     selectAll.addEventListener('click', () => setAll(true));
-    const selectNone = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.choose_none') });
+    const selectNone = bar.createEl('button', { cls: 'orbis-recall-link', text: t('recall.select_none') });
     selectNone.addEventListener('click', () => setAll(false));
 
     let busy = false;
@@ -451,10 +452,10 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
           onClick: () => paintChoose({ checked: new Set(checked) }),
         });
     const start = actionButton(footer, {
-      label: t('recall.choose_start'),
+      label: t('recall.select_start'),
       cta: !editing,
       onClick: () => {
-        deps.setChosen([...checked]);
+        deps.setLastSelected([...checked]);
         begin(
           inDueOrder(
             reviewable.filter((e) => checked.has(e.id)),
@@ -465,7 +466,7 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       },
     });
     function update(): void {
-      count.setText(t('recall.choose_count', { n: String(checked.size), total: String(ids.size) }));
+      count.setText(t('recall.select_count', { n: String(checked.size), total: String(ids.size) }));
       start.disabled = checked.size === 0;
       keepButton.disabled = checked.size === 0;
     }

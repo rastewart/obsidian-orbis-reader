@@ -3,7 +3,8 @@
 //
 // What a tap on an entry in the book opens, and what an entry already in the list opens from Look-up, the Recall
 // button and the Recall list tab. Read-only, as the note view is, so a click outside closes it: there is nothing in it
-// to lose. Changes are made in the entry editor, which Edit opens. See docs/design/look-up-recall-list.md, The entry view.
+// to lose. Changes are made in the entry editor, which Edit opens. See docs/design/look-up-recall-list.md, The entry
+// view.
 
 import { Notice } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';

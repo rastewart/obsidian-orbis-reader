@@ -810,7 +810,7 @@ export const recallTests: E2eTest[] = [
       expect(
         question.includes('Passage recall') &&
           question.includes('Not reviewed yet') &&
-          question.includes('Reviewed daily') &&
+          question.includes('Shown daily') &&
           question.includes('What did Esker paint?') &&
           !question.some((l) => l.startsWith('In Marrowgate the kitchen')),
         `the first card showed ${JSON.stringify(question)}`
@@ -895,10 +895,8 @@ export const recallTests: E2eTest[] = [
       const rows = await page.run(chooseRows, 'weathered');
       expect(
         rows.length === 2 &&
-          rows.includes('weathered · Due tomorrow · Fill in the blank · Last reviewed today · Reviewed daily') &&
-          rows.some((r) =>
-            r.endsWith(' · Due in 2 days · Passage recall · Last reviewed today · Reviewed every 2 days')
-          ),
+          rows.includes('weathered · Due tomorrow · Fill in the blank · Last reviewed today · Shown daily') &&
+          rows.some((r) => r.endsWith(' · Due in 2 days · Passage recall · Last reviewed today · Shown every 2 days')),
         `the Select entries list showed ${JSON.stringify(rows)}`
       );
       expect(await page.run(pressInDialog, 'Start'), 'no Start in the Select entries list');

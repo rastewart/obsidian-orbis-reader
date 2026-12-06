@@ -7,7 +7,7 @@ import { t } from '../../i18n';
 import type { RecallStatus } from '../../recall/schedule';
 
 /**
- * The card's status, a line each: *Last reviewed 2 days ago*, then *Reviewed every 4 days*. The box is not named.
+ * The card's status, a line each: *Last reviewed 2 days ago*, then *Shown every 4 days*. The box is not named.
  */
 export function statusLines(status: RecallStatus): [string, string] {
   const ago = status.lastDaysAgo;
