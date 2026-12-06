@@ -143,6 +143,12 @@ and the editor's text boxes and checkboxes are in the way of that. `RecallEntryV
 - **It closes on a click outside**, as the note view does, since there is nothing in it to lose. A tap on the book
   closes it. On a phone or tablet it ends above the bottom fifth of the screen, however long the entry is, so there is
   always book below it to tap. A long entry scrolls inside it.
+- **A word's definitions scroll on their own**, decided with the reader 2026-12-06, once they pass about a third of the
+  screen. Webster's runs to a page for a common word such as *lantern*, and Saved from, Go to and Find all were below
+  the bottom of the view. Every dictionary's senses and the reader's own definition scroll together, so Saved from and
+  Go to stay in sight under them. On a phone, the count and Find all can still be a short scroll below. Capping the
+  Saved from sentence as well was considered and not done, since a sentence can run to several lines. The definitions
+  are bare, with no box around them, as the rest of the view is.
 - **What the card will show, in the order the editor has it.** A word or phrase: the entry, then **Definition**, the
   senses kept under the dictionary each came from and then the reader's own, under **Your definition** when there are
   senses above it. A passage: **Question**, then the **Passage** in the page's colors with the accent bar the book

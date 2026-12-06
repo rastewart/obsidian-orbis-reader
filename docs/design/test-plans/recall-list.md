@@ -57,7 +57,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 ---
 ## The entry view
 
-- [ ] `each` On the tab, select **Open entry** (the info icon) on the **lantern** row. The view is titled **Recall entry**. It shows the definitions, then **Saved from** with the chapter, the page and **Go to**, then **Appears N times in this book** with **Find all**, then **Edit** and **Delete**.
+- [ ] `each` On the tab, select **Open entry** (the info icon) on the **lantern** row. The view is titled **Recall entry**. It shows the definitions, then **Saved from** with the chapter, the page and **Go to**, then **Appears N times in this book** with **Find all**, then **Edit** and **Delete**. The definitions from both dictionaries, Webster's and WordNet's, scroll together in their own box, with **Saved from** and **Go to** in sight below it.
 
 - [ ] `each` Select outside the view. It closes. Open it again and select **Go to**. The view closes, and the book shows the sentence that **lantern** was saved from.
 

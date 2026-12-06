@@ -127,8 +127,10 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     else missing(answer, t('recall.needs_answer'), edit);
   } else {
     box.createDiv({ cls: 'orbis-recall-entry-text', text: entry.text });
-    // The definitions kept, under the dictionary each came from, then the reader's own.
-    const def = field(box, t('recall.field_definition')).wrap;
+    // The definitions kept, under the dictionary each came from, then the reader's own. They scroll together on their
+    // own, so a long dictionary entry (Webster's runs to a page for a common word) leaves Saved from and Go to in sight
+    // below it. On a phone, the count and Find all can still be a short scroll below.
+    const def = field(box, t('recall.field_definition')).wrap.createDiv({ cls: 'orbis-recall-view-defs' });
     drawDefinitions(def, entry, (id) => deps.dictionaryLabel(id));
     if (!entry.senses.length && !entry.notes) missing(def, t('recall.needs_definition'), edit);
     // A word saved with a question before words stopped being given one.

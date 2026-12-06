@@ -74,7 +74,7 @@ The entry is listed at your current page. If the word or phrase is already in th
 
 ### The entry view
 
-To open an entry, select **Open entry** on its row in the Recall list tab. You can also select **Recall entry** in the Look-up dialog, or select the entry in the book when entries are shown in it. The entry view shows what its cards will show.
+To open an entry, select **Open entry** on its row in the Recall list tab. You can also select **Recall entry** in the Look-up dialog, or select the entry in the book when entries are shown in it. The entry view shows what its cards will show. A long list of definitions scrolls on its own, so **Saved from** stays in sight below it.
 
 | Item | What it does |
 |---|---|

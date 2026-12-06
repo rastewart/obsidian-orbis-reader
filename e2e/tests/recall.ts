@@ -210,6 +210,36 @@ function anotherDevicesWord(): string {
   return JSON.stringify({ version: 1, device, records: [record] });
 }
 
+/** A word with a dictionary entry as long as Webster's gives a common word, as another device would have written it. */
+function anotherDevicesLongWord(): string {
+  const device = 'e2elong';
+  const sense = (n: number) => ({
+    dictionary: 'webster1913',
+    text: `${n}. Something inclosing a light, and protecting it from wind, rain, etc.; sometimes portable, as a closed vessel or case of horn, perforated tin, glass, oiled paper, or other material, having a lamp or candle within.`,
+  });
+  const item = {
+    id: 'e2e-lantern',
+    text: 'lantern',
+    kind: 'term',
+    source: {
+      cfiRange: 'epubcfi(/6/4!/4/8,/1:49,/1:56)',
+      selectedText: 'lantern',
+      sentence: 'Nobody in Marrowgate could say why the weathered lantern had been left so distant.',
+    },
+    senses: Array.from({ length: 12 }, (_, i) => sense(i + 1)),
+    createdAt: 1,
+  };
+  const record = {
+    id: item.id,
+    type: 'recall',
+    device,
+    version: { clock: 0, at: '2026-12-01T00:00:00.000Z' },
+    deleted: false,
+    item,
+  };
+  return JSON.stringify({ version: 1, device, records: [record] });
+}
+
 /** Deletes every recall file of the book whose names start `prefix`, so a test starts from the entries it seeds. */
 async function clearRecall(folder: string, prefix: string): Promise<void> {
   const adapter = (
@@ -1137,6 +1167,47 @@ export const recallTests: E2eTest[] = [
       await page.run(closeEveryTab);
       const found = await page.run(indexed, 'fixtures/!orbis-data', 'annotation-workhorse.epub', 5000);
       expect(found['w:marrowgate'] === count, `the index file held ${JSON.stringify(found)}, the tab said ${count}`);
+    },
+  },
+  {
+    name: 'a long dictionary entry scrolls inside the entry view, leaving Go to and its buttons in sight',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(seed, folder, `${folder}/annotation-workhorse.epub.recall.e2elong.json`, anotherDevicesLongWord());
+      await page.run(openBook, BOOK, 20000);
+      await dismissDialogs(page);
+      await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+      await page.run(navigatorTabLines, 'recall', 'lantern', 5000);
+      expect(await page.run(openRow, 'lantern'), 'no lantern row to open');
+      await page.run(popupShown, 3000);
+      await sleep(200);
+      // The definitions scroll on their own. Go to, below them, is inside what the view shows without scrolling it,
+      // and so are Edit and Delete.
+      const layout = await page.run(() => {
+        const popup = [...document.querySelectorAll<HTMLElement>('.orbis-popup')].pop();
+        const defs = popup?.querySelector<HTMLElement>('.orbis-recall-view-defs');
+        const scroller = popup?.querySelector<HTMLElement>('.orbis-popup-scroll');
+        const buttons = [...(popup?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+        const goTo = buttons.find((b) => b.textContent === 'Go to');
+        const edit = buttons.find((b) => b.textContent === 'Edit');
+        if (!popup || !defs || !scroller || !goTo || !edit) return null;
+        const seen = scroller.getBoundingClientRect();
+        const box = popup.getBoundingClientRect();
+        const at = goTo.getBoundingClientRect();
+        return {
+          defsScroll: defs.scrollHeight > defs.clientHeight + 20,
+          goToSeen: scroller.scrollTop === 0 && at.top >= seen.top && at.bottom <= seen.bottom,
+          editSeen: edit.getBoundingClientRect().bottom <= Math.min(box.bottom, window.innerHeight),
+        };
+      });
+      expect(
+        !!layout && layout.defsScroll && layout.goToSeen && layout.editSeen,
+        `the entry view's layout was ${JSON.stringify(layout)}`
+      );
+      expect(await page.run(closeTopDialog), 'no × on the entry view');
+      await page.run(closeEveryTab);
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
     },
   },
   {

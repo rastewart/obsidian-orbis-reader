@@ -7506,6 +7506,17 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   align-items: flex-start;
   gap: 8px;
 }
+/* The entry view's definitions, every dictionary's and the reader's own, which scroll together once they pass about
+   a third of the screen, so a long dictionary entry leaves Saved from and Go to in sight below it. Bare, as the rest of the view is: it is
+   read, not acted on. The right padding keeps the text clear of the scrollbar. */
+.orbis-recall-view-defs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(22em, 36vh);
+  overflow-y: auto;
+  padding-right: 6px;
+}
 .orbis-recall-sense input {
   margin-top: 3px;
   flex: none;
