@@ -180,8 +180,9 @@ A dialog made with `createOrbisPopup`, as the note editor is. On a phone it fill
 Save fixed at the bottom while the fields scroll, as the export dialogs do. It does not put the cursor in a field
 there, so the keyboard stays down and as much of the dialog as possible shows. The reader taps a field to change it.
 On a computer the cursor starts in a passage's question, or in a word's own definition when no dictionary gave one.
-On a computer it is 680px wide, or 90% of the window when that is less, decided with the reader 2026-12-06. At the
-view's 480px, a long dictionary entry, each sense beside its checkbox, made a tall, narrow column.
+On a computer it is 680px wide, or 90% of the window when that is less, decided with the reader 2026-12-06. At 480px,
+a long dictionary entry, each sense beside its checkbox, made a tall, narrow column. The view is as wide, decided the
+same day, so Edit puts the editor in the view's place without the dialog changing size.
 A line under the title says what review does with the
 entry, so each field explains itself without a description of its own:
 

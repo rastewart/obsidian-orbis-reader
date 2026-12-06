@@ -96,8 +96,8 @@ export function openRecallEntryEditor(
     title: t('recall.editor_title'),
     icon: RECALL_GLYPH,
     dismissOnOutsideClick: false,
-    // Wider than the view on a computer, as the export dialogs are: a long dictionary entry, each sense beside its
-    // checkbox, made a tall, narrow column at 480px.
+    // Wide on a computer, as the export dialogs are, and as wide as the view it replaces: a long dictionary entry, each
+    // sense beside its checkbox, made a tall, narrow column at 480px.
     desktopWidth: 'min(680px, 90vw)',
     // The whole screen on a phone, as the other dialogs with many fields take it, with a definite height so the
     // footer sits at the bottom rather than under the last field.

@@ -69,7 +69,9 @@ export function openRecallEntryView(host: RecallViewHost, deps: RecallViewDeps, 
     title: t('recall.view_title'),
     icon: RECALL_GLYPH,
     dismissOnOutsideClick: true,
-    desktopWidth: '480px',
+    // The editor's width on a computer, so Edit puts the editor in the same place, and a long dictionary entry is not a
+    // tall, narrow column here either.
+    desktopWidth: 'min(680px, 90vw)',
     // No text field, so no keyboard to leave room for. Most of the height, and most of a tablet's width, as the note
     // view has them. It ends above the bottom fifth of the screen, however long the entry, so a tap on the book below
     // always closes it.
