@@ -7135,8 +7135,9 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   color: var(--text-normal);
   opacity: 1;
 }
+/* Whether a turned Multiple choice card was right, above its meanings. */
 .orbis-recall-choice-said {
-  margin-top: 10px;
+  margin-bottom: 10px;
   font-weight: var(--font-semibold);
 }
 .orbis-recall-choice-said.is-right {

@@ -1762,9 +1762,17 @@ export const recallTests: E2eTest[] = [
       await page.run(keyInDialog, String(wrong + 1));
       const back = await page.run(dialogLinesUntil, '^Next review$', 3000);
       expect(
-        back.includes('Not that one. The right meaning is marked.'),
+        back.includes('Not that one. The correct meaning is marked.'),
         `the turned card showed ${JSON.stringify(back)}`
       );
+      // Said above the meanings, in sight without scrolling past them.
+      const saidFirst = await page.run(
+        () =>
+          document
+            .querySelector('.orbis-popup .orbis-recall-choice-said')
+            ?.nextElementSibling?.classList.contains('orbis-recall-options') === true
+      );
+      expect(saidFirst, 'Not that one was not just above the meanings');
       const marked = await page.run(() =>
         Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup .orbis-recall-option')).map((b) =>
           b.classList.contains('is-right') ? 'right' : b.classList.contains('is-wrong') ? 'wrong' : ''

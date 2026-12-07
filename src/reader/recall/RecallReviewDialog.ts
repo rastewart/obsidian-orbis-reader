@@ -558,11 +558,19 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
 
   /**
    * A **Choice** card's meanings, numbered by the keys that pick them on a computer. Before it is turned, picking one
-   * turns it. Once turned, the right one is marked, and the one picked if it was wrong.
+   * turns it. Once turned, the right one is marked, and the one picked if it was wrong. Whether it was right is said
+   * above the meanings, where it is in sight without scrolling past them.
    */
   const drawOptions = (parent: HTMLElement, current: ReviewCard): void => {
     const choice = current.choice;
     if (!choice) return;
+    if (turned) {
+      const right = current.picked === choice.right;
+      parent.createDiv({
+        cls: right ? 'orbis-recall-choice-said is-right' : 'orbis-recall-choice-said is-wrong',
+        text: right ? t('recall.choice_correct') : t('recall.choice_wrong'),
+      });
+    }
     const list = parent.createDiv({ cls: 'orbis-recall-options' });
     choice.options.forEach((text, i) => {
       const btn = list.createEl('button', { cls: 'orbis-recall-option', text, attr: { type: 'button' } });
@@ -577,13 +585,6 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
       if (i === choice.right) btn.addClass('is-right');
       else if (i === current.picked) btn.addClass('is-wrong');
     });
-    if (turned) {
-      const right = current.picked === choice.right;
-      parent.createDiv({
-        cls: right ? 'orbis-recall-choice-said is-right' : 'orbis-recall-choice-said is-wrong',
-        text: right ? t('recall.choice_right') : t('recall.choice_wrong'),
-      });
-    }
   };
 
   const back = (parent: HTMLElement, current: ReviewCard): void => {

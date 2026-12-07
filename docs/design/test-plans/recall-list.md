@@ -154,7 +154,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Turn off **Definition**, **Fill in the blank** and **Word from definition**. **Multiple choice**'s switch is disabled, and its line reads **At least one card type stays on.** Turn off **Passage recall**. **Hidden words** is locked in the same way.
 
-- [ ] `each` Start **All entries**. A word shows a **Multiple choice** card, with four meanings. Select a wrong one. **Not that one. The right meaning is marked.** shows, the right one in green and yours in red, and **Forgot** is focused. On the next word, select the right meaning. **Right.** shows, and **Got it** is focused.
+- [ ] `each` Start **All entries**. A word shows a **Multiple choice** card, with four meanings. Select a wrong one. **Not that one. The correct meaning is marked.** shows above the meanings, the right one in green and yours in red, and **Forgot** is focused. On the next word, select the right meaning. **Correct.** shows above the meanings, and **Got it** is focused.
 
 - [ ] `each` The Esker passage shows a **Hidden words** card, with **Esker** hidden. Select **Show answer**. The whole passage shows, with **Esker** marked.
 
