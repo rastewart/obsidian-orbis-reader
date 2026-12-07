@@ -7537,9 +7537,14 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   margin-top: 3px;
   flex: none;
 }
-/* A kind of card the entry cannot have yet, Multiple choice short of other definitions: muted, with why under it. */
+/* A kind of card the entry cannot have yet, Multiple choice short of other definitions: muted, with why under it. The
+   checkbox dimmed too, since Obsidian draws a disabled one no differently. */
 .orbis-recall-sense.is-disabled {
   color: var(--text-muted);
+}
+.orbis-recall-sense.is-disabled input {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 /* The Navigator's Recall list tab. Rows are the Saved tab's (`.orbis-saved-item`); these are what it adds. */
 /* How often the entry appears in the book, after its words, quieter than them. */

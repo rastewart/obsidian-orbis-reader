@@ -335,7 +335,9 @@ export function openRecallEntryEditor(
     if (choiceShort) {
       const line = wrap.createEl('label', { cls: 'orbis-recall-sense is-disabled' });
       const cb = line.createEl('input', { type: 'checkbox' });
-      cb.checked = !chosen || chosen.includes('choice');
+      // Unchecked while it cannot be had: checked and disabled read as on but locked. It is checked once it can be, as
+      // an entry that takes every kind does.
+      cb.checked = false;
       cb.disabled = true;
       line.createSpan({ text: t(CARD_NAMES.choice) });
       hintFor(wrap, cb).setText(

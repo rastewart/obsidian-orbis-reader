@@ -1351,11 +1351,17 @@ export const recallTests: E2eTest[] = [
         const input = row?.querySelector('input');
         const hintId = input?.getAttribute('aria-describedby') ?? '';
         return input
-          ? { disabled: input.disabled, hint: (hintId ? document.getElementById(hintId)?.textContent : '') ?? '' }
+          ? {
+              disabled: input.disabled,
+              checked: input.checked,
+              hint: (hintId ? document.getElementById(hintId)?.textContent : '') ?? '',
+            }
           : null;
       });
       expect(
-        choice?.disabled === true && choice.hint === 'Needs definition entries for 3 more words.',
+        choice?.disabled === true &&
+          choice.checked === false &&
+          choice.hint === 'Needs definition entries for 3 more words.',
         `Multiple choice in Cards was ${JSON.stringify(choice)}`
       );
       expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
