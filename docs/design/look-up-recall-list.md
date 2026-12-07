@@ -954,8 +954,8 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
 - **Multiple choice short of other definitions is shown disabled and unchecked** in the editor's **Cards**, decided
   with the reader 2026-12-06. The line under it says how many more it needs, as *Needs definition entries for 2 more
   words.* or *Needs a definition entry for 1 more word.* Its wrong answers are the book's other words with a
-  definition, three of them (`choiceShortBy`). Left out, it read as missing. A line saying the rule was considered,
-  and the count says how far off it is. Unchecked, since checked and disabled read as on but locked, and its checkbox
+  definition, three of them (`choiceShortBy`). Left out, it read as missing. A line says the rule was considered, and
+  the count says how far off it is. Unchecked, since checked and disabled read as on but locked, and its checkbox
   dimmed, as Obsidian draws a disabled one no differently.
 - **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
   question nor words hidden is.
