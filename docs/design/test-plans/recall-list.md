@@ -126,7 +126,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `desktop` Close the dialog. Run **Review this book's recall list** from the command palette. It opens the same start page.
 
-- [ ] `each` At the left of the dialog's footer is **Shuffle all the cards**, unchecked. Start **All entries** twice, closing the dialog between. The entries never reviewed come first both times, in a different order. Check **Shuffle all the cards** and start **All entries**. The entries come in any order. Uncheck it.
+- [ ] `each` At the left of the dialog's footer is **Shuffle all the cards**, unchecked. Start **All entries**, close the dialog and start **All entries** again. The entries never reviewed come first both times, usually in a different order. Check **Shuffle all the cards** and start **All entries**. The entries come in any order. Uncheck it.
 
 ---
 ## Cards and answers

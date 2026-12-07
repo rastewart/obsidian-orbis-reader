@@ -952,11 +952,11 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
   a kind turned on later reaches an entry never narrowed. Kinds the settings have turned off, which the editor does not
   show, keep what the entry had, so turning one back on finds the entry's choice.
 - **Multiple choice short of other definitions is shown disabled and unchecked** in the editor's **Cards**, decided
-  with the reader 2026-12-06, with how many more it needs under it: *Needs definition entries for 2 more words.*, or
-  *Needs a definition entry for 1 more word.* Its wrong answers are the book's other words with a definition, three of
-  them (`choiceShortBy`). Left out, it read as missing. A line saying the rule was considered, and the count says how
-  far off it is. Unchecked, since checked and disabled read as on but locked, and its checkbox dimmed, as Obsidian
-  draws a disabled one no differently.
+  with the reader 2026-12-06. The line under it says how many more it needs, as *Needs definition entries for 2 more
+  words.* or *Needs a definition entry for 1 more word.* Its wrong answers are the book's other words with a
+  definition, three of them (`choiceShortBy`). Left out, it read as missing. A line saying the rule was considered,
+  and the count says how far off it is. Unchecked, since checked and disabled read as on but locked, and its checkbox
+  dimmed, as Obsidian draws a disabled one no differently.
 - **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
   question nor words hidden is.
 - **The start page always offers all three choices**, **Due today**, **All entries** and **Select entries**, and every
@@ -998,11 +998,11 @@ recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not 
   Repetition plugin order them. The keys 1 to 4 follow it, so a reader used to any of those finds them where their
   hands expect. **Got it** is the one in the accent color and focused, since it is the usual answer.
 - **Show in context is under the card once it is turned**, as a quiet link, since it is about the card and not an
-  answer to it. On a Choice card, once a meaning is picked. Only once turned, decided with the reader 2026-12-06: on
-  the front it gave most cards' answers away, the word marked for Fill in the blank and Word from definition, the
+  answer to it. On a Choice card, once a meaning is picked. Only once turned, decided with the reader 2026-12-06, since
+  on the front it gave most cards' answers away, the word marked for Fill in the blank and Word from definition, the
   passage for Passage recall and Hidden words. The reader grades their own answer, but a review only helps after
   trying to recall, and the link under the question made a look too easy. Decided 2026-12-05, in place of **Show in
-  book**, which went to the book and so ended the review: the reader found it an exit. It opens a dialog over the card
+  book**, which went to the book and so ended the review. The reader found it an exit. It opens a dialog over the card
   with the book's paragraph around the entry, its words in the accent, in the page's colors as the link preview's text
   is. The paragraph is read from its chapter as a document of its own (`entry-context.ts`), so it is found whichever
   chapter is on screen, and is cut about 600 characters each side of the words. Until it is read, and if it cannot be,
@@ -1094,15 +1094,15 @@ All from what the entry already holds, with no AI. Each is built.
   is now, as a book's reading record has it. Following is the field's absence, so a later change to the setting
   reaches the entry. Either choice is kept as `blankFrom`. *You chose* covers the sentence the entry was saved from,
   chosen by selecting the word there, and the ones added with **Add**. **Furthest** is the place in the book, not the
-  order they were added in. A toggle, **Earlier sentences from the book**, came first the same day, and *earlier* did
-  not say earlier than what. A dropdown names both choices, and **Follow the vault setting** shows which entries
-  follow it.
+  order in which they were added. A toggle, **Earlier sentences from the book**, came first the same day, and
+  *earlier* did not say earlier than what. A dropdown names both choices, and **Follow the vault setting** shows which
+  entries follow it.
 - **No choice on the review's start page**, decided with the reader 2026-12-06. **Fill in the blank can use sentences
   you may not have read yet**, a checkbox there for each book, let the search's sentences come from anywhere in the
-  book. Where a card's sentences came from was hard to follow: some the reader picked, some found, and how far the
-  finding reached set on a page about starting a review. Now every sentence on a card is one the reader picked or one
-  before the furthest of them, which they have read. A value it saved in the book's `recallSettings` record is left
-  there and not read.
+  book. Where a card's sentences came from was hard to follow. The reader picked some and the search found others,
+  and how far it reached was set on a page about starting a review. Now every sentence on a card is one the reader
+  picked or one before the furthest of them, which they have read. A value it saved in the book's `recallSettings`
+  record is left there and not read.
 - **Why not how far the reader has read.** Orbis does not keep the furthest point reached, and the current place
   jumps with searches and links. Keeping, for each entry, the sentences that were on screen was considered: it would
   count pages reached through search results, and miss an entry added near the start of a book read well past it.
