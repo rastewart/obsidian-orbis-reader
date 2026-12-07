@@ -87,6 +87,15 @@ function canMake(entry: RecallEntry, card: RecallCard, rules: CardRules): boolea
 }
 
 /**
+ * How many more of the book's other words or phrases need a definition before the entry can have a **Choice** card,
+ * which takes its wrong answers from them. 0 when it has enough, and for a passage or a question and answer.
+ */
+export function choiceShortBy(entry: RecallEntry, rules: CardRules): number {
+  if (entry.kind !== 'term') return 0;
+  return Math.max(0, CHOICE_OTHERS - choiceOthers(entry, rules.entries ?? []).length);
+}
+
+/**
  * The kinds of card the reader can choose between for this entry in the editor: those the settings allow, of the
  * ones its kind takes turns with, that it can make. For a word or phrase, **Fill in the blank** only when a sentence
  * makes one. For a passage, **Passage recall** when it has a question, and **Hidden words** when words are hidden.

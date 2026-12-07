@@ -1302,7 +1302,7 @@ export const recallTests: E2eTest[] = [
     },
   },
   {
-    name: "the editor lists the sentences added in the book's order, each chapter named once above its own",
+    name: "the editor lists the sentences added in the book's order, each chapter named once above its own, and a Multiple choice it cannot have yet",
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
@@ -1341,6 +1341,22 @@ export const recallTests: E2eTest[] = [
           listed[3] === chapters[1] &&
           listed[4] === 'Second chapter, the lantern again.',
         `the editor listed ${JSON.stringify(listed)}`
+      );
+      // The only word in the book, so Cards shows Multiple choice disabled, with how many more definitions it needs.
+      const choice = await page.run(() => {
+        const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+        const row = Array.from(popups[popups.length - 1]?.querySelectorAll('label.orbis-recall-sense') ?? []).find(
+          (l) => (l.textContent ?? '').trim() === 'Multiple choice'
+        );
+        const input = row?.querySelector('input');
+        const hintId = input?.getAttribute('aria-describedby') ?? '';
+        return input
+          ? { disabled: input.disabled, hint: (hintId ? document.getElementById(hintId)?.textContent : '') ?? '' }
+          : null;
+      });
+      expect(
+        choice?.disabled === true && choice.hint === 'Needs definition entries for 3 more words.',
+        `Multiple choice in Cards was ${JSON.stringify(choice)}`
       );
       expect(await page.run(pressInDialog, 'Cancel'), 'no Cancel in the editor');
       await page.run(closeEveryTab);

@@ -2668,6 +2668,9 @@ const en = {
   'recall.context_title': 'In context',
   'recall.field_cards': 'Cards',
   'recall.cards_last': 'The last card left stays on.',
+  // Under a disabled Multiple choice in the editor's Cards: its wrong answers come from the book's other words.
+  'recall.choice_needs_one': 'Needs a definition entry for 1 more word.',
+  'recall.choice_needs': 'Needs definition entries for {{n}} more words.',
   'recall.review_done': 'You reviewed {{n}} entries.',
   'recall.review_done_one': 'You reviewed 1 entry.',
   'recall.list_empty':

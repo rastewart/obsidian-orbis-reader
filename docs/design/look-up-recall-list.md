@@ -951,6 +951,11 @@ Decided 2026-12-05. The reader may not like a kind of card, or may want fewer fo
   checked stays on. Saved as `cards` on the entry, the kinds chosen. **Absent means every kind the settings allow**, so
   a kind turned on later reaches an entry never narrowed. Kinds the settings have turned off, which the editor does not
   show, keep what the entry had, so turning one back on finds the entry's choice.
+- **Multiple choice short of other definitions is shown disabled** in the editor's **Cards**, decided with the reader
+  2026-12-06, with how many more it needs under it: *Needs definition entries for 2 more words.*, or *Needs a
+  definition entry for 1 more word.* Its wrong answers are the book's other words with a definition, three of them
+  (`choiceShortBy`). Left out, it read as missing. A line saying the rule was considered, and the count says how far
+  off it is.
 - **An entry whose every kind is turned off has no card**, and is kept but not reviewed, as a passage with neither a
   question nor words hidden is.
 - **The start page always offers all three choices**, **Due today**, **All entries** and **Select entries**, and every

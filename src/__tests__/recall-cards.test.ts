@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   blankOf,
   cardsFor,
+  choiceShortBy,
   choosableCards,
   dueEntries,
   entryCards,
@@ -228,6 +229,24 @@ describe('dueEntries and reviewOrder', () => {
     expect(orders.size).toBeGreaterThan(1);
     expect([...orders].some((o) => o !== 'cba')).toBe(true);
     for (const order of orders) expect([...order].sort().join('')).toBe('abc');
+  });
+});
+
+describe('choiceShortBy', () => {
+  const words = ['one', 'two', 'three', 'four'].map((w) => word(w, `A ${w} here, and more words after it.`));
+
+  it('counts the other words with a definition a Choice card still needs, down to none', () => {
+    const [first] = words;
+    expect(choiceShortBy(first, { allowed: () => true, entries: [first] })).toBe(3);
+    expect(choiceShortBy(first, { allowed: () => true, entries: words.slice(0, 3) })).toBe(1);
+    expect(choiceShortBy(first, { allowed: () => true, entries: words })).toBe(0);
+  });
+
+  it('leaves out other words without a definition, and asks nothing of a passage', () => {
+    const [first] = words;
+    const bare = word('bare', 'A bare word here, and more words after it.', { senses: [] });
+    expect(choiceShortBy(first, { allowed: () => true, entries: [first, bare, words[1]] })).toBe(2);
+    expect(choiceShortBy(passage('Why?'), { allowed: () => true, entries: words })).toBe(0);
   });
 });
 

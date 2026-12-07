@@ -74,7 +74,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Open **lantern** and select **Edit**. **Definition** lists each dictionary's senses with a checkbox, all checked. Uncheck every sense. With **Your definition** empty, **Check or write a definition to review this entry.** shows. Check the first sense again.
 
-- [ ] `once` Under **Saved from**, **Other sentences for Fill in the blank** lists the Kettleby sentence under the first chapter's name, then the second chapter's name with its sentence under it, each with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank** and **Word from definition**, all checked. **Multiple choice** is not listed yet, since it needs three other words or phrases with a definition, and the book has two. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
+- [ ] `once` Under **Saved from**, **Other sentences for Fill in the blank** lists the Kettleby sentence under the first chapter's name, then the second chapter's name with its sentence under it, each with **Remove this sentence**. **Cards** lists **Definition**, **Fill in the blank** and **Word from definition**, all checked. **Multiple choice** is listed but disabled, with **Needs a definition entry for 1 more word.** under it, since the book has two other words with a definition. Uncheck all but one. The last one's checkbox is disabled, and **The last card left stays on.** shows under them. Check them all again and select **Save**.
 
 - [ ] `once` Open **lantern** and select **Edit**. Under the Kettleby sentence, **Sentences for Fill in the blank** shows **Follow the vault setting**, with **Vault setting: any sentence up to the furthest you chose.** under it. Select **Only sentences you chose** and **Save**. Open the editor again. It still shows **Only sentences you chose**. Select **Follow the vault setting** and **Save**.
 
@@ -89,7 +89,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` Turn a few pages, then select **New entry** on the tab. **New recall entry** opens with **Word or phrase** selected. Type *brindle* and select **Look up**. Its definitions show, each with a checkbox. Select **Save**. The tab lists **brindle** under the chapter of the page you are on.
 
-- [ ] `once` Open **lantern** and select **Edit**. **Cards** now also lists **Multiple choice**, checked, since **Oakhallow**, **windswept** and **brindle** have definitions. Select **Cancel**.
+- [ ] `once` Open **lantern** and select **Edit**. **Multiple choice** under **Cards** can now be checked and unchecked, and the line under it is gone, since **Oakhallow**, **windswept** and **brindle** have definitions. Select **Cancel**.
 
 - [ ] `once` Select **New entry**, then **Question and answer**. Type *Who mended the lantern?* as the **Question** and *Tobin* as the **Answer**, and select **Save**. A **Questions and answers** section shows, with the question and its answer under it.
 

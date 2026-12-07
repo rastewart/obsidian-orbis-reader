@@ -9,7 +9,7 @@ import { Platform } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import { addedSentences, asBlankFrom } from '../../recall/blank-sentences';
-import { type CardRules, choosableCards, entryCards } from '../../recall/cards';
+import { type CardRules, choiceShortBy, choosableCards, entryCards } from '../../recall/cards';
 import { hiddenIndexes, passageWords } from '../../recall/hidden-words';
 import type { BlankFrom, RecallCard, RecallEntry, RecallSense } from '../../recall/recall-entry';
 import { CHOOSABLE_CARDS } from '../../recall/recall-settings';
@@ -307,7 +307,10 @@ export function openRecallEntryEditor(
   const chosen = entryCards(entry);
   const cardsChecked = new Set(shown.filter((c) => !chosen || chosen.includes(c)));
   if (!cardsChecked.size) for (const c of shown) cardsChecked.add(c);
-  if (shown.length > 1) {
+  // Multiple choice, allowed by the settings but short of the book's other words with a definition, which give it its
+  // wrong answers: shown disabled, with how many more it needs, so its absence is explained.
+  const choiceShort = deps.rules.allowed('choice') ? choiceShortBy(entry, deps.rules) : 0;
+  if (shown.length + (choiceShort ? 1 : 0) > 1) {
     const wrap = field(box, t('recall.field_cards')).wrap;
     const inputs = new Map<RecallCard, HTMLInputElement>();
     const lastHint = wrap.createDiv({ cls: 'orbis-recall-hint' });
@@ -328,6 +331,16 @@ export function openRecallEntryEditor(
       });
       inputs.set(card, cb);
       line.createSpan({ text: t(CARD_NAMES[card]) });
+    }
+    if (choiceShort) {
+      const line = wrap.createEl('label', { cls: 'orbis-recall-sense is-disabled' });
+      const cb = line.createEl('input', { type: 'checkbox' });
+      cb.checked = !chosen || chosen.includes('choice');
+      cb.disabled = true;
+      line.createSpan({ text: t(CARD_NAMES.choice) });
+      hintFor(wrap, cb).setText(
+        choiceShort === 1 ? t('recall.choice_needs_one') : t('recall.choice_needs', { n: String(choiceShort) })
+      );
     }
     wrap.appendChild(lastHint);
     lock();

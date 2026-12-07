@@ -7537,6 +7537,10 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   margin-top: 3px;
   flex: none;
 }
+/* A kind of card the entry cannot have yet, Multiple choice short of other definitions: muted, with why under it. */
+.orbis-recall-sense.is-disabled {
+  color: var(--text-muted);
+}
 /* The Navigator's Recall list tab. Rows are the Saved tab's (`.orbis-saved-item`); these are what it adds. */
 /* How often the entry appears in the book, after its words, quieter than them. */
 .orbis-recall-times {
