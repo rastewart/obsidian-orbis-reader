@@ -2230,11 +2230,12 @@ export const recallTests: E2eTest[] = [
           `with Hidden words back on, Passage recall was ${JSON.stringify(freed)}`
         );
       } finally {
-        // Closed whether the test passed or not, so the next tests' dialogs open in the book's window.
+        // Closed whether the test passed or not, so the next tests' dialogs open in the book's window, and every card
+        // type back on, so the next tests' reviews have them all.
         await page.run(closeSettings);
+        await page.run(setRecallSettings, []);
       }
       await dismissDialogs(page);
-      await page.run(setRecallSettings, []);
     },
   },
 ];
