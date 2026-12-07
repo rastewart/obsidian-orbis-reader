@@ -435,6 +435,15 @@ async function setRecallSettings(cards: unknown[]): Promise<void> {
 }
 
 /**
+ * Closes Obsidian's settings. `dismissDialogs` cannot, since on a computer they are a window of their own, and Escape
+ * goes to the book's. Left open, that window keeps the focus, so the dialogs and notices of the tests after it open
+ * there, where they look for none.
+ */
+function closeSettings(): void {
+  (window as unknown as { app: { setting: { close(): void } } }).app.setting.close();
+}
+
+/**
  * Opens Obsidian's settings at Orbis's Recall list page, by its row on Orbis's tab. False if there was no row. On a
  * computer the settings are a window of their own, so they are looked for in the document Orbis's tab is drawn in.
  */
@@ -2199,26 +2208,31 @@ export const recallTests: E2eTest[] = [
     name: 'card types turned back on elsewhere unlock the open Recall list settings page',
     run: async ({ page }) => {
       await page.run(setRecallSettings, []);
-      expect(await page.run(openRecallSettings), 'no Recall list row on the Orbis settings tab');
-      // Hidden words turned off on this page, which locks Passage recall as the group's last card type on.
-      await page.run(setSettingLive, 'recallCards.hidden', false);
-      await sleep(300);
-      const locked = await page.run(settingsRow, 'Passage recall');
-      expect(
-        !!locked && locked.on && locked.locked && locked.desc === 'At least one card type stays on.',
-        `with Hidden words off, Passage recall was ${JSON.stringify(locked)}`
-      );
-      // Hidden words back on, as another device would turn it: Passage recall unlocks without the page being opened
-      // again, and says what it is.
-      await page.run(recallCardsArrive, []);
-      await sleep(300);
-      const hidden = await page.run(settingsRow, 'Hidden words');
-      const freed = await page.run(settingsRow, 'Passage recall');
-      expect(!!hidden && hidden.on, `Hidden words was ${JSON.stringify(hidden)}`);
-      expect(
-        !!freed && freed.on && !freed.locked && freed.desc !== 'At least one card type stays on.',
-        `with Hidden words back on, Passage recall was ${JSON.stringify(freed)}`
-      );
+      try {
+        expect(await page.run(openRecallSettings), 'no Recall list row on the Orbis settings tab');
+        // Hidden words turned off on this page, which locks Passage recall as the group's last card type on.
+        await page.run(setSettingLive, 'recallCards.hidden', false);
+        await sleep(300);
+        const locked = await page.run(settingsRow, 'Passage recall');
+        expect(
+          !!locked && locked.on && locked.locked && locked.desc === 'At least one card type stays on.',
+          `with Hidden words off, Passage recall was ${JSON.stringify(locked)}`
+        );
+        // Hidden words back on, as another device would turn it: Passage recall unlocks without the page being opened
+        // again, and says what it is.
+        await page.run(recallCardsArrive, []);
+        await sleep(300);
+        const hidden = await page.run(settingsRow, 'Hidden words');
+        const freed = await page.run(settingsRow, 'Passage recall');
+        expect(!!hidden && hidden.on, `Hidden words was ${JSON.stringify(hidden)}`);
+        expect(
+          !!freed && freed.on && !freed.locked && freed.desc !== 'At least one card type stays on.',
+          `with Hidden words back on, Passage recall was ${JSON.stringify(freed)}`
+        );
+      } finally {
+        // Closed whether the test passed or not, so the next tests' dialogs open in the book's window.
+        await page.run(closeSettings);
+      }
       await dismissDialogs(page);
       await page.run(setRecallSettings, []);
     },
