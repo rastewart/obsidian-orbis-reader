@@ -11,6 +11,7 @@ import {
   popupShown,
   runCommand,
   setDisplay,
+  setSettingLive,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
@@ -431,6 +432,66 @@ async function setRecallSettings(cards: unknown[]): Promise<void> {
   const plugin = app.plugins.plugins['orbis-reader'];
   plugin.settings.recallCards = cards;
   await plugin.saveSettings();
+}
+
+/**
+ * Opens Obsidian's settings at Orbis's Recall list page, by its row on Orbis's tab. False if there was no row. On a
+ * computer the settings are a window of their own, so they are looked for in the document Orbis's tab is drawn in.
+ */
+async function openRecallSettings(): Promise<boolean> {
+  const app = (
+    window as unknown as {
+      app: { setting: { open(): void; openTabById(id: string): void; activeTab?: { containerEl?: HTMLElement } } };
+    }
+  ).app;
+  app.setting.open();
+  app.setting.openTabById('orbis-reader');
+  await new Promise((r) => setTimeout(r, 500));
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
+  const row = [...(doc?.querySelectorAll<HTMLElement>('.setting-item') ?? [])].find(
+    (el) => el.querySelector('.setting-item-name')?.textContent === 'Recall list'
+  );
+  if (!row) return false;
+  row.click();
+  await new Promise((r) => setTimeout(r, 300));
+  return true;
+}
+
+/** A row on the open settings page, in the settings' own document, by name: whether its toggle is on and locked, and its description. */
+function settingsRow(name: string): { on: boolean; locked: boolean; desc: string } | null {
+  const app = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app;
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
+  const row = [...(doc?.querySelectorAll<HTMLElement>('.setting-item') ?? [])].find(
+    (el) => el.querySelector('.setting-item-name')?.textContent === name
+  );
+  const toggle = row?.querySelector<HTMLElement>('.checkbox-container');
+  if (!row || !toggle) return null;
+  return {
+    on: toggle.classList.contains('is-enabled'),
+    locked: toggle.classList.contains('is-disabled') || !!toggle.querySelector('input')?.disabled,
+    desc: row.querySelector('.setting-item-description')?.textContent ?? '',
+  };
+}
+
+/**
+ * Writes `recallCards` into `data.json` as another device or a sync tool would, and tells Orbis as Obsidian does when
+ * the file changes under it.
+ */
+async function recallCardsArrive(cards: unknown[]): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        vault: { adapter: { read(p: string): Promise<string>; write(p: string, d: string): Promise<void> } };
+        plugins: { plugins: Record<string, { manifest: { dir: string }; onExternalSettingsChange(): Promise<void> }> };
+      };
+    }
+  ).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  const path = `${plugin.manifest.dir}/data.json`;
+  const data = JSON.parse(await app.vault.adapter.read(path)) as Record<string, unknown>;
+  data.recallCards = cards;
+  await app.vault.adapter.write(path, JSON.stringify(data, null, 2));
+  await plugin.onExternalSettingsChange();
 }
 
 /** The entry editor's Cards, each as its name, with ✓ before those checked, and those named in `toggle` clicked. */
@@ -2132,6 +2193,34 @@ export const recallTests: E2eTest[] = [
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'card types turned back on elsewhere unlock the open Recall list settings page',
+    run: async ({ page }) => {
+      await page.run(setRecallSettings, []);
+      expect(await page.run(openRecallSettings), 'no Recall list row on the Orbis settings tab');
+      // Hidden words turned off on this page, which locks Passage recall as the group's last card type on.
+      await page.run(setSettingLive, 'recallCards.hidden', false);
+      await sleep(300);
+      const locked = await page.run(settingsRow, 'Passage recall');
+      expect(
+        !!locked && locked.on && locked.locked && locked.desc === 'At least one card type stays on.',
+        `with Hidden words off, Passage recall was ${JSON.stringify(locked)}`
+      );
+      // Hidden words back on, as another device would turn it: Passage recall unlocks without the page being opened
+      // again, and says what it is.
+      await page.run(recallCardsArrive, []);
+      await sleep(300);
+      const hidden = await page.run(settingsRow, 'Hidden words');
+      const freed = await page.run(settingsRow, 'Passage recall');
+      expect(!!hidden && hidden.on, `Hidden words was ${JSON.stringify(hidden)}`);
+      expect(
+        !!freed && freed.on && !freed.locked && freed.desc !== 'At least one card type stays on.',
+        `with Hidden words back on, Passage recall was ${JSON.stringify(freed)}`
+      );
+      await dismissDialogs(page);
+      await page.run(setRecallSettings, []);
     },
   },
 ];

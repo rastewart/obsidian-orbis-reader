@@ -205,7 +205,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 
 - [ ] `once` On the Mac, set **Sentences for Fill in the blank** to **Only sentences you chose** in **Settings → Orbis Reader → Recall list**. On Android, the setting shows the same. Set it back. On the Mac, check **Shuffle all the cards** on the start page. On Android, the start page shows it checked. Uncheck it. On the Mac, uncheck **Show recall entries in the book**. On Android, the entries are still shown.
 
-- [ ] `once` On the Mac, turn off **Hidden words** in **Settings → Orbis Reader → Recall list**. On Android, the setting is off too. Turn it back on.
+- [ ] `once` On the Mac, turn off **Hidden words** in **Settings → Orbis Reader → Recall list**. On Android, the setting is off too. Turn it back on there. On the Mac, with the page still open, **Hidden words** turns on and **Passage recall** is no longer locked.
 
 ---
 ## Clean up

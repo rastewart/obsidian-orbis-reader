@@ -706,6 +706,24 @@ export class OrbisSettings extends PluginSettingTab {
     whenDialogsClose(() => rebuildKeepingFocus(this.rebuildRoot(), () => this.redraw()));
   }
 
+  /**
+   * Settings changed on another device, or in `data.json` by a sync tool: redraw if this tab is on screen.
+   *
+   * **Values follow by themselves, but what is built from them does not.** A toggle reads its value when it is
+   * painted, while a row's description and lock are made in `getSettingDefinitions()`. Card types turned back on
+   * elsewhere showed as on here with the group's other toggle still locked, saying it was the last one on.
+   *
+   * **Open and on this tab, by Obsidian's settings object**, which is not public API. The tab's own element is no
+   * guide: a page of definitions is drawn outside it, so it is detached while the page is showing. A settings object
+   * of another shape redraws, since a redraw too many costs a moment and one too few leaves the lock behind.
+   */
+  settingsArrived(): void {
+    const setting = (this.app as unknown as { setting?: { isOpen?: unknown; activeTab?: unknown } }).setting;
+    if (setting && (setting.isOpen === false || (setting.activeTab !== undefined && setting.activeTab !== this)))
+      return;
+    this.renderSettings();
+  }
+
   private redraw(): void {
     const page = this.openPage;
     // No imperative page open means the page asking to redraw is a declarative one, and rebuilding its

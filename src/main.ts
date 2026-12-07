@@ -274,6 +274,8 @@ export default class OrbisReaderPlugin extends Plugin {
   private settingsOnDisk: string | null = null;
   /** Multi-device sync, when the reader has turned it on — see `docs/design/multi-device-sync.md`. */
   sync: SyncManager | null = null;
+  /** The settings tab, told when settings arrive from elsewhere so an open page redraws (`settingsArrived`). */
+  private settingsTab: OrbisSettings | null = null;
   /** Stale-write checks start only once onload is done: migrations legitimately save during load. */
   private settingsGuardArmed = false;
   /** Suppresses re-entrant checks while the prompt is open (saves can queue up behind it). */
@@ -1237,6 +1239,7 @@ export default class OrbisReaderPlugin extends Plugin {
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
         refreshLibraryViews(this);
+        this.settingsTab?.settingsArrived();
       }
     );
   }
@@ -1978,7 +1981,8 @@ export default class OrbisReaderPlugin extends Plugin {
     // `onload` on a phone can be nothing at all.
     this.startSync();
 
-    this.addSettingTab(new OrbisSettings(this.app, this));
+    this.settingsTab = new OrbisSettings(this.app, this);
+    this.addSettingTab(this.settingsTab);
 
     // Orbis's tooltips, as far from their controls as this device's pointer needs — see `tooltip-gap.ts`.
     if (!Platform.isMobile) installTooltipGap(this);
@@ -2080,6 +2084,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.applyBookSourcesEnabled();
     void scanFonts(); // the fonts folder may have moved
     this.refreshViews();
+    this.settingsTab?.settingsArrived();
   }
 
   /**
