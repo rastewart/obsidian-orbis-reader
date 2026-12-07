@@ -1038,6 +1038,10 @@ recorded as `again`, `hard`, `good` and `easy`, as now, so the history does not 
 - **On a computer**, a card in landscape, decided 2026-12-04. Up to about 900 pixels wide rather than 520, and two
   thirds as tall as it is wide, as an index card is, no taller than the window. Taking most of the window's height
   left a short card in a tall, mostly empty dialog.
+- **A long card makes it taller**, decided with the reader 2026-12-06. The landscape height is the least it is. A card
+  with more, as a Webster's definition, grows it up to the window's height, less the space kept above and below, and
+  only then do its front and back scroll. A fixed height had the definitions scrolling in a box with the window's
+  space unused below it.
 - **On a phone**, the whole screen. A review is not closed by a tap outside, so it needs no book showing below it, as
   the entry view does.
 - **The front sits in the middle of the space**, in large type. A word or phrase is about twice the body size. A

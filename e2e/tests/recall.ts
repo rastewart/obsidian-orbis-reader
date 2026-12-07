@@ -1370,7 +1370,7 @@ export const recallTests: E2eTest[] = [
     },
   },
   {
-    name: 'a long dictionary entry scrolls inside the entry view, leaving Go to and its buttons in sight',
+    name: 'a long dictionary entry scrolls inside the entry view, leaving Go to in sight, and makes a review taller',
     run: async ({ page }) => {
       const folder = 'fixtures/!orbis-data';
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
@@ -1406,6 +1406,33 @@ export const recallTests: E2eTest[] = [
         `the entry view's layout was ${JSON.stringify(layout)}`
       );
       expect(await page.run(closeTopDialog), 'no × on the entry view');
+
+      // A review grows with a long card. Its start page is the landscape card's height, and the turned card's long
+      // definitions make it taller, up to the window less the insets, before they scroll.
+      const reviewHeight = () => {
+        const popup = document.querySelector<HTMLElement>('.orbis-recall-review-popup');
+        const probe = document.querySelector<HTMLElement>('.orbis-pin-inset-probe');
+        const inset = probe ? probe.getBoundingClientRect().height : window.innerHeight * 0.08;
+        return {
+          height: popup ? Math.round(popup.getBoundingClientRect().height) : 0,
+          landscape: Math.round(Math.min(600, window.innerWidth * 0.6, window.innerHeight - 2 * inset)),
+          most: Math.round(window.innerHeight - 2 * inset),
+        };
+      };
+      await page.run(forgetChosen, BOOK);
+      expect(await page.run(pressReview), 'no Review button to press');
+      await page.run(dialogLinesUntil, '^All entries$', 5000);
+      const start = await page.run(reviewHeight);
+      expect(Math.abs(start.height - start.landscape) <= 2, `the start page's height was ${JSON.stringify(start)}`);
+      await page.run(pressChoice, 'All entries');
+      expect(await page.run(pressInDialog, 'Show answer'), 'no Show answer');
+      await page.run(dialogLinesUntil, '^Next review$', 3000);
+      const turned = await page.run(reviewHeight);
+      expect(
+        turned.height > turned.landscape + 20 && turned.height <= turned.most + 2,
+        `the turned card's height was ${JSON.stringify(turned)}`
+      );
+      await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
     },

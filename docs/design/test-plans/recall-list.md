@@ -156,6 +156,8 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `each` Start **All entries**. A word shows a **Multiple choice** card, with four meanings. Select a wrong one. **Not that one. The correct meaning is marked.** shows above the meanings, the right one in green and yours in red, and **Forgot** is focused. On the next word, select the right meaning. **Correct.** shows above the meanings, and **Got it** is focused.
 
+- [ ] `once` On a computer, turn **lantern**'s card. The review grows taller than its start page to fit the long definitions, stopping a little short of the window's top and bottom. Only then do the definitions scroll.
+
 - [ ] `each` The Esker passage shows a **Hidden words** card, with **Esker** hidden. Select **Show answer**. The whole passage shows, with **Esker** marked.
 
 - [ ] `once` With **Fill in the blank** off, **Sentences for Fill in the blank** is not shown. Turn every card type back on. It is shown again.

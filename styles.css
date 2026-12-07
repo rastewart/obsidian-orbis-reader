@@ -6934,11 +6934,12 @@ body:not(.is-mobile) .orbis-recording-list.is-hub {
   font-weight: var(--font-semibold);
 }
 
-/* A review, large enough to read a card by. On a computer it is a card in landscape, two thirds as tall as it is wide
-   (the width is `desktopWidth`), and no taller than the window. A long card scrolls between the top line and the
-   answers. A phone's takes the whole screen, from the mobile branch's mobileFillAvailable. */
+/* A review, large enough to read a card by. On a computer it is at least a card in landscape, two thirds as tall as it
+   is wide (the width is `desktopWidth`). A long card makes it taller, up to the window's height less the insets
+   (`.modal.orbis-modal-pinned`), and only then scrolls between the top line and the answers. A phone's takes the
+   whole screen, from the mobile branch's mobileFillAvailable. */
 body:not(.is-mobile) .orbis-recall-review-popup {
-  height: min(600px, 60vw, calc(100vh - var(--orbis-pin-inset) - var(--orbis-pin-bottom)));
+  min-height: min(600px, 60vw, calc(100vh - var(--orbis-pin-inset) - var(--orbis-pin-bottom)));
 }
 .orbis-recall-review {
   display: flex;
@@ -6975,20 +6976,21 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   font-size: var(--font-ui-medium);
   color: var(--text-normal);
 }
-/* The card fills what is left and sits in the middle of it. Its front and its back each scroll on their own, so a long
-   one never pushes the other out of sight: on Word from definition, a long definition kept the word below it out of
-   view. Each is a grid row sized to what it holds, `minmax(0, auto)`, and when they do not fit, the grid shares the
-   space out evenly until a row has all it needs: a short part, as a word, is shown whole, and only a part too long for
-   what is left scrolls. Two long parts take half each. Show in context stays under them. `safe` keeps the top in view
-   if even that is too tall, as on a phone on its side, where the review's own scroll takes over. */
+/* The card is as tall as what it holds, growing the review up to its cap, then fills what is left and sits in the
+   middle of it. Its front and its back each scroll on their own, so a long one never pushes the other out of sight:
+   on Word from definition, a long definition kept the word below it out of view. Each is a grid row sized to what it
+   holds, `minmax(0, auto)`, and when they do not fit, the grid shares the space out evenly until a row has all it
+   needs: a short part, as a word, is shown whole, and only a part too long for what is left scrolls. Two long parts
+   take half each. Show in context stays under them. `safe` keeps the top in view if even that is too tall, as on a
+   phone on its side, where the review's own scroll takes over. */
 .orbis-recall-card {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 .orbis-recall-card-inner {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
