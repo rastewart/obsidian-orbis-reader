@@ -480,6 +480,8 @@ interface RecallEntry {
   hidden?: number[];
   /** Made from scratch, at a page, not from selected words. See "From scratch". */
   own?: true;
+  /** When Export recall list wrote it to a note, so a later export leaves it out. */
+  exportedAt?: number;
   createdAt: number;
 }
 
@@ -1159,28 +1161,64 @@ All from what the entry already holds, with no AI. Each is built.
 ## The Spaced Repetition format
 
 **Orbis stores the recall list and reviews it. The Spaced Repetition plugin's format is for export**, for readers who
-review there. An export copies entries out. It never reads the plugin's reviews back.
+review there. **Export recall list** copies entries out to a note. It never reads the plugin's reviews back. Built
+2026-12-07, decided with the reader that day. The cards are `src/recall/sr-export.ts` and the dialog is
+`RecallExportModal.ts`.
 
-The plugin's card formats, checked against its documentation on 2026-11-30 (which says it is "a bit out of date"):
+The plugin's card formats were checked against its documentation on 2026-11-30 and 2026-12-07. Each entry writes the
+cards it takes turns with (`cardsFor`), under the settings and its own choice:
 
-| An entry with | Written as |
+| Card | Written as |
 |---|---|
-| One short sense | `entry:::meaning`, which makes a card each way. `::` would make one card, entry to meaning |
-| Several senses or notes | The entry, a line holding only `??` (or `?` for one direction), then the senses and notes, one per line |
-| A question | `question::answer`, or the question, a line holding only `?`, then the answer |
-| A sentence that can be a Blank card | The sentence with the selected words in `==` and `==`, a fill-in-the-blank card |
+| **Definition** | The entry, a line holding only `?`, then its definitions |
+| **Word from definition** | Its definitions with the entry's words taken out (`withoutEntry`), `?`, then the entry |
+| **Fill in the blank** | Each sentence the reader chose, the saved one and those added, with the words in `==` and `==` |
+| **Passage recall** | The question, `?`, then the passage |
+| **Hidden words** | The passage with each run of hidden words in `==` and `==` |
+| **Question and answer** | The question, `?`, then the answer |
+| **Multiple choice** | Nothing. The plugin has no such card |
 
-A blank line ends a card in that plugin, so blank lines in notes are dropped. Cards go in a deck by tag, for example
-`#flashcards/orbis`, with one tag per book under it.
+- **Two one-way cards, not the plugin's two-way `??`.** A two-way card would show the definitions with the word in
+  them, which Word from definition hides.
+- **Definitions keep their dictionary's name**, in italics over its senses, as the entry view shows them, so a
+  definition is never shown without its source (see [Look-up](look-up.md#where-attribution-goes-and-where-it-does-not)).
+  The reader's own definition comes last.
+- **Fill in the blank uses only the sentences the reader chose**, not the book's search, whatever the entry's
+  **Sentences for Fill in the blank** says. A card written once is not written again, so one taken from the search
+  would be fixed at whatever the search had found by then. A sentence with the words in it twice is left out: the
+  plugin makes a card for each gap and shows the others, which would give the answer away.
+- **Hidden words is one card for each run** in the plugin, where Orbis hides them all at once.
+- **Nothing in an entry can change how the plugin reads the note.** A blank line ends a card there, so blank lines are
+  dropped. `::` and `==` would start a card or a gap, a line of only `?` or `??` would split one, and a `#` at the
+  start of a line would make a heading or a tag. Each is broken with a zero-width space or escaped.
+- **An entry with no card to write**, such as one with only Multiple choice, is left out, and the dialog says how
+  many.
+
+**A deck for each book.** The plugin puts cards in a deck by tag, `#flashcards` unless the reader changed it there. The
+note starts with the tag from the Recall list settings' **Deck tag** and the book under it, as
+`#flashcards/the-book-title`, then a line linking the book. A tag covers every card after it, so the cards each
+export adds are in the deck too. The plugin's own tag setting is not read: it is another plugin's data.
 
 **The export only adds.** The plugin writes its schedule into the file, as a comment such as
 `<!--SR:!2026-12-14,12,250-->` after each card it has reviewed. Rewriting a card the plugin has reviewed would lose
-that. So an export appends the entries it has not written before and never changes a card already there. Which
-entries have been written is kept in the book's recall files, not as a marker in the note, since a marker could
-show on the card.
+that. So an export appends the entries it has not written before and never changes a card already there.
+
+- **Which entries have been written is `exportedAt` on the entry**, in the book's recall files, so it syncs with the
+  entry. Not a marker in the note, since a marker could show on the card.
+- **A note that is not there gets every entry**, so deleting it starts again. A note that is there gets the entries
+  without `exportedAt`.
+- **An entry edited after it was exported is not changed in the note.** The reader edits the card there.
+- **The dialog says what it will do**: how many entries, into a new note or added to the one there, and how many have
+  no card. **Export** is disabled when there is nothing to add.
 
 **Two schedules for the same entries would confuse.** A reader who reviews in the plugin reviews there. The export's
 dialog says so, and Orbis's own review does not count the plugin's reviews.
+
+**The dialog**, like **Save as PDF** without its Font row: **Save to**, the folder and the note's name, *Book title
+recall list* at first. **Chapters**, the chapters the entries were saved in, when there are two or more. No **Export…**
+out of the vault, since there is no note there to add to and the plugin reads only the vault. A line says when the
+Spaced Repetition plugin is not turned on in the vault, which Obsidian's list of plugins says (not public API). The
+note is written either way.
 
 ---
 
@@ -1188,11 +1226,12 @@ dialog says so, and Orbis's own review does not count the plugin's reviews.
 
 | Setting | Where | Default | Synced |
 |---|---|---|---|
-| Where the Spaced Repetition export goes | Look-up, or the export dialog | A note beside the book | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
 | Sentences for Fill in the blank | Recall list settings, shown while Fill in the blank is on. Each entry's editor can change it for that entry | **Any sentence up to the furthest you chose** | Yes |
 | Shuffle all the cards | The review's start page, for every book | Off | Yes |
+| Default folder for recall list notes | Recall list settings, and **Save to** in the export's dialog for one export | **Same folder as the book** | Yes |
+| Deck tag | Recall list settings | `#flashcards` | Yes |
 | Review schedule (proposed) | Recall list settings | **Spaced**, gaps of 1, 2, 4, 8, 16, 32 and 64 days | Yes |
 
 No setting is kept for each book now. The book's `recallSettings` record held where **Fill in the blank** took its
@@ -1213,7 +1252,7 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 | **Open Recall list tab** | A book is open |
 | **Toggle recall entries in the book** | A book is open |
 | **Review this book's recall list** | A book is open and has an entry with a card. It opens the review's start page |
-| **Export recall list for Spaced Repetition** | A book is open and has entries |
+| **Export recall list** | A book is open and has entries. Also in the reader's ⋯ menu, grayed without entries |
 
 ---
 
@@ -1274,10 +1313,8 @@ design: how a deleted entry's reviews go, whether a possessive matches, and whet
 more were decided 2026-12-05: what a Choice card needs, and which sentences a Blank card may use, in place of a
 reading position (see [Cards](#cards)).
 
-1. **Where the export's bookkeeping is kept.** An export records which entries it has written (see
-   [The Spaced Repetition format](#the-spaced-repetition-format)), and the export's destination is a synced setting
-   (see [Settings](#settings)). Neither is in `RecallEntry` or in the record kinds yet. The export is deferred,
-   2026-12-05.
+None now. Where the export's bookkeeping is kept, the last, was decided 2026-12-07: `exportedAt` on the entry (see
+[The Spaced Repetition format](#the-spaced-repetition-format)).
 
 ---
 

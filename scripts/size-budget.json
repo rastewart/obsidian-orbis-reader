@@ -6,8 +6,8 @@
   "src/GenerateNotesModal.ts": 1190,
   "src/LibraryView.ts": 2367,
   "src/MarksPdfModal.ts": 945,
-  "src/OrbisReaderView.ts": 5156,
-  "src/OrbisSettings.ts": 4459,
+  "src/OrbisReaderView.ts": 5165,
+  "src/OrbisSettings.ts": 4473,
   "src/RecordingsModal.ts": 1803,
   "src/annotation-presets.ts": 1582,
   "src/book-extractor.ts": 1222,
@@ -20,6 +20,6 @@
   "src/reader/TtsController.ts": 3611,
   "src/reader/export-format.ts": 917,
   "src/reader/tts/recording.ts": 1223,
-  "src/settings.ts": 1539,
+  "src/settings.ts": 1548,
   "src/ui-utils.ts": 2330
 }

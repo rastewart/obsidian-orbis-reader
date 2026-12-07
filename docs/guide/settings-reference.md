@@ -41,7 +41,7 @@ The Orbis Reader settings open on a list of twelve pages. Each row describes wha
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
 | [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
-| [Recall list](#recall-list) | Which cards a review shows, and the sentences Fill in the blank uses |
+| [Recall list](#recall-list) | Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
 | [Conversions](#conversions) | Converting books and Obsidian notes to Markdown, PDF and EPUB |
@@ -367,7 +367,7 @@ Look-up shows definitions from each dictionary that is downloaded. To stop showi
 
 ## Recall list
 
-These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows, and which sentences **Fill in the blank** uses. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
+These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows, which sentences **Fill in the blank** uses and where **Export recall list** puts its note. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
 
 ### Card types
 
@@ -389,6 +389,15 @@ The cards a review uses, for a word or phrase and for a passage. At least one of
 | **Sentences for Fill in the blank** | Chooses which sentences a **Fill in the blank** card uses. **Only sentences you chose** uses the sentence that you saved the entry from and the ones that you added. **Any sentence up to the furthest you chose** also uses other sentences with the word, up to the furthest of those. This is the default. Shown when **Fill in the blank** is on. To change this for one entry, select an option under **Sentences for Fill in the blank** in its editor |
 
 To add a sentence, select the word somewhere else in the book and select **Recall entry** in the Look-up dialog. Then select **Add** under **This sentence**. See [Which sentences Fill in the blank uses](recall-list.md#which-sentences-fill-in-the-blank-uses).
+
+### Export recall list
+
+**Export recall list** writes the book's entries as a note of flashcards for the Spaced Repetition plugin. See [Export to Spaced Repetition](recall-list.md#export-to-spaced-repetition).
+
+| Setting | What it does |
+|---|---|
+| **Default folder for recall list notes** | **Same folder as the book** puts the note beside the book. This is the default. **In the folder specified below** puts it in **Recall list folder path**. To change it for one export, select **Save to** in the dialog |
+| **Deck tag** | The tag that the Spaced Repetition plugin uses for flashcards, `#flashcards` unless you changed it in that plugin. Each book is a deck under it, such as `#flashcards/book-title` |
 
 ---
 

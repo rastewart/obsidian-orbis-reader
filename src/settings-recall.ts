@@ -1,23 +1,29 @@
 // The Recall list settings page's rows. See docs/design/settings.md, The map.
 
-import type { SettingDefinitionItem } from 'obsidian';
+import type { SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { CARD_NAMES } from './reader/recall/recall-fields';
 import type { RecallCard } from './recall/recall-entry';
 import { isOn, PASSAGE_CARDS, TERM_CARDS } from './recall/recall-settings';
+import { DEFAULT_DECK_TAG } from './recall/sr-export';
 import type { OrbisPluginSettings } from './settings';
 import { visibleCount } from './settings-keys';
 import { leadRow } from './settings-rows';
 
 /**
- * The Recall list page: which kinds of card a review shows, and which sentences Fill in the blank uses. Card types is an
- * on/off list in the synced settings, for every book, whose groups each keep their last member on, saying why, as the
+ * The Recall list page: which kinds of card a review shows, which sentences Fill in the blank uses, and where Export
+ * recall list writes its note for the Spaced Repetition plugin, with the deck tag it uses. Card types is an on/off
+ * list in the synced settings, for every book, whose groups each keep their last member on, saying why, as the
  * progress modes do. The start page's three choices are always offered. **Sentences for Fill in the blank** is the
- * default each entry's editor can change, shown while Fill in the blank is on. See
- * docs/design/look-up-recall-list.md, Choosing the cards and Which sentence.
+ * default each entry's editor can change, shown while Fill in the blank is on. See docs/design/look-up-recall-list.md,
+ * Choosing the cards and Which sentence.
  */
-export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefinitionItem[] {
+export function recallSettingsItems(
+  settings: OrbisPluginSettings,
+  /** Where Export recall list writes its note: the Book / Folder pair the other exports' pages have. */
+  exportDestination: SettingGroupItem[] = []
+): SettingDefinitionItem[] {
   const cardDescs: Partial<Record<RecallCard, TranslationKey>> = {
     meaning: 'recall_page.card_meaning_desc',
     blank: 'recall_page.card_blank_desc',
@@ -70,5 +76,18 @@ export function recallSettingsItems(settings: OrbisPluginSettings): SettingDefin
           },
         ]
       : []),
+    {
+      type: 'group',
+      heading: t('recall_page.export_heading'),
+      items: [
+        leadRow(t('recall_page.export_lead')),
+        ...exportDestination,
+        {
+          name: t('recall_page.deck_tag'),
+          desc: t('recall_page.deck_tag_desc'),
+          control: { type: 'text', key: 'recallDeckTag', placeholder: DEFAULT_DECK_TAG },
+        },
+      ],
+    },
   ];
 }

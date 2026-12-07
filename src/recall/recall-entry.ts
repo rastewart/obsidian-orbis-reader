@@ -58,6 +58,12 @@ export interface RecallEntry {
    * words (its text split at spaces), first is 0. Absent when none. Changing the passage's text clears them.
    */
   hidden?: number[];
+  /**
+   * When an **Export recall list** last wrote the entry to a note for the Spaced Repetition plugin. A later export
+   * leaves it out, since the note keeps the plugin's schedule after each card and rewriting a card would lose it.
+   * Absent when never exported. See `RecallExportModal.ts`.
+   */
+  exportedAt?: number;
   createdAt: number;
 }
 

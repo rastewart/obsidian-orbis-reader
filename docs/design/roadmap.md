@@ -285,7 +285,8 @@ each is in and its definitions, and review them as cards. What is still undecide
       CHANGELOG's `0.1.11` Unreleased entry
 - [x] **A test plan page** (2026-12-06), [Recall list](test-plans/recall-list.md), and the line in
       [Annotations](annotations.md) saying entries are not annotations
-- [ ] **The Spaced Repetition export**, deferred 2026-12-05
+- [x] **The Spaced Repetition export** (2026-12-07). **Export recall list**, its dialog, the Recall list settings'
+      **Default folder for recall list notes** and **Deck tag**, and a sixth command
 - [ ] **Released**
 
 ---

@@ -22,6 +22,8 @@
 // these are the same two icons as markup. If either ribbon icon changes, change it here — a badge that does not
 // match the icon a reader pressed to get here is worse than no badge.
 
+import { RECALL_GLYPH } from './reader/recall/recall-glyph';
+
 /**
  * Headphones — the listen bar's button that enters the full-screen player, and the badge of every Listen dialog:
  * Recordings and mixes, Voice and source, Listen needs a voice, and the Listening settings page.
@@ -133,7 +135,7 @@ export function annotationsSvg(size = 14): string {
  * Lucide has, which puts `file-text` on three unrelated rows, `refresh-cw` reading as "sync" on a command that
  * syncs nothing, and `download` on something writing INTO the vault.
  *
- * **`addIcon` takes the INNER markup of a 0 0 100 100 box**, so both are the 24-unit drawings scaled by 100/24.
+ * **`addIcon` takes the INNER markup of a 0 0 100 100 box**, so each is its 24-unit drawing scaled by 100/24.
  * Scaling the group scales the stroke with it, which is what keeps the weight matching the Lucide icons beside
  * them — a stroke authored at 2 units in a 24 box and one authored at 8.33 in a 100 box are the same line.
  *
@@ -147,8 +149,16 @@ export const ANNOTATIONS_ICON_ID = 'orbis-annotations';
 /** The Conversions mark, for `setIcon('orbis-conversion')`. */
 export const CONVERSION_ICON_ID = 'orbis-conversion';
 
-/** Register both with Obsidian. Called once from `onload`, before any menu is built. */
+/** The recall list's two index cards (`RECALL_GLYPH`, the Navigator's Recall list tab), for `setIcon('orbis-recall')`. */
+export const RECALL_ICON_ID = 'orbis-recall';
+
+/** Register them with Obsidian. Called once from `onload`, before any menu is built. */
 export function registerOrbisIcons(addIcon: (id: string, svg: string) => void): void {
+  // The glyph's own drawing, out of its `<svg>`, so the menu's cards are the tab's. Solid, as its `<svg>` had it.
+  addIcon(
+    RECALL_ICON_ID,
+    `<g ${SCALE_24_TO_100} fill="currentColor">${RECALL_GLYPH.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
+  );
   addIcon(
     ANNOTATIONS_ICON_ID,
     `<g ${SCALE_24_TO_100}>` +

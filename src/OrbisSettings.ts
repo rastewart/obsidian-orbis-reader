@@ -505,7 +505,17 @@ export class OrbisSettings extends PluginSettingTab {
         type: 'page',
         name: t('settings_pages.recall'),
         desc: t('settings_pages.recall_desc'),
-        items: recallSettingsItems(this.plugin.settings),
+        items: recallSettingsItems(
+          this.plugin.settings,
+          this.destinationRows('recallExportSameFolderAsBook', 'recallExportFolder', {
+            name: t('recall_page.default_folder'),
+            desc: t('recall_page.default_folder_desc'),
+            book: t('recall_page.default_folder_book'),
+            folder: t('recall_page.default_folder_folder'),
+            folderName: t('recall_page.folder'),
+            folderDesc: t('recall_page.folder_desc'),
+          })
+        ),
       },
       {
         type: 'page',
@@ -4081,7 +4091,11 @@ export class OrbisSettings extends PluginSettingTab {
    * the ordinary case.
    */
   private destinationRows(
-    sameFolderKey: 'marksPdfSameFolderAsBook' | 'bookPdfSameFolderAsBook' | 'markdownSameFolderAsBook',
+    sameFolderKey:
+      | 'marksPdfSameFolderAsBook'
+      | 'bookPdfSameFolderAsBook'
+      | 'markdownSameFolderAsBook'
+      | 'recallExportSameFolderAsBook',
     folderKey: string,
     text: { name: string; desc: string; book: string; folder: string; folderName: string; folderDesc: string }
   ) {

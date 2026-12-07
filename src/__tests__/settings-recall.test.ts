@@ -61,4 +61,14 @@ describe('the Recall list settings page', () => {
     });
     expect(dropdown({ ...DEFAULT_PLUGIN_SETTINGS, recallCards: [{ id: 'blank', visible: false }] })).toBeNull();
   });
+
+  it('ends with an Export recall list group: its lead, the destination rows handed in, then the deck tag', () => {
+    const groups = recallSettingsItems({ ...DEFAULT_PLUGIN_SETTINGS }, [
+      { name: 'Default folder for recall list notes', desc: '' },
+    ]) as unknown as { heading: string; items: Record<string, unknown>[] }[];
+    const last = groups[groups.length - 1];
+    expect(last.heading).toBe('Export recall list');
+    expect(last.items.slice(1).map((i) => i.name)).toEqual(['Default folder for recall list notes', 'Deck tag']);
+    expect(last.items[2].control).toEqual({ type: 'text', key: 'recallDeckTag', placeholder: '#flashcards' });
+  });
 });

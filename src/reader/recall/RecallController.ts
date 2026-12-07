@@ -34,10 +34,12 @@ import {
   deleteRecallSet,
   RECALL_CHANGED_EVENT,
   readRecall,
+  saveRecallEntries,
   saveRecallEntry,
   saveRecallSet,
 } from '../../recall/recall-store';
 import { statusOf } from '../../recall/schedule';
+import { asDeckTag } from '../../recall/sr-export';
 import type { OrbisPluginSettings } from '../../settings';
 import type { RecallState } from '../../sync/recall';
 import type { TocItemLike } from '../../toc-utils';
@@ -51,6 +53,7 @@ import { contextAround, type EntryContext } from './entry-context';
 import { newRecallEntry, ownRecallEntry, type RecallHit, type RecallPlace, sentenceAround } from './new-entry';
 import { openRecallEntryEditor } from './RecallEntryEditor';
 import { openRecallEntryView } from './RecallEntryView';
+import { openRecallExport } from './RecallExportModal';
 import { RecallIndex, type RecallIndexHost } from './RecallIndex';
 import { type RecallSectionKey, renderRecallList } from './RecallListPane';
 import { RECALL_SHOWN_EVENT, RecallMarks, recallShown, setRecallShown } from './RecallMarks';
@@ -80,6 +83,8 @@ export interface RecallHost extends RecallIndexHost {
   registerEvent(ref: EventRef): void;
   /** The book's contents, which name the Recall list tab's chapter headers. */
   readonly tocItems: readonly TocItemLike[];
+  /** The book's title, which names the exported note and its deck. */
+  bookTitle(): string;
 }
 
 /** Book search, as **Find all** uses it: a list of places shown as its results. See `SearchController.showPlaces`. */
@@ -150,7 +155,15 @@ export class RecallController implements RecallAccess {
     /** The book's annotation notes, one of which may be on an entry's own text. See `noteOn`. */
     private readonly notes: () => readonly Note[],
     /** The review's setting: which kinds of card it shows. */
-    private readonly settings: () => Pick<OrbisPluginSettings, 'recallCards' | 'recallBlankFrom' | 'recallShuffleAll'>,
+    private readonly settings: () => Pick<
+      OrbisPluginSettings,
+      | 'recallCards'
+      | 'recallBlankFrom'
+      | 'recallShuffleAll'
+      | 'recallExportSameFolderAsBook'
+      | 'recallExportFolder'
+      | 'recallDeckTag'
+    >,
     /** Keep the plugin's settings, after the review's start page changes **Shuffle all the cards** in them. */
     private readonly saveSettings: () => Promise<void>
   ) {
@@ -301,6 +314,49 @@ export class RecallController implements RecallAccess {
   canReview(): boolean {
     const rules = this.rules();
     return this.state.entries.some((e) => cardsFor(e, rules).length > 0);
+  }
+
+  /** Does the book have an entry? What **Export recall list** asks before it is offered. */
+  hasEntries(): boolean {
+    return this.state.entries.length > 0;
+  }
+
+  /**
+   * **Export recall list**: the book's entries as a note of cards for the Spaced Repetition plugin, in a dialog like
+   * Save as PDF. The entries it writes are marked, so a later export adds only new ones. See `RecallExportModal.ts`.
+   */
+  async exportList(): Promise<void> {
+    const open = await this.current();
+    if (!open) return;
+    const { book, state } = open;
+    const settings = this.settings();
+    const plugins = (this.ctx.app as unknown as { plugins?: { enabledPlugins?: Set<string> } }).plugins;
+    openRecallExport({
+      app: this.ctx.app,
+      host: this.ctx,
+      book,
+      title: this.host.bookTitle() || book.basename,
+      entries: state.entries,
+      toc: this.host.tocItems ?? [],
+      cards: {
+        // The sentences the reader chose, without the book's search: a card written once is not written again, so
+        // one whose sentence changed with the search would be a card the note never gets.
+        rules: { allowed: cardsAllowed(settings.recallCards), sentences: (e) => blankSentences(e, null, 'chosen') },
+        dictionaryLabel: (id) => this.dictionaryLabel(id),
+        ownLabel: t('recall.own_definition'),
+      },
+      deckTag: asDeckTag(settings.recallDeckTag),
+      folder:
+        settings.recallExportSameFolderAsBook !== false
+          ? (book.parent?.path ?? '/')
+          : settings.recallExportFolder || '/',
+      // Not public API: Obsidian's list of the community plugins turned on. The note is written either way.
+      pluginOn: plugins?.enabledPlugins?.has('obsidian-spaced-repetition') ?? true,
+      markExported: async (entries) => {
+        const saved = await saveRecallEntries(this.ctx.app, book, entries);
+        if (this.ctx.currentFile === book) this.setState(saved);
+      },
+    });
   }
 
   /**

@@ -9,9 +9,12 @@ import {
   navigatorTabLines,
   openBook,
   popupShown,
+  removeVaultPath,
   runCommand,
   setDisplay,
   setSettingLive,
+  trashInVault,
+  vaultText,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
@@ -82,6 +85,25 @@ function pressInDialog(text: string): boolean {
   );
   button?.click();
   return !!button;
+}
+
+/** Waits for every dialog to close, up to `timeoutMs`. Says whether they did. */
+async function popupGone(timeoutMs: number): Promise<boolean> {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if (!document.querySelector('.orbis-popup')) return true;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return false;
+}
+
+/** Whether the dialog on top's button labeled `text` is disabled. Null when it has none. */
+function buttonDisabled(text: string): boolean | null {
+  const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
+  const button = Array.from(popups[popups.length - 1]?.querySelectorAll('button') ?? []).find(
+    (b) => (b.textContent ?? '').trim() === text
+  );
+  return button ? button.disabled : null;
 }
 
 /**
@@ -2202,6 +2224,95 @@ export const recallTests: E2eTest[] = [
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'Export recall list writes a note for Spaced Repetition, then adds only new entries, and all again once it is gone',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      const note = 'fixtures/Annotation Workhorse recall list.md';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(removeVaultPath, note);
+      // Weir takes only Multiple choice, which has no card in the plugin, so it is left out.
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2eexport.json`,
+        deviceWords('e2eexport', [
+          ['weir', 'a low dam built across a river'],
+          ['kiln', 'an oven for firing pottery'],
+          ['loom', 'a frame for weaving cloth'],
+        ])
+      );
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+        await page.run(navigatorTabLines, 'recall', 'loom', 5000);
+
+        await page.run(runCommand, 'orbis-reader:orbis-export-recall-list');
+        const first = await page.run(dialogLinesUntil, 'in a new note$', 3000);
+        expect(
+          first.includes('Export recall list') &&
+            first.includes('2 entries, in a new note') &&
+            first.some((l) => l.startsWith('1 entry is left out')) &&
+            first.some((l) => l.includes(note)),
+          `the dialog showed ${JSON.stringify(first)}`
+        );
+        expect(await page.run(pressInDialog, 'Export'), 'no Export button');
+        expect(await page.run(popupGone, 3000), 'the export dialog stayed open');
+        const written = (await page.run(vaultText, note)) ?? '';
+        expect(
+          written.startsWith('#flashcards/annotation-workhorse\n\nCards from the recall list of [[') &&
+            written.includes('kiln\n?\n') &&
+            written.includes('an oven for firing pottery\n?\nkiln') &&
+            written.includes('loom\n?\n') &&
+            !written.includes('weir'),
+          `the note was ${JSON.stringify(written)}`
+        );
+
+        // Again: everything is in the note, so there is nothing to export.
+        await page.run(runCommand, 'orbis-reader:orbis-export-recall-list');
+        const again = await page.run(dialogLinesUntil, '^Every entry is already in the note$', 3000);
+        expect(again.includes('Every entry is already in the note'), `the dialog showed ${JSON.stringify(again)}`);
+        expect((await page.run(buttonDisabled, 'Export')) === true, 'Export was not disabled with nothing to add');
+        expect(await page.run(closeDialog), 'no × on the export dialog');
+
+        // A new entry arrives: only it is added, after what the note holds.
+        await page.run(
+          seed,
+          folder,
+          `${folder}/annotation-workhorse.epub.recall.e2eexport2.json`,
+          deviceWords('e2eexport2', [
+            ['quay', 'a landing place beside water'],
+            ['quay2', 'unused'],
+          ]).replace(/"cards":\["choice"\],/g, '')
+        );
+        await page.run(navigatorTabLines, 'recall', 'quay', 5000);
+        await page.run(runCommand, 'orbis-reader:orbis-export-recall-list');
+        const added = await page.run(dialogLinesUntil, 'added to the note$', 3000);
+        expect(added.includes('2 new entries, added to the note'), `the dialog showed ${JSON.stringify(added)}`);
+        expect(await page.run(pressInDialog, 'Export'), 'no Export button');
+        expect(await page.run(popupGone, 3000), 'the export dialog stayed open');
+        const more = (await page.run(vaultText, note)) ?? '';
+        expect(
+          more.startsWith(written.trimEnd()) && more.includes('quay\n?\n') && more.split('kiln\n?\n').length === 2,
+          `the note was ${JSON.stringify(more)}`
+        );
+
+        // The note deleted: the next export writes every entry again, in a new note.
+        await page.run(trashInVault, note);
+        await sleep(300);
+        await page.run(runCommand, 'orbis-reader:orbis-export-recall-list');
+        const anew = await page.run(dialogLinesUntil, 'in a new note$', 3000);
+        expect(anew.includes('4 entries, in a new note'), `the dialog showed ${JSON.stringify(anew)}`);
+        expect(await page.run(closeDialog), 'no × on the export dialog');
+      } finally {
+        await dismissDialogs(page);
+        await page.run(removeVaultPath, note);
+        await page.run(closeEveryTab);
+        await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      }
     },
   },
   {

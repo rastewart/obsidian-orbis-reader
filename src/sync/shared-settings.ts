@@ -102,6 +102,10 @@ export const SHARED_SETTINGS_KEYS = [
   'recallBlankFrom',
   // Whether a review is shuffled whole, the start page's checkbox, for every book.
   'recallShuffleAll',
+  // Where Export recall list writes its note, and its deck tag: destinations, as the other exports' are.
+  'recallExportSameFolderAsBook',
+  'recallExportFolder',
+  'recallDeckTag',
   // The reader themes: every one but the two that match Obsidian, in order, each with its switch, and the reader's own
   // whole — the theme list's vocabulary, as the destinations are the popup's. A display style that travels names one,
   // and the list it is chosen from should be the same list everywhere.

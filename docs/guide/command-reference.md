@@ -174,6 +174,7 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 | Open Recall list tab | Opens the **Navigator** on the Recall list tab, which lists the book's recall entries |
 | New recall entry | Opens the editor for a recall entry of your own, a word or phrase or a question and answer, as the Recall list tab's **New entry** button does. The entry is listed at your current page |
 | Review this book's recall list | Opens a review of the book's recall entries, as the Recall list tab's **Review** button does. On the start page, select **Due today**, **All entries**, **Select entries** or a saved set. Offered when the book has an entry that can be reviewed. See [Recall List](recall-list.md#review) |
+| Export recall list… | Opens the dialog that writes the book's recall entries as a note of cards for the Spaced Repetition plugin. Also in the reader's **⋯** menu. Offered when the book has an entry. See [Recall List](recall-list.md#export-to-spaced-repetition) |
 
 ### Marking from the keyboard
 

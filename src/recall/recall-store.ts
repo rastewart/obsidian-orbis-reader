@@ -143,6 +143,13 @@ export function saveRecallEntry(app: App, bookFile: TFile, entry: RecallEntry): 
   return recordRecall(app, bookFile, (_files, device, version) => [entryRecord(entry, device, version())]);
 }
 
+/** Save several entries at once, as an export marking those it wrote: one write of this device's file. */
+export function saveRecallEntries(app: App, bookFile: TFile, entries: readonly RecallEntry[]): Promise<RecallState> {
+  return recordRecall(app, bookFile, (_files, device, version) =>
+    entries.map((entry) => entryRecord(entry, device, version()))
+  );
+}
+
 /** Delete an entry, or discard a new one. Its reviews go too, as `rebuildRecall` and `ownReviews` say. */
 export function deleteRecallEntry(app: App, bookFile: TFile, id: string): Promise<RecallState> {
   return recordRecall(app, bookFile, (_files, device, version) => [entryDeletion(id, device, version())]);

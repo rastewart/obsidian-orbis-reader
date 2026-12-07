@@ -414,7 +414,8 @@ const en = {
   'settings_pages.listening_desc': 'Listen to books read aloud by text-to-speech.',
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
-  'settings_pages.recall_desc': 'Which cards a review shows, and the sentences Fill in the blank uses.',
+  'settings_pages.recall_desc':
+    'Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition.',
   'recall_page.blank_heading': 'Fill in the blank',
   'recall_page.blank_from_desc':
     'Chooses which sentences a Fill in the blank card uses. An entry can change this in its editor.',
@@ -429,6 +430,19 @@ const en = {
   'recall_page.passages_lead': 'For a passage, the cards that a review takes turns showing.',
   'recall_page.card_question_desc': 'Your question on the front. Recall the passage.',
   'recall_page.card_hidden_desc': 'The passage with the words that you selected to hide. Recall them.',
+  // The Recall list page's export group: where Export recall list writes its note, and the deck it puts the cards in.
+  'recall_page.export_heading': 'Export recall list',
+  'recall_page.export_lead':
+    "Export recall list writes the book's entries as a note of cards for the Spaced Repetition plugin.",
+  'recall_page.default_folder': 'Default folder for recall list notes',
+  'recall_page.default_folder_desc': 'Where exported notes go.',
+  'recall_page.default_folder_book': 'Same folder as the book',
+  'recall_page.default_folder_folder': 'In the folder specified below',
+  'recall_page.folder': 'Recall list folder path',
+  'recall_page.folder_desc': 'Place exported notes in this folder.',
+  'recall_page.deck_tag': 'Deck tag',
+  'recall_page.deck_tag_desc':
+    "The Spaced Repetition plugin's flashcard tag, #flashcards unless you changed it there. Each book is a deck under it.",
   // Says only what is on this page: extracting marks and notes belongs to Annotations.
   //
   // ── "Obsidian notes" is this branch's word, top to bottom ────────────────────
@@ -2644,6 +2658,30 @@ const en = {
   'recall.start_all': 'All entries',
   'recall.start_select': 'Select entries',
   'recall.shuffle_all': 'Shuffle all the cards',
+  // Export recall list's dialog. See RecallExportModal.ts.
+  'recall_export.title': 'Export recall list',
+  'recall_export.file_name': '{{title}} recall list',
+  'recall_export.note_from': 'Cards from the recall list of {{book}}.',
+  'recall_export.summary_new': '{{n}} entries, in a new note',
+  'recall_export.summary_new_one': '1 entry, in a new note',
+  'recall_export.summary_add': '{{n}} new entries, added to the note',
+  'recall_export.summary_add_one': '1 new entry, added to the note',
+  'recall_export.summary_all_done': 'Every entry is already in the note',
+  'recall_export.summary_none_chosen': 'No chapters selected',
+  'recall_export.summary_none': 'No entry has a card for Spaced Repetition',
+  'recall_export.only_adds':
+    "In the Spaced Repetition plugin's format. Cards already in the note keep their schedule. Review each entry there or in Orbis, not both.",
+  'recall_export.no_card':
+    '{{n}} entries are left out, as Spaced Repetition has no card for them, such as Multiple choice.',
+  'recall_export.no_card_one': '1 entry is left out, as Spaced Repetition has no card for it, such as Multiple choice.',
+  'recall_export.plugin_off': 'The Spaced Repetition plugin is not turned on in this vault.',
+  'recall_export.chapter_entries': '{{n}} entries',
+  'recall_export.chapter_entries_one': '1 entry',
+  'recall_export.export': 'Export',
+  'recall_export.working': 'Exporting…',
+  'recall_export.done': 'Exported {{n}} entries to {{path}}',
+  'recall_export.done_one': 'Exported 1 entry to {{path}}',
+  'recall_export.failed': 'Could not export the recall list. {{error}}',
   'recall.entries_one': '1 entry',
   'recall.entries_count': '{{n}} entries',
   'recall.select_list': 'Entries',
@@ -3129,6 +3167,7 @@ const en = {
   'command_palette.open_stats_tab': 'Open Stats tab',
   'command_palette.open_recall_list_tab': 'Open Recall list tab',
   'command_palette.review_book_recall_list': "Review this book's recall list",
+  'command_palette.export_recall_list': 'Export recall list…',
   'command_palette.toggle_recall_entries': 'Toggle recall entries in the book',
   'command_palette.go_back': 'Go back',
   'command_palette.go_forward': 'Go forward',
@@ -3782,6 +3821,7 @@ const en = {
   // the book, "Save annotations as PDF" is what you added to it.
   'command_palette.save_annotations_as_pdf': 'Save annotations as PDF…',
   'pane_menu.save_annotations_as_pdf': 'Save annotations as PDF…',
+  'pane_menu.export_recall_list': 'Export recall list…',
   'command_palette.save_as_pdf': 'Save as PDF…',
   'pane_menu.save_as_pdf': 'Save as PDF…',
   'notices.pdf_fonts_downloading': 'Downloading the expanded character set…',

@@ -63,6 +63,19 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
+  // **Export recall list**: the book's entries as a note for the Spaced Repetition plugin. Offered when the open book
+  // has an entry, as Save annotations as PDF is when it has marks.
+  plugin.addCommand({
+    id: 'orbis-export-recall-list',
+    name: t('command_palette.export_recall_list'),
+    checkCallback: (checking) => {
+      const view = plugin.getActiveView();
+      if (!view || !view.recallList.hasEntries()) return false;
+      if (!checking) void view.recallList.exportList();
+      return true;
+    },
+  });
+
   // As each of the Navigator's other tabs has a command of its own.
   plugin.addCommand({
     id: 'orbis-open-recall-list-tab',

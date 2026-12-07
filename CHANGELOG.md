@@ -26,7 +26,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
   - Start a review with **Due today**, **All entries**, **Select entries** or a set that you saved.
   - **Show recall entries** underlines the words and phrases in the book's recall list, and marks its passages with a bar. Select one to open its entry.
   - A new **Recall list** page in settings sets which kinds of card a review uses.
-  - Five new commands, **Add or edit recall entry for selection**, **New recall entry**, **Open Recall list tab**, **Review this book's recall list** and **Toggle recall entries in the book**.
+  - **Export recall list** writes the book's entries as a note of cards for the Spaced Repetition plugin. Exporting again adds only the entries that are new since the last time.
+  - Six new commands, **Add or edit recall entry for selection**, **New recall entry**, **Open Recall list tab**, **Review this book's recall list**, **Export recall list** and **Toggle recall entries in the book**.
 
 ### Changed
 

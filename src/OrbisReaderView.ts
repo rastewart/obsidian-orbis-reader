@@ -211,7 +211,7 @@ import {
   VoicePref,
 } from './settings';
 import { bindRealTimeSliderInput } from './slider-input';
-import { ANNOTATIONS_ICON_ID, annotationsSvg, CONVERSION_ICON_ID } from './system-glyphs';
+import { ANNOTATIONS_ICON_ID, annotationsSvg, CONVERSION_ICON_ID, RECALL_ICON_ID } from './system-glyphs';
 import { openRatingDialog, openStatusDialog } from './TitleFieldModal';
 import { parseSpacing, spacingForKey, type TextSpacing, textSpacingKeys } from './text-spacing';
 import {
@@ -934,6 +934,15 @@ export class OrbisReaderView
           // Marks and notes only — the digest has no bookmarks in it. See `hasMarksToExport`.
           .setDisabled(!this.hasMarksToExport())
           .onClick(() => this.saveAnnotationsAsPdf())
+      );
+      // The recall list as a note for the Spaced Repetition plugin. Grayed without an entry, as the PDF above is
+      // without marks.
+      menu.addItem((item) =>
+        item
+          .setTitle(t('pane_menu.export_recall_list'))
+          .setIcon(RECALL_ICON_ID)
+          .setDisabled(!this.recall.hasEntries())
+          .onClick(() => void this.recall.exportList())
       );
       menu.addItem((item) =>
         item

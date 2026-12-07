@@ -897,6 +897,12 @@ export interface OrbisPluginSettings {
   recallBlankFrom: BlankFrom;
   /** The review start page's Shuffle all the cards, for every book. Synced. See `reviewOrder`. */
   recallShuffleAll: boolean;
+  /** Export recall list writes its note in the book's folder. Synced. See `RecallExportModal.ts`. */
+  recallExportSameFolderAsBook: boolean;
+  /** Where Export recall list writes its note when not in the book's folder. Synced. */
+  recallExportFolder: string;
+  /** The Spaced Repetition plugin's deck tag Export recall list writes, each book a subdeck. Synced. See `bookDeck`. */
+  recallDeckTag: string;
   /** The catalogs, in the reader's order — see `BookSource`. */
   bookSources: BookSource[];
   /**
@@ -1199,6 +1205,9 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   recallCards: [], // every kind on
   recallBlankFrom: 'furthest',
   recallShuffleAll: false,
+  recallExportSameFolderAsBook: true,
+  recallExportFolder: '',
+  recallDeckTag: '#flashcards', // the Spaced Repetition plugin's own default
   bookSources: BUILTIN_BOOK_SOURCES.map((b) => ({ ...b })),
   bookSourcesFolder: '',
   libraryCollections: [],

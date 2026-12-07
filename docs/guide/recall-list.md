@@ -271,6 +271,44 @@ When you select **Select entries**, the entries that you last selected in the bo
 
 ---
 
+## Export to Spaced Repetition
+
+**Export recall list** writes the book's entries as a note of flashcards for the Spaced Repetition plugin. Use it if you review your cards in that plugin instead of in Orbis Reader.
+
+1. Select **⋯** in the reader, then select **Export recall list…**. You can also use the command **Export recall list**.
+2. To change where the note goes, select **Save to**. The note is named after the book, as *Book title recall list*.
+3. To leave out some chapters, select **Chapters** and clear them. This is shown when the entries are in more than one chapter.
+4. Select **Export**.
+
+The note starts with a deck tag, such as `#flashcards/book-title`, so each book is its own deck in the plugin.
+
+### The cards in the note
+
+Each entry has the cards that it has in a review:
+
+| Card | In the note |
+|---|---|
+| **Definition** | The word or phrase on the front and its definitions on the back |
+| **Word from definition** | The definitions on the front, without the word, and the word on the back |
+| **Fill in the blank** | Each sentence that you saved or added, with the word as a gap |
+| **Passage recall** | Your question on the front and the passage on the back |
+| **Hidden words** | The passage with the hidden words as gaps. In the plugin, each group of hidden words is its own card |
+| **Question and answer** | Your question on the front and your answer on the back |
+
+**Multiple choice** has no card in the plugin, so it is not exported. An entry with no other card is left out, and the dialog says how many.
+
+### Exporting again
+
+The plugin saves its schedule in the note, after each card. To keep it, exporting again adds only the entries that are new since the last export, at the end of the note. Cards already in the note are not changed.
+
+- If you edit an entry after you export it, edit its card in the note too.
+- If you delete the note, the next export writes every entry again.
+- Review each entry in the plugin or in Orbis Reader, not both. Each keeps its own schedule.
+
+To set where the note goes and the deck tag, see [Settings Reference](settings-reference.md#export-recall-list).
+
+---
+
 ## On more than one device
 
 The recall list is stored with the book, so it is shared with your other devices when your vault syncs.
@@ -282,6 +320,7 @@ The recall list is stored with the book, so it is shared with your other devices
 - The saved sets
 - **Shuffle all the cards**
 - The settings on **Settings → Orbis Reader → Recall list**
+- Which entries have been exported
 
 ### Stored on each device
 
@@ -296,5 +335,5 @@ See [Sync and Devices](sync-and-devices.md).
 
 - [Look-up](look-up.md): describes the dictionaries that give an entry its definitions
 - [Marks and Notes](marks-and-notes.md): describes how to add a mark or note to the recall list
-- [Settings Reference](settings-reference.md#recall-list): lists the kinds of card that a review uses
+- [Settings Reference](settings-reference.md#recall-list): lists the kinds of card that a review uses, and the export's settings
 - [Command Reference](command-reference.md): lists the recall list commands
