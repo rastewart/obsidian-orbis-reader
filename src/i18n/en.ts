@@ -224,6 +224,8 @@ const en = {
   'annotations_tab.bookmarks': 'Bookmarks',
   'annotations_tab.passage_selections': 'Passage selections',
   'annotations_tab.notes': 'Notes',
+  // A note row's button that opens the note view, beside its ×. As recall.open_entry_tip on a recall entry's row.
+  'annotations_tab.open_note_tip': 'Open note',
   'annotations_tab.none_yet': 'None yet',
   'annotations_tab.loc_n': 'loc. {{n}}',
   // A printed edition's page, as the book labels it (`xii`, `12`). `p.` as in the progress indicator.

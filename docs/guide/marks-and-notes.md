@@ -260,6 +260,12 @@ The **Annotations** tab of the Navigator lists all the annotations in the curren
 
 Each entry shows its location. A heading with no annotations shows **None yet**.
 
+- To go to an annotation in the book, select it.
+- To open a note in the note view, select **Open note** (the info icon) on its row.
+- To delete an annotation, select **×** on its row.
+
+On a computer, **Open note** and **×** show when you hover over the row. On a touch screen, they are always shown.
+
 ---
 
 ## Copy annotations to the clipboard

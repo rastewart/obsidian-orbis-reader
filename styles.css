@@ -7588,8 +7588,9 @@ body:not(.is-mobile) .orbis-recall-review-popup {
     text-decoration: none;
   }
 }
-/* Open, beside the row's ×, and revealed with it. Obsidian's info icon, at the size of the ×. */
-.orbis-recall-edit {
+/* Open, beside the row's ×, and revealed with it, on a recall entry's row and a note's. Obsidian's info icon, at the
+   size of the ×. */
+.orbis-saved-open {
   display: flex;
   align-items: center;
   padding: 1px 2px;

@@ -1,4 +1,4 @@
-import { normalizePath, Platform, TFile } from 'obsidian';
+import { normalizePath, Platform, setIcon, TFile } from 'obsidian';
 import { t } from '../i18n';
 import { positionLabel } from '../position-label';
 import { scanBacklinks } from '../progress';
@@ -623,6 +623,15 @@ export class ReaderPanels {
             text: note.selectedText.length > 80 ? note.selectedText.slice(0, 80) + '…' : note.selectedText,
           });
         }
+        // The note view, with Edit, Copy link and Delete, as a recall entry's row opens its entry. The row itself goes
+        // to the passage.
+        const open = row.createEl('button', { cls: 'orbis-saved-del orbis-saved-open' });
+        setIcon(open, 'info');
+        open.setAttribute('aria-label', t('annotations_tab.open_note_tip'));
+        open.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.annot.openNoteView(note);
+        });
         const del = row.createEl('button', { cls: 'orbis-saved-del', text: '×' });
         del.addEventListener('click', (e) => {
           e.stopPropagation();

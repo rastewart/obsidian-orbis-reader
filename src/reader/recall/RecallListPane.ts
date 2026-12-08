@@ -216,7 +216,7 @@ function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallLi
   });
 
   // The entry view, with Find all and Edit. The row itself goes to where it was saved.
-  const open = row.createEl('button', { cls: 'orbis-saved-del orbis-recall-edit' });
+  const open = row.createEl('button', { cls: 'orbis-saved-del orbis-saved-open' });
   setIcon(open, 'info');
   open.setAttribute('aria-label', t('recall.open_entry_tip'));
   open.addEventListener('click', (e) => {

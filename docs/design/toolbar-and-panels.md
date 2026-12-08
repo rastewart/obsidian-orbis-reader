@@ -186,7 +186,7 @@ Contains an input + Go button at top, scrollable results list below. Shares `sea
 
 ### Saved tab
 
-The content panel and all its tabs are owned by the `ReaderPanels` collaborator (`src/reader/ReaderPanels.ts`). `renderSavedPanel()` builds a list of three collapsible sections (Bookmarks, Highlights, Notes) in `config.sectionOrder` order. Each section header shows a count badge; clicking collapses/expands. Items show location, chapter label, and text excerpt. Clicking an item navigates to its CFI (or `exactCfi` for bookmarks). The × button on each item deletes the annotation inline.
+The content panel and all its tabs are owned by the `ReaderPanels` collaborator (`src/reader/ReaderPanels.ts`). `renderSavedPanel()` builds a list of three collapsible sections (Bookmarks, Highlights, Notes) in `config.sectionOrder` order. Each section header shows a count badge; clicking collapses/expands. Items show location, chapter label, and text excerpt. Clicking an item navigates to its CFI (or `exactCfi` for bookmarks). The × button on each item deletes the annotation inline. A note's row also has **Open note** (`.orbis-saved-open`, the info icon) beside its ×, which opens the note view (`AnnotationController.openNoteView`), as a recall entry's row opens its entry, added 2026-12-07. Only notes have it: a bookmark or a passage selection has no view of its own.
 
 `refreshSavedPanelIfOpen()` (reached via `AnnotationHost`/`BookmarkController`) is called after any annotation change so the list stays current without requiring the user to close and reopen the panel.
 

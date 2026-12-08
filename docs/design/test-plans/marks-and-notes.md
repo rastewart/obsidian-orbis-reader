@@ -132,6 +132,8 @@ Every step carries one tag.
 
 - [ ] `once` Run **Open Annotations tab**. It lists **Bookmarks**, **Passage selections** and **Notes** in reading order, each entry with its location. A heading with nothing under it says **None yet**.
 
+- [ ] `each` On the **Annotations** tab, select **Open note** (the info icon) on a note's row. The note view opens, with **Edit**, **Copy link** and **Delete**. Close it. The book has not moved.
+
 - [ ] `each` On the **Annotations** tab, select an entry of each kind. The book goes to it and the spot flashes briefly. A chapter chosen on the **Contents** tab goes there without a flash: flashing is for bookmarks, marks, notes, search results and links.
 
 - [ ] `once` Turn off **Settings → Reading behavior → Flash book text for navigation and search results**, and select an entry again. The book goes there without a flash. Turn the setting back on.
