@@ -144,17 +144,20 @@ ebooks/
   Sample Book.epub
   Another Book.epub
   !orbis-data/
-    !readme.md                                   ← what this folder is
-    Sample Book.epub.orbis                       ← annotations and book details
-    Sample Book.epub.location.1xa52jz0qzla.json  ← reading location, one file for each device
+    !readme.md                                       ← what this folder is
+    Sample Book.epub.orbis                           ← annotations and book details
+    Sample Book.epub.location.1xa52jz0qzla.json      ← reading location, one file for each device
     Sample Book.epub.location.tce0313qaamb.json
-    Sample Book.epub.marks.1xa52jz0qzla.json     ← one device's changes to annotations
-    Sample Book.epub.pages.json                  ← page counts
-    Another Book.epub.orbis                      ← the next book's files, in the same folder
+    Sample Book.epub.marks.1xa52jz0qzla.json         ← one device's changes to annotations
+    Sample Book.epub.pages.json                      ← page counts
+    Sample Book.epub.recall.json                     ← the recall list, if you use it
+    Sample Book.epub.recall.1xa52jz0qzla.json        ← one device's changes to the recall list
+    Sample Book.epub.recall-index.1xa52jz0qzla.json  ← where recall list entries appear, one file for each device
+    Another Book.epub.orbis                          ← the next book's files, in the same folder
     Another Book.epub.location.1xa52jz0qzla.json
     Another Book.epub.pages.json
     audio/
-      Sample Book.epub.audio/                    ← recordings, if you recorded this book
+      Sample Book.epub.audio/                        ← recordings, if you recorded this book
 ```
 
 The `!` at the start of the name puts the folder at the top of the Files pane.
@@ -166,6 +169,9 @@ The `!` at the start of the name puts the folder at the top of the Files pane.
 | `<book>.location.<deviceId>.json` | Contains the reading location, in one file for each device. The device ID in the name lets each device write its own file |
 | `<book>.marks.<deviceId>.json` | Contains each change that one device made to the book's annotations, in one file for each device. Orbis Reader builds the .orbis file from all of these files, so two devices keep the changes they made while apart |
 | `<book>.pages.json` | Contains the page counts. You can delete it. Orbis Reader makes it again the next time you open the book |
+| `<book>.recall.json` | Contains the book's recall list, with its entries, saved sets and reviews. Orbis Reader builds it from the recall list files of every device. Only for a book with a recall list. See [Recall List](recall-list.md) |
+| `<book>.recall.<deviceId>.json` | Contains each change that one device made to the book's recall list, in one file for each device |
+| `<book>.recall-index.<deviceId>.json` | Contains where each recall list entry appears in the book, as one device found it. You can delete it. Orbis Reader searches the book again |
 | `<book>.origin.json` | Contains the name of the note that a book came from. Only for a book that [Read in Orbis Reader](read-in-orbis-reader.md) made. Read in Orbis Reader uses it to find the book again |
 | `audio/<book>.audio/` | Contains the recordings for one book, in one folder for each voice, with a `manifest.json` file. Only present after you record the book. See [Listening](listening.md) |
 

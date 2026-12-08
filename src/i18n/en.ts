@@ -4088,6 +4088,11 @@ const en = {
   'book_data_readme.row_marks':
     'Per-device changes to passage selections, notes and bookmarks, combined into the .orbis file',
   'book_data_readme.row_pages': 'Page count cache (rebuilt automatically if deleted)',
+  // The recall list's three files. Only a book with a recall list has them.
+  'book_data_readme.row_recall': 'Recall list entries, combined from every device — only when you use the recall list',
+  'book_data_readme.row_recall_device': 'Per-device changes to the recall list, combined into the .recall.json file',
+  'book_data_readme.row_recall_index':
+    'Per-device record of where recall list entries appear in the book (rebuilt automatically if deleted)',
   // The folder the recorded-voice feature fills. Says when it appears, because most folders will not have one.
   'book_data_readme.row_audio': 'Recorded audio, one folder per book — only when you record a book for listening',
   // Says the rule and the reason in one line, because the reason is the only thing that makes a name like

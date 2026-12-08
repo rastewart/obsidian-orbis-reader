@@ -30,7 +30,7 @@ Orbis Reader keeps your books and its data in ordinary files in the vault. None 
 | Files | Examples |
 |---|---|
 | Books | `.epub`, `.mobi`, `.azw3`, `.fb2`, `.cbz` |
-| Each book's data, in its `!orbis-data` folder | The `.orbis` file, and the `.json` files for annotations and reading locations |
+| Each book's data, in its `!orbis-data` folder | The `.orbis` file, and the `.json` files for annotations, reading locations and the recall list |
 | Configuration files, if you share them | The `.json` files in `!orbis-data/sync` |
 | Notes | Title notes, reading records and generated notes (`.md`), and the `.base` files for reading records |
 | Other files that you make | Cover images, recordings (`.mp3`) and PDF files |

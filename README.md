@@ -2,8 +2,6 @@
 
 An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books, hear them read aloud and annotate them. Make your reading part of your knowledge base, on your terms.
 
-![Orbis Reader overview: eight capabilities (Collect, Organize, Read, Explore, Listen, Annotate, Connect and Share) around your Obsidian vault, on a foundation of your choices, every device, your sync and your data](docs/images/orbis-overview.png)
-
 ---
 
 ## Features
@@ -29,9 +27,11 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 
 - Combine fonts, reader themes (built-in, matched to Obsidian or your own), spacing and layout into display styles.
 - Read in pages, as one scroll or in two columns.
+- Import your own fonts, or download fonts made for easier reading, such as OpenDyslexic and Atkinson Hyperlegible.
 - Hide everything but the book with Focus mode.
 - Move around quickly: jump to a chapter, a location or a percentage, go back after a jump, preview footnotes and zoom into images.
 - See your progress, the time left and your reading speed.
+- In an EPUB that includes page numbers, see which page you're on and go to any page.
 - Pick up right where you left off in every book.
 
 **Learn more:** [Reading a Book](https://guide.orbisreader.com/reading-a-book) · [Display Settings](https://guide.orbisreader.com/display-settings) · [Reading Progress](https://guide.orbisreader.com/reading-progress)
@@ -62,6 +62,15 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 
 **Learn more:** [Marks and Notes](https://guide.orbisreader.com/marks-and-notes) · [Annotations and Presets](https://guide.orbisreader.com/annotations-and-presets)
 
+### Remember: choose what you want to learn and review it with cards
+
+- Turn on the recall list to keep the words, phrases and passages you want to remember from each book.
+- Add an entry from Look-up or from a mark or note, with its sentence and its definitions, or write a question and answer of your own.
+- Review with cards that ask for a definition, fill in a blank, pick from multiple choice or recall a passage. Entries you know well come back less often.
+- See your entries underlined in the book, and export them as cards for the Spaced Repetition plugin.
+
+**Learn more:** [Recall List](https://guide.orbisreader.com/recall-list)
+
 ### Connect: make your reading part of your knowledge base
 
 - Turn on reading records to get a vault note for every annotation, kept up to date as you read, plus generated Obsidian Bases to sort and filter them.
@@ -73,7 +82,7 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 
 ### Share: take your books and annotations anywhere
 
-- Save a book as a PDF with your marks and notes, or save a PDF digest with just your annotations.
+- Save a book as a PDF with your marks and notes, in the font you choose, or save a PDF digest with just your annotations.
 - Save a book as Markdown or your notes as an EPUB, to read in other apps or send to others.
 
 **Learn more:** [Exporting and Converting](https://guide.orbisreader.com/exporting-and-converting) · [Save as PDF](https://guide.orbisreader.com/save-as-pdf) · [Save Annotations as PDF](https://guide.orbisreader.com/save-annotations-as-pdf) · [Save as Markdown](https://guide.orbisreader.com/save-as-markdown) · [Notes to EPUB](https://guide.orbisreader.com/notes-to-epub)
@@ -169,8 +178,8 @@ BRAT installs each new version when Obsidian starts, betas included. See [Gettin
 
 1. Place ebook files (`.epub`, `.mobi`, `.azw3`, `.fb2`, `.cbz`) anywhere in your vault
 2. Select any ebook file in the file explorer to open it in the reader
-3. Use the toolbar at the top of the reader to open the Navigator (contents, search, annotations, linked vault notes and stats), bookmark a page, listen, and change the display style
-4. To turn on optional features, such as book sources, look-up dictionaries, the library, reading records and listening voices, go to **Settings → Orbis Reader → Setup**. The **Welcome to Orbis Reader** dialog takes you there the first time Orbis runs on a device
+3. Use the toolbar at the top of the reader to open the Navigator (contents, search, annotations, your recall list, linked vault notes and stats), bookmark a page, listen, and change the display style
+4. To turn on optional features, such as book sources, look-up dictionaries, the library, the recall list, reading records and listening voices, go to **Settings → Orbis Reader → Setup**. The **Welcome to Orbis Reader** dialog takes you there the first time Orbis runs on a device
 
 See [Getting Started](https://guide.orbisreader.com/getting-started) for a full walkthrough.
 
@@ -182,9 +191,10 @@ Orbis never changes your book files. It keeps each book's data in a `!orbis-data
 
 - A `.orbis` file with your passage selections, notes, bookmarks, reading stats and the book's details
 - A reading-location file for each device, so each device keeps its own place
+- Your recall list, in files of its own beside the `.orbis` file, once you add an entry
 - Recordings, in an `audio/` folder, if you record the book
 
-The `.orbis` and location files are plain JSON that you can inspect, back up or sync. Selecting a `.orbis` file opens the book's reading data: its cover, reading activity on each device, contents, annotations and the notes that link to the book. See [The .orbis File](https://guide.orbisreader.com/orbis-file).
+The `.orbis` and location files are plain JSON that you can inspect, back up or sync. Selecting a `.orbis` file opens the book's reading data: its cover, reading activity on each device, contents, annotations, your recall list and the notes that link to the book. See [The .orbis File](https://guide.orbisreader.com/orbis-file).
 
 ---
 

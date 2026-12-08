@@ -37,6 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - When you cancel the note editor or close the Look-up dialog, the marks bar opens again, and the text is still selected.
 - The marks bar hides while the **Navigator**, **Search**, **Listen**, **Display style** or **Annotation marks** is open, and comes back when you close it, if you are still on the same page.
 - A note's row on the **Annotations** tab has an **Open note** button that opens the note view, without going to the note in the book.
+- The `!readme.md` file in each book's `!orbis-data` folder lists the recall list's files.
 
 ---
 

@@ -21,6 +21,9 @@ export function readmeContent(): string {
     ['`{book file}.location.*.json`', t('book_data_readme.row_location')],
     ['`{book file}.marks.*.json`', t('book_data_readme.row_marks')],
     ['`{book file}.pages.json`', t('book_data_readme.row_pages')],
+    ['`{book file}.recall.json`', t('book_data_readme.row_recall')],
+    ['`{book file}.recall.*.json`', t('book_data_readme.row_recall_device')],
+    ['`{book file}.recall-index.*.json`', t('book_data_readme.row_recall_index')],
     ['`audio/{book file}.audio/`', t('book_data_readme.row_audio')],
   ];
   return [
