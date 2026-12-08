@@ -152,6 +152,9 @@ type DrawDetail = {
  */
 export type SelectionAction = 'copy-text' | 'add-note' | 'copy-link' | 'look-up';
 
+/** What the marks bar is showing: a selection, by its range, or a tapped passage selection or note, by its CFI. */
+type BarTarget = { range: Range } | { cfi: string };
+
 type HlDrawerState = {
   cfi: string;
   text: string;
@@ -233,8 +236,15 @@ export class AnnotationController {
       /** Re-mark the highlight this bar is editing, as picking its swatch would. False when it is not editing. */
       remark: (m: AnnotationMark) => boolean;
       hide: () => void;
+      /** What this document's bar is showing, a selection or a tapped mark, or null when it is not showing. */
+      target: () => BarTarget | null;
     }
   >();
+  /**
+   * The bar put aside while a toolbar button's panel, menu, bar or dialog is open, with what it showed and the page it
+   * was on. See `setBarAside`.
+   */
+  private barAside: { doc: Document; target: BarTarget; page: string | null; open: string[] } | null = null;
   // The picker lives in the outer (Obsidian) document so it is immune to the
   // book iframe's position:fixed-containment and coordinate-system quirks.
   private pickerEl: HTMLElement | undefined;
@@ -1172,6 +1182,7 @@ export class AnnotationController {
 
     const showNew = (rect: DOMRect, cfi: string, text: string, annotated = false) => {
       this.ctx.debug(`annot-ui: showNew isMobile:${Platform.isMobile} annotated:${annotated}`, 'select');
+      this.barAside = null; // a bar shown afresh replaces one put aside
       pickerMode = 'new';
       editCfiRange = '';
       pendingCfi = cfi;
@@ -1219,6 +1230,7 @@ export class AnnotationController {
     };
 
     const showEdit = (cfiRange: string, rect: DOMRect, currentColor: string, currentMarkId?: string) => {
+      this.barAside = null; // a bar shown afresh replaces one put aside
       pickerMode = 'edit';
       editCfiRange = cfiRange;
       this.shownAnnotation = cfiRange;
@@ -1515,7 +1527,18 @@ export class AnnotationController {
       this.flashMark(markLabel, m);
       return true;
     };
-    this.pickerMap.set(doc, { showNew, showEdit, remark, hide: hidePicker });
+    const target = (): BarTarget | null => {
+      if (Platform.isMobile) {
+        const s = this.hlDrawerState;
+        if (!s || s.doc !== doc) return null;
+        if (s.mode === 'edit') return { cfi: s.cfi };
+        return s.selRange ? { range: s.selRange.cloneRange() } : null;
+      }
+      if (this.pickerEl !== picker || !picker.classList.contains('visible')) return null;
+      if (pickerMode === 'edit') return editCfiRange ? { cfi: editCfiRange } : null;
+      return pendingRange ? { range: pendingRange.cloneRange() } : null;
+    };
+    this.pickerMap.set(doc, { showNew, showEdit, remark, hide: hidePicker, target });
 
     // Show picker on text selection. Check notes first (open editor directly),
     // then existing highlights (edit mode), then fall through to new-highlight mode.
@@ -1598,6 +1621,9 @@ export class AnnotationController {
     // (re-shows picker in edit mode) — correct ordering.
     doc.addEventListener('pointerdown', () => {
       hidePicker();
+      // A click in the book is the reader moving on. While a panel or menu is open its backdrop takes the click
+      // instead, and closing it brings the bar back (`bringBarBack`).
+      this.barAside = null;
     });
 
     // A tap opens a mark or note just as foliate's click would — see `handleShowAnnotation`.
@@ -1982,6 +2008,53 @@ export class AnnotationController {
    */
   hasAnnotationUI(): boolean {
     return this.pickerEl?.classList.contains('visible') === true || this.hlDrawerState !== null;
+  }
+
+  /**
+   * **Put the bar aside for a toolbar button**, remembering what it showed and the page it was on, so it does not sit
+   * over the Navigator, a menu or a bar the button opens. The selection is cleared with it, so nothing in the book
+   * brings the bar back early. `bringBarBack` puts both back. See annotations.md, "The marks bar and the toolbar".
+   */
+  setBarAside(): void {
+    for (const [doc, api] of this.pickerMap) {
+      const target = api.target();
+      if (!target) continue;
+      this.ctx.debug(`bar-aside: ${'cfi' in target ? 'tapped mark' : 'selection'}`, 'select');
+      api.hide();
+      if ('range' in target) doc.defaultView?.getSelection()?.removeAllRanges();
+      this.barAside = { doc, target, page: this.ctx.lastCfi, open: this.host.openSurfaces() };
+      return;
+    }
+  }
+
+  /** Forget the bar put aside, for a toolbar button that changes the page's layout, as focus mode does. */
+  dropBarAside(): void {
+    this.barAside = null;
+  }
+
+  /**
+   * **Bring back the bar put aside**, once nothing a toolbar button opened is still open, and only on the page it was
+   * on: a row in the Navigator or a search result that went elsewhere leaves it closed. What was already open when it
+   * was put aside, such as a Listen bar, does not count. Called whenever a panel, bar, menu or dialog closes. The
+   * keyboard is where the closing put it, so `reopenBar` is not asked where focus went.
+   *
+   * **After the current task**, not at once: one click can close one thing and open the next, as Display style closes
+   * the Navigator before it opens, and the bar must not come back in between.
+   */
+  bringBarBack(): void {
+    if (!this.barAside) return;
+    window.setTimeout(() => this.bringBarBackNow(), 0);
+  }
+
+  private bringBarBackNow(): void {
+    const aside = this.barAside;
+    if (!aside || this.host.openSurfaces().some((s) => !aside.open.includes(s))) return;
+    this.barAside = null;
+    if (aside.page !== this.ctx.lastCfi) {
+      this.ctx.debug('bar-aside: not brought back, the page changed', 'select');
+      return;
+    }
+    this.reopenBar(aside.doc, aside.target, true);
   }
 
   private openHighlightDrawer(state: HlDrawerState): void {
@@ -2804,13 +2877,13 @@ export class AnnotationController {
    * elsewhere, as `createOrbisPopup` does for focus (a click on empty space takes none, so it counts as Escape), or
    * when the chapter has been reloaded since.
    */
-  private reopenBar(doc: Document, target: { range: Range } | { cfi: string }): void {
+  private reopenBar(doc: Document, target: BarTarget, anyFocus = false): void {
     const away = activeDocument.activeElement;
     const log = (what: string) => this.ctx.debug(`reopen-bar: ${what}`, 'select');
     log(
       `${'cfi' in target ? 'tapped mark' : 'selection'}, focus at close:${describeEl(away)}, ios:${Platform.isIosApp}`
     );
-    if (away && away !== activeDocument.body) return log('skipped, focus moved elsewhere');
+    if (!anyFocus && away && away !== activeDocument.body) return log('skipped, focus moved elsewhere');
     if (!doc.defaultView) return log('skipped, the chapter has gone');
     if ('cfi' in target) {
       this.showEditBar(doc, target.cfi, new DOMRect());

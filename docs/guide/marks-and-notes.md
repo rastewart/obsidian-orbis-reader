@@ -51,6 +51,8 @@ These buttons are also on the bar:
 | **Recall** | Adds the passage selection to the book's recall list, or opens its entry. See [Add a mark or note to the recall list](#add-a-mark-or-note-to-the-recall-list) |
 | **Remove passage selection** | Deletes the passage selection |
 
+The bar hides while you use the **Navigator**, **Search**, **Listen**, **Display style** or **Annotation marks** from the toolbar. When you close them, the bar comes back, with the passage still selected. If you went to another page, the bar stays closed. Select the passage again to open it.
+
 You can also open the **Marks manager** with the **Annotation marks** button on the toolbar. The commands **Annotation marks for this book** and **Manage annotation presets** also open it. See [Annotations and Presets](annotations-and-presets.md#open-the-marks-manager).
 
 ### What the bar shows

@@ -694,6 +694,27 @@ export class OrbisReaderView
     this.tocBtn?.focus();
   }
 
+  /**
+   * The Navigator closed. After going to a place the page is about to change, so the marks bar put aside stays away;
+   * dismissed, it comes back if nothing else is open (`AnnotationController.bringBarBack`).
+   */
+  panelClosed(reason: 'dismissed' | 'navigated'): void {
+    if (reason === 'navigated') this.annot.dropBarAside();
+    else this.annot.bringBarBack();
+  }
+
+  /** What a toolbar button opens that is open now. See `AnnotationHost.openSurfaces`. */
+  openSurfaces(): string[] {
+    const open: string[] = [];
+    if (this.panels.isOpen) open.push('navigator');
+    if (this.search.isBarOpen()) open.push('search');
+    if (this.goToBar?.isOpen()) open.push('go-to');
+    if (this.tts.isBarOpen()) open.push('listen');
+    if (this.displayMenuBar?.isOpen()) open.push('display');
+    if (this.contentEl.doc.body.querySelector('.modal-container')) open.push('dialog');
+    return open;
+  }
+
   // ── StatsHost ──
   get progressModeSetting(): ProgressStop {
     return deviceSetting('progressMode');
@@ -1370,6 +1391,7 @@ export class OrbisReaderView
   // annotation UI anchored to it) before the reflow avoids the stale pin.
   clearActiveSelectionAndAnnotationUI(): void {
     this.annot.hideAnnotationBar();
+    this.annot.dropBarAside(); // the page reflows, so a selection put back would be in the wrong place
     const renderer = this.foliateView?.renderer as unknown as { getContents?: () => Array<{ doc: Document }> };
     for (const c of renderer?.getContents?.() ?? []) {
       if (c.doc?.getSelection()?.type === 'Range') c.doc.defaultView?.getSelection()?.removeAllRanges();
@@ -3241,7 +3263,11 @@ export class OrbisReaderView
      * `.orbis-focus-topbar`, a sibling of the host, where the pair is a row item rather than a float and
      * overlaps nothing. So it keeps working there, and needs no exception to say so — see `styles.css`.
      */
-    this.barRegistry.onChanged = () => this.syncBarOpenClass();
+    this.barRegistry.onChanged = () => {
+      this.syncBarOpenClass();
+      // A bar or menu closed: the marks bar put aside for it may come back.
+      this.annot.bringBarBack();
+    };
     this.syncBarOpenClass();
   }
 
@@ -3927,13 +3953,39 @@ export class OrbisReaderView
     this.annotationsBtn = presetsBtn;
     presetsBtn.setAttribute('aria-label', t('toolbar.annotation_presets'));
     setSvgIcon(presetsBtn, annotationsSvg());
-    presetsBtn.addEventListener('click', () => openAnnotationPresets(this.app, this.plugin, 'book'));
+    // Closed, the dialog may give the marks bar back (`bringBarBack` waits for it to leave the page).
+    presetsBtn.addEventListener('click', () =>
+      openAnnotationPresets(this.app, this.plugin, 'book', () => this.annot.bringBarBack())
+    );
 
     // Focus button
     this.focusBtn = toolbarRight.createEl('button', { cls: 'orbis-ctrl-btn' });
     this.focusBtn.setAttribute('aria-label', t('toolbar.focus_mode'));
     setSvgIcon(this.focusBtn, FOCUS_GLYPH);
     this.focusBtn.addEventListener('click', () => this.toggleFocusMode());
+
+    /**
+     * **A button that opens something puts the marks bar aside**, so it does not sit over the Navigator, a menu, a bar
+     * or a dialog. It comes back when that closes, on the same page (`AnnotationController.bringBarBack`). In the
+     * capture phase, before the button opens anything. Bookmark and Note icons open nothing, and focus mode clears the
+     * bar itself. See annotations.md, "The marks bar and the toolbar".
+     */
+    // keyboard-audit-disable-next-line -- acts only on the toolbar's own <button>s, which Enter and Space already click
+    toolbar.addEventListener(
+      'click',
+      (e) => {
+        const btn = (e.target as HTMLElement).closest('button');
+        const openers = [
+          this.tocBtn,
+          this.search.toolbarButton,
+          this.tts.toolbarButton,
+          this.displayStyleBtn,
+          this.annotationsBtn,
+        ];
+        if (btn && openers.includes(btn)) this.annot.setBarAside();
+      },
+      { capture: true }
+    );
 
     // Debug button
 

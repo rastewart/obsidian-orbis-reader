@@ -15,4 +15,6 @@ export interface PanelsHost {
   focusTocButton(): void;
   /** Put the keyboard back on the book — after navigating to a place in it, rather than after dismissing a panel. */
   focusReader(): void;
+  /** The panel closed, dismissed or after going to a place, for the marks bar put aside when it opened. */
+  panelClosed(reason: 'dismissed' | 'navigated'): void;
 }

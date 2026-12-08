@@ -178,6 +178,31 @@ closed.
 - The commands **Add note to selection** and **Look up selection** press the same buttons, so they
   behave the same. Add note from the listening bar has its own way back and is unchanged.
 
+### The marks bar and the toolbar
+
+**A toolbar button that opens something puts the bar aside**: the Navigator, Search, Listen, Display
+style and Annotation marks. Before 2026-12-07 the bar stayed up over whatever opened, since only a
+click or key in the book closed it, and it sat over the Navigator's lists. Decided with the reader
+2026-12-07.
+
+- **Put aside, not closed** (`setBarAside`). What the bar showed is kept, a selection's range or a
+  tapped mark's CFI, with the page it was on and what was already open. The selection is cleared, so
+  nothing in the book brings the bar back early.
+- **It comes back when what opened closes** (`bringBarBack`), through `reopenBar`, as after a
+  dialog, but wherever focus is. The Navigator's close, any bar or menu in the shared registry, and
+  the Marks manager's close each ask. A click in the book while the Navigator or Display style is open
+  lands on their backdrop and closes them, so it brings the bar back too.
+- **Only on the same page.** A Navigator row that goes elsewhere drops it at once, and a page turned
+  meanwhile is caught by comparing the page's CFI.
+- **What was already open does not count.** A Listen bar left open while reading would otherwise
+  keep the bar away for good, so the surfaces open when it was put aside are remembered
+  (`openSurfaces`).
+- **After the current task.** One click can close one surface and open the next, as Display style
+  closes the Navigator before it opens, and the bar must not come back in between.
+- **Not for Bookmark, Note icons or Focus mode.** The first two open nothing. Focus mode reflows the
+  page and clears the bar itself (`clearActiveSelectionAndAnnotationUI`), and drops one put aside.
+- **A click in the book drops it**, when nothing covers the book, as a click there closes the bar.
+
 ### Implementation notes
 
 - Deciding "clean vs annotated" for a selection needs **range-overlap detection** (does the

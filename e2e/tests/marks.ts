@@ -258,7 +258,67 @@ export const marksTests: E2eTest[] = [
       expect(notes.length === 1, `saving left ${notes.length} notes`);
     },
   },
+  {
+    name: 'the marks bar goes aside for the Navigator or Display style, and comes back when it closes on the same page',
+    async run(context) {
+      const { page } = context;
+      const path = await freshCopy(context, 'fixtures/annotation-workhorse.epub', 'Bar Aside Copy');
+      await open(context, path);
+      await page.run(goToSectionWith, 'MENDING THE NETS', 40);
+      await page.run(runCommand, 'orbis-reader:orbis-select-sentence');
+      await sleep(500);
+      const { shown, selected } = await page.run(marksBarUp);
+      expect(shown && selected.trim().length > 3, `Select sentence left the bar ${shown ? 'up' : 'closed'}`);
+      const barBack = async (): Promise<{ shown: boolean; selected: string }> => {
+        let now = await page.run(marksBarUp);
+        for (let wait = 0; wait < 10 && !now.shown; wait++) {
+          await sleep(100);
+          now = await page.run(marksBarUp);
+        }
+        return now;
+      };
+
+      for (const [what, button, closer] of [
+        ['the Navigator', '.orbis-toc-btn', '.orbis-toc-backdrop.is-open'],
+        ['Display style', '.orbis-toolbar button[data-orbis-opens="display"]', '.orbis-menu-overlay'],
+      ]) {
+        expect(await page.run(clickOn, button), `no toolbar button for ${what}`);
+        await sleep(300);
+        expect(!(await page.run(marksBarUp)).shown, `the marks bar stayed up over ${what}`);
+        expect(await page.run(clickOn, closer), `nothing to close ${what} with`);
+        const back = await barBack();
+        expect(back.shown, `the marks bar did not come back after ${what} closed`);
+        expect(back.selected === selected, `after ${what}, ${JSON.stringify(back.selected)} is selected`);
+      }
+
+      // The page turned while the Navigator was open: the bar stays closed.
+      await page.run(clickOn, '.orbis-toc-btn');
+      await sleep(300);
+      await page.run(nextPage);
+      await sleep(600);
+      await page.run(clickOn, '.orbis-toc-backdrop.is-open');
+      await sleep(600);
+      expect(!(await page.run(marksBarUp)).shown, 'the marks bar came back on another page');
+    },
+  },
 ];
+
+/** Clicks the first element matching `selector` in the reader's window, as a tap does. False when there is none. */
+function clickOn(selector: string): boolean {
+  const el = activeDocument.querySelector<HTMLElement>(selector);
+  if (!el) return false;
+  el.click();
+  return true;
+}
+
+/** Turns the open book one page on. */
+async function nextPage(): Promise<void> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { foliateView?: { renderer: { next(): Promise<void> } } }
+    | undefined;
+  await view?.foliateView?.renderer.next();
+}
 
 /** Opens a book and closes the dialogs it raises. */
 async function open({ page }: TestContext, path: string): Promise<void> {

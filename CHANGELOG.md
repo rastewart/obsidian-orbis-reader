@@ -35,6 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - **Show note icons** is now a setting in **Reading behavior**, set on each device. The toolbar button and the command change the same setting, and every open book follows it. Before, the button changed only the current book.
 - **Copy text** and **Copy link to selection** on the marks bar leave the bar open and the text selected, so you can go on to mark the passage or add a note.
 - When you cancel the note editor or close the Look-up dialog, the marks bar opens again, and the text is still selected.
+- The marks bar hides while the **Navigator**, **Search**, **Listen**, **Display style** or **Annotation marks** is open, and comes back when you close it, if you are still on the same page.
 - A note's row on the **Annotations** tab has an **Open note** button that opens the note view, without going to the note in the book.
 
 ---

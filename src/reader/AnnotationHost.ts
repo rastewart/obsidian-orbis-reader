@@ -24,6 +24,12 @@ export interface AnnotationHost {
   /** Look up the selected text (dictionary/vault/web) — opens the lookup popup. `onDismissed` runs when it is closed
    *  without leaving for a note or a search. `place` is where the selection is, for the recall list. */
   lookUp(text: string, onDismissed?: () => void, place?: RecallPlace): void;
+  /**
+   * What a toolbar button can open that is open now, by name: the Navigator, a bar or menu below the toolbar, or a
+   * dialog. The marks bar put aside for one comes back once nothing is open that was not open when it was put aside
+   * (`AnnotationController.bringBarBack`), so a Listen bar left open while reading does not keep it away.
+   */
+  openSurfaces(): string[];
   /** What the recall list holds at the mark or note on `cfiRange`, for its **Recall** button. */
   recallAt(cfiRange: string, text: string): RecallAtMark;
   /** The **Recall** button on a mark or a note, pressed. See `RecallController.pressRecall`. */

@@ -91,6 +91,10 @@ export class GoToBar {
     closeBtn.addEventListener('click', () => this.close());
   }
 
+  isOpen(): boolean {
+    return this.bar?.isOpen() ?? false;
+  }
+
   open(): void {
     if (!this.bar) return;
     this.host.closePanel();

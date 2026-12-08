@@ -310,6 +310,7 @@ export class ReaderPanels {
     if (!wasOpen) return;
     if (reason === 'navigated') {
       this.host.focusReader();
+      this.host.panelClosed(reason);
       return;
     }
     if (this.search.hasActiveSearch()) {
@@ -318,6 +319,7 @@ export class ReaderPanels {
     } else {
       this.host.focusTocButton();
     }
+    this.host.panelClosed(reason);
   }
 
   // ── Build ─────────────────────────────────────────────────────────────────
