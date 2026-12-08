@@ -923,6 +923,46 @@ function deviceWords(device: string, words: [string, string][]): string {
   return JSON.stringify({ version: 1, device, records });
 }
 
+/**
+ * The reading data's Recall list section, once its title reads `title`, or after `timeoutMs`: its title with the
+ * count, the header's summary line, and each row's lines. Opens the section so the rows are drawn as shown.
+ */
+async function readingDataRecall(
+  title: string,
+  timeoutMs: number
+): Promise<{ title: string; summary: string; rows: string[][] }> {
+  const started = Date.now();
+  let found = { title: '', summary: '', rows: [] as string[][] };
+  while (Date.now() - started < timeoutMs) {
+    const view = document.querySelector<HTMLElement>('.workspace-leaf.mod-active .orbis-data-view, .orbis-data-view');
+    const section = Array.from(view?.querySelectorAll<HTMLDetailsElement>('details.orbis-data-details') ?? []).find(
+      (d) => d.querySelector('summary')?.textContent?.startsWith('Recall list')
+    );
+    if (section) {
+      section.open = true;
+      found = {
+        title: (section.querySelector('summary')?.innerText ?? '').replace(/\s+/g, ' ').trim(),
+        summary: view?.querySelector<HTMLElement>('.orbis-data-meta .orbis-data-summary-line')?.innerText ?? '',
+        rows: Array.from(section.querySelectorAll<HTMLElement>('.orbis-data-item')).map((r) =>
+          r.innerText
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean)
+        ),
+      };
+      if (found.title === title) break;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return found;
+}
+
+/** Closes every tab showing a book's reading data. */
+function closeReadingData(): void {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { detach(): void }[] } } }).app;
+  for (const leaf of app.workspace.getLeavesOfType('orbis-data-view')) leaf.detach();
+}
+
 /** A Choice card's meanings, in order, each with its key, as `1 a low dam`. */
 function choiceOptionLines(): string[] {
   const popups = Array.from(document.querySelectorAll<HTMLElement>('.orbis-popup'));
@@ -2224,6 +2264,63 @@ export const recallTests: E2eTest[] = [
       await dismissDialogs(page);
       await page.run(closeEveryTab);
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+    },
+  },
+  {
+    name: 'the reading data lists the recall entries in book order, with their status, and follows a change',
+    run: async ({ page }) => {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      // Weir takes only Multiple choice, which three words cannot make, so it has no card and no status.
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2edata.json`,
+        deviceWords('e2edata', [
+          ['weir', 'a low dam built across a river'],
+          ['kiln', 'an oven for firing pottery'],
+          ['loom', 'a frame for weaving cloth'],
+        ])
+      );
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(
+          await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'),
+          'Show reading data was not offered'
+        );
+        const first = await page.run(readingDataRecall, 'Recall list 3', 10000);
+        expect(first.title === 'Recall list 3', `the section read ${JSON.stringify(first)}`);
+        expect(first.summary.includes('3 recall entries'), `the summary line read ${JSON.stringify(first.summary)}`);
+        const words = first.rows.map((r) => r.find((l) => ['weir', 'kiln', 'loom'].includes(l)));
+        expect(
+          JSON.stringify(words) === JSON.stringify(['weir', 'kiln', 'loom']),
+          `the rows were ${JSON.stringify(first.rows)}`
+        );
+        const kiln = first.rows[1] ?? [];
+        expect(
+          kiln.includes('noun · an oven for firing pottery') && kiln.includes('New'),
+          `kiln's row read ${JSON.stringify(kiln)}`
+        );
+        expect(!(first.rows[0] ?? []).includes('New'), `weir's row read ${JSON.stringify(first.rows[0])}`);
+
+        // Another device adds an entry: the section follows without the reading data being opened again.
+        await page.run(
+          seed,
+          folder,
+          `${folder}/annotation-workhorse.epub.recall.e2edata2.json`,
+          deviceWords('e2edata2', [['quay', 'a landing place beside water']]).replace(/"cards":\["choice"\],/g, '')
+        );
+        const after = await page.run(readingDataRecall, 'Recall list 4', 10000);
+        expect(
+          after.title === 'Recall list 4',
+          `after another device's entry the section read ${JSON.stringify(after)}`
+        );
+      } finally {
+        await page.run(closeReadingData);
+        await page.run(closeEveryTab);
+        await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      }
     },
   },
   {

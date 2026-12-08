@@ -4029,6 +4029,10 @@ const en = {
   'orbis_data_view.count_selections_one': '1 passage selection',
   'orbis_data_view.count_notes': '{{count}} notes',
   'orbis_data_view.count_notes_one': '1 note',
+  'orbis_data_view.count_recall': '{{count}} recall entries',
+  'orbis_data_view.count_recall_one': '1 recall entry',
+  // The reading data's section listing the book's recall entries. See OrbisDataView.ts, renderRecall.
+  'orbis_data_view.recall_list': 'Recall list',
   'orbis_data_view.could_not_load_reading_data': 'Could not load reading data.',
   'orbis_data_view.average_reading_speed_n_wpm': 'Average reading speed: {{n}} wpm',
   // **"Last read", not "Last annotation".** The date comes from `readingStats.lastUpdated`, which the pace sampler

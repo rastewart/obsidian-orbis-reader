@@ -157,6 +157,10 @@ this.registerExtensions(['orbis'], VIEW_TYPE_ORBIS_DATA);
 
 `onload` registers one `vault.on('modify', ...)` for the life of the view, compared against `this.file` — not one per `onLoadFile`, which kept a listener for every file the tab had shown and redrew an earlier file's data into it. Any change to the file on show (a new mark, a reading-speed sample from a page turn) triggers a full re-render. A page turn alone writes only the location file, so the Reading activity table refreshes on the next write to `.orbis`.
 
+The recall list is in its own files, so a change to it never writes `.orbis`. `onload` also registers
+`RECALL_CHANGED_EVENT` and redraws when its book path is this view's book. It is announced for an edit on this device
+and for another device's recall file once it is merged (`orbis-file-watch.ts`).
+
 ### Book file resolution
 
 The book is the `.orbis` name without `.orbis`, in the folder above `!orbis-data/` (`sidecarBookPath`), and must be a supported book format.
@@ -172,7 +176,7 @@ The book is the `.orbis` name without `.orbis`, in the folder above `!orbis-data
 Rendered by `renderHeader(container, data, file, bookFile)`:
 
 1. **Cover + title block** — if `data.coverImage` is present, an `<img>` is placed left of the title/author block; when it is absent, a rendered **title + author stand-in** takes its place (`.orbis-cover-fallback`, shared with the full-screen player — see "Cover art" below). Title falls back to `file.basename`; `data.author` is cast to `String()` defensively (a file may hold author as an object).
-2. **Annotation summary** — counts of bookmarks, highlights, and notes joined with ` · `.
+2. **Annotation summary** — counts of bookmarks, highlights, notes and recall entries joined with ` · `.
 3. **Reading stats** — if `readingStats.wpmSamples` has entries: average WPM; if `readingStats.lastUpdated` is set: "Last read: {date}", the last page turn that produced a speed sample.
 4. **Reading activity table** — calls `readAllDeviceLocations()` and `readLocsCache()` in parallel. For each device, shows device name, last-opened date, and a clickable location link. Clicking the location link calls `doJumpTo(locItem.location, bookFile)`.
 
@@ -220,6 +224,21 @@ Each type renders inside a `<details>` element. Items are `<div class="orbis-sav
 - **Bookmarks**: chapter label + location label (or fallback label).
 - **Highlights**: color swatch + chapter + location + text excerpt (truncated to 100 chars).
 - **Notes**: color swatch + chapter + location + note text (80 chars) + selected text excerpt (80 chars).
+
+### Recall list (`renderRecall`)
+
+The book's recall list, read with `readRecall(app, bookFile)` (`src/recall/recall-store.ts`) before the header is drawn,
+since the header counts it. One `<details>` after Notes, with a count badge, the entries in book order
+(`inReadingOrder` on `source.cfiRange`), as the sections above list theirs. Added 2026-12-07.
+
+- **Each row**: chapter + location (`positionLabel` of `source.loc` and `source.page`), the entry (`clip`), the line
+  under it (`rowDetail`: a definition, question, answer or hidden-word count), and the status (`rowStatus`), as the
+  Recall list tab's rows have them (`RecallListPane.ts`). The status shows only for an entry with a card under the
+  settings (`cardsFor`), as in the tab.
+- **What an entry lacks** is the tab's accent line, *Add a definition to review this*, but not a link: the editor is
+  the reader's. `.orbis-data-view .orbis-recall-missing` takes away the link cursor and underline.
+- **The row goes to where the entry was saved**, through `doJumpTo`, as every other row here. Its focus key is
+  `recall:<id>`.
 
 ### Linked notes (`renderBacklinks`)
 

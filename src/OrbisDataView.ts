@@ -24,9 +24,16 @@ import { inReadingOrder, markCfi } from './reader/cfi-sort';
 import { logToLibrary } from './reader/DebugLog';
 import { locAtCfi, locStartsOf } from './reader/loc-lookup';
 import { pageLabelAt } from './reader/page-index';
+import { clip, rowDetail } from './reader/recall/RecallListPane';
+import { rowStatus } from './reader/recall/review-status';
 import { trimmedMeanWpm, WPM_MIN_SAMPLES } from './reader/stats-math';
+import { cardsFor } from './recall/cards';
+import { cardsAllowed } from './recall/recall-settings';
+import { RECALL_CHANGED_EVENT, readRecall } from './recall/recall-store';
+import { statusOf } from './recall/schedule';
 import { IOrbisReaderPlugin } from './settings';
 import { bookPathForOrbisFile } from './sidecar-names';
+import type { RecallState } from './sync/recall';
 import { claimFocusSoon, onActivate } from './ui-utils';
 import { VIEW_TYPE_ORBIS_DATA } from './view-types';
 
@@ -127,6 +134,20 @@ export class OrbisDataView extends FileView {
         }
       })
     );
+    /**
+     * And when the book's recall list changes, which is in its own files and never writes the .orbis file. Announced
+     * for an edit on this device and for another device's file once it is merged (`orbis-file-watch.ts`).
+     */
+    this.registerEvent(
+      // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
+      this.app.workspace.on(RECALL_CHANGED_EVENT, (bookPath: string) => {
+        const file = this.file;
+        if (file && bookPath === bookPathForOrbisFile(file.path)) {
+          this.contentEl.empty();
+          void this.render(file);
+        }
+      })
+    );
   }
 
   getViewType() {
@@ -221,9 +242,11 @@ export class OrbisDataView extends FileView {
 
     const bookFile = this.findBookFile(file);
     this.log(`bookFile: ${bookFile?.path ?? 'NOT FOUND'}`);
+    // Before anything is drawn, as the header counts its entries. A book with no recall files has none.
+    const recall = bookFile ? await readRecall(this.app, bookFile) : null;
     const container = this.contentEl.createDiv({ cls: 'orbis-data-view' });
 
-    await this.renderHeader(container, data, file, bookFile);
+    await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
 
     // If TOC not yet cached, try the open reader first, then parse the book directly.
     this.log(`data.toc: ${data.toc ? `array[${data.toc.length}]` : 'undefined'}`);
@@ -249,6 +272,7 @@ export class OrbisDataView extends FileView {
       bookFile
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
+    this.renderRecall(container, recall, bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 
@@ -256,7 +280,8 @@ export class OrbisDataView extends FileView {
     container: HTMLElement,
     data: OrbisData,
     file: TFile,
-    bookFile: TFile | null
+    bookFile: TFile | null,
+    recallCount: number
   ): Promise<void> {
     const header = container.createDiv({ cls: 'orbis-data-header' });
 
@@ -288,6 +313,8 @@ export class OrbisDataView extends FileView {
     if (hCount > 0)
       parts.push(count(hCount, 'orbis_data_view.count_selections_one', 'orbis_data_view.count_selections'));
     if (nCount > 0) parts.push(count(nCount, 'orbis_data_view.count_notes_one', 'orbis_data_view.count_notes'));
+    if (recallCount > 0)
+      parts.push(count(recallCount, 'orbis_data_view.count_recall_one', 'orbis_data_view.count_recall'));
     if (parts.length > 0) meta.createDiv({ text: parts.join(' · '), cls: 'orbis-data-summary-line' });
 
     /**
@@ -444,6 +471,54 @@ export class OrbisDataView extends FileView {
             text: note.selectedText.length > 80 ? note.selectedText.slice(0, 80) + '…' : note.selectedText,
           });
         }
+      }
+    }
+  }
+
+  /**
+   * The book's recall list, in the order the entries appear in the book, as the sections above list theirs. Each row
+   * has the chapter and location, the entry, its definition, question or answer, and where it stands in review, as
+   * the Recall list tab's row says them. What an entry lacks is said but does not open the editor, which is the
+   * reader's. See docs/design/orbis-data-view.md, Recall list.
+   */
+  private renderRecall(container: HTMLElement, recall: RecallState | null, bookFile: TFile | null): void {
+    const entries = recall?.entries ?? [];
+    const details = container.createEl('details', { cls: 'orbis-data-details' });
+    const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
+    summary.createSpan({ text: t('orbis_data_view.recall_list') });
+    if (entries.length > 0) summary.createSpan({ text: String(entries.length), cls: 'orbis-saved-badge' });
+    if (!recall || entries.length === 0) {
+      details.createEl('p', { text: t('orbis_data_view.none_yet'), cls: 'orbis-saved-empty' });
+      return;
+    }
+
+    // The settings' card types and the book's entries, so an entry shows a status only when it has a card, as the tab.
+    const rules = { allowed: cardsAllowed(this.plugin.settings.recallCards), entries };
+    const now = Date.now();
+    const scrollable = details.createDiv({ cls: 'orbis-data-scroll orbis-list-box' });
+    for (const entry of inReadingOrder(entries, (e) => e.source.cfiRange)) {
+      const cfi = entry.source.cfiRange;
+      const row = scrollable.createDiv({ cls: 'orbis-saved-item orbis-data-item' });
+      if (cfi && bookFile) {
+        row.addClass('is-clickable');
+        onActivate(row, () => void this.doJumpTo(cfi, bookFile));
+        // The entry's id, which a rebuild keeps. See `lastFocusKey`.
+        row.dataset.orbisFocus = `recall:${entry.id}`;
+      }
+      const main = row.createDiv({ cls: 'orbis-saved-item-main' });
+      if (entry.source.chapter) main.createDiv({ cls: 'orbis-saved-chapter-hdr', text: entry.source.chapter });
+      const at = positionLabel(entry.source.loc, entry.source.page);
+      if (at) main.createDiv({ cls: 'orbis-saved-item-page', text: at });
+      main.createDiv({ cls: 'orbis-saved-item-label', text: clip(entry.text) });
+      const detail = rowDetail(entry);
+      main.createDiv({
+        cls: detail.missing ? 'orbis-recall-missing' : 'orbis-saved-item-excerpt',
+        text: clip(detail.text),
+      });
+      if (cardsFor(entry, rules).length) {
+        const status = statusOf(entry.id, recall.reviews, now);
+        const due = status.lastDaysAgo !== null && status.dueIn <= 0;
+        main.createDiv({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
       }
     }
   }

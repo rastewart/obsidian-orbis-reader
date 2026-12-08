@@ -2,7 +2,7 @@
 
 ← [Design Docs](../README.md)
 
-A book's recall list. It covers adding entries from Look-up, the command, a mark or a note and **New entry**, the Recall list tab, the entry view and editor, entries shown in the book, a review with its start page, cards and answers, **Select entries** and saved sets, **Export recall list**, the **Recall list** settings page and the list on a second device. What a user sees is in the guide, [Recall List](../../guide/recall-list.md), and the design is [Recall list](../look-up-recall-list.md).
+A book's recall list. It covers adding entries from Look-up, the command, a mark or a note and **New entry**, the Recall list tab, the entry view and editor, entries shown in the book, a review with its start page, cards and answers, **Select entries** and saved sets, **Export recall list**, the reading data, the **Recall list** settings page and the list on a second device. What a user sees is in the guide, [Recall List](../../guide/recall-list.md), and the design is [Recall list](../look-up-recall-list.md).
 
 **Not here.** The Look-up dialog's dictionaries and destinations are on [Look-up](look-up.md). Marking a passage and writing a note are on [Marks and notes](marks-and-notes.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
 
@@ -207,6 +207,15 @@ The steps build one list in order, so run the page from the top. A step tagged `
 - [ ] `once` Delete `fixtures/Annotation Workhorse recall list.md`. Run **Export recall list**. It reads **N entries**, every entry again. Select **Export**.
 
 - [ ] `once` On Android, once the vault has synced, run **Export recall list**. It reads **Every entry is already in the note**. Select **Cancel**.
+
+---
+## In the reading data
+
+- [ ] `once` In the reader, select **⋯**, then **Show reading data**. The header's line ends with **N recall entries**. Expand **Recall list**. Its count is the same. The entries are in book order, each with its chapter, location and definition or question. Reviewed entries show when they are due, and the others show **New**.
+
+- [ ] `once` Select the **lantern** row. The book opens at the sentence where **lantern** was saved.
+
+- [ ] `once` With the reading data open beside the book, add a new word from Look-up. The **Recall list** count goes up by one without reopening the reading data. Delete the new word.
 
 ---
 ## Deleting an entry

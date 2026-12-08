@@ -7579,6 +7579,15 @@ body:not(.is-mobile) .orbis-recall-review-popup {
     text-decoration: underline;
   }
 }
+/* In the reading data the line only says what is missing: the editor is the reader's, so it is not a link there. */
+.orbis-data-view .orbis-recall-missing {
+  cursor: inherit;
+}
+@media (hover: hover) {
+  .orbis-data-view .orbis-recall-missing:hover {
+    text-decoration: none;
+  }
+}
 /* Open, beside the row's ×, and revealed with it. Obsidian's info icon, at the size of the ×. */
 .orbis-recall-edit {
   display: flex;

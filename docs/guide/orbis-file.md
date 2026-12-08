@@ -8,7 +8,7 @@
 
 Orbis Reader does not change your book files. It stores your annotations and reading stats for each book in a .orbis file, in the `!orbis-data` folder beside the book.
 
-You can open the .orbis file in Obsidian. It shows the book's reading data: the cover, your reading activity, the contents, your annotations and the notes that link to the book.
+You can open the .orbis file in Obsidian. It shows the book's reading data: the cover, your reading activity, the contents, your annotations, your recall list and the notes that link to the book.
 
 ---
 
@@ -71,7 +71,7 @@ For the files in the folder, see [The `!orbis-data` folder](#the-orbis-data-fold
 
 ### Header
 
-The header shows the cover, the title, the author and the number of annotations. Below it are your **Average reading speed** and the date you **Last read** the book.
+The header shows the cover, the title, the author and the number of annotations and recall entries. Below it are your **Average reading speed** and the date you **Last read** the book.
 
 The reading speed shows only after Orbis Reader has eight samples of your reading speed. It takes one sample for each page that you read. It is the same value as **Estimated reading speed** in the Stats tab. See [Reading Progress](reading-progress.md).
 
@@ -96,6 +96,14 @@ Each section shows the number of items, and you can expand it. The items are in 
 - **Notes** shows the same as **Passage selections**, and your note text.
 
 An empty section shows **None yet.** To make annotations, see [Marks and Notes](marks-and-notes.md).
+
+### Recall list
+
+**Recall list** shows the number of entries in the book's recall list, and you can expand it. The entries are in the order that they appear in the book. To go to the place where you saved an entry, select it.
+
+Each entry shows the chapter, the location, the entry and its definition, question or answer. It also shows when the entry is due for review, such as **New** or **Due in 4 days**. An entry with no definition or question shows what it needs. To add it, use the **Recall list** tab in the reader. See [Recall List](recall-list.md).
+
+The section updates when you add or review an entry, on this device or another one.
 
 ### Linked vault notes
 
