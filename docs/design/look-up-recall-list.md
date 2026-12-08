@@ -1188,30 +1188,30 @@ cards it takes turns with (`cardsFor`), under the settings and its own choice:
   them, which Word from definition hides.
 - **Definitions keep their dictionary's name**, so a definition is never shown without its source (see
   [Look-up](look-up.md#where-attribution-goes-and-where-it-does-not)). The name follows its senses, as
-  `— *WordNet 2025*`, where the entry view puts it above them: on a card the answer comes first, and a name after it
+  `— *WordNet 2025*`, where the entry view puts it above them. On a card the answer comes first, and a name after it
   reads as a citation. The dash keeps it from reading as one more sense. The reader's own definition comes last, with
   no name. Decided with the reader 2026-12-07.
 - **Fill in the blank uses only the sentences the reader chose**, not the book's search, whatever the entry's
   **Sentences for Fill in the blank** says. A card written once is not written again, so one taken from the search
   would be fixed at whatever the search had found by then. A sentence with the words in it twice is written with each as
-  `___`, `?`, then the words: as a cloze, the plugin makes a card for each gap and shows the others, which would give
-  the answer away.
+  `___`, `?`, then the words. As a cloze, the plugin would make a card for each gap and show the others, which would
+  give the answer away.
 - **Hidden words is one card for each run** in the plugin, where Orbis hides them all at once.
 - **Nothing in an entry can change how the plugin reads the note.** A blank line ends a card there, so blank lines are
   dropped. `::` and `==` would start a card or a gap, a line of only `?` or `??` would split one, and a `#` at the
   start of a line would make a heading or a tag. Each is broken with a zero-width space or escaped.
 - **Every card in a review has one in the note**, so no entry is left out by the export. The plugin has no Multiple
-  choice, so it is a one-way card: the reader thinks of the answer and turns the card. Its meanings are those the
+  choice, so it is a one-way card. The reader thinks of the answer and turns the card. Its meanings are those the
   card's first review in Orbis shows (`choiceOptions`), fixed when the note is written. Decided with the reader
   2026-12-07, after the dialog had counted such entries as left out, which took a line of explanation. Text the
-  plugin does not read as a card was not an option: the entry would look exported but never come up.
+  plugin does not read as a card was not an option, since the entry would look exported but never come up.
 - **An entry with no card even in Orbis**, such as a passage with no question and no hidden words, is not written or
   counted. Nothing about it can be reviewed, in Orbis or the plugin.
 
 **A deck for each book.** The plugin puts cards in a deck by tag, `#flashcards` unless the reader changed it there. The
 note starts with the tag from the Recall list settings' **Deck tag** and the book under it, as
 `#flashcards/the-book-title`, then a line linking the book. A tag covers every card after it, so the cards each
-export adds are in the deck too. The plugin's own tag setting is not read: it is another plugin's data.
+export adds are in the deck too. The plugin's own tag setting is not read, as it is another plugin's data.
 
 **The export only adds.** The plugin writes its schedule into the file, as a comment such as
 `<!--SR:!2026-12-14,12,250-->` after each card it has reviewed. Rewriting a card the plugin has reviewed would lose
@@ -1222,19 +1222,19 @@ that. So an export appends the entries it has not written before and never chang
 - **A note that is not there gets every entry**, so deleting it starts again. A note that is there gets the entries
   without `exportedAt`.
 - **An entry edited after it was exported is not changed in the note.** The reader edits the card there.
-- **The dialog says what it will do, in one line**: *6 entries* into a new note, *4 of 6 entries* when a chapter is
+- **The dialog says what it will do, in one line**, as *6 entries* into a new note, *4 of 6 entries* when a chapter is
   cleared, or *2 new entries, added to the note* when the note is there. **Export** is disabled when there is nothing to
   add. Why some are left out, the format and the schedule are in the guide, not the dialog, decided with the reader
-  2026-12-07: four lines of explanation above the fields was too much to read each time.
+  2026-12-07. Four lines of explanation above the fields was too much to read each time.
 
 **Two schedules for the same entries would confuse.** A reader who reviews in the plugin reviews there. The guide says
 so, and Orbis's own review does not count the plugin's reviews.
 
-**The dialog**, like **Save as PDF** without its Font row: **Save to**, the folder and the note's name, *Book title
-recall list* at first. **Chapters**, the chapters the entries were saved in, when there are two or more. No **Export…**
-out of the vault, since there is no note there to add to and the plugin reads only the vault. Whether the plugin is
-turned on is not said: the note is written either way, and asking would take Obsidian's list of plugins, which is
-not public API.
+**The dialog** is like **Save as PDF** without its Font row. **Save to** has the folder and the note's name, *Book title
+recall list* at first. **Chapters** lists the chapters the entries were saved in, when there are two or more. There is
+no **Export…** out of the vault, since there is no note there to add cards to and the plugin reads only the vault.
+Whether the plugin is turned on is not said. The note is written either way, and asking would take Obsidian's list of
+plugins, which is not public API.
 
 ---
 
@@ -1252,15 +1252,15 @@ list settings page.
   (each `checkCallback`, since a command cannot be removed once added), no **Export recall list…** in the ⋯ menu,
   no section or count in the reading data, and no entries drawn in the book, whatever **Show recall entries** says.
   The Recall list settings page shows only its switch, and Reading behavior hides **Show recall entries**.
-- **Off, nothing runs** that is the recall list's own: the book's list is not read and the background search does not
+- **Off, nothing runs** that is the recall list's own. The book's list is not read and the background search does not
   start (`RecallController.enabled`). Turned off with a book open, the search stops, the entries drawn go and an
   entry view closes (`setEnabled`). Turned on, the list is read and searched for as when a book opens.
 - **Off, the files are still kept whole.** Recall files move and go to the trash with their book, and another
   device's file is merged when it arrives (`orbis-file-watch.ts`). Each acts only on files that exist, so they cost
   a reader who never made an entry nothing, and turning the list on again finds every entry as it was.
-- **Changed anywhere, every open book follows** (`applyRecallEnabled`): from the settings row, Setup, another device
-  or an edit outside Obsidian, as the Library's switch is followed.
-- **Shown only while on**, rather than shown and inert, as on the Library page: settings for a feature that is not
+- **Changed anywhere, every open book follows** (`applyRecallEnabled`), whether from the settings row, Setup, another
+  device or an edit outside Obsidian, as the Library's switch is followed.
+- **Shown only while on**, rather than shown and inert, as on the Library page. Settings for a feature that is not
   running are questions with no consequences.
 
 ---

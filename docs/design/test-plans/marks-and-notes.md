@@ -49,9 +49,9 @@ Every step carries one tag.
 
 - [ ] `each` Select across the edge of a passage you have already marked. The bar offers only **Look up** and **Copy link to selection**: a second mark cannot be stacked on the first.
 
-- [ ] `each` Select a passage. Select **Navigator** on the toolbar: the bar hides. Close the Navigator by selecting the book: the bar comes back, with the passage still selected. Do the same with **Display style**, **Search** and **Listen**, and with a passage selection you tap.
+- [ ] `each` Select a passage. Select **Navigator** on the toolbar. The bar hides. Close the Navigator by selecting the book. The bar comes back, with the passage still selected. Do the same with **Display style**, **Search** and **Listen**, and after selecting a passage selection already in the book.
 
-- [ ] `each` Select a passage, open the **Navigator** and select a Contents row in another chapter. Close the Navigator: the bar stays closed.
+- [ ] `each` Select a passage, open the **Navigator** and select a Contents row in another chapter. Close the Navigator. The bar stays closed.
 
 - [ ] `desktop` With the bar up, hover each button and chip. Every one shows a tooltip within about a second, including **Add note**.
 

@@ -180,8 +180,8 @@ closed.
 
 ### The marks bar and the toolbar
 
-**A toolbar button that opens something puts the bar aside**: the Navigator, Search, Listen, Display
-style and Annotation marks. Before 2026-12-07 the bar stayed up over whatever opened, since only a
+**A toolbar button that opens something puts the bar aside.** The buttons are the Navigator, Search,
+Listen, Display style and Annotation marks. Before 2026-12-07 the bar stayed up over whatever opened, since only a
 click or key in the book closed it, and it sat over the Navigator's lists. Decided with the reader
 2026-12-07.
 
@@ -198,7 +198,7 @@ click or key in the book closed it, and it sat over the Navigator's lists. Decid
   keep the bar away for good, so the surfaces open when it was put aside are remembered
   (`openSurfaces`).
 - **After the current task.** One click can close one surface and open the next, as Display style
-  closes the Navigator before it opens, and the bar must not come back in between.
+  closes the Navigator before it opens, and the bar must not come back between the two.
 - **Not for Bookmark, Note icons or Focus mode.** The first two open nothing. Focus mode reflows the
   page and clears the bar itself (`clearActiveSelectionAndAnnotationUI`), and drops one put aside.
 - **A click in the book drops it**, when nothing covers the book, as a click there closes the bar.
