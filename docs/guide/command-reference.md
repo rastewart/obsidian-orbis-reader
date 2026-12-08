@@ -8,7 +8,7 @@
 
 This page lists every Orbis Reader command in the Obsidian command palette, except the developer commands, which are for testing and debugging. You can run each command from the palette, and you can give each command a hotkey.
 
-Most commands are for the book that is open in the active pane. The palette shows a command only when it can run.
+Most commands are for the book that is open in the active pane. The palette shows a command only when it can run. The recall list commands show only while the recall list is turned on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list).
 
 ---
 

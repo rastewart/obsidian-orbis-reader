@@ -28,6 +28,10 @@ The steps build one list in order, so run the page from the top. A step tagged `
 
 - [ ] `once` In **Settings → Orbis Reader → Look-up → Offline dictionaries**, download **Webster's 1913** and **WordNet 2025** if either is missing.
 
+- [ ] `once` Open `annotation-workhorse.epub`. The Navigator has no Recall list tab, and the command palette offers no recall command, since the recall list is off. Close the book.
+
+- [ ] `once` In **Settings → Orbis Reader → Recall list**, only **Enable the recall list** shows, off. **Reading behavior** has no **Show recall entries**. Open **Setup**: **Recall list** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one.
+
 - [ ] `once` In **Settings → Orbis Reader → Recall list**, all six card types under **Card types** are on, and **Sentences for Fill in the blank** is **Any sentence up to the furthest you chose**. In **Settings → Orbis Reader → Reading behavior**, **Show recall entries** is off.
 
 - [ ] `once` Open `annotation-workhorse.epub`, open the **Navigator** and select the Recall list tab. If it lists entries from an earlier run, close the book, delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.recall` and open the book again.
@@ -216,6 +220,17 @@ The steps build one list in order, so run the page from the top. A step tagged `
 - [ ] `once` Select the **lantern** row. The book opens at the sentence where **lantern** was saved.
 
 - [ ] `once` With the reading data open beside the book, add a new word from Look-up. The **Recall list** count goes up by one without reopening the reading data. Delete the new word.
+
+---
+## Turning the recall list off
+
+- [ ] `once` With `annotation-workhorse.epub` open on the Recall list tab, turn off **Enable the recall list** in **Settings → Orbis Reader → Recall list**. The rest of the page goes. In the book, the Navigator shows **Annotations** and has no Recall list tab, and the book shows no entries.
+
+- [ ] `once` Select a passage selection: the marks bar has no **Recall**. Open a note: Note View has no **Recall**. Select a word and **Look up**: no **Add recall entry** or **Recall entry**. The **⋯** menu has no **Export recall list…**, and the command palette offers no recall command. **Show reading data** has no **Recall list** section, and its header counts no recall entries.
+
+- [ ] `once` On Android, once the vault has synced, the same: no Recall list tab, and no **Recall** on a passage selection.
+
+- [ ] `once` Turn **Enable the recall list** on again. The Recall list tab comes back with every entry, and **Show recall entries**, if it was on, draws them in the book again.
 
 ---
 ## Deleting an entry

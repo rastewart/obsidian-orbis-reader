@@ -350,7 +350,7 @@ export class LookupController {
     // Single tokens only, same as the dictionary (a phrase has no unambiguous glossary key).
     if (isValidPronunciationWord(term)) this.buildPronunciationButton(row, term);
     // After the pair that act on the sound, so the recall button never comes between them.
-    if (place) this.buildRecallButton(row, term, place, leave);
+    if (place && this.recall.enabled) this.buildRecallButton(row, term, place, leave);
   }
 
   /**

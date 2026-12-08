@@ -891,6 +891,12 @@ export interface OrbisPluginSettings {
   lookupSections: LookupSection[];
   /** Web-search destinations for the lookup popup's "Search the web" section. */
   lookupWebDestinations: LookupWebDestination[];
+  /**
+   * The recall list at all: its Navigator tab, its buttons, commands, settings and background search. Off until the
+   * reader turns it on, in Setup or on its settings page, as it adds a good deal a reader may not want. Turned off,
+   * every entry is kept. Synced. See docs/design/look-up-recall-list.md, One switch for the whole recall list.
+   */
+  recallEnabled: boolean;
   /** Which kinds of card a recall review shows, for every book. Synced. See src/recall/recall-settings.ts. */
   recallCards: RecallToggle[];
   /** Which sentences Fill in the blank uses, unless an entry says otherwise. Synced. See `BlankFrom`. */
@@ -1202,6 +1208,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   pronunciations: [], // none: every word is spoken as written
   lookupSections: DEFAULT_LOOKUP_SECTIONS.map((s) => ({ ...s })),
   lookupWebDestinations: BUILTIN_LOOKUP_DESTINATIONS.map((d) => ({ ...d })),
+  recallEnabled: false, // turned on in Setup or on the Recall list page
   recallCards: [], // every kind on
   recallBlankFrom: 'furthest',
   recallShuffleAll: false,
@@ -1264,6 +1271,8 @@ export interface IOrbisReaderPlugin extends Plugin {
   repaintMarkBars(): void;
   /** Show or hide the Library's entry points after its switch changes, and close it if it is open. */
   applyLibraryEnabled(): void;
+  /** Show or hide the recall list in every open book and reading data after its switch changes. */
+  applyRecallEnabled(): void;
   /** Show or hide the book-sources ribbon icon after its switch changes. */
   applyBookSourcesEnabled(): void;
   /** Books already asked about reading records this session — see the field on the plugin for why it is

@@ -15,6 +15,7 @@ import {
   popupShown,
   runCommand,
   setDeviceValue,
+  setRecallEnabled,
   styleOf,
   turnTo,
 } from '../in-page';
@@ -167,8 +168,10 @@ export const paletteCommandTests: E2eTest[] = [
       expect(!!note?.lines.includes('Add note'), `add note opened ${JSON.stringify(note?.lines[0] ?? null)}`);
       await dismissDialogs(page);
 
-      // The recall list: the command adds the sentence, and Look up on the same sentence then offers its entry. This
-      // vault has no dictionaries, so the sentence is saved with no meaning and its editor opens for one.
+      // The recall list, turned on for this part: the command adds the sentence, and Look up on the same sentence then
+      // offers its entry. This vault has no dictionaries, so the sentence is saved with no meaning and its editor opens
+      // for one.
+      await page.run(setRecallEnabled, true);
       await page.run(runCommand, ID('select-sentence'));
       await sleep(500);
       await page.run(runCommand, ID('add-selection-to-recall-list'));
@@ -243,6 +246,7 @@ export const paletteCommandTests: E2eTest[] = [
         !emptied.some((l) => l.includes('Leave the lantern')),
         `after deleting, the tab showed ${JSON.stringify(emptied)}`
       );
+      await page.run(setRecallEnabled, false);
     },
   },
 ];

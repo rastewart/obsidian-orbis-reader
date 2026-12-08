@@ -63,7 +63,7 @@ After an update, the dialog's first page names the version before the update and
 
 ## Setup
 
-The **Setup** page lists the features that you can enable, with one task for each feature. On the main settings page, the **Setup** row shows how many tasks are done, for example "3 of 7".
+The **Setup** page lists the features that you can enable, with one task for each feature. On the main settings page, the **Setup** row shows how many tasks are done, for example "3 of 8".
 
 At the top of the page are **Reader theme**, **Font size** and **Preview** from the **Appearance** page. They change the display style that is in use, so that you can make the text easy to read first.
 
@@ -72,6 +72,7 @@ At the top of the page are **Reader theme**, **Font size** and **Preview** from 
 | **Book sources** | **Set up** | Enables book sources and prompts you for the folder for downloaded books |
 | **Look-up** | **Download** | Downloads the offline dictionaries |
 | **Library dashboards** | **Set up** | Enables the library and prompts you for the folders for title notes and covers |
+| **Recall list** | **Enable** | Turns on the recall list. See [Recall List](recall-list.md#turn-on-the-recall-list) |
 | **Reading records** | **Set up** | Enables reading records and prompts you for their folder |
 | **Listening** | **Choose** | Opens a dialog where you preview and select a voice for this device |
 | **Expanded PDF character set** | **Download** | Downloads the fonts that PDFs need to show more than about 220 characters, into your vault's fonts folder |
@@ -79,7 +80,7 @@ At the top of the page are **Reader theme**, **Font size** and **Preview** from 
 
 Each task has a description. A task that downloads something shows its size. When a task is done, it shows **Ready**.
 
-If Orbis Reader configuration sharing is enabled, the **Library dashboards** and **Reading records** tasks show **Ready** on your other devices. The **Expanded PDF character set** task shows **Ready** on each device that your sync tool has copied the fonts to. You do the other tasks on each device.
+If Orbis Reader configuration sharing is enabled, the **Library dashboards**, **Recall list** and **Reading records** tasks show **Ready** on your other devices. The **Expanded PDF character set** task shows **Ready** on each device that your sync tool has copied the fonts to. You do the other tasks on each device.
 
 ---
 
@@ -204,7 +205,7 @@ These settings are in **Settings → Orbis Reader → Reading behavior**. They c
 | **Link preview** | Shows a preview of the destination when you select a link in a book. Enabled by default |
 | **Flash book text for navigation and search results** | Flashes the passage when a search result, a bookmark or a link takes you to it. Enabled by default |
 | **Show note icons** | Shows an icon beside each annotation note, in the margin beside the book. The **Toggle note icons** button and command change the same setting. Enabled by default, and set on each device |
-| **Show recall entries** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. The checkbox on the Navigator's **Recall list** tab changes the same setting. Off at first, and set on each device |
+| **Show recall entries** | Shows a dotted underline under the words and phrases in the book's recall list, and a bar beside its passages. Select one to open its entry. The checkbox on the Navigator's **Recall list** tab changes the same setting. Off at first, and set on each device. Shown only while the recall list is turned on |
 | **Confirm before deleting notes** | Prompts you before an annotation note is deleted. Enabled by default |
 
 ### Opening a book
@@ -350,7 +351,9 @@ These settings are in **Settings → Orbis Reader → Annotations → Save annot
 
 ## Recall list
 
-These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows, which sentences **Fill in the blank** uses and where **Export recall list** puts its note. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
+These settings are in **Settings → Orbis Reader → Recall list**. The first, **Enable the recall list**, turns the whole recall list on or off. It is off at first, and the other settings show only while it is on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list).
+
+The other settings change which cards a review of a book's recall list shows, which sentences **Fill in the blank** uses and where **Export recall list** puts its note. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
 
 ### Card types
 

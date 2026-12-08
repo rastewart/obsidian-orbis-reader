@@ -1235,6 +1235,7 @@ export default class OrbisReaderPlugin extends Plugin {
         // told is a device writing where the reader no longer expects; the Library's switch owns a ribbon icon and a
         // command that a plain save does not touch.
         if (changed.includes('libraryEnabled')) this.applyLibraryEnabled();
+        if (changed.includes('recallEnabled')) this.applyRecallEnabled();
         if (changed.includes('bookSources')) this.forgetDepartedCredentials(heldSources);
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
@@ -2082,6 +2083,7 @@ export default class OrbisReaderPlugin extends Plugin {
     // feature that is off, which is exactly the state `ribbonIcon` exists to prevent.
     this.applyLibraryEnabled();
     this.applyBookSourcesEnabled();
+    this.applyRecallEnabled();
     void scanFonts(); // the fonts folder may have moved
     this.refreshViews();
     this.settingsTab?.settingsArrived();
@@ -2249,6 +2251,20 @@ export default class OrbisReaderPlugin extends Plugin {
     );
     if (!on) {
       for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_LIBRARY)) leaf.detach();
+    }
+  }
+
+  /**
+   * Show or hide the recall list in every open book and every open reading data, after its switch changes here, on
+   * another device or outside Obsidian. Nothing is deleted: turned on again, the entries are all there.
+   */
+  applyRecallEnabled(): void {
+    const on = this.settings.recallEnabled === true;
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS)) {
+      if (leaf.view instanceof OrbisReaderView) leaf.view.applyRecallEnabled(on);
+    }
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_DATA)) {
+      if (leaf.view instanceof OrbisDataView) leaf.view.redraw();
     }
   }
 

@@ -63,6 +63,8 @@ import { openRecallMenu } from './recall-menu';
 
 /** What the Look-up dialog needs of the recall list. */
 export interface RecallAccess {
+  /** Is the recall list turned on? Off, the Look-up dialog has no recall button. */
+  readonly enabled: boolean;
   /** The entry the selection is the same thing as, or null. `headword` is the dictionary form that answered. */
   find(term: string, place: RecallPlace, headword?: string): Promise<RecallEntry | null>;
   /** Save a new entry from the selection and what the dictionaries said. */
@@ -157,6 +159,7 @@ export class RecallController implements RecallAccess {
     /** The review's setting: which kinds of card it shows. */
     private readonly settings: () => Pick<
       OrbisPluginSettings,
+      | 'recallEnabled'
       | 'recallCards'
       | 'recallBlankFrom'
       | 'recallShuffleAll'
@@ -173,6 +176,7 @@ export class RecallController implements RecallAccess {
       for (const changed of this.watchers) changed();
     });
     this.marks = new RecallMarks(ctx, {
+      enabled: () => this.enabled,
       entries: () => this.state.entries,
       placesOf: (entry) => this.index.placesOf(entry),
       open: (entry) => this.openEntry(entry, () => {}),
@@ -192,16 +196,39 @@ export class RecallController implements RecallAccess {
     host.registerEvent(ref);
   }
 
-  /** The book's recall list, read if this book has not been read yet. Null when no book is open. */
+  /** Is the recall list turned on? Off, nothing is read, searched for, drawn or offered. See `setEnabled`. */
+  get enabled(): boolean {
+    return this.settings().recallEnabled === true;
+  }
+
+  /**
+   * The recall list was turned on or off, here or on another device. On, the book's list is read and searched for as
+   * when a book opens. Off, the search stops, the entries drawn in the book go and the entry view closes. The files
+   * are kept. The Navigator's tab is the view's to hide (`OrbisReaderView.applyRecallEnabled`).
+   */
+  setEnabled(on: boolean): void {
+    if (on) {
+      void this.current();
+      return;
+    }
+    this.index.dispose();
+    this.state = EMPTY;
+    this.loadedFor = null;
+    this.watchers.clear();
+    this.closeView?.();
+    this.marks.refresh();
+  }
+
+  /** The book's recall list, read if this book has not been read yet. Null when no book is open or it is off. */
   private async current(): Promise<{ book: TFile; state: RecallState } | null> {
     const book = this.ctx.currentFile;
-    if (!book) return null;
+    if (!book || !this.enabled) return null;
     if (this.loadedFor !== normalizePath(book.path)) await this.read(book);
     return { book, state: this.state };
   }
 
   private async read(book: TFile | null): Promise<void> {
-    if (!book) return;
+    if (!book || !this.enabled) return;
     const state = await readRecall(this.ctx.app, book);
     // A book closed or changed while it was being read keeps nothing from it.
     if (this.ctx.currentFile !== book) return;

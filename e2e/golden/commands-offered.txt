@@ -16,7 +16,6 @@ Orbis Reader: Toggle writing the debug log to a note
 === with a book in front
 Orbis Reader: About Orbis Reader
 Orbis Reader: Add note to selection
-Orbis Reader: Add or edit recall entry for selection
 Orbis Reader: Annotation marks for this book…
 Orbis Reader: Apply mark 1
 Orbis Reader: Apply mark 2
@@ -70,11 +69,9 @@ Orbis Reader: Increase text margins
 Orbis Reader: Look up selection
 Orbis Reader: Manage annotation presets…
 Orbis Reader: Manage recordings and mixes…
-Orbis Reader: New recall entry
 Orbis Reader: Open Annotations tab
 Orbis Reader: Open Contents tab
 Orbis Reader: Open Linked vault notes tab
-Orbis Reader: Open Recall list tab
 Orbis Reader: Open Stats tab
 Orbis Reader: Open book
 Orbis Reader: Open notes
@@ -112,7 +109,6 @@ Orbis Reader: Toggle page arrows
 Orbis Reader: Toggle page breaks in the text
 Orbis Reader: Toggle page turn animation
 Orbis Reader: Toggle reading progress indicator
-Orbis Reader: Toggle recall entries in the book
 Orbis Reader: Toggle scrolled mode
 Orbis Reader: Toggle writing the debug log to a note
 Orbis Reader: Write this book's reading record…

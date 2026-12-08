@@ -53,6 +53,7 @@ export function setupProbe(plugin: IOrbisReaderPlugin): SetupProbe {
     // alone said "Ready" on a second device where book sources had never been turned on.
     bookSourcesOn: s.bookSourcesFolder.trim() !== '' && deviceSetting('bookSourcesEnabled'),
     librarySetUp: s.librarySetupDone === true,
+    recallOn: s.recallEnabled === true,
     recordsSetUp: s.recordsSetupDone,
     // Per device, because consent does not travel — see `multi-device.ts`.
     devicesSetUp: syncSetupDone(),

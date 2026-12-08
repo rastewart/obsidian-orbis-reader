@@ -7,6 +7,12 @@ import { recallShown, setRecallShown } from '../reader/recall/RecallMarks';
 
 export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
   /**
+   * The open book, while the recall list is turned on. Every command here asks this, so none is offered while it is
+   * off: a command cannot be removed once added, so each hides itself, as the Library's do.
+   */
+  const bookView = () => (plugin.settings.recallEnabled === true ? plugin.getActiveView() : null);
+
+  /**
    * **Add or edit recall entry for selection** does what the Look-up dialog's button does, from the keyboard and
    * without the dialog. It adds the selection, or opens its entry when it is already in the list, and opens the editor
    * when no dictionary has it. The id is the command's first name, kept so a hotkey set for it still works.
@@ -19,7 +25,7 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     id: 'orbis-add-selection-to-recall-list',
     name: t('command_palette.add_or_edit_recall_entry'),
     checkCallback: (checking) => {
-      const view = plugin.getActiveView();
+      const view = bookView();
       if (!view) return false;
       if (!checking && !view.addSelectionToRecall()) new Notice(t('notices.select_a_passage_first'));
       return true;
@@ -32,19 +38,19 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     id: 'orbis-new-recall-entry',
     name: t('command_palette.new_recall_entry'),
     checkCallback: (checking) => {
-      const view = plugin.getActiveView();
+      const view = bookView();
       if (!view) return false;
       if (!checking) view.recallList.newEntry();
       return true;
     },
   });
 
-  // The switch the Recall list tab's checkbox and the Look-up settings page flip. For every book on this device.
+  // The switch the Recall list tab's checkbox and the Reading behavior page flip. For every book on this device.
   plugin.addCommand({
     id: 'orbis-toggle-recall-entries',
     name: t('command_palette.toggle_recall_entries'),
     checkCallback: (checking) => {
-      if (!plugin.getActiveView()) return false;
+      if (!bookView()) return false;
       if (!checking) setRecallShown(plugin.app, !recallShown(plugin.app));
       return true;
     },
@@ -56,7 +62,7 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     id: 'orbis-review-book-recall-list',
     name: t('command_palette.review_book_recall_list'),
     checkCallback: (checking) => {
-      const view = plugin.getActiveView();
+      const view = bookView();
       if (!view || !view.recallList.canReview()) return false;
       if (!checking) void view.recallList.review();
       return true;
@@ -69,7 +75,7 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     id: 'orbis-export-recall-list',
     name: t('command_palette.export_recall_list'),
     checkCallback: (checking) => {
-      const view = plugin.getActiveView();
+      const view = bookView();
       if (!view || !view.recallList.hasEntries()) return false;
       if (!checking) void view.recallList.exportList();
       return true;
@@ -81,7 +87,7 @@ export function registerRecallCommands(plugin: OrbisReaderPlugin): void {
     id: 'orbis-open-recall-list-tab',
     name: t('command_palette.open_recall_list_tab'),
     checkCallback: (checking) => {
-      const view = plugin.getActiveView();
+      const view = bookView();
       if (!view) return false;
       if (!checking) view.openPanel('recall');
       return true;

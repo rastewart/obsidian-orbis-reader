@@ -1301,6 +1301,28 @@ export async function setPluginSetting(key: string, value: unknown): Promise<voi
   await plugin.saveSettings();
 }
 
+/**
+ * Turns the whole recall list on or off, as its switch in settings does: the setting, saved, and every open book and
+ * reading data told. Off by default, so a test that uses it turns it on first and off after.
+ */
+export async function setRecallEnabled(on: boolean): Promise<void> {
+  const plugin = (
+    window as unknown as {
+      app: {
+        plugins: {
+          plugins: Record<
+            string,
+            { settings: Record<string, unknown>; saveSettings(): Promise<void>; applyRecallEnabled(): void }
+          >;
+        };
+      };
+    }
+  ).app.plugins.plugins['orbis-reader'];
+  plugin.settings.recallEnabled = on;
+  await plugin.saveSettings();
+  plugin.applyRecallEnabled();
+}
+
 /** Deletes a file or folder through Obsidian, so its index knows at once that the path is free. Nothing if absent. */
 export async function deleteInVault(path: string): Promise<void> {
   const vault = (

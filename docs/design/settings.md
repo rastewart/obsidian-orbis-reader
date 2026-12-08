@@ -67,7 +67,7 @@ consuming a book, not a main one and an extra — and Annotations follows them b
 while doing either.
 
 ```
-Setup ...................... N of 7
+Setup ...................... N of 8
 
 Appearance
    ├ Toolbar ............. which buttons appear · content panel tabs
@@ -360,10 +360,10 @@ settings rules in `styles.css`. A settings change is verified on **macOS, Androi
 ## Setup — the first page, and the one first-run experience
 
 The first entry, permanently. It doubles as an index of what the plugin can do, which a flat tree otherwise lacks.
-`displayValue` shows the count ("4 of 7").
+`displayValue` shows the count ("4 of 8").
 
 **No `status: 'warning'`, deliberately.** Obsidian offers no milder status, so the triangle it draws is the one that
-means *something is broken* — and "0 of 7" on a fresh install is the correct state of an entirely optional list. It
+means *something is broken* — and "0 of 8" on a fresh install is the correct state of an entirely optional list. It
 would never clear for the reader who has simply not decided yet, and it spends a signal needed elsewhere: a warning
 belongs on a capability that is on and cannot work, which is actionable and clears when fixed. The count alone says
 "there is more in here" without claiming a fault, and this entry is first on the page, so nothing has to shout to
@@ -411,7 +411,7 @@ launcher you can return to beats one you meet once and dismiss.
 ### Appearance comes first, and is not counted
 
 Adjusting the text is the thing a reader is most likely to want from settings, and it is not a task — so it takes
-the top slot precisely *because* it is outside the "N of 7". No tick and no state — it cannot be "not done".
+the top slot precisely *because* it is outside the "N of 8". No tick and no state — it cannot be "not done".
 
 **It carries the real controls.** Theme, Font size and the Preview on the Appearance page are `render`
 callbacks — a dropdown and a `sliderRow` — and Setup calls the same builders rather than copying them.
@@ -473,6 +473,7 @@ Ordered by what a new reader needs in order to read a book, not by feature age.
 | Book sources | Opens `BookSourcesSetupModal` | Live: acknowledged, and a download folder is set |
 | Look-up | Dictionary download | Live: is it on disk — per device |
 | Library dashboards | Opens `LibrarySetupModal` | Stored: `librarySetupDone` — declining is a real answer |
+| Recall list | Turns `recallEnabled` on — nothing to ask first | Stored: `recallEnabled` itself, synced |
 | Reading records | Opens `RecordsDestinationModal` | Stored: `recordsSetupDone` |
 | Listening | Pick a voice; Piper downloads on first use | Live, per device |
 | Save as PDF | Font download | Live, per device |
@@ -480,6 +481,11 @@ Ordered by what a new reader needs in order to read a book, not by feature age.
 
 **Devices goes last, not first.** It is the least relevant item to someone opening their first book, and the only
 one that needs a second tool Orbis does not provide.
+
+**The recall list item is the switch itself**, added 2026-12-08 with the reader. The recall list is off until
+turned on, since it adds a Navigator tab, buttons, commands and a background search a reader may not want, and here
+is where a new reader finds it. Nothing is asked first, so its button is **Enable** rather than **Set up**, and it is
+done while the switch is on. See [Recall list](look-up-recall-list.md#one-switch-for-the-whole-recall-list).
 
 **The library item is a question, not a task**: "would you like a library — a catalog of everything you have, in
 notes you own?", yes or no. It belongs here because it is the one item whose honest answer for many readers is
@@ -718,6 +724,6 @@ mistakes caught at no cost.
 | Appearance on Setup | First, uncounted, real controls inline | Most-wanted from settings, and never a task |
 | Which style those edit | The selected one — named in the item's `desc` | Every change lands on the active style; unnamed, that is a trap |
 | First run | One welcome dialog, at load | See [First run](first-run.md) — trigger, flag and ordering live there |
-| Setup entry status | No `status: 'warning'` | 0 of 7 is the correct state of an optional list; the triangle means broken |
+| Setup entry status | No `status: 'warning'` | 0 of 8 is the correct state of an optional list; the triangle means broken |
 | Make it yours group | None; marks and the toolbar are not on Setup | Choosing highlight colors is a preference, not setup |
 | Mark roles | Stay in the presets manager | Per-preset with per-book override; not one global value |

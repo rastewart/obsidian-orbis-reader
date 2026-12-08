@@ -99,7 +99,7 @@ An empty section shows **None yet.** To make annotations, see [Marks and Notes](
 
 ### Recall list
 
-**Recall list** shows the number of entries in the book's recall list, and you can expand it. The entries are in the order that they appear in the book, under the chapter that each is in, as in the **Recall list** tab. To go to the place where you saved an entry, select it.
+**Recall list** shows the number of entries in the book's recall list, and you can expand it. It shows only while the recall list is turned on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list). The entries are in the order that they appear in the book, under the chapter that each is in, as in the **Recall list** tab. To go to the place where you saved an entry, select it.
 
 Each entry shows when it is due for review, such as **New** or **Due in 4 days**, and its definition, question or answer. An entry with no definition or question shows what it needs. To add it, use the **Recall list** tab in the reader. See [Recall List](recall-list.md).
 

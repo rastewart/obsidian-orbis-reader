@@ -1259,7 +1259,7 @@ export class AnnotationController {
       lookupBtn.hide(); // Look up is a select action, not a tap/edit one
       copyLinkBtn.show(); // copy link is available on the highlight bar
       // Recall, for the whole of the passage, tinted when it is in the recall list or has entries in it.
-      const recallText = this.highlightText(cfiRange);
+      const recallText = this.host.recallOn() ? this.highlightText(cfiRange) : '';
       if (recallText) paintRecallButton(recallBtn, this.host.recallAt(cfiRange, recallText));
       recallBtn.toggle(!!recallText);
       // Same claim as `showNew`: the bar about to be shown takes the slot, whichever section owns it.
@@ -2204,7 +2204,7 @@ export class AnnotationController {
     }
 
     // Recall button (edit mode only), where Look up is on a selection. Acts on the whole passage.
-    const recallText = mode === 'edit' ? this.highlightText(cfi) : '';
+    const recallText = mode === 'edit' && this.host.recallOn() ? this.highlightText(cfi) : '';
     if (recallText) {
       const recallBtn = this.highlightDrawer.createEl('button', { cls: 'orbis-note-btn' });
       makeRecallButton(recallBtn, this.host, () => ({ cfiRange: cfi, text: recallText }), {
@@ -2385,7 +2385,7 @@ export class AnnotationController {
     });
     // Recall, for the note's passage, beside Copy link: tinted when it is in the recall list or has entries in it. An
     // entry opened from here opens over the note, and going into the book from it closes the note too.
-    const recallText = note.selectedText?.trim() ?? '';
+    const recallText = this.host.recallOn() ? (note.selectedText?.trim() ?? '') : '';
     if (recallText) {
       const recallBtn = actions.createEl('button', { cls: 'orbis-ctrl-btn orbis-note-view-recall' });
       makeRecallButton(recallBtn, this.host, () => ({ cfiRange: note.cfiRange, text: recallText }), {

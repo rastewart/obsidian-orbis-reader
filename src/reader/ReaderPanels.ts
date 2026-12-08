@@ -140,7 +140,26 @@ export class ReaderPanels {
     if (tab === 'contents') this.revealActiveTocRow();
   }
 
+  /** The tabs in the strip: every one, but the Recall list's only while the recall list is on. */
+  private shownTabIds(): TabId[] {
+    return ALL_TAB_IDS.filter((id) => id !== 'recall' || this.recall.enabled);
+  }
+
+  /**
+   * Show or hide the Recall list tab as its switch says, at build and whenever it changes. A Navigator showing it as it
+   * is turned off goes to Annotations, the tab beside it.
+   */
+  syncRecallTab(): void {
+    const on = this.recall.enabled;
+    this.tabBtns.recall?.toggle(on);
+    if (on || this.activeTab !== 'recall') return;
+    if (this.isOpen) this.activatePanelTab('saved');
+    else this.activeTab = 'saved'; // drawn when the Navigator next opens
+  }
+
   open(tab: TabId = this.activeTab): void {
+    // The Recall list tab, asked for while the recall list is off, as a stored tab can be: Annotations instead.
+    if (tab === 'recall' && !this.recall.enabled) tab = 'saved';
     // Opened ONTO search: the reader pressed the search key, so the caret is what they asked for.
     this.activatePanelTab(tab, tab === 'search');
     if (Platform.isMobile) this.applyMobileNavbarClearance();
@@ -229,7 +248,7 @@ export class ReaderPanels {
        * focused header and the panel itself, and it is the only one, so a key cannot be handled twice on its way up.
        */
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        const keys = ALL_TAB_IDS;
+        const keys = this.shownTabIds();
         const at = keys.indexOf(this.activeTab);
         const step = e.key === 'ArrowRight' ? 1 : -1;
         const nextId = keys[at === -1 ? 0 : (at + step + keys.length) % keys.length];
@@ -373,7 +392,8 @@ export class ReaderPanels {
       { id: 'stats', title: t('tab_tooltips.reading_stats'), svg: PANEL_TAB_SVGS.stats },
     ];
     /**
-     * **All six tabs, always.**
+     * **All six tabs, always**, but for the Recall list's, which shows only while the recall list is turned on
+     * (`syncRecallTab`): that switch removes the whole feature, so its tab goes with it.
      *
      * Not individually hidable: five commands open the panel on a named tab (Contents, Saved, Recall list,
      * Backlinks, Stats), so a hidden tab's pane could be shown with no button in the strip to say where you were — and
@@ -401,6 +421,7 @@ export class ReaderPanels {
       pane.hide();
       this.tabPanes[id] = pane;
     }
+    this.syncRecallTab();
 
     // Contents pane
     const contentsPane = this.tabPanes['contents']!;

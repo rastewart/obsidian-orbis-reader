@@ -67,6 +67,8 @@ interface SectionContent {
 
 /** What the marks need of the recall list. */
 export interface RecallMarksSource {
+  /** Is the recall list turned on? Off, nothing is drawn, whatever Show recall entries says. */
+  enabled(): boolean;
   entries(): readonly RecallEntry[];
   /** The places an entry appears, or null for a passage and until the book has been searched for it. */
   placesOf(entry: RecallEntry): readonly { cfi: string }[] | null;
@@ -94,7 +96,7 @@ export class RecallMarks {
   ) {}
 
   private get shown(): boolean {
-    return recallShown(this.ctx.app);
+    return this.source.enabled() && recallShown(this.ctx.app);
   }
 
   private contents(): SectionContent[] {

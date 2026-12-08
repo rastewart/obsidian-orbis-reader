@@ -94,6 +94,8 @@ export const SHARED_SETTINGS_KEYS = [
   // by device.
   'lookupSections',
   'lookupWebDestinations',
+  // The recall list at all, on or off, as the Library's switch travels.
+  'recallEnabled',
   // The recall list's review: which kinds of card it takes turns with. For every book, and the reader's choice, as the
   // look-up sections are.
   'recallCards',

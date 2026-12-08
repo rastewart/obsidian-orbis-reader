@@ -177,6 +177,7 @@ const SETUP_COPY: Record<
   book: { name: 'setup.book_name', desc: 'setup.book_desc', action: 'setup.action_set_up' },
   lookup: { name: 'setup.lookup_name', desc: 'setup.lookup_desc', action: 'setup.action_download' },
   library: { name: 'setup.library_name', desc: 'setup.library_desc', action: 'setup.action_set_up' },
+  recall: { name: 'setup.recall_name', desc: 'setup.recall_desc', action: 'setup.action_enable' },
   records: { name: 'setup.records_name', desc: 'setup.records_desc', action: 'setup.action_set_up' },
   listening: { name: 'setup.listening_name', desc: 'setup.listening_desc', action: 'setup.action_choose' },
   'pdf-fonts': { name: 'setup.pdf_name', desc: 'setup.pdf_desc', action: 'setup.action_download' },
@@ -445,7 +446,7 @@ export class OrbisSettings extends PluginSettingTab {
        * `displayValue` is read as a function so `update()` refreshes it without rebuilding the page underneath.
        *
        * **No `status: 'warning'`, deliberately.** One would be wrong three ways. Obsidian offers no
-       * milder status, so the triangle it draws is the one that means *something is broken* — and "0 of 7" on a
+       * milder status, so the triangle it draws is the one that means *something is broken* — and "0 of 8" on a
        * fresh install is the correct state of an entirely optional list. It would also never clear for the reader
        * who has simply not decided yet, which is the permanent badge the dismissal rule exists to prevent. And it
        * spends a signal that is needed elsewhere: a warning belongs on a capability that is ON and cannot work — a
@@ -596,6 +597,8 @@ export class OrbisSettings extends PluginSettingTab {
     if (key.startsWith('progressModes.')) this.keepProgressModeReachable();
     // The Library switch reaches outside settings: the ribbon icon and any open Library have to follow it.
     if (key === 'libraryEnabled') this.plugin.applyLibraryEnabled();
+    // So does the recall list's: every open book and reading data shows or hides it.
+    if (key === 'recallEnabled') this.plugin.applyRecallEnabled();
     await this.plugin.saveSettings();
     this.plugin.refreshViews();
     // `refreshDomState()` re-runs the predicates in place and is what most writes need. The two visibility
@@ -2290,7 +2293,7 @@ export class OrbisSettings extends PluginSettingTab {
     return this.setupStatus?.find((i) => i.id === id)?.state ?? null;
   }
 
-  /** "4 of 7", or nothing at all until the first look has finished — a count that starts wrong is worse than none. */
+  /** "4 of 8", or nothing at all until the first look has finished — a count that starts wrong is worse than none. */
   private setupProgressLabel(): string {
     if (!this.setupStatus) return '';
     const { done, total } = setupProgress(this.setupStatus);
@@ -2493,6 +2496,10 @@ export class OrbisSettings extends PluginSettingTab {
         return;
       case 'library':
         this.chooseLibraryOn(true, done);
+        return;
+      // Nothing to ask first: the switch goes on, as on the Recall list page.
+      case 'recall':
+        void this.setControlValue('recallEnabled', true).then(done);
         return;
       case 'records':
         this.chooseRecordsMode('on');
@@ -3599,7 +3606,11 @@ export class OrbisSettings extends PluginSettingTab {
         t('reading_page.show_note_icons'),
         t('reading_page.show_note_icons_desc')
       ),
-      featureSwitchRow(this.app, RECALL_SWITCH, t('reading_page.show_recall'), t('reading_page.show_recall_desc')),
+      // Only while the recall list is on: there is nothing to show without it.
+      {
+        ...featureSwitchRow(this.app, RECALL_SWITCH, t('reading_page.show_recall'), t('reading_page.show_recall_desc')),
+        visible: () => this.plugin.settings.recallEnabled === true,
+      },
       {
         /**
          * **Here, not on Annotations.** It reads as a setting about

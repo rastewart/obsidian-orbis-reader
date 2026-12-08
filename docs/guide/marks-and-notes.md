@@ -141,6 +141,8 @@ To delete a note without the **Delete note** dialog, disable **Settings → Orbi
 
 ## Add a mark or note to the recall list
 
+**Recall** is on the marks bar and in the note view only while the recall list is turned on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list).
+
 1. Select the passage selection, or the note icon beside a note. The marks bar or the note opens.
 2. Select **Recall** (the recall list icon).
 

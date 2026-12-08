@@ -182,7 +182,7 @@ These settings are in **Settings → Orbis Reader → Look-up**.
 
 The pronunciation glossary is in **Settings → Orbis Reader → Listening → Pronunciation glossary**. See [Manage the pronunciation glossary](listening.md#manage-the-pronunciation-glossary).
 
-**Show recall entries** is in **Settings → Orbis Reader → Reading behavior**. Which cards a review shows is in **Settings → Orbis Reader → Recall list**. See [Settings reference](settings-reference.md#recall-list). To add the selected text to the book's recall list, select **Add recall entry**. See [Recall List](recall-list.md).
+**Show recall entries** is in **Settings → Orbis Reader → Reading behavior**. Which cards a review shows is in **Settings → Orbis Reader → Recall list**. See [Settings reference](settings-reference.md#recall-list). To add the selected text to the book's recall list, select **Add recall entry**. It shows only while the recall list is turned on. See [Recall List](recall-list.md#turn-on-the-recall-list).
 
 The dictionaries are downloaded on each device. The look-up sections, the search destinations and the pronunciation glossary are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 

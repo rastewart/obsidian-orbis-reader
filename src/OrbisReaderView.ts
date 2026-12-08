@@ -956,15 +956,16 @@ export class OrbisReaderView
           .setDisabled(!this.hasMarksToExport())
           .onClick(() => this.saveAnnotationsAsPdf())
       );
-      // The recall list as a note for the Spaced Repetition plugin. Grayed without an entry, as the PDF above is
-      // without marks.
-      menu.addItem((item) =>
-        item
-          .setTitle(t('pane_menu.export_recall_list'))
-          .setIcon(RECALL_ICON_ID)
-          .setDisabled(!this.recall.hasEntries())
-          .onClick(() => void this.recall.exportList())
-      );
+      // The recall list as a note for the Spaced Repetition plugin, while the recall list is on. Grayed without an
+      // entry, as the PDF above is without marks.
+      if (this.recall.enabled)
+        menu.addItem((item) =>
+          item
+            .setTitle(t('pane_menu.export_recall_list'))
+            .setIcon(RECALL_ICON_ID)
+            .setDisabled(!this.recall.hasEntries())
+            .onClick(() => void this.recall.exportList())
+        );
       menu.addItem((item) =>
         item
           .setTitle(t('pane_menu.reading_record'))
@@ -1007,6 +1008,15 @@ export class OrbisReaderView
   }
   getIcon() {
     return 'book-open';
+  }
+
+  /**
+   * The recall list was turned on or off: its Navigator tab, the entries drawn in the book and the background search
+   * follow. The buttons and commands ask each time they are drawn or run. See `RecallController.setEnabled`.
+   */
+  applyRecallEnabled(on: boolean): void {
+    this.recall.setEnabled(on);
+    this.panels?.syncRecallTab();
   }
 
   // Called by the plugin when toolbar/export plugin settings change.
@@ -3322,6 +3332,10 @@ export class OrbisReaderView
   }
 
   /** AnnotationHost: what the recall list holds at a mark or a note. */
+  recallOn(): boolean {
+    return this.recall.enabled;
+  }
+
   recallAt(cfiRange: string, text: string): RecallAtMark {
     return this.recall.recallAt(cfiRange, text);
   }

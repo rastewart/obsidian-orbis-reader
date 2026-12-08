@@ -8,10 +8,12 @@ import {
   goToSectionWith,
   navigatorTabLines,
   openBook,
+  orbisCommands,
   popupShown,
   removeVaultPath,
   runCommand,
   setDisplay,
+  setRecallEnabled,
   setSettingLive,
   trashInVault,
   vaultText,
@@ -1027,7 +1029,22 @@ async function openSeeded(page: Page, { word = true }: { word?: boolean } = {}):
   await page.run(openBook, BOOK, 20000);
 }
 
-export const recallTests: E2eTest[] = [
+/** `test`, run with the recall list turned on, and turned off again after, pass or fail. */
+function withRecallOn(test: E2eTest): E2eTest {
+  return {
+    ...test,
+    run: async (ctx) => {
+      await ctx.page.run(setRecallEnabled, true);
+      try {
+        await test.run(ctx);
+      } finally {
+        await ctx.page.run(setRecallEnabled, false);
+      }
+    },
+  };
+}
+
+const recallOnTests: E2eTest[] = [
   {
     name: "a review starts from a page of choices, shows each entry's next card, takes the answers by button or key or a skip, and remembers what was chosen",
     run: async ({ page }) => {
@@ -2452,3 +2469,78 @@ export const recallTests: E2eTest[] = [
     },
   },
 ];
+
+/** Is the Navigator's Recall list tab in its strip? Its own display, as the Navigator may be closed. */
+function recallTabShown(): boolean {
+  const tab = activeDocument.getElementById('orbis-panel-tab-recall');
+  return !!tab && tab.style.display !== 'none';
+}
+
+/** With the recall list off, nothing of it shows, and its entries are still there once it is turned on. */
+const recallOffTests: E2eTest[] = [
+  {
+    name: 'the recall list turned off shows nothing of itself, and turned on shows its entries again',
+    async run({ page }) {
+      const folder = 'fixtures/!orbis-data';
+      await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      await page.run(
+        seed,
+        folder,
+        `${folder}/annotation-workhorse.epub.recall.e2eoff.json`,
+        deviceWords('e2eoff', [['kiln', 'an oven for firing pottery']]).replace(/"cards":\["choice"\],/g, '')
+      );
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(!(await page.run(recallTabShown)), 'the Recall list tab is in the Navigator while it is off');
+        const offered = (await page.run(orbisCommands)).map((c) => c.id).filter((id) => id.includes('recall'));
+        expect(offered.length === 0, `recall commands were offered while it is off: ${JSON.stringify(offered)}`);
+
+        // Look up on a selection has no recall button.
+        await page.run(goToSectionWith, 'MENDING THE NETS', 40);
+        await page.run(runCommand, 'orbis-reader:orbis-select-sentence');
+        await sleep(500);
+        await page.run(runCommand, 'orbis-reader:orbis-look-up-selection');
+        const lookup = await page.run(popupShown, 3000);
+        expect(!!lookup, 'Look up opened no dialog');
+        expect(
+          !lookup?.buttons.some((b) => b.includes('ecall entry')),
+          `Look up offered ${JSON.stringify(lookup?.buttons)}`
+        );
+        await dismissDialogs(page);
+
+        // The reading data has no Recall list section.
+        await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book');
+        const data = await page.run(readingDataRecall, 'Recall list 1', 2000);
+        expect(
+          data.title === '' && !data.summary.includes('recall'),
+          `the reading data showed ${JSON.stringify(data)}`
+        );
+
+        // Turned on: the tab, the commands and the entry are back, and the reading data follows.
+        await page.run(setRecallEnabled, true);
+        expect(await page.run(recallTabShown), 'the Recall list tab did not come back');
+        const back = await page.run(readingDataRecall, 'Recall list 1', 5000);
+        expect(back.title === 'Recall list 1', `once on, the reading data showed ${JSON.stringify(back)}`);
+        // The book's commands are offered while the book is the active tab, as it is once the reading data is closed.
+        await page.run(closeReadingData);
+        await page.run(openBook, BOOK, 20000);
+        const on = (await page.run(orbisCommands)).map((c) => c.id);
+        expect(on.includes('orbis-reader:orbis-open-recall-list-tab'), 'Open Recall list tab is not offered once on');
+        await page.run(runCommand, 'orbis-reader:orbis-open-recall-list-tab');
+        const lines = await page.run(navigatorTabLines, 'recall', 'kiln', 5000);
+        expect(
+          lines.some((l) => l.includes('kiln')),
+          `once on, the tab showed ${JSON.stringify(lines)}`
+        );
+      } finally {
+        await page.run(setRecallEnabled, false);
+        await page.run(closeReadingData);
+        await page.run(closeEveryTab);
+        await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
+      }
+    },
+  },
+];
+
+export const recallTests: E2eTest[] = [...recallOnTests.map(withRecallOn), ...recallOffTests];

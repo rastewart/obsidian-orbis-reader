@@ -12,6 +12,27 @@ Each book has its own recall list. It is stored beside the book in your vault an
 
 ---
 
+## Turn on the recall list
+
+The recall list is off until you turn it on. To turn it on, do one of these:
+
+- In **Settings → Orbis Reader → Setup**, select **Enable** on **Recall list**.
+- In **Settings → Orbis Reader → Recall list**, turn on **Enable the recall list**.
+
+The setting is shared with your other devices.
+
+While it is off, Orbis Reader shows nothing of the recall list:
+
+- The Navigator has no **Recall list** tab.
+- Marks, notes, the marks bar and the Look-up dialog have no **Recall** button.
+- The recall commands and **Export recall list…** in the **⋯** menu are not offered.
+- The reading data has no **Recall list** section, and the book's text shows no entries.
+- Settings shows only the switch on the **Recall list** page, and no **Show recall entries** on **Reading behavior**.
+
+Turning it off does not delete your entries. When you turn it on again, they are all there.
+
+---
+
 ## The Recall list tab
 
 The Recall list tab is in the **Navigator**, after the **Annotations** tab. To open it, select the **Navigator** button (☰) and then the Recall list tab, or run **Open Recall list tab** from the command palette.

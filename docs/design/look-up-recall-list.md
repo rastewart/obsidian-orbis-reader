@@ -1238,10 +1238,38 @@ not public API.
 
 ---
 
+## One switch for the whole recall list
+
+**The recall list is off until the reader turns it on**, decided with the reader 2026-12-08. It adds a Navigator tab,
+buttons on the marks bar, Look-up and Note View, six commands, a settings page, a reading data section and a search
+in the background, which is a good deal for a reader who does not want it. One switch, `recallEnabled`, synced as
+the Library's is, turns it on from **Setup** (**Enable**, nothing asked first) or from the first row of the Recall
+list settings page.
+
+- **Off, nothing of it shows.** The tab is not in the Navigator's strip (`ReaderPanels.syncRecallTab`), and a stored
+  or asked-for Recall list tab opens Annotations instead. No **Recall** button on the marks bar, the phone's drawer
+  or Note View (`AnnotationHost.recallOn`), none in Look-up (`RecallAccess.enabled`), no recall command
+  (each `checkCallback`, since a command cannot be removed once added), no **Export recall list…** in the ⋯ menu,
+  no section or count in the reading data, and no entries drawn in the book, whatever **Show recall entries** says.
+  The Recall list settings page shows only its switch, and Reading behavior hides **Show recall entries**.
+- **Off, nothing runs** that is the recall list's own: the book's list is not read and the background search does not
+  start (`RecallController.enabled`). Turned off with a book open, the search stops, the entries drawn go and an
+  entry view closes (`setEnabled`). Turned on, the list is read and searched for as when a book opens.
+- **Off, the files are still kept whole.** Recall files move and go to the trash with their book, and another
+  device's file is merged when it arrives (`orbis-file-watch.ts`). Each acts only on files that exist, so they cost
+  a reader who never made an entry nothing, and turning the list on again finds every entry as it was.
+- **Changed anywhere, every open book follows** (`applyRecallEnabled`): from the settings row, Setup, another device
+  or an edit outside Obsidian, as the Library's switch is followed.
+- **Shown only while on**, rather than shown and inert, as on the Library page: settings for a feature that is not
+  running are questions with no consequences.
+
+---
+
 ## Settings
 
 | Setting | Where | Default | Synced |
 |---|---|---|---|
+| Enable the recall list | Recall list settings, first, and **Setup** | Off | Yes |
 | Show recall entries in the book | The Recall list tab, the command, and Reading behavior's settings | Off | No |
 | Card types | Recall list settings | **Definition**, **Fill in the blank**, **Word from definition**, **Multiple choice**, **Passage recall** and **Hidden words** all on | Yes |
 | Sentences for Fill in the blank | Recall list settings, shown while Fill in the blank is on. Each entry's editor can change it for that entry | **Any sentence up to the furthest you chose** | Yes |
@@ -1260,6 +1288,9 @@ having asked for a choice of gaps and for none, and held back for now, 2026-12-0
 ---
 
 ## Commands
+
+Every command is offered only while the recall list is turned on (see
+[One switch for the whole recall list](#one-switch-for-the-whole-recall-list)).
 
 | Command | When it is offered |
 |---|---|

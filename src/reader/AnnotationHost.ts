@@ -32,6 +32,8 @@ export interface AnnotationHost {
   openSurfaces(): string[];
   /** What the recall list holds at the mark or note on `cfiRange`, for its **Recall** button. */
   recallAt(cfiRange: string, text: string): RecallAtMark;
+  /** Is the recall list turned on? Off, no **Recall** button is drawn on a mark, a note or the bar. */
+  recallOn(): boolean;
   /** The **Recall** button on a mark or a note, pressed. See `RecallController.pressRecall`. */
   pressRecall(cfiRange: string, text: string, anchor: DOMRect, onLeft?: () => void): void;
   /** Open the annotation-preset manager on This book — the reader's own marks. Routed through the host

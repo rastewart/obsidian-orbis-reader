@@ -416,8 +416,11 @@ const en = {
   'settings_pages.listening_desc': 'Listen to books read aloud by text-to-speech.',
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
-  'settings_pages.recall_desc':
-    'Choose the words, phrases and passages you want to remember, and review them as cards.',
+  'settings_pages.recall_desc': 'Choose the words, phrases and passages you want to remember and review them as cards.',
+  // The switch for the whole recall list, first on its page and the Setup task's answer. Off by default.
+  'recall_page.enabled': 'Enable the recall list',
+  'recall_page.enabled_desc':
+    'Choose the words, phrases and passages you want to remember and review them as cards. Turning it off keeps your entries.',
   'recall_page.blank_heading': 'Fill in the blank',
   'recall_page.blank_from_desc':
     'Chooses which sentences a Fill in the blank card uses. An entry can change this in its editor.',
@@ -581,6 +584,8 @@ const en = {
   'setup.checking': 'Checking…',
   'setup.action_set_up': 'Set up',
   'setup.action_download': 'Download',
+  // A switch with nothing to ask first, as the recall list is: the button turns it on, and says so.
+  'setup.action_enable': 'Enable',
   // A tick beside the answer, not a second sentence: the row already says what the feature does, and "Done" under
   // every finished item is six lines of the same word.
   'setup.done': 'Ready',
@@ -626,6 +631,9 @@ const en = {
    * dialog where the consent is actually given.
    */
   'setup.library_desc': 'Enable library dashboards to browse, group and summarize your books.',
+  'setup.recall_name': 'Recall list',
+  'setup.recall_desc':
+    'Enable the recall list to choose the words, phrases and passages you want to remember and review them as cards.',
   'setup.records_name': 'Reading records',
   // "using", not "in": a base is a VIEW OVER notes, not a place notes live, and "browse them in Obsidian bases"
   // quietly misdescribes what a base is.

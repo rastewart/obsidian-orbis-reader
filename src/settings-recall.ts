@@ -12,7 +12,8 @@ import { visibleCount } from './settings-keys';
 import { leadRow } from './settings-rows';
 
 /**
- * The Recall list page: which kinds of card a review shows, which sentences Fill in the blank uses, and where Export
+ * The Recall list page: first the switch for the whole recall list, off until the reader turns it on, and below it,
+ * only while it is on, which kinds of card a review shows, which sentences Fill in the blank uses, and where Export
  * recall list writes its note for the Spaced Repetition plugin, with the deck tag it uses. Card types is an on/off
  * list in the synced settings, for every book, whose groups each keep their last member on, saying why, as the
  * progress modes do. The start page's three choices are always offered. **Sentences for Fill in the blank** is the
@@ -45,9 +46,18 @@ export function recallSettingsItems(
       };
     });
   };
+  // Everything below the switch is hidden while it is off, as the Library page's is: settings for a feature that is
+  // not running are questions with no consequences.
+  const on = () => settings.recallEnabled === true;
   return [
     {
+      name: t('recall_page.enabled'),
+      desc: t('recall_page.enabled_desc'),
+      control: { type: 'toggle', key: 'recallEnabled' },
+    },
+    {
       type: 'group',
+      visible: on,
       heading: t('recall_page.cards_heading'),
       items: [
         leadRow(t('recall_page.cards_lead')),
@@ -61,6 +71,7 @@ export function recallSettingsItems(
       ? [
           {
             type: 'group' as const,
+            visible: on,
             heading: t('recall_page.blank_heading'),
             items: [
               {
@@ -78,6 +89,7 @@ export function recallSettingsItems(
       : []),
     {
       type: 'group',
+      visible: on,
       heading: t('recall_page.export_heading'),
       items: [
         leadRow(t('recall_page.export_lead')),

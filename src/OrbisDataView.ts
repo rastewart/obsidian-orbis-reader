@@ -149,12 +149,17 @@ export class OrbisDataView extends FileView {
       // @ts-expect-error -- custom events are not typed in Obsidian's Workspace definition
       this.app.workspace.on(RECALL_CHANGED_EVENT, (bookPath: string) => {
         const file = this.file;
-        if (file && bookPath === bookPathForOrbisFile(file.path)) {
-          this.contentEl.empty();
-          void this.render(file);
-        }
+        if (file && bookPath === bookPathForOrbisFile(file.path)) this.redraw();
       })
     );
+  }
+
+  /** Draw the reading data again, as when its file changes: after the recall list's switch, say. */
+  redraw(): void {
+    const file = this.file;
+    if (!file) return;
+    this.contentEl.empty();
+    void this.render(file);
   }
 
   getViewType() {
@@ -249,8 +254,10 @@ export class OrbisDataView extends FileView {
 
     const bookFile = this.findBookFile(file);
     this.log(`bookFile: ${bookFile?.path ?? 'NOT FOUND'}`);
-    // Before anything is drawn, as the header counts its entries. A book with no recall files has none.
-    const recall = bookFile ? await readRecall(this.app, bookFile) : null;
+    // Before anything is drawn, as the header counts its entries. A book with no recall files has none, and nothing is
+    // read while the recall list is off.
+    const recallOn = this.plugin.settings.recallEnabled === true;
+    const recall = bookFile && recallOn ? await readRecall(this.app, bookFile) : null;
     const container = this.contentEl.createDiv({ cls: 'orbis-data-view' });
 
     await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
@@ -279,7 +286,7 @@ export class OrbisDataView extends FileView {
       bookFile
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
-    this.renderRecall(container, recall, data.toc ?? [], bookFile);
+    if (recallOn) this.renderRecall(container, recall, data.toc ?? [], bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 

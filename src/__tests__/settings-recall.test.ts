@@ -5,8 +5,8 @@ import { recallSettingsItems } from '../settings-recall';
 /** The page's toggles, each as its key, its description and whether it is locked. */
 function toggles(settings: OrbisPluginSettings): { key: string; desc: string; locked: boolean }[] {
   const rows: { key: string; desc: string; locked: boolean }[] = [];
-  for (const group of recallSettingsItems(settings) as unknown as { items: Record<string, unknown>[] }[]) {
-    for (const item of group.items) {
+  for (const group of recallSettingsItems(settings) as unknown as { items?: Record<string, unknown>[] }[]) {
+    for (const item of group.items ?? []) {
       const control = item.control as { type: string; key: string; disabled?: boolean } | undefined;
       if (control?.type === 'toggle')
         rows.push({ key: control.key, desc: String(item.desc), locked: !!control.disabled });
@@ -16,6 +16,20 @@ function toggles(settings: OrbisPluginSettings): { key: string; desc: string; lo
 }
 
 describe('the Recall list settings page', () => {
+  it('starts with the switch for the whole recall list, and shows the rest only while it is on', () => {
+    const items = recallSettingsItems({ ...DEFAULT_PLUGIN_SETTINGS }) as unknown as {
+      control?: { type: string; key: string };
+      visible?: () => boolean;
+    }[];
+    expect(items[0]?.control).toEqual({ type: 'toggle', key: 'recallEnabled' });
+    const rest = items.slice(1);
+    expect(rest.every((g) => g.visible?.() === false)).toBe(true);
+    const on = recallSettingsItems({ ...DEFAULT_PLUGIN_SETTINGS, recallEnabled: true }) as unknown as {
+      visible?: () => boolean;
+    }[];
+    expect(on.slice(1).every((g) => g.visible?.() === true)).toBe(true);
+  });
+
   it("has a toggle for each kind of card, a word's then a passage's, all on and none locked", () => {
     const rows = toggles({ ...DEFAULT_PLUGIN_SETTINGS });
     expect(rows.map((r) => r.key)).toEqual([
@@ -46,8 +60,8 @@ describe('the Recall list settings page', () => {
 
   it('has Sentences for Fill in the blank, its two choices, only while Fill in the blank is on', () => {
     const dropdown = (settings: OrbisPluginSettings) => {
-      for (const group of recallSettingsItems(settings) as unknown as { items: Record<string, unknown>[] }[]) {
-        for (const item of group.items) {
+      for (const group of recallSettingsItems(settings) as unknown as { items?: Record<string, unknown>[] }[]) {
+        for (const item of group.items ?? []) {
           const control = item.control as { type: string; key: string; options?: Record<string, string> } | undefined;
           if (control?.type === 'dropdown') return { key: control.key, name: item.name, options: control.options };
         }

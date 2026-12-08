@@ -11,6 +11,7 @@ function probe(over: Partial<SetupProbe> = {}): SetupProbe {
   return {
     bookSourcesOn: false,
     librarySetUp: false,
+    recallOn: false,
     recordsSetUp: false,
     devicesSetUp: false,
     dictionaryDownloaded: () => Promise.resolve(false),
@@ -24,11 +25,11 @@ const stateOf = async (p: SetupProbe, id: SetupItemId) => (await resolveSetupIte
 
 describe('the Setup registry', () => {
   /**
-   * The number in "4 of 7" is not a constant anyone types — it is however many tasks there are. If a capability is
+   * The number in "4 of 8" is not a constant anyone types — it is however many tasks there are. If a capability is
    * added without deciding whether it is a task, this is where it shows up.
    */
-  it('has seven tasks, and one item that is not a task', () => {
-    expect(SETUP_ITEMS.filter((i) => i.counted)).toHaveLength(7);
+  it('has eight tasks, and one item that is not a task', () => {
+    expect(SETUP_ITEMS.filter((i) => i.counted)).toHaveLength(8);
     expect(SETUP_ITEMS.filter((i) => !i.counted).map((i) => i.id)).toEqual(['appearance']);
   });
 
@@ -47,11 +48,12 @@ describe('the Setup registry', () => {
   it('reports an item with nothing to answer as open, never as outstanding', async () => {
     expect(await stateOf(probe(), 'appearance')).toBe('open');
     const progress = setupProgress(await resolveSetupItems(probe()));
-    expect(progress.total).toBe(7);
+    expect(progress.total).toBe(8);
   });
 
   it('reads each stored answer from its own field', async () => {
     expect(await stateOf(probe({ librarySetUp: true }), 'library')).toBe('done');
+    expect(await stateOf(probe({ recallOn: true }), 'recall')).toBe('done');
     expect(await stateOf(probe({ recordsSetUp: true }), 'records')).toBe('done');
     expect(await stateOf(probe({ devicesSetUp: true }), 'devices')).toBe('done');
     expect(await stateOf(probe({ bookSourcesOn: true }), 'book')).toBe('done');
@@ -66,7 +68,7 @@ describe('the Setup registry', () => {
 
   it('counts only what is set up, over every task there is', async () => {
     const items = await resolveSetupItems(probe({ librarySetUp: true, recordsSetUp: true }));
-    expect(setupProgress(items)).toEqual({ done: 2, total: 7 });
+    expect(setupProgress(items)).toEqual({ done: 2, total: 8 });
   });
 
   it('reaches the total when every task is set up', async () => {
@@ -74,6 +76,7 @@ describe('the Setup registry', () => {
       probe({
         bookSourcesOn: true,
         librarySetUp: true,
+        recallOn: true,
         recordsSetUp: true,
         devicesSetUp: true,
         dictionaryDownloaded: () => Promise.resolve(true),
@@ -81,6 +84,6 @@ describe('the Setup registry', () => {
         pdfFontsInstalled: () => Promise.resolve(true),
       })
     );
-    expect(setupProgress(items)).toEqual({ done: 7, total: 7 });
+    expect(setupProgress(items)).toEqual({ done: 8, total: 8 });
   });
 });
