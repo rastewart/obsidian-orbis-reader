@@ -188,23 +188,23 @@ The steps build one list in order, so run the page from the top. A step tagged `
 ---
 ## Export recall list
 
-- [ ] `each` In the reader, select **⋯**, then **Export recall list…**. The dialog is titled **Export recall list**. It reads **N entries, in a new note**, then a line on the Spaced Repetition plugin's format. **Save to** shows `fixtures/Annotation Workhorse recall list.md`. **Chapters** shows when the entries are in more than one chapter. Select **Cancel**.
+- [ ] `each` In the reader, select **⋯**, then **Export recall list…**. The dialog is titled **Export recall list**. It reads **N entries**, with no other text. A passage with no question and no hidden words is not counted. **Save to** shows `fixtures/Annotation Workhorse recall list.md`. **Chapters** shows when the entries are in more than one chapter. Select **Cancel**.
 
 - [ ] `once` Open the command palette and run **Export recall list**. Select **Export**. A notice reads **Exported N entries to fixtures/Annotation Workhorse recall list.md**.
 
-- [ ] `once` Open the note. It starts with `#flashcards/annotation-workhorse` and a link to the book. **lantern** has two cards, each with a line of `?`. One has the word on the front, the other its definitions with `___` in place of the word. Each dictionary's name is in italics over its senses. The Esker passage shows its hidden words in `==`. No card has a blank line inside it.
+- [ ] `once` Open the note. It starts with `#flashcards/annotation-workhorse` and a link to the book. **lantern** has two cards, each with a line of `?`. One has the word on the front, the other its definitions with `___` in place of the word. Each dictionary's senses end with its name in italics after a dash, such as **— *WordNet 2025***. The Esker passage shows its hidden words in `==`. If the book has four words with a definition, each word also has a card with four numbered meanings, a line of `?`, then the correct meaning. No card has a blank line inside it.
 
 - [ ] `once` Run **Export recall list** again. It reads **Every entry is already in the note**, and **Export** is disabled. Select **Cancel**.
 
 - [ ] `once` Add a new word from Look-up. Run **Export recall list**. It reads **1 new entry, added to the note**. Select **Export**. The note ends with the new word's cards, and the cards above are unchanged.
 
-- [ ] `once` In a vault with the Spaced Repetition plugin turned on, the dialog has no line saying it is off. In the plugin, review the deck **flashcards/annotation-workhorse**. Each card shows its front, then its back. A **Fill in the blank** card shows its gap. Review one card. A `<!--SR:` comment follows it in the note.
+- [ ] `once` In a vault with the Spaced Repetition plugin turned on, review the deck **flashcards/annotation-workhorse**. Each card shows its front, then its back. A **Fill in the blank** card shows its gap. Review one card. A `<!--SR:` comment follows it in the note.
 
 - [ ] `once` Add another word and export again. The `<!--SR:` comment is still there, and the new word's cards follow it.
 
-- [ ] `once` In **Settings → Orbis Reader → Recall list**, the **Export recall list** group has **Default folder for recall list notes** and **Deck tag**. Set the folder to **In the folder specified below** and type a folder. Set **Deck tag** to `cards`. Run **Export recall list**. **Save to** shows that folder, and it reads **N entries, in a new note**. Select **Export**. The new note starts with `#cards/annotation-workhorse`. Delete it, and set both settings back.
+- [ ] `once` In **Settings → Orbis Reader → Recall list**, the **Export recall list** group has **Default folder for recall list notes** and **Deck tag**. Set the folder to **In the folder specified below** and type a folder. Set **Deck tag** to `cards`. Run **Export recall list**. **Save to** shows that folder, and it reads **N entries**. Select **Export**. The new note starts with `#cards/annotation-workhorse`. Delete it, and set both settings back.
 
-- [ ] `once` Delete `fixtures/Annotation Workhorse recall list.md`. Run **Export recall list**. It reads **N entries, in a new note**, every entry again. Select **Export**.
+- [ ] `once` Delete `fixtures/Annotation Workhorse recall list.md`. Run **Export recall list**. It reads **N entries**, every entry again. Select **Export**.
 
 - [ ] `once` On Android, once the vault has synced, run **Export recall list**. It reads **Every entry is already in the note**. Select **Cancel**.
 

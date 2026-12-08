@@ -5,16 +5,15 @@
 
 import { blankParts, blankSentences } from './blank-sentences';
 import { type CardRules, cardsFor, withoutEntry } from './cards';
+import { choiceOptions } from './choice';
 import { hiddenParts } from './hidden-words';
 import type { RecallEntry } from './recall-entry';
 
 /** What the cards need from outside the entry: the names of the dictionaries, and the kinds of card allowed. */
 export interface SrExportContext {
   rules: CardRules;
-  /** A dictionary's name, as the entry view shows it above its senses. */
+  /** A dictionary's name, as the entry view shows it above its senses, here after them. */
   dictionaryLabel: (id: string) => string;
-  /** The heading over the reader's own definition, when the entry also keeps senses. */
-  ownLabel: string;
 }
 
 /** The deck tag the settings start with, the Spaced Repetition plugin's own default. */
@@ -68,17 +67,22 @@ function oneLine(text: string): string {
 }
 
 /**
- * A sentence cut into parts, each gap in `==`, on one line. Each part keeps its spaces, which `oneLine` would trim,
- * and is made safe as `safeLines` makes a line.
+ * A sentence cut into parts, on one line, each gap in `==`, or as `___` with `masked`. Each part keeps its spaces,
+ * which `oneLine` would trim, and is made safe as `safeLines` makes a line.
  */
-function withGaps(parts: readonly { text: string; gap: boolean }[]): string {
+function withGaps(parts: readonly { text: string; gap: boolean }[], masked = false): string {
   const inline = (text: string): string =>
     text.replace(/\s+/g, ' ').replace(/::/g, ':\u200b:').replace(/==/g, '=\u200b=');
-  const line = parts.map((p) => (p.gap ? `==${inline(p.text).trim()}==` : inline(p.text))).join('');
+  const gap = (text: string): string => (masked ? '___' : `==${inline(text).trim()}==`);
+  const line = parts.map((p) => (p.gap ? gap(p.text) : inline(p.text))).join('');
   return line.trim().replace(/^#/, '\\#');
 }
 
-/** The entry's definitions as lines: each dictionary's name in italics over its senses, then the reader's own. */
+/**
+ * The entry's definitions as lines: each dictionary's senses, then its name as `— *WordNet 2025*`, then the reader's
+ * own with no name. On a card the answer comes first, and a name after it reads as where it came from. The dash keeps
+ * the name from reading as one more sense.
+ */
 function definitionLines(entry: RecallEntry, ctx: SrExportContext, shown: (text: string) => string): string[] {
   const lines: string[] = [];
   const byDictionary = new Map<string, RecallEntry['senses']>();
@@ -88,17 +92,14 @@ function definitionLines(entry: RecallEntry, ctx: SrExportContext, shown: (text:
     else byDictionary.set(sense.dictionary, [sense]);
   }
   for (const [id, senses] of byDictionary) {
-    lines.push(`*${oneLine(ctx.dictionaryLabel(id))}*`);
+    const texts: string[] = [];
     for (const sense of senses) {
       const text = oneLine(shown(sense.text));
-      if (text) lines.push(sense.pos ? `*${oneLine(sense.pos)}* ${text}` : text);
+      if (text) texts.push(sense.pos ? `*${oneLine(sense.pos)}* ${text}` : text);
     }
+    if (texts.length) lines.push(...texts, `— *${oneLine(ctx.dictionaryLabel(id))}*`);
   }
-  const own = safeLines(shown(entry.notes ?? ''));
-  if (own.length) {
-    if (entry.senses.length) lines.push(`*${oneLine(ctx.ownLabel)}*`);
-    lines.push(...own);
-  }
+  lines.push(...safeLines(shown(entry.notes ?? '')));
   return lines;
 }
 
@@ -108,13 +109,28 @@ function oneWay(front: string[], back: string[]): string | null {
 }
 
 /**
- * A sentence with its gap in `==`, for a cloze card. Null when the words are in it more than once: the plugin makes a
- * card for each gap and shows the others, which would give the answer away.
+ * A sentence with its gap in `==`, for a cloze card. When the words are in it more than once, the sentence with each
+ * as `___`, a `?`, then the words: the plugin makes a cloze card for each gap and shows the others, which would give
+ * the answer away. Null when the words are not in it.
  */
-function cloze(sentence: string, words: string): string | null {
+function cloze(sentence: string, words: string, text: string[]): string | null {
   const parts = blankParts(sentence, words);
-  if (!parts || parts.filter((p) => p.gap).length !== 1) return null;
-  return withGaps(parts) || null;
+  if (!parts) return null;
+  if (parts.filter((p) => p.gap).length === 1) return withGaps(parts) || null;
+  const front = withGaps(parts, true);
+  return front ? oneWay([front], text) : null;
+}
+
+/**
+ * A Multiple choice card as the plugin can show one: the entry and its four meanings numbered, a `?`, then the right
+ * one. The plugin has no choosing, so the reader thinks of the answer and turns the card. The meanings are those the
+ * card's first review in Orbis shows, fixed when the note is written. Null when the book has too few others.
+ */
+function choiceCard(entry: RecallEntry, rules: CardRules, text: string[]): string | null {
+  const choice = choiceOptions(entry, rules.entries ?? [], []);
+  if (!choice) return null;
+  const options = choice.options.map((o, i) => `${i + 1}. ${oneLine(o)}`);
+  return oneWay([...text, ...options], [oneLine(choice.options[choice.right])]);
 }
 
 /**
@@ -124,12 +140,14 @@ function cloze(sentence: string, words: string): string | null {
  * - **Definition**: the entry, then its definitions.
  * - **Word from definition**: its definitions with the entry's own words taken out, then the entry. Two cards rather
  *   than the plugin's two-way `??`, so the word is hidden in its definitions as it is in a review.
- * - **Fill in the blank**: each sentence the reader chose, the words in `==`, a cloze.
+ * - **Fill in the blank**: each sentence the reader chose, the words in `==`, a cloze. A sentence with the words in it
+ *   twice is a one-way card instead (`cloze`).
+ * - **Multiple choice**: the entry and its four meanings, then the right one. The plugin has no such card (`choiceCard`).
  * - **Passage recall**, and a word's old question: the question, then the passage or word.
  * - **Hidden words**: the passage with each run of hidden words in `==`. The plugin makes a card for each run.
  * - **Question and answer**: the question, then the answer.
  *
- * **Multiple choice** has no card in the plugin, so it is left out. None when the entry has no other card.
+ * None when the entry has no card, as in a review.
  */
 export function srCards(entry: RecallEntry, ctx: SrExportContext): string[] {
   const cards: (string | null)[] = [];
@@ -150,7 +168,8 @@ export function srCards(entry: RecallEntry, ctx: SrExportContext): string[] {
         )
       );
     else if (card === 'blank')
-      for (const s of blankSentences(entry, null, 'chosen')) cards.push(cloze(s.sentence, s.words));
+      for (const s of blankSentences(entry, null, 'chosen')) cards.push(cloze(s.sentence, s.words, text));
+    else if (card === 'choice') cards.push(choiceCard(entry, ctx.rules, text));
     else if (card === 'question') cards.push(oneWay(safeLines(entry.question ?? ''), text));
     else if (card === 'hidden') {
       const parts = hiddenParts(entry);

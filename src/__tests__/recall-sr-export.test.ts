@@ -35,11 +35,10 @@ const only = (...cards: RecallCard[]): CardRules => ({ allowed: (c) => cards.inc
 const ctx = (rules: CardRules = { allowed: () => true }) => ({
   rules,
   dictionaryLabel: (id: string) => (id === 'wordnet' ? 'WordNet 2025' : "Webster's 1913"),
-  ownLabel: 'Your definition',
 });
 
 describe('srCards', () => {
-  it('writes Definition as the word, a ?, then each dictionary over its senses', () => {
+  it('writes Definition as the word, a ?, then each dictionary’s senses with its name after them', () => {
     const entry = word('stoic', 'He remained stoic despite every plea.', {
       senses: [
         { dictionary: 'webster', text: '1. Not affected by passion.' },
@@ -47,7 +46,7 @@ describe('srCards', () => {
       ],
     });
     expect(srCards(entry, ctx(only('meaning')))).toEqual([
-      "stoic\n?\n*Webster's 1913*\n1. Not affected by passion.\n*WordNet 2025*\n*adj* seeming unaffected by pleasure or pain",
+      "stoic\n?\n1. Not affected by passion.\n— *Webster's 1913*\n*adj* seeming unaffected by pleasure or pain\n— *WordNet 2025*",
     ]);
   });
 
@@ -55,7 +54,7 @@ describe('srCards', () => {
     const entry = word('stoic', 'He remained stoic.', {
       senses: [{ dictionary: 'webster', text: 'A stoic person.' }],
     });
-    expect(srCards(entry, ctx(only('reverse')))).toEqual(["*Webster's 1913*\nA ___ person.\n?\nstoic"]);
+    expect(srCards(entry, ctx(only('reverse')))).toEqual(["A ___ person.\n— *Webster's 1913*\n?\nstoic"]);
   });
 
   it('writes both directions as two cards, not one two-way card', () => {
@@ -64,10 +63,10 @@ describe('srCards', () => {
     expect(cards.some((c) => c.includes('??'))).toBe(false);
   });
 
-  it('adds the reader’s own definition under its heading, without blank lines', () => {
+  it('adds the reader’s own definition last, with no name, without blank lines', () => {
     const entry = word('stoic', 'He remained stoic.', { notes: 'calm\n\nunmoved' });
     expect(srCards(entry, ctx(only('meaning')))[0]).toBe(
-      'stoic\n?\n*WordNet 2025*\n*adj* the meaning of stoic\n*Your definition*\ncalm\nunmoved'
+      'stoic\n?\n*adj* the meaning of stoic\n— *WordNet 2025*\ncalm\nunmoved'
     );
   });
 
@@ -81,9 +80,9 @@ describe('srCards', () => {
     ]);
   });
 
-  it('leaves out a sentence with the words in it twice, as each gap would show the other', () => {
+  it('writes a sentence with the words in it twice as a one-way card, as each gap would show the other', () => {
     const entry = word('stoic', 'The stoic man stayed stoic through it all.');
-    expect(srCards(entry, ctx(only('blank')))).toEqual([]);
+    expect(srCards(entry, ctx(only('blank')))).toEqual(['The ___ man stayed ___ through it all.\n?\nstoic']);
   });
 
   it('writes Passage recall as the question, a ?, then the passage', () => {
@@ -101,7 +100,33 @@ describe('srCards', () => {
     expect(srCards(entry, ctx())).toEqual(['Who rang?\n?\nThe ferryman']);
   });
 
-  it('writes nothing for Multiple choice, which the plugin has no card for', () => {
+  it('writes Multiple choice as the word and four numbered meanings, a ?, then the right one', () => {
+    const define = (text: string, sense: string): RecallEntry => ({
+      ...word(text, `${text}.`),
+      senses: [{ dictionary: 'wordnet', pos: 'adj', text: sense }],
+    });
+    const stoic = define('stoic', 'unmoved by pain');
+    const entries = [stoic, define('calm', 'at peace'), define('brisk', 'quick'), define('dour', 'stern')];
+    const [card] = srCards(stoic, ctx({ ...only('choice'), entries }));
+    const [front, back] = card.split('\n?\n');
+    expect(front.split('\n')[0]).toBe('stoic');
+    expect(
+      front
+        .split('\n')
+        .slice(1)
+        .map((l) => l.replace(/^\d\. /, ''))
+        .sort()
+    ).toEqual(['at peace', 'quick', 'stern', 'unmoved by pain']);
+    expect(
+      front
+        .split('\n')
+        .slice(1)
+        .map((l) => l.slice(0, 3))
+    ).toEqual(['1. ', '2. ', '3. ', '4. ']);
+    expect(back).toBe('unmoved by pain');
+  });
+
+  it('writes nothing for Multiple choice when the book has too few other words to choose from', () => {
     expect(srCards(word('stoic', 'He remained stoic.'), ctx(only('choice')))).toEqual([]);
   });
 

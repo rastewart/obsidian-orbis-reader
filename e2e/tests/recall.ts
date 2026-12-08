@@ -2233,7 +2233,8 @@ export const recallTests: E2eTest[] = [
       const note = 'fixtures/Annotation Workhorse recall list.md';
       await page.run(clearRecall, folder, 'annotation-workhorse.epub.recall.');
       await page.run(removeVaultPath, note);
-      // Weir takes only Multiple choice, which has no card in the plugin, so it is left out.
+      // Weir takes only Multiple choice, which the plugin has no card for, so it is written as a one-way card. Adze makes
+      // the four words Multiple choice needs.
       await page.run(
         seed,
         folder,
@@ -2242,6 +2243,7 @@ export const recallTests: E2eTest[] = [
           ['weir', 'a low dam built across a river'],
           ['kiln', 'an oven for firing pottery'],
           ['loom', 'a frame for weaving cloth'],
+          ['adze', 'a tool for shaping wood'],
         ])
       );
       try {
@@ -2251,11 +2253,12 @@ export const recallTests: E2eTest[] = [
         await page.run(navigatorTabLines, 'recall', 'loom', 5000);
 
         await page.run(runCommand, 'orbis-reader:orbis-export-recall-list');
-        const first = await page.run(dialogLinesUntil, 'in a new note$', 3000);
+        // All four, weir too, in one chapter, so no Chapters.
+        const first = await page.run(dialogLinesUntil, '^4 entries$', 3000);
         expect(
           first.includes('Export recall list') &&
-            first.includes('2 entries, in a new note') &&
-            first.some((l) => l.startsWith('1 entry is left out')) &&
+            first.includes('4 entries') &&
+            !first.some((l) => l.startsWith('Chapters')) &&
             first.some((l) => l.includes(note)),
           `the dialog showed ${JSON.stringify(first)}`
         );
@@ -2265,9 +2268,11 @@ export const recallTests: E2eTest[] = [
         expect(
           written.startsWith('#flashcards/annotation-workhorse\n\nCards from the recall list of [[') &&
             written.includes('kiln\n?\n') &&
-            written.includes('an oven for firing pottery\n?\nkiln') &&
+            written.includes('an oven for firing pottery\n— *WordNet 2025*\n?\nkiln') &&
             written.includes('loom\n?\n') &&
-            !written.includes('weir'),
+            written.includes('weir\n1. ') &&
+            written.includes('\n?\na low dam built across a river\n') &&
+            !written.includes('weir\n?\n'),
           `the note was ${JSON.stringify(written)}`
         );
 
@@ -2304,8 +2309,8 @@ export const recallTests: E2eTest[] = [
         await page.run(trashInVault, note);
         await sleep(300);
         await page.run(runCommand, 'orbis-reader:orbis-export-recall-list');
-        const anew = await page.run(dialogLinesUntil, 'in a new note$', 3000);
-        expect(anew.includes('4 entries, in a new note'), `the dialog showed ${JSON.stringify(anew)}`);
+        const anew = await page.run(dialogLinesUntil, '^6 entries$', 3000);
+        expect(anew.includes('6 entries'), `the dialog showed ${JSON.stringify(anew)}`);
         expect(await page.run(closeDialog), 'no × on the export dialog');
       } finally {
         await dismissDialogs(page);

@@ -273,12 +273,14 @@ When you select **Select entries**, the entries that you last selected in the bo
 
 ## Export to Spaced Repetition
 
-**Export recall list** writes the book's entries as a note of flashcards for the Spaced Repetition plugin. Use it if you review your cards in that plugin instead of in Orbis Reader.
+**Export recall list** writes the book's entries as a note of flashcards in the Spaced Repetition plugin's format. Use it if you review your cards in that plugin instead of in Orbis Reader. The plugin must be turned on in your vault to review the note.
 
 1. Select **⋯** in the reader, then select **Export recall list…**. You can also use the command **Export recall list**.
 2. To change where the note goes, select **Save to**. The note is named after the book, as *Book title recall list*.
 3. To leave out some chapters, select **Chapters** and clear them. This is shown when the entries are in more than one chapter.
 4. Select **Export**.
+
+The dialog says how many entries are exported. **4 of 6 entries** means that some are in chapters that you cleared.
 
 The note starts with a deck tag, such as `#flashcards/book-title`, so each book is its own deck in the plugin.
 
@@ -288,14 +290,17 @@ Each entry has the cards that it has in a review:
 
 | Card | In the note |
 |---|---|
-| **Definition** | The word or phrase on the front and its definitions on the back |
+| **Definition** | The word or phrase on the front and its definitions on the back. A dictionary's name follows its definitions, such as **— *WordNet 2025*** |
 | **Word from definition** | The definitions on the front, without the word, and the word on the back |
 | **Fill in the blank** | Each sentence that you saved or added, with the word as a gap |
 | **Passage recall** | Your question on the front and the passage on the back |
 | **Hidden words** | The passage with the hidden words as gaps. In the plugin, each group of hidden words is its own card |
 | **Question and answer** | Your question on the front and your answer on the back |
+| **Multiple choice** | The word or phrase and four numbered meanings on the front, and the correct meaning on the back |
 
-**Multiple choice** has no card in the plugin, so it is not exported. An entry with no other card is left out, and the dialog says how many.
+The plugin has no multiple choice. Think of the answer, then show the back. If the word is in a sentence twice, its **Fill in the blank** card shows the sentence with gaps on the front and the word on the back.
+
+An entry with no card, such as a passage with no question and no hidden words, is not exported.
 
 ### Exporting again
 

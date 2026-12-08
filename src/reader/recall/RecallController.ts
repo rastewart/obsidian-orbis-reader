@@ -330,7 +330,6 @@ export class RecallController implements RecallAccess {
     if (!open) return;
     const { book, state } = open;
     const settings = this.settings();
-    const plugins = (this.ctx.app as unknown as { plugins?: { enabledPlugins?: Set<string> } }).plugins;
     openRecallExport({
       app: this.ctx.app,
       host: this.ctx,
@@ -340,18 +339,20 @@ export class RecallController implements RecallAccess {
       toc: this.host.tocItems ?? [],
       cards: {
         // The sentences the reader chose, without the book's search: a card written once is not written again, so
-        // one whose sentence changed with the search would be a card the note never gets.
-        rules: { allowed: cardsAllowed(settings.recallCards), sentences: (e) => blankSentences(e, null, 'chosen') },
+        // one whose sentence changed with the search would be a card the note never gets. The book's entries are
+        // Multiple choice's wrong meanings.
+        rules: {
+          allowed: cardsAllowed(settings.recallCards),
+          sentences: (e) => blankSentences(e, null, 'chosen'),
+          entries: state.entries,
+        },
         dictionaryLabel: (id) => this.dictionaryLabel(id),
-        ownLabel: t('recall.own_definition'),
       },
       deckTag: asDeckTag(settings.recallDeckTag),
       folder:
         settings.recallExportSameFolderAsBook !== false
           ? (book.parent?.path ?? '/')
           : settings.recallExportFolder || '/',
-      // Not public API: Obsidian's list of the community plugins turned on. The note is written either way.
-      pluginOn: plugins?.enabledPlugins?.has('obsidian-spaced-repetition') ?? true,
       markExported: async (entries) => {
         const saved = await saveRecallEntries(this.ctx.app, book, entries);
         if (this.ctx.currentFile === book) this.setState(saved);

@@ -36,8 +36,6 @@ export interface RecallExportDeps {
   deckTag: string;
   /** The folder the note goes in unless the reader changes it here: the book's, or the settings' folder. */
   folder: string;
-  /** Is the Spaced Repetition plugin turned on in this vault? Only said, since the note is written either way. */
-  pluginOn: boolean;
   /** Keep the entries written, each with `exportedAt` set, so a later export leaves them out. */
   markExported(entries: RecallEntry[]): Promise<void>;
 }
@@ -78,8 +76,9 @@ function bookLink(book: TFile, title: string): string {
 /** Open the dialog. Writing the note and marking the entries happen when **Export** is selected. */
 export function openRecallExport(deps: RecallExportDeps): void {
   const { app } = deps;
+  // Every card in a review has one in the note, so the entries with none are those a review skips too, such as a
+  // passage with no question. They are not counted: nothing about them was left out by the export.
   const exportable = deps.entries.filter((e) => srCards(e, deps.cards).length > 0);
-  const noCard = deps.entries.length - exportable.length;
   const rows = chapterRows(exportable, deps.toc);
   const opts = {
     folder: deps.folder,
@@ -166,15 +165,9 @@ export function openRecallExport(deps: RecallExportDeps): void {
 
     const box = stage.createDiv({ cls: 'orbis-epub-summary' });
     const text = box.createDiv({ cls: 'orbis-epub-summary-text' });
+    // One line, saying only what will happen. The format, and why the export only adds, are in the guide, Export to
+    // Spaced Repetition.
     const summaryEl = text.createDiv({ cls: 'orbis-epub-summary-title' });
-    // Why the export only adds, and why the reader reviews each entry in one place: the plugin's schedule is its own.
-    text.createDiv({ cls: 'orbis-epub-note', text: t('recall_export.only_adds') });
-    if (noCard)
-      text.createDiv({
-        cls: 'orbis-epub-note',
-        text: noCard === 1 ? t('recall_export.no_card_one') : t('recall_export.no_card', { n: String(noCard) }),
-      });
-    if (!deps.pluginOn) text.createDiv({ cls: 'orbis-epub-note', text: t('recall_export.plugin_off') });
 
     const { body: destination, paint } = answerFold(stage, {
       key: 'filing',
@@ -226,10 +219,15 @@ export function openRecallExport(deps: RecallExportDeps): void {
         })();
       },
     });
-    /** The summary and whether Export can run, for what is chosen and whether the note is there. */
+    /**
+     * The summary and whether Export can run, for what is chosen and whether the note is there. Into a new note, how
+     * many entries, *of* the book's when a chapter is unticked. Into the note that is there, how many are added, since
+     * that is when the note changes.
+     */
     const update = (): void => {
       const writing = toWrite();
       const n = String(writing.length);
+      const total = exportable.length;
       summaryEl.setText(
         !exportable.length
           ? t('recall_export.summary_none')
@@ -237,7 +235,9 @@ export function openRecallExport(deps: RecallExportDeps): void {
             ? t(note() ? 'recall_export.summary_all_done' : 'recall_export.summary_none_chosen')
             : note()
               ? t(writing.length === 1 ? 'recall_export.summary_add_one' : 'recall_export.summary_add', { n })
-              : t(writing.length === 1 ? 'recall_export.summary_new_one' : 'recall_export.summary_new', { n })
+              : writing.length < total
+                ? t('recall_export.summary_some', { n, total: String(total) })
+                : t(writing.length === 1 ? 'recall_export.summary_one' : 'recall_export.summary_all', { n })
       );
       exportButton.disabled = !writing.length;
     };
@@ -251,7 +251,7 @@ export function openRecallExport(deps: RecallExportDeps): void {
   const renderChapters = (): void => {
     const { body: details } = answerFold(stage, {
       key: 'chapters',
-      label: t('marks_pdf.chapters_digest'),
+      label: t('recall_export.chapters'),
       value: () =>
         t('marks_pdf.chapters_value', {
           n: String(rows.filter((r) => r.included).length),
