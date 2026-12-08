@@ -24,16 +24,18 @@ import { inReadingOrder, markCfi } from './reader/cfi-sort';
 import { logToLibrary } from './reader/DebugLog';
 import { locAtCfi, locStartsOf } from './reader/loc-lookup';
 import { pageLabelAt } from './reader/page-index';
-import { clip, rowDetail } from './reader/recall/RecallListPane';
-import { rowStatus } from './reader/recall/review-status';
+import { drawEntryLines } from './reader/recall/RecallListPane';
+import { chapterGrouped } from './reader/saved-sections';
 import { trimmedMeanWpm, WPM_MIN_SAMPLES } from './reader/stats-math';
 import { cardsFor } from './recall/cards';
+import type { RecallEntry } from './recall/recall-entry';
 import { cardsAllowed } from './recall/recall-settings';
 import { RECALL_CHANGED_EVENT, readRecall } from './recall/recall-store';
 import { statusOf } from './recall/schedule';
 import { IOrbisReaderPlugin } from './settings';
 import { bookPathForOrbisFile } from './sidecar-names';
 import type { RecallState } from './sync/recall';
+import type { TocItemLike } from './toc-utils';
 import { claimFocusSoon, onActivate } from './ui-utils';
 import { VIEW_TYPE_ORBIS_DATA } from './view-types';
 
@@ -64,6 +66,11 @@ function formatDate(timestamp: number): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+/** The cached contents as the chapter headers read them (`chapterGrouped`): an entry with no href matches nothing. */
+function tocItems(toc: readonly TocEntry[]): TocItemLike[] {
+  return toc.map((e) => ({ label: e.label, href: e.href ?? '', subitems: e.subitems ? tocItems(e.subitems) : null }));
 }
 
 /** The location a device's position is in — the number the reader would show there — from the book's cache. */
@@ -272,7 +279,7 @@ export class OrbisDataView extends FileView {
       bookFile
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
-    this.renderRecall(container, recall, bookFile);
+    this.renderRecall(container, recall, data.toc ?? [], bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 
@@ -476,12 +483,18 @@ export class OrbisDataView extends FileView {
   }
 
   /**
-   * The book's recall list, in the order the entries appear in the book, as the sections above list theirs. Each row
-   * has the chapter and location, the entry, its definition, question or answer, and where it stands in review, as
-   * the Recall list tab's row says them. What an entry lacks is said but does not open the editor, which is the
-   * reader's. See docs/design/orbis-data-view.md, Recall list.
+   * The book's recall list, as the Recall list tab lists it: in the order the entries appear in the book, under a
+   * header for each chapter, each row with the entry, where it stands in review, and its definition, question or
+   * answer (`drawEntryLines`). One section rather than the tab's three, as the sections above are one each. What an
+   * entry lacks is said but does not open the editor, which is the reader's. How often an entry appears is not shown:
+   * it needs the book's text. See docs/design/orbis-data-view.md, Recall list.
    */
-  private renderRecall(container: HTMLElement, recall: RecallState | null, bookFile: TFile | null): void {
+  private renderRecall(
+    container: HTMLElement,
+    recall: RecallState | null,
+    toc: readonly TocEntry[],
+    bookFile: TFile | null
+  ): void {
     const entries = recall?.entries ?? [];
     const details = container.createEl('details', { cls: 'orbis-data-details' });
     const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
@@ -496,31 +509,25 @@ export class OrbisDataView extends FileView {
     const rules = { allowed: cardsAllowed(this.plugin.settings.recallCards), entries };
     const now = Date.now();
     const scrollable = details.createDiv({ cls: 'orbis-data-scroll orbis-list-box' });
-    for (const entry of inReadingOrder(entries, (e) => e.source.cfiRange)) {
+    const placeOf = (e: RecallEntry) => ({
+      cfi: e.source.cfiRange,
+      chapter: e.source.chapter,
+      chapterHref: e.source.chapterHref,
+    });
+    chapterGrouped(scrollable, entries, tocItems(toc), placeOf, (el, entry) => {
       const cfi = entry.source.cfiRange;
-      const row = scrollable.createDiv({ cls: 'orbis-saved-item orbis-data-item' });
+      const row = el.createDiv({ cls: 'orbis-saved-item orbis-data-item' });
       if (cfi && bookFile) {
         row.addClass('is-clickable');
         onActivate(row, () => void this.doJumpTo(cfi, bookFile));
         // The entry's id, which a rebuild keeps. See `lastFocusKey`.
         row.dataset.orbisFocus = `recall:${entry.id}`;
       }
-      const main = row.createDiv({ cls: 'orbis-saved-item-main' });
-      if (entry.source.chapter) main.createDiv({ cls: 'orbis-saved-chapter-hdr', text: entry.source.chapter });
-      const at = positionLabel(entry.source.loc, entry.source.page);
-      if (at) main.createDiv({ cls: 'orbis-saved-item-page', text: at });
-      main.createDiv({ cls: 'orbis-saved-item-label', text: clip(entry.text) });
-      const detail = rowDetail(entry);
-      main.createDiv({
-        cls: detail.missing ? 'orbis-recall-missing' : 'orbis-saved-item-excerpt',
-        text: clip(detail.text),
+      drawEntryLines(row.createDiv({ cls: 'orbis-saved-item-main' }), entry, {
+        times: null,
+        status: cardsFor(entry, rules).length ? statusOf(entry.id, recall.reviews, now) : null,
       });
-      if (cardsFor(entry, rules).length) {
-        const status = statusOf(entry.id, recall.reviews, now);
-        const due = status.lastDaysAgo !== null && status.dueIn <= 0;
-        main.createDiv({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
-      }
-    }
+    });
   }
 
   // Gets TOC from the reader view if it is currently open for this book.

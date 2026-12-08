@@ -228,13 +228,17 @@ Each type renders inside a `<details>` element. Items are `<div class="orbis-sav
 ### Recall list (`renderRecall`)
 
 The book's recall list, read with `readRecall(app, bookFile)` (`src/recall/recall-store.ts`) before the header is drawn,
-since the header counts it. One `<details>` after Notes, with a count badge, the entries in book order
-(`inReadingOrder` on `source.cfiRange`), as the sections above list theirs. Added 2026-12-07.
+since the header counts it. One `<details>` after Notes, with a count badge. Added 2026-12-07.
 
-- **Each row**: chapter + location (`positionLabel` of `source.loc` and `source.page`), the entry (`clip`), the line
-  under it (`rowDetail`: a definition, question, answer or hidden-word count), and the status (`rowStatus`), as the
-  Recall list tab's rows have them (`RecallListPane.ts`). The status shows only for an entry with a card under the
-  settings (`cardsFor`), as in the tab.
+- **As the Recall list tab lists them**, decided with the reader the same day: in book order under a header for each
+  chapter (`chapterGrouped`, `saved-sections.ts`, with the cached contents for the chapters' labels), and each row's
+  lines drawn by the tab's own `drawEntryLines` (`RecallListPane.ts`): the entry, its status, then its definition,
+  question, answer or hidden-word count. The first version put the chapter and location on every row, as the
+  sections above do, which repeated the chapter down a list that is mostly one chapter's.
+- **One section, not the tab's three**, as each kind of annotation above is one section.
+- **No count of how often an entry appears.** It comes from the recall index, which is keyed by the book's hash, so
+  it needs the book's bytes. The status shows only for an entry with a card under the settings (`cardsFor`), as in
+  the tab.
 - **What an entry lacks** is the tab's accent line, *Add a definition to review this*, but not a link: the editor is
   the reader's. `.orbis-data-view .orbis-recall-missing` takes away the link cursor and underline.
 - **The row goes to where the entry was saved**, through `doJumpTo`, as every other row here. Its focus key is

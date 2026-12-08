@@ -211,7 +211,7 @@ The steps build one list in order, so run the page from the top. A step tagged `
 ---
 ## In the reading data
 
-- [ ] `once` In the reader, select **⋯**, then **Show reading data**. The header's line ends with **N recall entries**. Expand **Recall list**. Its count is the same. The entries are in book order, each with its chapter, location and definition or question. Reviewed entries show when they are due, and the others show **New**.
+- [ ] `once` In the reader, select **⋯**, then **Show reading data**. The header's line ends with **N recall entries**. Expand **Recall list**. Its count is the same. The entries are in book order under one header for each chapter, as on the **Recall list** tab. Each row shows when it is due, or **New**, then its definition or question.
 
 - [ ] `once` Select the **lantern** row. The book opens at the sentence where **lantern** was saved.
 

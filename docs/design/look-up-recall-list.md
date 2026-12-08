@@ -652,8 +652,8 @@ while it is showing, here or on another device.
 
 **The reading data lists the entries too**, in a **Recall list** section after Notes, decided with the reader
 2026-12-07. The recall list is the book's own data, kept in `!orbis-data` beside the .orbis file, so the page that
-shows the rest of it shows this. One section in book order, as its other sections are, each row with the chapter
-and location, the entry, the line under it and its status, as the tab's row. The line saying what an entry lacks
+shows the rest of it shows this. One section in book order under a header for each chapter, each row's lines drawn as
+the tab's row draws them, decided with the reader the same day. The line saying what an entry lacks
 does not open the editor there. See [Orbis Data View](orbis-data-view.md#recall-list-renderrecall).
 
 **A Recall list view across books** is not built. It is deferred, and to be designed before it is built, decided 2026-12-05, since

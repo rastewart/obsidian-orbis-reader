@@ -157,13 +157,24 @@ export function renderRecallList(pane: HTMLElement, state: RecallState, actions:
   }
 }
 
-/** One entry's row: its text, how often it appears, and its definition or question, with Open and Delete. */
-function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallListActions): void {
-  const row = container.createDiv({ cls: 'orbis-saved-item' });
-  const main = row.createDiv({ cls: 'orbis-saved-item-main' });
+/** What an entry's lines show beyond the entry: how often it appears, where it stands, and what its lacking line does. */
+export interface EntryLines {
+  /** How many times it appears in the book, or null when that is not known. */
+  times: number | null;
+  /** Where it stands in review, or null when it has no card. */
+  status: RecallStatus | null;
+  /** What the entry lacks opens the editor to add it. Without this it only says so. */
+  finish?: () => void;
+}
+
+/**
+ * An entry row's lines: the entry, with how often it appears; where it stands in review; and its definition, question
+ * or answer. The Recall list tab's rows and the reading data's (`OrbisDataView.ts`) draw them here, so they read alike.
+ */
+export function drawEntryLines(main: HTMLElement, entry: RecallEntry, spec: EntryLines): void {
   const label = main.createDiv({ cls: 'orbis-saved-item-label', text: clip(entry.text) });
   // How often it appears, beside it, once the book has been searched. Nothing for none: the entry editor says so.
-  const times = actions.timesFound(entry);
+  const times = spec.times;
   if (times) {
     label.createSpan({
       cls: 'orbis-recall-times',
@@ -172,7 +183,7 @@ function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallLi
   }
   // Where it stands in review, on a line of its own so it never wraps into the entry's text: New, or when it is due,
   // in the accent once it is.
-  const status = actions.status(entry);
+  const status = spec.status;
   if (status) {
     const due = status.lastDaysAgo !== null && status.dueIn <= 0;
     main.createDiv({ cls: due ? 'orbis-recall-status is-due' : 'orbis-recall-status', text: rowStatus(status) });
@@ -184,13 +195,25 @@ function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallLi
   });
   // What the entry lacks opens the editor to add it: the one time a reader is in the list to finish an entry. From the
   // keyboard, Open and then the view's Edit reach the same editor.
-  if (detail.missing) {
+  const finish = spec.finish;
+  if (detail.missing && finish) {
     // keyboard-audit-disable-next-line -- the row's Open, then the view's Edit, is the keyboard path to the same editor; a second stop per row adds nothing
     line.addEventListener('click', (e) => {
       e.stopPropagation();
-      actions.finish(entry);
+      finish();
     });
   }
+}
+
+/** One entry's row: its text, how often it appears, and its definition or question, with Open and Delete. */
+function renderRow(container: HTMLElement, entry: RecallEntry, actions: RecallListActions): void {
+  const row = container.createDiv({ cls: 'orbis-saved-item' });
+  const main = row.createDiv({ cls: 'orbis-saved-item-main' });
+  drawEntryLines(main, entry, {
+    times: actions.timesFound(entry),
+    status: actions.status(entry),
+    finish: () => actions.finish(entry),
+  });
 
   // The entry view, with Find all and Edit. The row itself goes to where it was saved.
   const open = row.createEl('button', { cls: 'orbis-saved-del orbis-recall-edit' });
