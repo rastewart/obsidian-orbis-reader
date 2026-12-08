@@ -1230,11 +1230,11 @@ that. So an export appends the entries it has not written before and never chang
 **Two schedules for the same entries would confuse.** A reader who reviews in the plugin reviews there. The guide says
 so, and Orbis's own review does not count the plugin's reviews.
 
-**The dialog** is like **Save as PDF** without its Font row. **Save to** has the folder and the note's name, *Book title
-recall list* at first. **Chapters** lists the chapters the entries were saved in, when there are two or more. There is
-no **Export…** out of the vault, since there is no note there to add cards to and the plugin reads only the vault.
-Whether the plugin is turned on is not said. The note is written either way, and asking would take Obsidian's list of
-plugins, which is not public API.
+**The dialog** is like **Save as PDF** without its Font row. **Save to** has the folder and the note's name, *Book
+title recall list* at first. **Chapters** lists the chapters the entries were saved in, when there are two or more.
+There is no **Export…** out of the vault, since there is no note there to add cards to and the plugin reads only the
+vault. Whether the plugin is turned on is not said. The note is written either way, and asking would take Obsidian's
+list of plugins, which is not public API.
 
 ---
 
