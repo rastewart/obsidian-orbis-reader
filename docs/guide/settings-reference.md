@@ -40,8 +40,8 @@ The Orbis Reader settings open on a list of twelve pages. Each row describes wha
 | [Reading behavior](#reading-behavior) | How the reader behaves while you read, and the progress indicator |
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
-| [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
 | [Recall list](#recall-list) | Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition |
+| [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
 | [Conversions](#conversions) | Converting books and Obsidian notes to Markdown, PDF and EPUB |
@@ -348,23 +348,6 @@ These settings are in **Settings → Orbis Reader → Annotations → Save annot
 
 ---
 
-## Look-up
-
-These settings are in **Settings → Orbis Reader → Look-up**. They change the offline dictionaries, the sections of the Look-up dialog, and the search destinations. See [Look-up](look-up.md).
-
-| Setting | What it does |
-|---|---|
-| **Webster’s 1913** | Downloads or removes Webster's 1913, a historical English dictionary. About 21 MB |
-| **WordNet 2025** | Downloads or removes Open English WordNet, a modern English dictionary. About 21 MB |
-| **Look-up sections** | Lists the sections of the Look-up dialog: **Definition**, **In your vault** and **Search the web**. You can reorder them and hide them. At least one must stay visible |
-| **Search destinations** | Lists the websites in the **Search the web** section. You can add, edit, reorder and disable them. At least one must stay active |
-
-The dictionaries are under **Offline dictionaries**. Each has a **Download** button, which changes to **Remove** after the download.
-
-Look-up shows definitions from each dictionary that is downloaded. To stop showing the definitions from a dictionary, select **Remove**.
-
----
-
 ## Recall list
 
 These settings are in **Settings → Orbis Reader → Recall list**. They change which cards a review of a book's recall list shows, which sentences **Fill in the blank** uses and where **Export recall list** puts its note. They apply to every book, and are shared with your other devices. To add entries and review them, see [Recall List](recall-list.md).
@@ -398,6 +381,23 @@ To add a sentence, select the word somewhere else in the book and select **Recal
 |---|---|
 | **Default folder for recall list notes** | **Same folder as the book** puts the note beside the book. This is the default. **In the folder specified below** puts it in **Recall list folder path**. To change it for one export, select **Save to** in the dialog |
 | **Deck tag** | The tag that the Spaced Repetition plugin uses for flashcards, `#flashcards` unless you changed it in that plugin. Each book is a deck under it, such as `#flashcards/book-title` |
+
+---
+
+## Look-up
+
+These settings are in **Settings → Orbis Reader → Look-up**. They change the offline dictionaries, the sections of the Look-up dialog, and the search destinations. See [Look-up](look-up.md).
+
+| Setting | What it does |
+|---|---|
+| **Webster’s 1913** | Downloads or removes Webster's 1913, a historical English dictionary. About 21 MB |
+| **WordNet 2025** | Downloads or removes Open English WordNet, a modern English dictionary. About 21 MB |
+| **Look-up sections** | Lists the sections of the Look-up dialog: **Definition**, **In your vault** and **Search the web**. You can reorder them and hide them. At least one must stay visible |
+| **Search destinations** | Lists the websites in the **Search the web** section. You can add, edit, reorder and disable them. At least one must stay active |
+
+The dictionaries are under **Offline dictionaries**. Each has a **Download** button, which changes to **Remove** after the download.
+
+Look-up shows definitions from each dictionary that is downloaded. To stop showing the definitions from a dictionary, select **Remove**.
 
 ---
 

@@ -497,10 +497,7 @@ export class OrbisSettings extends PluginSettingTab {
         desc: t('settings_pages.annotations_desc'),
         items: this.annotationItems(),
       },
-      // After Annotations, being the other thing a selection can lead to: mark the passage, or look the word up.
-      // Imperative, because both of its lists reorder — see `buildLookupPage`.
-      this.subPage(t(PAGE_I18N_KEYS.Lookup), t('settings_pages.lookup_desc'), (el) => this.buildLookupPage(el)),
-      // After Look-up, where recall list entries are made: how a review of them starts and which cards it shows.
+      // After Annotations: a recall entry is kept from the book as a mark or a note is. Above Look-up since 2026-12-07.
       {
         type: 'page',
         name: t('settings_pages.recall'),
@@ -517,6 +514,9 @@ export class OrbisSettings extends PluginSettingTab {
           })
         ),
       },
+      // The other thing a selection can lead to: mark the passage, keep it, or look the word up.
+      // Imperative, because both of its lists reorder — see `buildLookupPage`.
+      this.subPage(t(PAGE_I18N_KEYS.Lookup), t('settings_pages.lookup_desc'), (el) => this.buildLookupPage(el)),
       {
         type: 'page',
         name: t('settings_pages.library'),

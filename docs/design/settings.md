@@ -147,11 +147,12 @@ it on and every selection, note and bookmark becomes a note by itself, where a n
 for. `confirmDeleteNote` stays on Reading behavior: it guards deleting the note attached to a highlight, which is a
 question about how careful a tap should be rather than about the marks you curate.
 
-**Recall list is a page of its own, after Look-up**, decided 2026-12-05. Recall list entries are made from Look-up,
-but reviewing them is a different activity from looking a word up, and its settings (the card types, and later the
-review schedule and saved sets) would have made Look-up long and mixed the dictionary with
-reviewing. **Show recall entries** is on Reading behavior instead, beside the other things the page shows while you read, and
-stays on each device.
+**Recall list is a page of its own, after Annotations and above Look-up**, decided 2026-12-05 and moved above Look-up
+2026-12-07 with the reader: an entry is something the reader keeps from the book, as a mark or a note is. Recall list
+entries are made from Look-up, but reviewing them is a different activity from looking a word up, and its settings
+(the card types, and later the review schedule and saved sets) would have made Look-up long and mixed the dictionary
+with reviewing. **Show recall entries** is on Reading behavior instead, beside the other things the page shows while
+you read, and stays on each device.
 
 **Reading behavior's rows are in families**, decided 2026-12-05: turning the page (the keys, the arrows), going
 somewhere in the book (a link's preview, the flash where you land), what is drawn over the text (the note icons, the

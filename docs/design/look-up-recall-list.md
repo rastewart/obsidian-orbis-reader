@@ -947,8 +947,8 @@ dialog on a start page with three choices:
 ### Choosing the cards and the choices
 
 Decided 2026-12-05. The reader may not like a kind of card, or may want fewer for one entry. The settings are on a
-**Recall list** settings page of their own, after Look-up, for every book, and shared with the reader's other devices
-(`recall-settings.ts`, `settings-recall.ts`).
+**Recall list** settings page of their own, after Annotations and above Look-up (moved there 2026-12-07), for every
+book, and shared with the reader's other devices (`recall-settings.ts`, `settings-recall.ts`).
 
 - **Card types**, in two groups, each on or off. For a word or phrase, **Definition**, **Fill in the blank**, **Word
   from definition** and **Multiple choice**. For a passage, **Passage recall** and **Hidden words**, added 2026-12-05. At least one in

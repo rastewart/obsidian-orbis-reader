@@ -417,7 +417,7 @@ const en = {
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
   'settings_pages.recall_desc':
-    'Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition.',
+    'Choose the words, phrases and passages you want to remember, and review them as cards.',
   'recall_page.blank_heading': 'Fill in the blank',
   'recall_page.blank_from_desc':
     'Chooses which sentences a Fill in the blank card uses. An entry can change this in its editor.',
