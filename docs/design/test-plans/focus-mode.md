@@ -64,6 +64,10 @@ Every step carries one tag.
 
 - [ ] `mobile` Rotate between portrait and landscape in Focus mode. The book reflows, and the **×**, **←**, **→** and the indicator stay in their places.
 
+- [ ] `phone` In landscape in Focus mode, try **Paged mode** and **Scrolled mode** with the phone turned each way. No black strip covers the text.
+
+- [ ] `phone` On an iPhone, the page and the **‹** **›** arrows keep clear of the Dynamic Island on either side. On Android the page reaches both edges.
+
 ---
 ## Bars in Focus mode
 
