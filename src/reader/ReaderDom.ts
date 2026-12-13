@@ -373,7 +373,8 @@ export class ReaderDom {
   // method saves containerPosition when a Range selection starts and holds the view there
   // every frame while the selection lasts, so it never leaves the original page. The page
   // width is saved with it, so a rotation moves the hold rather than fighting the new
-  // layout — see `SelectionHold`.
+  // layout — see `SelectionHold`. Paged mode only: in Scrolled mode, scrolling while
+  // selecting is how a selection grows past one screen, so the position is left alone.
   private installMobileSelectionSnapback(doc: Document): void {
     if (!Platform.isMobile) return;
     // Guard against multiple installations on the same doc (font-size slider fires
@@ -419,7 +420,9 @@ export class ReaderDom {
       if (doc.getSelection()?.type === 'Range') {
         const p = _livePaginator;
         if (p) {
-          const step = hold.frame(where(p));
+          // A scrolled book is left free (`free`), so scrolling grows the selection; the loop keeps running so a
+          // switch to Paged mode partway through is held from where the reader scrolled to.
+          const step = hold.frame(where(p), p['scrolled'] === true);
           if (step.kind === 'hold') p['containerPosition'] = step.pos;
           else if (step.kind === 'relayout') showSelection(p);
           else if (step.kind === 'moved') {

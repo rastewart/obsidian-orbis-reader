@@ -89,6 +89,14 @@ Every step carries one tag.
 
 - [ ] `desktop` Open **Look up** and close it by clicking an empty part of the window: the bar comes back, with the passage still selected. Open it again and close it by clicking in a note in another pane: the bar stays closed.
 
+### Selecting more than one screen
+
+- [ ] `mobile` Set **Mode** to **Scrolled mode**. Select a word. Scroll down and drag the end handle a screen or more further. The selection grows. Select a mark. The whole passage shows it.
+
+- [ ] `mobile` In **Scrolled mode**, select the last words of a chapter and scroll down. The next chapter does not load, and the text stays selected.
+
+- [ ] `mobile` Set **Mode** to **Paged mode**. Select a word and drag the end handle to the edge of the page. The page does not turn. Clear the selection. The same page still shows.
+
 ### In Focus mode
 
 - [ ] `desktop` Enter Focus mode and select a passage. The bar appears at the top of the book, below Obsidian's view header. With a sepia or dark reader theme it takes the book's colors, its icons sit flat on its background, and the mark chips keep their own colors.

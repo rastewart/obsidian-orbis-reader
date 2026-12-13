@@ -49,6 +49,21 @@ describe('SelectionHold', () => {
     expect(hold.frame({ pos: 2000, size: 2000 }).kind).toBe('moved');
   });
 
+  // Scrolling is how a selection grows past one screen in a scrolled book; holding the position undid every scroll.
+  it('never holds a scrolled book', () => {
+    const hold = new SelectionHold();
+    hold.save({ pos: 900, size: 900 });
+    expect(hold.frame({ pos: 1350, size: 900 }, true)).toEqual({ kind: 'free' });
+    expect(hold.frame({ pos: 4000, size: 900 }, true)).toEqual({ kind: 'free' });
+  });
+
+  it('holds where the reader scrolled to when the book switches to Paged mode partway through a selection', () => {
+    const hold = new SelectionHold();
+    hold.save({ pos: 900, size: 900 });
+    hold.frame({ pos: 4000, size: 900 }, true);
+    expect(hold.frame({ pos: 4500, size: 900 })).toEqual({ kind: 'hold', pos: 4000 });
+  });
+
   it('takes wherever the page is if the layout never settles', () => {
     const hold = new SelectionHold();
     hold.save({ pos: 0, size: 900 });

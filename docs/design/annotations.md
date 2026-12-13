@@ -262,6 +262,10 @@ The color-picker toolbar (`#orbis-picker`) lives in the **outer Obsidian documen
 - Idempotency guard (`__orbisSelectionLockInstalled`) prevents double-patching across book reloads.
 - `next()` and `prev()` check `doc.getSelection()?.type === 'Range'`; if true they return `Promise.resolve()` immediately.
 
+**A selection does not cross pages in paged mode**, decided with the reader 2026-12-12. A reader who wants a longer passage switches to Scrolled mode. There, scrolling while selecting grows the selection, and it stops at the chapter's end, because foliate shows one section at a time and loads the next only through the locked `next()`. Carrying a selection onto the next page in paged mode would need a way to extend it there with its end handle out of sight, which is left for later.
+
+**The mobile hold is for paged mode only.** `installMobileSelectionSnapback` puts the paginator back where it was every frame while text is selected, because iOS scrolls the column container to follow a handle and would leave the book between pages. In Scrolled mode that undid every scroll, so a selection could never grow past one screen on a phone. `SelectionHold.frame` now returns `free` in a scrolled book, and follows the page so a switch to paged mode partway through holds where the reader is.
+
 ### Creating a highlight
 
 1. User selects text in the book iframe. A color-picker toolbar appears below the Orbis toolbar (outer document, centered on the content pane).

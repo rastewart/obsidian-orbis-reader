@@ -10,6 +10,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
+## [0.1.12] — Unreleased
+
+### Fixed
+
+- On a phone or tablet in **Scrolled mode**, you can scroll while selecting text to select more than one screen. Before, the page stayed where the selection began. A selection still stays within one chapter, and in **Paged mode**, on one page.
+
+---
+
 ## [0.1.11] — 2026-12-12
 
 ### Added

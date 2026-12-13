@@ -1,5 +1,9 @@
 // Where the page is held while a selection lasts on mobile — see `ReaderDom.installMobileSelectionSnapback`.
 //
+// **Paged mode only.** In a scrolled book, scrolling while selecting is how a selection grows past one screen, so
+// nothing is held there (decided with the reader 2026-12-12). A selection still stops at the chapter's end, since the
+// selection lock keeps the paginator from loading another section while text is selected.
+//
 // Pure: frame in, decision out. The caller owns the animation-frame loop and the paginator; this decides, each
 // frame, whether to force the saved position or wait out a layout change, so the rule can be tested without a
 // device, a WebView or a rotation.
@@ -25,8 +29,10 @@ interface Settling {
 /**
  * One frame's decision. `hold` means set the position to it. `relayout` is the first frame of a width change: the
  * caller brings the selection back into view, then waits. `moved` ends the wait, and says where the hold went.
+ * `free` is a scrolled book, where the page is left wherever the reader scrolls it.
  */
 export type HoldFrame =
+  | { kind: 'free' }
   | { kind: 'hold'; pos: number }
   | { kind: 'relayout' }
   | { kind: 'wait' }
@@ -54,8 +60,17 @@ export class SelectionHold {
     this.settling = null;
   }
 
-  /** Decide one frame, given where the paginator is now. */
-  frame(now: HeldPosition): HoldFrame {
+  /**
+   * Decide one frame, given where the paginator is now and whether the book is scrolled.
+   *
+   * In a scrolled book the hold follows the page rather than forcing it, so a switch to Paged mode partway through a
+   * selection holds where the reader is, not where the selection began.
+   */
+  frame(now: HeldPosition, scrolled = false): HoldFrame {
+    if (scrolled) {
+      this.save(now);
+      return { kind: 'free' };
+    }
     const unchanged = !now.size || !this.held.size || now.size === this.held.size;
     if (!this.settling && unchanged) return { kind: 'hold', pos: this.held.pos };
     if (!this.settling) {
