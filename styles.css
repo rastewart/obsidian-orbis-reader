@@ -5730,11 +5730,11 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
      carved out of blank space Foliate was already leaving. */
   top: var(--orbis-focus-top-strip);
   /* **In from the side insets, in both modes.** On an iPhone in landscape the Dynamic Island covers the page's edge
-     on one side: in Paged mode it hid the ‹ arrow. In Scrolled mode iOS left the whole left inset undrawn, black
-     over the text and the debug chip, whichever side the island was on (2026-12-13). That came from the native
-     scroll view iOS gives the scroll box: with its scrolling turned off the strip drew, and painting the app's
-     background in the book's color left it black. iOS reports the same inset on both sides, so the page keeps clear
-     of both. 0 on Android, an iPad and a desktop. */
+     on one side, and in Paged mode it hid the ‹ arrow. In Scrolled mode iOS left the whole left inset undrawn,
+     black over the text and the debug chip, whichever side the island was on (2026-12-13). That came from the
+     native scroll view iOS gives the scroll box. With its scrolling turned off the strip drew, and painting the
+     app's background in the book's color left it black. iOS reports the same inset on both sides, so the page keeps
+     clear of both. 0 on Android, an iPad and a desktop. */
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
   /* 30px above the system bar, measured on entering (`--orbis-focus-bottom-inset`) and falling back to the
