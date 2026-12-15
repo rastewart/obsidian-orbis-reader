@@ -1,0 +1,677 @@
+# Reading history
+
+← [Design Docs](README.md) · [Reading Progress & Sync](reading-progress-system.md)
+
+This design's status is in the [Roadmap](roadmap.md), and what is still undecided is in
+[Open questions](#open-questions).
+
+A record of when and how much a reader reads, and goals built on it. The first version has **minutes a day** across
+every book, with a streak, and **finish a book by a date**. Later phases add more goals in time, days, chapters and
+books, a reading list to finish by a date, personal bests and a year in review. The file format covers all of them
+from the start.
+
+Each device writes one small file per book, with an entry for each day. A rollup per device adds the books up, so a
+view across every book reads a handful of files and not one per book.
+
+---
+
+## Why
+
+*As a reader, I want to see how much I read each day and set a goal, so that I keep a habit and finish what I start.*
+
+- **Nothing in Orbis covers days.** The Stats tab and the progress indicator describe the open book now: speed, time
+  left and progress. The `.orbis` file keeps the last 15 speed samples and no dates.
+- **Other readers have it.** Apple Books has a goal in minutes a day, a streak of days the goal was met and a goal in
+  books a year. Kindle counts days and weeks in a row with any reading. Kobo and Moon+ show time per book.
+  EzReader, an Obsidian plugin, counts active minutes and logs sessions, according to its README. None of them has a
+  date to finish a book by.
+- **It is a capability, not an enhancement** in the terms of the
+  [Feature Development Guide](feature-development-guide.md), because it needs new nouns: a day, a session and a goal.
+- **The format comes first.** Once readers have months of history, changing the files costs a migration. So this
+  document settles them before any code, including the fields only later phases use.
+
+---
+
+## Decided with the reader
+
+Settled 2026-12-13 to 2026-12-15.
+
+- **One switch for the whole capability, off by default**, like the recall list and the Library.
+- **It works without the Library.** Goals can be set and seen with the Library off. The Library widget and reading
+  lists are extras for people who use both.
+- **The first version** has minutes a day with a streak, a date to finish a book by with an end point the reader
+  chooses, a notice when a goal is met and a way to remove a session.
+- **Later phases** add these goals, each with its own streak and notice.
+  - Minutes a week, a month and a year.
+  - Minutes of listening, a day, a week, a month and a year.
+  - Days read a week.
+  - Chapters a day.
+  - Books finished a week, a month and a year.
+  - A reading list to finish by a date, with the Library on.
+- **Later phases also add** rest days for streaks, personal bests and milestones, a year calendar and a year in
+  review, a reminder when Obsidian opens and a daily-note line.
+- **No goals in pages, locations or words.** Printed page numbers exist only in some EPUBs and in no other format.
+  Locations exist in every book, but a location is not something a reader thinks in. Words are even across formats,
+  but readers don't think in words either. Locations are used to measure, and words are shown as a statistic.
+- **The idle cut-off is a setting on each device**, 2 minutes by default, from 30 seconds to 3 minutes in 15-second
+  steps. It's per device because the time a screen takes depends on how much the screen holds. See [Time](#time).
+- **Goals keep their history.** Changing a goal never changes whether a past day or week met it.
+- **No guilt.** See [Tone](#tone).
+- **The finish-by date, its end point and the dates a book was finished are stored in the book's `.orbis` file**, so
+  they work for any book, with or without a Library record.
+- **Listening counts toward the goals in minutes**, and history shows reading and listening apart.
+- **A link followed and come back from does not count the pages skipped.** See
+  [Locations read](#locations-read).
+- **The per-book files are the source of truth.** Everything shown across books comes from the rollup, which is
+  rebuilt from them.
+
+---
+
+## The switch and the settings
+
+`historyEnabled`, `false` by default, beside `recallEnabled` and `libraryEnabled` in `src/settings.ts`. It travels
+with the shared settings (`src/sync/shared-settings.ts`), as `recallEnabled` does, because whether a reader keeps a
+history describes the reader and not the device.
+
+- **It's turned on** on its own settings page, **Reading history**, or from an item in Setup.
+- **The same page holds the goals**, rest days, the first day of the week, the notices, the reminder and the
+  daily-note line. All of them are shared settings.
+- **The idle cut-off is on the same page but kept on each device**, near the bottom, since most readers never change
+  it. See [The idle cut-off](#the-idle-cut-off).
+- **While it's off nothing is tracked or written**, and every surface is hidden. That includes the progress modes,
+  the commands, the notices, the `.orbis` section, the history view, the Library widget kind and reading lists.
+- **Turning it off keeps the files.** Turning it on again carries on from them.
+- **Every check reads the one setting**, as the recall list's do.
+
+---
+
+## What counts as reading
+
+### Time
+
+Each open book keeps one clock. Every 15 seconds, and whenever the book closes or the page is hidden, the clock adds
+the time since its last tick, if all of these held:
+
+- **The book's pane is visible.** The document is not hidden. On a desktop the window has focus and the pane is the
+  active one, so two books side by side never both count.
+- **There was input within the idle cut-off**, 2 minutes unless the reader changed it. A page turn, a scroll, a tap,
+  a key, a pointer move, a wheel or a change of selection counts, in the pane or in the book's own documents. Time
+  after the cut-off is not added, so a phone left on the table stops counting 2 minutes after the last touch.
+
+The rule is one pure function, so it can be tested without a clock:
+
+```text
+added = max(0, min(now, lastInput + cutoff) − lastTick)
+```
+
+A phone that suspends the plugin produces one long gap between ticks, and the same function caps it.
+
+**While read-aloud is playing, the time is listening, not reading**, whether or not there is input. The two never
+overlap. Listening goes on with the screen locked, when ticks may be slowed or held back, so a listening gap counts in
+full up to 5 minutes while the player was playing at both ends of it. Listening has no input cut-off, so read-aloud
+left playing keeps counting. [Removing a session](#removing-a-session) is the remedy.
+
+### The idle cut-off
+
+- **A setting on each device**, `historyIdleCutoffSec`, beside the other device settings and not in the shared
+  settings. A phone page holds a fraction of a desktop spread, so a reader may want 1 minute on the phone and 3 on a
+  tablet.
+- **120 seconds by default, from 30 to 180 in 15-second steps**, offered as a dropdown, which is easier on a phone
+  than a slider. A value out of range or off a step, such as a hand-edited one, is moved to the nearest allowed value
+  when read.
+- **Why 3 minutes at most.** A session ends after 5 minutes with nothing counted. A longer cut-off would let one
+  pause join two sessions.
+- **Why 30 seconds at least.** Below that, ordinary reading of one page loses time.
+- **A change counts from then on.** Past time can't be counted again, because input times aren't kept. Each session
+  records the cut-off it was counted with, in `cutoffSec`, which explains why one device's minutes run higher than
+  another's.
+- **It doesn't touch listening**, which has its own rule, or the time a page must stay on screen for its locations to
+  count. Those are separate measures.
+- **Its description** reads *Time with no input before reading stops counting. Longer counts slow pages. Shorter
+  leaves out pauses.*
+
+### Days
+
+A day is the device's local date when the time was counted. Time that crosses midnight is split at midnight between
+the two days. A reader who travels across time zones gets each day as the device saw it, which is what a reader
+expects to see.
+
+**A day read** is a day with at least 1 minute counted, reading and listening together. That's what the days-a-week
+goal and the streak with no goal count. The minute stops a glance at a book from counting as a day.
+
+### Weeks, months and years
+
+- **A week** starts on the day set on the settings page. The default is the first day of the week for Obsidian's
+  language (`moment.localeData().firstDayOfWeek()`), and the reader can choose Sunday, Monday or Saturday instead.
+- **A month and a year** are calendar months and years.
+- **All of them are made of days**, so a period's total is the sum of its days, and changing the week's first day
+  regroups the history without changing any file.
+
+### Locations read
+
+**The answer to following a link and coming back.** Orbis counts what was on screen long enough to read, not the
+distance between two positions.
+
+A screen page shows a run of locations, from the one at its top to the one at its bottom. When the reader leaves a
+page, its locations count as read if the page was on screen for at least:
+
+```text
+max(2 s, words on the page × 60 / 1000)
+```
+
+That is the same 1,000-words-a-minute ceiling pace sampling uses (`computeWpmSample` in `src/reader/stats-math.ts`).
+Faster than that is skimming or looking for a place. The 2 seconds stops a page with only a heading on it from
+counting the moment it appears.
+
+**Each location counts at most once a day per book.** So:
+
+- **A link from loc. 12 to a footnote at loc. 80** counts the footnote's page, if it was read. Locations 13 to 79
+  were never on screen and do not count.
+- **Going back to loc. 12** counts nothing new, because loc. 12 was counted already today.
+- **Flicking through pages to find a place** counts nothing, because no page stayed long enough.
+- **The contents, Go to location, a mark, search and the slider** are the same as a link.
+- **In Scrolled mode** the page is whatever is in view. A location counts once it has been in view long enough.
+- **Read-aloud with page-follow** moves the pages at speaking pace, so they count.
+
+A location partly on screen counts with the page it starts on. The next page does not count it again, because of the
+once-a-day rule. The words on a page come from the location index (`locWordCounts` in `src/reader/LocationIndex.ts`),
+so the measure is the same in every format, and is not affected by font size or window width.
+
+Locations measure the reader's progress, feed the finish-by pace and tell when an end point or a chapter is reached.
+They are never a goal, and they are shown only in the book's own history, as words read.
+
+### Chapters read
+
+For the chapters-a-day goal.
+
+- **A chapter is a contents entry with no entries under it**, of at least 500 words. A part that holds chapters is
+  not one, and nor are a copyright page or a dedication.
+- **A chapter counts on the day its last location counts as read**, if at least 80% of its words were counted in
+  the last 7 days. That's across every device's history for the book, which is read when the book opens. So reading
+  a chapter over two days counts it on the second, and jumping to its last page counts nothing.
+- **A chapter counted doesn't count again for 7 days.** Reading it again after that counts it again.
+- **A book with no contents has no chapters**, so it adds nothing to the goal. Its time still counts.
+
+---
+
+## The files
+
+### Per book and device, the source of truth
+
+```text
+<book-folder>/!orbis-data/<book>.history.<deviceId>.json
+```
+
+Beside the location file, named through `sidecarStem` (`src/sidecar-names.ts`). Each device writes only its own file,
+so a sync never has two devices writing one file. That's the same rule as the location, marks and recall files
+([Multi-device sync](multi-device-sync.md)).
+
+```json
+{
+  "version": 1,
+  "deviceId": "abc123xyz789",
+  "deviceName": "iPhone",
+  "days": {
+    "2026-12-13": {
+      "sessions": [
+        {
+          "start": 1765650000000,
+          "end": 1765651200000,
+          "lastInput": 1765651190000,
+          "cutoffSec": 120,
+          "readSec": 960,
+          "listenSec": 0,
+          "words": 3300,
+          "locs": [12, 13, 14],
+          "chapters": ["Text/chapter03.xhtml"]
+        },
+        {
+          "start": 1765660000000,
+          "end": 1765660600000,
+          "lastInput": 1765660300000,
+          "cutoffSec": 120,
+          "readSec": 300,
+          "listenSec": 300,
+          "words": 800,
+          "locs": [80],
+          "chapters": []
+        }
+      ]
+    }
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `sessions` | Each stretch of reading that day. A session ends after 5 minutes with nothing counted, or when the book closes. Time that crosses midnight starts a new session on the new day |
+| `start`, `end` | When the session's first and last time was counted, in milliseconds |
+| `lastInput` | The session's last input. Listening long after it is shown for the reader to check |
+| `cutoffSec` | The idle cut-off the session was counted with |
+| `readSec`, `listenSec` | Time counted in the session, in whole seconds |
+| `words` | Words in the locations the session counted |
+| `locs` | The locations the session counted, sorted. A location is in one session a day at most |
+| `chapters` | The chapters the session finished, by their contents entry's `href` |
+
+- **A day's totals are the sums of its sessions**, and its locations are theirs together. Nothing is stored twice,
+  so removing a session can't leave a total wrong.
+- **Written every 60 seconds of counted time**, when the page is hidden, at midnight and when the book closes. Never
+  on every page turn.
+- **Days are kept.** A day is a few hundred bytes, so ten years of daily reading in one book is about a megabyte at
+  most.
+- **Rename and delete** carry the file with the book's other sidecars, through `sidecarSuffix`.
+- **A file with a newer version than this copy of Orbis knows** is read for what it can use and never written, so an
+  older copy can't drop what a newer one added.
+
+### In the book's `.orbis` file
+
+Written through `writeOrbisFile` (`src/progress.ts`). Each field is about the book and not a device, and works with
+no Library record.
+
+```json
+{
+  "finishBy": "2027-01-31",
+  "finishAt": { "href": "Text/chapter10.xhtml", "label": "Chapter 10" },
+  "finished": ["2026-03-02", "2026-12-13"],
+  "historyRemoved": ["abc123xyz789@1765660000000"]
+}
+```
+
+| Field | Meaning | Used from |
+|---|---|---|
+| `finishBy` | The date to finish by. Missing means no goal | Phase 4 |
+| `finishAt` | The contents entry the goal runs through to the end of. Missing means the end of the book | Phase 4 |
+| `historyRemoved` | Sessions the reader removed, as `deviceId@start` | Phase 4 |
+| `finished` | The dates the book was finished, one for each time through | Phase 8 |
+
+The `.orbis` file is written by every device, and the later write wins, as for its other fields. These change
+rarely, so two devices changing them at once is unlikely.
+
+`finishAt` names a contents entry by its `href`, which stays the same when the location index is rebuilt. The label
+is kept for showing. A book with no contents has only the end of the book.
+
+### Goals and the other settings, in the shared settings
+
+```json
+{
+  "historyGoals": [
+    {
+      "from": "2026-12-14",
+      "minutes": { "day": 30, "week": 0, "month": 0, "year": 0 },
+      "listening": { "day": 0, "week": 0, "month": 0, "year": 0 },
+      "days": { "week": 0 },
+      "chapters": { "day": 0 },
+      "books": { "week": 0, "month": 0, "year": 0 },
+      "restDays": [],
+      "missesPerWeek": 0
+    }
+  ],
+  "historyWeekStart": "locale",
+  "historyGoalNotices": true,
+  "historyReminder": "",
+  "historyDailyNote": false
+}
+```
+
+| Goal | Counts | Used from |
+|---|---|---|
+| `minutes` | Reading and listening together, in minutes | Phase 3 for a day, phase 7 for the rest |
+| `listening` | Listening only, in minutes | Phase 7 |
+| `days.week` | Days read in the week | Phase 7 |
+| `chapters.day` | Chapters read in the day | Phase 9 |
+| `books` | Books finished in the period | Phase 8 |
+
+- **0 means no goal.** The first version uses only `minutes.day`. The rest are there so later phases add no new
+  shape.
+- **Each entry holds every goal from its date** until the next entry. Changing a goal adds an entry dated today, or
+  replaces today's.
+- **A period is judged by the entry in force on its last day**, or today for the period still going. So lowering the
+  daily goal today judges today by the new goal, and yesterday keeps the old one. Raising the weekly goal on a
+  Wednesday raises it for the whole week.
+- **Rest days are part of the entry**, so changing them doesn't change past streaks. `restDays` lists days of the
+  week by name, e.g. `["saturday", "sunday"]`. `missesPerWeek` is 0 or 1. See [Streaks](#streaks).
+- **Entries are never trimmed.** A reader changes goals a few times a year at most.
+- **`historyWeekStart`** is `locale`, `sunday`, `monday` or `saturday`.
+- **`historyGoalNotices`** turns the goal and milestone notices off for a reader who'd rather not have them.
+- **`historyReminder`** is a time such as `18:00`, or empty for none. See [The reminder](#the-reminder).
+- **`historyDailyNote`** turns the daily-note line on. See [The daily-note line](#the-daily-note-line).
+
+A reading list's goal is stored with its Library collection, not here. See [Reading lists](#reading-lists).
+
+### Across books, the rollup
+
+```text
+<sync folder>/orbis-history.<deviceId>.json
+```
+
+One per device, in the vault-level folder that already holds Orbis's shared files. That's `!orbis-data/sync` unless
+the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
+
+```json
+{
+  "version": 1,
+  "deviceId": "abc123xyz789",
+  "deviceName": "iPhone",
+  "built": 1765651800000,
+  "days": {
+    "2026-12-13": {
+      "readSec": 1560,
+      "listenSec": 300,
+      "words": 5200,
+      "chapters": 1,
+      "books": { "Books/sample.epub": { "readSec": 1260, "listenSec": 300, "words": 4100, "chapters": 1 } }
+    }
+  },
+  "books": {
+    "Books/sample.epub": {
+      "title": "Sample Book",
+      "readSec": 9800,
+      "listenSec": 1200,
+      "words": 61000,
+      "lastRead": "2026-12-13",
+      "orbis": { "mtime": 1765651700000, "finishBy": "2027-01-31", "finished": ["2026-03-02"] }
+    }
+  }
+}
+```
+
+- **Derived, never edited.** The write that updates a book's file updates the rollup in the same step.
+- **Rebuilt when it can't be trusted.** On load, if it is missing, unreadable or older than this device's newest
+  history file (from the mtimes in `vault.getFiles()`, with no file reads), it is rebuilt from this device's history
+  files. A per-book file always wins.
+- **Removed sessions are left out** when it's built, from each book's `historyRemoved`.
+- **Each device builds only its own.** Totals across devices add up every device's rollup by date. With multi-device
+  use off (`multiDeviceEnabled()` in `src/multi-device.ts`) only this device's is read.
+- **Keyed by the book's vault path.** The rename handler moves the key, and the delete handler removes it.
+- **`orbis` is a copy** of the book's `.orbis` fields that a view across books needs, with that file's mtime. When the
+  `.orbis` file's mtime is newer, the device reads the file and uses that instead, and rebuilds the book's entry if
+  `historyRemoved` changed. A view never shows a stale finish-by date or finished date, and never reads every `.orbis`
+  file to count books.
+- **Everything shown across books comes from it**, including bests, milestones and the year in review, so none of
+  them reads a per-book file.
+
+---
+
+## What's worked out
+
+### Totals and goals
+
+- **A period's total** comes from the rollups, plus the open book's time not yet written. Minutes are reading plus
+  listening, across every book and device. Listening is listening alone.
+- **A period meets its goal** when its total reaches the goal in force on its last day.
+- **Days read in a week** are its days with at least 1 minute counted.
+- **Chapters in a day** are the chapters finished that day, across every book and device.
+- **Books finished in a period** are the books with a `finished` date in it. A book finished twice in a year counts
+  twice.
+
+### Streaks
+
+- **Each goal has its own streak**: days in a row the daily goal was met, weeks in a row for a weekly goal, and so
+  on.
+- **The period still going does not break a streak.** Until it is met, its streak is counted to the period before.
+- **With no goal set**, the reading history view shows days read in a row.
+- **The longest streak** of each kind is shown beside the current one. It is worked out from the days, so it needs no
+  field of its own.
+- **Rest days**, for the daily goals only. A rest day that meets the goal adds to the streak. A rest day that doesn't
+  is skipped, and doesn't break it.
+- **`missesPerWeek` set to 1** lets one missed day a week pass without breaking a daily streak. The missed day adds
+  nothing.
+- **A days-a-week goal is the forgiving habit goal** on its own. Five days a week leaves two free, whichever they are.
+
+### Finish by
+
+```text
+minutes a day = words left ÷ effective words a minute ÷ days left
+```
+
+- **Words left** are the words in the locations after the current one, up to the end point, from the location index.
+- **The end point** is the end of the contents entry in `finishAt`, which is where the next entry starts. Without
+  one, it's the end of the book, which takes in the index, notes and bibliography and makes the minutes a day too
+  high. Kindle's time left has the same fault. Choosing the last chapter as the end point fixes it, and also covers a
+  reader who means to read only part of a book.
+- **Effective words a minute** is `effectiveWpm()` (`src/reader/ReadingStats.ts`). It's measured on this book and
+  needs 8 pace samples (`WPM_MIN_SAMPLES` in `src/reader/stats-math.ts`), a few minutes of reading.
+- **Days left** count today and the finish-by day.
+- **On track** compares that with the average minutes a day spent on this book over the last 7 days, days without
+  reading included. At or above it is on track.
+- **Reaching the end point**, meaning its last location counts as read, meets the goal. So does marking the book
+  finished.
+- **Past the date** shows as such, with the words that were left. The reader clears the date or sets a new one.
+
+**Before the pace is known**, there is no number to show, and a guess would mislead. So the goal shows the date and
+the state the Stats tab already uses for speed.
+
+- The **Finish by** mode reads `🏁 Jan 31 · Gathering data…`.
+- The `.orbis` view shows the date, words left and **Gathering data…** with the samples so far, e.g. `3 / 8`.
+- On track and behind are not shown until then.
+- Each book has its own samples, so a new book starts here again, even for a reader with months of history. Pace from
+  other books could fill the gap (words read ÷ time, from the history files), but pace differs from book to book. See
+  [Later](#later).
+
+### Finished books
+
+Reaching the last page doesn't mark a book finished, because most readers never read the index, and a jump to the
+end is not finishing.
+
+- **When the end point is reached**, a notice offers **Mark as finished**. The end point is the end of the book
+  unless a finish-by goal set another.
+- **The command Mark this book finished** does the same at any time, for a reader who stops before the back matter.
+- **Each mark adds today's date to `finished`.** Reading a book again and finishing it adds another date.
+- **The `.orbis` view lists the dates**, each with **Remove**.
+- **With the Library on and a record for the book**, marking it finished sets `reading_status` to `read` and
+  `date_read`, through `setReadingStatus` (`src/library/status.ts`). Marking it read in the Library adds the date to
+  `finished`.
+
+### Reading lists
+
+With the Library on. A reading list is a Library collection with a date to finish it by, e.g. five books by June.
+
+- **The goal is stored with the collection**, as `readingGoal: { "from": "2026-12-14", "by": "2027-06-30" }`. A
+  collection is already one synced file each ([Library](library.md#collections)), and the goal is about the
+  collection, not any one book.
+- **A book counts as read** when its record has `reading_status: read` with a `date_read` from `from` to `by`. So a
+  print book with no file counts too, once it's marked read.
+- **A collection's members follow its filters**, so the list grows or shrinks when they change. The goal is always
+  over the members now.
+- **It shows books left and days left**, e.g. `3 of 5 read · 2 left by Jun 30`, in the history view, the Library
+  widget and the collection's own widget. Minutes a day aren't shown, because books with no file have no word count.
+- **Setting it** is on the collection's settings, with a date and **Clear**.
+
+### Bests and milestones
+
+- **Personal bests**, shown in the reading history view: the longest streak of each kind, the best day, week and
+  month in minutes, the most chapters in a day and the most books in a year.
+- **Milestones**, each shown once as a notice: total hours (10, 50, 100, 250, 500, 1,000), words (100,000, 1 million,
+  then each million) and books finished (10, 25, 50, 100). Words are shown here as a statistic, never as a goal.
+- **Both are worked out from the rollups**, so neither needs a field of its own. A milestone's notice follows the
+  same rule as a goal's.
+
+### Goal notices
+
+- **One notice when a goal is met**, once per goal per period, e.g. **Daily reading goal met. 30 minutes today.** or
+  **Books goal for 2027 met. 12 books.**
+- **Only on the device whose counting crossed the goal**, so opening a second device later doesn't show it again. Two
+  devices reading at once, before the rollups sync, could both show it.
+- **A finish-by goal or a reading list met** before its date shows one too.
+- **The readout shows ✓** beside a goal met for the rest of its period.
+- **`historyGoalNotices` turns them off.** The ✓ stays.
+
+### The reminder
+
+- **Off by default.** The reader sets a time, such as 6 pm.
+- **When Obsidian opens, or comes back to the front, after that time**, and today's daily goal isn't met, one notice
+  says how much is left, e.g. **18 minutes left for today's reading goal.** Once a day, on each device.
+- **Only while Obsidian is running.** A plugin can't send a reminder while Obsidian is closed, so there is no reminder
+  at the set time itself.
+
+### The daily-note line
+
+- **Off by default.** With it on, each day's reading is written to that day's daily note, as one line per book, e.g.
+  *Read 34 min in [[Sample Book]]*.
+- **It follows the Daily notes core plugin's folder and date format**, and does nothing if that plugin is off.
+- **Written when a book closes and at midnight**, and updated in place, found by the book's link. A line the reader
+  has edited is left alone.
+- **The details are settled in its phase**, including the heading it goes under.
+
+### Removing a session
+
+- **The `.orbis` view lists sessions**, each with **Remove**. A session from any device can be removed from any
+  device.
+- **Removing adds `deviceId@start` to `historyRemoved`** in the book's `.orbis`, and never edits another device's
+  history file. Each device leaves those sessions out when it builds its rollup.
+- **Listening long after the last input is flagged** in the list, e.g. *Listening, no input for 3 h*, so a night of
+  read-aloud is easy to find.
+- **The session's locations count again** if they're read later that day.
+
+---
+
+## Tone
+
+Reading is not a chore, and a goal missed is not a failure.
+
+- **A broken streak is shown plainly**, e.g. `Streak 0 · longest 21`, with no red and no scolding words.
+- **Notices only mark something done**, a goal or a milestone. The one exception, the reminder, is off by default.
+- **Every notice can be turned off**, and the ✓ in the readout says the same thing quietly.
+- **Nothing counts down**, flashes or asks the reader to come back.
+
+---
+
+## Where it shows
+
+1. **The progress indicator.** Two new modes, added after the page stops so existing indexes keep their places
+   (`LOC_MODE_MAP` in `src/reader/stats-math.ts`, `ProgressMode` in `src/settings.ts`). Each is in the cycle only
+   while the switch is on and its goal is set.
+   - **Today**, e.g. `⏱ 12 of 30 min today`.
+     - Within 15 minutes of the goal, with the pace known, it adds the time to the end of the chapter, e.g.
+       `⏱ 22 of 30 min · chapter ends in 6 min`. A goal that lands near the end of a chapter gives a natural place
+       to stop. The chapter time is the one the Stats tab shows.
+     - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`.
+   - **Finish by**, e.g. `🏁 18 min a day to Jan 31`.
+2. **The book's `.orbis` view.** A **Reading history** section after the recall list (`src/OrbisDataView.ts`).
+   - Total time on the book, reading and listening apart, and words read.
+   - The last 30 days, and a row per device.
+   - Recent sessions, each with **Remove**.
+   - The finish-by date and end point, which can be set, changed or cleared there, with on track or behind.
+   - The dates the book was finished.
+3. **The reading history view**, which needs no Library. **Open reading history** opens it in a tab, which can be
+   moved to a sidebar.
+   - Each goal set, with its progress, its streak and its longest streak.
+   - Minutes for each of the last 30 days, reading and listening apart.
+   - Books read recently, with their time and finish-by state. Selecting one opens it.
+   - Books finished this year, and reading lists with their goals.
+   - Personal bests.
+   - A year calendar, a square a day shaded by minutes, for this year or any earlier one.
+   - A year in review for any year: time, days read, books finished, chapters, words, the longest streak, the best
+     week and the most-read book.
+4. **The Library widget**, for people who use both. A new widget kind showing the same panel as the history view. It's
+   offered only while both switches are on.
+
+### Setting goals
+
+- **Goals in minutes, days, chapters and books**, and rest days, on the Reading history settings page.
+- **A finish-by date** from the `.orbis` view, or the command **Set a finish-by date for this book**. It opens a date
+  field and an end point chosen from the contents, with **Clear** beside them.
+- **A reading list's date** on the collection's settings.
+
+---
+
+## What it is not
+
+- **Not a goal in pages, locations or words.** See [Decided with the reader](#decided-with-the-reader).
+- **Not exact.** It counts time with the book in front of the reader and input recently. A reader who stares out of
+  the window for 90 seconds is counted. A reader who reads one dense page for 3 minutes without touching anything
+  loses a minute, unless they raise the cut-off.
+- **Not backfilled.** History starts when the switch is turned on. Earlier days can't be rebuilt from what Orbis kept.
+- **Not a log of reading elsewhere.** Print books and other apps are not entered by hand. A print book can still be
+  marked read in the Library, which counts toward a reading list.
+- **Not sent anywhere.** It is files in the vault, like everything else Orbis keeps.
+
+---
+
+## Built in phases
+
+Each phase is its own commit. Phases 1 to 6 are the first version. Each later phase is released when it's done, with
+its own guide, test plan and CHANGELOG changes.
+
+1. **This document**, reviewed before any code.
+2. **The capability without a face.** The switch, its settings page and Setup item, the clock, the per-book files,
+   goals with their history, the rollup and the unit tests. History can be checked in the files.
+3. **Today.** The progress indicator's **Today** mode with the chapter's end, the reading history view with the daily
+   goal and its streaks, and the goal notice.
+4. **Finish by.** The `.orbis` section with session removal, the finish-by date and end point with their command and
+   the **Finish by** mode.
+5. **The Library widget.**
+6. **The guide**, a test plan and the CHANGELOG. The first version is released.
+7. **More goals in time and days.** Minutes a week, a month and a year, minutes of listening, days read a week, the
+   first day of the week, rest days and one missed day a week, and the Today mode showing the week.
+8. **Finished books.** **Mark as finished**, the finished dates and the Library sync, then books a week, a month and
+   a year.
+9. **Chapters a day.** Counting chapters read, and the goal.
+10. **Bests and the year.** Personal bests, milestones, the year calendar and the year in review.
+11. **The reminder and the daily-note line.**
+12. **Reading lists**, with the Library on.
+
+### Code
+
+- `src/reading-history.ts`. Pure: the clock's rule, the midnight split, the location test and the once-a-day rule,
+  chapters read, merging rollups, periods and their totals, goals in force, streaks with rest days, bests, milestones,
+  the finish-by numbers and when a notice is due.
+- `src/history-store.ts`. Reads and writes the per-book files and the rollup, and rebuilds the rollup.
+- `src/reader/ReadingHistory.ts`. The reader's collaborator. Holds the clock and the input listeners, and counts
+  locations and chapters from the relocate handler, beside `recordWpmSample`.
+- `src/settings-history.ts`. The settings page, modeled on `src/settings-recall.ts`.
+- The history view, and its panel shared with the Library widget.
+
+---
+
+## Tests
+
+- **Unit**
+  - The clock adds nothing after the cut-off, and caps a suspended gap.
+  - The cut-off is read in range and on a 15-second step, and a session records it.
+  - Listening never counts as reading too.
+  - Time across midnight is split into two sessions.
+  - A location counts once a day. A quick page, a jump and a return count nothing new.
+  - A chapter read over two days counts on the second. A jump to its last page counts nothing, and a short entry is
+    not a chapter.
+  - Rollups merge across devices, rebuild from the per-book files and leave out removed sessions.
+  - A goal changed today judges today by the new value and yesterday by the old.
+  - Weeks follow the first day set, and months and years the calendar.
+  - Streaks, with and without a goal, with the period still going not yet met, with rest days and a missed day, and
+    the longest streak.
+  - Finish-by minutes a day, on track and behind, to an end point and to the end of the book, and nothing shown before
+    the pace is known.
+  - A notice is due once per goal per period, and only on the crossing device. The reminder is due once a day, after
+    its time, with the goal not met.
+  - Books finished per period, with a book finished twice. A reading list counts only books read between its dates.
+  - Bests and milestones from a made-up year of rollups.
+- **End to end, on the desktop**
+  - With the switch off, nothing is written and nothing shows.
+  - With it on, turn pages slowly, then follow a link and come back. The history file lists only the locations shown,
+    each once, with time counted. The rollup agrees.
+  - Removing a session takes its time out of the history view.
+  - With the Library off, the history view and the Today mode work.
+- **On devices.** Read for a few minutes on a phone and on a desktop. Today shows the sum. A phone left alone stops
+  counting. Read-aloud adds listening minutes, with the screen locked too.
+
+---
+
+## Open questions
+
+- **The default cut-off.** 2 minutes is a guess between EzReader's 30 seconds, which loses slow pages, and counting a
+  phone left alone. Worth checking after some real use.
+- **Non-linear sections.** Leaving sections marked `linear="no"` out of words left would help the end of the book as
+  an end point, but only where the publisher marked them, and back matter is usually linear. Choosing an end point is
+  the main answer, so this is worth doing only if it's cheap.
+- **What a chapter is in a deep contents.** Taking entries with nothing under them works for most books. In a
+  textbook whose contents go down to 1.1 and 1.2, those sections would count as chapters. The 500 words and 80% are
+  guesses too.
+
+## Later
+
+- **A cut-off that stretches for long pages.** The setting, or the time the page's words take at the reader's pace,
+  whichever is longer. It handles dense pages without a setting, but is harder to explain, and a new book's pace
+  isn't known.
+- **Pace from other books** for a new book's finish-by goal, until its own pace is known.
+- **The Library record.** A few summary fields, such as total time and last read, written to the record so Bases and
+  collections can use them. Only with the Library on and a record for the book.

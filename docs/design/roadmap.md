@@ -19,7 +19,7 @@ per-requirement detail behind §5.
 | **Blocking release** | Nothing: Orbis Reader is listed in the Community directory (2026-11-19). The announcement is left (§5.7) |
 | **Documentation** | The end-user guide (§4) — every page exists; what is left is read-throughs, not gaps |
 | **Development environment** | Two cross-platform items (§4b): the CLI reload off Windows, and CI on Ubuntu |
-| **In progress** | Commands for settings and menus (§8.17), and the recall list (§8.18) |
+| **In progress** | Commands for settings and menus (§8.17), the recall list (§8.18) and reading history (§8.19) |
 | **Not scheduled** | The [backlog](#backlog--ideas-unscheduled) |
 | **Deferred by choice** | Translations (§6), and the deferrals kept under §8.1, §8.2, §8.4, §8.5 and §8.14 |
 | **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
@@ -288,6 +288,33 @@ each is in and its definitions, and review them as cards. What is still undecide
 - [x] **The Spaced Repetition export** (2026-12-07). **Export recall list**, its dialog, the Recall list settings'
       **Default folder for recall list notes** and **Deck tag**, and a sixth command
 - [ ] **Released**
+
+### 8.19 Reading history
+
+See [Reading history](reading-history.md). When and how much a reader reads, with goals in time, days, chapters and
+books, and a date to finish a book or a reading list by. What is still undecided is in its
+[Open questions](reading-history.md#open-questions).
+
+**First version**
+
+- [x] **The design** (2026-12-14). What counts as reading, the per-book files and the rollup, the goals and where they
+      show
+- [ ] **The capability without a face.** The switch, the settings page, the Setup item, the clock, the files, goals
+      with their history and unit tests
+- [ ] **Today.** The progress indicator's Today mode, the reading history view, streaks and the goal notice
+- [ ] **Finish by.** The `.orbis` section with session removal, the finish-by date and end point, and its mode
+- [ ] **The Library widget**
+- [ ] **Docs and tests.** The guide, a test plan and the CHANGELOG
+- [ ] **Released**
+
+**Later phases**, each released when it's done
+
+- [ ] **More goals in time and days.** Minutes a week, a month and a year, listening, days a week and rest days
+- [ ] **Finished books.** Mark as finished, the Library sync and books a week, a month and a year
+- [ ] **Chapters a day**
+- [ ] **Bests and the year.** Personal bests, milestones, the year calendar and the year in review
+- [ ] **The reminder and the daily-note line**
+- [ ] **Reading lists**, with the Library on
 
 ---
 
