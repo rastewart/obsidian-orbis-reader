@@ -131,6 +131,7 @@ import {
 } from './settings';
 import { DisplayStylesPage } from './settings-display-styles';
 import { buildFontsPage } from './settings-fonts';
+import { HISTORY_GOAL_PREFIX, historySettingsItems, readGoalControl, writeGoalControl } from './settings-history';
 import { coerceSettingValue, readSettingKey, visibleCount, writeSettingKey } from './settings-keys';
 import { type ReorderRow, renderReorderList } from './settings-list';
 import { NoteStylesPage } from './settings-note-styles';
@@ -178,6 +179,7 @@ const SETUP_COPY: Record<
   lookup: { name: 'setup.lookup_name', desc: 'setup.lookup_desc', action: 'setup.action_download' },
   library: { name: 'setup.library_name', desc: 'setup.library_desc', action: 'setup.action_set_up' },
   recall: { name: 'setup.recall_name', desc: 'setup.recall_desc', action: 'setup.action_enable' },
+  history: { name: 'setup.history_name', desc: 'setup.history_desc', action: 'setup.action_enable' },
   records: { name: 'setup.records_name', desc: 'setup.records_desc', action: 'setup.action_set_up' },
   listening: { name: 'setup.listening_name', desc: 'setup.listening_desc', action: 'setup.action_choose' },
   'pdf-fonts': { name: 'setup.pdf_name', desc: 'setup.pdf_desc', action: 'setup.action_download' },
@@ -446,7 +448,7 @@ export class OrbisSettings extends PluginSettingTab {
        * `displayValue` is read as a function so `update()` refreshes it without rebuilding the page underneath.
        *
        * **No `status: 'warning'`, deliberately.** One would be wrong three ways. Obsidian offers no
-       * milder status, so the triangle it draws is the one that means *something is broken* — and "0 of 8" on a
+       * milder status, so the triangle it draws is the one that means *something is broken* — and "0 of 9" on a
        * fresh install is the correct state of an entirely optional list. It would also never clear for the reader
        * who has simply not decided yet, which is the permanent badge the dismissal rule exists to prevent. And it
        * spends a signal that is needed elsewhere: a warning belongs on a capability that is ON and cannot work — a
@@ -515,6 +517,13 @@ export class OrbisSettings extends PluginSettingTab {
           })
         ),
       },
+      // After the recall list: what you read, kept over time. See docs/design/reading-history.md.
+      {
+        type: 'page',
+        name: t('settings_pages.history'),
+        desc: t('settings_pages.history_desc'),
+        items: historySettingsItems(this.plugin.settings),
+      },
       // The other thing a selection can lead to: mark the passage, keep it, or look the word up.
       // Imperative, because both of its lists reorder — see `buildLookupPage`.
       this.subPage(t(PAGE_I18N_KEYS.Lookup), t('settings_pages.lookup_desc'), (el) => this.buildLookupPage(el)),
@@ -557,6 +566,8 @@ export class OrbisSettings extends PluginSettingTab {
     // per-device on purpose (a server URL is a LAN address, Piper voices are per-device downloads). The prefix is
     // how one flat key namespace addresses more than one store.
     if (key.startsWith('gen.')) return readGenConfig()[key.slice(4) as keyof GenConfig];
+    // Goals are a dated list, not a field: the control shows today's.
+    if (key.startsWith(HISTORY_GOAL_PREFIX)) return readGoalControl(this.plugin.settings.historyGoals, key);
     // The same trick for the settings that describe this DEVICE — which toolbar buttons it shows, to begin with. One
     // flat key namespace, three stores behind it. See `device-settings.ts`.
     // `isDeviceSettingField`, not `isDeviceSettingKey`: `progressModes.book-locs` names a member of a device
@@ -575,6 +586,14 @@ export class OrbisSettings extends PluginSettingTab {
    * the `disabled` predicates, which is how the last visible panel tab locks itself.
    */
   async setControlValue(key: string, value: unknown): Promise<void> {
+    // A goal changed today is a new entry dated today, so a past day keeps the goal it had — see `withGoal`.
+    if (key.startsWith(HISTORY_GOAL_PREFIX)) {
+      this.plugin.settings.historyGoals = writeGoalControl(this.plugin.settings.historyGoals, key, value);
+      await this.plugin.saveSettings();
+      this.plugin.refreshViews();
+      this.refreshDomState();
+      return;
+    }
     if (key.startsWith('gen.')) {
       setGenConfig({ [key.slice(4)]: value });
       this.renderSettings(); // the Recorded voice entry names the preferred engine's voice
@@ -599,6 +618,8 @@ export class OrbisSettings extends PluginSettingTab {
     if (key === 'libraryEnabled') this.plugin.applyLibraryEnabled();
     // So does the recall list's: every open book and reading data shows or hides it.
     if (key === 'recallEnabled') this.plugin.applyRecallEnabled();
+    // And reading history's: every open book starts counting or stops.
+    if (key === 'historyEnabled') this.plugin.applyHistoryEnabled();
     await this.plugin.saveSettings();
     this.plugin.refreshViews();
     // `refreshDomState()` re-runs the predicates in place and is what most writes need. The two visibility
@@ -2293,7 +2314,7 @@ export class OrbisSettings extends PluginSettingTab {
     return this.setupStatus?.find((i) => i.id === id)?.state ?? null;
   }
 
-  /** "4 of 8", or nothing at all until the first look has finished — a count that starts wrong is worse than none. */
+  /** "4 of 9", or nothing at all until the first look has finished — a count that starts wrong is worse than none. */
   private setupProgressLabel(): string {
     if (!this.setupStatus) return '';
     const { done, total } = setupProgress(this.setupStatus);
@@ -2500,6 +2521,10 @@ export class OrbisSettings extends PluginSettingTab {
       // Nothing to ask first: the switch goes on, as on the Recall list page.
       case 'recall':
         void this.setControlValue('recallEnabled', true).then(done);
+        return;
+      // The same: the switch goes on, as on the Reading history page.
+      case 'history':
+        void this.setControlValue('historyEnabled', true).then(done);
         return;
       case 'records':
         this.chooseRecordsMode('on');

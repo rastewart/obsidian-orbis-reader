@@ -1,0 +1,206 @@
+// Reading history's files: each device's `<book>.history.<deviceId>.json` beside the book's other data, and the
+// device's rollup of every book, `orbis-history.<deviceId>.json`, in the sync folder.
+//
+// The rules are `reading-history.ts`, and this is their file I/O. Each device writes only its own files, so a sync
+// never has two devices writing one. The history files move, are renamed and are deleted with the book through
+// `SIDECAR_SUFFIX`. See docs/design/reading-history.md, The files.
+
+import { type App, normalizePath, TFile } from 'obsidian';
+import { getOrCreateDeviceId } from './device-store';
+import { ensureFolder, progressFolderPathFor, serialOrbisWrite } from './orbis-io';
+import { LS_DEVICE_NAME } from './progress';
+import {
+  emptyHistoryFile,
+  emptyRollup,
+  HISTORY_FILE_VERSION,
+  type HistoryFile,
+  type HistorySession,
+  parseHistoryFile,
+  parseRollup,
+  ROLLUP_FILE_VERSION,
+  type Rollup,
+  withBook,
+  withBookRenamed,
+  withoutBook,
+  withSessions,
+} from './reading-history';
+import { sidecarStem } from './sidecar-names';
+import { syncFolderOf } from './sync/paths';
+
+/** One device's history of a book: `<book>.history.<deviceId>.json`, in the book's `!orbis-data`. */
+function historyFilePath(bookPath: string, deviceId: string): string {
+  return `${progressFolderPathFor(bookPath)}/${sidecarStem(bookPath)}.history.${deviceId}.json`;
+}
+
+/** Is `path` a book's history file from one device, and whose? */
+function historyFileParts(path: string): { bookPath: string; deviceId: string } | null {
+  const m = /^(?:(.*)\/)?!orbis-data\/(.+)\.history\.([a-z0-9]+)\.json$/.exec(path);
+  return m ? { bookPath: m[1] ? `${m[1]}/${m[2]}` : m[2], deviceId: m[3] } : null;
+}
+
+/** A rollup's file name. Found by name wherever it is, as the sync folder's other files are. */
+function rollupFileName(deviceId: string): string {
+  return `orbis-history.${deviceId}.json`;
+}
+
+const deviceName = (app: App): string => (app.loadLocalStorage(LS_DEVICE_NAME) as string | null) ?? '';
+
+/** Read and parse a JSON file, or null when it is missing, unreadable or not JSON. */
+async function readJson(app: App, path: string): Promise<unknown> {
+  const at = normalizePath(path);
+  if (!(await app.vault.adapter.exists(at))) return null;
+  try {
+    return JSON.parse(await app.vault.adapter.read(at)) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+/** Make a folder and any parents it lacks, one level at a time. */
+async function ensureFolderPath(app: App, folder: string): Promise<void> {
+  let sofar = '';
+  for (const part of normalizePath(folder).split('/')) {
+    sofar = sofar ? `${sofar}/${part}` : part;
+    if (!(await app.vault.adapter.exists(sofar))) await app.vault.adapter.mkdir(sofar);
+  }
+}
+
+/** This device's history of a book, or null when it has none. */
+export async function readOwnHistory(app: App, bookPath: string): Promise<HistoryFile | null> {
+  return parseHistoryFile(await readJson(app, historyFilePath(bookPath, getOrCreateDeviceId(app))));
+}
+
+/** Where this device's rollup is: the file of that name wherever it is, or the sync folder when there is none yet. */
+function ownRollupPath(app: App, syncFolder: string): string {
+  const name = rollupFileName(getOrCreateDeviceId(app));
+  const found = app.vault.getFiles().find((f) => f.name === name);
+  return found ? found.path : `${syncFolderOf(syncFolder)}/${name}`;
+}
+
+/** What a rollup write needs to know. */
+interface RollupPlace {
+  syncFolder: string;
+}
+
+/**
+ * Change this device's rollup and write it, one change at a time. A rollup that cannot be read, or one written by a
+ * newer version, is started again or left alone.
+ */
+function changeRollup(app: App, place: RollupPlace, change: (rollup: Rollup) => Rollup): Promise<void> {
+  const path = normalizePath(ownRollupPath(app, place.syncFolder));
+  return serialOrbisWrite(path, async () => {
+    const deviceId = getOrCreateDeviceId(app);
+    const held = parseRollup(await readJson(app, path));
+    if (held && held.version > ROLLUP_FILE_VERSION) return;
+    const next = change(held ?? emptyRollup(deviceId, deviceName(app)));
+    // No rollup and nothing to put in one: a rename or a delete with no history leaves no file behind.
+    if (!held && Object.keys(next.books).length === 0) return;
+    const out: Rollup = {
+      ...next,
+      version: ROLLUP_FILE_VERSION,
+      deviceId,
+      deviceName: deviceName(app),
+      built: Date.now(),
+    };
+    await ensureFolderPath(app, path.split('/').slice(0, -1).join('/'));
+    await app.vault.adapter.write(path, JSON.stringify(out, null, 2));
+  });
+}
+
+/**
+ * Write sessions into this device's history of a book, then put the book's entry in the rollup again from it.
+ *
+ * **Read, change and write**, one write at a time: two views of one book on one device each write only their own
+ * sessions, found by their start, so neither writes over the other's. A file from a newer version is not written.
+ */
+export async function saveHistorySessions(
+  app: App,
+  bookFile: TFile,
+  title: string,
+  added: readonly { date: string; session: HistorySession }[],
+  place: RollupPlace
+): Promise<HistoryFile | null> {
+  if (!added.length) return null;
+  const deviceId = getOrCreateDeviceId(app);
+  const path = normalizePath(historyFilePath(bookFile.path, deviceId));
+  const file = await serialOrbisWrite(path, async () => {
+    const held = parseHistoryFile(await readJson(app, path));
+    if (held && held.version > HISTORY_FILE_VERSION) return null;
+    const base = held ?? emptyHistoryFile(deviceId, deviceName(app));
+    const next: HistoryFile = {
+      ...withSessions(base, added),
+      version: HISTORY_FILE_VERSION,
+      deviceId,
+      deviceName: deviceName(app),
+    };
+    await ensureFolder(app, bookFile);
+    await app.vault.adapter.write(path, JSON.stringify(next, null, 2));
+    return next;
+  });
+  if (file) await changeRollup(app, place, (r) => withBook(r, bookFile.path, title, file));
+  return file;
+}
+
+/** Take a renamed or moved book's entry to its new path in this device's rollup. */
+export function renameInRollup(app: App, oldPath: string, newPath: string, place: RollupPlace): Promise<void> {
+  return changeRollup(app, place, (r) => withBookRenamed(r, oldPath, newPath));
+}
+
+/** Take a deleted book out of this device's rollup. */
+export function removeFromRollup(app: App, bookPath: string, place: RollupPlace): Promise<void> {
+  return changeRollup(app, place, (r) => withoutBook(r, bookPath));
+}
+
+/** This device's history files in the vault, from the index: no file is read. */
+function ownHistoryFiles(app: App): { file: TFile; bookPath: string }[] {
+  const deviceId = getOrCreateDeviceId(app);
+  const out: { file: TFile; bookPath: string }[] = [];
+  for (const file of app.vault.getFiles()) {
+    if (!file.name.includes('.history.')) continue;
+    const parts = historyFileParts(file.path);
+    if (parts && parts.deviceId === deviceId) out.push({ file, bookPath: parts.bookPath });
+  }
+  return out;
+}
+
+/**
+ * Whether this device's rollup has to be built again: it is missing or unreadable, it is older than this device's
+ * newest history file, or it names a book that is no longer in the vault. Answered from the index and one read.
+ */
+async function rollupIsStale(app: App, place: RollupPlace): Promise<boolean> {
+  const own = ownHistoryFiles(app);
+  const rollup = parseRollup(await readJson(app, ownRollupPath(app, place.syncFolder)));
+  if (!rollup) return own.length > 0;
+  if (rollup.version > ROLLUP_FILE_VERSION) return false;
+  const newest = Math.max(0, ...own.map((o) => o.file.stat.mtime));
+  if (newest > rollup.built) return true;
+  return Object.keys(rollup.books).some((path) => !(app.vault.getAbstractFileByPath(path) instanceof TFile));
+}
+
+/**
+ * Build this device's rollup again from its history files. A book's title is kept from the old rollup, or is its
+ * file name when there was none. Returns how many books it holds.
+ */
+async function rebuildRollup(app: App, place: RollupPlace): Promise<number> {
+  const own = ownHistoryFiles(app);
+  const read = await Promise.all(
+    own.map(async (o) => ({ bookPath: o.bookPath, file: parseHistoryFile(await readJson(app, o.file.path)) }))
+  );
+  let count = 0;
+  await changeRollup(app, place, (old) => {
+    let next = emptyRollup(old.deviceId, old.deviceName);
+    for (const { bookPath, file } of read) {
+      if (!file || !(app.vault.getAbstractFileByPath(bookPath) instanceof TFile)) continue;
+      const title = old.books[bookPath]?.title || (bookPath.split('/').pop() ?? bookPath).replace(/\.[^.]+$/, '');
+      next = withBook(next, bookPath, title, file);
+    }
+    count = Object.keys(next.books).length;
+    return next;
+  });
+  return count;
+}
+
+/** Build this device's rollup again if `rollupIsStale` says so. Returns how many books it now holds, or null. */
+export async function refreshRollup(app: App, place: RollupPlace): Promise<number | null> {
+  return (await rollupIsStale(app, place)) ? rebuildRollup(app, place) : null;
+}

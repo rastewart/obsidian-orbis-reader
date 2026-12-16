@@ -36,6 +36,7 @@ import { checkReplace, setReplaceMessage, setSavedNotice } from './epub-replace'
 import { greetingFor, markSeenVersion, noteUpdatedFrom, seenVersion } from './first-run';
 import { removeFoliatePatches } from './foliate-patches';
 import { fontsFolderOf, initFonts, onFontsChanged, scanFonts, watchFonts } from './fonts';
+import { refreshRollup, removeFromRollup, renameInRollup } from './history-store';
 import { initI18n, t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { LibraryView, openLibraryView, refreshLibraryViews, VIEW_TYPE_ORBIS_LIBRARY } from './LibraryView';
@@ -123,6 +124,7 @@ import { normalizeForSpeech } from './reader/tts/tts-blocks';
 import { ORBIS_VOICES } from './reader/tts/voice-catalog';
 import { onVoiceReadinessChanged, voiceReadinessChanged } from './reader/tts/voice-readiness';
 import { settleThemeList } from './reader-themes';
+import { settleGoals } from './reading-history';
 import { recallToggles } from './recall/recall-settings';
 import { BOOK_LOCATION, GLOBAL_LOCATION, resolveRecords } from './record-config';
 import { owedReleases } from './release-notes';
@@ -1236,6 +1238,7 @@ export default class OrbisReaderPlugin extends Plugin {
         // command that a plain save does not touch.
         if (changed.includes('libraryEnabled')) this.applyLibraryEnabled();
         if (changed.includes('recallEnabled')) this.applyRecallEnabled();
+        if (changed.includes('historyEnabled')) this.applyHistoryEnabled();
         if (changed.includes('bookSources')) this.forgetDepartedCredentials(heldSources);
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
@@ -1665,6 +1668,7 @@ export default class OrbisReaderPlugin extends Plugin {
         }
         try {
           let removed = await trashBookData(this.app, file, log);
+          if (this.settings.historyEnabled) await removeFromRollup(this.app, file.path, this.historyPlace());
           // The record describing the book, if the library is on and the note is still purely ours — see
           // `titleNoteKeepReason`. After the data, because a note kept for the reader's sake is the one thing
           // here worth reporting, and it reads better as the last word than as a preamble.
@@ -1777,6 +1781,8 @@ export default class OrbisReaderPlugin extends Plugin {
     const started = performance.now();
     await this.moveOrbisSidecars(file, oldPath);
     await this.followBookWithRecords(file, oldPath);
+    // Its reading history rollup entry. With the switch off, turning it on again finds the old path and rebuilds.
+    if (this.settings.historyEnabled) await renameInRollup(this.app, oldPath, file.path, this.historyPlace());
     // Its title note too, whatever the reader told Obsidian about updating links — see `title-note-rename.ts`.
     await relinkTitleNotes(this.app, oldPath, file).catch((e) =>
       this.debug('library: could not relink the title note of a renamed book', e)
@@ -1945,6 +1951,10 @@ export default class OrbisReaderPlugin extends Plugin {
     this.app.workspace.onLayoutReady(async () => {
       if (await untilNoDialog(true)) this.offerWelcome();
     });
+    // Reading history's rollup, checked once the vault's file list is complete, since the check reads it.
+    this.app.workspace.onLayoutReady(() => {
+      if (this.settings.historyEnabled) void this.checkHistoryRollup();
+    });
     // A PDF shared last session waits in the plugin's folder until now — see `clearShareFolder`.
     this.app.workspace.onLayoutReady(() => void clearShareFolder(this.app));
     // The fonts in the vault's fonts folder, looked for once the vault's file list is complete, and kept current.
@@ -2084,6 +2094,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.applyLibraryEnabled();
     this.applyBookSourcesEnabled();
     this.applyRecallEnabled();
+    this.applyHistoryEnabled();
     void scanFonts(); // the fonts folder may have moved
     this.refreshViews();
     this.settingsTab?.settingsArrived();
@@ -2268,6 +2279,29 @@ export default class OrbisReaderPlugin extends Plugin {
     }
   }
 
+  /**
+   * Start or stop reading history in every open book, after its switch changes here, on another device or outside
+   * Obsidian. Turned on, this device's rollup is checked and built again if it can't be trusted. Nothing is deleted.
+   */
+  applyHistoryEnabled(): void {
+    const on = this.settings.historyEnabled === true;
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS)) {
+      if (leaf.view instanceof OrbisReaderView) leaf.view.applyHistoryEnabled(on);
+    }
+    if (on) void this.checkHistoryRollup();
+  }
+
+  /** Build this device's reading history rollup again if it is missing, out of date or names a book now gone. */
+  private async checkHistoryRollup(): Promise<void> {
+    const books = await refreshRollup(this.app, this.historyPlace()).catch(() => null);
+    if (books !== null) this.debug(`history: rollup built again, ${books} book(s)`, undefined, 'history');
+  }
+
+  /** Where this device's reading history rollup goes when there is none yet. */
+  private historyPlace(): { syncFolder: string } {
+    return { syncFolder: this.settings.syncFolder ?? '' };
+  }
+
   async loadSettings() {
     // Never null for a file that is there but damaged: it is set aside and the backup read instead.
     const read = await readSettingsFile(this);
@@ -2447,6 +2481,7 @@ export default class OrbisReaderPlugin extends Plugin {
       for (const s of DEFAULT_LOOKUP_SECTIONS) if (!have.has(s.id)) this.settings.lookupSections.push({ ...s });
     }
     this.settings.recallCards = recallToggles(this.settings.recallCards);
+    this.settings.historyGoals = settleGoals(this.settings.historyGoals);
     const stored = Array.isArray(this.settings.lookupWebDestinations) ? this.settings.lookupWebDestinations : [];
     const builtinById = new Map(BUILTIN_LOOKUP_DESTINATIONS.map((b) => [b.id, b]));
     const merged: LookupWebDestination[] = [];

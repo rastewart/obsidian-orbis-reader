@@ -54,6 +54,7 @@ export function setupProbe(plugin: IOrbisReaderPlugin): SetupProbe {
     bookSourcesOn: s.bookSourcesFolder.trim() !== '' && deviceSetting('bookSourcesEnabled'),
     librarySetUp: s.librarySetupDone === true,
     recallOn: s.recallEnabled === true,
+    historyOn: s.historyEnabled === true,
     recordsSetUp: s.recordsSetupDone,
     // Per device, because consent does not travel — see `multi-device.ts`.
     devicesSetUp: syncSetupDone(),

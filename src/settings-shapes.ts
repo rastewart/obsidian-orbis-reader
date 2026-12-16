@@ -34,6 +34,7 @@ const LISTS: Record<string, Shape> = {
   lookupSections: { strings: ['id'] },
   lookupWebDestinations: { strings: ['id', 'url'] },
   recallCards: { strings: ['id'] },
+  historyGoals: { strings: ['from'] },
   bookSources: { strings: ['id', 'url'] },
   libraryCollections: { strings: ['id'] },
   libraryFields: { strings: ['key'] },

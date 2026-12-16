@@ -165,6 +165,14 @@ export interface DeviceSettings {
    * is told on its own. On by default, so a reader learns the dialog exists the first time there is something in it.
    */
   showWhatsNew: boolean;
+  /**
+   * Reading history's idle cut-off, in seconds: time with no input before reading stops counting. From 30 to 180 in
+   * steps of 15, read through `settleCutoff`.
+   *
+   * **Per device, because how long a screen takes depends on how much it holds.** A phone page is a fraction of a
+   * desktop spread. See docs/design/reading-history.md, The idle cut-off.
+   */
+  historyIdleCutoffSec: number;
 }
 
 export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
@@ -211,6 +219,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   readInOrbisBar: 'listen',
   readInOrbisOwnSettings: false,
   showWhatsNew: true,
+  historyIdleCutoffSec: 120,
 };
 
 export type DeviceSettingKey = keyof DeviceSettings;

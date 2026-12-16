@@ -23,6 +23,7 @@ const DEBUG_CATEGORIES: DebugCategory[] = [
   'library',
   'sources',
   'settings',
+  'history',
 ];
 
 /**

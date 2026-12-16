@@ -417,6 +417,27 @@ const en = {
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
   'settings_pages.recall_desc': 'Choose the words, phrases and passages you want to remember and review them as cards.',
+  'settings_pages.history': 'Reading history',
+  'settings_pages.history_desc': 'Record how long you read and listen each day, with a daily goal if you want one.',
+  // The Reading history page. The switch is first, and the Setup task's answer. Off by default.
+  'history_page.enabled': 'Enable reading history',
+  'history_page.enabled_desc':
+    'Record how long you read and listen each day, with a daily goal if you want one. Turning it off keeps your history.',
+  'history_page.goals_heading': 'Goals',
+  'history_page.daily_goal': 'Minutes a day',
+  'history_page.daily_goal_desc': 'Reading and listening together, across every book. A change applies from today.',
+  'history_page.no_goal': 'No goal',
+  'history_page.n_minutes': '{{n}} minutes',
+  // Kept on each device, since how long a screen takes depends on how much it holds.
+  'history_page.counting_heading': 'On this device',
+  'history_page.cutoff': 'Idle cut-off',
+  'history_page.cutoff_desc':
+    'Time with no input before reading stops counting. Longer counts slow pages. Shorter leaves out pauses.',
+  'history_page.cutoff_seconds': '{{n}} seconds',
+  'history_page.cutoff_one_minute': '1 minute',
+  'history_page.cutoff_minutes': '{{n}} minutes',
+  'history_page.cutoff_minutes_seconds': '{{min}} min {{sec}} s',
+  'history_page.cutoff_default': '{{label}} (default)',
   // The switch for the whole recall list, first on its page and the Setup task's answer. Off by default.
   'recall_page.enabled': 'Enable the recall list',
   'recall_page.enabled_desc':
@@ -634,6 +655,8 @@ const en = {
   'setup.recall_name': 'Recall list',
   'setup.recall_desc':
     'Enable the recall list to choose the words, phrases and passages you want to remember and review them as cards.',
+  'setup.history_name': 'Reading history',
+  'setup.history_desc': 'Enable reading history to record how long you read each day and set a daily goal.',
   'setup.records_name': 'Reading records',
   // "using", not "in": a base is a VIEW OVER notes, not a place notes live, and "browse them in Obsidian bases"
   // quietly misdescribes what a base is.
@@ -4093,6 +4116,9 @@ const en = {
   'book_data_readme.row_recall_device': 'Per-device changes to the recall list, combined into the .recall.json file',
   'book_data_readme.row_recall_index':
     'Per-device record of where recall list entries appear in the book (rebuilt automatically if deleted)',
+  // Each device's own, and only once reading history is on.
+  'book_data_readme.row_history':
+    'Per-device reading history, with the time spent and the locations read each day — only when you use reading history',
   // The folder the recorded-voice feature fills. Says when it appears, because most folders will not have one.
   'book_data_readme.row_audio': 'Recorded audio, one folder per book — only when you record a book for listening',
   // Says the rule and the reason in one line, because the reason is the only thing that makes a name like

@@ -1,4 +1,4 @@
-// What the Setup page lists, what counts as answered, and what "4 of 8" is counting.
+// What the Setup page lists, what counts as answered, and what "4 of 9" is counting.
 //
 // **Data, not a page.** The page is the easy half; the hard half is that this plugin answers "is this set up?" four
 // unrelated ways — `librarySetupDone` and `recordsSetupDone` are fields in `data.json` and therefore SYNC; sync's
@@ -21,6 +21,7 @@ export type SetupItemId =
   | 'lookup'
   | 'library'
   | 'recall'
+  | 'history'
   | 'records'
   | 'listening'
   | 'pdf-fonts'
@@ -47,7 +48,7 @@ export type SetupGroup = 'appearance' | 'setup';
  * absence so a caller cannot forget the distinction.
  *
  * **There is no `dismissed` state.** The Setup entry carries no warning badge — `status: 'warning'` is for things
- * that are broken, and an optional list at 0 of 8 is not — so there is nothing for a per-row "not for me" × to
+ * that are broken, and an optional list at 0 of 9 is not — so there is nothing for a per-row "not for me" × to
  * clear. And × means close or delete: on a row named "Book sources" it would read as an offer to delete the
  * feature. The count says how much of Orbis you are using, which needs no per-row escape hatch — only the sentence
  * at the top of the page saying none of it is required.
@@ -70,6 +71,8 @@ export interface SetupProbe {
   librarySetUp: boolean;
   /** `settings.recallEnabled` — the switch itself, as there is nothing to ask before it is on. */
   recallOn: boolean;
+  /** `settings.historyEnabled` — the switch itself, as with the recall list. */
+  historyOn: boolean;
   /** `settings.recordsSetupDone` — stored, for the same reason. */
   recordsSetUp: boolean;
   /** `syncSetupDone()` — per device, because consent does not travel. */
@@ -86,7 +89,7 @@ export interface SetupItemSpec {
   id: SetupItemId;
   group: SetupGroup;
   /**
-   * Whether this item is a task: counted towards "N of 8".
+   * Whether this item is a task: counted towards "N of 9".
    *
    * Uncounted items are invitations. Appearance is the plugin's most-wanted control and a preference: it can never
    * be "not done", and counting it would make a page nobody can finish.
@@ -109,6 +112,7 @@ export const SETUP_ITEMS: readonly SetupItemSpec[] = [
   { id: 'lookup', group: 'setup', counted: true, done: (p) => p.dictionaryDownloaded() },
   { id: 'library', group: 'setup', counted: true, done: (p) => p.librarySetUp },
   { id: 'recall', group: 'setup', counted: true, done: (p) => p.recallOn },
+  { id: 'history', group: 'setup', counted: true, done: (p) => p.historyOn },
   { id: 'records', group: 'setup', counted: true, done: (p) => p.recordsSetUp },
   { id: 'listening', group: 'setup', counted: true, done: (p) => p.voiceReady() },
   { id: 'pdf-fonts', group: 'setup', counted: true, done: (p) => p.pdfFontsInstalled() },
@@ -143,7 +147,7 @@ export interface SetupProgress {
 /**
  * What the entry's `displayValue` says.
  *
- * **"2 of 8" is a description, not a score.** It says how much of Orbis this device is using, which is why the
+ * **"2 of 9" is a description, not a score.** It says how much of Orbis this device is using, which is why the
  * entry carries no warning: there is nothing to finish.
  */
 export function setupProgress(items: readonly SetupItemStatus[]): SetupProgress {

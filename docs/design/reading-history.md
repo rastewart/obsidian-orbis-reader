@@ -104,7 +104,9 @@ The rule is one pure function, so it can be tested without a clock:
 added = max(0, min(now, lastInput + cutoff) − lastTick)
 ```
 
-A phone that suspends the plugin produces one long gap between ticks, and the same function caps it.
+A phone that suspends the plugin produces one long gap between ticks, and the same function caps it. **An input that
+comes after the cut-off has lapsed ticks first**, so a phone woken and touched before its next tick doesn't count the
+whole gap as one stretch with input in it.
 
 **While read-aloud is playing, the time is listening, not reading**, whether or not there is input. The two never
 overlap. Listening goes on with the screen locked, when ticks may be slowed or held back, so a listening gap counts in
@@ -616,9 +618,11 @@ its own guide, test plan and CHANGELOG changes.
 - `src/reading-history.ts`. Pure: the clock's rule, the midnight split, the location test and the once-a-day rule,
   chapters read, merging rollups, periods and their totals, goals in force, streaks with rest days, bests, milestones,
   the finish-by numbers and when a notice is due.
+- `src/history-recorder.ts`. Pure too: one open book's counting. Turns ticks, input, the pane's state and the pages
+  shown into sessions, with every call told the time, so a test can run a day in a few lines.
 - `src/history-store.ts`. Reads and writes the per-book files and the rollup, and rebuilds the rollup.
-- `src/reader/ReadingHistory.ts`. The reader's collaborator. Holds the clock and the input listeners, and counts
-  locations and chapters from the relocate handler, beside `recordWpmSample`.
+- `src/reader/ReadingHistory.ts`. The reader's collaborator. Holds the timer and the input listeners, feeds the
+  recorder from the relocate handler, beside `recordWpmSample`, and writes what it hands back.
 - `src/settings-history.ts`. The settings page, modeled on `src/settings-recall.ts`.
 - The history view, and its panel shared with the Library widget.
 

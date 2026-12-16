@@ -1,0 +1,206 @@
+// The open book's reading history: the clock, the input it listens for, the pages it counts, and its writes.
+//
+// The counting is `HistoryRecorder`, which has no clock or DOM of its own; this feeds it from the view and writes what
+// it hands back through `history-store.ts`. Nothing runs while the switch is off. See docs/design/reading-history.md.
+
+import { collapse } from 'foliate-js/epubcfi.js';
+import { Platform, type TFile } from 'obsidian';
+import { HistoryRecorder } from '../history-recorder';
+import { readOwnHistory, saveHistorySessions } from '../history-store';
+import { localDate, locsOn, type PageLoc, TICK_MS } from '../reading-history';
+import type { ReaderContext } from './ReaderContext';
+
+/** What the view tells the history about itself. */
+interface ReadingHistoryHost {
+  /** The switch for the whole capability. */
+  enabled(): boolean;
+  /** The idle cut-off on this device, in seconds. */
+  cutoffSec(): number;
+  /** Whether read-aloud is speaking now. */
+  isPlaying(): boolean;
+  /** Whether this view is the workspace's active one. */
+  isActivePane(): boolean;
+  /** The book's title, for the rollup. */
+  title(): string;
+  /** The sync folder setting, where the rollup goes when there is none yet. */
+  syncFolder(): string;
+  /** The view's own element: input on it counts, and its window and document are the ones watched. */
+  rootEl(): HTMLElement;
+  /** The book's documents already loaded, for counting that starts with a book open. */
+  loadedDocs(): Iterable<Document>;
+  /** The location a position is in, or null until the location index is up. */
+  locForCfi(cfi: string): number | null;
+  /** A location's words, from the location index. */
+  locWords(loc: number): number;
+  /** The words between two positions in the book, 0 to 1. */
+  wordsBetween(from: number, to: number): number;
+}
+
+/** The input that says someone is there. Each only stamps a time, so even a pointer move costs nothing. */
+const INPUT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+
+export class ReadingHistory {
+  private recorder: HistoryRecorder | null = null;
+  private file: TFile | null = null;
+  private timer: number | null = null;
+  private writing: Promise<void> = Promise.resolve();
+  /** Undo every listener this book added. */
+  private unlisten: (() => void)[] = [];
+  private readonly onInput = () => this.recorder?.input(Date.now());
+  private readonly onActiveChange = () => this.refreshActive();
+
+  constructor(
+    private readonly ctx: ReaderContext,
+    private readonly host: ReadingHistoryHost
+  ) {}
+
+  /** Start counting a book that has just opened, if the switch is on. */
+  async open(file: TFile): Promise<void> {
+    if (!this.host.enabled() || this.recorder) return;
+    this.file = file;
+    const recorder = new HistoryRecorder(this.host.cutoffSec());
+    this.recorder = recorder;
+    const now = Date.now();
+    recorder.start(now, this.isActive(), this.host.isPlaying());
+    this.listen();
+    for (const doc of this.host.loadedDocs()) this.sectionLoaded(doc);
+    const win = this.host.rootEl().ownerDocument.defaultView ?? window;
+    this.timer = win.setInterval(() => this.tick(), TICK_MS);
+    this.ctx.debug(`history: counting ${file.path}, cut-off ${this.host.cutoffSec()} s`, 'history');
+    // The locations already counted today, so a reload does not count them again.
+    const held = await readOwnHistory(this.ctx.app, file.path).catch(() => null);
+    if (this.recorder === recorder) recorder.seedLocs(localDate(now), locsOn(held, localDate(now)));
+  }
+
+  /** Stop counting and write what is left, as the book closes or the switch goes off. */
+  close(): Promise<void> {
+    const recorder = this.recorder;
+    if (!recorder) return this.writing;
+    recorder.stop(Date.now(), this.host.isPlaying());
+    const done = this.write();
+    this.stopListening();
+    this.recorder = null;
+    this.file = null;
+    return done;
+  }
+
+  /** The switch changed: start counting the open book, or stop. */
+  setEnabled(on: boolean): void {
+    if (on && !this.recorder && this.ctx.currentFile) void this.open(this.ctx.currentFile);
+    else if (!on) void this.close();
+  }
+
+  /**
+   * Input in one of the book's own documents counts as input in the pane. Listened for whether or not the switch is
+   * on, since the listener does nothing without a recorder, and adding it twice adds it once.
+   */
+  sectionLoaded(doc: Document): void {
+    for (const name of INPUT_EVENTS) doc.addEventListener(name, this.onInput, { passive: true, capture: true });
+    doc.addEventListener('selectionchange', this.onInput, { passive: true });
+  }
+
+  /**
+   * A new page is on screen: `cfi` is its range, `top` the location at its top, and `from` and `to` its top and end as
+   * positions in the book. The page before counts if it stayed long enough. The page's words are the ones between
+   * its two positions, or its whole locations' words where those are not known.
+   */
+  relocated(cfi: string, top: number, from: number | undefined, to: number | undefined): void {
+    if (!this.recorder) return;
+    const locs = this.pageLocs(cfi, top);
+    const shown = from != null && to != null ? this.host.wordsBetween(from, to) : 0;
+    this.recorder.pageShown(Date.now(), locs, shown || locs.reduce((n, l) => n + l.words, 0));
+  }
+
+  /**
+   * The page's locations, from the one at its top to the one its end is in, each with its words. A location partly on
+   * screen counts with the page it starts on, and the once-a-day rule stops the next page counting it again. Empty
+   * until the location index is up.
+   */
+  private pageLocs(cfi: string, top: number): PageLoc[] {
+    if (!cfi || this.host.locForCfi(cfi) === null) return [];
+    let bottom = top;
+    try {
+      bottom = this.host.locForCfi(collapse(cfi, true)) ?? top;
+    } catch {
+      /* a range that cannot be collapsed: the top location alone */
+    }
+    const out: PageLoc[] = [];
+    for (let loc = top; loc <= Math.max(top, bottom) && out.length < 50; loc++) {
+      out.push({ loc, words: this.host.locWords(loc) });
+    }
+    return out;
+  }
+
+  /** The workspace's active view, the window's focus or the document's visibility may have changed. */
+  refreshActive(): void {
+    const recorder = this.recorder;
+    if (!recorder) return;
+    const now = Date.now();
+    const active = this.isActive();
+    recorder.setActive(now, active, this.host.isPlaying());
+    // Put away: what has counted goes to the file now, as the device may not come back.
+    if (!active && recorder.due()) void this.write();
+  }
+
+  dispose(): void {
+    void this.close();
+  }
+
+  /** Visible, and on a desktop the window has focus and the pane is the active one. */
+  private isActive(): boolean {
+    const doc = this.host.rootEl().ownerDocument;
+    if (doc.visibilityState === 'hidden') return false;
+    if (Platform.isDesktop && !doc.hasFocus()) return false;
+    return this.host.isActivePane();
+  }
+
+  private tick(): void {
+    const recorder = this.recorder;
+    if (!recorder) return;
+    const now = Date.now();
+    recorder.setCutoff(now, this.host.cutoffSec());
+    recorder.setActive(now, this.isActive(), this.host.isPlaying());
+    if (recorder.due()) void this.write();
+  }
+
+  /** Write what the recorder has, one write after another. */
+  private write(): Promise<void> {
+    const recorder = this.recorder;
+    const file = this.file;
+    if (!recorder || !file) return this.writing;
+    const writes = recorder.takeWrites();
+    if (!writes.length) return this.writing;
+    const title = this.host.title() || file.basename;
+    this.writing = this.writing
+      .then(() => saveHistorySessions(this.ctx.app, file, title, writes, { syncFolder: this.host.syncFolder() }))
+      .then(() => {
+        const secs = writes.reduce((n, w) => n + w.session.readSec + w.session.listenSec, 0);
+        this.ctx.debug(`history: wrote ${writes.length} session(s), ${secs} s in them`, 'history');
+      })
+      .catch((e: unknown) => this.ctx.debug(`history: could not write — ${String(e)}`, 'history'));
+    return this.writing;
+  }
+
+  private listen(): void {
+    const root = this.host.rootEl();
+    const doc = root.ownerDocument;
+    const win = doc.defaultView ?? window;
+    for (const name of INPUT_EVENTS) root.addEventListener(name, this.onInput, { passive: true, capture: true });
+    doc.addEventListener('visibilitychange', this.onActiveChange);
+    win.addEventListener('focus', this.onActiveChange);
+    win.addEventListener('blur', this.onActiveChange);
+    this.unlisten.push(() => {
+      for (const name of INPUT_EVENTS) root.removeEventListener(name, this.onInput, { capture: true });
+      doc.removeEventListener('visibilitychange', this.onActiveChange);
+      win.removeEventListener('focus', this.onActiveChange);
+      win.removeEventListener('blur', this.onActiveChange);
+      if (this.timer !== null) win.clearInterval(this.timer);
+      this.timer = null;
+    });
+  }
+
+  private stopListening(): void {
+    for (const undo of this.unlisten) undo();
+    this.unlisten = [];
+  }
+}

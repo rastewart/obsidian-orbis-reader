@@ -299,8 +299,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
 
 - [x] **The design** (2026-12-14). What counts as reading, the per-book files and the rollup, the goals and where they
       show
-- [ ] **The capability without a face.** The switch, the settings page, the Setup item, the clock, the files, goals
-      with their history and unit tests
+- [x] **The capability without a face** (2026-12-15). The switch, the settings page, the Setup item, the clock, the
+      files, goals with their history, unit tests and e2e tests
 - [ ] **Today.** The progress indicator's Today mode, the reading history view, streaks and the goal notice
 - [ ] **Finish by.** The `.orbis` section with session removal, the finish-by date and end point, and its mode
 - [ ] **The Library widget**

@@ -12,6 +12,7 @@ import type { Dictionaries } from './reader/lookup/DictionaryService';
 import type { Pronouncer, Pronunciation } from './reader/tts/pronunciations';
 import { MAX_PIECE_CHARS } from './reader/tts/synth-pieces';
 import { defaultThemeList, type ListedTheme, type ThemeColors } from './reader-themes';
+import type { GoalEntry } from './reading-history';
 import type { BlankFrom } from './recall/recall-entry';
 import type { RecordKinds, RecordsMode } from './record-config';
 import type { DeviceInfo } from './sync/devices';
@@ -42,7 +43,8 @@ export type DebugCategory =
   | 'tts' // read-aloud: reading-unit segmentation + playback
   | 'library' // library repaints: what asked for one, and what was skipped
   | 'sources' // book sources: every request, its answer, and what came back
-  | 'settings'; // settings pages: what a control changed, and what it refused to do
+  | 'settings' // settings pages: what a control changed, and what it refused to do
+  | 'history'; // reading history: the clock starting and stopping, and each write
 export type Flow = 'paginated' | 'scrolled';
 export type FontFamily = string;
 export type ProgressMode =
@@ -899,6 +901,17 @@ export interface OrbisPluginSettings {
   recallEnabled: boolean;
   /** Which kinds of card a recall review shows, for every book. Synced. See src/recall/recall-settings.ts. */
   recallCards: RecallToggle[];
+  /**
+   * Reading history at all: the clock in every open book, its files and everything that shows them. Off until the
+   * reader turns it on, in Setup or on its settings page. Turned off, nothing is counted and every file is kept.
+   * Synced. See docs/design/reading-history.md, The switch and the settings.
+   */
+  historyEnabled: boolean;
+  /**
+   * The reader's goals, each entry holding every goal from its date until the next, so a past day is judged by the
+   * goal it had. Read through `settleGoals`. Synced. See docs/design/reading-history.md, Goals and the other settings.
+   */
+  historyGoals: GoalEntry[];
   /** Which sentences Fill in the blank uses, unless an entry says otherwise. Synced. See `BlankFrom`. */
   recallBlankFrom: BlankFrom;
   /** The review start page's Shuffle all the cards, for every book. Synced. See `reviewOrder`. */
@@ -1210,6 +1223,8 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   lookupWebDestinations: BUILTIN_LOOKUP_DESTINATIONS.map((d) => ({ ...d })),
   recallEnabled: false, // turned on in Setup or on the Recall list page
   recallCards: [], // every kind on
+  historyEnabled: false, // turned on in Setup or on the Reading history page
+  historyGoals: [], // none
   recallBlankFrom: 'furthest',
   recallShuffleAll: false,
   recallExportSameFolderAsBook: true,
@@ -1273,6 +1288,8 @@ export interface IOrbisReaderPlugin extends Plugin {
   applyLibraryEnabled(): void;
   /** Show or hide the recall list in every open book and reading data after its switch changes. */
   applyRecallEnabled(): void;
+  /** Start or stop reading history in every open book after its switch changes. */
+  applyHistoryEnabled(): void;
   /** Show or hide the book-sources ribbon icon after its switch changes. */
   applyBookSourcesEnabled(): void;
   /** Books already asked about reading records this session — see the field on the plugin for why it is

@@ -122,6 +122,7 @@ import { keepPictureAspect } from './reader/picture-aspect';
 import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext';
 import { ReaderDom } from './reader/ReaderDom';
 import { ReaderPanels } from './reader/ReaderPanels';
+import { ReadingHistory } from './reader/ReadingHistory';
 import { ReadingStats } from './reader/ReadingStats';
 import { RecordsController } from './reader/RecordsController';
 import type { RecallPlace } from './reader/recall/new-entry';
@@ -179,6 +180,7 @@ import {
 import { findSystemVoice, onVoicesChanged, WebSpeechEngine } from './reader/tts/WebSpeechEngine';
 import { sampleSystemBar } from './reader/viewport-insets';
 import { dimColor, MATCH_OBSIDIAN_MODE, paintPageColor, type ThemeColors, themeColors } from './reader-themes';
+import { settleCutoff } from './reading-history';
 import type { RecordKinds } from './record-config';
 import {
   asReadingHighlightMode,
@@ -408,6 +410,8 @@ export class OrbisReaderView
   /** The open book's file as read, kept so the recall index can hash it without reading it again. */
   bookBlob: Blob | null = null;
   private stats!: ReadingStats;
+  /** The open book's reading history, while its switch is on. See docs/design/reading-history.md. */
+  private history!: ReadingHistory;
   private panels!: ReaderPanels;
   private linkPreview!: LinkPreview;
   private linkCheck!: LinkCheck;
@@ -573,6 +577,19 @@ export class OrbisReaderView
       this.recall
     );
     this.stats = new ReadingStats(this, this);
+    this.history = new ReadingHistory(this, {
+      enabled: () => this.plugin.settings.historyEnabled === true,
+      cutoffSec: () => settleCutoff(deviceSetting('historyIdleCutoffSec')),
+      isPlaying: () => this.tts.isPlaying(),
+      isActivePane: () => this.app.workspace.getActiveViewOfType(OrbisReaderView) === this,
+      title: () => this.bookMeta.title,
+      syncFolder: () => this.plugin.settings.syncFolder ?? '',
+      rootEl: () => this.contentEl,
+      loadedDocs: () => this.loadedDocs,
+      locForCfi: (cfi) => this.getLocForCfi(cfi),
+      locWords: (loc) => this.locIndex.locWordCounts.get(loc) ?? 0,
+      wordsBetween: (from, to) => this.stats.wordsBetween(from, to),
+    });
     this.linkPreview = new LinkPreview(this, this);
     this.linkCheck = new LinkCheck(this, (msg) => this.addDebugEntry(msg, 'display'));
     this.imageViewer = new ImageViewer(this);
@@ -1017,6 +1034,11 @@ export class OrbisReaderView
   applyRecallEnabled(on: boolean): void {
     this.recall.setEnabled(on);
     this.panels?.syncRecallTab();
+  }
+
+  /** Reading history was turned on or off: the open book starts counting, or stops and writes what it has. */
+  applyHistoryEnabled(on: boolean): void {
+    this.history.setEnabled(on);
   }
 
   // Called by the plugin when toolbar/export plugin settings change.
@@ -3885,6 +3907,8 @@ export class OrbisReaderView
 
   private teardownForNewFile(file: TFile): void {
     this.flushPendingSave();
+    // While the book being left is still the one it counts.
+    void this.history.close();
     // While `currentFile` is still the book being left: the pass reads it, and its lists, as it starts.
     this.recordsCtl.flush();
     if (this.themeObserver) {
@@ -4393,6 +4417,7 @@ export class OrbisReaderView
         relayFramePress(doc, this.contentEl, (msg) => this.addDebugEntry(msg, 'display'));
         this.tts.onSectionLoaded(doc, sIdx);
         this.recall.sectionLoaded(doc, sIdx);
+        this.history.sectionLoaded(doc);
       }
     });
 
@@ -4441,6 +4466,7 @@ export class OrbisReaderView
         // a new location event — foliate sometimes fires relocate with cfi but no location).
         this.lastLocationCfi = cfi;
         this.stats.recordWpmSample(current);
+        this.history.relocated(cfi, current, fraction, detail.fraction);
       }
       // If navigating to a bookmark via the saved panel, calibrate bm.loc and bm.exactCfi
       // now that foliate has reported its actual position for that CFI.
@@ -4880,6 +4906,8 @@ export class OrbisReaderView
         // document to lay itself out. Unguarded, switching tabs with several books open would pay that cost for all
         // of them, every time. A book with no bar up has nothing to put away.
         if (leaf !== this.leaf && this.annot.hasAnnotationUI()) this.clearActiveSelectionAndAnnotationUI();
+        // The reading history counts only the active pane.
+        this.history.refreshActive();
       })
     );
 
@@ -4987,6 +5015,7 @@ export class OrbisReaderView
       // Pre-scan backlinks in background so they're ready when the tab is opened
       this.panels.schedulePreScan();
       this.recall.bookOpened();
+      void this.history.open(file);
 
       // One silent pass over this book's records, if it has them. This is what heals a book whose FILE was
       // renamed or moved while it was closed: the records themselves follow the book immediately (the rename
@@ -5047,6 +5076,7 @@ export class OrbisReaderView
     this.linkCheck.dispose();
     this.imageViewer.dispose();
     this.recall.dispose(); // saves the recall index if a save is waiting
+    this.history.dispose(); // writes what has counted
     this.annot.dispose();
     this.tts.dispose();
     this.goToBar?.dispose();

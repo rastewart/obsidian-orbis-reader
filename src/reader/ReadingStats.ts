@@ -308,6 +308,11 @@ export class ReadingStats {
     return trimmedMeanWpm(this.wpmSamples, this.minSamples());
   }
 
+  /** The words between two positions in the book, such as the top and the end of the page on screen. */
+  wordsBetween(fromFraction: number, toFraction: number): number {
+    return this.wordsInFractionRange(fromFraction, toFraction);
+  }
+
   private wordsInFractionRange(fromFraction: number, toFraction: number): number {
     return computeWordsInRange(fromFraction, toFraction, {
       sectionSizes: this.sectionSizes(),

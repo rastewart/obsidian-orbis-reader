@@ -24,6 +24,7 @@ import { displayTests } from './tests/display';
 import { epubTests } from './tests/epubs';
 import { existsTests } from './tests/exists';
 import { fontTests } from './tests/fonts';
+import { historyTests } from './tests/history';
 import { libraryTests } from './tests/library';
 import { linkTests } from './tests/links';
 import { marksTests } from './tests/marks';
@@ -48,6 +49,7 @@ const ALL: E2eTest[] = [
   ...toolbarTests,
   ...paletteCommandTests,
   ...recallTests,
+  ...historyTests,
   ...navigationTests,
   ...notesTests,
   ...marksTests,

@@ -12,6 +12,7 @@ function probe(over: Partial<SetupProbe> = {}): SetupProbe {
     bookSourcesOn: false,
     librarySetUp: false,
     recallOn: false,
+    historyOn: false,
     recordsSetUp: false,
     devicesSetUp: false,
     dictionaryDownloaded: () => Promise.resolve(false),
@@ -28,8 +29,8 @@ describe('the Setup registry', () => {
    * The number in "4 of 8" is not a constant anyone types — it is however many tasks there are. If a capability is
    * added without deciding whether it is a task, this is where it shows up.
    */
-  it('has eight tasks, and one item that is not a task', () => {
-    expect(SETUP_ITEMS.filter((i) => i.counted)).toHaveLength(8);
+  it('has nine tasks, and one item that is not a task', () => {
+    expect(SETUP_ITEMS.filter((i) => i.counted)).toHaveLength(9);
     expect(SETUP_ITEMS.filter((i) => !i.counted).map((i) => i.id)).toEqual(['appearance']);
   });
 
@@ -48,12 +49,13 @@ describe('the Setup registry', () => {
   it('reports an item with nothing to answer as open, never as outstanding', async () => {
     expect(await stateOf(probe(), 'appearance')).toBe('open');
     const progress = setupProgress(await resolveSetupItems(probe()));
-    expect(progress.total).toBe(8);
+    expect(progress.total).toBe(9);
   });
 
   it('reads each stored answer from its own field', async () => {
     expect(await stateOf(probe({ librarySetUp: true }), 'library')).toBe('done');
     expect(await stateOf(probe({ recallOn: true }), 'recall')).toBe('done');
+    expect(await stateOf(probe({ historyOn: true }), 'history')).toBe('done');
     expect(await stateOf(probe({ recordsSetUp: true }), 'records')).toBe('done');
     expect(await stateOf(probe({ devicesSetUp: true }), 'devices')).toBe('done');
     expect(await stateOf(probe({ bookSourcesOn: true }), 'book')).toBe('done');
@@ -68,7 +70,7 @@ describe('the Setup registry', () => {
 
   it('counts only what is set up, over every task there is', async () => {
     const items = await resolveSetupItems(probe({ librarySetUp: true, recordsSetUp: true }));
-    expect(setupProgress(items)).toEqual({ done: 2, total: 8 });
+    expect(setupProgress(items)).toEqual({ done: 2, total: 9 });
   });
 
   it('reaches the total when every task is set up', async () => {
@@ -77,6 +79,7 @@ describe('the Setup registry', () => {
         bookSourcesOn: true,
         librarySetUp: true,
         recallOn: true,
+        historyOn: true,
         recordsSetUp: true,
         devicesSetUp: true,
         dictionaryDownloaded: () => Promise.resolve(true),
@@ -84,6 +87,6 @@ describe('the Setup registry', () => {
         pdfFontsInstalled: () => Promise.resolve(true),
       })
     );
-    expect(setupProgress(items)).toEqual({ done: 8, total: 8 });
+    expect(setupProgress(items)).toEqual({ done: 9, total: 9 });
   });
 });

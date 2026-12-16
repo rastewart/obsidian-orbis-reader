@@ -104,6 +104,10 @@ export const SHARED_SETTINGS_KEYS = [
   'recallBlankFrom',
   // Whether a review is shuffled whole, the start page's checkbox, for every book.
   'recallShuffleAll',
+  // Reading history at all, as the recall list's switch travels, and the reader's goals: both describe the reader,
+  // not a screen. The idle cut-off stays on each device, since it depends on how much a screen holds.
+  'historyEnabled',
+  'historyGoals',
   // Where Export recall list writes its note, and its deck tag: destinations, as the other exports' are.
   'recallExportSameFolderAsBook',
   'recallExportFolder',
