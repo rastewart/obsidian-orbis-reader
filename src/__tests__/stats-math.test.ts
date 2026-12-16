@@ -468,8 +468,8 @@ describe('formatLocLabel', () => {
 });
 
 describe('LOC_MODE_MAP', () => {
-  it('has the six modes, blank, then the two page stops, so the older indexes keep their places', () => {
-    expect(LOC_MODE_MAP).toEqual([...ALL_MODES, 'blank', 'book-page-numbers', 'chapter-page-numbers']);
+  it('has the six modes, blank, the two page stops, then Today, so the older indexes keep their places', () => {
+    expect(LOC_MODE_MAP).toEqual([...ALL_MODES, 'blank', 'book-page-numbers', 'chapter-page-numbers', 'today']);
   });
 });
 

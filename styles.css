@@ -2241,6 +2241,107 @@ body > .tooltip {
   font-weight: normal;
 }
 
+/* ── Reading history view and panel (src/history-panel.ts) ──────────────────── */
+
+.orbis-history-panel {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 16px;
+}
+
+.orbis-history-empty {
+  padding: 12px;
+  color: var(--text-muted);
+}
+
+/* The last 30 days: a bar a day, oldest on the left, reading below listening. */
+.orbis-history-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 96px;
+  margin: 6px 12px 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.orbis-history-bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.orbis-history-bar-read,
+.orbis-history-bar-listen {
+  height: var(--orbis-history-h, 0%);
+}
+
+.orbis-history-bar-read {
+  background: var(--interactive-accent);
+  border-radius: 2px 2px 0 0;
+}
+
+.orbis-history-bar-listen {
+  background: var(--color-purple);
+  opacity: 0.7;
+}
+
+.orbis-history-goal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--orbis-history-at, 0%);
+  border-top: 1px dashed var(--text-faint);
+  pointer-events: none;
+}
+
+.orbis-history-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 12px 6px;
+  font-size: var(--orbis-font-11);
+  color: var(--text-muted);
+}
+
+.orbis-history-books {
+  display: flex;
+  flex-direction: column;
+  padding: 0 6px;
+}
+
+.orbis-history-book {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  height: auto;
+  padding: 6px;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+  cursor: var(--cursor);
+}
+
+.orbis-history-book:hover {
+  background: var(--background-modifier-hover);
+}
+
+.orbis-history-book-title {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: var(--orbis-font-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbis-history-book-meta {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: var(--orbis-font-11);
+}
+
 /* ── Orbis Data View (.orbis file viewer) ─────────────────────────────────── */
 
 .orbis-data-view {

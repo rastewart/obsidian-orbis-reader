@@ -8,3 +8,4 @@
 export const VIEW_TYPE_ORBIS = 'orbis-reader';
 export const VIEW_TYPE_ORBIS_LIBRARY = 'orbis-library';
 export const VIEW_TYPE_ORBIS_DATA = 'orbis-data-view';
+export const VIEW_TYPE_ORBIS_HISTORY = 'orbis-history';

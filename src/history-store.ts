@@ -43,6 +43,13 @@ function rollupFileName(deviceId: string): string {
   return `orbis-history.${deviceId}.json`;
 }
 
+const ROLLUP_NAME = /^orbis-history\.([a-z0-9]+)\.json$/;
+
+/** Whether a vault path is a device's reading history rollup. */
+export function isRollupPath(path: string): boolean {
+  return ROLLUP_NAME.test(path.split('/').pop() ?? '');
+}
+
 const deviceName = (app: App): string => (app.loadLocalStorage(LS_DEVICE_NAME) as string | null) ?? '';
 
 /** Read and parse a JSON file, or null when it is missing, unreadable or not JSON. */
@@ -84,17 +91,17 @@ interface RollupPlace {
 
 /**
  * Change this device's rollup and write it, one change at a time. A rollup that cannot be read, or one written by a
- * newer version, is started again or left alone.
+ * newer version, is started again or left alone. Returns the rollup as it now stands, or null when there is none.
  */
-function changeRollup(app: App, place: RollupPlace, change: (rollup: Rollup) => Rollup): Promise<void> {
+function changeRollup(app: App, place: RollupPlace, change: (rollup: Rollup) => Rollup): Promise<Rollup | null> {
   const path = normalizePath(ownRollupPath(app, place.syncFolder));
   return serialOrbisWrite(path, async () => {
     const deviceId = getOrCreateDeviceId(app);
     const held = parseRollup(await readJson(app, path));
-    if (held && held.version > ROLLUP_FILE_VERSION) return;
+    if (held && held.version > ROLLUP_FILE_VERSION) return held;
     const next = change(held ?? emptyRollup(deviceId, deviceName(app)));
     // No rollup and nothing to put in one: a rename or a delete with no history leaves no file behind.
-    if (!held && Object.keys(next.books).length === 0) return;
+    if (!held && Object.keys(next.books).length === 0) return null;
     const out: Rollup = {
       ...next,
       version: ROLLUP_FILE_VERSION,
@@ -104,6 +111,7 @@ function changeRollup(app: App, place: RollupPlace, change: (rollup: Rollup) => 
     };
     await ensureFolderPath(app, path.split('/').slice(0, -1).join('/'));
     await app.vault.adapter.write(path, JSON.stringify(out, null, 2));
+    return out;
   });
 }
 
@@ -112,6 +120,7 @@ function changeRollup(app: App, place: RollupPlace, change: (rollup: Rollup) => 
  *
  * **Read, change and write**, one write at a time: two views of one book on one device each write only their own
  * sessions, found by their start, so neither writes over the other's. A file from a newer version is not written.
+ * Returns this device's rollup as it now stands, for the totals to use without reading it back.
  */
 export async function saveHistorySessions(
   app: App,
@@ -119,7 +128,7 @@ export async function saveHistorySessions(
   title: string,
   added: readonly { date: string; session: HistorySession }[],
   place: RollupPlace
-): Promise<HistoryFile | null> {
+): Promise<Rollup | null> {
   if (!added.length) return null;
   const deviceId = getOrCreateDeviceId(app);
   const path = normalizePath(historyFilePath(bookFile.path, deviceId));
@@ -137,18 +146,17 @@ export async function saveHistorySessions(
     await app.vault.adapter.write(path, JSON.stringify(next, null, 2));
     return next;
   });
-  if (file) await changeRollup(app, place, (r) => withBook(r, bookFile.path, title, file));
-  return file;
+  return file ? changeRollup(app, place, (r) => withBook(r, bookFile.path, title, file)) : null;
 }
 
 /** Take a renamed or moved book's entry to its new path in this device's rollup. */
-export function renameInRollup(app: App, oldPath: string, newPath: string, place: RollupPlace): Promise<void> {
-  return changeRollup(app, place, (r) => withBookRenamed(r, oldPath, newPath));
+export async function renameInRollup(app: App, oldPath: string, newPath: string, place: RollupPlace): Promise<void> {
+  await changeRollup(app, place, (r) => withBookRenamed(r, oldPath, newPath));
 }
 
 /** Take a deleted book out of this device's rollup. */
-export function removeFromRollup(app: App, bookPath: string, place: RollupPlace): Promise<void> {
-  return changeRollup(app, place, (r) => withoutBook(r, bookPath));
+export async function removeFromRollup(app: App, bookPath: string, place: RollupPlace): Promise<void> {
+  await changeRollup(app, place, (r) => withoutBook(r, bookPath));
 }
 
 /** This device's history files in the vault, from the index: no file is read. */
@@ -203,4 +211,22 @@ async function rebuildRollup(app: App, place: RollupPlace): Promise<number> {
 /** Build this device's rollup again if `rollupIsStale` says so. Returns how many books it now holds, or null. */
 export async function refreshRollup(app: App, place: RollupPlace): Promise<number | null> {
   return (await rollupIsStale(app, place)) ? rebuildRollup(app, place) : null;
+}
+
+/**
+ * The rollups the totals add up: this device's, and with `others` every other device's found in the vault. One that
+ * cannot be read is left out, and of two from one device, such as a copy left in an old sync folder, the newer is kept.
+ */
+export async function readRollups(app: App, others: boolean): Promise<Rollup[]> {
+  const own = getOrCreateDeviceId(app);
+  const files = app.vault.getFiles().filter((f) => {
+    const id = ROLLUP_NAME.exec(f.name)?.[1];
+    return id !== undefined && (others || id === own);
+  });
+  const read = await Promise.all(files.map(async (f) => parseRollup(await readJson(app, f.path))));
+  const byDevice = new Map<string, Rollup>();
+  for (const r of read) {
+    if (r && r.built >= (byDevice.get(r.deviceId)?.built ?? -1)) byDevice.set(r.deviceId, r);
+  }
+  return [...byDevice.values()];
 }

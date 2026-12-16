@@ -398,8 +398,11 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
 
 ### Totals and goals
 
-- **A period's total** comes from the rollups, plus the open book's time not yet written. Minutes are reading plus
+- **A period's total** comes from the rollups, plus the open books' time not yet written. Minutes are reading plus
   listening, across every book and device. Listening is listening alone.
+- **The rollups are read once**, when the switch goes on or Obsidian starts, and again only when one changes in the
+  vault (`src/history-hub.ts`). The time not yet written, a minute at most, comes from each open book's recorder, and
+  is shown as reading until it's written.
 - **A period meets its goal** when its total reaches the goal in force on its last day.
 - **Days read in a week** are its days with at least 1 minute counted.
 - **Chapters in a day** are the chapters finished that day, across every book and device.
@@ -412,6 +415,8 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
   on.
 - **The period still going does not break a streak.** Until it is met, its streak is counted to the period before.
 - **With no goal set**, the reading history view shows days read in a row.
+- **A day with no daily goal in force** counts toward the daily streak if it was a day read. So setting a goal today
+  doesn't undo the days read before it.
 - **The longest streak** of each kind is shown beside the current one. It is worked out from the days, so it needs no
   field of its own.
 - **Rest days**, for the daily goals only. A rest day that meets the goal adds to the streak. A rest day that doesn't
@@ -494,6 +499,8 @@ With the Library on. A reading list is a Library collection with a date to finis
   **Books goal for 2027 met. 12 books.**
 - **Only on the device whose counting crossed the goal**, so opening a second device later doesn't show it again. Two
   devices reading at once, before the rollups sync, could both show it.
+- **Each device keeps the date it last showed the daily notice**, in its own storage. A goal found met in any other
+  way, by another device's rollup arriving or by a goal set below today's time, is marked without a notice.
 - **A finish-by goal or a reading list met** before its date shows one too.
 - **The readout shows ✓** beside a goal met for the rest of its period.
 - **`historyGoalNotices` turns them off.** The ✓ stays.
@@ -544,9 +551,14 @@ Reading is not a chore, and a goal missed is not a failure.
    (`LOC_MODE_MAP` in `src/reader/stats-math.ts`, `ProgressMode` in `src/settings.ts`). Each is in the cycle only
    while the switch is on and its goal is set.
    - **Today**, e.g. `⏱ 12 of 30 min today`.
-     - Within 15 minutes of the goal, with the pace known, it adds the time to the end of the chapter, e.g.
-       `⏱ 22 of 30 min · chapter ends in 6 min`. A goal that lands near the end of a chapter gives a natural place
-       to stop. The chapter time is the one the Stats tab shows.
+     - Once met, `⏱ 34 of 30 min today ✓`.
+     - Within 15 minutes of the goal, with the pace known, the time to the end of the chapter takes the place of
+       "today", e.g. `⏱ 22 of 30 min · 📑 ~6m`. A goal that lands near the end of a chapter gives a natural place to
+       stop. The chapter time is the one the Stats tab and the chapter-time mode show, and is left out when it's an
+       hour or more.
+     - Short on purpose, since the toolbar keeps room for the widest label in the cycle.
+     - It has a row after the six modes on the Toolbar page, shown while the switch is on, and is shown unless turned
+       off there.
      - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`.
    - **Finish by**, e.g. `🏁 18 min a day to Jan 31`.
 2. **The book's `.orbis` view.** A **Reading history** section after the recall list (`src/OrbisDataView.ts`).
@@ -624,7 +636,11 @@ its own guide, test plan and CHANGELOG changes.
 - `src/reader/ReadingHistory.ts`. The reader's collaborator. Holds the timer and the input listeners, feeds the
   recorder from the relocate handler, beside `recordWpmSample`, and writes what it hands back.
 - `src/settings-history.ts`. The settings page, modeled on `src/settings-recall.ts`.
-- The history view, and its panel shared with the Library widget.
+- `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
+  the rollups again when one changes and shows the daily goal's notice.
+- `src/history-panel.ts`. The panel, shared by the history view and, later, the Library widget.
+- `src/HistoryView.ts`. The history view.
+- `src/history-setup.ts`. Registers the hub, the view and its command.
 
 ---
 

@@ -56,6 +56,8 @@ export class HistoryRecorder {
   /** Locations already counted, by date: what the file held when the book opened, and what has counted since. */
   private counted = new Map<string, Set<number>>();
   private sinceWriteMs = 0;
+  /** Time counted since the last write, by date: what the files and the rollup do not have yet. */
+  private unwritten = new Map<string, number>();
 
   constructor(private cutoffSec: number) {}
 
@@ -166,14 +168,22 @@ export class HistoryRecorder {
     return this.closed.length > 0 || this.sinceWriteMs >= WRITE_EVERY_MS;
   }
 
+  /** Seconds counted on a date that the next write will add, for totals that cannot wait for it. */
+  unwrittenSec(date: string): number {
+    return (this.unwritten.get(date) ?? 0) / 1000;
+  }
+
   /**
    * The sessions to write: each that ended since the last write, and the one still going. A session still going is
-   * written again each time, and the file keeps one copy of it by its start.
+   * written again each time, and the file keeps one copy of it by its start. `unwritten` is filled with the seconds
+   * by date that the writes add, as `unwrittenSec` gave them.
    */
-  takeWrites(): SessionWrite[] {
+  takeWrites(unwritten?: Map<string, number>): SessionWrite[] {
+    for (const [date, ms] of this.unwritten) unwritten?.set(date, ms / 1000);
     const out = [...this.closed, ...(this.open ? [this.open] : [])].filter(hasAnything).map(toWrite);
     this.closed = [];
     this.sinceWriteMs = 0;
+    this.unwritten.clear();
     return out;
   }
 
@@ -219,6 +229,7 @@ export class HistoryRecorder {
       session.end = Math.max(session.end, piece.end);
       if (this.lastInput >= session.start) session.lastInput = Math.max(session.lastInput, this.lastInput);
       this.sinceWriteMs += ms;
+      this.unwritten.set(piece.date, (this.unwritten.get(piece.date) ?? 0) + ms);
     }
   }
 }

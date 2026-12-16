@@ -428,6 +428,36 @@ const en = {
   'history_page.daily_goal_desc': 'Reading and listening together, across every book. A change applies from today.',
   'history_page.no_goal': 'No goal',
   'history_page.n_minutes': '{{n}} minutes',
+  'history_page.goal_notices': 'Notice when a goal is met',
+  'history_page.goal_notices_desc':
+    'Shows a notice once, on the device that met the goal. The ✓ in the progress indicator stays either way.',
+  // The reading history view and its panel. See src/history-panel.ts.
+  'history.view_title': 'Reading history',
+  'history.goal_met_day': 'Daily reading goal met. {{n}} minutes today.',
+  'history.n_min': '{{n}} min',
+  'history.n_h_n_min': '{{h}} h {{m}} min',
+  'history.n_h': '{{h}} h',
+  'history.nothing_yet': 'Nothing counted yet. Read a book for a few minutes and your reading shows here.',
+  'history.today': 'Today',
+  'history.daily_goal': 'Daily goal',
+  'history.n_of_goal': '{{n}} of {{goal}} min',
+  'history.goal_met': '✓ met',
+  'history.read_today': 'Read today',
+  'history.reading': 'Reading',
+  'history.listening': 'Listening',
+  'history.goal_streak': 'Daily goal streak',
+  'history.days_in_a_row': 'Days read in a row',
+  'history.current': 'Current',
+  'history.longest': 'Longest',
+  'history.one_day': '1 day',
+  'history.n_days': '{{n}} days',
+  'history.last_30_days': 'Last 30 days',
+  'history.chart_label': 'Minutes read each day for the last 30 days. {{days}} days read, {{total}} in all.',
+  'history.bar_tip': '{{date}} · reading {{reading}} · listening {{listening}}',
+  'history.days_read': 'Days read',
+  'history.time_in_all': 'Time in all',
+  'history.recent_books': 'Recent books',
+  'history.book_meta': '{{time}} · last read {{date}}',
   // Kept on each device, since how long a screen takes depends on how much it holds.
   'history_page.counting_heading': 'On this device',
   'history_page.cutoff': 'Idle cut-off',
@@ -2831,6 +2861,9 @@ const en = {
   'progress_modes.chapter_position_desc': 'page number or location in the chapter',
   'progress_modes.chapter_time': '📑 Chapter time remaining',
   'progress_modes.chapter_time_desc': 'estimated from reading speed',
+  // Reading history's mode, shown only while it's on with a daily goal.
+  'progress_modes.today': '⏱ Today',
+  'progress_modes.today_desc': 'minutes read today of the daily goal, while one is set',
   // One heading over the switch and the modes together, because they are one decision. “Options” is not in it:
   // every heading in settings is options.
   'toolbar_page.progress_heading': 'Reading progress indicator',
@@ -2863,6 +2896,14 @@ const en = {
   'progress.spoken_chapter_page': 'page {{current}} of {{total}} in the chapter',
   'progress.spoken_book_loc': 'location {{current}} of {{total}} in the book',
   'progress.spoken_chapter_loc': 'location {{current}} of {{total}} in the chapter',
+  // Reading history's Today mode. Short, since the toolbar keeps room for the widest label. 📑 ~6m is the chapter's
+  // time left, as the chapter time mode shows it.
+  'progress.today': '⏱ {{read}} of {{goal}} min today',
+  'progress.today_met': '⏱ {{read}} of {{goal}} min today ✓',
+  'progress.today_chapter': '⏱ {{read}} of {{goal}} min · 📑 ~{{time}}',
+  'progress.spoken_today': '{{read}} of {{goal}} minutes read today',
+  'progress.spoken_today_met': '{{read}} of {{goal}} minutes read today, goal met',
+  'progress.spoken_today_chapter': '{{read}} of {{goal}} minutes read today, about {{time}} to the end of the chapter',
   // The lead line for the whole group, so it carries the rule the modes obey. “Modes” rather than “readouts”:
   // the other places that name this say modes, and one word for one thing.
   'toolbar_page.progress_cycle_desc':
@@ -3097,6 +3138,7 @@ const en = {
   'about.copy': 'Copy',
   'about.copied': 'Build info copied to clipboard',
   'command_palette.open_book': 'Open book',
+  'command_palette.open_reading_history': 'Open reading history',
   'command_palette.toggle_scrolled_mode': 'Toggle scrolled mode',
   'command_palette.scan_annotation_data_for_problems': 'Scan annotation data for problems',
   'command_palette.toggle_column_layout': 'Toggle column layout',

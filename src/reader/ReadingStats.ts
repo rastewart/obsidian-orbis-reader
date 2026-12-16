@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { saveReadingStats } from '../progress';
-import { PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
+import { HISTORY_PROGRESS_MODES, PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
 import { onActivate } from '../ui-utils';
 import { chapterPage } from './page-index';
 import type { ReaderContext } from './ReaderContext';
@@ -87,10 +87,20 @@ export class ReadingStats {
     return this.ctx.app.loadLocalStorage('orbis-dbg-pace') === '1' ? 2 : WPM_MIN_SAMPLES;
   }
 
+  /**
+   * The modes in the cycle: the six that are on, then Today while reading history has a daily goal, unless it was
+   * turned off. A config from before Today has no entry for it, which means on.
+   */
   private enabledRealIds(): ProgressMode[] {
-    return (this.host.progressModesConfig() ?? PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({ id, visible: true })))
-      .filter((m) => m.visible)
-      .map((m) => m.id);
+    const config = this.host.progressModesConfig() ?? PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({ id, visible: true }));
+    const ids = config.filter((m) => m.visible && !HISTORY_PROGRESS_MODES.includes(m.id)).map((m) => m.id);
+    if (this.host.todayReading() && config.find((m) => m.id === 'today')?.visible !== false) ids.push('today');
+    return ids;
+  }
+
+  /** Reading history's totals moved: the Today mode shows the new minutes. */
+  historyChanged(): void {
+    if (LOC_MODE_MAP[this.locMode] === 'today') this.updateLocLabel();
   }
 
   /** Initialize locMode from the persisted progressMode setting. */
@@ -362,6 +372,7 @@ export class ReadingStats {
       positions: pages && this.host.pageDisplay === 'pages' ? 'pages' : 'locations',
       page: pages?.page ?? null,
       chapterPage: pages?.chapterPage ?? null,
+      today: this.host.todayReading(),
     };
   }
 

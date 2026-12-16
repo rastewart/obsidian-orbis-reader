@@ -1,3 +1,4 @@
+import type { TodayTotal } from '../history-hub';
 import type { PageDisplay, ProgressMode, ProgressStop } from '../settings';
 
 /** Minimal structural TOC node — ReadingStats only needs href + nesting. */
@@ -62,6 +63,8 @@ export interface StatsHost {
   progressModesConfig(): Array<{ id: ProgressMode; visible: boolean }> | undefined;
   /** Persist the active progress mode and save plugin settings. */
   persistProgressMode(mode: ProgressStop): void;
+  /** Today's time against the daily goal, or null while reading history is off or has no daily goal. */
+  todayReading(): TodayTotal | null;
 
   // ── Callbacks ──
   /** Mirror the progress text into the focus-mode chip. */

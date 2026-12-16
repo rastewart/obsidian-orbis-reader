@@ -36,6 +36,8 @@ import { checkReplace, setReplaceMessage, setSavedNotice } from './epub-replace'
 import { greetingFor, markSeenVersion, noteUpdatedFrom, seenVersion } from './first-run';
 import { removeFoliatePatches } from './foliate-patches';
 import { fontsFolderOf, initFonts, onFontsChanged, scanFonts, watchFonts } from './fonts';
+import type { HistoryHub } from './history-hub';
+import { applyHistorySwitch, registerHistory } from './history-setup';
 import { refreshRollup, removeFromRollup, renameInRollup } from './history-store';
 import { initI18n, t } from './i18n';
 import type { TranslationKey } from './i18n/en';
@@ -260,6 +262,8 @@ type EpubJob =
 
 export default class OrbisReaderPlugin extends Plugin {
   settings: OrbisPluginSettings = { ...DEFAULT_PLUGIN_SETTINGS };
+  /** Reading history across every book and device. See `history-hub.ts`. */
+  history!: HistoryHub;
   /** A first-run dialog is waiting for the screen to clear — see `offerFirstRun`. */
   private firstRunWaiting = false;
   /** The welcome has been shown this session — see `offerFirstRun`. */
@@ -587,6 +591,13 @@ export default class OrbisReaderPlugin extends Plugin {
         void this.writeEpub({ kind: 'separate', folder, conv });
       }
     );
+  }
+
+  /** Every open book's reader. */
+  private readerViews(): OrbisReaderView[] {
+    return this.app.workspace
+      .getLeavesOfType(VIEW_TYPE_ORBIS)
+      .flatMap((leaf) => (leaf.view instanceof OrbisReaderView ? [leaf.view] : []));
   }
 
   getActiveView(): OrbisReaderView | null {
@@ -1239,6 +1250,7 @@ export default class OrbisReaderPlugin extends Plugin {
         if (changed.includes('libraryEnabled')) this.applyLibraryEnabled();
         if (changed.includes('recallEnabled')) this.applyRecallEnabled();
         if (changed.includes('historyEnabled')) this.applyHistoryEnabled();
+        if (changed.includes('historyGoals')) this.history.goalsChanged();
         if (changed.includes('bookSources')) this.forgetDepartedCredentials(heldSources);
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
@@ -1999,6 +2011,10 @@ export default class OrbisReaderPlugin extends Plugin {
     if (!Platform.isMobile) installTooltipGap(this);
     // The keyboard ring on a labeled checkbox or radio row — see `label-focus-ring.ts`.
     installLabelFocusRing(this);
+    // Reading history's totals, view and command, before any book opens and starts counting.
+    this.history = registerHistory(this, (date) =>
+      this.readerViews().reduce((n, v) => n + v.historyPendingSec(date), 0)
+    );
     this.registerView(VIEW_TYPE_ORBIS, (leaf: WorkspaceLeaf) => new OrbisReaderView(leaf, this));
     this.registerExtensions([...BOOK_EXTENSIONS], VIEW_TYPE_ORBIS);
 
@@ -2288,6 +2304,7 @@ export default class OrbisReaderPlugin extends Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS)) {
       if (leaf.view instanceof OrbisReaderView) leaf.view.applyHistoryEnabled(on);
     }
+    applyHistorySwitch(this);
     if (on) void this.checkHistoryRollup();
   }
 

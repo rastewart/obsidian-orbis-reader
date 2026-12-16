@@ -1,3 +1,4 @@
+import type { TodayTotal } from '../history-hub';
 import { t } from '../i18n';
 import type { PageDisplay, ProgressMode, ProgressStop } from '../settings';
 import type { StatsTocItem } from './StatsHost';
@@ -14,7 +15,8 @@ export type Progress = { loc: number; total: number; pct: number };
 
 // Maps locMode to the stop stored in the device settings. Only a lookup table: the cycle's order is `cycleStops`.
 // 'blank' is always the last cycle stop; it isn't a toggleable mode. The two page stops come after it here so the
-// older indexes keep their places; they are stops only when the setting is Both — see `cycleStops`.
+// older indexes keep their places; they are stops only when the setting is Both — see `cycleStops`. Reading history's
+// Today comes after them, for the same reason.
 export const LOC_MODE_MAP: ProgressStop[] = [
   'book-percent',
   'book-locs',
@@ -25,6 +27,7 @@ export const LOC_MODE_MAP: ProgressStop[] = [
   'blank',
   'book-page-numbers',
   'chapter-page-numbers',
+  'today',
 ];
 
 /** The position mode a page stop belongs to: what it shows, and is reached by, when the book has no page numbers. */
@@ -372,6 +375,8 @@ export interface LocLabelState {
   page?: { label: string; total: number } | null;
   /** The page's place in its chapter. */
   chapterPage?: { n: number; total: number } | null;
+  /** Today's time against the daily goal, for the Today mode; null while it has nothing to show. */
+  today?: TodayTotal | null;
 }
 
 /** A page number or a location, as one of the position stops shows it. */
@@ -409,6 +414,7 @@ const isPositionStop = (mode: number): boolean =>
  * Null for the other modes, whose text reads aloud as it is.
  */
 export function spokenLocLabel(mode: number, s: LocLabelState): string | null {
+  if (LOC_MODE_MAP[mode] === 'today') return s.today ? todayLabel(s, true) : null;
   if (!isPositionStop(mode)) return null;
   const at = positionAt(mode, s);
   if (!at) return null;
@@ -434,6 +440,32 @@ const positionText = (at: Position): string =>
  * says *Gathering data…* and counts the samples.
  */
 const NO_VALUE_YET = '—';
+
+/** How near the daily goal the Today mode starts to add the time to the end of the chapter. */
+const TODAY_NEAR_SEC = 15 * 60;
+/** A chapter end further than this is no near place to stop, so the Today mode leaves it out. */
+const TODAY_CHAPTER_MAX_MIN = 60;
+
+/**
+ * The Today mode: `⏱ 12 of 30 min today`, with ✓ once the goal is met. Within 15 minutes of the goal, with the pace
+ * known, the time to the end of the chapter takes the place of "today", as the chapter-time mode shows it:
+ * `⏱ 22 of 30 min · 📑 ~6m`. A goal met near a chapter's end gives a natural place to stop. Short, since the toolbar
+ * keeps room for the widest label in the cycle. `spoken` gives the words a screen reader says. The em dash while
+ * there is nothing to show.
+ */
+function todayLabel(s: LocLabelState, spoken = false): string {
+  const today = s.today;
+  if (!today) return NO_VALUE_YET;
+  const vars = { read: count(Math.floor(today.sec / 60)), goal: count(today.goalMin) };
+  const left = today.goalMin * 60 - today.sec;
+  if (left <= 0) return t(spoken ? 'progress.spoken_today_met' : 'progress.today_met', vars);
+  const chapterMins = s.wpm ? s.wordsRemainingChapter / s.wpm : null;
+  if (left <= TODAY_NEAR_SEC && chapterMins !== null && chapterMins < TODAY_CHAPTER_MAX_MIN) {
+    const time = formatReadingTime(chapterMins);
+    return t(spoken ? 'progress.spoken_today_chapter' : 'progress.today_chapter', { ...vars, time });
+  }
+  return t(spoken ? 'progress.spoken_today' : 'progress.today', vars);
+}
 
 /** Format the progress chip text for the given stop, an index into `LOC_MODE_MAP`. */
 export function formatLocLabel(mode: number, s: LocLabelState): string {
@@ -463,6 +495,8 @@ export function formatLocLabel(mode: number, s: LocLabelState): string {
       return `📑 ~${formatReadingTime(s.wordsRemainingChapter / s.wpm)}`;
     case 6: // blank — user-cycled hidden state
       return '';
+    case 9: // ⏱ 12 of 30 min today — reading history's daily goal
+      return todayLabel(s);
     default:
       return NO_VALUE_YET;
   }
@@ -500,8 +534,19 @@ export function widestLocLabels(enabledRealIds: readonly ProgressMode[], book: W
     positions: pages && book.pageDisplay === 'pages' ? 'pages' : 'locations',
     page: pages ? { label: book.longestPageLabel as string, total } : null,
     chapterPage: pages ? { n: total, total } : null,
+    today: { sec: 999 * 60, goalMin: 999 },
   };
-  return cycleStops(enabledRealIds, pages && book.pageDisplay === 'both')
-    .map((stop) => formatLocLabel(LOC_MODE_MAP.indexOf(stop), state))
-    .filter((label) => label.length > 0);
+  const labels = cycleStops(enabledRealIds, pages && book.pageDisplay === 'both').map((stop) =>
+    formatLocLabel(LOC_MODE_MAP.indexOf(stop), state)
+  );
+  // Today's other form, near the goal with the chapter's end: as wide as it gets, a minute short with 59 to go.
+  if (enabledRealIds.includes('today'))
+    labels.push(
+      formatLocLabel(LOC_MODE_MAP.indexOf('today'), {
+        ...state,
+        today: { sec: 998 * 60, goalMin: 999 },
+        wordsRemainingChapter: 59,
+      })
+    );
+  return labels.filter((label) => label.length > 0);
 }

@@ -590,6 +590,7 @@ export class OrbisSettings extends PluginSettingTab {
     if (key.startsWith(HISTORY_GOAL_PREFIX)) {
       this.plugin.settings.historyGoals = writeGoalControl(this.plugin.settings.historyGoals, key, value);
       await this.plugin.saveSettings();
+      this.plugin.history.goalsChanged();
       this.plugin.refreshViews();
       this.refreshDomState();
       return;
@@ -3729,6 +3730,13 @@ export class OrbisSettings extends PluginSettingTab {
               visible: () => deviceSetting('showProgressIndicator'),
             };
           }),
+          // Reading history's Today, after the six: shown only while history is on, the one time it can appear.
+          {
+            name: t(PROGRESS_MODE_GRID_LABELS.today.main),
+            desc: t(PROGRESS_MODE_GRID_LABELS.today.sub),
+            control: { type: 'toggle' as const, key: 'progressModes.today' },
+            visible: () => deviceSetting('showProgressIndicator') && this.plugin.settings.historyEnabled === true,
+          },
         ],
       },
     ];

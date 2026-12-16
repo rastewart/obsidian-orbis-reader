@@ -81,6 +81,11 @@ export function historySettingsItems(settings: OrbisPluginSettings): SettingDefi
           desc: t('history_page.daily_goal_desc'),
           control: { type: 'dropdown', key: DAILY_GOAL_KEY, options: minutes },
         },
+        {
+          name: t('history_page.goal_notices'),
+          desc: t('history_page.goal_notices_desc'),
+          control: { type: 'toggle', key: 'historyGoalNotices' },
+        },
       ],
     },
     {

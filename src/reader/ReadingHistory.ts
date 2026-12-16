@@ -7,7 +7,7 @@ import { collapse } from 'foliate-js/epubcfi.js';
 import { Platform, type TFile } from 'obsidian';
 import { HistoryRecorder } from '../history-recorder';
 import { readOwnHistory, saveHistorySessions } from '../history-store';
-import { localDate, locsOn, type PageLoc, TICK_MS } from '../reading-history';
+import { localDate, locsOn, type PageLoc, type Rollup, TICK_MS } from '../reading-history';
 import type { ReaderContext } from './ReaderContext';
 
 /** What the view tells the history about itself. */
@@ -34,6 +34,10 @@ interface ReadingHistoryHost {
   locWords(loc: number): number;
   /** The words between two positions in the book, 0 to 1. */
   wordsBetween(from: number, to: number): number;
+  /** Time was counted: the totals across books have moved. */
+  counted(): void;
+  /** A write finished, with this device's rollup as it now stands. */
+  written(rollup: Rollup | null): void;
 }
 
 /** The input that says someone is there. Each only stamps a time, so even a pointer move costs nothing. */
@@ -44,6 +48,8 @@ export class ReadingHistory {
   private file: TFile | null = null;
   private timer: number | null = null;
   private writing: Promise<void> = Promise.resolve();
+  /** Seconds taken from the recorder for writes not yet finished, by date, so the totals don't dip while they run. */
+  private inFlight = new Map<string, number>();
   /** Undo every listener this book added. */
   private unlisten: (() => void)[] = [];
   private readonly onInput = () => this.recorder?.input(Date.now());
@@ -146,6 +152,11 @@ export class ReadingHistory {
     void this.close();
   }
 
+  /** Seconds counted on a date that this device's rollup doesn't have yet. */
+  pendingSec(date: string): number {
+    return (this.recorder?.unwrittenSec(date) ?? 0) + (this.inFlight.get(date) ?? 0);
+  }
+
   /** Visible, and on a desktop the window has focus and the pane is the active one. */
   private isActive(): boolean {
     const doc = this.host.rootEl().ownerDocument;
@@ -161,6 +172,7 @@ export class ReadingHistory {
     recorder.setCutoff(now, this.host.cutoffSec());
     recorder.setActive(now, this.isActive(), this.host.isPlaying());
     if (recorder.due()) void this.write();
+    this.host.counted();
   }
 
   /** Write what the recorder has, one write after another. */
@@ -168,17 +180,33 @@ export class ReadingHistory {
     const recorder = this.recorder;
     const file = this.file;
     if (!recorder || !file) return this.writing;
-    const writes = recorder.takeWrites();
+    const flying = new Map<string, number>();
+    const writes = recorder.takeWrites(flying);
     if (!writes.length) return this.writing;
+    this.shiftInFlight(flying, 1);
     const title = this.host.title() || file.basename;
     this.writing = this.writing
       .then(() => saveHistorySessions(this.ctx.app, file, title, writes, { syncFolder: this.host.syncFolder() }))
-      .then(() => {
+      .then((rollup) => {
+        this.shiftInFlight(flying, -1);
+        this.host.written(rollup);
         const secs = writes.reduce((n, w) => n + w.session.readSec + w.session.listenSec, 0);
         this.ctx.debug(`history: wrote ${writes.length} session(s), ${secs} s in them`, 'history');
       })
-      .catch((e: unknown) => this.ctx.debug(`history: could not write — ${String(e)}`, 'history'));
+      .catch((e: unknown) => {
+        this.shiftInFlight(flying, -1);
+        this.ctx.debug(`history: could not write — ${String(e)}`, 'history');
+      });
     return this.writing;
+  }
+
+  /** Add a write's seconds to those in flight, or take them away again once it has finished. */
+  private shiftInFlight(secs: ReadonlyMap<string, number>, sign: 1 | -1): void {
+    for (const [date, n] of secs) {
+      const next = (this.inFlight.get(date) ?? 0) + sign * n;
+      if (next > 0.5) this.inFlight.set(date, next);
+      else this.inFlight.delete(date);
+    }
   }
 
   private listen(): void {

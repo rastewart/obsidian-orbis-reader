@@ -1,6 +1,7 @@
 import { App, Plugin } from 'obsidian';
 import type { AnnotationPreset, BookPreset, PromotedPreset, RemapChoice } from './annotation-presets';
 import { type BoldText, boldTextCss, parseBoldText, STORAGE_KEY_BOLD_TEXT } from './bold-text';
+import type { HistoryHub } from './history-hub';
 import { type Hyphenation, hyphenationCss, parseHyphenation, STORAGE_KEY_HYPHENATION } from './hyphenation';
 import { TranslationKey } from './i18n/en';
 import type { FieldValues, GroupKey, GroupOrder, SortSpec } from './library/arrange';
@@ -53,7 +54,8 @@ export type ProgressMode =
   | 'chapter-percent'
   | 'chapter-locs'
   | 'book-time'
-  | 'chapter-time';
+  | 'chapter-time'
+  | 'today';
 
 /**
  * Where the progress indicator is in its cycle: a mode, a page stop, or blank. The page stops are the book's and the
@@ -326,6 +328,7 @@ export const PROGRESS_MODE_GRID_LABELS: Record<ProgressMode, { main: Translation
   'chapter-percent': { main: 'progress_modes.chapter_percent', sub: 'progress_modes.chapter_percent_desc' },
   'chapter-locs': { main: 'progress_modes.chapter_position', sub: 'progress_modes.chapter_position_desc' },
   'chapter-time': { main: 'progress_modes.chapter_time', sub: 'progress_modes.chapter_time_desc' },
+  today: { main: 'progress_modes.today', sub: 'progress_modes.today_desc' },
 };
 
 // Display order for settings UI: alternates so book modes fill the left column
@@ -338,6 +341,12 @@ export const PROGRESS_MODE_DISPLAY_ORDER: ProgressMode[] = [
   'book-time',
   'chapter-time',
 ];
+
+/**
+ * The modes reading history adds, after the six. Each is in the cycle only while the switch is on and its goal is
+ * set, and is shown unless hidden: an older config has no entry for it. Never the last mode left, so it never locks.
+ */
+export const HISTORY_PROGRESS_MODES: readonly ProgressMode[] = ['today'];
 
 export const DEFAULT_PROGRESS_MODES: ProgressModeConfig[] = PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({
   id,
@@ -912,6 +921,8 @@ export interface OrbisPluginSettings {
    * goal it had. Read through `settleGoals`. Synced. See docs/design/reading-history.md, Goals and the other settings.
    */
   historyGoals: GoalEntry[];
+  /** A notice when a goal is met, once per goal per period, on the device that met it. The ✓ in the readout stays. */
+  historyGoalNotices: boolean;
   /** Which sentences Fill in the blank uses, unless an entry says otherwise. Synced. See `BlankFrom`. */
   recallBlankFrom: BlankFrom;
   /** The review start page's Shuffle all the cards, for every book. Synced. See `reviewOrder`. */
@@ -1225,6 +1236,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   recallCards: [], // every kind on
   historyEnabled: false, // turned on in Setup or on the Reading history page
   historyGoals: [], // none
+  historyGoalNotices: true,
   recallBlankFrom: 'furthest',
   recallShuffleAll: false,
   recallExportSameFolderAsBook: true,
@@ -1280,6 +1292,8 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
 // Interface so views can reference the plugin without a circular import.
 export interface IOrbisReaderPlugin extends Plugin {
   settings: OrbisPluginSettings;
+  /** Reading history across every book and device. */
+  history: HistoryHub;
   saveSettings(): Promise<void>;
   refreshViews(): void;
   /** Redraw the mark bars showing in every open book, after the Marks dialog closes. */

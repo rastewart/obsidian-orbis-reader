@@ -301,7 +301,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
       show
 - [x] **The capability without a face** (2026-12-15). The switch, the settings page, the Setup item, the clock, the
       files, goals with their history, unit tests and e2e tests
-- [ ] **Today.** The progress indicator's Today mode, the reading history view, streaks and the goal notice
+- [x] **Today** (2026-12-15). The progress indicator's Today mode, the reading history view, streaks and the goal
+      notice, with unit tests and an e2e test
 - [ ] **Finish by.** The `.orbis` section with session removal, the finish-by date and end point, and its mode
 - [ ] **The Library widget**
 - [ ] **Docs and tests.** The guide, a test plan and the CHANGELOG

@@ -80,7 +80,7 @@ Appearance
 Reading behavior
    turn pages with the keyboard · show page arrows · link preview · flash book text for results
    show note icons (this device) · show recall entries (this device) · confirm before deleting notes
-   ── Reading progress indicator ──   the switch and the six modes, one group
+   ── Reading progress indicator ──   the switch and the six modes, one group, and Today with reading history on
    ── Opening a book ──               how the book opens · open with
    └ Read in Orbis Reader ........... its own opening settings · type for new books
 
@@ -114,7 +114,7 @@ Recall list
 
 Reading history
    enable reading history
-   ── Goals ──               minutes a day
+   ── Goals ──               minutes a day · notice when a goal is met
    ── On this device ──      idle cut-off
 
 Library dashboards
@@ -162,6 +162,10 @@ shows while you read, and stays on each device.
 **Reading history is a page of its own, after Recall list**, added 2026-12-15. It holds the switch, the goals and the
 idle cut-off. The cut-off is kept on each device, since how long a screen takes depends on how much it holds, so its
 group is headed **On this device**. See [Reading history](reading-history.md#the-idle-cut-off).
+
+**The progress indicator's Today mode has its row after the six**, added 2026-12-15, shown only while reading history
+is on. It is never the last mode left on, so it never locks, and a config from before it has no entry for it, which
+reads as on. See [Reading history](reading-history.md#where-it-shows).
 
 **Reading behavior's rows are in families**, decided 2026-12-05: turning the page (the keys, the arrows), going
 somewhere in the book (a link's preview, the flash where you land), what is drawn over the text (the note icons, the

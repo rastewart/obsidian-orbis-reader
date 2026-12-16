@@ -108,6 +108,7 @@ export const SHARED_SETTINGS_KEYS = [
   // not a screen. The idle cut-off stays on each device, since it depends on how much a screen holds.
   'historyEnabled',
   'historyGoals',
+  'historyGoalNotices',
   // Where Export recall list writes its note, and its deck tag: destinations, as the other exports' are.
   'recallExportSameFolderAsBook',
   'recallExportFolder',

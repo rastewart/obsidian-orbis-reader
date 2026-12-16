@@ -65,6 +65,7 @@ function statsAt(
     progressModeSetting: mode,
     progressModesConfig: () => undefined,
     persistProgressMode: () => {},
+    todayReading: () => null,
     setFocusProgressText: () => {},
     statsPaneEl: null,
     isStatsPaneOpen: () => false,

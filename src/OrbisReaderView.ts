@@ -53,6 +53,7 @@ import {
 } from './foliate-patches';
 import { useFontIn } from './fonts';
 import { GenerateNotesModal, NotesFilePickerModal, type PickerEntry } from './GenerateNotesModal';
+import type { TodayTotal } from './history-hub';
 import { t } from './i18n';
 import { type KindleBook, kindleResource } from './kindle-resources';
 import { titleNoteFor } from './library/title-note';
@@ -589,6 +590,8 @@ export class OrbisReaderView
       locForCfi: (cfi) => this.getLocForCfi(cfi),
       locWords: (loc) => this.locIndex.locWordCounts.get(loc) ?? 0,
       wordsBetween: (from, to) => this.stats.wordsBetween(from, to),
+      counted: () => this.plugin.history.counted(),
+      written: (rollup) => this.plugin.history.written(rollup),
     });
     this.linkPreview = new LinkPreview(this, this);
     this.linkCheck = new LinkCheck(this, (msg) => this.addDebugEntry(msg, 'display'));
@@ -739,6 +742,18 @@ export class OrbisReaderView
 
   progressModesConfig(): Array<{ id: ProgressMode; visible: boolean }> | undefined {
     return deviceSetting('progressModes');
+  }
+
+  /** Today's minutes against the daily goal, while reading history is on and a daily goal is set. */
+  todayReading(): TodayTotal | null {
+    if (this.plugin.settings.historyEnabled !== true) return null;
+    const today = this.plugin.history.today();
+    return today.goalMin > 0 ? today : null;
+  }
+
+  /** This book's time on a date that this device's rollup doesn't have yet. */
+  historyPendingSec(date: string): number {
+    return this.history.pendingSec(date);
   }
 
   persistProgressMode(mode: ProgressStop): void {
@@ -4910,6 +4925,8 @@ export class OrbisReaderView
         this.history.refreshActive();
       })
     );
+    // Today's minutes moved: the indicator's Today mode follows.
+    this.register(this.plugin.history.onChange(() => this.stats.historyChanged()));
 
     // The book's .orbis was written — by a save here, another view of it, or another device — see `watchBookChanges`.
     watchBookChanges(this, async () => {
