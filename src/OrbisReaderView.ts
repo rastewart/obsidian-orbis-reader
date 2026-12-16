@@ -45,6 +45,7 @@ import { actionRow } from './controls';
 import { DeviceLocationsModal } from './DeviceLocationsModal';
 import { deviceSetting, deviceSettings, setDeviceSetting } from './device-settings';
 import { getOrCreateDeviceId } from './device-store';
+import { type HistoryOrbis, recentMinPerDay } from './finish-by';
 import {
   installFoliateSrcdocPatch,
   installNoScriptSandboxPatch,
@@ -181,7 +182,7 @@ import {
 import { findSystemVoice, onVoicesChanged, WebSpeechEngine } from './reader/tts/WebSpeechEngine';
 import { sampleSystemBar } from './reader/viewport-insets';
 import { dimColor, MATCH_OBSIDIAN_MODE, paintPageColor, type ThemeColors, themeColors } from './reader-themes';
-import { settleCutoff } from './reading-history';
+import { localDate, settleCutoff } from './reading-history';
 import type { RecordKinds } from './record-config';
 import {
   asReadingHighlightMode,
@@ -592,6 +593,7 @@ export class OrbisReaderView
       wordsBetween: (from, to) => this.stats.wordsBetween(from, to),
       counted: () => this.plugin.history.counted(),
       written: (rollup) => this.plugin.history.written(rollup),
+      read: (locs) => this.finishRead(locs),
     });
     this.linkPreview = new LinkPreview(this, this);
     this.linkCheck = new LinkCheck(this, (msg) => this.addDebugEntry(msg, 'display'));
@@ -749,6 +751,34 @@ export class OrbisReaderView
     if (this.plugin.settings.historyEnabled !== true) return null;
     const today = this.plugin.history.today();
     return today.goalMin > 0 ? today : null;
+  }
+
+  /** The book's finish-by goal, while reading history is on and the book has a date. */
+  finishGoal(): HistoryOrbis | null {
+    const file = this.currentFile;
+    if (this.plugin.settings.historyEnabled !== true || !file) return null;
+    const goal = this.plugin.history.goalOf(file.path);
+    return goal.finishBy ? goal : null;
+  }
+
+  /** The average minutes a day on this book over the last 7 days, with the time not yet written. */
+  recentBookMin(): number | null {
+    const file = this.currentFile;
+    const hub = this.plugin.history;
+    if (!file || !hub.ready) return null;
+    const today = localDate(Date.now());
+    return recentMinPerDay((d) => hub.bookSecOn(file.path, d) + (d === today ? this.history.pendingSec(d) : 0), today);
+  }
+
+  /** A page was read: the goal is reached when its end point's last location is on it. Said once, if notices are on. */
+  private finishRead(locs: number[]): void {
+    const goal = this.finishGoal();
+    const file = this.currentFile;
+    if (!goal || goal.finishReached || !file) return;
+    const end = this.stats.finishEndLoc(goal.finishAt?.href);
+    if (end === null || !locs.includes(end)) return;
+    void this.plugin.history.saveGoal(file, { finishReached: localDate(Date.now()) });
+    if (this.plugin.settings.historyGoalNotices !== false) new Notice(t('history.finish_reached_notice'));
   }
 
   /** This book's time on a date that this device's rollup doesn't have yet. */
@@ -1054,6 +1084,7 @@ export class OrbisReaderView
   /** Reading history was turned on or off: the open book starts counting, or stops and writes what it has. */
   applyHistoryEnabled(on: boolean): void {
     this.history.setEnabled(on);
+    if (on && this.currentFile) void this.plugin.history.loadGoal(this.currentFile.path);
   }
 
   // Called by the plugin when toolbar/export plugin settings change.
@@ -5033,6 +5064,7 @@ export class OrbisReaderView
       this.panels.schedulePreScan();
       this.recall.bookOpened();
       void this.history.open(file);
+      if (this.plugin.settings.historyEnabled === true) void this.plugin.history.loadGoal(file.path);
 
       // One silent pass over this book's records, if it has them. This is what heals a book whose FILE was
       // renamed or moved while it was closed: the records themselves follow the book immediately (the rename

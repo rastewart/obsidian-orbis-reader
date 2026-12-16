@@ -1,7 +1,9 @@
 // Reading history's place in the plugin: the hub that adds the rollups up, the reading history view and its command.
 // Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
 
-import type { Plugin } from 'obsidian';
+import type { App, Plugin, TFile } from 'obsidian';
+import { type EndPointChoice, FinishByModal } from './FinishByModal';
+import { finishGoalPatch } from './finish-by';
 import { HistoryView, openHistoryView } from './HistoryView';
 import { HistoryHub } from './history-hub';
 import { t } from './i18n';
@@ -11,14 +13,25 @@ import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
 /** What reading history needs from the plugin. */
 interface HistoryPlugin extends Plugin {
   history: HistoryHub;
-  settings: { historyEnabled?: boolean; historyGoals: GoalEntry[]; historyGoalNotices?: boolean };
+  settings: { historyEnabled?: boolean; historyGoals: GoalEntry[]; historyGoalNotices?: boolean; syncFolder?: string };
+}
+
+/** The book open in the active reader, with its contents for the end point. */
+interface ActiveBook {
+  file: TFile;
+  entries: EndPointChoice[];
 }
 
 /**
- * Create the hub, register the view and the command. `pendingSec` gives the open books' time not yet written. The
- * command is gated on the switch, since a command can't be removed once added.
+ * Create the hub, register the view and the commands. `pendingSec` gives the open books' time not yet written, and
+ * `activeBook` the book a finish-by date is set for. The commands are gated on the switch, since a command can't be
+ * removed once added.
  */
-export function registerHistory(plugin: HistoryPlugin, pendingSec: (date: string) => number): HistoryHub {
+export function registerHistory(
+  plugin: HistoryPlugin,
+  pendingSec: (date: string) => number,
+  activeBook: () => ActiveBook | null
+): HistoryHub {
   const hub = new HistoryHub({
     app: plugin.app,
     // A getter, since the settings object is replaced when they load again.
@@ -39,6 +52,16 @@ export function registerHistory(plugin: HistoryPlugin, pendingSec: (date: string
       return true;
     },
   });
+  plugin.addCommand({
+    id: 'orbis-set-finish-by',
+    name: t('command_palette.set_finish_by'),
+    checkCallback: (checking) => {
+      const book = plugin.settings.historyEnabled === true ? activeBook() : null;
+      if (!book) return false;
+      if (!checking) void openFinishBy(plugin.app, hub, book.file, book.entries);
+      return true;
+    },
+  });
   // The hub itself, not `plugin.history`: with the layout already ready this runs before the hub is returned.
   plugin.app.workspace.onLayoutReady(() => {
     hub.start();
@@ -52,4 +75,17 @@ export function applyHistorySwitch(plugin: HistoryPlugin, hub = plugin.history):
   const on = plugin.settings.historyEnabled === true;
   hub.setEnabled(on);
   if (!on) for (const leaf of plugin.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_HISTORY)) leaf.detach();
+}
+
+/** Open the finish-by dialog for a book, with its goal as it stands, and save what is chosen. */
+export async function openFinishBy(
+  app: App,
+  hub: HistoryHub,
+  bookFile: TFile,
+  entries: readonly EndPointChoice[]
+): Promise<void> {
+  const held = await hub.loadGoal(bookFile.path);
+  new FinishByModal(app, held, entries, (finishBy, finishAt) => {
+    void hub.saveGoal(bookFile, finishGoalPatch(finishBy, finishAt));
+  }).open();
 }

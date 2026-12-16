@@ -59,6 +59,9 @@ export class HistoryRecorder {
   /** Time counted since the last write, by date: what the files and the rollup do not have yet. */
   private unwritten = new Map<string, number>();
 
+  /** Told the locations of each page read long enough, whether or not they counted before today. */
+  onRead: ((locs: number[]) => void) | null = null;
+
   constructor(private cutoffSec: number) {}
 
   get running(): boolean {
@@ -141,6 +144,7 @@ export class HistoryRecorder {
     if (!page) return;
     const seen = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
     if (seen < pageReadMs(page.words)) return;
+    this.onRead?.(page.locs.map((l) => l.loc));
     const date = localDate(now);
     const known = this.countedOn(date);
     const fresh = page.locs.filter((l) => !known.has(l.loc));

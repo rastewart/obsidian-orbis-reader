@@ -304,7 +304,151 @@ async function historyViewText(want: string, timeoutMs: number): Promise<string>
   }
 }
 
+/**
+ * Writes this device's history of `bookPath` with two sessions earlier today, of 600 and 300 seconds, and answers the
+ * device's id and the sessions' starts, oldest first.
+ */
+async function seedHistoryFile(bookPath: string): Promise<{ id: string; starts: number[] }> {
+  const app = (
+    window as unknown as {
+      app: {
+        loadLocalStorage(key: string): string | null;
+        vault: {
+          adapter: {
+            exists(p: string): Promise<boolean>;
+            mkdir(p: string): Promise<void>;
+            write(p: string, d: string): Promise<void>;
+          };
+        };
+      };
+    }
+  ).app;
+  const id = app.loadLocalStorage('orbis-device-id') ?? 'e2edevice';
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  // Two starts earlier today, an hour apart, or a minute apart just after midnight.
+  const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const step = Math.min(3_600_000, Math.floor((Date.now() - midnight) / 3));
+  const starts = [Date.now() - 2 * step, Date.now() - step];
+  const session = (start: number, readSec: number) => ({
+    start,
+    end: start + readSec * 1000,
+    lastInput: start + readSec * 1000,
+    cutoffSec: 120,
+    readSec,
+    listenSec: 0,
+    words: 0,
+    locs: [],
+    chapters: [],
+  });
+  const folder = `${bookPath.split('/').slice(0, -1).join('/')}/!orbis-data`;
+  if (!(await app.vault.adapter.exists(folder))) await app.vault.adapter.mkdir(folder);
+  const file = {
+    version: 1,
+    deviceId: id,
+    deviceName: '',
+    days: { [today]: { sessions: [session(starts[0], 600), session(starts[1], 300)] } },
+  };
+  await app.vault.adapter.write(`${folder}/${bookPath.split('/').pop()}.history.${id}.json`, JSON.stringify(file));
+  return { id, starts };
+}
+
+/** A file's text, or null when there is none. */
+async function fileText(path: string): Promise<string | null> {
+  const adapter = (
+    window as unknown as {
+      app: { vault: { adapter: { exists(p: string): Promise<boolean>; read(p: string): Promise<string> } } };
+    }
+  ).app.vault.adapter;
+  return (await adapter.exists(path)) ? adapter.read(path) : null;
+}
+
+/** Puts a file back as it was: its text, or no file. */
+async function restoreFile(path: string, text: string | null): Promise<void> {
+  const adapter = (
+    window as unknown as {
+      app: {
+        vault: {
+          adapter: {
+            exists(p: string): Promise<boolean>;
+            write(p: string, d: string): Promise<void>;
+            remove(p: string): Promise<void>;
+          };
+        };
+      };
+    }
+  ).app.vault.adapter;
+  if (text !== null) await adapter.write(path, text);
+  else if (await adapter.exists(path)) await adapter.remove(path);
+}
+
+/** Fills the finish-by dialog with a date some days from today and saves it. Answers the date, or null with no dialog. */
+async function fillFinishBy(days: number): Promise<string | null> {
+  const started = Date.now();
+  let input: HTMLInputElement | null = null;
+  while (!input && Date.now() - started < 5000) {
+    input = document.querySelector<HTMLInputElement>('.modal input[type="date"]');
+    if (!input) await new Promise((r) => setTimeout(r, 100));
+  }
+  if (!input) return null;
+  const d = new Date();
+  const by = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = `${by.getFullYear()}-${pad(by.getMonth() + 1)}-${pad(by.getDate())}`;
+  input.value = date;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.closest('.modal')?.querySelector<HTMLButtonElement>('button.mod-cta')?.click();
+  return date;
+}
+
+/** The reading data's text, once it shows `want`, or what it shows when the time is up. */
+async function readingDataText(want: string, timeoutMs: number): Promise<string> {
+  const started = Date.now();
+  for (;;) {
+    const text = document.querySelector('.orbis-data-view')?.textContent ?? '';
+    if (text.includes(want) || Date.now() - started > timeoutMs) return text;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
+/** Selects Remove on the newest session in the reading data, then Remove in the dialog that asks. */
+async function removeNewestSession(): Promise<boolean> {
+  const btn = document.querySelector<HTMLButtonElement>('.orbis-data-view .orbis-history-session-remove');
+  if (!btn) return false;
+  btn.click();
+  const started = Date.now();
+  while (Date.now() - started < 5000) {
+    const confirm = [...document.querySelectorAll<HTMLButtonElement>('.modal button')].find(
+      (b) => b.textContent === 'Remove'
+    );
+    if (confirm) {
+      confirm.click();
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return false;
+}
+
+/** Waits until a JSON file passes `test`, and answers it, or what it was when the time is up. */
+async function jsonWhen(path: string, test: string, timeoutMs: number): Promise<unknown> {
+  const adapter = (
+    window as unknown as {
+      app: { vault: { adapter: { exists(p: string): Promise<boolean>; read(p: string): Promise<string> } } };
+    }
+  ).app.vault.adapter;
+  const check = new Function('j', `return (${test});`) as (j: unknown) => boolean;
+  const started = Date.now();
+  for (;;) {
+    const json = (await adapter.exists(path)) ? (JSON.parse(await adapter.read(path)) as unknown) : null;
+    if ((json !== null && check(json)) || Date.now() - started > timeoutMs) return json;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
 const STEM = 'annotation-workhorse.epub';
+const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 
 export const historyTests: E2eTest[] = [
   {
@@ -441,6 +585,86 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setDailyGoal, 0);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a finish-by date shows in the indicator and the reading data, and a session removed leaves the totals',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      // Two sessions earlier today, before the switch goes on, so turning it on builds the rollup from them.
+      const seeded = await page.run(seedHistoryFile, BOOK);
+      await page.run(setHistoryEnabled, true);
+      let chipWas = '';
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        chipWas = (await page.run(readerShows)).chip;
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-set-finish-by'), 'the command did not run');
+        const date = await page.run(fillFinishBy, 10);
+        expect(date !== null, 'the finish-by dialog did not open');
+        const orbis = (await page.run(jsonWhen, ORBIS, `j.finishBy === ${JSON.stringify(date)}`, 5000)) as {
+          finishBy?: string;
+        } | null;
+        expect(orbis?.finishBy === date, `the .orbis file has finishBy ${JSON.stringify(orbis?.finishBy)}`);
+
+        let chip = chipWas;
+        for (let i = 0; i < 14 && !chip.startsWith('🏁'); i++) {
+          await page.run(tapProgressChip);
+          chip = (await page.run(readerShows)).chip;
+        }
+        expect(/^🏁 (\d+ min a day to .+|.+ · Gathering data…)$/.test(chip), `the Finish by mode shows "${chip}"`);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        const text = await page.run(readingDataText, 'Recent sessions', 10000);
+        expect(text.includes('Finish by') && text.includes('Where it stands'), `no finish-by goal: ${text}`);
+        expect(text.includes('15 min'), `the book's total is not 15 min: ${text}`);
+
+        // The newest session, of 5 minutes, goes: the .orbis file names it and the rollup leaves it out.
+        expect(await page.run(removeNewestSession), 'there was no session to remove, or no dialog asked');
+        const key = `${seeded.id}@${seeded.starts[1]}`;
+        const after = (await page.run(
+          jsonWhen,
+          ORBIS,
+          `(j.historyRemoved ?? []).includes(${JSON.stringify(key)})`,
+          5000
+        )) as {
+          historyRemoved?: string[];
+        } | null;
+        expect(
+          after?.historyRemoved?.includes(key) === true,
+          `historyRemoved is ${JSON.stringify(after?.historyRemoved)}`
+        );
+        const rollupPath = `!orbis-data/sync/orbis-history.${seeded.id}.json`;
+        const rollup = (await page.run(
+          jsonWhen,
+          rollupPath,
+          `j.books[${JSON.stringify(BOOK)}]?.readSec === 600`,
+          8000
+        )) as {
+          books?: Record<string, { readSec: number }>;
+        } | null;
+        expect(rollup?.books?.[BOOK]?.readSec === 600, `the rollup has ${JSON.stringify(rollup?.books?.[BOOK])}`);
+        await sleep(2000);
+        const redrawn = await page.run(readingDataText, 'Recent sessions', 5000);
+        expect(!redrawn.includes('15 min'), `the reading data still counts the session: ${redrawn}`);
+      } finally {
+        for (let i = 0; i < 14 && chipWas; i++) {
+          const now = await page.run(readerShows).catch(() => null);
+          if (!now || now.chip === chipWas) break;
+          await page.run(tapProgressChip);
+        }
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
       }

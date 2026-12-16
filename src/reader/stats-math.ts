@@ -1,3 +1,4 @@
+import type { FinishState } from '../finish-by';
 import type { TodayTotal } from '../history-hub';
 import { t } from '../i18n';
 import type { PageDisplay, ProgressMode, ProgressStop } from '../settings';
@@ -16,7 +17,7 @@ export type Progress = { loc: number; total: number; pct: number };
 // Maps locMode to the stop stored in the device settings. Only a lookup table: the cycle's order is `cycleStops`.
 // 'blank' is always the last cycle stop; it isn't a toggleable mode. The two page stops come after it here so the
 // older indexes keep their places; they are stops only when the setting is Both — see `cycleStops`. Reading history's
-// Today comes after them, for the same reason.
+// Today and Finish by come after them, for the same reason.
 export const LOC_MODE_MAP: ProgressStop[] = [
   'book-percent',
   'book-locs',
@@ -28,6 +29,7 @@ export const LOC_MODE_MAP: ProgressStop[] = [
   'book-page-numbers',
   'chapter-page-numbers',
   'today',
+  'finish',
 ];
 
 /** The position mode a page stop belongs to: what it shows, and is reached by, when the book has no page numbers. */
@@ -377,6 +379,8 @@ export interface LocLabelState {
   chapterPage?: { n: number; total: number } | null;
   /** Today's time against the daily goal, for the Today mode; null while it has nothing to show. */
   today?: TodayTotal | null;
+  /** Where the book's finish-by goal stands, with its date as shown, for the Finish by mode. */
+  finish?: { state: FinishState; date: string } | null;
 }
 
 /** A page number or a location, as one of the position stops shows it. */
@@ -415,6 +419,7 @@ const isPositionStop = (mode: number): boolean =>
  */
 export function spokenLocLabel(mode: number, s: LocLabelState): string | null {
   if (LOC_MODE_MAP[mode] === 'today') return s.today ? todayLabel(s, true) : null;
+  if (LOC_MODE_MAP[mode] === 'finish') return s.finish ? finishLabel(s, true) : null;
   if (!isPositionStop(mode)) return null;
   const at = positionAt(mode, s);
   if (!at) return null;
@@ -467,6 +472,25 @@ function todayLabel(s: LocLabelState, spoken = false): string {
   return t(spoken ? 'progress.spoken_today' : 'progress.today', vars);
 }
 
+/**
+ * The Finish by mode: `🏁 18 min a day to Jan 31`. Before the pace is known, the date and **Gathering data…**, as the
+ * Stats tab says. ✓ once the end point is reached, and the date alone once it has passed. `spoken` gives the words a
+ * screen reader says.
+ */
+function finishLabel(s: LocLabelState, spoken = false): string {
+  const finish = s.finish;
+  if (!finish) return NO_VALUE_YET;
+  const date = finish.date;
+  const state = finish.state;
+  if (state.kind === 'reached')
+    return t(spoken ? 'progress.spoken_finish_reached' : 'progress.finish_reached', { date });
+  if (state.kind === 'past') return t(spoken ? 'progress.spoken_finish_past' : 'progress.finish_past', { date });
+  if (state.kind === 'gathering')
+    return t(spoken ? 'progress.spoken_finish_gathering' : 'progress.finish_gathering', { date });
+  if (!state.minPerDay) return t(spoken ? 'progress.spoken_finish_plain' : 'progress.finish_plain', { date });
+  return t(spoken ? 'progress.spoken_finish_pace' : 'progress.finish_pace', { date, n: count(state.minPerDay) });
+}
+
 /** Format the progress chip text for the given stop, an index into `LOC_MODE_MAP`. */
 export function formatLocLabel(mode: number, s: LocLabelState): string {
   switch (mode) {
@@ -497,6 +521,8 @@ export function formatLocLabel(mode: number, s: LocLabelState): string {
       return '';
     case 9: // ⏱ 12 of 30 min today — reading history's daily goal
       return todayLabel(s);
+    case 10: // 🏁 18 min a day to Jan 31 — the book's finish-by goal
+      return finishLabel(s);
     default:
       return NO_VALUE_YET;
   }
@@ -510,6 +536,8 @@ export interface WidestLabelBook {
   pageTotal: number | null;
   longestPageLabel: string | null;
   pageDisplay: PageDisplay;
+  /** The finish-by date as the Finish by mode shows it, while the book has one. */
+  finishDate?: string | null;
 }
 
 /**
@@ -548,5 +576,13 @@ export function widestLocLabels(enabledRealIds: readonly ProgressMode[], book: W
         wordsRemainingChapter: 59,
       })
     );
+  // Finish by's two longer forms: three digits of minutes a day, and the date with Gathering data….
+  if (enabledRealIds.includes('finish') && book.finishDate) {
+    const date = book.finishDate;
+    const pace = { kind: 'pace', finishBy: '', wordsLeft: 1, minPerDay: 999, daysLeft: 1, recentMin: null } as const;
+    const gathering = { kind: 'gathering', finishBy: '', wordsLeft: 1 } as const;
+    for (const finish of [pace, gathering])
+      labels.push(formatLocLabel(LOC_MODE_MAP.indexOf('finish'), { ...state, finish: { state: finish, date } }));
+  }
   return labels.filter((label) => label.length > 0);
 }

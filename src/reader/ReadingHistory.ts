@@ -38,6 +38,8 @@ interface ReadingHistoryHost {
   counted(): void;
   /** A write finished, with this device's rollup as it now stands. */
   written(rollup: Rollup | null): void;
+  /** A page was read long enough to count: its locations. */
+  read(locs: number[]): void;
 }
 
 /** The input that says someone is there. Each only stamps a time, so even a pointer move costs nothing. */
@@ -65,6 +67,7 @@ export class ReadingHistory {
     if (!this.host.enabled() || this.recorder) return;
     this.file = file;
     const recorder = new HistoryRecorder(this.host.cutoffSec());
+    recorder.onRead = (locs) => this.host.read(locs);
     this.recorder = recorder;
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());

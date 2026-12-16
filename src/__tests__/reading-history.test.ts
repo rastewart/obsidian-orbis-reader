@@ -281,8 +281,8 @@ describe('the rollup', () => {
   });
 
   it('leaves out the sessions the reader removed', () => {
-    const removed = new Set([sessionKey('dev1', at(9))]);
-    const r = withBook(emptyRollup('dev1', 'Phone'), 'Books/a.epub', 'A', file, removed);
+    const removed = [sessionKey('dev1', at(9))];
+    const r = withBook(emptyRollup('dev1', 'Phone'), 'Books/a.epub', 'A', file, { mtime: 1, removed });
     expect(r.days['2026-12-13']).toBeUndefined();
     expect(r.books['Books/a.epub']?.lastRead).toBe('2026-12-12');
   });

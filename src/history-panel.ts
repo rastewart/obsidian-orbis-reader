@@ -22,7 +22,7 @@ export function formatDuration(sec: number): string {
 }
 
 /** A date as `Dec 14`, in Obsidian's language. */
-function shortDate(date: string): string {
+export function shortDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
@@ -35,9 +35,10 @@ interface PanelHost {
   openBook(path: string): void;
 }
 
-const section = (el: HTMLElement, title: string) => el.createDiv({ cls: 'orbis-stats-section', text: title });
+export const section = (el: HTMLElement, title: string) => el.createDiv({ cls: 'orbis-stats-section', text: title });
 
-function row(el: HTMLElement, label: string, value: string, note?: string): void {
+/** A row of the panel: a label, its value and a note after it. */
+export function row(el: HTMLElement, label: string, value: string, note?: string): void {
   const r = el.createDiv({ cls: 'orbis-stats-row' });
   r.createSpan({ cls: 'orbis-stats-label', text: label });
   const v = r.createSpan({ cls: 'orbis-stats-value', text: value });
@@ -57,7 +58,14 @@ export function panelKey(host: PanelHost, now = Date.now()): string {
     Math.floor(today.sec / 60),
     today.goalMin,
     [...days].map(([d, s]) => [d, Math.floor(s.readSec / 60), Math.floor(s.listenSec / 60)]),
-    recent.map((b) => [b.path, b.title, Math.floor((b.readSec + b.listenSec) / 60), b.lastRead]),
+    recent.map((b) => [
+      b.path,
+      b.title,
+      Math.floor((b.readSec + b.listenSec) / 60),
+      b.lastRead,
+      b.finishBy,
+      b.finishReached,
+    ]),
   ]);
 }
 
@@ -152,6 +160,13 @@ function renderChart(
   row(el, t('history.time_in_all'), formatDuration(total));
 }
 
+/** A book's finish-by goal after its time, as ` · finish by Jan 31`, with ✓ once reached. Empty without one. */
+function finishNote(finishBy: string | undefined, reached: string | undefined): string {
+  if (!finishBy) return '';
+  const date = shortDate(finishBy);
+  return ` · ${reached ? t('history.finish_note_reached', { date }) : t('history.finish_note', { date })}`;
+}
+
 function renderBooks(el: HTMLElement, host: PanelHost): void {
   const books = host.hub.books().slice(0, RECENT_BOOKS);
   if (!books.length) return;
@@ -161,13 +176,11 @@ function renderBooks(el: HTMLElement, host: PanelHost): void {
     const btn = list.createEl('button', { cls: 'orbis-history-book' });
     btn.dataset.orbisFocus = `book:${book.path}`;
     btn.createSpan({ cls: 'orbis-history-book-title', text: book.title || book.path });
-    btn.createSpan({
-      cls: 'orbis-history-book-meta',
-      text: t('history.book_meta', {
-        time: formatDuration(book.readSec + book.listenSec),
-        date: shortDate(book.lastRead),
-      }),
+    const meta = t('history.book_meta', {
+      time: formatDuration(book.readSec + book.listenSec),
+      date: shortDate(book.lastRead),
     });
+    btn.createSpan({ cls: 'orbis-history-book-meta', text: meta + finishNote(book.finishBy, book.finishReached) });
     btn.addEventListener('click', () => host.openBook(book.path));
   }
 }

@@ -1,5 +1,7 @@
+import { finishDateLabel, finishState } from '../finish-by';
 import { t } from '../i18n';
 import { saveReadingStats } from '../progress';
+import { localDate } from '../reading-history';
 import { HISTORY_PROGRESS_MODES, PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
 import { onActivate } from '../ui-utils';
 import { chapterPage } from './page-index';
@@ -88,19 +90,22 @@ export class ReadingStats {
   }
 
   /**
-   * The modes in the cycle: the six that are on, then Today while reading history has a daily goal, unless it was
-   * turned off. A config from before Today has no entry for it, which means on.
+   * The modes in the cycle: the six that are on, then Today while reading history has a daily goal and Finish by
+   * while the book has a date, each unless it was turned off. A config from before them has no entry, which means on.
    */
   private enabledRealIds(): ProgressMode[] {
     const config = this.host.progressModesConfig() ?? PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({ id, visible: true }));
     const ids = config.filter((m) => m.visible && !HISTORY_PROGRESS_MODES.includes(m.id)).map((m) => m.id);
-    if (this.host.todayReading() && config.find((m) => m.id === 'today')?.visible !== false) ids.push('today');
+    const shown = (id: ProgressMode) => config.find((m) => m.id === id)?.visible !== false;
+    if (this.host.todayReading() && shown('today')) ids.push('today');
+    if (this.host.finishGoal() && shown('finish')) ids.push('finish');
     return ids;
   }
 
-  /** Reading history's totals moved: the Today mode shows the new minutes. */
+  /** Reading history's totals or the book's goal moved: the Today and Finish by modes show the new figures. */
   historyChanged(): void {
-    if (LOC_MODE_MAP[this.locMode] === 'today') this.updateLocLabel();
+    const stop = LOC_MODE_MAP[this.locMode];
+    if (stop === 'today' || stop === 'finish') this.updateLocLabel();
   }
 
   /** Initialize locMode from the persisted progressMode setting. */
@@ -123,7 +128,14 @@ export class ReadingStats {
       pageTotal: this.host.pageTotal(),
       longestPageLabel: this.host.longestPageLabel(),
       pageDisplay: this.host.pageDisplay,
+      finishDate: this.finishDate(),
     });
+  }
+
+  /** The finish-by date as the Finish by mode shows it, or null while the book has none. */
+  private finishDate(): string | null {
+    const by = this.host.finishGoal()?.finishBy;
+    return by ? finishDateLabel(by, localDate(Date.now())) : null;
   }
 
   /** The chip, for the toolbar to measure against. */
@@ -333,6 +345,48 @@ export class ReadingStats {
     });
   }
 
+  /** The chapter boundaries' index of a contents entry, or -1 when it isn't one of them. */
+  private boundaryIndex(href: string): number {
+    if (!this.getChapterBoundaries().length) return -1;
+    return this.chapterFlatHrefs.indexOf(href);
+  }
+
+  /** Words from the current position to the end of a contents entry, or to the end of the book without one. */
+  private wordsToEndPoint(href: string | undefined): number {
+    if (this.lastFraction == null) return 0;
+    const idx = href ? this.boundaryIndex(href) : -1;
+    if (idx < 0) return this.wordsRemainingInBook();
+    return this.wordsInFractionRange(this.lastFraction, this.chapterBoundaryCache[idx].endFraction);
+  }
+
+  /**
+   * The last location of a finish-by goal's end point: the one before the next contents entry starts, or the book's
+   * last. Null until the index is up.
+   */
+  finishEndLoc(href: string | undefined): number | null {
+    const total = this.ctx.lastLocation?.total ?? 0;
+    const idx = href ? this.boundaryIndex(href) : -1;
+    const next = idx >= 0 ? this.chapterFlatHrefs[idx + 1] : undefined;
+    if (next === undefined) return total > 0 ? total : null;
+    const start = this.host.chapterStartLoc(next);
+    return start === null ? null : Math.max(1, start - 1);
+  }
+
+  /** Where the book's finish-by goal stands, with its date as shown, or null while it has none. */
+  private finishLabelState(wpm: number): LocLabelState['finish'] {
+    const goal = this.host.finishGoal();
+    if (!goal?.finishBy) return null;
+    const today = localDate(Date.now());
+    const state = finishState({
+      goal,
+      today,
+      wordsLeft: this.wordsToEndPoint(goal.finishAt?.href),
+      wpm,
+      recentMin: this.host.recentBookMin(),
+    });
+    return state ? { state, date: finishDateLabel(goal.finishBy, today) } : null;
+  }
+
   private wordsRemainingInBook(): number {
     if (this.lastFraction == null) return 0;
     return this.wordsInFractionRange(this.lastFraction, 1.0);
@@ -362,17 +416,19 @@ export class ReadingStats {
 
   private labelState(): LocLabelState {
     const pages = this.pageAtTop();
+    const wpm = this.effectiveWpm();
     return {
       fraction: this.lastFraction,
       location: this.ctx.lastLocation,
       chapterProgress: this.getChapterProgress(),
-      wpm: this.effectiveWpm(),
+      wpm,
       wordsRemainingBook: this.wordsRemainingInBook(),
       wordsRemainingChapter: this.wordsRemainingInChapter(),
       positions: pages && this.host.pageDisplay === 'pages' ? 'pages' : 'locations',
       page: pages?.page ?? null,
       chapterPage: pages?.chapterPage ?? null,
       today: this.host.todayReading(),
+      finish: LOC_MODE_MAP[this.locMode] === 'finish' ? this.finishLabelState(wpm) : null,
     };
   }
 

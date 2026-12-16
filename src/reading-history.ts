@@ -237,12 +237,24 @@ interface RollupDay extends DayTotals {
   books: Record<string, DayTotals>;
 }
 
+/**
+ * A copy of the book's reading history fields from its `.orbis`, with that file's mtime when copied, so a view across
+ * books needs no `.orbis` read. `removed` holds this device's removed sessions only, the ones its rollup leaves out.
+ */
+export interface RollupOrbis {
+  mtime: number;
+  finishBy?: string;
+  finishReached?: string;
+  removed?: string[];
+}
+
 interface RollupBook {
   title: string;
   readSec: number;
   listenSec: number;
   words: number;
   lastRead: string;
+  orbis?: RollupOrbis;
 }
 
 /** `orbis-history.<deviceId>.json`: every book this device has read, by day. Derived from the history files. */
@@ -264,6 +276,16 @@ const totalsOf = (raw: unknown): DayTotals => {
   return { readSec: num(o.readSec), listenSec: num(o.listenSec), words: num(o.words), chapters: num(o.chapters) };
 };
 
+/** A book's copy of its `.orbis` fields as read, or null when there is none. */
+function parseRollupOrbis(raw: unknown): RollupOrbis | null {
+  if (!isObject(raw)) return null;
+  const out: RollupOrbis = { mtime: num(raw.mtime) };
+  if (typeof raw.finishBy === 'string' && DATE_KEY.test(raw.finishBy)) out.finishBy = raw.finishBy;
+  if (typeof raw.finishReached === 'string' && DATE_KEY.test(raw.finishReached)) out.finishReached = raw.finishReached;
+  if (Array.isArray(raw.removed)) out.removed = raw.removed.filter((k): k is string => typeof k === 'string');
+  return out;
+}
+
 /** A rollup's books, each with the fields it lacks filled in. */
 function parseRollupBooks(raw: unknown): Record<string, RollupBook> {
   const books: Record<string, RollupBook> = {};
@@ -273,6 +295,8 @@ function parseRollupBooks(raw: unknown): Record<string, RollupBook> {
     const title = typeof b.title === 'string' ? b.title : '';
     const lastRead = typeof b.lastRead === 'string' ? b.lastRead : '';
     books[path] = { title, ...pickTime(totalsOf(b)), lastRead };
+    const orbis = parseRollupOrbis(b.orbis);
+    if (orbis) books[path].orbis = orbis;
   }
   return books;
 }
@@ -335,18 +359,20 @@ export function withoutBook(rollup: Rollup, path: string): Rollup {
 
 /**
  * The rollup with one book's entry worked out again from its history file: what was there for the book goes, and
- * every day of the file goes in, less the sessions the reader removed. A per-book file always wins.
+ * every day of the file goes in, less the sessions the reader removed (`orbis.removed`). A per-book file always wins.
  */
 export function withBook(
   rollup: Rollup,
   path: string,
   title: string,
   file: HistoryFile | null,
-  removed: ReadonlySet<string> = new Set()
+  orbis?: RollupOrbis
 ): Rollup {
   const out = withoutBook(rollup, path);
   if (!file) return out;
+  const removed = new Set(orbis?.removed ?? []);
   const book: RollupBook = { title, readSec: 0, listenSec: 0, words: 0, lastRead: '' };
+  if (orbis) book.orbis = orbis;
   for (const date of Object.keys(file.days).sort()) {
     const t = dayTotals(file, date, removed);
     if (isEmpty(t)) continue;
@@ -560,25 +586,46 @@ export interface BookSum {
   readSec: number;
   listenSec: number;
   lastRead: string;
+  /** The finish-by goal, from the copy of the book's `.orbis` most recently made. */
+  finishBy?: string;
+  finishReached?: string;
 }
 
-/** Every book across every device, the most recently read first. The title is the one its latest reading gave. */
+/**
+ * Every book across every device, the most recently read first. The title is the one its latest reading gave, and the
+ * finish-by goal the one from the newest copy of its `.orbis`.
+ */
 export function booksAcross(rollups: readonly Rollup[]): BookSum[] {
-  const out = new Map<string, BookSum>();
+  const out = new Map<string, HeldBook>();
   for (const rollup of rollups) {
-    for (const [path, book] of Object.entries(rollup.books)) {
-      const held = out.get(path);
-      const newer = !held || book.lastRead > held.lastRead;
-      out.set(path, {
-        path,
-        title: (newer ? book.title : held.title) || held?.title || book.title,
-        readSec: (held?.readSec ?? 0) + book.readSec,
-        listenSec: (held?.listenSec ?? 0) + book.listenSec,
-        lastRead: newer ? book.lastRead : held.lastRead,
-      });
-    }
+    for (const [path, book] of Object.entries(rollup.books)) out.set(path, addedBook(out.get(path), path, book));
   }
-  return [...out.values()].sort(
-    (a, b) => b.lastRead.localeCompare(a.lastRead) || b.readSec + b.listenSec - (a.readSec + a.listenSec)
-  );
+  return [...out.values()]
+    .map(({ copiedAt: _copiedAt, ...sum }) => sum)
+    .sort((a, b) => b.lastRead.localeCompare(a.lastRead) || b.readSec + b.listenSec - (a.readSec + a.listenSec));
+}
+
+type HeldBook = BookSum & { copiedAt: number };
+
+/** One device's entry for a book added to what the others gave: the times summed, the latest reading's title. */
+function addedBook(held: HeldBook | undefined, path: string, book: RollupBook): HeldBook {
+  if (!held) {
+    const { title, readSec, listenSec, lastRead } = book;
+    return { path, title, readSec, listenSec, lastRead, copiedAt: -1, ...copied(book) };
+  }
+  const newer = book.lastRead > held.lastRead;
+  return {
+    ...held,
+    title: (newer && book.title) || held.title || book.title,
+    readSec: held.readSec + book.readSec,
+    listenSec: held.listenSec + book.listenSec,
+    lastRead: newer ? book.lastRead : held.lastRead,
+    ...(book.orbis && book.orbis.mtime >= held.copiedAt ? copied(book) : {}),
+  };
+}
+
+/** The book's finish-by goal from its copy of the `.orbis`, with the mtime it was copied at, so the newest wins. */
+function copied(book: RollupBook): Partial<HeldBook> {
+  const copy = book.orbis;
+  return copy ? { finishBy: copy.finishBy, finishReached: copy.finishReached, copiedAt: copy.mtime } : {};
 }

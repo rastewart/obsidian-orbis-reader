@@ -5,11 +5,13 @@
 // books' time not yet written, so Today never waits for a write. The progress indicator's Today mode and the reading
 // history view read it. See docs/design/reading-history.md, What's worked out.
 
-import { type App, Notice, type TAbstractFile } from 'obsidian';
-import { readDeviceValue, writeDeviceValue } from './device-store';
-import { isRollupPath, readRollups } from './history-store';
+import { type App, Notice, type TAbstractFile, TFile } from 'obsidian';
+import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';
+import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
+import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
 import { t } from './i18n';
 import { multiDeviceEnabled } from './multi-device';
+import { progressFilePathFor, readHistoryOrbis, saveHistoryOrbis } from './progress';
 import {
   type BookSum,
   booksAcross,
@@ -21,11 +23,12 @@ import {
   localDate,
   type Rollup,
 } from './reading-history';
+import { bookPathForOrbisFile } from './sidecar-names';
 
 /** What the hub needs from the plugin. */
 interface HistoryHubHost {
   app: App;
-  settings: { historyEnabled?: boolean; historyGoals: GoalEntry[]; historyGoalNotices?: boolean };
+  settings: { historyEnabled?: boolean; historyGoals: GoalEntry[]; historyGoalNotices?: boolean; syncFolder?: string };
   /** Seconds counted on a date in the open books that this device's rollup doesn't have yet. */
   pendingSec(date: string): number;
   /** Listen for a vault event for the plugin's life. */
@@ -45,20 +48,73 @@ const NOTICED_KEY = 'orbis-history-noticed-day';
 /** How long a burst of vault events waits before the rollups are read again. */
 const RELOAD_WAIT_MS = 500;
 
+/** How long a book's `.orbis` waits after a change before its goal is read again: a burst of saves reads it once. */
+const ORBIS_WAIT_MS = 1_000;
+
 export class HistoryHub {
   private rollups = new Map<string, Rollup>();
   private loaded = false;
   private reloadTimer: number | null = null;
   private readonly listeners = new Set<() => void>();
+  /** Each book's finish-by goal and removed sessions, as last read from its `.orbis`, for the books asked about. */
+  private goals = new Map<string, HistoryOrbis>();
+  private orbisTimers = new Map<string, number>();
 
   constructor(private readonly host: HistoryHubHost) {}
 
-  /** Watch the vault for rollups changing, synced in from another device or written here. */
+  /**
+   * Watch the vault for rollups changing, synced in from another device or written here, and for a book's `.orbis`
+   * changing, which may set a goal or remove a session.
+   */
   start(): void {
     const changed = (file: TAbstractFile, oldPath?: string) => {
       if (isRollupPath(file.path) || (oldPath && isRollupPath(oldPath))) this.reloadSoon();
+      else if (file.path.endsWith('.orbis')) this.orbisChangedSoon(file.path);
     };
     for (const name of ['create', 'modify', 'delete', 'rename'] as const) this.host.onVault(name, changed);
+  }
+
+  /** A book's goal and removed sessions as last read, or empty until `loadGoal` has read them. */
+  goalOf(bookPath: string): HistoryOrbis {
+    return this.goals.get(bookPath) ?? {};
+  }
+
+  /** Read a book's goal and removed sessions from its `.orbis`, and keep them current from then on. */
+  async loadGoal(bookPath: string): Promise<HistoryOrbis> {
+    const read = await readHistoryOrbis(this.host.app, bookPath).catch(() => null);
+    if (!read) return this.goalOf(bookPath);
+    const held = this.goals.get(bookPath);
+    this.goals.set(bookPath, read);
+    if (!held || !sameHistoryOrbis(held, read)) this.emit();
+    return read;
+  }
+
+  /** Change a book's goal fields in its `.orbis`, then put its entry in this device's rollup again. */
+  async saveGoal(bookFile: TFile, patch: Record<string, unknown>): Promise<void> {
+    await saveHistoryOrbis(this.host.app, bookFile, patch);
+    await this.loadGoal(bookFile.path);
+    await refreshBookInRollup(this.host.app, bookFile.path, this.place()).catch(() => false);
+  }
+
+  /**
+   * Remove a session from the book's history on every device: its key goes in the book's `.orbis`, and each device
+   * leaves it out of its rollup. No history file is changed.
+   */
+  async removeSession(bookFile: TFile, key: string): Promise<void> {
+    const held = await readHistoryOrbis(this.host.app, bookFile.path);
+    const removed = new Set(held.historyRemoved ?? []);
+    if (removed.has(key)) return;
+    await this.saveGoal(bookFile, { historyRemoved: [...removed, key] });
+  }
+
+  /** A book's seconds on a date across every device, reading and listening together, from the rollups. */
+  bookSecOn(bookPath: string, date: string): number {
+    let sec = 0;
+    for (const rollup of this.rollups.values()) {
+      const t = rollup.days[date]?.books[bookPath];
+      if (t) sec += t.readSec + t.listenSec;
+    }
+    return sec;
   }
 
   /** The switch changed: read the rollups, or forget them. */
@@ -66,6 +122,7 @@ export class HistoryHub {
     if (on) void this.reload();
     else {
       this.rollups.clear();
+      this.goals.clear();
       this.loaded = false;
       this.emit();
     }
@@ -130,7 +187,32 @@ export class HistoryHub {
 
   dispose(): void {
     if (this.reloadTimer !== null) window.clearTimeout(this.reloadTimer);
+    for (const timer of this.orbisTimers.values()) window.clearTimeout(timer);
     this.listeners.clear();
+  }
+
+  private place(): { syncFolder: string } {
+    return { syncFolder: this.host.settings.syncFolder ?? '' };
+  }
+
+  /**
+   * A book's `.orbis` changed. Its goal is read again if it was asked for, and its entry in this device's rollup is
+   * put in again if the goal or the removed sessions changed. The rollup's own write brings the totals along.
+   */
+  private orbisChangedSoon(orbisPath: string): void {
+    const bookPath = bookPathForOrbisFile(orbisPath);
+    if (!bookPath || !this.host.settings.historyEnabled) return;
+    const held = this.orbisTimers.get(bookPath);
+    if (held !== undefined) window.clearTimeout(held);
+    this.orbisTimers.set(
+      bookPath,
+      window.setTimeout(() => {
+        this.orbisTimers.delete(bookPath);
+        if (this.goals.has(bookPath)) void this.loadGoal(bookPath);
+        const known = [...this.rollups.values()].some((r) => bookPath in r.books);
+        if (known) void refreshBookInRollup(this.host.app, bookPath, this.place()).catch(() => false);
+      }, ORBIS_WAIT_MS)
+    );
   }
 
   private reloadSoon(): void {
@@ -147,10 +229,25 @@ export class HistoryHub {
     const read = await readRollups(this.host.app, multiDeviceEnabled()).catch(() => null);
     if (!read || !this.host.settings.historyEnabled) return;
     this.rollups = new Map(read.map((r) => [r.deviceId, r]));
+    if (!this.loaded) void this.refreshCopies();
     this.loaded = true;
     // Silent: a goal met by another device's reading, or before this device last looked, is not this device's news.
     this.checkGoal(false);
     this.emit();
+  }
+
+  /**
+   * Once a session, put in again each book in this device's rollup whose `.orbis` changed since its copy was made: a
+   * session removed on another device while Obsidian was closed, say. A copy that still says the same is not written.
+   */
+  private async refreshCopies(): Promise<void> {
+    const app = this.host.app;
+    const own = this.rollups.get(getOrCreateDeviceId(app));
+    for (const [bookPath, book] of Object.entries(own?.books ?? {})) {
+      const orbis = app.vault.getAbstractFileByPath(progressFilePathFor(bookPath));
+      if (!(orbis instanceof TFile) || orbis.stat.mtime <= (book.orbis?.mtime ?? 0)) continue;
+      await refreshBookInRollup(app, bookPath, this.place()).catch(() => false);
+    }
   }
 
   /**

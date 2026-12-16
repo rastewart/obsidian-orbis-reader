@@ -2342,6 +2342,33 @@ body > .tooltip {
   font-size: var(--orbis-font-11);
 }
 
+/* A book's sessions in its reading data: when, how long and where on two lines, with Remove beside them. */
+.orbis-history-sessions {
+  display: flex;
+  flex-direction: column;
+  padding: 0 6px;
+}
+
+.orbis-history-session {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.orbis-history-session-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.orbis-history-session-remove {
+  flex-shrink: 0;
+}
+
 /* ── Orbis Data View (.orbis file viewer) ─────────────────────────────────── */
 
 .orbis-data-view {

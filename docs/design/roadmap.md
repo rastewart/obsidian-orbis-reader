@@ -303,7 +303,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
       files, goals with their history, unit tests and e2e tests
 - [x] **Today** (2026-12-15). The progress indicator's Today mode, the reading history view, streaks and the goal
       notice, with unit tests and an e2e test
-- [ ] **Finish by.** The `.orbis` section with session removal, the finish-by date and end point, and its mode
+- [x] **Finish by** (2026-12-16). The `.orbis` section with session removal, the finish-by date and end point, its
+      command and its mode, with unit tests and an e2e test
 - [ ] **The Library widget**
 - [ ] **Docs and tests.** The guide, a test plan and the CHANGELOG
 - [ ] **Released**

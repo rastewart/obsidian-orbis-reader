@@ -274,6 +274,7 @@ no Library record.
 {
   "finishBy": "2027-01-31",
   "finishAt": { "href": "Text/chapter10.xhtml", "label": "Chapter 10" },
+  "finishReached": "2027-01-28",
   "finished": ["2026-03-02", "2026-12-13"],
   "historyRemoved": ["abc123xyz789@1765660000000"]
 }
@@ -283,6 +284,7 @@ no Library record.
 |---|---|---|
 | `finishBy` | The date to finish by. Missing means no goal | Phase 4 |
 | `finishAt` | The contents entry the goal runs through to the end of. Missing means the end of the book | Phase 4 |
+| `finishReached` | The date the end point was reached. Setting a new date or end point takes it out | Phase 4 |
 | `historyRemoved` | Sessions the reader removed, as `deviceId@start` | Phase 4 |
 | `finished` | The dates the book was finished, one for each time through | Phase 8 |
 
@@ -371,7 +373,7 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
       "listenSec": 1200,
       "words": 61000,
       "lastRead": "2026-12-13",
-      "orbis": { "mtime": 1765651700000, "finishBy": "2027-01-31", "finished": ["2026-03-02"] }
+      "orbis": { "mtime": 1765651700000, "finishBy": "2027-01-31", "removed": ["abc123xyz789@1765660000000"] }
     }
   }
 }
@@ -385,10 +387,15 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
 - **Each device builds only its own.** Totals across devices add up every device's rollup by date. With multi-device
   use off (`multiDeviceEnabled()` in `src/multi-device.ts`) only this device's is read.
 - **Keyed by the book's vault path.** The rename handler moves the key, and the delete handler removes it.
-- **`orbis` is a copy** of the book's `.orbis` fields that a view across books needs, with that file's mtime. When the
-  `.orbis` file's mtime is newer, the device reads the file and uses that instead, and rebuilds the book's entry if
-  `historyRemoved` changed. A view never shows a stale finish-by date or finished date, and never reads every `.orbis`
-  file to count books.
+- **`orbis` is a copy** of the book's `.orbis` fields that a view across books needs, with that file's mtime:
+  `finishBy`, `finishReached` and, from phase 8, `finished`. `removed` holds this device's removed sessions, the ones
+  its rollup leaves out. A view never reads every `.orbis` file to count books.
+- **The copy is kept current** by the hub (`src/history-hub.ts`). When a book's `.orbis` changes, here or by sync, the
+  hub reads it a second later and rebuilds the book's entry if the copy no longer says the same. Once a session, it
+  does the same for each book whose `.orbis` is newer than its copy, which covers a change synced in while Obsidian
+  was closed. A copy that still says the same is not written, so a `.orbis` saved for a reading pace costs one read.
+- **Across devices the newest copy wins**, by its mtime, so a goal set on one device shows on every device as soon as
+  any device has copied it.
 - **Everything shown across books comes from it**, including bests, milestones and the year in review, so none of
   them reads a per-book file.
 
@@ -441,8 +448,11 @@ minutes a day = words left ÷ effective words a minute ÷ days left
 - **Days left** count today and the finish-by day.
 - **On track** compares that with the average minutes a day spent on this book over the last 7 days, days without
   reading included. At or above it is on track.
-- **Reaching the end point**, meaning its last location counts as read, meets the goal. So does marking the book
-  finished.
+- **Reaching the end point**, meaning a page with its last location is read long enough to count, meets the goal.
+  The reader writes today's date to `finishReached` once, and shows a notice, **Finish-by goal reached**, unless goal
+  notices are off. A page counted earlier the same day counts here too. Marking the book finished meets it from
+  phase 8.
+- **A new date or end point starts the goal again**, so a goal reached before is no longer reached.
 - **Past the date** shows as such, with the words that were left. The reader clears the date or sets a new one.
 
 **Before the pace is known**, there is no number to show, and a guess would mislead. So the goal shows the date and
@@ -450,6 +460,10 @@ the state the Stats tab already uses for speed.
 
 - The **Finish by** mode reads `🏁 Jan 31 · Gathering data…`.
 - The `.orbis` view shows the date, words left and **Gathering data…** with the samples so far, e.g. `3 / 8`.
+- **The `.orbis` view works without the book open**, so its words left are an estimate from the book's location cache.
+  The position is the latest any device saved, as a share of the locations, and the end is where the next contents
+  entry starts. The reader's own figures are exact. A book never opened since its cache was built has no estimate,
+  and the view shows the date alone.
 - On track and behind are not shown until then.
 - Each book has its own samples, so a new book starts here again, even for a reader with months of history. Pace from
   other books could fill the gap (words read ÷ time, from the history files), but pace differs from book to book. See
@@ -524,13 +538,15 @@ With the Library on. A reading list is a Library collection with a date to finis
 
 ### Removing a session
 
-- **The `.orbis` view lists sessions**, each with **Remove**. A session from any device can be removed from any
-  device.
+- **The `.orbis` view lists sessions**, each with **Remove**, which asks first. A session from any device can be
+  removed from any device.
 - **Removing adds `deviceId@start` to `historyRemoved`** in the book's `.orbis`, and never edits another device's
   history file. Each device leaves those sessions out when it builds its rollup.
 - **Listening long after the last input is flagged** in the list, e.g. *Listening, no input for 3 h*, so a night of
   read-aloud is easy to find.
 - **The session's locations count again** if they're read later that day.
+- **Another device's totals follow once it has the `.orbis` change** and rebuilds its rollup. Until then, its rollup
+  still has the session.
 
 ---
 
@@ -561,10 +577,17 @@ Reading is not a chore, and a goal missed is not a failure.
        off there.
      - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`.
    - **Finish by**, e.g. `🏁 18 min a day to Jan 31`.
+     - Before the pace is known, `🏁 Jan 31 · Gathering data…`.
+     - Once the end point is reached, `🏁 Jan 31 ✓`. Past the date, `🏁 Jan 31 passed`. A year is shown only when the
+       date isn't this year.
+     - On track and behind are left to the `.orbis` view, to keep the chip short.
+     - It has a row after Today on the Toolbar page, shown while the switch is on, and is shown unless turned off
+       there.
 2. **The book's `.orbis` view.** A **Reading history** section after the recall list (`src/OrbisDataView.ts`).
    - Total time on the book, reading and listening apart, and words read.
    - The last 30 days, and a row per device.
-   - Recent sessions, each with **Remove**.
+   - Recent sessions, the 20 newest, each with **Remove**.
+   - The row per device appears only when more than one device has read the book.
    - The finish-by date and end point, which can be set, changed or cleared there, with on track or behind.
    - The dates the book was finished.
 3. **The reading history view**, which needs no Library. **Open reading history** opens it in a tab, which can be
@@ -637,10 +660,15 @@ its own guide, test plan and CHANGELOG changes.
   recorder from the relocate handler, beside `recordWpmSample`, and writes what it hands back.
 - `src/settings-history.ts`. The settings page, modeled on `src/settings-recall.ts`.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
-  the rollups again when one changes and shows the daily goal's notice.
+  the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
+  goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
 - `src/history-panel.ts`. The panel, shared by the history view and, later, the Library widget.
 - `src/HistoryView.ts`. The history view.
-- `src/history-setup.ts`. Registers the hub, the view and its command.
+- `src/history-setup.ts`. Registers the hub, the view and the commands, and opens the finish-by dialog.
+- `src/finish-by.ts`. Pure: the book's fields in its `.orbis`, the minutes a day, on track and behind, and the rows
+  the `.orbis` view shows for a goal.
+- `src/FinishByModal.ts`. The finish-by dialog.
+- `src/history-section.ts`. The Reading history section of the `.orbis` view.
 
 ---
 

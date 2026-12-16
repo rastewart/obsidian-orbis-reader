@@ -2,6 +2,8 @@ import * as FoliateViewMod from 'foliate-js/view.js';
 import { FileView, Menu, Notice, normalizePath, TAbstractFile, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';
 import { deviceSetting } from './device-settings';
+import { getOrCreateDeviceId } from './device-store';
+import { renderHistorySection } from './history-section';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { renderGeneratedCover } from './library/generated-cover';
@@ -287,6 +289,7 @@ export class OrbisDataView extends FileView {
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
     if (recallOn) this.renderRecall(container, recall, data.toc ?? [], bookFile);
+    await this.renderHistory(container, data, bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 
@@ -534,6 +537,29 @@ export class OrbisDataView extends FileView {
         times: null,
         status: cardsFor(entry, rules).length ? statusOf(entry.id, recall.reviews, now) : null,
       });
+    });
+  }
+
+  /**
+   * The book's reading history, after the recall list, while reading history is on: the finish-by goal, the time on
+   * the book and its sessions (`history-section.ts`). Words left are from the latest position on any device.
+   */
+  private async renderHistory(container: HTMLElement, data: OrbisData, bookFile: TFile | null): Promise<void> {
+    if (!bookFile || this.plugin.settings.historyEnabled !== true) return;
+    const [locsCache, devices] = await Promise.all([
+      readLocsCache(this.app, bookFile),
+      readAllDeviceLocations(this.app, bookFile),
+    ]);
+    const latest = [...devices].sort((a, b) => b.lastOpened - a.lastOpened)[0];
+    await renderHistorySection(container, {
+      app: this.app,
+      hub: this.plugin.history,
+      bookFile,
+      toc: data.toc ?? [],
+      wpmSamples: data.readingStats?.wpmSamples ?? [],
+      locsCache,
+      latestCfi: latest?.location ?? null,
+      deviceId: getOrCreateDeviceId(this.app),
     });
   }
 

@@ -12,12 +12,14 @@ import {
   rememberHad,
 } from './book-marks-store';
 import { getOrCreateDeviceId } from './device-store';
+import { type HistoryOrbis, historyOrbisOf } from './finish-by';
 import { t } from './i18n';
 import { multiDeviceEnabled } from './multi-device';
 import {
   ensureFolder,
   ORBIS_FILE_VERSION,
   progressFilePath,
+  progressFilePathFor,
   progressFolderPath,
   progressFolderPathFor,
   readProgressJson,
@@ -690,6 +692,21 @@ export async function saveBookPreset(app: App, bookFile: TFile, preset: BookPres
 // another vault arrives with its answer, and one moved between folders keeps it), and it is a fact about the
 // book rather than about this device — unlike the Listen voice, which is deliberately device-local. The
 // shape and its defensive reading live in `record-config.ts`; this only knows the key.
+
+// ── Reading history's fields (per book) ───────────────────────────────────────
+//
+// The finish-by goal and the sessions removed from the book's history: about the book, not a device, so in the
+// `.orbis` file, where they work with no Library record. See docs/design/reading-history.md, The files.
+
+/** The book's finish-by goal and removed sessions, each missing until set. */
+export async function readHistoryOrbis(app: App, bookPath: string): Promise<HistoryOrbis> {
+  return historyOrbisOf(await readProgressJson(app, progressFilePathFor(bookPath)));
+}
+
+/** Change the book's reading history fields. A field set to `undefined` is taken out of the file. */
+export async function saveHistoryOrbis(app: App, bookFile: TFile, patch: Record<string, unknown>): Promise<void> {
+  await writeOrbisFile(app, bookFile, patch);
+}
 
 /** The book's own records decision, or null when it has never been asked (→ the global default applies). */
 export async function readBookRecords(app: App, bookFile: TFile): Promise<BookRecordConfig | null> {

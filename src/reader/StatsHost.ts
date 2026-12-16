@@ -1,3 +1,4 @@
+import type { HistoryOrbis } from '../finish-by';
 import type { TodayTotal } from '../history-hub';
 import type { PageDisplay, ProgressMode, ProgressStop } from '../settings';
 
@@ -65,6 +66,10 @@ export interface StatsHost {
   persistProgressMode(mode: ProgressStop): void;
   /** Today's time against the daily goal, or null while reading history is off or has no daily goal. */
   todayReading(): TodayTotal | null;
+  /** The book's finish-by goal, or null while reading history is off or the book has none. */
+  finishGoal(): HistoryOrbis | null;
+  /** The average minutes a day on this book over the last 7 days, across devices. */
+  recentBookMin(): number | null;
 
   // ── Callbacks ──
   /** Mirror the progress text into the focus-mode chip. */

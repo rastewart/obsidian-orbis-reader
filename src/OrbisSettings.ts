@@ -118,6 +118,7 @@ import {
   DISPLAY_STYLE_APPLIED,
   DisplayStyle,
   generateStyleId,
+  HISTORY_PROGRESS_MODES,
   IOrbisReaderPlugin,
   type LibraryCollection,
   type LibraryDashboard,
@@ -3730,13 +3731,14 @@ export class OrbisSettings extends PluginSettingTab {
               visible: () => deviceSetting('showProgressIndicator'),
             };
           }),
-          // Reading history's Today, after the six: shown only while history is on, the one time it can appear.
-          {
-            name: t(PROGRESS_MODE_GRID_LABELS.today.main),
-            desc: t(PROGRESS_MODE_GRID_LABELS.today.sub),
-            control: { type: 'toggle' as const, key: 'progressModes.today' },
+          // Reading history's Today and Finish by, after the six: shown only while history is on, the one time they
+          // can appear.
+          ...HISTORY_PROGRESS_MODES.map((id) => ({
+            name: t(PROGRESS_MODE_GRID_LABELS[id].main),
+            desc: t(PROGRESS_MODE_GRID_LABELS[id].sub),
+            control: { type: 'toggle' as const, key: `progressModes.${id}` },
             visible: () => deviceSetting('showProgressIndicator') && this.plugin.settings.historyEnabled === true,
-          },
+          })),
         ],
       },
     ];

@@ -1,0 +1,189 @@
+// A book's finish-by goal, without Obsidian: its fields in the book's `.orbis`, the minutes a day it needs, whether
+// the reader is on track, and the sessions removed from its history.
+//
+// Pure, so the numbers can be tested with made-up dates. `history-hub.ts` keeps each book's fields as read, and the
+// progress indicator, the `.orbis` view and the finish-by dialog use what this works out. See
+// docs/design/reading-history.md, Finish by and Removing a session.
+
+import { t } from './i18n';
+import { formatWordCount } from './reader/stats-math';
+import { shiftDate } from './reading-history';
+
+/** The contents entry a goal runs to the end of, by its `href`, with its label for showing. */
+export interface FinishAt {
+  href: string;
+  label: string;
+}
+
+/** Reading history's fields in a book's `.orbis`. Each is missing until it is set. */
+export interface HistoryOrbis {
+  /** The date to finish by, `YYYY-MM-DD`. */
+  finishBy?: string;
+  /** The contents entry the goal runs to the end of. Missing means the end of the book. */
+  finishAt?: FinishAt;
+  /** The date the end point was reached, while this goal stands. */
+  finishReached?: string;
+  /** Sessions the reader removed, as `deviceId@start`. */
+  historyRemoved?: string[];
+}
+
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Reading history's fields from a parsed `.orbis`. Anything of the wrong shape is left out. */
+export function historyOrbisOf(raw: Record<string, unknown>): HistoryOrbis {
+  const out: HistoryOrbis = {};
+  if (typeof raw.finishBy === 'string' && DATE_KEY.test(raw.finishBy)) out.finishBy = raw.finishBy;
+  const at = raw.finishAt;
+  if (isObject(at) && typeof at.href === 'string' && at.href) {
+    out.finishAt = { href: at.href, label: typeof at.label === 'string' ? at.label : '' };
+  }
+  if (typeof raw.finishReached === 'string' && DATE_KEY.test(raw.finishReached)) out.finishReached = raw.finishReached;
+  if (Array.isArray(raw.historyRemoved)) {
+    const keys = raw.historyRemoved.filter((k): k is string => typeof k === 'string' && k.includes('@'));
+    if (keys.length) out.historyRemoved = [...new Set(keys)];
+  }
+  return out;
+}
+
+/** Whether two sets of fields say the same thing. */
+export function sameHistoryOrbis(a: HistoryOrbis, b: HistoryOrbis): boolean {
+  const norm = (o: HistoryOrbis) =>
+    JSON.stringify([
+      o.finishBy ?? '',
+      o.finishAt?.href ?? '',
+      o.finishReached ?? '',
+      [...(o.historyRemoved ?? [])].sort(),
+    ]);
+  return norm(a) === norm(b);
+}
+
+/**
+ * The patch that sets a goal, or clears it with a null date. A new date or end point starts the goal again, so a
+ * goal reached before no longer counts as reached.
+ */
+export function finishGoalPatch(finishBy: string | null, finishAt: FinishAt | null): Record<string, unknown> {
+  return {
+    finishBy: finishBy ?? undefined,
+    finishAt: finishBy ? (finishAt ?? undefined) : undefined,
+    finishReached: undefined,
+  };
+}
+
+/** Days from one date to another, by the calendar: 0 for the same day. */
+export function daysBetween(from: string, to: string): number {
+  const [fy, fm, fd] = from.split('-').map(Number);
+  const [ty, tm, td] = to.split('-').map(Number);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+}
+
+/** Where a finish-by goal stands. */
+export type FinishState =
+  /** The end point was reached. */
+  | { kind: 'reached'; finishBy: string; on: string }
+  /** The date has passed with words left. */
+  | { kind: 'past'; finishBy: string; wordsLeft: number }
+  /** No pace yet, so no minutes a day. */
+  | { kind: 'gathering'; finishBy: string; wordsLeft: number }
+  /** The minutes a day it needs, and the average of the last 7 days to compare, when known. */
+  | {
+      kind: 'pace';
+      finishBy: string;
+      wordsLeft: number;
+      minPerDay: number;
+      daysLeft: number;
+      recentMin: number | null;
+    };
+
+/** What `finishState` works from. */
+interface FinishInput {
+  goal: HistoryOrbis;
+  today: string;
+  /** Words from the current position to the end point. */
+  wordsLeft: number;
+  /** The effective words a minute on this book, 0 until the pace is known. */
+  wpm: number;
+  /** The average minutes a day on this book over the last 7 days, or null where it isn't known. */
+  recentMin?: number | null;
+}
+
+/**
+ * Where the goal stands, or null when there is none. **Days left count today and the finish-by day.** The minutes a
+ * day are rounded up, so following them finishes on time, and are at least 1 while words are left.
+ */
+export function finishState(i: FinishInput): FinishState | null {
+  const finishBy = i.goal.finishBy;
+  if (!finishBy) return null;
+  if (i.goal.finishReached) return { kind: 'reached', finishBy, on: i.goal.finishReached };
+  const wordsLeft = Math.max(0, Math.round(i.wordsLeft));
+  const daysLeft = daysBetween(i.today, finishBy) + 1;
+  if (daysLeft < 1) return { kind: 'past', finishBy, wordsLeft };
+  if (!i.wpm) return { kind: 'gathering', finishBy, wordsLeft };
+  const minPerDay = wordsLeft > 0 ? Math.max(1, Math.ceil(wordsLeft / i.wpm / daysLeft)) : 0;
+  return { kind: 'pace', finishBy, wordsLeft, minPerDay, daysLeft, recentMin: i.recentMin ?? null };
+}
+
+/** On track: the last 7 days' average is at or above what the goal needs. Null while either isn't known. */
+export function onTrack(state: FinishState | null): boolean | null {
+  if (state?.kind !== 'pace' || state.recentMin === null) return null;
+  return state.recentMin >= state.minPerDay;
+}
+
+/** How many days the recent average covers. */
+const RECENT_DAYS = 7;
+
+/**
+ * The average minutes a day on a book over the last 7 days, today included, days without reading included. `secOn`
+ * gives the book's seconds on a date, reading and listening together.
+ */
+export function recentMinPerDay(secOn: (date: string) => number, today: string): number {
+  let sec = 0;
+  for (let i = 0; i < RECENT_DAYS; i++) sec += secOn(shiftDate(today, -i));
+  return sec / 60 / RECENT_DAYS;
+}
+
+/** A date as the goal shows it: `Jan 31`, with the year when it isn't this year. */
+export function finishDateLabel(date: string, today: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
+  if (String(y) !== today.slice(0, 4)) opts.year = 'numeric';
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
+}
+
+/** A row the `.orbis` view shows for a goal: a label, its value and a note after it. */
+interface FinishRow {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+/**
+ * The rows that say where a goal stands, below its date and end point. `wordsLeft` is null where it isn't known, and
+ * `samples` counts the pace samples so far, for **Gathering data…**. `shortDate` shows a date as the view does.
+ */
+export function finishRows(
+  state: FinishState,
+  wordsLeft: number | null,
+  samples: { n: number; min: number },
+  shortDate: (date: string) => string
+): FinishRow[] {
+  const label = t('history_section.state');
+  const rows: FinishRow[] = [];
+  if (state.kind === 'reached') return [{ label, value: t('history_section.reached', { date: shortDate(state.on) }) }];
+  if (state.kind === 'past') rows.push({ label, value: t('history_section.past') });
+  if (state.kind === 'gathering') {
+    const note = t('history_section.samples', { n: String(samples.n), min: String(samples.min) });
+    rows.push({ label, value: t('stats_tab.gathering_data'), note: samples.n < samples.min ? note : undefined });
+  }
+  if (state.kind === 'pace') {
+    rows.push({ label, value: t('history_section.min_a_day', { n: String(state.minPerDay) }) });
+    const track = onTrack(state);
+    if (track !== null) {
+      const value = t('history_section.recent_avg', { n: String(Math.round(state.recentMin ?? 0)) });
+      rows.push({ label: t(track ? 'history_section.on_track' : 'history_section.behind'), value });
+    }
+  }
+  if (wordsLeft !== null) rows.push({ label: t('history_section.words_left'), value: formatWordCount(wordsLeft) });
+  return rows;
+}

@@ -2012,8 +2012,13 @@ export default class OrbisReaderPlugin extends Plugin {
     // The keyboard ring on a labeled checkbox or radio row — see `label-focus-ring.ts`.
     installLabelFocusRing(this);
     // Reading history's totals, view and command, before any book opens and starts counting.
-    this.history = registerHistory(this, (date) =>
-      this.readerViews().reduce((n, v) => n + v.historyPendingSec(date), 0)
+    this.history = registerHistory(
+      this,
+      (date) => this.readerViews().reduce((n, v) => n + v.historyPendingSec(date), 0),
+      () => {
+        const view = this.getActiveView();
+        return view?.currentFile ? { file: view.currentFile, entries: view.bookTocFlat } : null;
+      }
     );
     this.registerView(VIEW_TYPE_ORBIS, (leaf: WorkspaceLeaf) => new OrbisReaderView(leaf, this));
     this.registerExtensions([...BOOK_EXTENSIONS], VIEW_TYPE_ORBIS);
@@ -2296,8 +2301,9 @@ export default class OrbisReaderPlugin extends Plugin {
   }
 
   /**
-   * Start or stop reading history in every open book, after its switch changes here, on another device or outside
-   * Obsidian. Turned on, this device's rollup is checked and built again if it can't be trusted. Nothing is deleted.
+   * Start or stop reading history in every open book and reading data, after its switch changes here, on another
+   * device or outside Obsidian. Turned on, this device's rollup is checked and built again if it can't be trusted.
+   * Nothing is deleted.
    */
   applyHistoryEnabled(): void {
     const on = this.settings.historyEnabled === true;
@@ -2305,6 +2311,10 @@ export default class OrbisReaderPlugin extends Plugin {
       if (leaf.view instanceof OrbisReaderView) leaf.view.applyHistoryEnabled(on);
     }
     applyHistorySwitch(this);
+    // The reading data shows its Reading history section only while the switch is on.
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_DATA)) {
+      if (leaf.view instanceof OrbisDataView) leaf.view.redraw();
+    }
     if (on) void this.checkHistoryRollup();
   }
 
