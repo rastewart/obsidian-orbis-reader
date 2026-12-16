@@ -101,10 +101,14 @@ export function defaultWidgetCollection(collections: readonly LibraryCollection[
  * `summary` counts groups rather than showing them, so it applies to any species that can be grouped — which
  * both can, through one arranger. `pick`, `continue` and `recordings` remain title-only because the questions
  * themselves are about books.
+ *
+ * `history` is reading history's panel, offered only while `historyOn` says reading history is on. It draws from no
+ * collection, so it is listed with the title kinds, where a new widget starts.
  */
-export function widgetKindsFor(species: NoteSpecies): WidgetKind[] {
+export function widgetKindsFor(species: NoteSpecies, historyOn = false): WidgetKind[] {
   if (species === 'reading_record') return ['records', 'recent', 'search', 'summary'];
-  return ['titles', 'search', 'continue', 'recent', 'recordings', 'pick', 'summary'];
+  const kinds: WidgetKind[] = ['titles', 'search', 'continue', 'recent', 'recordings', 'pick', 'summary'];
+  return historyOn ? [...kinds, 'history'] : kinds;
 }
 
 /**

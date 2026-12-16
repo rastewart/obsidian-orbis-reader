@@ -2316,6 +2316,7 @@ const en = {
   'library_page.widget_kind_recent': 'Recently added',
   'library_page.widget_kind_pick': 'Random title',
   'library_page.widget_kind_summary': 'Summary',
+  'library_page.widget_kind_history': 'Reading history',
   'library_page.widget_kind_search': 'Search',
   // The sentence behind each short name, where there is room for one.
   'library_page.widget_hint_titles': 'Every title in this collection, arranged the way the collection says.',
@@ -2336,6 +2337,10 @@ const en = {
   'library_page.widget_requires_file': 'Only titles with a book file',
   'library_page.widget_hint_summary':
     'Counts the collection by its grouping — one row per value, tapped to see what is in it. Set the grouping on the collection.',
+  'library_page.widget_hint_history':
+    'Today against your daily goal, your streak, the last 30 days and the books you read recently. Shown while reading history is on.',
+  'library_page.widget_history_nothing_here':
+    'Reading history shows the same panel wherever it is, so there is nothing to set here.',
   'library_page.widget_collection_desc': 'Which titles this widget draws from.',
   'library_page.widget_order': 'Order',
   'library_page.widget_order_desc': 'How results are sorted.',

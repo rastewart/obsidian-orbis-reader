@@ -280,6 +280,12 @@ describe('widgetKindsFor / widgetViewsFor', () => {
     expect(widgetKindsFor('title')).toContain('summary');
   });
 
+  it('offers reading history with the title kinds, only while it is on', () => {
+    expect(widgetKindsFor('title')).not.toContain('history');
+    expect(widgetKindsFor('title', true)).toContain('history');
+    expect(widgetKindsFor('reading_record', true)).not.toContain('history');
+  });
+
   it('leaves the title kinds alone', () => {
     const kinds = widgetKindsFor('title');
     expect(kinds).toContain('continue');

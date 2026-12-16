@@ -16,6 +16,8 @@ import { openBookDataFile } from './book-data-file';
 import { isBookExtension } from './book-formats';
 import { openCatalogReview } from './CatalogModal';
 import { deviceSetting, setDeviceSetting } from './device-settings';
+import { openHistoryBook } from './HistoryView';
+import { livePanel } from './history-panel';
 import { t } from './i18n';
 import {
   arrangeRecords,
@@ -240,6 +242,8 @@ export class LibraryView extends ItemView {
   private readonly tableSort = new Map<string, { key: string; desc: boolean }>();
   /** The title notes this paint parsed, so nothing walks the vault twice for them. Null before the first paint. */
   private paintedTitles: LibraryRecord[] | null = null;
+  /** The reading history panels on the page, each with the way to redraw it when the totals move. */
+  private historyPanels: ((force?: boolean) => void)[] = [];
   /** A catalog run is in flight; a second must not start beside it and write the same paths. */
   private cataloging = false;
   private cancelCataloging = false;
@@ -279,6 +283,8 @@ export class LibraryView extends ItemView {
     );
     this.registerEvent(this.app.vault.on('delete', () => this.queueRepaint()));
     this.registerEvent(this.app.vault.on('rename', () => this.queueRepaint()));
+    // A reading history widget follows the totals as they move, without the rest of the page.
+    this.register(this.plugin.history.onChange(() => this.historyPanels.forEach((refresh) => refresh())));
     this.render();
   }
 
@@ -447,6 +453,7 @@ export class LibraryView extends ItemView {
   }
 
   private paintPage(contentEl: HTMLElement): void {
+    this.historyPanels = [];
     const collections = this.plugin.settings.libraryCollections;
     // **One walk of the vault per paint, both species.** The candidates, the titles and the reading records all come
     // from the same pass — see `libraryNotes`.
@@ -499,6 +506,10 @@ export class LibraryView extends ItemView {
 
   /** One widget on the dashboard: its heading, its titles, and a way to see the rest when it holds more. */
   private renderWidget(parent: HTMLElement, widget: DashboardWidget, catalog: Catalog): void {
+    if (widget.kind === 'history') {
+      this.renderHistoryWidget(parent, widget);
+      return;
+    }
     // **Which species a widget draws is its collection's, not a field of its own.** One source of truth, so a
     // widget repointed at the other species cannot be left claiming to draw something it no longer does.
     if (this.speciesOf(widget) === 'reading_record') {
@@ -552,6 +563,26 @@ export class LibraryView extends ItemView {
       fields: widget.fields,
       widgetId: widget.id,
     });
+  }
+
+  /**
+   * Reading history: the panel the reading history view shows, under the widget's heading. It draws from no
+   * collection, and nothing while reading history is off, so turning the switch off leaves no empty heading behind.
+   */
+  private renderHistoryWidget(parent: HTMLElement, widget: DashboardWidget): void {
+    if (this.plugin.settings.historyEnabled !== true) return;
+    const plugin = this.plugin;
+    const section = parent.createDiv({ cls: 'orbis-library-collection' });
+    section.createDiv({ cls: 'orbis-library-collection-name', text: this.labelFor(widget) });
+    const refresh = livePanel(section.createDiv({ cls: 'orbis-history-panel' }), {
+      hub: plugin.history,
+      get goals() {
+        return plugin.settings.historyGoals;
+      },
+      openBook: (path: string) => void openHistoryBook(this.app, path),
+    });
+    refresh(true);
+    this.historyPanels.push(refresh);
   }
 
   /**

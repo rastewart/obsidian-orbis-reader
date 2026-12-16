@@ -49,7 +49,7 @@ export function row(el: HTMLElement, label: string, value: string, note?: string
  * A key for what the panel would show now, so a repaint that would change nothing is skipped. Today moves by the
  * minute, not the second.
  */
-export function panelKey(host: PanelHost, now = Date.now()): string {
+function panelKey(host: PanelHost, now = Date.now()): string {
   const today = host.hub.today(now);
   const days = host.hub.days(now);
   const recent = host.hub.books().slice(0, RECENT_BOOKS);
@@ -69,8 +69,26 @@ export function panelKey(host: PanelHost, now = Date.now()): string {
   ]);
 }
 
+/**
+ * A panel that draws itself again when what it shows has changed, for the reading history view and the Library's
+ * widget. Returns the way to redraw it: `force` draws it whatever the key says. The keyboard stays on the book it was
+ * on, since the buttons are drawn new each time.
+ */
+export function livePanel(el: HTMLElement, host: PanelHost): (force?: boolean) => void {
+  let shown = '';
+  return (force = false) => {
+    const key = panelKey(host);
+    if (!force && key === shown) return;
+    shown = key;
+    const active = el.ownerDocument.activeElement;
+    const focusKey = active?.instanceOf(HTMLElement) && el.contains(active) ? active.dataset.orbisFocus : undefined;
+    renderHistoryPanel(el, host);
+    if (focusKey) el.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  };
+}
+
 /** Draw the panel into `el`, which it empties first. */
-export function renderHistoryPanel(el: HTMLElement, host: PanelHost, now = Date.now()): void {
+function renderHistoryPanel(el: HTMLElement, host: PanelHost, now = Date.now()): void {
   el.empty();
   const date = localDate(now);
   const days = host.hub.days(now);

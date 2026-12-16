@@ -2301,8 +2301,8 @@ export default class OrbisReaderPlugin extends Plugin {
   }
 
   /**
-   * Start or stop reading history in every open book and reading data, after its switch changes here, on another
-   * device or outside Obsidian. Turned on, this device's rollup is checked and built again if it can't be trusted.
+   * Start or stop reading history in every open book, reading data and Library, after its switch changes here, on
+   * another device or outside Obsidian. Turned on, this device's rollup is checked and built again if it can't be trusted.
    * Nothing is deleted.
    */
   applyHistoryEnabled(): void {
@@ -2311,10 +2311,11 @@ export default class OrbisReaderPlugin extends Plugin {
       if (leaf.view instanceof OrbisReaderView) leaf.view.applyHistoryEnabled(on);
     }
     applyHistorySwitch(this);
-    // The reading data shows its Reading history section only while the switch is on.
+    // The reading data shows its Reading history section, and the Library its widget, only while the switch is on.
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_DATA)) {
       if (leaf.view instanceof OrbisDataView) leaf.view.redraw();
     }
+    refreshLibraryViews(this);
     if (on) void this.checkHistoryRollup();
   }
 

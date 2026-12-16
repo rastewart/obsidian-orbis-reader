@@ -447,6 +447,62 @@ async function jsonWhen(path: string, test: string, timeoutMs: number): Promise<
   }
 }
 
+/**
+ * Adds a reading history widget to the front of every dashboard, or takes it out again, and repaints the Library.
+ * Only in memory: the next settings save writes it, and taking it out saves again.
+ */
+async function historyWidget(on: boolean): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        plugins: {
+          plugins: Record<
+            string,
+            { settings: { libraryDashboards: { widgets: { id: string }[] }[] }; saveSettings(): Promise<void> }
+          >;
+        };
+        workspace: { getLeavesOfType(t: string): { view: { refresh?: () => void } }[] };
+      };
+    }
+  ).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  for (const dashboard of plugin.settings.libraryDashboards) {
+    dashboard.widgets = dashboard.widgets.filter((w) => w.id !== 'e2e-history');
+    if (on) {
+      const widget = {
+        id: 'e2e-history',
+        kind: 'history',
+        collection: 'collection-all-titles',
+        view: 'list',
+        enabled: true,
+      };
+      dashboard.widgets.unshift(widget);
+    }
+  }
+  if (!on) await plugin.saveSettings();
+  for (const leaf of app.workspace.getLeavesOfType('orbis-library')) leaf.view.refresh?.();
+}
+
+/**
+ * The Library's reading history panel: its text once it shows `want`, or what it shows when the time is up, and
+ * whether it is the same element as when `mark` was first called, so a change drawn without repainting the page
+ * can be told from one that repainted it.
+ */
+async function libraryHistory(want: string, timeoutMs: number): Promise<{ text: string; same: boolean } | null> {
+  const started = Date.now();
+  for (;;) {
+    const panel = document.querySelector<HTMLElement>('.orbis-library .orbis-history-panel');
+    const text = panel?.closest('.orbis-library-collection')?.textContent ?? '';
+    if ((panel && text.includes(want)) || Date.now() - started > timeoutMs) {
+      if (!panel) return null;
+      const same = panel.dataset.e2eMark === 'seen';
+      panel.dataset.e2eMark = 'seen';
+      return { text, same };
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 
@@ -666,6 +722,45 @@ export const historyTests: E2eTest[] = [
         await page.run(closeEveryTab);
         await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'the Library shows a reading history widget while reading history is on, and keeps it current',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      const setupWas = await page.run(pluginSettingNow, 'librarySetupDone');
+      await page.run(setPluginSetting, 'librarySetupDone', true);
+      await page.run(setPluginSetting, 'libraryEnabled', true);
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 600);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(historyWidget, true);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-the-library'), 'the Library did not open');
+        const first = await page.run(libraryHistory, 'Café sample', 10_000);
+        expect(first !== null, 'the Library has no reading history widget');
+        expect(first?.text.startsWith('Reading history') === true, `the widget's heading: ${first?.text}`);
+        expect(first?.text.includes('10 min') === true, `the widget does not show 10 minutes: ${first?.text}`);
+
+        // More reading synced in: the widget follows, without the page being drawn again.
+        await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 900);
+        const next = await page.run(libraryHistory, '15 min', 10_000);
+        expect(next?.text.includes('15 min') === true, `the widget did not follow the totals: ${next?.text}`);
+        expect(next?.same === true, 'the Library was drawn again for a change in the totals');
+
+        // Off, and the widget goes with nothing in its place.
+        await page.run(setHistoryEnabled, false);
+        await sleep(1500);
+        expect((await page.run(libraryHistory, '', 0)) === null, 'the widget is still there with reading history off');
+      } finally {
+        await page.run(historyWidget, false);
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(setPluginSetting, 'librarySetupDone', setupWas);
         await page.run(clearHistory, STEM);
       }
     },

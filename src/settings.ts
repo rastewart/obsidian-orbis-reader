@@ -541,7 +541,16 @@ export type LibraryViewType = 'list' | 'covers' | 'table';
  * kind that meant "titles here, records there depending on the collection" would be a name that lies about half the
  * dashboards it appears on. Which kinds a collection can offer is `widgetKindsFor`.
  */
-export type WidgetKind = 'titles' | 'records' | 'continue' | 'recordings' | 'pick' | 'recent' | 'search' | 'summary';
+export type WidgetKind =
+  | 'titles'
+  | 'records'
+  | 'continue'
+  | 'recordings'
+  | 'pick'
+  | 'recent'
+  | 'search'
+  | 'summary'
+  | 'history';
 
 /** How a summary widget ends its list: with nothing, with the rows added up, or with the collection's own size. */
 export type SummaryTotals = 'off' | 'sum' | 'collection';

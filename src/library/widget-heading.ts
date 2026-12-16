@@ -21,6 +21,7 @@ function kindLabels(): Record<string, string> {
     pick: t('library.pick'),
     search: t('library.search'),
     summary: t('library.summary'),
+    history: t('history.view_title'),
   };
 }
 
@@ -47,7 +48,8 @@ export function widgetHeading(
       return t('library.summary_label', { collection: collection.name, field: named ? t(named) : groupBy });
     }
   }
-  if (widget.label?.trim() || widget.kind === 'titles' || widget.kind === 'records') return base;
+  // Reading history draws from no collection, so it is never scoped to one.
+  if (widget.label?.trim() || ['titles', 'records', 'history'].includes(widget.kind)) return base;
   if (!collection || collection.id === SYSTEM_COLLECTION_ID) return base;
   return t('library.widget_scoped', { label: base, collection: collection.name });
 }

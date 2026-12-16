@@ -59,6 +59,8 @@ const KIND_LABELS: Array<{ kind: WidgetKind; label: TranslationKey; hint: Transl
   { kind: 'recordings', label: 'library_page.widget_kind_recordings', hint: 'library_page.widget_hint_recordings' },
   { kind: 'pick', label: 'library_page.widget_kind_pick', hint: 'library_page.widget_hint_pick' },
   { kind: 'summary', label: 'library_page.widget_kind_summary', hint: 'library_page.widget_hint_summary' },
+  // Reading history's panel, offered only while reading history is on — see `widgetKindsFor`.
+  { kind: 'history', label: 'library_page.widget_kind_history', hint: 'library_page.widget_hint_history' },
 ];
 
 /** A copy of `list` with the item at `from` moved to `to` — the ordering every reorderable list here does. */
@@ -93,6 +95,8 @@ const VIEW_LABELS: Record<LibraryViewType, TranslationKey> = {
  * number leaves you guessing whether it counts titles, columns or something else entirely.
  */
 function describeWidget(widget: DashboardWidget): string {
+  // Reading history has no titles and no view: what it is, is all there is to say.
+  if (widget.kind === 'history') return t('library_page.widget_kind_history');
   const parts = [
     widget.count === undefined
       ? t('library_page.widget_titles_all')
@@ -154,7 +158,9 @@ class WidgetModal extends OrbisModal {
     app: App,
     private readonly existing: DashboardWidget | null,
     private readonly collections: LibraryCollection[],
-    private readonly onConfirm: (values: Omit<DashboardWidget, 'id' | 'system'>) => void
+    private readonly onConfirm: (values: Omit<DashboardWidget, 'id' | 'system'>) => void,
+    /** Whether reading history is on, which is when its widget is offered. */
+    private readonly historyOn = false
   ) {
     // Full screen on a phone, like the dashboard and collection editors it sits between: a kind, its hint, a
     // collection, a heading, a view, a count and an expanded view do not fit in a capped dialog, where the action
@@ -403,6 +409,14 @@ class WidgetModal extends OrbisModal {
     );
   }
 
+  /**
+   * The kinds the chosen collection can answer. Reading history is among them while it is on, and for a widget that is
+   * one already, so opening it with reading history off does not quietly turn it into another kind.
+   */
+  private offeredKinds(): WidgetKind[] {
+    return widgetKindsFor(this.species(), this.historyOn || this.existing?.kind === 'history');
+  }
+
   /** Which species this widget draws — the species of the collection it points at, and nothing stored of its own. */
   private species(): NoteSpecies {
     const collection = this.collections.find((c) => c.id === this.collection);
@@ -419,7 +433,7 @@ class WidgetModal extends OrbisModal {
    */
   private coerceToSpecies(): void {
     const species = this.species();
-    const kinds = widgetKindsFor(species);
+    const kinds = this.offeredKinds();
     if (!kinds.includes(this.kind)) this.kind = defaultKindFor(species);
     const views = widgetViewsFor(species);
     if (!views.includes(this.view)) this.view = views[0];
@@ -443,6 +457,11 @@ class WidgetModal extends OrbisModal {
     // Every path out of here goes through the freeze, including the early returns below — a tab that came back live
     // would be an editable page inside a dialog that says nothing can be changed.
     const frozen = () => this.readOnly && freezeControls(parent);
+    // Reading history draws no titles, so it has no fields to show and no view to choose.
+    if (this.kind === 'history' && this.tab !== 'general') {
+      parent.createDiv({ cls: 'orbis-rules-hint', text: t('library_page.widget_history_nothing_here') });
+      return;
+    }
     if (this.tab === 'fields') {
       this.renderFieldsTab(parent);
       frozen();
@@ -517,7 +536,9 @@ class WidgetModal extends OrbisModal {
     // labeled for one collection and pointed at another.
     // **Every kind draws from a collection**, not only the one that shows a collection outright: it is what makes
     // "search, but only this shelf" and "what I am part-way through, in this shelf" expressible at all.
-    if (this.collections.length === 0) {
+    if (this.kind === 'history') {
+      // Reading history draws from no collection: the row would ask a question whose answer changes nothing.
+    } else if (this.collections.length === 0) {
       parent.createDiv({ cls: 'orbis-rules-hint', text: t('library_page.widget_no_collections') });
     } else {
       new Setting(parent)
@@ -557,7 +578,7 @@ class WidgetModal extends OrbisModal {
       dd.selectEl.dataset.orbisFocus = 'kind';
       // Only the kinds this species can answer: "what am I part-way through" is a question about books, and a
       // dropdown offering it over a collection of highlights would be offering an empty widget.
-      const offered = widgetKindsFor(this.species());
+      const offered = this.offeredKinds();
       // A widget whose stored kind this species cannot answer — a hand-edited `data.json`, a collection that
       // changed species out from under it — is corrected here rather than left showing the first option while
       // holding another: what the dialog shows has to be what Save writes.
@@ -648,10 +669,12 @@ class WidgetModal extends OrbisModal {
  * A provided dashboard is drawn the same way and frozen: its widgets are the worked examples of every setting the
  * editor offers, and it is rebuilt from code on every load, so a change here would last until the next start.
  */
-export interface DashboardBodySpec {
+interface DashboardBodySpec {
   app: App;
   dashboard: LibraryDashboard;
   collections: LibraryCollection[];
+  /** Whether reading history is on, which is when its widget is offered. */
+  historyOn?: boolean;
   newId: () => string;
   /** Persist, and repaint any open Library. Called after every change made in here. */
   save: () => void;
@@ -764,7 +787,8 @@ function paintDashboardBody(parent: HTMLElement, spec: DashboardBodySpec, repain
         if (widget && at >= 0) dashboard.widgets[at] = { ...widget, ...values };
         else dashboard.widgets.push({ id: spec.newId(), ...values });
         after();
-      }
+      },
+      spec.historyOn === true
     ).open();
   };
 

@@ -807,6 +807,13 @@ own `added` date; `pick` suggests one title nobody has decided about — see
 those are derived from what sits beside the book on disk — location files, an audio folder — so no filter over
 frontmatter could express them.
 
+**`history` is reading history's panel**, added 2026-12-16: today against the daily goal, the streak, the last 30
+days and the books read recently, the same panel as the reading history view. It draws from no collection, so the
+editor hides the collection row and has nothing to set on its other two tabs, and its heading is never scoped to a
+collection. It's offered only while reading history is on, and draws nothing while it's off, so turning the switch
+off leaves no empty heading. It follows the totals as they move without the rest of the page being drawn again. See
+[Reading history](reading-history.md#where-it-shows).
+
 #### What a pick suggests
 
 Two rows on the widget, and the split between them is the split the library draws everywhere: **a reading status is

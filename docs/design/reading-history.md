@@ -600,8 +600,10 @@ Reading is not a chore, and a goal missed is not a failure.
    - A year calendar, a square a day shaded by minutes, for this year or any earlier one.
    - A year in review for any year: time, days read, books finished, chapters, words, the longest streak, the best
      week and the most-read book.
-4. **The Library widget**, for people who use both. A new widget kind showing the same panel as the history view. It's
-   offered only while both switches are on.
+4. **The Library widget**, for people who use both. A widget kind, **Reading history**, showing the same panel as the
+   history view. It's offered only while both switches are on, and draws nothing while reading history is off, so a
+   dashboard keeps it through the switch going off and on. It draws from no collection, and follows the totals as
+   they move without the rest of the Library being drawn again. See [Library](library.md).
 
 ### Setting goals
 
@@ -662,7 +664,8 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
-- `src/history-panel.ts`. The panel, shared by the history view and, later, the Library widget.
+- `src/history-panel.ts`. The panel, shared by the history view and the Library widget, which each redraw it only when
+  what it shows has changed (`livePanel`).
 - `src/HistoryView.ts`. The history view.
 - `src/history-setup.ts`. Registers the hub, the view and the commands, and opens the finish-by dialog.
 - `src/finish-by.ts`. Pure: the book's fields in its `.orbis`, the minutes a day, on track and behind, and the rows

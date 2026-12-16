@@ -5,7 +5,7 @@
 
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import type { HistoryHub } from './history-hub';
-import { panelKey, renderHistoryPanel } from './history-panel';
+import { livePanel } from './history-panel';
 import { t } from './i18n';
 import { openBookForReading } from './OrbisReaderView';
 import type { GoalEntry } from './reading-history';
@@ -18,8 +18,7 @@ interface HistoryViewPlugin {
 }
 
 export class HistoryView extends ItemView {
-  private body: HTMLElement | null = null;
-  private shownKey = '';
+  private refreshPanel: ((force?: boolean) => void) | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -42,36 +41,29 @@ export class HistoryView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.contentEl.empty();
-    this.body = this.contentEl.createDiv({ cls: 'orbis-history-panel' });
-    this.register(this.plugin.history.onChange(() => this.refresh()));
+    const plugin = this.plugin;
+    this.refreshPanel = livePanel(this.contentEl.createDiv({ cls: 'orbis-history-panel' }), {
+      hub: plugin.history,
+      // A getter, since the settings object is replaced when they load again.
+      get goals() {
+        return plugin.settings.historyGoals;
+      },
+      openBook: (path: string) => void openHistoryBook(this.app, path),
+    });
+    this.register(plugin.history.onChange(() => this.refresh()));
     this.refresh(true);
   }
 
-  /**
-   * Draw the panel again if what it shows has changed. The keyboard stays on the book it was on, since the buttons
-   * are drawn new each time.
-   */
+  /** Draw the panel again if what it shows has changed. */
   refresh(force = false): void {
-    const body = this.body;
-    if (!body) return;
-    const host = {
-      hub: this.plugin.history,
-      goals: this.plugin.settings.historyGoals,
-      openBook: (path: string) => void this.openBook(path),
-    };
-    const key = panelKey(host);
-    if (!force && key === this.shownKey) return;
-    this.shownKey = key;
-    const active = body.ownerDocument.activeElement;
-    const focusKey = active?.instanceOf(HTMLElement) && body.contains(active) ? active.dataset.orbisFocus : undefined;
-    renderHistoryPanel(body, host);
-    if (focusKey) body.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(focusKey)}"]`)?.focus();
+    this.refreshPanel?.(force);
   }
+}
 
-  private async openBook(path: string): Promise<void> {
-    const file = this.app.vault.getAbstractFileByPath(path);
-    if (file instanceof TFile) await openBookForReading(this.app, file);
-  }
+/** Open a book from the panel's recent list. */
+export async function openHistoryBook(app: import('obsidian').App, path: string): Promise<void> {
+  const file = app.vault.getAbstractFileByPath(path);
+  if (file instanceof TFile) await openBookForReading(app, file);
 }
 
 /** Open the reading history view, or bring the open one forward. */

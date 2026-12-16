@@ -32,6 +32,10 @@ describe('widgetHeading', () => {
     expect(widgetHeading(widget('search', { collection: SYSTEM_COLLECTION_ID }), [all])).toBe('Search');
   });
 
+  it('names reading history by its kind alone, since it draws from no collection', () => {
+    expect(widgetHeading(widget('history'), [fixtures])).toBe('Reading history');
+  });
+
   it("lets the widget's own heading win", () => {
     expect(widgetHeading(widget('summary', { label: ' Shelf ' }), [fixtures])).toBe('Shelf');
   });

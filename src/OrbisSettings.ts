@@ -3162,6 +3162,7 @@ export class OrbisSettings extends PluginSettingTab {
                 app: this.app,
                 dashboard,
                 collections: this.plugin.settings.libraryCollections,
+                historyOn: this.plugin.settings.historyEnabled === true,
                 newId: () => `widget-${generateStyleId()}`,
                 // Saved without redrawing the page: this body is ON the page, so a redraw would take the control
                 // being used out from under the reader. The two lines a change can affect are repainted by hand.
