@@ -27,6 +27,7 @@ interface OpenSession {
   listenMs: number;
   words: number;
   locs: Set<number>;
+  chapters: Set<string>;
 }
 
 /** The page on screen, and how long it has been seen. */
@@ -157,6 +158,11 @@ export class HistoryRecorder {
     }
   }
 
+  /** A chapter counted as read: it goes in the session at `now`, starting one if there is none. */
+  chapterRead(now: number, href: string): void {
+    this.sessionAt(localDate(now), now).chapters.add(href);
+  }
+
   /** Stop counting, as the book closes or the switch goes off: the time so far and the page on screen count. */
   stop(now: number, playingNow: boolean): void {
     if (this.lastTick === null) return;
@@ -218,6 +224,7 @@ export class HistoryRecorder {
       listenMs: 0,
       words: 0,
       locs: new Set(),
+      chapters: new Set(),
     };
     this.open = next;
     return next;
@@ -238,7 +245,7 @@ export class HistoryRecorder {
   }
 }
 
-const hasAnything = (s: OpenSession): boolean => s.readMs + s.listenMs > 0 || s.locs.size > 0;
+const hasAnything = (s: OpenSession): boolean => s.readMs + s.listenMs > 0 || s.locs.size > 0 || s.chapters.size > 0;
 
 function toWrite(s: OpenSession): SessionWrite {
   return {
@@ -252,7 +259,7 @@ function toWrite(s: OpenSession): SessionWrite {
       listenSec: Math.round(s.listenMs / 1000),
       words: Math.round(s.words),
       locs: [...s.locs].sort((a, b) => a - b),
-      chapters: [],
+      chapters: [...s.chapters],
     },
   };
 }

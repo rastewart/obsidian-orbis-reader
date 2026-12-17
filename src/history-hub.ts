@@ -355,6 +355,8 @@ function goalMetText(path: GoalPath, total: number, date: string): string {
       return t('history.goal_met_year', { time, year: date.slice(0, 4) });
     case 'days.week':
       return t('history.goal_met_days_week', { n: String(total) });
+    case 'chapters.day':
+      return t('history.chapters_met_day', { n: String(total) });
     case 'listening.day':
       return t('history.listen_met_day', { time });
     case 'listening.week':

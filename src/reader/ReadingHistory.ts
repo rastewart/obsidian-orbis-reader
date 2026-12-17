@@ -1,12 +1,23 @@
 // The open book's reading history: the clock, the input it listens for, the pages it counts, and its writes.
 //
 // The counting is `HistoryRecorder`, which has no clock or DOM of its own; this feeds it from the view and writes what
-// it hands back through `history-store.ts`. Nothing runs while the switch is off. See docs/design/reading-history.md.
+// it hands back through `history-store.ts`. Chapters read are counted here, by `chapters-read.ts`'s rule, from every
+// device's history of the book. Nothing runs while the switch is off. See docs/design/reading-history.md.
 
 import { collapse } from 'foliate-js/epubcfi.js';
 import { Platform, type TFile } from 'obsidian';
+import {
+  addLocs,
+  type ChapterLog,
+  type ChapterSpan,
+  type ChapterTocItem,
+  chapterDone,
+  chapterLog,
+  chapterLogSince,
+  chapterSpans,
+} from '../chapters-read';
 import { HistoryRecorder } from '../history-recorder';
-import { readOwnHistory, saveHistorySessions } from '../history-store';
+import { readBookHistories, readOwnHistory, saveHistorySessions } from '../history-store';
 import { localDate, locsOn, type PageLoc, type Rollup, TICK_MS } from '../reading-history';
 import type { ReaderContext } from './ReaderContext';
 
@@ -34,6 +45,12 @@ interface ReadingHistoryHost {
   locWords(loc: number): number;
   /** The words between two positions in the book, 0 to 1. */
   wordsBetween(from: number, to: number): number;
+  /** The book's contents. */
+  tocItems(): readonly ChapterTocItem[];
+  /** The location a contents entry starts in, or null until the location index is up. */
+  chapterStartLoc(href: string): number | null;
+  /** The sessions the reader removed from the book, as `deviceId@start`. */
+  removedSessions(): readonly string[];
   /** Time was counted: the totals across books have moved. */
   counted(): void;
   /** A write finished, with this device's rollup as it now stands. */
@@ -52,6 +69,10 @@ export class ReadingHistory {
   private writing: Promise<void> = Promise.resolve();
   /** Seconds taken from the recorder for writes not yet finished, by date, so the totals don't dip while they run. */
   private inFlight = new Map<string, number>();
+  /** Every device's locations and chapters counted in the last 7 days, for the chapter rule. */
+  private log: ChapterLog = { locs: new Map(), counted: new Map() };
+  /** The book's chapters, once worked out. None is worked out again, as the location index may not be up yet. */
+  private spans: ChapterSpan[] = [];
   /** Undo every listener this book added. */
   private unlisten: (() => void)[] = [];
   private readonly onInput = () => this.recorder?.input(Date.now());
@@ -67,8 +88,13 @@ export class ReadingHistory {
     if (!this.host.enabled() || this.recorder) return;
     this.file = file;
     const recorder = new HistoryRecorder(this.host.cutoffSec());
-    recorder.onRead = (locs) => this.host.read(locs);
+    recorder.onRead = (locs) => {
+      this.chaptersRead(locs);
+      this.host.read(locs);
+    };
     this.recorder = recorder;
+    this.log = { locs: new Map(), counted: new Map() };
+    this.spans = [];
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());
     this.listen();
@@ -76,9 +102,55 @@ export class ReadingHistory {
     const win = this.host.rootEl().ownerDocument.defaultView ?? window;
     this.timer = win.setInterval(() => this.tick(), TICK_MS);
     this.ctx.debug(`history: counting ${file.path}, cut-off ${this.host.cutoffSec()} s`, 'history');
-    // The locations already counted today, so a reload does not count them again.
-    const held = await readOwnHistory(this.ctx.app, file.path).catch(() => null);
-    if (this.recorder === recorder) recorder.seedLocs(localDate(now), locsOn(held, localDate(now)));
+    // The locations already counted today, so a reload does not count them again, and every device's last 7 days.
+    const [held, all] = await Promise.all([
+      readOwnHistory(this.ctx.app, file.path).catch(() => null),
+      readBookHistories(this.ctx.app, file.path).catch(() => []),
+    ]);
+    if (this.recorder !== recorder) return;
+    recorder.seedLocs(localDate(now), locsOn(held, localDate(now)));
+    this.seedLog(chapterLog(all, this.host.removedSessions(), chapterLogSince(localDate(now))));
+  }
+
+  /** The book's chapters, from its contents and the location index. Empty until the index is up. */
+  chapters(): ChapterSpan[] {
+    if (this.spans.length) return this.spans;
+    const total = this.ctx.lastLocation?.total ?? 0;
+    const start = (href: string) => this.host.chapterStartLoc(href);
+    this.spans = chapterSpans(this.host.tocItems(), start, total, (l) => this.host.locWords(l));
+    return this.spans;
+  }
+
+  /** What the files held, added to what has counted since the book opened. */
+  private seedLog(read: ChapterLog): void {
+    for (const [date, locs] of read.locs) addLocs(this.log, date, locs);
+    for (const [href, date] of read.counted) {
+      if ((this.log.counted.get(href) ?? '') < date) this.log.counted.set(href, date);
+    }
+  }
+
+  /**
+   * A page was read long enough: each chapter whose last location is on it counts, if enough of it was read in the
+   * last 7 days and it didn't count in them. One that counts is written now, so its goal can be met at once.
+   */
+  private chaptersRead(locs: number[]): void {
+    const recorder = this.recorder;
+    if (!recorder || !locs.length) return;
+    const now = Date.now();
+    const today = localDate(now);
+    addLocs(this.log, today, locs);
+    const onPage = new Set(locs);
+    let counted = 0;
+    for (const span of this.chapters()) {
+      if (!onPage.has(span.last) || !chapterDone(span, this.log, today, (l) => this.host.locWords(l))) continue;
+      recorder.chapterRead(now, span.href);
+      this.log.counted.set(span.href, today);
+      counted++;
+    }
+    if (counted) {
+      this.ctx.debug(`history: ${counted} chapter(s) read`, 'history');
+      void this.write();
+    }
   }
 
   /** Stop counting and write what is left, as the book closes or the switch goes off. */

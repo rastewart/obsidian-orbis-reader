@@ -71,9 +71,9 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## More goals
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Goals** has **Minutes a day**, **Minutes a week**, **Minutes a month**, **Minutes a year**, **Days read a week**, **First day of the week** and **Notice when a goal is met**. **Listening goals** has **Listening a day** to **Listening a year**. **Minutes a week** offers **30 minutes** to **14 hours**, with **1 h 30 min** among them.
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Goals** has **Minutes a day**, **Minutes a week**, **Minutes a month**, **Minutes a year**, **Days read a week**, **Chapters a day**, **First day of the week** and **Notice when a goal is met**. **Listening goals** has **Listening a day** to **Listening a year**. **Minutes a week** offers **30 minutes** to **14 hours**, with **1 h 30 min** among them.
 
-- [ ] `once` **Daily streak** shows only while **Minutes a day** or **Listening a day** has a goal. It has **One missed day a week**, then **Rest days** with a switch for each day, starting at the week's first day. Set **First day of the week** to **Monday**. The rest days start at **Monday**. Set it back to **The default for your language**.
+- [ ] `once` **Daily streak** shows only while **Minutes a day**, **Listening a day** or **Chapters a day** has a goal. It has **One missed day a week**, then **Rest days** with a switch for each day, starting at the week's first day. Set **First day of the week** to **Monday**. The rest days start at **Monday**. Set it back to **The default for your language**.
 
 - [ ] `once` Set **Minutes a day** to **No goal** and **Minutes a week** to a goal a little above this week's total. In the book, the ⏱ mode reads `⏱ T of G this week`, with hours as `1 h 40` and minutes as `40 min`. Read until it is met. The Notice **Weekly reading goal met.** shows with the week's time, and the mode ends with ✓.
 
@@ -82,6 +82,21 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `mobile` Set **Listening a day** to **5 minutes**. Listen with read-aloud for 5 minutes. The Notice **Daily listening goal met.** shows. **Minutes a week** has gone up by the same time.
 
 - [ ] `once` Set **Minutes a day** to **5 minutes** and check today's weekday under **Rest days**. The view's daily streak is the same as before. Uncheck it. Then set every goal back to **No goal** and turn **One missed day a week** off.
+
+---
+## Chapters read
+
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Chapters a day** offers **1 chapter** to **10 chapters**. Set it to **1 chapter**.
+
+- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Read each page for 20 seconds and turn it, to the start of **A LETTER ARRIVES**. The Notice **Daily chapters goal met. 1 read today.** shows.
+
+- [ ] `once` Run **Open reading history**. **Goals** lists **Chapters today** with **1 of 1 chapters** and **✓ met**, then its **Streak**.
+
+- [ ] `once` Run **Show reading data for this book**. Under **Reading history**, **This book** shows **Chapters read** with **1**. The newest session ends with **1 chapter read**.
+
+- [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** is still **1**.
+
+- [ ] `once` Set **Chapters a day** to **No goal**.
 
 ---
 ## The reading history view
@@ -173,6 +188,8 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 - [ ] `once` Read 2 minutes on the Mac and 2 minutes on Android. Once the vault has synced, the reading history view on each shows today's total from both.
 
 - [ ] `once` On the Mac, set **Idle cut-off** to **45 seconds**. On Android, it still reads **2 minutes (default)**. On Android, set **Minutes a day** to **20 minutes**. On the Mac, it reads the same once synced.
+
+- [ ] `once` On the Mac, read the first half of **MENDING THE NETS**, 20 seconds a page, and close the book. Once the vault has synced, open the book on Android and read the rest of the chapter. The reading data on Android shows **Chapters read** one higher.
 
 - [ ] `once` On Android, with the reading history view open, turn off **Use this vault on more than one device**. Within a second, the view shows only Android's reading. Turn it back on. The Mac's reading is back.
 

@@ -210,15 +210,18 @@ function renderTotals(el: HTMLElement, sessions: Listed[]): void {
   let read = 0;
   let listen = 0;
   let words = 0;
+  let chapters = 0;
   for (const { session } of sessions) {
     read += session.readSec;
     listen += session.listenSec;
     words += session.words;
+    chapters += session.chapters.length;
   }
   section(el, t('history_section.total'));
   row(el, t('history.reading'), formatDuration(read));
   if (listen > 0) row(el, t('history.listening'), formatDuration(listen));
   row(el, t('history_section.words_read'), formatWordCount(words));
+  if (chapters > 0) row(el, t('history_section.chapters_read'), String(chapters));
 }
 
 function renderDevices(el: HTMLElement, host: HistorySectionHost, files: HistoryFile[], sessions: Listed[]): void {
@@ -273,6 +276,8 @@ function renderSessions(el: HTMLElement, host: HistorySectionHost, sessions: Lis
           : t('history_section.loc_range', { from: String(first), to: String(last) })
       );
     }
+    const n = session.chapters.length;
+    if (n) parts.push(t(n === 1 ? 'history_section.one_chapter' : 'history_section.n_chapters', { n: String(n) }));
     main.createSpan({ cls: 'orbis-history-book-meta', text: parts.join(' · ') });
     const idle = session.end - session.lastInput;
     if (session.listenSec > 0 && session.lastInput > 0 && idle >= LONG_LISTEN_MS) {

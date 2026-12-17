@@ -316,7 +316,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
       first day of the week, rest days and one missed day a week, with unit tests and an e2e test
 - [x] **Finished books** (2026-12-16). Mark as finished at the end point, from a command and from the reading data,
       the Library sync both ways and books a week, a month and a year, with unit tests and two e2e tests
-- [ ] **Chapters a day**
+- [x] **Chapters a day** (2026-12-17). Chapters counted from the contents, by the 80% and 7-day rules, across devices,
+      and the goal with its streak and notice, with unit tests and an e2e test
 - [ ] **Bests and the year.** Personal bests, milestones, the year calendar and the year in review
 - [ ] **The reminder and the daily-note line**
 - [ ] **Reading lists**, with the Library on

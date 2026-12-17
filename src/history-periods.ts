@@ -19,10 +19,10 @@ import {
 export type Period = 'day' | 'week' | 'month' | 'year';
 
 /**
- * What a goal counts: reading and listening together in minutes, listening alone in minutes, days read or books
- * finished.
+ * What a goal counts: reading and listening together in minutes, listening alone in minutes, days read, chapters read
+ * or books finished.
  */
-type Measure = 'minutes' | 'listening' | 'days' | 'books';
+type Measure = 'minutes' | 'listening' | 'days' | 'chapters' | 'books';
 
 /** Which day starts the week: the language's, or one the reader chose. */
 export type WeekStart = 'locale' | 'sunday' | 'monday' | 'saturday';
@@ -66,10 +66,11 @@ function previousPeriod(date: string, period: Period, firstDay: number): string 
 /** A day read: at least a minute counted, reading and listening together. */
 const DAY_READ_SEC = 60;
 
-/** One day's amount of what a goal counts: seconds, 1 for a day read, or the books finished. */
+/** One day's amount of what a goal counts: seconds, 1 for a day read, or the chapters read or books finished. */
 function amountOn(day: DaySum | undefined, measure: Measure): number {
   if (!day) return 0;
   if (measure === 'listening') return day.listenSec;
+  if (measure === 'chapters') return day.chapters ?? 0;
   if (measure === 'books') return day.books ?? 0;
   const sec = day.readSec + day.listenSec;
   return measure === 'days' ? (sec >= DAY_READ_SEC ? 1 : 0) : sec;
@@ -78,11 +79,16 @@ function amountOn(day: DaySum | undefined, measure: Measure): number {
 /** What a goal's path says it counts and over what period. */
 export function goalShape(path: GoalPath): { measure: Measure; period: Period } {
   const [group, key] = path.split('.') as [string, Period];
-  const counts: Record<string, Measure> = { listening: 'listening', days: 'days', books: 'books' };
+  const counts: Record<string, Measure> = {
+    listening: 'listening',
+    days: 'days',
+    chapters: 'chapters',
+    books: 'books',
+  };
   return { measure: counts[group] ?? 'minutes', period: key };
 }
 
-/** A goal's total over the period that `date` is in: seconds, days read for a days goal, or books finished. */
+/** A goal's total over the period that `date` is in: seconds, or days read, chapters read or books finished. */
 export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, date: string, firstDay: number): number {
   const { measure, period } = goalShape(path);
   const end = periodEnd(date, period, firstDay);
@@ -92,13 +98,13 @@ export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, d
   return total;
 }
 
-/** Whether a goal counts whole things, days or books, and not time. */
+/** Whether a goal counts whole things, days, chapters or books, and not time. */
 const countsThings = (path: GoalPath): boolean => {
   const { measure } = goalShape(path);
-  return measure === 'days' || measure === 'books';
+  return measure !== 'minutes' && measure !== 'listening';
 };
 
-/** The value a goal must reach, in the total's own units: seconds for minutes, days for days, books for books. */
+/** The value a goal must reach, in the total's own units: seconds for time, otherwise the things it counts. */
 export const goalTarget = (path: GoalPath, goal: number): number => (countsThings(path) ? goal : goal * 60);
 
 /**
@@ -212,6 +218,7 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   'minutes.month',
   'minutes.year',
   'days.week',
+  'chapters.day',
   'listening.day',
   'listening.week',
   'listening.month',

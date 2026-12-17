@@ -87,6 +87,15 @@ describe('the Reading history settings page', () => {
     expect(readGoalControl(goals, 'historyGoal.books.year', now)).toBe('12');
   });
 
+  it('offers chapters a day, saved like any goal', () => {
+    expect(control('historyGoal.chapters.day')?.options?.['1']).toBe('1 chapter');
+    expect(control('historyGoal.chapters.day')?.options?.['3']).toBe('3 chapters');
+    const now = new Date(2026, 11, 17).getTime();
+    const goals = writeGoalControl([], 'historyGoal.chapters.day', '3', now);
+    expect(goals[0]?.chapters).toEqual({ day: 3 });
+    expect(readGoalControl(goals, 'historyGoal.chapters.day', now)).toBe('3');
+  });
+
   it('offers minutes a day, with no goal first', () => {
     const options = control(DAILY_GOAL_KEY)?.options ?? {};
     expect(Object.keys(options)[0]).toBe('0');

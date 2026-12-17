@@ -403,6 +403,7 @@ Every setting but **Idle cut-off** is shared with your other devices.
 | **Minutes a day** | Under **Goals**. The daily goal, from 5 to 120 minutes, or **No goal**, the default. It counts reading and listening together, across every book. A change applies from today. See [Goals](reading-history.md#goals) |
 | **Minutes a week**, **Minutes a month**, **Minutes a year** | Under **Goals**. Goals over a week, from 30 minutes to 14 hours, a calendar month, from 2 to 50 hours, and a calendar year, from 20 to 500 hours. **No goal** by default |
 | **Days read a week** | Under **Goals**. Days a week with at least 1 minute of reading or listening, from 1 to 7. **No goal** by default |
+| **Chapters a day** | Under **Goals**. Chapters read in a day, across every book, from 1 to 10. **No goal** by default. See [Chapters read](reading-history.md#chapters-read) |
 | **First day of the week** | Under **Goals**. Where a week starts, for the weekly goals and the missed day a week: **The default for your language** (the default), **Sunday**, **Monday** or **Saturday** |
 | **Notice when a goal is met** | Under **Goals**. Shows a notice once in each period for each goal, on the device that met it. On by default |
 | **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals**. Goals for listening with read-aloud alone, with the same choices as the minutes goals. **No goal** by default |

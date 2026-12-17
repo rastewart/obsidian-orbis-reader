@@ -67,16 +67,20 @@ const WEEK_BOOK_CHOICES = [0, 1, 2, 3, 4, 5];
 const MONTH_BOOK_CHOICES = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12];
 const YEAR_BOOK_CHOICES = [0, 5, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
 
-/** A dropdown's choices from a list of book counts: `No goal`, `1 book`, `12 books`. */
-const bookOptions = (choices: readonly number[]): Record<string, string> =>
+/** The goals offered for chapters read in a day. 0 is no goal. */
+const DAY_CHAPTER_CHOICES = [0, 1, 2, 3, 4, 5, 6, 8, 10];
+
+/** A dropdown's choices from a list of counts: `No goal`, `1 book`, `12 books`. */
+const countOptions = (
+  choices: readonly number[],
+  one: 'history_page.one_book' | 'history_page.one_chapter',
+  many: 'history_page.n_books' | 'history_page.n_chapters'
+): Record<string, string> =>
   Object.fromEntries(
-    choices.map((n) => [
-      String(n),
-      n === 0
-        ? t('history_page.no_goal')
-        : t(n === 1 ? 'history_page.one_book' : 'history_page.n_books', { n: String(n) }),
-    ])
+    choices.map((n) => [String(n), n === 0 ? t('history_page.no_goal') : t(n === 1 ? one : many, { n: String(n) })])
   );
+const bookOptions = (choices: readonly number[]) =>
+  countOptions(choices, 'history_page.one_book', 'history_page.n_books');
 
 /** A goal in minutes as a dropdown offers it: `No goal`, `45 minutes`, `1 hour`, `1 h 30 min` or `20 hours`. */
 function minutesLabel(n: number): string {
@@ -123,16 +127,16 @@ export function cutoffLabel(sec: number): string {
 
 /**
  * The Reading history page: first the switch for the whole capability, off until the reader turns it on, and below
- * it, only while it is on, the goals in time and days, the listening goals, the books goals, the daily streak's rest
- * days and missed day, and this device's idle cut-off. The cut-off is last, since most readers never change it, and is kept on each
- * device, since how long a screen takes depends on how much it holds. `firstDay` orders the rest days from the week's
- * first day.
+ * it, only while it is on, the goals in time, days and chapters, the listening goals, the books goals, the daily
+ * streak's rest days and missed day, and this device's idle cut-off. The cut-off is last, since most readers never
+ * change it, and is kept on each device, since how long a screen takes depends on how much it holds. `firstDay` orders
+ * the rest days from the week's first day.
  */
 export function historySettingsItems(settings: OrbisPluginSettings, firstDay = 0): SettingDefinitionItem[] {
   const on = () => settings.historyEnabled === true;
   const today = () => localDate(Date.now());
-  const dailyGoal = () =>
-    goalOn(settings.historyGoals, today(), 'minutes.day') + goalOn(settings.historyGoals, today(), 'listening.day') > 0;
+  const dailyGoals: GoalPath[] = ['minutes.day', 'listening.day', 'chapters.day'];
+  const dailyGoal = () => dailyGoals.some((path) => goalOn(settings.historyGoals, today(), path) > 0);
   const days: Record<string, string> = { '0': t('history_page.no_goal') };
   for (let n = 1; n <= 7; n++)
     days[String(n)] = t(n === 1 ? 'history_page.one_day' : 'history_page.n_days', { n: String(n) });
@@ -168,6 +172,12 @@ export function historySettingsItems(settings: OrbisPluginSettings, firstDay = 0
         goalRow('minutes.month', t('history_page.monthly_goal'), minuteOptions(MONTH_MINUTE_CHOICES)),
         goalRow('minutes.year', t('history_page.yearly_goal'), minuteOptions(YEAR_MINUTE_CHOICES)),
         goalRow('days.week', t('history_page.days_week_goal'), days, t('history_page.days_week_goal_desc')),
+        goalRow(
+          'chapters.day',
+          t('history_page.daily_chapters'),
+          countOptions(DAY_CHAPTER_CHOICES, 'history_page.one_chapter', 'history_page.n_chapters'),
+          t('history_page.daily_chapters_desc')
+        ),
         {
           name: t('history_page.week_start'),
           desc: t('history_page.week_start_desc'),

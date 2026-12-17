@@ -48,7 +48,13 @@ function panelKey(host: PanelHost, now = Date.now()): string {
     Math.floor(today.sec / 60),
     host.hub.firstDay(),
     goalsSetOn(host.goals, localDate(now)),
-    [...days].map(([d, s]) => [d, Math.floor(s.readSec / 60), Math.floor(s.listenSec / 60), s.books ?? 0]),
+    [...days].map(([d, s]) => [
+      d,
+      Math.floor(s.readSec / 60),
+      Math.floor(s.listenSec / 60),
+      s.chapters ?? 0,
+      s.books ?? 0,
+    ]),
     recent.map((b) => [
       b.path,
       b.title,
@@ -142,11 +148,12 @@ function renderGoals(
   }
 }
 
-/** A goal's period total against it: `2 h 10 min of 3 h`, `4 of 5 days` or `1 of 2 books`. */
+/** A goal's period total against it: `2 h 10 min of 3 h`, `4 of 5 days`, `1 of 3 chapters` or `1 of 2 books`. */
 function goalProgress(path: GoalPath, total: number, goal: number): string {
   const n = String(total);
   const measure = goalShape(path).measure;
   if (measure === 'days') return t('history.days_of_goal', { n, goal: String(goal) });
+  if (measure === 'chapters') return t('history.chapters_of_goal', { n, goal: String(goal) });
   if (measure === 'books') return t('history.books_of_goal', { n, goal: String(goal) });
   return t('history.time_of_goal', { n: formatDuration(total), goal: formatDuration(goal * 60) });
 }
@@ -159,6 +166,7 @@ function goalName(path: GoalPath): string {
     'minutes.month': 'history.monthly_goal',
     'minutes.year': 'history.yearly_goal',
     'days.week': 'history.days_week_goal',
+    'chapters.day': 'history.daily_chapters',
     'listening.day': 'history.daily_listening',
     'listening.week': 'history.weekly_listening',
     'listening.month': 'history.monthly_listening',

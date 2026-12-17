@@ -198,6 +198,16 @@ For the chapters-a-day goal.
   a chapter over two days counts it on the second, and jumping to its last page counts nothing.
 - **A chapter counted doesn't count again for 7 days.** Reading it again after that counts it again.
 - **A book with no contents has no chapters**, so it adds nothing to the goal. Its time still counts.
+- **A chapter runs from the location its entry starts in to the one before the next entry starts**, or to the end
+  of the book, by `chapterStartLoc`, as the finish-by end point does. The next entry is the next in reading order
+  that starts at or after this one, so an entry pointing back, such as the contents listed again at the end, ends
+  nothing. An entry that can't be placed is passed over.
+- **Every device's history of the book is read when it opens**, for the locations counted in the last 7 days and the
+  chapters counted in them. Sessions the reader removed are left out, so a removed session's chapters can count
+  again. What other devices read while the book is open isn't seen until it opens again.
+- **A chapter counted goes in the session at that moment**, by its `href`, and the session is written at once, so
+  the goal's notice needn't wait for the next minute's write. A session can hold a chapter and nothing else.
+- **The `.orbis` view shows the chapters read** on the book, and on each session.
 
 ---
 
@@ -677,7 +687,7 @@ its own guide, test plan and CHANGELOG changes.
 ### Code
 
 - `src/reading-history.ts`. Pure: the clock's rule, the midnight split, the location test and the once-a-day rule,
-  chapters read, merging rollups, periods and their totals, goals in force, streaks with rest days, bests, milestones,
+  merging rollups, periods and their totals, goals in force, streaks with rest days, bests, milestones,
   the finish-by numbers and when a notice is due.
 - `src/history-recorder.ts`. Pure too: one open book's counting. Turns ticks, input, the pane's state and the pages
   shown into sessions, with every call told the time, so a test can run a day in a few lines.
@@ -688,6 +698,7 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
+- `src/chapters-read.ts`. Pure: which contents entries are chapters, the locations each spans, and when one counts.
 - `src/finished-books.ts`. Pure: marking a book finished and taking a date out, the books finished on each day and
   the ones finished in a year.
 - `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of

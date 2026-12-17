@@ -35,7 +35,7 @@ async function setHistoryEnabled(on: boolean): Promise<void> {
   plugin.applyHistoryEnabled();
 }
 
-type Session = { readSec: number; listenSec: number; locs: number[]; cutoffSec: number };
+type Session = { readSec: number; listenSec: number; locs: number[]; cutoffSec: number; chapters?: string[] };
 type Found = {
   files: { path: string; days: Record<string, { sessions: Session[] }> }[];
   rollups: { path: string; books: Record<string, { readSec: number; listenSec: number }> }[];
@@ -658,6 +658,47 @@ async function pickRow(label: string): Promise<boolean> {
   return false;
 }
 
+/** The open book's chapters, each with its first and last locations. */
+function chaptersNow(): { href: string; first: number; last: number }[] {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { history: { chapters(): { href: string; first: number; last: number }[] } }
+    | undefined;
+  return view?.history.chapters() ?? [];
+}
+
+/** Writes another device's history of `bookPath`, with one session yesterday that counted `locs`. */
+async function seedOtherDevice(bookPath: string, locs: number[]): Promise<void> {
+  const adapter = (
+    window as unknown as {
+      app: { vault: { adapter: { exists(p: string): Promise<boolean>; write(p: string, d: string): Promise<void> } } };
+    }
+  ).app.vault.adapter;
+  const d = new Date();
+  const y = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 12);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const yesterday = `${y.getFullYear()}-${pad(y.getMonth() + 1)}-${pad(y.getDate())}`;
+  const session = {
+    start: y.getTime(),
+    end: y.getTime() + 600_000,
+    lastInput: y.getTime() + 600_000,
+    cutoffSec: 120,
+    readSec: 600,
+    listenSec: 0,
+    words: 0,
+    locs,
+    chapters: [],
+  };
+  const file = {
+    version: 1,
+    deviceId: 'e2eother',
+    deviceName: 'Other',
+    days: { [yesterday]: { sessions: [session] } },
+  };
+  const folder = `${bookPath.split('/').slice(0, -1).join('/')}/!orbis-data`;
+  await adapter.write(`${folder}/${bookPath.split('/').pop()}.history.e2eother.json`, JSON.stringify(file));
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 const NOTE = 'fixtures/library/Annotation Workhorse.md';
@@ -1087,6 +1128,63 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a chapter counts when its end is read after most of it, on any device, and a jump to an end counts nothing',
+    timeoutMs: 180_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setGoals, { 'chapters.day': 1 });
+      await page.run(setHistoryEnabled, true);
+      const read = 'text-0.xhtml#c2';
+      const jumped = 'text-0.xhtml#c4';
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const chapters = await page.run(chaptersNow);
+        const span = chapters.find((c) => c.href.endsWith(read));
+        const far = chapters.find((c) => c.href.endsWith(jumped));
+        expect(span && far, `the book's chapters have no ${read} or ${jumped}: ${JSON.stringify(chapters)}`);
+        if (!span || !far) return;
+        // Another device read all of the chapter but its last location yesterday. It's read when the book opens.
+        await page.run(closeEveryTab);
+        const locs = Array.from({ length: span.last - span.first }, (_, i) => span.first + i);
+        await page.run(seedOtherDevice, BOOK, locs);
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
+        if (!(await page.run(windowFocused))) return;
+
+        // A jump to the end of a chapter not read: its last page counts, the chapter doesn't.
+        await page.run(goToLocation, String(far.last));
+        await sleep(25_000);
+        // Then the end of the chapter read on the other device. Leaving it is when it counts.
+        await page.run(goToLocation, String(span.last));
+        expect(!(await page.run(noticeShown, 'Daily chapters goal met', 1000)), 'a jump to an end met the goal');
+        await sleep(25_000);
+        await page.run(nextPage);
+        expect(await page.run(noticeShown, 'Daily chapters goal met', 10_000), 'no notice when the chapter counted');
+
+        const found = await page.run(historyFound, STEM, 2, 5000);
+        const own = found.files.find((f) => !f.path.endsWith('.e2eother.json'));
+        const counted = Object.values(own?.days ?? {}).flatMap((d) => d.sessions.flatMap((x) => x.chapters ?? []));
+        expect(counted.includes(span.href), `the history file has chapters ${JSON.stringify(counted)}`);
+        expect(!counted.includes(far.href), `the chapter jumped to counted: ${JSON.stringify(counted)}`);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
+        const text = await page.run(historyViewText, '1 of 1 chapters', 5000);
+        expect(text.includes('Chapters today') && text.includes('1 of 1 chapters'), `no chapters goal: ${text}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
       }

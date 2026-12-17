@@ -9,7 +9,7 @@
 Reading history records how long you read and listen each day, in every book and on every device. It also records the books that you finish. You can set these kinds of goal:
 
 - **Goals in time and days**, across every book: minutes a day, a week, a month or a year, minutes of listening, and days read a week. Each has a streak of the periods in a row that you met it.
-- **Goals in books**: books finished a week, a month or a year.
+- **Goals in chapters and books**: chapters read a day, and books finished a week, a month or a year.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
 
 You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. Reading history does not need the Library.
@@ -60,6 +60,15 @@ A page counts as read only if it was on screen long enough to read its words. Ea
 
 So when you follow a link or use **Go to**, the pages that you skipped do not count. When you go back, the page you came from does not count again. Pages that you turn past quickly do not count either.
 
+### Chapters read
+
+A chapter counts as read on the day that you read its last page, if you read at least 80% of it in the last 7 days. The reading can be on any device.
+
+- **A chapter is an entry in the book's contents with no entries under it.** A part that contains chapters is not a chapter. Nor is an entry with fewer than 500 words, such as a dedication.
+- **A chapter that you read over two days counts on the second day.** Going straight to a chapter's last page counts nothing.
+- **A chapter that counted does not count again for 7 days.** After that, reading it again counts it again.
+- **A book with no contents has no chapters.** Its time still counts.
+
 ### Days
 
 A day is the date on the device you read on. Reading that goes past midnight counts on each day for the time on that day.
@@ -76,6 +85,7 @@ Go to **Settings → Orbis Reader → Reading history** and select a value for e
 |---|---|---|
 | **Minutes a day**, **Minutes a week**, **Minutes a month**, **Minutes a year** | Under **Goals** | Reading and listening together |
 | **Days read a week** | Under **Goals** | Days with at least 1 minute of reading or listening. The other days are free, whichever they are |
+| **Chapters a day** | Under **Goals** | Chapters that you read, in any book. See [Chapters read](#chapters-read) |
 | **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals** | Listening with read-aloud alone. It counts toward the minutes goals too |
 | **Books a week**, **Books a month**, **Books a year** | Under **Books goals** | Books that you marked as finished. A book finished twice counts twice. See [Finished books](#finished-books) |
 
@@ -99,7 +109,7 @@ Each goal has its own streak: the days in a row that you met a daily goal, the w
 
 ### Rest days and a missed day
 
-These are for the daily goals, **Minutes a day** and **Listening a day**. They are under **Daily streak**, which shows once you set a daily goal.
+These are for the daily goals, **Minutes a day**, **Chapters a day** and **Listening a day**. They are under **Daily streak**, which shows once you set a daily goal.
 
 - **Rest days.** Check the days of the week that you rest. A rest day that misses the goal is passed over and does not break the streak. A rest day that meets the goal adds to the streak.
 - **One missed day a week.** When it is on, missing the goal on one day a week does not break the streak. The missed day adds nothing.
@@ -245,10 +255,10 @@ A book's reading data has a **Reading history** section while reading history is
 |---|---|
 | **Finish by** | The **Date** and **End point**, and **Where it stands**. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. **Words left** is the words to the end point. **Change** and **Clear** change the goal. With no date, it shows **Set a date** |
 | **Finished** | The dates that you marked the book as finished, each with **Remove**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
-| **This book** | Your **Reading** and **Listening** in this book, and the **Words read** |
+| **This book** | Your **Reading** and **Listening** in this book, the **Words read** and, once a chapter counts, the **Chapters read** |
 | **Devices** | Your time in this book on each device, in all and in the last 30 days. Shown when more than one device has read the book |
 | **Last 30 days** | Your time in this book on each day you read it |
-| **Recent sessions** | The 20 newest sessions, each with its date, time, length, device and locations. Each has **Remove** |
+| **Recent sessions** | The 20 newest sessions, each with its date, time, length, device, locations and chapters read. Each has **Remove** |
 
 The book is not open here, so **Words left** is an estimate, from where you last read on any device. The progress indicator in the open book is exact.
 
@@ -330,6 +340,7 @@ The finish-by date, the end point, the dates finished and the removed sessions a
 - **It does not count reading from before you turned it on.**
 - **It does not count reading in print or in another app.**
 - **It has no goals in pages or words.** Page numbers exist only in some books, and readers do not think in words.
+- **It finds chapters from the book's contents.** In a book whose contents list sections, such as 1.1 and 1.2, each section counts as a chapter.
 
 ---
 
