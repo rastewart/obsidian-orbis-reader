@@ -127,6 +127,25 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `once` Milestones can't be reached on demand. When one shows, such as **You’ve read for 10 hours in all.**, check it shows on one device only.
 
 ---
+## The reminder and the daily note
+
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Minutes a day** to **No goal**. **Reminder and daily note** shows **Add a line to the daily note**, and no **Reminder**. Set **Minutes a day** to **120 minutes**. **Reminder** shows, reading **No reminder**.
+
+- [ ] `each` Set **Reminder** to a half hour already past. Switch to another app, then back to Obsidian. The Notice **N minutes left for today’s reading goal.** shows. Switch away and back again. No second notice shows.
+
+- [ ] `mobile` On a phone, set **Reminder** to a time already past on a day the reminder hasn't shown. Put Obsidian in the background and open it again. The reminder shows.
+
+- [ ] `once` Turn on **Add a line to the daily note**. Open the book, read for a minute and close it. Today's daily note has `## Reading` at the end, with `- Read N min in` and a link to the book. Select the link. The book opens.
+
+- [ ] `once` Read for another minute and close the book. The same line shows the new time. There is still one line for the book.
+
+- [ ] `once` In the note, change the line to `- Finished part one of` and the link. Read and close the book again. Your line stays as you wrote it.
+
+- [ ] `once` Turn off the **Daily notes** core plugin. Read and close the book. The note doesn't change. Turn the core plugin back on.
+
+- [ ] `once` Set **Reminder** to **No reminder**, **Minutes a day** to **No goal**, and turn off **Add a line to the daily note**. Delete today's daily note if this test made it.
+
+---
 ## A finish-by date
 
 - [ ] `once` Open the book and run **Set a finish-by date for this book**. A dialog titled **Finish by** opens, with **Date** and **End point**. **End point** reads **End of the book** and lists the contents. **Save** is disabled until a date is chosen.

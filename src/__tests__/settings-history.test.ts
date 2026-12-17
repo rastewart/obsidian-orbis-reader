@@ -35,7 +35,26 @@ describe('the Reading history settings page', () => {
       .slice(1)
       .filter((g) => g.visible?.() === true)
       .map((g) => g.heading);
-    expect(shown).toEqual(['Goals', 'Listening goals', 'Books goals', 'On this device']);
+    expect(shown).toEqual(['Goals', 'Listening goals', 'Books goals', 'Reminder and daily note', 'On this device']);
+  });
+
+  it('offers the reminder once a minutes-a-day goal is set, and the daily-note line, both off at first', () => {
+    const row = (page: Item[], key: string) => page.flatMap((g) => g.items ?? []).find((i) => i.control?.key === key);
+    expect(row(items(true), 'historyReminder')?.visible?.()).toBe(false);
+    const now = new Date(2026, 11, 17).getTime();
+    const goals = writeGoalControl([], 'historyGoal.minutes.day', '20', now);
+    const page = historySettingsItems({
+      ...DEFAULT_PLUGIN_SETTINGS,
+      historyEnabled: true,
+      historyGoals: goals,
+    }) as unknown as Item[];
+    const reminder = row(page, 'historyReminder');
+    expect(reminder?.visible?.()).toBe(true);
+    expect(Object.keys(reminder?.control?.options ?? {})[0]).toBe('');
+    expect(reminder?.control?.options?.['18:00']).toBeTruthy();
+    expect(row(page, 'historyDailyNote')?.control?.type).toBe('toggle');
+    expect(DEFAULT_PLUGIN_SETTINGS.historyReminder).toBe('');
+    expect(DEFAULT_PLUGIN_SETTINGS.historyDailyNote).toBe(false);
   });
 
   it('shows the daily streak once a daily goal is set, with the rest days from the week’s first day', () => {

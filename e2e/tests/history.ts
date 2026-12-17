@@ -761,6 +761,29 @@ function chooseYear(year: string): void {
   pick.dispatchEvent(new Event('change'));
 }
 
+/** Removes every notice on screen, so the next one can be told apart. */
+function clearNotices(): void {
+  for (const n of document.querySelectorAll('.notice')) n.remove();
+}
+
+/** Brings the window to the front, as far as the plugin can tell. */
+function windowFocusEvent(): void {
+  window.dispatchEvent(new Event('focus'));
+}
+
+/** Forgets the day this device last reminded on. */
+function forgetReminder(): void {
+  (window as unknown as { app: { saveLocalStorage(k: string, v: string | null): void } }).app.saveLocalStorage(
+    'orbis-history-reminded-day',
+    null
+  );
+}
+
+/** The hour now, on this device. */
+function hourNow(): number {
+  return new Date().getHours();
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 const NOTE = 'fixtures/library/Annotation Workhorse.md';
@@ -1296,6 +1319,74 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'the daily-note line writes the day’s reading of a book under Reading when it closes, and updates it in place',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const today = await page.run(todayKey);
+      const notePath = `${today}.md`;
+      const noteWas = await page.run(fileText, notePath);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setPluginSetting, 'historyDailyNote', true);
+      // 15 minutes read earlier today on this device, so the line has a time of its own.
+      await page.run(seedHistoryFile, BOOK);
+      await page.run(setHistoryEnabled, true);
+      try {
+        for (let pass = 0; pass < 2; pass++) {
+          await page.run(openBook, BOOK, 20000);
+          await dismissDialogs(page);
+          expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+          if (!(await page.run(windowFocused))) return;
+          await sleep(5000);
+          await page.run(closeEveryTab);
+          expect(await page.run(fileContains, notePath, 'Read 15 min in', 10_000), 'no line in the daily note');
+        }
+        const text = (await page.run(fileText, notePath)) ?? '';
+        expect(text.includes('## Reading'), `the note has no Reading heading: ${text}`);
+        const lines = text.split('\n').filter((l) => l.includes('annotation-workhorse.epub'));
+        expect(lines.length === 1, `the note has ${lines.length} lines for the book: ${text}`);
+        expect(/^- Read 15 min in /.test(lines[0] ?? ''), `the line reads "${lines[0]}"`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setPluginSetting, 'historyDailyNote', false);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(restoreFile, notePath, noteWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'the reminder says what’s left of the daily goal when Obsidian comes to the front, once a day',
+    timeoutMs: 60_000,
+    async run({ page }) {
+      if ((await page.run(hourNow)) < 6) return;
+      await page.run(clearHistory, STEM);
+      await page.run(setGoals, { 'minutes.day': 120 });
+      await page.run(setPluginSetting, 'historyReminder', '06:00');
+      await page.run(forgetReminder);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await sleep(1500);
+        await page.run(windowFocusEvent);
+        expect(
+          await page.run(noticeShown, 'minutes left for today’s reading goal', 5000),
+          'no reminder when Obsidian came to the front'
+        );
+        await page.run(clearNotices);
+        await page.run(windowFocusEvent);
+        expect(!(await page.run(noticeShown, 'left for today’s reading goal', 1500)), 'a second reminder today');
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(setPluginSetting, 'historyReminder', '');
+        await page.run(setGoals, {});
+        await page.run(forgetReminder);
         await page.run(clearHistory, STEM);
       }
     },

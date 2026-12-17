@@ -937,6 +937,13 @@ export interface OrbisPluginSettings {
   historyGoalNotices: boolean;
   /** The week's first day for the weekly goals: the language's, or Sunday, Monday or Saturday. Synced. */
   historyWeekStart: WeekStart;
+  /**
+   * The time after which opening Obsidian, or bringing it to the front, reminds the reader of the daily goal not yet
+   * met, as `HH:MM`. Empty is no reminder. Synced. See docs/design/reading-history.md, The reminder.
+   */
+  historyReminder: string;
+  /** Each day's reading written to that day's daily note, a line for each book. Synced. See `history-daily-note.ts`. */
+  historyDailyNote: boolean;
   /** Which sentences Fill in the blank uses, unless an entry says otherwise. Synced. See `BlankFrom`. */
   recallBlankFrom: BlankFrom;
   /** The review start page's Shuffle all the cards, for every book. Synced. See `reviewOrder`. */
@@ -1252,6 +1259,8 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   historyGoals: [], // none
   historyGoalNotices: true,
   historyWeekStart: 'locale',
+  historyReminder: '', // no reminder
+  historyDailyNote: false,
   recallBlankFrom: 'furthest',
   recallShuffleAll: false,
   recallExportSameFolderAsBook: true,

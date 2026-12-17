@@ -320,7 +320,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
       and the goal with its streak and notice, with unit tests and an e2e test
 - [x] **Bests and the year** (2026-12-17). Personal bests, milestones, the year calendar and the year in review, with
       unit tests and an e2e test
-- [ ] **The reminder and the daily-note line**
+- [x] **The reminder and the daily-note line** (2026-12-17). The reminder after a time the reader sets, and each
+      book's line in the daily note, with unit tests and two e2e tests
 - [ ] **Reading lists**, with the Library on
 
 ---

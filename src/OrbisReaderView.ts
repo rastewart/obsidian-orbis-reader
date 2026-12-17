@@ -54,6 +54,7 @@ import {
 } from './foliate-patches';
 import { useFontIn } from './fonts';
 import { GenerateNotesModal, NotesFilePickerModal, type PickerEntry } from './GenerateNotesModal';
+import { writeDailyNoteLines } from './history-daily-note';
 import type { TodayTotal } from './history-hub';
 import { t } from './i18n';
 import { type KindleBook, kindleResource } from './kindle-resources';
@@ -600,6 +601,7 @@ export class OrbisReaderView
       counted: () => this.plugin.history.counted(),
       written: (rollup) => this.plugin.history.written(rollup),
       read: (locs) => this.finishRead(locs),
+      daysDone: (file, title, dates) => void writeDailyNoteLines(this.plugin, file, title, dates),
     });
     this.linkPreview = new LinkPreview(this, this);
     this.linkCheck = new LinkCheck(this, (msg) => this.addDebugEntry(msg, 'display'));

@@ -467,6 +467,14 @@ const en = {
   'history_page.rest_days': 'Rest days',
   'history_page.rest_days_desc':
     'A rest day that misses a daily goal doesn’t break its streak. One that meets it adds to it.',
+  'history_page.day_heading': 'Reminder and daily note',
+  'history_page.reminder': 'Reminder',
+  'history_page.reminder_desc':
+    'When Obsidian opens or comes to the front after this time, a notice says what’s left of today’s minutes goal.',
+  'history_page.no_reminder': 'No reminder',
+  'history_page.daily_note': 'Add a line to the daily note',
+  'history_page.daily_note_desc':
+    'Writes each book’s reading to that day’s daily note, under Reading. Needs the Daily notes core plugin.',
   'history_page.goal_notices': 'Notice when a goal is met',
   'history_page.goal_notices_desc':
     'Shows a notice once, on the device that met the goal or reached a milestone. The ✓ in the progress indicator stays either way.',
@@ -546,6 +554,13 @@ const en = {
   'history.most_read': 'Most-read book',
   'history.calendar_label': 'Minutes read each day of {{year}}. {{days}} days read, {{total}} in all.',
   'history.day_tip': '{{date}} · {{time}}',
+  // The daily-note line, written into the reader's daily note. See src/daily-note-line.ts.
+  'history.note_heading': 'Reading',
+  'history.note_read': '- Read {{time}} in {{book}}',
+  'history.note_listened': '- Listened {{time}} in {{book}}',
+  'history.note_both': '- Read {{read}} and listened {{listen}} in {{book}}',
+  'history.reminder': '{{n}} minutes left for today’s reading goal.',
+  'history.reminder_one': '1 minute left for today’s reading goal.',
   'history.days_read': 'Days read',
   'history.time_in_all': 'Time in all',
   'history.recent_books': 'Recent books',

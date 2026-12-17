@@ -1,4 +1,5 @@
-// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view and its commands.
+// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view, its commands
+// and the reminder.
 // Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
 
 import type { App, Plugin, TFile } from 'obsidian';
@@ -6,6 +7,7 @@ import { type EndPointChoice, FinishByModal } from './FinishByModal';
 import { finishGoalPatch } from './finish-by';
 import { HistoryView, openHistoryView } from './HistoryView';
 import { HistoryHub } from './history-hub';
+import { startReminder } from './history-reminder';
 import { t } from './i18n';
 import { onMarkedRead } from './library/status';
 import { markBookFinished, markedReadInLibrary } from './mark-finished';
@@ -19,6 +21,7 @@ interface HistoryPlugin extends Plugin {
     historyEnabled?: boolean;
     historyGoals: GoalEntry[];
     historyGoalNotices?: boolean;
+    historyReminder?: string;
     syncFolder?: string;
     libraryEnabled?: boolean;
   };
@@ -50,6 +53,7 @@ export function registerHistory(
     onVault: (name, fn) => plugin.registerEvent(plugin.app.vault.on(name as 'modify', fn)),
   });
   plugin.register(() => hub.dispose());
+  startReminder(plugin, hub);
   plugin.registerView(VIEW_TYPE_ORBIS_HISTORY, (leaf) => new HistoryView(leaf, plugin));
   plugin.addCommand({
     id: 'orbis-open-reading-history',

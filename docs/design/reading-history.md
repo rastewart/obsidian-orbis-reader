@@ -575,6 +575,14 @@ With the Library on. A reading list is a Library collection with a date to finis
   says how much is left, e.g. **18 minutes left for today's reading goal.** Once a day, on each device.
 - **Only while Obsidian is running.** A plugin can't send a reminder while Obsidian is closed, so there is no reminder
   at the set time itself.
+- **It's for the minutes a day.** The setting shows once that goal is set, and the notice says the minutes left
+  across every device. The other daily goals have no reminder.
+- **A time every half hour from 6:00 to 23:30**, from a list, written as the language writes a time.
+- **"Opens" is the first time the totals are read**, since the minutes left aren't known before. "Comes back to the
+  front" is the window's `focus`, or the document becoming visible again, which is how a phone app comes back. Not
+  while Obsidian stays in front, since the reader is there already.
+- **Each device keeps the date it last reminded on**, as `orbis-history-reminded-day`.
+- **It isn't a goal notice**, so **Notice when a goal is met** doesn't turn it off. Its own setting does.
 
 ### The daily-note line
 
@@ -583,7 +591,19 @@ With the Library on. A reading list is a Library collection with a date to finis
 - **It follows the Daily notes core plugin's folder and date format**, and does nothing if that plugin is off.
 - **Written when a book closes and at midnight**, and updated in place, found by the book's link. A line the reader
   has edited is left alone.
-- **The details are settled in its phase**, including the heading it goes under.
+- **It goes under a heading named Reading**, at any level, at the end of that section. With none, `## Reading` is
+  added at the end of the note.
+- **The line is `- Read 34 min in <link>`**, with listening said apart: `- Listened 10 min in`, or `- Read 30 min and
+  listened 10 min in`. Under a minute in a day writes no line.
+- **The link is made by `generateMarkdownLink`**, with the book's title shown, so it follows the vault's link format.
+- **A line with the book's link is the book's line.** One that still reads as the line would, with any time, is
+  replaced. One the reader changed, or wrote with the link, is left alone, and no second line is added.
+- **The time is the book's that day across every device**, from the rollups, after this device's write has finished.
+  So two devices write the same line, each with the newest totals it has.
+- **Written when the book closes, for each day it counted time on, and at midnight for the day just done.**
+- **A daily note that isn't there yet is made**, with its folders, from the Daily notes template. `{{date}}`,
+  `{{time}}` and `{{title}}` are filled as the core plugin fills them, each date or time with an optional format.
+- **It's a shared setting**, as the goals are.
 
 ### Removing a session
 
@@ -719,6 +739,10 @@ its own guide, test plan and CHANGELOG changes.
   year calendar.
 - `src/history-year.ts`. The panel's personal bests and year in review, with the year calendar.
 - `src/history-rows.ts`. The rows the panel and the `.orbis` view are drawn from.
+- `src/daily-note-line.ts`. Pure: the daily-note line, where it goes, when it is left alone, and a new note filled
+  from the template.
+- `src/history-daily-note.ts`. Writes the daily-note line, following the Daily notes core plugin's settings.
+- `src/history-reminder.ts`. The reminder: when it's due, and its listeners.
 - `src/finished-books.ts`. Pure: marking a book finished and taking a date out, the books finished on each day and
   the ones finished in a year.
 - `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of

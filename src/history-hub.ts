@@ -153,12 +153,20 @@ export class HistoryHub {
 
   /** A book's seconds on a date across every device, reading and listening together, from the rollups. */
   bookSecOn(bookPath: string, date: string): number {
-    let sec = 0;
+    const { readSec, listenSec } = this.bookDayOn(bookPath, date);
+    return readSec + listenSec;
+  }
+
+  /** A book's reading and listening on a date across every device, in seconds, from the rollups. */
+  bookDayOn(bookPath: string, date: string): { readSec: number; listenSec: number } {
+    const out = { readSec: 0, listenSec: 0 };
     for (const rollup of this.rollups.values()) {
       const t = rollup.days[date]?.books[bookPath];
-      if (t) sec += t.readSec + t.listenSec;
+      if (!t) continue;
+      out.readSec += t.readSec;
+      out.listenSec += t.listenSec;
     }
-    return sec;
+    return out;
   }
 
   /** The switch changed: read the rollups, or forget them. */

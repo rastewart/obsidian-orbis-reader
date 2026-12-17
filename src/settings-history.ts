@@ -1,4 +1,5 @@
 import type { SettingDefinitionItem } from 'obsidian';
+import { reminderTimes } from './history-reminder';
 import { t } from './i18n';
 import {
   CUTOFF_DEFAULT_SEC,
@@ -67,6 +68,16 @@ const WEEK_BOOK_CHOICES = [0, 1, 2, 3, 4, 5];
 const MONTH_BOOK_CHOICES = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12];
 const YEAR_BOOK_CHOICES = [0, 5, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
 
+/** The reminder's choices: none, then every half hour, each as the language writes a time. */
+const reminderOptions = (): Record<string, string> => {
+  const out: Record<string, string> = { '': t('history_page.no_reminder') };
+  for (const time of reminderTimes()) {
+    const [h, m] = time.split(':').map(Number);
+    out[time] = new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  }
+  return out;
+};
+
 /** The goals offered for chapters read in a day. 0 is no goal. */
 const DAY_CHAPTER_CHOICES = [0, 1, 2, 3, 4, 5, 6, 8, 10];
 
@@ -128,9 +139,9 @@ export function cutoffLabel(sec: number): string {
 /**
  * The Reading history page: first the switch for the whole capability, off until the reader turns it on, and below
  * it, only while it is on, the goals in time, days and chapters, the listening goals, the books goals, the daily
- * streak's rest days and missed day, and this device's idle cut-off. The cut-off is last, since most readers never
- * change it, and is kept on each device, since how long a screen takes depends on how much it holds. `firstDay` orders
- * the rest days from the week's first day.
+ * streak's rest days and missed day, the reminder and the daily-note line, and this device's idle cut-off. The cut-off
+ * is last, since most readers never change it, and is kept on each device, since how long a screen takes depends on
+ * how much it holds. `firstDay` orders the rest days from the week's first day.
  */
 export function historySettingsItems(settings: OrbisPluginSettings, firstDay = 0): SettingDefinitionItem[] {
   const on = () => settings.historyEnabled === true;
@@ -237,6 +248,25 @@ export function historySettingsItems(settings: OrbisPluginSettings, firstDay = 0
           name,
           control: { type: 'toggle' as const, key: `${REST_PREFIX}${day}` },
         })),
+      ],
+    },
+    {
+      type: 'group',
+      visible: on,
+      heading: t('history_page.day_heading'),
+      items: [
+        {
+          name: t('history_page.reminder'),
+          desc: t('history_page.reminder_desc'),
+          // The reminder says what's left of the minutes a day, so it shows once that goal is set.
+          visible: () => on() && goalOn(settings.historyGoals, today(), 'minutes.day') > 0,
+          control: { type: 'dropdown', key: 'historyReminder', options: reminderOptions() },
+        },
+        {
+          name: t('history_page.daily_note'),
+          desc: t('history_page.daily_note_desc'),
+          control: { type: 'toggle', key: 'historyDailyNote' },
+        },
       ],
     },
     {

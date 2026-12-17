@@ -57,6 +57,8 @@ interface ReadingHistoryHost {
   written(rollup: Rollup | null): void;
   /** A page was read long enough to count: its locations. */
   read(locs: number[]): void;
+  /** The book's time on these dates is written, as it closes or at midnight, for the daily-note line. */
+  daysDone(file: TFile, title: string, dates: string[]): void;
 }
 
 /** The input that says someone is there. Each only stamps a time, so even a pointer move costs nothing. */
@@ -73,6 +75,10 @@ export class ReadingHistory {
   private log: ChapterLog = { locs: new Map(), counted: new Map() };
   /** The book's chapters, once worked out. None is worked out again, as the location index may not be up yet. */
   private spans: ChapterSpan[] = [];
+  /** The dates this book has counted time on since it opened, for the daily-note line. */
+  private dates = new Set<string>();
+  /** The date at the last tick, so midnight is seen. */
+  private tickDate = '';
   /** Undo every listener this book added. */
   private unlisten: (() => void)[] = [];
   private readonly onInput = () => this.recorder?.input(Date.now());
@@ -95,6 +101,8 @@ export class ReadingHistory {
     this.recorder = recorder;
     this.log = { locs: new Map(), counted: new Map() };
     this.spans = [];
+    this.dates = new Set();
+    this.tickDate = localDate(Date.now());
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());
     this.listen();
@@ -159,6 +167,7 @@ export class ReadingHistory {
     if (!recorder) return this.writing;
     recorder.stop(Date.now(), this.host.isPlaying());
     const done = this.write();
+    this.dayDone(done, [...this.dates]);
     this.stopListening();
     this.recorder = null;
     this.file = null;
@@ -246,8 +255,20 @@ export class ReadingHistory {
     const now = Date.now();
     recorder.setCutoff(now, this.host.cutoffSec());
     recorder.setActive(now, this.isActive(), this.host.isPlaying());
-    if (recorder.due()) void this.write();
+    const yesterday = this.tickDate;
+    this.tickDate = localDate(now);
+    // Midnight: the day before is done, so it is written now and its daily-note line with it.
+    if (yesterday !== this.tickDate && this.dates.has(yesterday)) this.dayDone(this.write(), [yesterday]);
+    else if (recorder.due()) void this.write();
     this.host.counted();
+  }
+
+  /** Once `written` is done, the dates' time is in the rollup, and their daily-note lines can be written. */
+  private dayDone(written: Promise<void>, dates: string[]): void {
+    const file = this.file;
+    if (!file || !dates.length) return;
+    const title = this.host.title() || file.basename;
+    void written.then(() => this.host.daysDone(file, title, dates));
   }
 
   /** Write what the recorder has, one write after another. */
@@ -258,6 +279,7 @@ export class ReadingHistory {
     const flying = new Map<string, number>();
     const writes = recorder.takeWrites(flying);
     if (!writes.length) return this.writing;
+    for (const w of writes) this.dates.add(w.date);
     this.shiftInFlight(flying, 1);
     const title = this.host.title() || file.basename;
     this.writing = this.writing
