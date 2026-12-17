@@ -382,7 +382,7 @@ You manage dashboards in **Settings → Orbis Reader → Library dashboards → 
 | **Search** | Shows a search box for titles, authors and series in the collection |
 | **Summary** | Shows the number of titles in each group of the collection. Select a group to see its titles |
 | **Reading records** | Shows reading records. See [Reading records in the library](#reading-records-in-the-library) |
-| **Reading history** | Shows today, each goal with its streak, the last 30 days, the books you read recently and the books you finished this year. Offered while reading history is turned on. It uses no collection. See [Reading History](reading-history.md#on-a-library-dashboard) |
+| **Reading history** | Shows today, each goal with its streak, the last 30 days, the books you read recently, the books you finished this year, your personal bests and a year in review. Offered while reading history is turned on. It uses no collection. See [Reading History](reading-history.md#on-a-library-dashboard) |
 
 In a widget's settings, you can set how many titles it shows and its view: **List**, **Covers** or **Table**. You can also select the properties shown with each title. **Expanded view** adds a **Show all** button that opens all the titles of the widget full screen.
 

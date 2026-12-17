@@ -12,7 +12,7 @@ Reading history records how long you read and listen each day, in every book and
 - **Goals in chapters and books**: chapters read a day, and books finished a week, a month or a year.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
 
-You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. Reading history does not need the Library.
+You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading history does not need the Library.
 
 Your history is stored in files in your vault, like the rest of your reading data. Nothing is sent anywhere. See [Where your history is stored](#where-your-history-is-stored).
 
@@ -122,6 +122,18 @@ When you meet a goal, a notice says so, such as **Daily reading goal met.** with
 
 A goal that was met another way, such as by reading on another device or by lowering the goal, shows no notice.
 
+### Milestones
+
+A notice also shows once when your reading reaches a milestone, such as **You’ve read for 100 hours in all.**
+
+| Milestone | When |
+|---|---|
+| Hours | 10, 50, 100, 250, 500 and 1,000 hours of reading and listening |
+| Words | 100,000 words, 1 million, then each million after that |
+| Books | 10, 25, 50 and 100 books marked as finished |
+
+Like a goal's notice, a milestone's notice shows on the device whose reading reached it. **Notice when a goal is met** turns these notices off too.
+
 To stop the notices, turn off **Notice when a goal is met** in **Settings → Orbis Reader → Reading history**. The progress indicator still shows ✓ when you meet the goal.
 
 ---
@@ -156,8 +168,26 @@ To open the reading history view, run **Open reading history** from the command 
 | **Last 30 days** | A bar for each day, with reading and listening apart, and a line at the daily goal if one is set. Below it, **Days read** and **Time in all** |
 | **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. A book with a finish-by date shows it too. Select a book to open it |
 | **Finished this year** | The books that you marked as finished this year, the latest first, each with its date. Select a book to open it |
+| **Personal bests** | **Most days read in a row**, your **Best day**, **Best week** and **Best month** in time, the **Most chapters in a day** and the **Most books in a year**, each with when it was. A tie keeps the earlier best |
+| **Year in review** | A year to choose, this year first. Below it, the year calendar and what the year came to. See [Year in review](#year-in-review) |
 
 The view updates as you read, and when reading from another device syncs.
+
+### Year in review
+
+Select a year from the list. You can choose any year from the first one you read in.
+
+The year calendar has a row for each month and a square for each day. The more you read on a day, the darker its square, in your accent color. The days still to come are outlines. To see a day's time, hover over its square or touch it.
+
+| Square | Time that day |
+|---|---|
+| Gray | Under 1 minute |
+| Light | 1 to 15 minutes |
+| Middle | 15 to 30 minutes |
+| Dark | 30 minutes to 1 hour |
+| Darkest | 1 hour or more |
+
+Below the calendar are the year's **Time in all**, **Days read**, **Most days read in a row**, **Books finished**, **Chapters read** and **Words read**. Then come the **Best week** and the **Most-read book**, each with its time.
 
 ---
 

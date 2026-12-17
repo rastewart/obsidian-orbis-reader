@@ -538,6 +538,22 @@ With the Library on. A reading list is a Library collection with a date to finis
   then each million) and books finished (10, 25, 50, 100). Words are shown here as a statistic, never as a goal.
 - **Both are worked out from the rollups**, so neither needs a field of its own. A milestone's notice follows the
   same rule as a goal's.
+- **The longest streak in the bests is days read in a row**, whatever the goals. Each goal's own longest streak is
+  beside it under Goals, so the bests don't list them again.
+- **A tie keeps the earlier best**, so a best moves only when it's beaten. A week's best counts from the first day of
+  the week set, and the year in review's best week counts only the week's days in that year.
+- **Each device keeps the highest milestone of each kind it has shown**, or found reached without a notice, as
+  `orbis-history-milestone.<kind>`. Several reached at once, such as when history from another device first syncs,
+  show the highest, and only when this device's counting reached it.
+- **Words read** are each day's `words` from the rollups, added to the days the hub adds up. The open books' words not
+  yet written aren't in them, so a words milestone can wait a minute for the next write.
+- **The year calendar is a row for each month and a square for each day**, so it fits a sidebar as well as a tab. It
+  is shaded in fixed steps (under 15 minutes, under 30, under an hour, an hour or more), not against the year's own
+  days, so one year compares with another. It's one image to a screen reader, named by the year's totals, as the last
+  30 days are.
+- **A year can be chosen** from the first year with reading to this one. The choice lasts while the panel is open.
+- **The year in review lists** time, days read, the most days read in a row, books finished, chapters, words, the best
+  week and the most-read book, from the rollups' books for each day.
 
 ### Goal notices
 
@@ -699,6 +715,10 @@ its own guide, test plan and CHANGELOG changes.
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
 - `src/chapters-read.ts`. Pure: which contents entries are chapters, the locations each spans, and when one counts.
+- `src/history-bests.ts`. Pure: personal bests, the milestones reached, a year in review and a day's shade in the
+  year calendar.
+- `src/history-year.ts`. The panel's personal bests and year in review, with the year calendar.
+- `src/history-rows.ts`. The rows the panel and the `.orbis` view are drawn from.
 - `src/finished-books.ts`. Pure: marking a book finished and taking a date out, the books finished on each day and
   the ones finished in a year.
 - `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of

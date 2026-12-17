@@ -405,7 +405,7 @@ Every setting but **Idle cut-off** is shared with your other devices.
 | **Days read a week** | Under **Goals**. Days a week with at least 1 minute of reading or listening, from 1 to 7. **No goal** by default |
 | **Chapters a day** | Under **Goals**. Chapters read in a day, across every book, from 1 to 10. **No goal** by default. See [Chapters read](reading-history.md#chapters-read) |
 | **First day of the week** | Under **Goals**. Where a week starts, for the weekly goals and the missed day a week: **The default for your language** (the default), **Sunday**, **Monday** or **Saturday** |
-| **Notice when a goal is met** | Under **Goals**. Shows a notice once in each period for each goal, on the device that met it. On by default |
+| **Notice when a goal is met** | Under **Goals**. Shows a notice once in each period for each goal, on the device that met it, and once for each milestone. On by default. See [Milestones](reading-history.md#milestones) |
 | **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals**. Goals for listening with read-aloud alone, with the same choices as the minutes goals. **No goal** by default |
 | **Books a week**, **Books a month**, **Books a year** | Under **Books goals**. Books that you marked as finished, from 1 to 5 a week, 1 to 12 a month and 5 to 100 a year. **No goal** by default. See [Finished books](reading-history.md#finished-books) |
 | **One missed day a week** | Under **Daily streak**, shown once a daily goal is set. Missing a daily goal on one day a week does not break its streak. Off by default. See [Rest days and a missed day](reading-history.md#rest-days-and-a-missed-day) |

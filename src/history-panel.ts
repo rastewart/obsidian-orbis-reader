@@ -1,5 +1,5 @@
 // The reading history panel: today, each goal set with its progress and streak, the last 30 days, the books read
-// recently and the books finished this year.
+// recently, the books finished this year, personal bests and a year in review.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
@@ -7,7 +7,9 @@
 import { finishedInYear } from './finished-books';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
-import { goalShape, goalStreak, goalsSetOn, goalTarget, type Period, periodTotal } from './history-periods';
+import { goalShape, goalStreak, goalsSetOn, goalTarget, periodTotal } from './history-periods';
+import { periodCount, row, section } from './history-rows';
+import { renderBests, renderYear, type YearChoice } from './history-year';
 import { t } from './i18n';
 import { type BookSum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
 
@@ -24,27 +26,18 @@ interface PanelHost {
   openBook(path: string): void;
 }
 
-export const section = (el: HTMLElement, title: string) => el.createDiv({ cls: 'orbis-stats-section', text: title });
-
-/** A row of the panel: a label, its value and a note after it. */
-export function row(el: HTMLElement, label: string, value: string, note?: string): void {
-  const r = el.createDiv({ cls: 'orbis-stats-row' });
-  r.createSpan({ cls: 'orbis-stats-label', text: label });
-  const v = r.createSpan({ cls: 'orbis-stats-value', text: value });
-  if (note) v.createEl('small', { text: ` ${note}` });
-}
-
 /**
  * A key for what the panel would show now, so a repaint that would change nothing is skipped. Today moves by the
  * minute, not the second.
  */
-function panelKey(host: PanelHost, now = Date.now()): string {
+function panelKey(host: PanelHost, year: string, now = Date.now()): string {
   const today = host.hub.today(now);
   const days = host.hub.days(now);
   const books = host.hub.books();
   const recent = recentBooks(books);
   return JSON.stringify([
     localDate(now),
+    year,
     Math.floor(today.sec / 60),
     host.hub.firstDay(),
     goalsSetOn(host.goals, localDate(now)),
@@ -52,6 +45,7 @@ function panelKey(host: PanelHost, now = Date.now()): string {
       d,
       Math.floor(s.readSec / 60),
       Math.floor(s.listenSec / 60),
+      s.words ?? 0,
       s.chapters ?? 0,
       s.books ?? 0,
     ]),
@@ -77,19 +71,21 @@ const recentBooks = (books: BookSum[]): BookSum[] => books.filter((b) => b.lastR
  */
 export function livePanel(el: HTMLElement, host: PanelHost): (force?: boolean) => void {
   let shown = '';
-  return (force = false) => {
-    const key = panelKey(host);
+  const choice: YearChoice = { year: '', choose: (year) => ((choice.year = year), redraw(true)) };
+  const redraw = (force = false) => {
+    const key = panelKey(host, choice.year);
     if (!force && key === shown) return;
     shown = key;
     const active = el.ownerDocument.activeElement;
     const focusKey = active?.instanceOf(HTMLElement) && el.contains(active) ? active.dataset.orbisFocus : undefined;
-    renderHistoryPanel(el, host);
+    renderHistoryPanel(el, host, choice);
     if (focusKey) el.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(focusKey)}"]`)?.focus();
   };
+  return redraw;
 }
 
 /** Draw the panel into `el`, which it empties first. */
-function renderHistoryPanel(el: HTMLElement, host: PanelHost, now = Date.now()): void {
+function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice, now = Date.now()): void {
   el.empty();
   const date = localDate(now);
   const days = host.hub.days(now);
@@ -102,6 +98,8 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, now = Date.now()):
   renderChart(el, host, days, date);
   renderBooks(el, host);
   renderFinished(el, host, date);
+  renderBests(el, host.hub, days, date);
+  renderYear(el, host.hub, days, date, choice);
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
@@ -176,23 +174,6 @@ function goalName(path: GoalPath): string {
     'books.year': 'history.yearly_books',
   };
   return t(names[path] ?? 'history.daily_goal');
-}
-
-/** A number of periods, as a streak counts them: `1 day`, `3 weeks`. */
-function periodCount(period: Period, n: number): string {
-  const one = {
-    day: 'history.one_day',
-    week: 'history.one_week',
-    month: 'history.one_month',
-    year: 'history.one_year',
-  } as const;
-  const many = {
-    day: 'history.n_days',
-    week: 'history.n_weeks',
-    month: 'history.n_months',
-    year: 'history.n_years',
-  } as const;
-  return t(n === 1 ? one[period] : many[period], { n: String(n) });
 }
 
 /**

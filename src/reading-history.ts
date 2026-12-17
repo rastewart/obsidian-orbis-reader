@@ -542,10 +542,12 @@ export function shiftDate(date: string, days: number): string {
   return localDate(new Date(y, m - 1, d + days).getTime());
 }
 
-/** One day across every device: its reading and listening, in seconds, its chapters read and books finished. */
+/** One day across every device: its reading and listening, in seconds, its words, chapters read and books finished. */
 export interface DaySum {
   readSec: number;
   listenSec: number;
+  /** Words in the locations counted that day. Missing is none. */
+  words?: number;
   /** Chapters read that day. Missing is none. */
   chapters?: number;
   /** Books finished that day. Missing is none. */
@@ -559,6 +561,8 @@ export function daysAcross(rollups: readonly Rollup[]): Map<string, DaySum> {
     for (const [date, day] of Object.entries(rollup.days)) {
       const held = out.get(date) ?? { readSec: 0, listenSec: 0 };
       const sum: DaySum = { readSec: held.readSec + day.readSec, listenSec: held.listenSec + day.listenSec };
+      const words = (held.words ?? 0) + day.words;
+      if (words) sum.words = words;
       const chapters = (held.chapters ?? 0) + day.chapters;
       if (chapters) sum.chapters = chapters;
       out.set(date, sum);

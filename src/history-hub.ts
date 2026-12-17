@@ -9,6 +9,7 @@ import { type App, moment, Notice, type TAbstractFile, TFile } from 'obsidian';
 import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';
 import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
 import { finishedPatch, unfinishedPatch, withFinished } from './finished-books';
+import { bookTimesIn, historyTotals, MILESTONE_KINDS, type MilestoneKind, milestoneReached } from './history-bests';
 import { formatDuration } from './history-format';
 import { firstDayOf, GOAL_PATHS, goalNoticeDue, goalShape, periodStart, periodTotal } from './history-periods';
 import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
@@ -59,6 +60,9 @@ export interface TodayTotal {
  */
 const noticedKey = (path: GoalPath): string =>
   path === 'minutes.day' ? 'orbis-history-noticed-day' : `orbis-history-noticed.${path}`;
+
+/** Where this device keeps the highest milestone of a kind that it has shown, or found reached without a notice. */
+const milestoneKey = (kind: MilestoneKind): string => `orbis-history-milestone.${kind}`;
 
 /** How long a burst of vault events waits before the rollups are read again. */
 const RELOAD_WAIT_MS = 500;
@@ -245,6 +249,14 @@ export class HistoryHub {
     return booksAcross([...this.rollups.values()]);
   }
 
+  /** The book read most in a year across every device, with its title and seconds, or null for none. */
+  mostReadIn(year: string): { path: string; title: string; sec: number } | null {
+    const top = bookTimesIn([...this.rollups.values()], year)[0];
+    if (!top) return null;
+    const title = this.books().find((b) => b.path === top.path)?.title;
+    return { ...top, title: title || top.path };
+  }
+
   /** Whether the rollups have been read since the switch went on. */
   get ready(): boolean {
     return this.loaded;
@@ -334,11 +346,37 @@ export class HistoryHub {
         new Notice(goalMetText(path, periodTotal(days, path, date, firstDay), date));
       }
     }
+    this.checkMilestones(own, days);
+  }
+
+  /**
+   * Show each milestone once, by the same rule as a goal's notice: only on the device whose counting reached it, and
+   * marked without a notice when it was reached any other way. Several reached at once show the highest.
+   */
+  private checkMilestones(own: boolean, days: ReadonlyMap<string, DaySum>): void {
+    const totals = historyTotals(days);
+    for (const kind of MILESTONE_KINDS) {
+      const reached = milestoneReached(kind, totals);
+      if (reached <= Number(readDeviceValue(milestoneKey(kind)) ?? 0)) continue;
+      writeDeviceValue(milestoneKey(kind), String(reached));
+      if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
+        new Notice(milestoneText(kind, reached));
+      }
+    }
   }
 
   private emit(): void {
     for (const fn of this.listeners) fn();
   }
+}
+
+/** What a milestone's notice says. */
+function milestoneText(kind: MilestoneKind, n: number): string {
+  if (kind === 'hours') return t('history.milestone_hours', { n: n.toLocaleString() });
+  if (kind === 'books') return t('history.milestone_books', { n: n.toLocaleString() });
+  return n >= 1_000_000
+    ? t('history.milestone_million_words', { n: (n / 1_000_000).toLocaleString() })
+    : t('history.milestone_words', { n: n.toLocaleString() });
 }
 
 /** What a goal's notice says: which goal, and the period's total. */

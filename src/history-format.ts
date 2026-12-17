@@ -16,3 +16,15 @@ export function shortDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
+
+/** A date with its year, as `Dec 14, 2026`, in Obsidian's language. */
+export function dateWithYear(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** A month and its year, as `December 2026`, from any date in it. */
+export function monthName(date: string): string {
+  const [y, m] = date.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+}

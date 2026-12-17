@@ -110,6 +110,23 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `once` Set **Minutes a day** to **No goal**. The view shows **Days read in a row**, with **Current** and **Longest**, in place of **Goals**. In the book, no mode starts with ⏱. Set the goal back as it was.
 
 ---
+## Bests and the year
+
+- [ ] `each` In the reading history view, **Personal bests** shows **Most days read in a row** and **Best day**, with today's date if today is your best. **Best week** says *week of* and a date.
+
+- [ ] `each` **Year in review** shows a year list with this year first. Below it, the calendar has a row for each month. Today's square is shaded, and the days after today are outlines. Hover over today's square, or touch it. Its tooltip shows today's date and time.
+
+- [ ] `each` Below the calendar, **Time in all**, **Days read**, **Most days read in a row**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** with its time.
+
+- [ ] `once` If the year list has an earlier year, select it. The calendar has no outlined squares and shows that year's days. Press Tab to move to the year list. Its focus ring shows, and the arrow keys choose a year.
+
+- [ ] `desktop` Open the view in the right sidebar. The calendar fits, with 31 squares a row.
+
+- [ ] `once` With a screen reader on, move to the calendar. It reads *Minutes read each day of* the year, with the days read and the time in all.
+
+- [ ] `once` Milestones can't be reached on demand. When one shows, such as **You’ve read for 10 hours in all.**, check it shows on one device only.
+
+---
 ## A finish-by date
 
 - [ ] `once` Open the book and run **Set a finish-by date for this book**. A dialog titled **Finish by** opens, with **Date** and **End point**. **End point** reads **End of the book** and lists the contents. **Save** is disabled until a date is chosen.

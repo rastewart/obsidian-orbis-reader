@@ -699,6 +699,68 @@ async function seedOtherDevice(bookPath: string, locs: number[]): Promise<void> 
   await adapter.write(`${folder}/${bookPath.split('/').pop()}.history.e2eother.json`, JSON.stringify(file));
 }
 
+/**
+ * Writes this device's rollup with reading in `bookPath` today and on the same day last year, and forgets the
+ * milestones this device has shown, so the next one reached is shown.
+ */
+async function seedTwoYears(bookPath: string, title: string, todaySec: number, lastYearSec: number): Promise<string> {
+  const app = (
+    window as unknown as {
+      app: {
+        loadLocalStorage(key: string): string | null;
+        saveLocalStorage(key: string, value: string | null): void;
+        vault: {
+          adapter: {
+            exists(p: string): Promise<boolean>;
+            mkdir(p: string): Promise<void>;
+            write(p: string, data: string): Promise<void>;
+          };
+        };
+      };
+    }
+  ).app;
+  for (const kind of ['hours', 'words', 'books']) app.saveLocalStorage(`orbis-history-milestone.${kind}`, null);
+  const id = app.loadLocalStorage('orbis-device-id') ?? 'e2edevice';
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const lastYear = `${d.getFullYear() - 1}-01-15`;
+  const totals = (readSec: number) => ({ readSec, listenSec: 0, words: 0, chapters: 0 });
+  const rollup = {
+    version: 1,
+    deviceId: id,
+    deviceName: '',
+    built: Date.now(),
+    days: {
+      [lastYear]: { ...totals(lastYearSec), books: { [bookPath]: totals(lastYearSec) } },
+      [today]: { ...totals(todaySec), books: { [bookPath]: totals(todaySec) } },
+    },
+    books: { [bookPath]: { title, ...totals(todaySec + lastYearSec), lastRead: today } },
+  };
+  for (const folder of ['!orbis-data', '!orbis-data/sync']) {
+    if (!(await app.vault.adapter.exists(folder))) await app.vault.adapter.mkdir(folder);
+  }
+  await app.vault.adapter.write(`!orbis-data/sync/orbis-history.${id}.json`, JSON.stringify(rollup));
+  return String(d.getFullYear() - 1);
+}
+
+/** The year calendar's squares by level, and whether the year can be chosen. */
+function calendarNow(): { squares: number; levels: Record<string, number>; years: string[] } {
+  const cells = [...document.querySelectorAll<HTMLElement>('.orbis-history-calendar .orbis-history-day')];
+  const levels: Record<string, number> = {};
+  for (const c of cells) levels[c.dataset.level ?? ''] = (levels[c.dataset.level ?? ''] ?? 0) + 1;
+  const pick = document.querySelector<HTMLSelectElement>('.orbis-history-year-pick');
+  return { squares: cells.length, levels, years: [...(pick?.options ?? [])].map((o) => o.value) };
+}
+
+/** Chooses a year in the year in review, as the reader would. */
+function chooseYear(year: string): void {
+  const pick = document.querySelector<HTMLSelectElement>('.orbis-history-year-pick');
+  if (!pick) throw new Error('no year to choose');
+  pick.value = year;
+  pick.dispatchEvent(new Event('change'));
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 const NOTE = 'fixtures/library/Annotation Workhorse.md';
@@ -1185,6 +1247,54 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'reading history shows a milestone once, personal bests, and a year in review for any year',
+    timeoutMs: 150_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setGoals, {});
+      // 9 h 59 min 40 s in all, in another book: a few seconds more here reaches 10 hours.
+      const lastYear = await page.run(seedTwoYears, 'fixtures/cafe-and-co.epub', 'Café sample', 34180, 1800);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        if (await page.run(windowFocused)) {
+          expect(await page.run(noticeShown, 'read for 10 hours in all', 60_000), 'no notice at 10 hours');
+        }
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
+        const text = await page.run(historyViewText, 'Year in review', 5000);
+        expect(text.includes('Personal bests') && text.includes('Best day'), `the view has no bests: ${text}`);
+        expect(text.includes('Most-read book') && text.includes('Café sample'), `no most-read book: ${text}`);
+        const cal = await page.run(calendarNow);
+        expect(cal.squares === 12 * 31, `the calendar has ${cal.squares} squares`);
+        expect((cal.levels['4'] ?? 0) === 1, `the calendar's levels are ${JSON.stringify(cal.levels)}`);
+        expect(cal.years.includes(lastYear), `the years offered are ${cal.years}`);
+
+        await page.run(chooseYear, lastYear);
+        await sleep(300);
+        const before = await page.run(calendarNow);
+        expect(
+          (before.levels['3'] ?? 0) === 1 && !before.levels.later,
+          `last year shows ${JSON.stringify(before.levels)}`
+        );
+        const lastText = await page.run(historyViewText, 'Year in review', 1000);
+        expect(
+          /Days read\s*1(?!\d)/.test(lastText.slice(lastText.indexOf('Year in review'))),
+          `last year: ${lastText}`
+        );
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
       }

@@ -318,7 +318,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
       the Library sync both ways and books a week, a month and a year, with unit tests and two e2e tests
 - [x] **Chapters a day** (2026-12-17). Chapters counted from the contents, by the 80% and 7-day rules, across devices,
       and the goal with its streak and notice, with unit tests and an e2e test
-- [ ] **Bests and the year.** Personal bests, milestones, the year calendar and the year in review
+- [x] **Bests and the year** (2026-12-17). Personal bests, milestones, the year calendar and the year in review, with
+      unit tests and an e2e test
 - [ ] **The reminder and the daily-note line**
 - [ ] **Reading lists**, with the Library on
 

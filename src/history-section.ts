@@ -18,7 +18,7 @@ import {
 } from './finish-by';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
-import { row, section } from './history-panel';
+import { row, section } from './history-rows';
 import { openFinishBy } from './history-setup';
 import { readBookHistories } from './history-store';
 import { t } from './i18n';
