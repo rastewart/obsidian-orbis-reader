@@ -107,9 +107,9 @@ The section updates when you add or review an entry, on this device or another o
 
 ### Reading history
 
-**Reading history** shows the book's finish-by goal and your time in the book, and you can expand it. It shows only while reading history is turned on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
+**Reading history** shows the book's finish-by goal, the dates that you finished it and your time in the book, and you can expand it. It shows only while reading history is turned on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
 
-It has the finish-by date with where it stands, your time in the book on each device and on each of the last 30 days, and your recent sessions. Select **Set a date** or **Change** to set the finish-by date. Select **Remove** on a session to take its time out of your totals. See [In the book's reading data](reading-history.md#in-the-books-reading-data).
+It has the finish-by date with where it stands, your time in the book on each device and on each of the last 30 days, and your recent sessions. Select **Set a date** or **Change** to set the finish-by date. Select **Mark as finished** to add today to the dates that you finished the book. Select **Remove** on a session to take its time out of your totals. See [In the book's reading data](reading-history.md#in-the-books-reading-data).
 
 ### Linked vault notes
 
@@ -130,7 +130,7 @@ The **Linked vault notes** tab scans the vault a few seconds after you open the 
 
 ## What the .orbis file contains
 
-The .orbis file contains your passage selections, notes, bookmarks and reading stats. With reading history turned on, it also contains the book's finish-by date and end point and the sessions that you removed. It also stores details of the book, such as its title, author, cover and table of contents. Your reading location is in a separate file for each device.
+The .orbis file contains your passage selections, notes, bookmarks and reading stats. With reading history turned on, it also contains the book's finish-by date and end point, the dates that you finished it and the sessions that you removed. It also stores details of the book, such as its title, author, cover and table of contents. Your reading location is in a separate file for each device.
 
 Orbis Reader makes the .orbis file the first time you open a book, before you make any annotations. It stores the book's details, and it writes your reading location to this device's reading-location file.
 

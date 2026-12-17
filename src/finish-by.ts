@@ -1,5 +1,5 @@
 // A book's finish-by goal, without Obsidian: its fields in the book's `.orbis`, the minutes a day it needs, whether
-// the reader is on track, and the sessions removed from its history.
+// the reader is on track, the sessions removed from its history and the dates it was finished.
 //
 // Pure, so the numbers can be tested with made-up dates. `history-hub.ts` keeps each book's fields as read, and the
 // progress indicator, the `.orbis` view and the finish-by dialog use what this works out. See
@@ -25,6 +25,8 @@ export interface HistoryOrbis {
   finishReached?: string;
   /** Sessions the reader removed, as `deviceId@start`. */
   historyRemoved?: string[];
+  /** The dates the book was finished, one for each time through, oldest first. */
+  finished?: string[];
 }
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -44,6 +46,10 @@ export function historyOrbisOf(raw: Record<string, unknown>): HistoryOrbis {
     const keys = raw.historyRemoved.filter((k): k is string => typeof k === 'string' && k.includes('@'));
     if (keys.length) out.historyRemoved = [...new Set(keys)];
   }
+  if (Array.isArray(raw.finished)) {
+    const dates = raw.finished.filter((d): d is string => typeof d === 'string' && DATE_KEY.test(d));
+    if (dates.length) out.finished = [...new Set(dates)].sort();
+  }
   return out;
 }
 
@@ -55,6 +61,7 @@ export function sameHistoryOrbis(a: HistoryOrbis, b: HistoryOrbis): boolean {
       o.finishAt?.href ?? '',
       o.finishReached ?? '',
       [...(o.historyRemoved ?? [])].sort(),
+      o.finished ?? [],
     ]);
   return norm(a) === norm(b);
 }

@@ -1,14 +1,15 @@
-// The reading history panel: today, each goal set with its progress and streak, the last 30 days and the books read
-// recently.
+// The reading history panel: today, each goal set with its progress and streak, the last 30 days, the books read
+// recently and the books finished this year.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
 
+import { finishedInYear } from './finished-books';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
-import { goalShape, goalStreak, goalsSetOn, type Period, periodTotal } from './history-periods';
+import { goalShape, goalStreak, goalsSetOn, goalTarget, type Period, periodTotal } from './history-periods';
 import { t } from './i18n';
-import { type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
+import { type BookSum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
 
 /** How many days the chart shows. */
 const CHART_DAYS = 30;
@@ -40,13 +41,14 @@ export function row(el: HTMLElement, label: string, value: string, note?: string
 function panelKey(host: PanelHost, now = Date.now()): string {
   const today = host.hub.today(now);
   const days = host.hub.days(now);
-  const recent = host.hub.books().slice(0, RECENT_BOOKS);
+  const books = host.hub.books();
+  const recent = recentBooks(books);
   return JSON.stringify([
     localDate(now),
     Math.floor(today.sec / 60),
     host.hub.firstDay(),
     goalsSetOn(host.goals, localDate(now)),
-    [...days].map(([d, s]) => [d, Math.floor(s.readSec / 60), Math.floor(s.listenSec / 60)]),
+    [...days].map(([d, s]) => [d, Math.floor(s.readSec / 60), Math.floor(s.listenSec / 60), s.books ?? 0]),
     recent.map((b) => [
       b.path,
       b.title,
@@ -55,8 +57,12 @@ function panelKey(host: PanelHost, now = Date.now()): string {
       b.finishBy,
       b.finishReached,
     ]),
+    finishedInYear(books, localDate(now).slice(0, 4)),
   ]);
 }
+
+/** The books read recently, the latest first. A book only marked finished, with no time, isn't one. */
+const recentBooks = (books: BookSum[]): BookSum[] => books.filter((b) => b.lastRead).slice(0, RECENT_BOOKS);
 
 /**
  * A panel that draws itself again when what it shows has changed, for the reading history view and the Library's
@@ -89,6 +95,7 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, now = Date.now()):
   renderGoals(el, host, days, date);
   renderChart(el, host, days, date);
   renderBooks(el, host);
+  renderFinished(el, host, date);
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
@@ -122,12 +129,8 @@ function renderGoals(
   section(el, t('history.goals'));
   for (const { path, goal } of set) {
     const total = periodTotal(days, path, date, firstDay);
-    const days_ = goalShape(path).measure === 'days';
-    const met = total >= (days_ ? goal : goal * 60);
-    const progress = days_
-      ? t('history.days_of_goal', { n: String(total), goal: String(goal) })
-      : t('history.time_of_goal', { n: formatDuration(total), goal: formatDuration(goal * 60) });
-    row(el, goalName(path), progress, met ? t('history.goal_met') : undefined);
+    const met = total >= goalTarget(path, goal);
+    row(el, goalName(path), goalProgress(path, total, goal), met ? t('history.goal_met') : undefined);
     const { current, longest } = goalStreak(days, host.goals, path, date, firstDay);
     const period = goalShape(path).period;
     row(
@@ -137,6 +140,15 @@ function renderGoals(
       t('history.longest_note', { n: periodCount(period, longest) })
     );
   }
+}
+
+/** A goal's period total against it: `2 h 10 min of 3 h`, `4 of 5 days` or `1 of 2 books`. */
+function goalProgress(path: GoalPath, total: number, goal: number): string {
+  const n = String(total);
+  const measure = goalShape(path).measure;
+  if (measure === 'days') return t('history.days_of_goal', { n, goal: String(goal) });
+  if (measure === 'books') return t('history.books_of_goal', { n, goal: String(goal) });
+  return t('history.time_of_goal', { n: formatDuration(total), goal: formatDuration(goal * 60) });
 }
 
 /** A goal's name, as the panel lists it. */
@@ -151,6 +163,9 @@ function goalName(path: GoalPath): string {
     'listening.week': 'history.weekly_listening',
     'listening.month': 'history.monthly_listening',
     'listening.year': 'history.yearly_listening',
+    'books.week': 'history.weekly_books',
+    'books.month': 'history.monthly_books',
+    'books.year': 'history.yearly_books',
   };
   return t(names[path] ?? 'history.daily_goal');
 }
@@ -225,7 +240,7 @@ function finishNote(finishBy: string | undefined, reached: string | undefined): 
 }
 
 function renderBooks(el: HTMLElement, host: PanelHost): void {
-  const books = host.hub.books().slice(0, RECENT_BOOKS);
+  const books = recentBooks(host.hub.books());
   if (!books.length) return;
   section(el, t('history.recent_books'));
   const list = el.createDiv({ cls: 'orbis-history-books' });
@@ -238,6 +253,21 @@ function renderBooks(el: HTMLElement, host: PanelHost): void {
       date: shortDate(book.lastRead),
     });
     btn.createSpan({ cls: 'orbis-history-book-meta', text: meta + finishNote(book.finishBy, book.finishReached) });
+    btn.addEventListener('click', () => host.openBook(book.path));
+  }
+}
+
+/** The books finished this year, the latest first. Selecting one opens it. */
+function renderFinished(el: HTMLElement, host: PanelHost, date: string): void {
+  const finished = finishedInYear(host.hub.books(), date.slice(0, 4));
+  if (!finished.length) return;
+  section(el, t('history.finished_this_year'));
+  const list = el.createDiv({ cls: 'orbis-history-books' });
+  for (const book of finished) {
+    const btn = list.createEl('button', { cls: 'orbis-history-book' });
+    btn.dataset.orbisFocus = `finished:${book.path}:${book.date}`;
+    btn.createSpan({ cls: 'orbis-history-book-title', text: book.title || book.path });
+    btn.createSpan({ cls: 'orbis-history-book-meta', text: t('history.finished_on', { date: shortDate(book.date) }) });
     btn.addEventListener('click', () => host.openBook(book.path));
   }
 }

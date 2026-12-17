@@ -3,6 +3,7 @@
 
 import {
   closeEveryTab,
+  goToLocation,
   locationIndexReady,
   openBook,
   readerShows,
@@ -123,6 +124,43 @@ function topLoc(): number | null {
     | { lastLocation: { current: number } | null }
     | undefined;
   return view?.lastLocation?.current ?? null;
+}
+
+/** The book's last location, or null before the locations are known. */
+function lastLocOf(): number | null {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { lastLocation: { current: number; total: number } | null }
+    | undefined;
+  return view?.lastLocation?.total || null;
+}
+
+/** Turns to the page before, and answers the location at its top once it has moved. */
+async function prevPage(): Promise<number | null> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { foliateView: { renderer: { prev(): Promise<void> } }; lastLocation: { current: number } | null }
+    | undefined;
+  if (!view) throw new Error('no book is open');
+  await view.foliateView.renderer.prev();
+  await new Promise((r) => setTimeout(r, 300));
+  return view.lastLocation?.current ?? null;
+}
+
+/** Selects the button in a notice whose text is `label`, and answers whether there was one. */
+async function noticeButton(label: string, timeoutMs: number): Promise<boolean> {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const btn = [...document.querySelectorAll<HTMLButtonElement>('.notice button')].find(
+      (b) => b.textContent === label
+    );
+    if (btn) {
+      btn.click();
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
 }
 
 /** Whether the window has focus, which a desktop needs for reading to count. */
@@ -544,8 +582,85 @@ async function libraryHistory(want: string, timeoutMs: number): Promise<{ text: 
   }
 }
 
+/** Today's date as reading history writes it. */
+function todayKey(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Sets a title note's reading status, as typing it into the note's properties would. */
+async function setNoteStatus(path: string, status: string): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        vault: { getAbstractFileByPath(p: string): unknown };
+        fileManager: { processFrontMatter(f: unknown, fn: (fm: Record<string, unknown>) => void): Promise<void> };
+      };
+    }
+  ).app;
+  const note = app.vault.getAbstractFileByPath(path);
+  if (!note) throw new Error(`no note at ${path}`);
+  await app.fileManager.processFrontMatter(note, (fm) => {
+    fm.reading_status = status;
+  });
+}
+
+/** Waits for a file's text to contain `want`, and answers whether it did. */
+async function fileContains(path: string, want: string, timeoutMs: number): Promise<boolean> {
+  const adapter = (window as unknown as { app: { vault: { adapter: { read(p: string): Promise<string> } } } }).app.vault
+    .adapter;
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if ((await adapter.read(path).catch(() => '')).includes(want)) return true;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return false;
+}
+
+/** This device's id. */
+function deviceIdNow(): string {
+  const app = (window as unknown as { app: { loadLocalStorage(key: string): string | null } }).app;
+  return app.loadLocalStorage('orbis-device-id') ?? 'e2edevice';
+}
+
+/** Takes a date out of a book's finished dates, as Remove in the reading data does. */
+async function removeFinishedDate(bookPath: string, date: string): Promise<boolean> {
+  const app = (
+    window as unknown as {
+      app: {
+        vault: { getAbstractFileByPath(p: string): unknown };
+        plugins: {
+          plugins: Record<string, { history: { unmarkFinished(f: unknown, d: string): Promise<void> } }>;
+        };
+      };
+    }
+  ).app;
+  const file = app.vault.getAbstractFileByPath(bookPath);
+  if (!file) return false;
+  await app.plugins.plugins['orbis-reader'].history.unmarkFinished(file, date);
+  return true;
+}
+
+/** Selects the row of an open pick dialog whose label is `label`, in any case, and answers whether there was one. */
+async function pickRow(label: string): Promise<boolean> {
+  const started = Date.now();
+  while (Date.now() - started < 5000) {
+    const row = [...document.querySelectorAll<HTMLElement>('.modal .orbis-pick-row')].find(
+      (r) => r.querySelector('.orbis-pick-label')?.textContent?.toLowerCase() === label.toLowerCase()
+    );
+    if (row) {
+      row.click();
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return false;
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
+const NOTE = 'fixtures/library/Annotation Workhorse.md';
 
 export const historyTests: E2eTest[] = [
   {
@@ -852,6 +967,126 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'marking a book finished adds the date, meets a books goal, lists it, and follows the Library both ways',
+    timeoutMs: 150_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const noteWas = await page.run(fileText, NOTE);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      const setupWas = await page.run(pluginSettingNow, 'librarySetupDone');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setGoals, { 'books.week': 1 });
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 600);
+      await page.run(setHistoryEnabled, true);
+      const today = await page.run(todayKey);
+      const finishedToday = `(j.finished ?? []).includes(${JSON.stringify(today)})`;
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-mark-finished'), 'the command did not run');
+        expect(await page.run(noticeShown, 'Marked as finished today', 5000), 'no notice that it was marked');
+        expect(await page.run(noticeShown, 'Weekly books goal met', 5000), 'no notice for the books goal');
+        const orbis = (await page.run(jsonWhen, ORBIS, finishedToday, 5000)) as { finished?: string[] } | null;
+        expect(orbis?.finished?.includes(today) === true, `the .orbis file has finished ${orbis?.finished}`);
+        const id = await page.run(deviceIdNow);
+        const rollup = (await page.run(
+          jsonWhen,
+          `!orbis-data/sync/orbis-history.${id}.json`,
+          `(j.books[${JSON.stringify(BOOK)}]?.orbis?.finished ?? []).includes(${JSON.stringify(today)})`,
+          8000
+        )) as { books?: Record<string, unknown> } | null;
+        expect(!!rollup?.books?.[BOOK], `the rollup has no entry for the book: ${JSON.stringify(rollup?.books)}`);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-mark-finished'), 'the command did not run again');
+        expect(await page.run(noticeShown, 'marked as finished today already', 5000), 'marked twice in a day');
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const text = await page.run(historyViewText, 'Finished this year', 5000);
+        expect(text.includes('Books this week') && text.includes('1 of 1 books'), `no books goal: ${text}`);
+        expect(text.includes('Finished this year'), `no books finished this year: ${text}`);
+
+        // The reading data lists the date, and Remove takes it out of the .orbis file.
+        await page.run(openBook, BOOK, 20000);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        const data = await page.run(readingDataText, 'Finished', 10000);
+        expect(data.includes('Finished') && !data.includes('Not marked as finished'), `no date listed: ${data}`);
+        expect(await page.run(removeNewestSession), 'there was no date to remove, or no dialog asked');
+        const removed = (await page.run(jsonWhen, ORBIS, `!${finishedToday}`, 5000)) as { finished?: string[] } | null;
+        expect(!removed?.finished?.includes(today), `the date is still there: ${removed?.finished}`);
+
+        // With the Library on, marking it finished marks its title note read.
+        await page.run(setPluginSetting, 'librarySetupDone', true);
+        await page.run(setPluginSetting, 'libraryEnabled', true);
+        await page.run(setNoteStatus, NOTE, 'reading');
+        await page.run(openBook, BOOK, 20000);
+        expect(
+          await page.run(runCommand, 'orbis-reader:orbis-mark-finished'),
+          'the command did not run with the Library'
+        );
+        expect(await page.run(fileContains, NOTE, 'reading_status: read', 5000), 'the title note was not marked read');
+
+        // And marking it read in the Library marks the book finished.
+        expect(await page.run(removeFinishedDate, BOOK, today), 'the date was not taken out');
+        await page.run(jsonWhen, ORBIS, `!${finishedToday}`, 5000);
+        await page.run(setNoteStatus, NOTE, 'reading');
+        await sleep(500);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-set-reading-status'), 'the status command did not run');
+        expect(await page.run(pickRow, 'Read'), 'the status dialog had no Read');
+        const marked = (await page.run(jsonWhen, ORBIS, finishedToday, 5000)) as { finished?: string[] } | null;
+        expect(marked?.finished?.includes(today) === true, `marking it read left finished ${marked?.finished}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(restoreFile, NOTE, noteWas);
+        await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(setPluginSetting, 'librarySetupDone', setupWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'reading to the end of a book offers Mark as finished, which adds the date',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setHistoryEnabled, true);
+      const today = await page.run(todayKey);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const last = await page.run(lastLocOf);
+        expect(last !== null, 'the book has no locations');
+        await page.run(goToLocation, String(last));
+        if (!(await page.run(windowFocused))) return;
+        // Long enough for the last page to count, then away from it, which is when a page counts.
+        await sleep(15_000);
+        await page.run(prevPage);
+        expect(await page.run(noticeShown, 'You reached the end', 10_000), 'no offer at the end of the book');
+        expect(await page.run(noticeButton, 'Mark as finished', 2000), 'the notice has no Mark as finished');
+        const orbis = (await page.run(
+          jsonWhen,
+          ORBIS,
+          `(j.finished ?? []).includes(${JSON.stringify(today)})`,
+          5000
+        )) as { finished?: string[] } | null;
+        expect(orbis?.finished?.includes(today) === true, `the .orbis file has finished ${orbis?.finished}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
       }

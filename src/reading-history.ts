@@ -245,6 +245,7 @@ export interface RollupOrbis {
   mtime: number;
   finishBy?: string;
   finishReached?: string;
+  finished?: string[];
   removed?: string[];
 }
 
@@ -282,6 +283,10 @@ function parseRollupOrbis(raw: unknown): RollupOrbis | null {
   const out: RollupOrbis = { mtime: num(raw.mtime) };
   if (typeof raw.finishBy === 'string' && DATE_KEY.test(raw.finishBy)) out.finishBy = raw.finishBy;
   if (typeof raw.finishReached === 'string' && DATE_KEY.test(raw.finishReached)) out.finishReached = raw.finishReached;
+  if (Array.isArray(raw.finished)) {
+    const dates = raw.finished.filter((d): d is string => typeof d === 'string' && DATE_KEY.test(d));
+    if (dates.length) out.finished = dates;
+  }
   if (Array.isArray(raw.removed)) out.removed = raw.removed.filter((k): k is string => typeof k === 'string');
   return out;
 }
@@ -360,6 +365,7 @@ export function withoutBook(rollup: Rollup, path: string): Rollup {
 /**
  * The rollup with one book's entry worked out again from its history file: what was there for the book goes, and
  * every day of the file goes in, less the sessions the reader removed (`orbis.removed`). A per-book file always wins.
+ * A book with no file here, or no time left in it, keeps an entry only while it has a date finished.
  */
 export function withBook(
   rollup: Rollup,
@@ -369,12 +375,13 @@ export function withBook(
   orbis?: RollupOrbis
 ): Rollup {
   const out = withoutBook(rollup, path);
-  if (!file) return out;
+  if (!file && !orbis?.finished?.length) return out;
   const removed = new Set(orbis?.removed ?? []);
   const book: RollupBook = { title, readSec: 0, listenSec: 0, words: 0, lastRead: '' };
   if (orbis) book.orbis = orbis;
-  for (const date of Object.keys(file.days).sort()) {
-    const t = dayTotals(file, date, removed);
+  const source = file ?? emptyHistoryFile('', '');
+  for (const date of Object.keys(source.days).sort()) {
+    const t = dayTotals(source, date, removed);
     if (isEmpty(t)) continue;
     book.readSec += t.readSec;
     book.listenSec += t.listenSec;
@@ -382,7 +389,8 @@ export function withBook(
     book.lastRead = date;
     out.days[date] = summed({ ...(out.days[date]?.books ?? {}), [path]: t });
   }
-  if (book.lastRead) out.books[path] = book;
+  // A book finished with no time on this device still counts toward the books goals, so it keeps an entry.
+  if (book.lastRead || orbis?.finished?.length) out.books[path] = book;
   return out;
 }
 
@@ -534,10 +542,12 @@ export function shiftDate(date: string, days: number): string {
   return localDate(new Date(y, m - 1, d + days).getTime());
 }
 
-/** One day across every device: its reading and listening, in seconds. */
+/** One day across every device: its reading and listening, in seconds, and the books finished on it. */
 export interface DaySum {
   readSec: number;
   listenSec: number;
+  /** Books finished that day. Missing is none. */
+  books?: number;
 }
 
 /** Every device's days added up, by date. */
@@ -559,9 +569,10 @@ export interface BookSum {
   readSec: number;
   listenSec: number;
   lastRead: string;
-  /** The finish-by goal, from the copy of the book's `.orbis` most recently made. */
+  /** The finish-by goal and the dates finished, from the copy of the book's `.orbis` most recently made. */
   finishBy?: string;
   finishReached?: string;
+  finished?: string[];
 }
 
 /**
@@ -600,5 +611,7 @@ function addedBook(held: HeldBook | undefined, path: string, book: RollupBook): 
 /** The book's finish-by goal from its copy of the `.orbis`, with the mtime it was copied at, so the newest wins. */
 function copied(book: RollupBook): Partial<HeldBook> {
   const copy = book.orbis;
-  return copy ? { finishBy: copy.finishBy, finishReached: copy.finishReached, copiedAt: copy.mtime } : {};
+  return copy
+    ? { finishBy: copy.finishBy, finishReached: copy.finishReached, finished: copy.finished, copiedAt: copy.mtime }
+    : {};
 }

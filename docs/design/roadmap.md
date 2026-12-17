@@ -314,7 +314,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
 
 - [x] **More goals in time and days** (2026-12-16). Minutes a week, a month and a year, listening, days a week, the
       first day of the week, rest days and one missed day a week, with unit tests and an e2e test
-- [ ] **Finished books.** Mark as finished, the Library sync and books a week, a month and a year
+- [x] **Finished books** (2026-12-16). Mark as finished at the end point, from a command and from the reading data,
+      the Library sync both ways and books a week, a month and a year, with unit tests and two e2e tests
 - [ ] **Chapters a day**
 - [ ] **Bests and the year.** Personal bests, milestones, the year calendar and the year in review
 - [ ] **The reminder and the daily-note line**

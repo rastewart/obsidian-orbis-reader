@@ -59,6 +59,7 @@ import { t } from './i18n';
 import { type KindleBook, kindleResource } from './kindle-resources';
 import { titleNoteFor } from './library/title-note';
 import { openMarkRoles } from './MarkRolesPopup';
+import { offerFinished } from './mark-finished';
 import type { MarksPdfScope } from './marks-pdf';
 import { MarksPdfSource } from './marks-pdf-source';
 import { dialogIsOpen } from './OrbisModal';
@@ -414,6 +415,8 @@ export class OrbisReaderView
   private stats!: ReadingStats;
   /** The open book's reading history, while its switch is on. See docs/design/reading-history.md. */
   private history!: ReadingHistory;
+  /** Whether **Mark as finished** was offered since the book opened, unless marked finished today: offered once. */
+  private finishOffered = false;
   private panels!: ReaderPanels;
   private linkPreview!: LinkPreview;
   private linkCheck!: LinkCheck;
@@ -770,15 +773,19 @@ export class OrbisReaderView
     return recentMinPerDay((d) => hub.bookSecOn(file.path, d) + (d === today ? this.history.pendingSec(d) : 0), today);
   }
 
-  /** A page was read: the goal is reached when its end point's last location is on it. Said once, if notices are on. */
+  /** A page was read. On the end point's last location, a finish-by goal is reached and **Mark as finished** offered. */
   private finishRead(locs: number[]): void {
-    const goal = this.finishGoal();
     const file = this.currentFile;
-    if (!goal || goal.finishReached || !file) return;
-    const end = this.stats.finishEndLoc(goal.finishAt?.href);
+    if (this.plugin.settings.historyEnabled !== true || !file) return;
+    const goal = this.plugin.history.goalOf(file.path);
+    const end = this.stats.finishEndLoc(goal.finishBy ? goal.finishAt?.href : undefined);
     if (end === null || !locs.includes(end)) return;
-    void this.plugin.history.saveGoal(file, { finishReached: localDate(Date.now()) });
-    if (this.plugin.settings.historyGoalNotices !== false) new Notice(t('history.finish_reached_notice'));
+    const today = localDate(Date.now());
+    const reached = !!goal.finishBy && !goal.finishReached;
+    if (reached) void this.plugin.history.saveGoal(file, { finishReached: today });
+    const offer = !this.finishOffered && !goal.finished?.includes(today);
+    if (offer) this.finishOffered = true;
+    offerFinished(this.plugin, file, { reached, offer });
   }
 
   /** This book's time on a date that this device's rollup doesn't have yet. */
@@ -5064,6 +5071,7 @@ export class OrbisReaderView
       this.panels.schedulePreScan();
       this.recall.bookOpened();
       void this.history.open(file);
+      this.finishOffered = false;
       if (this.plugin.settings.historyEnabled === true) void this.plugin.history.loadGoal(file.path);
 
       // One silent pass over this book's records, if it has them. This is what heals a book whose FILE was

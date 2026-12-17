@@ -243,6 +243,7 @@ These commands convert the book itself into another format.
 | Cycle reading progress display | Changes the progress indicator to the next enabled mode. After the last mode, the indicator is blank, then the cycle starts again |
 | Show reading locations on all devices | Opens the **Device locations** dialog, which shows the reading location of this book on each device |
 | Set a finish-by date for this book | Opens a dialog where you set a date to finish the book by and the chapter it runs to, or clear the goal. See [Finish a book by a date](reading-history.md#finish-a-book-by-a-date) |
+| Mark this book finished | Adds today's date to the dates that you finished the book. With the Library on, it also marks the book's title note **read**. Shown while reading history is turned on. See [Finished books](reading-history.md#finished-books) |
 
 The progress indicator modes show the book or chapter as a percentage, as locations, or as time remaining.
 

@@ -1,5 +1,6 @@
+import { type App, TFile } from 'obsidian';
 import { describe, expect, it } from 'vitest';
-import { nextStatus, OFFERED_STATUSES, offeredStatuses } from '../library/status';
+import { nextStatus, OFFERED_STATUSES, offeredStatuses, onMarkedRead, setReadingStatus } from '../library/status';
 
 describe('nextStatus', () => {
   // One flat menu with no "none of the above": choosing what a book already is takes the flag off.
@@ -55,5 +56,28 @@ describe('offeredStatuses', () => {
   it('drops one the reader has switched off', () => {
     const listed = [{ value: 'interested' }, { value: 'reading' }, { value: 'read' }];
     expect([...offeredStatuses(listed)]).toEqual(['interested', 'reading', 'read']);
+  });
+});
+
+describe('marking a title read', () => {
+  // Reading history hears it, to add the date to the book's finished dates.
+  it('is heard once, when the status becomes read, and not again while it stays read', async () => {
+    const note = Object.assign(new TFile(), { path: 'library/A.md' });
+    const fm: Record<string, unknown> = { reading_status: 'reading' };
+    const app = {
+      vault: { getAbstractFileByPath: (path: string) => (path === note.path ? note : null) },
+      fileManager: {
+        processFrontMatter: async (_note: TFile, change: (fm: Record<string, unknown>) => void) => change(fm),
+      },
+    } as unknown as App;
+    const heard: string[] = [];
+    const stop = onMarkedRead((path) => heard.push(path));
+    await setReadingStatus(app, note.path, 'read');
+    await setReadingStatus(app, note.path, 'read');
+    await setReadingStatus(app, note.path, 'abandoned');
+    stop();
+    await setReadingStatus(app, note.path, 'read');
+    expect(heard).toEqual(['library/A.md']);
+    expect(fm.date_read).toBeTruthy();
   });
 });

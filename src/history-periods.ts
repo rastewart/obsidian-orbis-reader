@@ -18,8 +18,11 @@ import {
 /** The periods a goal can be over. */
 export type Period = 'day' | 'week' | 'month' | 'year';
 
-/** What a goal counts: reading and listening together in minutes, listening alone in minutes, or days read. */
-type Measure = 'minutes' | 'listening' | 'days';
+/**
+ * What a goal counts: reading and listening together in minutes, listening alone in minutes, days read or books
+ * finished.
+ */
+type Measure = 'minutes' | 'listening' | 'days' | 'books';
 
 /** Which day starts the week: the language's, or one the reader chose. */
 export type WeekStart = 'locale' | 'sunday' | 'monday' | 'saturday';
@@ -63,10 +66,11 @@ function previousPeriod(date: string, period: Period, firstDay: number): string 
 /** A day read: at least a minute counted, reading and listening together. */
 const DAY_READ_SEC = 60;
 
-/** One day's amount of what a goal counts: seconds, or 1 for a day read. */
+/** One day's amount of what a goal counts: seconds, 1 for a day read, or the books finished. */
 function amountOn(day: DaySum | undefined, measure: Measure): number {
   if (!day) return 0;
   if (measure === 'listening') return day.listenSec;
+  if (measure === 'books') return day.books ?? 0;
   const sec = day.readSec + day.listenSec;
   return measure === 'days' ? (sec >= DAY_READ_SEC ? 1 : 0) : sec;
 }
@@ -74,11 +78,11 @@ function amountOn(day: DaySum | undefined, measure: Measure): number {
 /** What a goal's path says it counts and over what period. */
 export function goalShape(path: GoalPath): { measure: Measure; period: Period } {
   const [group, key] = path.split('.') as [string, Period];
-  const measure: Measure = group === 'listening' ? 'listening' : group === 'days' ? 'days' : 'minutes';
-  return { measure, period: key };
+  const counts: Record<string, Measure> = { listening: 'listening', days: 'days', books: 'books' };
+  return { measure: counts[group] ?? 'minutes', period: key };
 }
 
-/** A goal's total over the period that `date` is in: seconds, or days read for a days goal. */
+/** A goal's total over the period that `date` is in: seconds, days read for a days goal, or books finished. */
 export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, date: string, firstDay: number): number {
   const { measure, period } = goalShape(path);
   const end = periodEnd(date, period, firstDay);
@@ -88,8 +92,14 @@ export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, d
   return total;
 }
 
-/** The value a goal must reach, in the total's own units: seconds for minutes, days for days. */
-const target = (path: GoalPath, goal: number): number => (goalShape(path).measure === 'days' ? goal : goal * 60);
+/** Whether a goal counts whole things, days or books, and not time. */
+const countsThings = (path: GoalPath): boolean => {
+  const { measure } = goalShape(path);
+  return measure === 'days' || measure === 'books';
+};
+
+/** The value a goal must reach, in the total's own units: seconds for minutes, days for days, books for books. */
+export const goalTarget = (path: GoalPath, goal: number): number => (countsThings(path) ? goal : goal * 60);
 
 /**
  * The goal a period is judged by: the one in force on its last day, or today for the period still going. So lowering a
@@ -119,7 +129,7 @@ export function periodMet(
   firstDay: number
 ): boolean {
   const goal = goalForPeriod(goals, path, date, today, firstDay);
-  if (goal > 0) return periodTotal(days, path, date, firstDay) >= target(path, goal);
+  if (goal > 0) return periodTotal(days, path, date, firstDay) >= goalTarget(path, goal);
   return dayReadIn(days, path, date, firstDay);
 }
 
@@ -206,6 +216,9 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   'listening.week',
   'listening.month',
   'listening.year',
+  'books.week',
+  'books.month',
+  'books.year',
 ];
 
 /** The goals in force today, each with its value, in the order they are shown. */
@@ -228,5 +241,5 @@ export function goalNoticeDue(
   const goal = goalForPeriod(goals, path, today, today, firstDay);
   if (goal <= 0) return false;
   if (noticedFor === periodStart(today, goalShape(path).period, firstDay)) return false;
-  return periodTotal(days, path, today, firstDay) >= target(path, goal);
+  return periodTotal(days, path, today, firstDay) >= goalTarget(path, goal);
 }

@@ -205,6 +205,8 @@ You do not have to catalog the book first. If the book has no title note, Orbis 
 
 If the book looks like a title that already has a title note, the catalog review opens first. See [Catalog one book](#catalog-one-book).
 
+With reading history turned on, setting a book's status to **read** marks the book as finished today. See [Finished books](reading-history.md#finished-books).
+
 ---
 
 ## Set the reading status or rating from a dashboard
@@ -380,7 +382,7 @@ You manage dashboards in **Settings → Orbis Reader → Library dashboards → 
 | **Search** | Shows a search box for titles, authors and series in the collection |
 | **Summary** | Shows the number of titles in each group of the collection. Select a group to see its titles |
 | **Reading records** | Shows reading records. See [Reading records in the library](#reading-records-in-the-library) |
-| **Reading history** | Shows today against your daily goal, your streak, the last 30 days and the books you read recently. Offered while reading history is turned on. It uses no collection. See [Reading History](reading-history.md#on-a-library-dashboard) |
+| **Reading history** | Shows today, each goal with its streak, the last 30 days, the books you read recently and the books you finished this year. Offered while reading history is turned on. It uses no collection. See [Reading History](reading-history.md#on-a-library-dashboard) |
 
 In a widget's settings, you can set how many titles it shows and its view: **List**, **Covers** or **Table**. You can also select the properties shown with each title. **Expanded view** adds a **Show all** button that opens all the titles of the widget full screen.
 

@@ -7,6 +7,7 @@ import { renderHistorySection } from './history-section';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { renderGeneratedCover } from './library/generated-cover';
+import { markBookFinished } from './mark-finished';
 import { navigateWhenReady } from './OrbisReaderView';
 import { writeFolderReadme } from './orbis-readme';
 import { positionLabel } from './position-label';
@@ -560,6 +561,7 @@ export class OrbisDataView extends FileView {
       locsCache,
       latestCfi: latest?.location ?? null,
       deviceId: getOrCreateDeviceId(this.app),
+      markFinished: () => void markBookFinished(this.plugin, bookFile),
     });
   }
 

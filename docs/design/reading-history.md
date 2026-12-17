@@ -486,13 +486,24 @@ Reaching the last page doesn't mark a book finished, because most readers never 
 end is not finishing.
 
 - **When the end point is reached**, a notice offers **Mark as finished**. The end point is the end of the book
-  unless a finish-by goal set another.
+  unless a finish-by goal set another. With a finish-by goal just reached, the one notice says both.
+- **The offer comes once each time the book is opened**, and not at all when the book was marked finished today. It
+  stays 20 seconds, longer than a plain notice, since it asks something. It shows whether or not goal notices are on,
+  because it's an offer, not news of a goal. The finish-by line in it follows the goal notices.
 - **The command Mark this book finished** does the same at any time, for a reader who stops before the back matter.
-- **Each mark adds today's date to `finished`.** Reading a book again and finishing it adds another date.
-- **The `.orbis` view lists the dates**, each with **Remove**.
+  So does **Mark as finished** in the `.orbis` view.
+- **Each mark adds today's date to `finished`.** Reading a book again and finishing it adds another date. A date is
+  added once, so marking a book twice in a day does nothing the second time.
+- **Marking a book finished reaches its finish-by goal** when the goal isn't reached yet.
+- **The `.orbis` view lists the dates**, each with **Remove**. Removing a date doesn't change the Library.
 - **With the Library on and a record for the book**, marking it finished sets `reading_status` to `read` and
   `date_read`, through `setReadingStatus` (`src/library/status.ts`). Marking it read in the Library adds the date to
-  `finished`.
+  `finished`: `setReadingStatus` tells the listeners `onMarkedRead` registered when a status becomes `read`, and the
+  hub marks each of the record's books finished. A status typed into the note's properties isn't heard, and a book
+  marked finished today already is left alone, so the two directions don't loop. Moving the status off `read`
+  removes no date.
+- **A book finished with no time on this device** still goes in this device's rollup, with its copy of `finished` and
+  no days, so it counts toward the books goals. A rebuild keeps it while its `.orbis` has a date.
 
 ### Reading lists
 
@@ -677,6 +688,8 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
+- `src/finished-books.ts`. Pure: marking a book finished and taking a date out, the books finished on each day and
+  the ones finished in a year.
 - `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of
   each goal with rest days and the missed day, and when each goal's notice is due.
 - `src/history-format.ts`. How a time and a date are written, for the panel, the reading data and the notices.
@@ -684,6 +697,8 @@ its own guide, test plan and CHANGELOG changes.
   what it shows has changed (`livePanel`).
 - `src/HistoryView.ts`. The history view.
 - `src/history-setup.ts`. Registers the hub, the view and the commands, and opens the finish-by dialog.
+- `src/mark-finished.ts`. Marks a book finished with the Library kept in step both ways, and offers **Mark as
+  finished** at the end point. Apart from `history-setup.ts`, so the reader needn't import the history view.
 - `src/finish-by.ts`. Pure: the book's fields in its `.orbis`, the minutes a day, on track and behind, and the rows
   the `.orbis` view shows for a goal.
 - `src/FinishByModal.ts`. The finish-by dialog.

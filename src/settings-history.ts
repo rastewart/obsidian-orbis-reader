@@ -62,6 +62,22 @@ const WEEK_MINUTE_CHOICES = [0, 30, 60, 90, 120, 180, 240, 300, 420, 600, 840];
 const MONTH_MINUTE_CHOICES = [0, 120, 300, 600, 900, 1200, 1800, 2400, 3000];
 const YEAR_MINUTE_CHOICES = [0, 1200, 3000, 6000, 9000, 12000, 18000, 24000, 30000];
 
+/** The goals offered for books finished in a week, a month and a year. 0 is no goal. */
+const WEEK_BOOK_CHOICES = [0, 1, 2, 3, 4, 5];
+const MONTH_BOOK_CHOICES = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12];
+const YEAR_BOOK_CHOICES = [0, 5, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
+
+/** A dropdown's choices from a list of book counts: `No goal`, `1 book`, `12 books`. */
+const bookOptions = (choices: readonly number[]): Record<string, string> =>
+  Object.fromEntries(
+    choices.map((n) => [
+      String(n),
+      n === 0
+        ? t('history_page.no_goal')
+        : t(n === 1 ? 'history_page.one_book' : 'history_page.n_books', { n: String(n) }),
+    ])
+  );
+
 /** A goal in minutes as a dropdown offers it: `No goal`, `45 minutes`, `1 hour`, `1 h 30 min` or `20 hours`. */
 function minutesLabel(n: number): string {
   if (n === 0) return t('history_page.no_goal');
@@ -107,8 +123,8 @@ export function cutoffLabel(sec: number): string {
 
 /**
  * The Reading history page: first the switch for the whole capability, off until the reader turns it on, and below
- * it, only while it is on, the goals in time and days, the listening goals, the daily streak's rest days and missed
- * day, and this device's idle cut-off. The cut-off is last, since most readers never change it, and is kept on each
+ * it, only while it is on, the goals in time and days, the listening goals, the books goals, the daily streak's rest
+ * days and missed day, and this device's idle cut-off. The cut-off is last, since most readers never change it, and is kept on each
  * device, since how long a screen takes depends on how much it holds. `firstDay` orders the rest days from the week's
  * first day.
  */
@@ -178,6 +194,21 @@ export function historySettingsItems(settings: OrbisPluginSettings, firstDay = 0
         goalRow('listening.week', t('history_page.weekly_listening'), minuteOptions(WEEK_MINUTE_CHOICES)),
         goalRow('listening.month', t('history_page.monthly_listening'), minuteOptions(MONTH_MINUTE_CHOICES)),
         goalRow('listening.year', t('history_page.yearly_listening'), minuteOptions(YEAR_MINUTE_CHOICES)),
+      ],
+    },
+    {
+      type: 'group',
+      visible: on,
+      heading: t('history_page.books_heading'),
+      items: [
+        goalRow(
+          'books.week',
+          t('history_page.weekly_books'),
+          bookOptions(WEEK_BOOK_CHOICES),
+          t('history_page.books_desc')
+        ),
+        goalRow('books.month', t('history_page.monthly_books'), bookOptions(MONTH_BOOK_CHOICES)),
+        goalRow('books.year', t('history_page.yearly_books'), bookOptions(YEAR_BOOK_CHOICES)),
       ],
     },
     {

@@ -118,8 +118,8 @@ function changeRollup(app: App, place: RollupPlace, change: (rollup: Rollup) => 
 }
 
 /**
- * The copy of a book's `.orbis` fields the rollup keeps: the finish-by goal, and this device's removed sessions, which
- * its rollup leaves out. Read from the file, with its mtime.
+ * The copy of a book's `.orbis` fields the rollup keeps: the finish-by goal, the dates finished, and this device's
+ * removed sessions, which its rollup leaves out. Read from the file, with its mtime.
  */
 async function rollupOrbisOf(app: App, bookPath: string): Promise<RollupOrbis> {
   const held: HistoryOrbis = await readHistoryOrbis(app, bookPath).catch(() => ({}));
@@ -128,6 +128,7 @@ async function rollupOrbisOf(app: App, bookPath: string): Promise<RollupOrbis> {
   const out: RollupOrbis = { mtime: file instanceof TFile ? file.stat.mtime : 0 };
   if (held.finishBy) out.finishBy = held.finishBy;
   if (held.finishReached) out.finishReached = held.finishReached;
+  if (held.finished?.length) out.finished = held.finished;
   const removed = (held.historyRemoved ?? []).filter((k) => k.startsWith(own));
   if (removed.length) out.removed = removed;
   return out;
@@ -138,6 +139,7 @@ const sameCopy = (a: RollupOrbis | undefined, b: RollupOrbis): boolean =>
   !!a &&
   (a.finishBy ?? '') === (b.finishBy ?? '') &&
   (a.finishReached ?? '') === (b.finishReached ?? '') &&
+  (a.finished ?? []).join() === (b.finished ?? []).join() &&
   [...(a.removed ?? [])].sort().join() === [...(b.removed ?? [])].sort().join();
 
 /**
@@ -176,20 +178,30 @@ export async function saveHistorySessions(
   return changeRollup(app, place, (r) => withBook(r, bookFile.path, title, file, orbis));
 }
 
+/** A book's name from its path, for a rollup entry with no title yet. */
+const nameOf = (bookPath: string): string => (bookPath.split('/').pop() ?? bookPath).replace(/\.[^.]+$/, '');
+
 /**
- * Put a book's entry in this device's rollup again when its `.orbis` fields changed: a finish-by goal set, or a
- * session removed, here or on another device. A book this device's rollup doesn't have is left alone. Returns
- * whether the entry was rebuilt.
+ * Put a book's entry in this device's rollup again when its `.orbis` fields changed: a finish-by goal set, a session
+ * removed or a date finished, here or on another device. A book this device's rollup doesn't have is left alone,
+ * unless `addFinished` asks for it to go in once it has a date finished, as marking it finished here does. Returns
+ * the rollup as it now stands when the entry was rebuilt, or null.
  */
-export async function refreshBookInRollup(app: App, bookPath: string, place: RollupPlace): Promise<boolean> {
+export async function refreshBookInRollup(
+  app: App,
+  bookPath: string,
+  place: RollupPlace,
+  addFinished = false
+): Promise<Rollup | null> {
   const held = parseRollup(await readJson(app, ownRollupPath(app, place.syncFolder)));
+  if (held && held.version > ROLLUP_FILE_VERSION) return null;
   const book = held?.books[bookPath];
-  if (!held || !book || held.version > ROLLUP_FILE_VERSION) return false;
   const orbis = await rollupOrbisOf(app, bookPath);
-  if (sameCopy(book.orbis, orbis)) return false;
+  if (book ? sameCopy(book.orbis, orbis) : !addFinished || !orbis.finished?.length) return null;
   const file = await readOwnHistory(app, bookPath);
-  await changeRollup(app, place, (r) => withBook(r, bookPath, r.books[bookPath]?.title ?? book.title, file, orbis));
-  return true;
+  return changeRollup(app, place, (r) =>
+    withBook(r, bookPath, r.books[bookPath]?.title || book?.title || nameOf(bookPath), file, orbis)
+  );
 }
 
 /** Every device's history of a book, each from its own file. One that can't be read is left out. */
@@ -237,23 +249,28 @@ async function rollupIsStale(app: App, place: RollupPlace): Promise<boolean> {
 
 /**
  * Build this device's rollup again from its history files. A book's title is kept from the old rollup, or is its
- * file name when there was none. Returns how many books it holds.
+ * file name when there was none. A book the old rollup had for a date finished, with no history file here, stays
+ * while its `.orbis` still has one. Returns how many books it holds.
  */
 async function rebuildRollup(app: App, place: RollupPlace): Promise<number> {
   const own = ownHistoryFiles(app);
-  const read = await Promise.all(
-    own.map(async (o) => ({
+  const withFile = new Set(own.map((o) => o.bookPath));
+  const before = parseRollup(await readJson(app, ownRollupPath(app, place.syncFolder)));
+  const finishedOnly = Object.keys(before?.books ?? {}).filter((path) => !withFile.has(path));
+  const read = await Promise.all([
+    ...own.map(async (o) => ({
       bookPath: o.bookPath,
       file: parseHistoryFile(await readJson(app, o.file.path)),
       orbis: await rollupOrbisOf(app, o.bookPath),
-    }))
-  );
+    })),
+    ...finishedOnly.map(async (bookPath) => ({ bookPath, file: null, orbis: await rollupOrbisOf(app, bookPath) })),
+  ]);
   let count = 0;
   await changeRollup(app, place, (old) => {
     let next = emptyRollup(old.deviceId, old.deviceName);
     for (const { bookPath, file, orbis } of read) {
-      if (!file || !(app.vault.getAbstractFileByPath(bookPath) instanceof TFile)) continue;
-      const title = old.books[bookPath]?.title || (bookPath.split('/').pop() ?? bookPath).replace(/\.[^.]+$/, '');
+      if (!(app.vault.getAbstractFileByPath(bookPath) instanceof TFile)) continue;
+      const title = old.books[bookPath]?.title || nameOf(bookPath);
       next = withBook(next, bookPath, title, file, orbis);
     }
     count = Object.keys(next.books).length;

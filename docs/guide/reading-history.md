@@ -6,9 +6,10 @@
 
 ## Overview
 
-Reading history records how long you read and listen each day, in every book and on every device. You can set two kinds of goal:
+Reading history records how long you read and listen each day, in every book and on every device. It also records the books that you finish. You can set these kinds of goal:
 
 - **Goals in time and days**, across every book: minutes a day, a week, a month or a year, minutes of listening, and days read a week. Each has a streak of the periods in a row that you met it.
+- **Goals in books**: books finished a week, a month or a year.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
 
 You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. Reading history does not need the Library.
@@ -76,6 +77,7 @@ Go to **Settings → Orbis Reader → Reading history** and select a value for e
 | **Minutes a day**, **Minutes a week**, **Minutes a month**, **Minutes a year** | Under **Goals** | Reading and listening together |
 | **Days read a week** | Under **Goals** | Days with at least 1 minute of reading or listening. The other days are free, whichever they are |
 | **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals** | Listening with read-aloud alone. It counts toward the minutes goals too |
+| **Books a week**, **Books a month**, **Books a year** | Under **Books goals** | Books that you marked as finished. A book finished twice counts twice. See [Finished books](#finished-books) |
 
 Each goal counts every book and device. A month and a year are calendar months and years.
 
@@ -106,7 +108,7 @@ Like the goals, a change applies from today, so your past streaks do not change.
 
 ### Goal notices
 
-When you meet a goal, a notice says so, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal.
+When you meet a goal, a notice says so, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal. A books goal's notice shows on the device where you marked the book as finished.
 
 A goal that was met another way, such as by reading on another device or by lowering the goal, shows no notice.
 
@@ -143,6 +145,7 @@ To open the reading history view, run **Open reading history** from the command 
 | **Goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it. Under each, its **Streak** and the longest. With no goal set, this is **Days read in a row**, with **Current** and **Longest** |
 | **Last 30 days** | A bar for each day, with reading and listening apart, and a line at the daily goal if one is set. Below it, **Days read** and **Time in all** |
 | **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. A book with a finish-by date shows it too. Select a book to open it |
+| **Finished this year** | The books that you marked as finished this year, the latest first, each with its date. Select a book to open it |
 
 The view updates as you read, and when reading from another device syncs.
 
@@ -189,11 +192,48 @@ To remove **Finish by** from the cycle, uncheck **🏁 Finish by** in **Settings
 
 ### Reaching the end point
 
-You reach the end point when the page with its last location counts as read. A notice shows **Finish-by goal reached.** It follows **Notice when a goal is met**.
+You reach the end point when the page with its last location counts as read. A notice shows **Finish-by goal reached.** It follows **Notice when a goal is met**. The notice also offers **Mark as finished**. See [Finished books](#finished-books).
+
+Marking the book as finished also reaches the goal.
 
 Going to the end of the book without reading it does not reach the end point.
 
 When you set a new date or a new end point, the goal starts again. If the date passes first, set a new date or clear the goal.
+
+---
+
+## Finished books
+
+Reading history records the dates that you finish each book. These count toward the books goals and show under **Finished this year** in the reading history view.
+
+Reaching the last page does not mark a book finished, because most books end with back matter that you may not read. Mark it yourself in one of these ways:
+
+- **At the end.** When the page with the book's last location counts as read, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
+- **From the command palette.** Open the book and run **Mark this book finished**.
+- **From the reading data.** In the book's **Reading history** section, select **Mark as finished** under **Finished**.
+- **From the Library.** Mark the book **read** in the Library. See [With the Library](#with-the-library).
+
+The notice at the end shows once each time you open the book. It does not show if you marked the book as finished today.
+
+Each time you mark a book as finished, today's date is added. If you read a book again and mark it as finished again, it has two dates, and counts twice. A book can have one date a day.
+
+### Remove a date
+
+1. Run **Show reading data for this book**.
+2. In the **Reading history** section, find the date under **Finished**.
+3. Select **Remove**.
+4. In the **Remove this date?** dialog, select **Remove**.
+
+The book no longer counts as finished on that date, on any device. The Library's reading status does not change.
+
+### With the Library
+
+With the Library on and a title note for the book, the two stay in step:
+
+- Marking the book as finished sets the note's reading status to **read**. The first time, it also sets **Date read**.
+- Marking the note **read** in the Library adds today's date to the book's finished dates. This works from the Library's status menu and from **Set reading status**. A status that you type into the note's properties is not counted.
+
+Changing the status from **read** to another status does not remove a finished date.
 
 ---
 
@@ -204,6 +244,7 @@ A book's reading data has a **Reading history** section while reading history is
 | Part | What it shows |
 |---|---|
 | **Finish by** | The **Date** and **End point**, and **Where it stands**. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. **Words left** is the words to the end point. **Change** and **Clear** change the goal. With no date, it shows **Set a date** |
+| **Finished** | The dates that you marked the book as finished, each with **Remove**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
 | **This book** | Your **Reading** and **Listening** in this book, and the **Words read** |
 | **Devices** | Your time in this book on each device, in all and in the last 30 days. Shown when more than one device has read the book |
 | **Last 30 days** | Your time in this book on each day you read it |
@@ -257,6 +298,7 @@ The other devices count only while **Use this vault on more than one device** is
 - **First day of the week**
 - **Notice when a goal is met**
 - Each book's finish-by date and end point
+- The dates that you finished each book
 - The sessions that you removed
 - Your history
 
@@ -274,11 +316,11 @@ See [Sync and Devices](sync-and-devices.md).
 | File | Where | What it contains |
 |---|---|---|
 | `<book>.history.<deviceId>.json` | In the `!orbis-data` folder beside the book | One device's history of the book, with its sessions for each day |
-| `orbis-history.<deviceId>.json` | In `!orbis-data/sync`, or your **Vault folder for configuration files** | One device's totals for every book, by day, so that a view of every book reads one file for each device |
+| `orbis-history.<deviceId>.json` | In `!orbis-data/sync`, or your **Vault folder for configuration files** | One device's totals for every book, by day, so that a view of every book reads one file for each device. It also lists a book that you marked as finished on this device, even with no time on it |
 
 If the totals file is missing or out of date, it is made again from the book files.
 
-The finish-by date, the end point and the removed sessions are in the book's `.orbis` file. See [The .orbis File](orbis-file.md#the-orbis-data-folder).
+The finish-by date, the end point, the dates finished and the removed sessions are in the book's `.orbis` file. See [The .orbis File](orbis-file.md#the-orbis-data-folder).
 
 ---
 

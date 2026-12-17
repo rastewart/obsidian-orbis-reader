@@ -44,10 +44,25 @@ export function offeredStatuses(listed: readonly { value: string }[] | undefined
 export async function setReadingStatus(app: App, notePath: string, status: ReadingStatus | null): Promise<void> {
   const note = app.vault.getAbstractFileByPath(notePath);
   if (!(note instanceof TFile)) return;
+  let before: unknown;
   await app.fileManager.processFrontMatter(note, (fm: Record<string, unknown>) => {
+    before = fm.reading_status;
     fm.reading_status = status ?? '';
     if (status === 'read' && !fm.date_read) fm.date_read = isoToday();
   });
+  if (status === 'read' && before !== 'read') for (const fn of markedRead) fn(notePath);
+}
+
+/** Who hears that a title was marked read. */
+const markedRead = new Set<(notePath: string) => void>();
+
+/**
+ * Hear each time a title note is marked read here, from a status it didn't have. Reading history adds the date to the
+ * book's finished dates. A status typed into the note's properties isn't heard. Returns the way to stop.
+ */
+export function onMarkedRead(fn: (notePath: string) => void): () => void {
+  markedRead.add(fn);
+  return () => markedRead.delete(fn);
 }
 
 /** What choosing `status` means for a record that currently says `current`: set it, or clear it. */

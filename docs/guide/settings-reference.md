@@ -41,7 +41,7 @@ The Orbis Reader settings open on a list of thirteen pages. Each row describes w
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
 | [Recall list](#recall-list) | Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition |
-| [Reading history](#reading-history) | Recording your reading each day, the daily goal and the idle cut-off |
+| [Reading history](#reading-history) | Recording your reading each day, the goals and the idle cut-off |
 | [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
@@ -406,6 +406,7 @@ Every setting but **Idle cut-off** is shared with your other devices.
 | **First day of the week** | Under **Goals**. Where a week starts, for the weekly goals and the missed day a week: **The default for your language** (the default), **Sunday**, **Monday** or **Saturday** |
 | **Notice when a goal is met** | Under **Goals**. Shows a notice once in each period for each goal, on the device that met it. On by default |
 | **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals**. Goals for listening with read-aloud alone, with the same choices as the minutes goals. **No goal** by default |
+| **Books a week**, **Books a month**, **Books a year** | Under **Books goals**. Books that you marked as finished, from 1 to 5 a week, 1 to 12 a month and 5 to 100 a year. **No goal** by default. See [Finished books](reading-history.md#finished-books) |
 | **One missed day a week** | Under **Daily streak**, shown once a daily goal is set. Missing a daily goal on one day a week does not break its streak. Off by default. See [Rest days and a missed day](reading-history.md#rest-days-and-a-missed-day) |
 | **Rest days** | Under **Daily streak**. A switch for each day of the week. A rest day that misses a daily goal does not break its streak. None by default |
 | **Idle cut-off** | Under **On this device**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [The idle cut-off](reading-history.md#the-idle-cut-off) |

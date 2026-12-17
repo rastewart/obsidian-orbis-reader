@@ -1,5 +1,5 @@
-// Reading history across every book and device: the rollups added up, kept current as they change, and the daily
-// goal's notice.
+// Reading history across every book and device: the rollups added up, kept current as they change, the books
+// finished, and each goal's notice.
 //
 // One per plugin. It reads each device's rollup once, then again only when one changes in the vault, and adds the open
 // books' time not yet written, so Today never waits for a write. The progress indicator's Today mode and the reading
@@ -8,6 +8,7 @@
 import { type App, moment, Notice, type TAbstractFile, TFile } from 'obsidian';
 import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';
 import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
+import { finishedPatch, unfinishedPatch, withFinished } from './finished-books';
 import { formatDuration } from './history-format';
 import { firstDayOf, GOAL_PATHS, goalNoticeDue, goalShape, periodStart, periodTotal } from './history-periods';
 import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
@@ -107,11 +108,32 @@ export class HistoryHub {
     return read;
   }
 
-  /** Change a book's goal fields in its `.orbis`, then put its entry in this device's rollup again. */
+  /**
+   * Change a book's goal fields in its `.orbis`, then put its entry in this device's rollup again. A book with a date
+   * finished goes in even when this device has no time on it, so it counts toward the books goals.
+   */
   async saveGoal(bookFile: TFile, patch: Record<string, unknown>): Promise<void> {
     await saveHistoryOrbis(this.host.app, bookFile, patch);
     await this.loadGoal(bookFile.path);
-    await refreshBookInRollup(this.host.app, bookFile.path, this.place()).catch(() => false);
+    const rollup = await refreshBookInRollup(this.host.app, bookFile.path, this.place(), true).catch(() => null);
+    if (rollup) this.written(rollup);
+  }
+
+  /**
+   * Mark a book finished on a date, which also reaches a finish-by goal not yet reached. Returns false when it was
+   * marked finished on that date already.
+   */
+  async markFinished(bookFile: TFile, date: string): Promise<boolean> {
+    const patch = finishedPatch(await readHistoryOrbis(this.host.app, bookFile.path), date);
+    if (!patch) return false;
+    await this.saveGoal(bookFile, patch);
+    return true;
+  }
+
+  /** Take a date out of the dates a book was finished. */
+  async unmarkFinished(bookFile: TFile, date: string): Promise<void> {
+    const patch = unfinishedPatch(await readHistoryOrbis(this.host.app, bookFile.path), date);
+    if (patch) await this.saveGoal(bookFile, patch);
   }
 
   /**
@@ -203,9 +225,12 @@ export class HistoryHub {
     return firstDayOf(this.host.settings.historyWeekStart, moment.localeData().firstDayOfWeek());
   }
 
-  /** Every day across every device, with the open books' time not yet written added to today. */
+  /**
+   * Every day across every device, with the open books' time not yet written added to today, and the books finished
+   * on each day.
+   */
   days(now = Date.now()): Map<string, DaySum> {
-    const days = daysAcross([...this.rollups.values()]);
+    const days = withFinished(daysAcross([...this.rollups.values()]), this.books());
     const date = localDate(now);
     const pending = this.host.pendingSec(date);
     if (pending > 0) {
@@ -251,7 +276,7 @@ export class HistoryHub {
         this.orbisTimers.delete(bookPath);
         if (this.goals.has(bookPath)) void this.loadGoal(bookPath);
         const known = [...this.rollups.values()].some((r) => bookPath in r.books);
-        if (known) void refreshBookInRollup(this.host.app, bookPath, this.place()).catch(() => false);
+        if (known) void refreshBookInRollup(this.host.app, bookPath, this.place()).catch(() => null);
       }, ORBIS_WAIT_MS)
     );
   }
@@ -287,7 +312,7 @@ export class HistoryHub {
     for (const [bookPath, book] of Object.entries(own?.books ?? {})) {
       const orbis = app.vault.getAbstractFileByPath(progressFilePathFor(bookPath));
       if (!(orbis instanceof TFile) || orbis.stat.mtime <= (book.orbis?.mtime ?? 0)) continue;
-      await refreshBookInRollup(app, bookPath, this.place()).catch(() => false);
+      await refreshBookInRollup(app, bookPath, this.place()).catch(() => null);
     }
   }
 
@@ -336,7 +361,13 @@ function goalMetText(path: GoalPath, total: number, date: string): string {
       return t('history.listen_met_week', { time });
     case 'listening.month':
       return t('history.listen_met_month', { time });
-    default:
+    case 'listening.year':
       return t('history.listen_met_year', { time, year: date.slice(0, 4) });
+    case 'books.week':
+      return t('history.books_met_week', { n: String(total) });
+    case 'books.month':
+      return t('history.books_met_month', { n: String(total) });
+    default:
+      return t('history.books_met_year', { n: String(total), year: date.slice(0, 4) });
   }
 }

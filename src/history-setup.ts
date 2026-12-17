@@ -1,4 +1,4 @@
-// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view and its command.
+// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view and its commands.
 // Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
 
 import type { App, Plugin, TFile } from 'obsidian';
@@ -7,13 +7,21 @@ import { finishGoalPatch } from './finish-by';
 import { HistoryView, openHistoryView } from './HistoryView';
 import { HistoryHub } from './history-hub';
 import { t } from './i18n';
+import { onMarkedRead } from './library/status';
+import { markBookFinished, markedReadInLibrary } from './mark-finished';
 import type { GoalEntry } from './reading-history';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
 
 /** What reading history needs from the plugin. */
 interface HistoryPlugin extends Plugin {
   history: HistoryHub;
-  settings: { historyEnabled?: boolean; historyGoals: GoalEntry[]; historyGoalNotices?: boolean; syncFolder?: string };
+  settings: {
+    historyEnabled?: boolean;
+    historyGoals: GoalEntry[];
+    historyGoalNotices?: boolean;
+    syncFolder?: string;
+    libraryEnabled?: boolean;
+  };
 }
 
 /** The book open in the active reader, with its contents for the end point. */
@@ -62,6 +70,17 @@ export function registerHistory(
       return true;
     },
   });
+  plugin.addCommand({
+    id: 'orbis-mark-finished',
+    name: t('command_palette.mark_finished'),
+    checkCallback: (checking) => {
+      const book = plugin.settings.historyEnabled === true ? activeBook() : null;
+      if (!book) return false;
+      if (!checking) void markBookFinished(plugin, book.file, hub);
+      return true;
+    },
+  });
+  plugin.register(onMarkedRead((notePath) => markedReadInLibrary(plugin, hub, notePath)));
   // The hub itself, not `plugin.history`: with the layout already ready this runs before the hub is returned.
   plugin.app.workspace.onLayoutReady(() => {
     hub.start();

@@ -103,13 +103,36 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Show reading data for this book** and expand **Reading history**. **Finish by** shows **Date**, **End point** with **THE NIGHT FERRY**, **Where it stands** and **Words left**. With the pace known, **On track** or **Behind** shows with the average of the last 7 days.
 
-- [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**.
+- [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows with **Mark as finished**. Don't select it. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**.
 
 - [ ] `once` Run **Set a finish-by date for this book** again. The dialog shows the date and **THE NIGHT FERRY**, with **Clear**. Choose a date one day later and select **Save**. The ✓ is gone. The goal starts again.
 
 - [ ] `once` On a second device with the book open, the 🏁 mode shows the new date once the vault has synced. The reading history view's **Recent books** shows *finish by* and the date after the book's time.
 
 - [ ] `once` In the reading data, select **Clear** under **Finish by**. It shows **No finish-by date.** and **Set a date**. In the book, no mode starts with 🏁.
+
+---
+## Finished books
+
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Books goals** has **Books a week**, **Books a month** and **Books a year**. Set **Books a week** to **1 book**.
+
+- [ ] `desktop` Close the book and open it again. Go to the last page from the Navigator, read it for 30 seconds and turn back a page. The Notice **You reached the end.** shows with **Mark as finished**. Select it. The Notices **Marked as finished today.** and **Weekly books goal met.** show.
+
+- [ ] `desktop` Run **Mark this book finished**. The Notice **This book is marked as finished today already.** shows. Go to the last page again, read it and turn back a page. No offer shows.
+
+- [ ] `once` Run **Open reading history**. **Goals** lists **Books this week** with **1 of 1 books** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
+
+- [ ] `once` Run **Show reading data for this book**. Under **Reading history**, **Finished** lists today's date with **Remove**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
+
+- [ ] `once` Select **Remove** beside the date. The **Remove this date?** dialog shows. Select **Remove**. **Finished** reads **Not marked as finished yet.** with **Mark as finished**. The reading history view no longer lists the book under **Finished this year**.
+
+- [ ] `once` Turn on the Library. In **Annotation Workhorse**'s title note, set `reading_status` to `reading` in its properties. The book's finished dates don't change. In the book, run **Mark this book finished**. The note's `reading_status` reads `read`.
+
+- [ ] `once` In the reading data, remove today's date again. In the Library, set **Annotation Workhorse**'s status to `reading`, then to `read`. The reading data lists today's date under **Finished** again.
+
+- [ ] `mobile` On a phone, the reading history view lists the book under **Finished this year** once the vault has synced. Open the book there, go to the last page, read it and turn back a page. No offer shows, since it was marked today.
+
+- [ ] `once` Set **Books a week** to **No goal**. Remove today's date from **Finished**. Turn the Library back off and put the note's `reading_status` back to `read`.
 
 ---
 ## Removing a session

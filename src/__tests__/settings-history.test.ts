@@ -35,7 +35,7 @@ describe('the Reading history settings page', () => {
       .slice(1)
       .filter((g) => g.visible?.() === true)
       .map((g) => g.heading);
-    expect(shown).toEqual(['Goals', 'Listening goals', 'On this device']);
+    expect(shown).toEqual(['Goals', 'Listening goals', 'Books goals', 'On this device']);
   });
 
   it('shows the daily streak once a daily goal is set, with the rest days from the week’s first day', () => {
@@ -75,6 +75,16 @@ describe('the Reading history settings page', () => {
     expect(control('historyGoal.minutes.week')?.options?.['90']).toBe('1 h 30 min');
     expect(control('historyGoal.minutes.month')?.options?.['600']).toBe('10 hours');
     expect(control('historyGoal.days.week')?.options?.['1']).toBe('1 day');
+  });
+
+  it('offers books a week, a month and a year, saved like any goal', () => {
+    expect(control('historyGoal.books.week')?.options?.['0']).toBe('No goal');
+    expect(control('historyGoal.books.month')?.options?.['1']).toBe('1 book');
+    expect(control('historyGoal.books.year')?.options?.['12']).toBe('12 books');
+    const now = new Date(2026, 11, 16).getTime();
+    const goals = writeGoalControl([], 'historyGoal.books.year', '12', now);
+    expect(goals[0]?.books).toEqual({ week: 0, month: 0, year: 12 });
+    expect(readGoalControl(goals, 'historyGoal.books.year', now)).toBe('12');
   });
 
   it('offers minutes a day, with no goal first', () => {
