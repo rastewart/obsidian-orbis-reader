@@ -1,0 +1,149 @@
+# Test plan — Reading history
+
+← [Design Docs](../README.md)
+
+Reading history. It covers the switch and its settings page, what counts as reading, the daily goal with the **Today** mode and its notice, the reading history view, a finish-by date with the **Finish by** mode, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading History](../../guide/reading-history.md), and the design is [Reading history](../reading-history.md).
+
+**Not here.** The progress indicator's other modes are on [Reading a book](reading-a-book.md). Read-aloud itself is on [Listening](listening.md), dashboards and widgets in general are on [Library dashboards](library-dashboards.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
+
+---
+## Where each step runs
+
+Every step carries one tag.
+
+| Tag       | Run it on                                                    |
+| --------- | ------------------------------------------------------------ |
+| `once`    | Any one device. The result does not depend on the device     |
+| `each`    | Every device: Mac, Android, iPhone and iPad                  |
+| `desktop` | The Mac — a pointer and a keyboard                           |
+| `mobile`  | Android, iPhone and iPad — touch                             |
+| `phone`   | Android and iPhone — a phone-sized screen                    |
+| `ipad`    | The iPad                                                     |
+| `android` | Android                                                      |
+
+The steps build one history in order, so run the page from the top. Several steps need minutes of reading. Read the book's text at your own pace, turning pages as you finish them.
+
+---
+## Setup
+
+- [ ] `once` Close every book. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` in `!orbis-data/sync`. Open `fixtures/!orbis-data/annotation-workhorse.epub.orbis` as text and check that it has no `finishBy`, `finishAt`, `finishReached` or `historyRemoved`.
+
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, only **Enable reading history** shows, off. **Reading behavior → Reading progress indicator** has no **⏱ Today** or **🏁 Finish by** row.
+
+- [ ] `desktop` Open `annotation-workhorse.epub`. Select the progress indicator until it is blank, then once more. No mode starts with ⏱ or 🏁. The command palette offers neither **Open reading history** nor **Set a finish-by date for this book**. Close the book.
+
+- [ ] `once` Open **Setup**. **Reading history** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one.
+
+- [ ] `once` The **Reading history** page now shows **Goals**, with **Minutes a day** on **No goal** and **Notice when a goal is met** on. Under **On this device**, **Idle cut-off** reads **2 minutes (default)**.
+
+- [ ] `once` In **Settings → Orbis Reader → Devices**, **Use this vault on more than one device** is on, on every device.
+
+---
+## Counting
+
+- [ ] `each` Open `annotation-workhorse.epub`. Read the page on screen for 30 seconds, then turn the page. Read that page for 30 seconds and close the book. `fixtures/!orbis-data` has `annotation-workhorse.epub.history.` followed by this device's ID and `.json`. It has one session today, with `readSec` of 50 or more and two or more locations in `locs`.
+
+- [ ] `each` `!orbis-data/sync` has `orbis-history.` followed by this device's ID and `.json`. Its `books` has `fixtures/annotation-workhorse.epub`, with the same `readSec` as the history file.
+
+- [ ] `once` Open the book. Go to the start of **THE FIRST LANTERN** from the Navigator. Note the location in the progress indicator. Read for 30 seconds. Open **Go to**, go to location 80 and read for 30 seconds. Select the floating back button (←). Close the book. The history file's newest session lists the locations read near both places, and none between them.
+
+- [ ] `desktop` Open the book and run **Open reading history**. Note **Reading** under **Today**. Select the book's tab, then switch to another app for 3 minutes. Come back and look at the view. **Reading** has gone up by less than a minute.
+
+- [ ] `mobile` Open the book and read one page. Put the device down, screen on, for 5 minutes. Then run **Open reading history**. **Reading** under **Today** has gone up by about 2 minutes, the idle cut-off, and no more.
+
+- [ ] `mobile` Open the book and start listening from the **Listen** button. Lock the screen for 3 minutes, unlock it and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more.
+
+---
+## The daily goal and Today
+
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Minutes a day** to a goal a few minutes above today's total in the reading history view, such as **10 minutes** or **15 minutes**.
+
+- [ ] `each` Open the book. Select the progress indicator until it starts with ⏱. It reads `⏱ N of G min today`, with N today's minutes on every device and G the goal. With a screen reader, it is read as *N of G minutes read today*.
+
+- [ ] `once` The Stats tab shows **Estimated reading speed**, not **Gathering data…**. With the goal 15 minutes or less away, the indicator reads `⏱ N of G min · 📑 ~Xm`, with the time to the end of the chapter. If the chapter end is an hour or more away, it reads as before.
+
+- [ ] `each` Read until the goal is met. The Notice **Daily reading goal met.** shows, with the minutes today. The indicator reads `⏱ N of G min today ✓`. Read 2 more minutes. No second Notice shows.
+
+- [ ] `once` On a second device with the book open, the indicator shows ✓ once the vault has synced. No Notice shows on that device.
+
+- [ ] `once` In **Reading behavior → Reading progress indicator**, **⏱ Today** and **🏁 Finish by** follow the six modes, both checked. Uncheck **⏱ Today**. In the book, no mode starts with ⏱. Check it again.
+
+---
+## The reading history view
+
+- [ ] `each` Run **Open reading history**. A tab named **Reading history** opens. **Today** shows **Daily goal** with **✓ met** after the minutes, then **Reading**. **Daily goal streak** shows **Current** and **Longest**, each at least **1 day**.
+
+- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Time in all**. **Recent books** lists **Annotation Workhorse** with its time and today's date. Select it. The book opens.
+
+- [ ] `desktop` Drag the **Reading history** tab into the right sidebar. Read for a minute in the book. The view's minutes go up without being opened again. Press Tab to move to the book in **Recent books**. Its focus ring shows.
+
+- [ ] `once` Set **Minutes a day** to **No goal**. The view shows **Read today** in place of **Daily goal**, and **Days read in a row** in place of **Daily goal streak**. In the book, no mode starts with ⏱. Set the goal back as it was.
+
+---
+## A finish-by date
+
+- [ ] `once` Open the book and run **Set a finish-by date for this book**. A dialog titled **Finish by** opens, with **Date** and **End point**. **End point** reads **End of the book** and lists the contents. **Save** is disabled until a date is chosen.
+
+- [ ] `once` Choose a date 10 days from today. Under **End point**, select **THE NIGHT FERRY**. Select **Save**. Select the progress indicator until it starts with 🏁. It reads `🏁 N min a day to <date>`, or `🏁 <date> · Gathering data…` before the pace is known.
+
+- [ ] `once` Run **Show reading data for this book** and expand **Reading history**. **Finish by** shows **Date**, **End point** with **THE NIGHT FERRY**, **Where it stands** and **Words left**. With the pace known, **On track** or **Behind** shows with the average of the last 7 days.
+
+- [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**.
+
+- [ ] `once` Run **Set a finish-by date for this book** again. The dialog shows the date and **THE NIGHT FERRY**, with **Clear**. Choose a date one day later and select **Save**. The ✓ is gone. The goal starts again.
+
+- [ ] `once` On a second device with the book open, the 🏁 mode shows the new date once the vault has synced. The reading history view's **Recent books** shows *finish by* and the date after the book's time.
+
+- [ ] `once` In the reading data, select **Clear** under **Finish by**. It shows **No finish-by date.** and **Set a date**. In the book, no mode starts with 🏁.
+
+---
+## Removing a session
+
+- [ ] `once` In the reading data's **Reading history**, note **Reading** under **This book**. Under **Recent sessions**, each row shows its date and time, its length and the device, and its locations if it read any. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
+
+- [ ] `once` **This book** shows less time, by the session's length, and the session is gone from the list. In the reading history view, **Today** has gone down by the same amount. The book's `.orbis` file has a `historyRemoved` list with one entry. The history file still has the session.
+
+- [ ] `once` On a second device, the reading history view's totals go down by the same amount once the vault has synced.
+
+- [ ] `mobile` On a device that listened under **Counting**, the reading data marks that session *Listening, no input for* and a time, if it played 30 minutes or more past the last touch.
+
+---
+## The Library widget
+
+- [ ] `once` In **Settings → Orbis Reader → Library dashboards**, enable the library if it is off. Select **Make a copy** next to **Library**, then **Show widgets** next to the copy and **Add a widget**.
+
+- [ ] `once` In **Shows**, **Reading history** is the last choice. Select it. The **Collection** row goes, and the heading's placeholder reads **Reading history**. The **Properties** and **View** tabs each say *Reading history shows the same panel wherever it is, so there is nothing to set here.* Select **Save**.
+
+- [ ] `each` Open the library and show the copy. A **Reading history** widget shows the same panel as the reading history view. Select **Annotation Workhorse** in it. The book opens.
+
+- [ ] `once` With the library open beside the book, read for a minute. The widget's minutes go up, and the rest of the library does not flash.
+
+---
+## Turning it off
+
+- [ ] `once` Turn off **Enable reading history**. The **Reading history** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Reading history** section.
+
+- [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers neither reading history command. Read for a minute. The history file does not change.
+
+- [ ] `once` Turn reading history on again. The widget and the section are back. Run **Open reading history**. The history is all there.
+
+---
+## On a second device
+
+These steps use two devices with the synced vault open, the Mac and Android, unless a step says otherwise.
+
+- [ ] `once` Read 2 minutes on the Mac and 2 minutes on Android. Once the vault has synced, the reading history view on each shows today's total from both.
+
+- [ ] `once` On the Mac, set **Idle cut-off** to **45 seconds**. On Android, it still reads **2 minutes (default)**. On Android, set **Minutes a day** to **20 minutes**. On the Mac, it reads the same once synced.
+
+- [ ] `once` On Android, with the reading history view open, turn off **Use this vault on more than one device**. Within a second, the view shows only Android's reading. Turn it back on. The Mac's reading is back.
+
+---
+## Clean up
+
+- [ ] `once` Close the book on every device. Set **Minutes a day** to **No goal** and **Idle cut-off** to **2 minutes (default)** on each device. Delete the copy of the **Library** dashboard. Turn off **Enable reading history**. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` in `!orbis-data/sync`. Remove `historyRemoved` from the book's `.orbis` file.
+
+---
+## Done
+
+Note each failure with the step, the device and what happened instead. Change a step here when the behavior it describes changes on purpose.

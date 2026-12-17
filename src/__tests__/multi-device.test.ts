@@ -13,6 +13,7 @@ import {
   markMultiDeviceAsked,
   multiDeviceAsked,
   multiDeviceEnabled,
+  onMultiDeviceChange,
   setMultiDeviceEnabled,
   trashLocationFiles,
   vaultUsedElsewhere,
@@ -44,6 +45,17 @@ describe('the multi-device switch', () => {
     expect(multiDeviceEnabled()).toBe(true);
     setMultiDeviceEnabled(false);
     expect(multiDeviceEnabled()).toBe(false);
+  });
+
+  // Reading history adds up the other devices' totals only while this is on, so it reads them again on a change.
+  it('tells whoever asked when it turns on or off, until they stop asking', () => {
+    const seen: boolean[] = [];
+    const stop = onMultiDeviceChange(() => seen.push(multiDeviceEnabled()));
+    setMultiDeviceEnabled(true);
+    setMultiDeviceEnabled(false);
+    stop();
+    setMultiDeviceEnabled(true);
+    expect(seen).toEqual([true, false]);
   });
 
   // Declining is an answer. Asking again on the next book open is how an offer becomes a nag.

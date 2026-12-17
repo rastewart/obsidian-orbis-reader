@@ -30,7 +30,7 @@ The results include the matching Orbis Reader settings.
 
 ## Settings pages
 
-The Orbis Reader settings open on a list of twelve pages. Each row describes what its page contains. The last row shows the version of the plugin. Its **What's new** button shows the changes in each release, and its **User guide** button opens this guide in your browser.
+The Orbis Reader settings open on a list of thirteen pages. Each row describes what its page contains. The last row shows the version of the plugin. Its **What's new** button shows the changes in each release, and its **User guide** button opens this guide in your browser.
 
 | Page | What it contains |
 |---|---|
@@ -41,6 +41,7 @@ The Orbis Reader settings open on a list of twelve pages. Each row describes wha
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
 | [Recall list](#recall-list) | Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition |
+| [Reading history](#reading-history) | Recording your reading each day, the daily goal and the idle cut-off |
 | [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
@@ -63,7 +64,7 @@ After an update, the dialog's first page names the version before the update and
 
 ## Setup
 
-The **Setup** page lists the features that you can enable, with one task for each feature. On the main settings page, the **Setup** row shows how many tasks are done, for example "3 of 8".
+The **Setup** page lists the features that you can enable, with one task for each feature. On the main settings page, the **Setup** row shows how many tasks are done, for example "3 of 9".
 
 At the top of the page are **Reader theme**, **Font size** and **Preview** from the **Appearance** page. They change the display style that is in use, so that you can make the text easy to read first.
 
@@ -73,6 +74,7 @@ At the top of the page are **Reader theme**, **Font size** and **Preview** from 
 | **Look-up** | **Download** | Downloads the offline dictionaries |
 | **Library dashboards** | **Set up** | Enables the library and prompts you for the folders for title notes and covers |
 | **Recall list** | **Enable** | Turns on the recall list. See [Recall List](recall-list.md#turn-on-the-recall-list) |
+| **Reading history** | **Enable** | Turns on reading history. See [Reading History](reading-history.md#turn-on-reading-history) |
 | **Reading records** | **Set up** | Enables reading records and prompts you for their folder |
 | **Listening** | **Choose** | Opens a dialog where you preview and select a voice for this device |
 | **Expanded PDF character set** | **Download** | Downloads the fonts that PDFs need to show more than about 220 characters, into your vault's fonts folder |
@@ -80,7 +82,7 @@ At the top of the page are **Reader theme**, **Font size** and **Preview** from 
 
 Each task has a description. A task that downloads something shows its size. When a task is done, it shows **Ready**.
 
-If Orbis Reader configuration sharing is enabled, the **Library dashboards**, **Recall list** and **Reading records** tasks show **Ready** on your other devices. The **Expanded PDF character set** task shows **Ready** on each device that your sync tool has copied the fonts to. You do the other tasks on each device.
+If Orbis Reader configuration sharing is enabled, the **Library dashboards**, **Recall list**, **Reading history** and **Reading records** tasks show **Ready** on your other devices. The **Expanded PDF character set** task shows **Ready** on each device that your sync tool has copied the fonts to. You do the other tasks on each device.
 
 ---
 
@@ -259,6 +261,8 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter position** | Shows your page number in the chapter and the chapter's pages, or your location in the chapter and the chapter's locations |
 | **📖 Book time remaining** | Shows the estimated time to finish the book, based on your reading speed |
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
+| **⏱ Today** | Shows your minutes read today of the daily goal, while one is set. Shown only while reading history is turned on. See [Reading History](reading-history.md#today-in-the-progress-indicator) |
+| **🏁 Finish by** | Shows the minutes a day to finish the book by its date, while it has one. Shown only while reading history is turned on. See [Reading History](reading-history.md#finish-by-in-the-progress-indicator) |
 
 All six modes are enabled by default. At least one mode must stay enabled.
 
@@ -384,6 +388,21 @@ To add a sentence, select the word somewhere else in the book and select **Recal
 |---|---|
 | **Default folder for recall list notes** | **Same folder as the book** puts the note beside the book. This is the default. **In the folder specified below** puts it in **Recall list folder path**. To change it for one export, select **Save to** in the dialog |
 | **Deck tag** | The tag that the Spaced Repetition plugin uses for flashcards, `#flashcards` unless you changed it in that plugin. Each book is a deck under it, such as `#flashcards/book-title` |
+
+---
+
+## Reading history
+
+These settings are in **Settings → Orbis Reader → Reading history**. The first, **Enable reading history**, turns reading history on or off. It is off at first, and the other settings show only while it is on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
+
+| Setting | What it does |
+|---|---|
+| **Enable reading history** | Records how long you read and listen each day. Turning it off keeps your history. Shared with your other devices |
+| **Minutes a day** | Under **Goals**. The daily goal, from 5 to 120 minutes, or **No goal**, the default. It counts reading and listening together, across every book. A change applies from today. Shared with your other devices. See [The daily goal](reading-history.md#the-daily-goal) |
+| **Notice when a goal is met** | Under **Goals**. Shows a notice once, on the device that met the goal. On by default. Shared with your other devices |
+| **Idle cut-off** | Under **On this device**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [The idle cut-off](reading-history.md#the-idle-cut-off) |
+
+A book's finish-by date is set from the book, not here. See [Finish a book by a date](reading-history.md#finish-a-book-by-a-date).
 
 ---
 

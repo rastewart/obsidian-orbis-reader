@@ -10,7 +10,7 @@ import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device
 import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
 import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
 import { t } from './i18n';
-import { multiDeviceEnabled } from './multi-device';
+import { multiDeviceEnabled, onMultiDeviceChange } from './multi-device';
 import { progressFilePathFor, readHistoryOrbis, saveHistoryOrbis } from './progress';
 import {
   type BookSum,
@@ -59,12 +59,14 @@ export class HistoryHub {
   /** Each book's finish-by goal and removed sessions, as last read from its `.orbis`, for the books asked about. */
   private goals = new Map<string, HistoryOrbis>();
   private orbisTimers = new Map<string, number>();
+  private stopMultiDevice: (() => void) | null = null;
 
   constructor(private readonly host: HistoryHubHost) {}
 
   /**
    * Watch the vault for rollups changing, synced in from another device or written here, and for a book's `.orbis`
-   * changing, which may set a goal or remove a session.
+   * changing, which may set a goal or remove a session. Read the rollups again when this device starts or stops using
+   * the vault with others.
    */
   start(): void {
     const changed = (file: TAbstractFile, oldPath?: string) => {
@@ -72,6 +74,8 @@ export class HistoryHub {
       else if (file.path.endsWith('.orbis')) this.orbisChangedSoon(file.path);
     };
     for (const name of ['create', 'modify', 'delete', 'rename'] as const) this.host.onVault(name, changed);
+    // The other devices' rollups count only while this device uses the vault with them.
+    this.stopMultiDevice = onMultiDeviceChange(() => this.reloadSoon());
   }
 
   /** A book's goal and removed sessions as last read, or empty until `loadGoal` has read them. */
@@ -188,6 +192,7 @@ export class HistoryHub {
   dispose(): void {
     if (this.reloadTimer !== null) window.clearTimeout(this.reloadTimer);
     for (const timer of this.orbisTimers.values()) window.clearTimeout(timer);
+    this.stopMultiDevice?.();
     this.listeners.clear();
   }
 

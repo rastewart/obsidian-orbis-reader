@@ -8,7 +8,7 @@
 
 Orbis Reader does not change your book files. It stores your annotations and reading stats for each book in a .orbis file, in the `!orbis-data` folder beside the book.
 
-You can open the .orbis file in Obsidian. It shows the book's reading data: the cover, your reading activity, the contents, your annotations, your recall list and the notes that link to the book.
+You can open the .orbis file in Obsidian. It shows the book's reading data: the cover, your reading activity, the contents, your annotations, your recall list, your reading history and the notes that link to the book.
 
 ---
 
@@ -105,6 +105,12 @@ Each entry shows when it is due for review, such as **New** or **Due in 4 days**
 
 The section updates when you add or review an entry, on this device or another one.
 
+### Reading history
+
+**Reading history** shows the book's finish-by goal and your time in the book, and you can expand it. It shows only while reading history is turned on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
+
+It has the finish-by date with where it stands, your time in the book on each device and on each of the last 30 days, and your recent sessions. Select **Set a date** or **Change** to set the finish-by date. Select **Remove** on a session to take its time out of your totals. See [In the book's reading data](reading-history.md#in-the-books-reading-data).
+
 ### Linked vault notes
 
 **Linked vault notes** lists every vault note that links to the book. To open a note, select it. The Navigator in the reader has the same list, in its **Linked vault notes** tab. See [Reading a Book](reading-a-book.md).
@@ -124,7 +130,7 @@ The **Linked vault notes** tab scans the vault a few seconds after you open the 
 
 ## What the .orbis file contains
 
-The .orbis file contains your passage selections, notes, bookmarks and reading stats. It also stores details of the book, such as its title, author, cover and table of contents. Your reading location is in a separate file for each device.
+The .orbis file contains your passage selections, notes, bookmarks and reading stats. With reading history turned on, it also contains the book's finish-by date and end point and the sessions that you removed. It also stores details of the book, such as its title, author, cover and table of contents. Your reading location is in a separate file for each device.
 
 Orbis Reader makes the .orbis file the first time you open a book, before you make any annotations. It stores the book's details, and it writes your reading location to this device's reading-location file.
 
@@ -153,6 +159,7 @@ ebooks/
     Sample Book.epub.recall.json                     ← the recall list, if you use it
     Sample Book.epub.recall.1xa52jz0qzla.json        ← one device's changes to the recall list
     Sample Book.epub.recall-index.1xa52jz0qzla.json  ← where recall list entries appear, one file for each device
+    Sample Book.epub.history.1xa52jz0qzla.json       ← reading history, one file for each device, if you use it
     Another Book.epub.orbis                          ← the next book's files, in the same folder
     Another Book.epub.location.1xa52jz0qzla.json
     Another Book.epub.pages.json
@@ -172,6 +179,7 @@ The `!` at the start of the name puts the folder at the top of the Files pane.
 | `<book>.recall.json` | Contains the book's recall list, with its entries, saved sets and reviews. Orbis Reader builds it from the recall list files of every device. Only for a book with a recall list. See [Recall List](recall-list.md) |
 | `<book>.recall.<deviceId>.json` | Contains each change that one device made to the book's recall list, in one file for each device |
 | `<book>.recall-index.<deviceId>.json` | Contains where each recall list entry appears in the book, as one device found it. You can delete it. Orbis Reader searches the book again |
+| `<book>.history.<deviceId>.json` | Contains one device's reading history of the book, with the time read and listened and the locations read in each session. Only while you use reading history. See [Reading History](reading-history.md) |
 | `<book>.origin.json` | Contains the name of the note that a book came from. Only for a book that [Read in Orbis Reader](read-in-orbis-reader.md) made. Read in Orbis Reader uses it to find the book again |
 | `audio/<book>.audio/` | Contains the recordings for one book, in one folder for each voice, with a `manifest.json` file. Only present after you record the book. See [Listening](listening.md) |
 

@@ -1,0 +1,273 @@
+# Reading History
+
+← [User Guide](README.md)
+
+---
+
+## Overview
+
+Reading history records how long you read and listen each day, in every book and on every device. You can set two kinds of goal:
+
+- **Minutes a day**, across every book, with a streak of the days that you met it.
+- **Finish by a date**, for one book, with the minutes a day that it needs.
+
+You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. Reading history does not need the Library.
+
+Your history is stored in files in your vault, like the rest of your reading data. Nothing is sent anywhere. See [Where your history is stored](#where-your-history-is-stored).
+
+---
+
+## Turn on reading history
+
+Reading history is off until you turn it on. To turn it on, do one of these:
+
+- In **Settings → Orbis Reader → Setup**, select **Enable** on **Reading history**.
+- In **Settings → Orbis Reader → Reading history**, turn on **Enable reading history**.
+
+The setting is shared with your other devices.
+
+History starts when you turn it on. Reading from before then is not counted.
+
+While it is off, nothing is recorded and nothing of reading history shows:
+
+- The progress indicator has no **Today** or **Finish by** mode.
+- The reading history commands are not offered.
+- The reading data has no **Reading history** section.
+- A Library dashboard does not show its **Reading history** widget.
+- Settings shows only the switch on the **Reading history** page.
+
+Turning it off does not delete your history. When you turn it on again, it is all there.
+
+---
+
+## What counts as reading
+
+### Time
+
+Time counts while the book is in front of you and you are using it:
+
+- The book's tab is the active tab, and Obsidian is not hidden. On a computer, the Obsidian window also has focus.
+- There was input in the last 2 minutes. A page turn, a scroll, a touch, a key press or a pointer move is input.
+
+After 2 minutes with no input, time stops counting until the next input. So a phone left on the table does not add to your history. You can change the 2 minutes with **Idle cut-off**. See [The idle cut-off](#the-idle-cut-off).
+
+While read-aloud is playing, the time counts as listening, whether or not there is input. Listening also counts with the screen locked. Time is never counted as reading and listening at once. Your history shows reading and listening apart, and the goals count them together.
+
+### Pages read
+
+A page counts as read only if it was on screen long enough to read its words. Each location in a book counts at most once a day.
+
+So when you follow a link or use **Go to**, the pages that you skipped do not count. When you go back, the page you came from does not count again. Pages that you turn past quickly do not count either.
+
+### Days
+
+A day is the date on the device you read on. Reading that goes past midnight counts on each day for the time on that day.
+
+---
+
+## The daily goal
+
+To set a daily goal, go to **Settings → Orbis Reader → Reading history** and select a number under **Minutes a day**. The choices go from 5 to 120 minutes. **No goal** is the default.
+
+The goal counts reading and listening together, across every book and device.
+
+A change applies from today. A day before the change keeps the goal it had, so changing the goal does not change your streak.
+
+### The streak
+
+The streak is the number of days in a row that you met the daily goal. The longest streak you have had is shown beside it.
+
+- **Today does not break the streak until it ends.** Until you meet today's goal, the streak counts to yesterday.
+- **With no daily goal**, the streak counts the days in a row that you read for at least 1 minute.
+- **A day before you set a goal** counts toward the streak if you read on it for at least 1 minute.
+
+### The goal notice
+
+When you meet the daily goal, a notice shows **Daily reading goal met.** with your minutes today. It shows once a day, on the device whose reading met the goal.
+
+To stop the notice, turn off **Notice when a goal is met** in **Settings → Orbis Reader → Reading history**. The progress indicator still shows ✓ when you meet the goal.
+
+---
+
+## Today in the progress indicator
+
+The **Today** mode shows your minutes today against the daily goal. It is in the progress indicator's cycle while reading history is on and a daily goal is set.
+
+| Example | What it means |
+|---|---|
+| `⏱ 12 of 30 min today` | You read or listened for 12 minutes today, and the goal is 30 |
+| `⏱ 34 of 30 min today ✓` | You met the goal |
+| `⏱ 22 of 30 min · 📑 ~6m` | You are within 15 minutes of the goal, and the chapter ends in about 6 minutes. A chapter end near the goal is a good place to stop |
+
+The chapter end shows only when your reading speed for the book is known and the chapter ends in less than an hour.
+
+Today counts every book and device. It updates as you read.
+
+To remove **Today** from the cycle, uncheck **⏱ Today** in **Settings → Orbis Reader → Reading behavior → Reading progress indicator**. See [Reading Progress](reading-progress.md#progress-modes).
+
+---
+
+## The reading history view
+
+To open the reading history view, run **Open reading history** from the command palette. It opens in a tab. You can move the tab to a sidebar.
+
+| Section | What it shows |
+|---|---|
+| **Today** | **Daily goal** with your minutes of the goal, and **✓ met** once you meet it. With no goal, **Read today**. Then your **Reading** and **Listening** today |
+| **Daily goal streak** | **Current** and **Longest**. With no daily goal, it is **Days read in a row** |
+| **Last 30 days** | A bar for each day, with reading and listening apart, and a line at the daily goal if one is set. Below it, **Days read** and **Time in all** |
+| **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. A book with a finish-by date shows it too. Select a book to open it |
+
+The view updates as you read, and when reading from another device syncs.
+
+---
+
+## Finish a book by a date
+
+A finish-by goal is a date to finish one book by. The progress indicator shows the minutes a day that it needs.
+
+### Set a finish-by date
+
+1. Open the book.
+2. Run **Set a finish-by date for this book** from the command palette.
+3. Under **Date**, select the date.
+4. Optional: Under **End point**, select the last chapter that you want to read.
+5. Select **Save**.
+
+You can also set a date from the book's reading data. Select **Set a date** in its **Reading history** section. See [In the book's reading data](#in-the-books-reading-data).
+
+**End point** is **End of the book** at first. Most books end with an index, notes or other back matter that you may not read. Select the last chapter to leave them out, so that the minutes a day are not too high. You can also select an earlier chapter if you mean to read only part of the book.
+
+To change the date or the end point, do the same steps. To remove the goal, open the dialog and select **Clear**.
+
+The finish-by date is stored with the book, so it is shared with your other devices. Each book can have one finish-by date.
+
+### Finish by in the progress indicator
+
+The **Finish by** mode is in the progress indicator's cycle while reading history is on and the book has a finish-by date.
+
+| Example | What it means |
+|---|---|
+| `🏁 18 min a day to Jan 31` | Read for 18 minutes a day to reach the end point by January 31 |
+| `🏁 Jan 31 · Gathering data…` | Your reading speed for this book is not known yet |
+| `🏁 Jan 31 ✓` | You reached the end point |
+| `🏁 Jan 31 passed` | The date has passed |
+
+The minutes a day are the words left to the end point, at your reading speed for the book, spread over the days left. The days left include today and the finish-by day. The minutes are rounded up, so if you read them each day you finish on time.
+
+Your reading speed for each book takes a few minutes of reading to learn, 8 pages. Until then, the mode shows **Gathering data…**. See [Reading speed](reading-progress.md#reading-speed-wpm).
+
+The year shows only when the date is not this year.
+
+To remove **Finish by** from the cycle, uncheck **🏁 Finish by** in **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
+
+### Reaching the end point
+
+You reach the end point when the page with its last location counts as read. A notice shows **Finish-by goal reached.** It follows **Notice when a goal is met**.
+
+Going to the end of the book without reading it does not reach the end point.
+
+When you set a new date or a new end point, the goal starts again. If the date passes first, set a new date or clear the goal.
+
+---
+
+## In the book's reading data
+
+A book's reading data has a **Reading history** section while reading history is on. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+
+| Part | What it shows |
+|---|---|
+| **Finish by** | The **Date** and **End point**, and **Where it stands**. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. **Words left** is the words to the end point. **Change** and **Clear** change the goal. With no date, it shows **Set a date** |
+| **This book** | Your **Reading** and **Listening** in this book, and the **Words read** |
+| **Devices** | Your time in this book on each device, in all and in the last 30 days. Shown when more than one device has read the book |
+| **Last 30 days** | Your time in this book on each day you read it |
+| **Recent sessions** | The 20 newest sessions, each with its date, time, length, device and locations. Each has **Remove** |
+
+The book is not open here, so **Words left** is an estimate, from where you last read on any device. The progress indicator in the open book is exact.
+
+A session that listened for 30 minutes or more after the last input is marked, for example *Listening, no input for 3 h*. This helps you find read-aloud that played on after you stopped.
+
+### Remove a session
+
+1. In the **Reading history** section, find the session under **Recent sessions**.
+2. Select **Remove**.
+3. In the **Remove this session?** dialog, select **Remove**.
+
+The session's time comes out of your totals on every device. Another device's totals change once it has the book's synced reading data.
+
+---
+
+## On a Library dashboard
+
+A dashboard can show the same panel as the reading history view. Add a widget and set **Shows** to **Reading history**. See [Add a widget to a dashboard](library-dashboards.md#add-a-widget-to-a-dashboard).
+
+**Reading history** is offered only while reading history is on. The widget uses no collection, so its other tabs have nothing to set. While reading history is off, the widget shows nothing, and it comes back when you turn reading history on.
+
+---
+
+## The idle cut-off
+
+**Idle cut-off** is how long time counts after your last input. It is in **Settings → Orbis Reader → Reading history**, under **On this device**.
+
+The choices go from 30 seconds to 3 minutes, in steps of 15 seconds. The default is 2 minutes.
+
+- If you read slowly, or a page has a lot of text, select a longer cut-off. Then a long page counts in full.
+- If you often leave the book open while you do something else, select a shorter one.
+
+It is set on each device, because how long a page takes depends on how much text fits on the screen.
+
+---
+
+## On more than one device
+
+Your totals add up the reading from every device that syncs the vault. Each device writes only its own files, so two devices never write the same file.
+
+The other devices count only while **Use this vault on more than one device** is on, in **Settings → Orbis Reader → Devices**. With it off, only this device's reading counts.
+
+### Shared with your other devices
+
+- **Enable reading history**
+- **Minutes a day**, with the goals that you had before
+- **Notice when a goal is met**
+- Each book's finish-by date and end point
+- The sessions that you removed
+- Your history
+
+### Set on each device
+
+- **Idle cut-off**
+- Which progress mode the indicator shows, and the **⏱ Today** and **🏁 Finish by** switches
+
+See [Sync and Devices](sync-and-devices.md).
+
+---
+
+## Where your history is stored
+
+| File | Where | What it contains |
+|---|---|---|
+| `<book>.history.<deviceId>.json` | In the `!orbis-data` folder beside the book | One device's history of the book, with its sessions for each day |
+| `orbis-history.<deviceId>.json` | In `!orbis-data/sync`, or your **Vault folder for configuration files** | One device's totals for every book, by day, so that a view of every book reads one file for each device |
+
+If the totals file is missing or out of date, it is made again from the book files.
+
+The finish-by date, the end point and the removed sessions are in the book's `.orbis` file. See [The .orbis File](orbis-file.md#the-orbis-data-folder).
+
+---
+
+## What reading history does not do
+
+- **It is not exact.** It counts time with the book in front of you and recent input. A pause of a minute counts. A long page read without input for longer than the cut-off counts only up to the cut-off.
+- **It does not count reading from before you turned it on.**
+- **It does not count reading in print or in another app.**
+- **It has no goals in pages or words.** Page numbers exist only in some books, and readers do not think in words.
+
+---
+
+## See also
+
+- [Reading Progress](reading-progress.md): describes the progress indicator and its modes, and your reading speed
+- [The .orbis File](orbis-file.md): describes a book's reading data
+- [Library Dashboards](library-dashboards.md): describes dashboards and widgets
+- [Settings Reference](settings-reference.md#reading-history): lists the reading history settings
+- [Command Reference](command-reference.md): lists the reading history commands

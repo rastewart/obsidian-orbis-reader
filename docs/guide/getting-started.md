@@ -122,12 +122,13 @@ The Setup page has one task for each optional feature:
 - **Look-up**: offline dictionaries
 - **Library dashboards**
 - **Recall list**: words and passages to review as cards
+- **Reading history**: your time reading each day, with a daily goal
 - **Reading records**
 - **Listening**: a voice
 - **Expanded PDF character set**: the fonts for Save as PDF
 - **Devices**: this device's name and what it shares
 
-Each task describes what it does. If a task downloads files, it shows their size. The **Setup** row in settings shows how many tasks are done, for example *3 of 8*.
+Each task describes what it does. If a task downloads files, it shows their size. The **Setup** row in settings shows how many tasks are done, for example *3 of 9*.
 
 The appearance controls at the top of the page change the reader theme and the font size, and show a sample of the text. See [Settings Reference](settings-reference.md) for the Setup page.
 

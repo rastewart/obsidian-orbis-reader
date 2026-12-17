@@ -385,7 +385,8 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
   files. A per-book file always wins.
 - **Removed sessions are left out** when it's built, from each book's `historyRemoved`.
 - **Each device builds only its own.** Totals across devices add up every device's rollup by date. With multi-device
-  use off (`multiDeviceEnabled()` in `src/multi-device.ts`) only this device's is read.
+  use off (`multiDeviceEnabled()` in `src/multi-device.ts`) only this device's is read. Turning it on or off reads
+  the rollups again (`onMultiDeviceChange`).
 - **Keyed by the book's vault path.** The rename handler moves the key, and the delete handler removes it.
 - **`orbis` is a copy** of the book's `.orbis` fields that a view across books needs, with that file's mtime:
   `finishBy`, `finishReached` and, from phase 8, `finished`. `removed` holds this device's removed sessions, the ones
@@ -573,16 +574,15 @@ Reading is not a chore, and a goal missed is not a failure.
        stop. The chapter time is the one the Stats tab and the chapter-time mode show, and is left out when it's an
        hour or more.
      - Short on purpose, since the toolbar keeps room for the widest label in the cycle.
-     - It has a row after the six modes on the Toolbar page, shown while the switch is on, and is shown unless turned
-       off there.
+     - It has a row after the six modes under **Reading behavior → Reading progress indicator**, shown while the
+       switch is on, and is shown unless turned off there.
      - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`.
    - **Finish by**, e.g. `🏁 18 min a day to Jan 31`.
      - Before the pace is known, `🏁 Jan 31 · Gathering data…`.
      - Once the end point is reached, `🏁 Jan 31 ✓`. Past the date, `🏁 Jan 31 passed`. A year is shown only when the
        date isn't this year.
      - On track and behind are left to the `.orbis` view, to keep the chip short.
-     - It has a row after Today on the Toolbar page, shown while the switch is on, and is shown unless turned off
-       there.
+     - It has a row after Today there, shown while the switch is on, and is shown unless turned off there.
 2. **The book's `.orbis` view.** A **Reading history** section after the recall list (`src/OrbisDataView.ts`).
    - Total time on the book, reading and listening apart, and words read.
    - The last 30 days, and a row per device.

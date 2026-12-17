@@ -8,7 +8,7 @@
 
 This page lists every Orbis Reader command in the Obsidian command palette, except the developer commands, which are for testing and debugging. You can run each command from the palette, and you can give each command a hotkey.
 
-Most commands are for the book that is open in the active pane. The palette shows a command only when it can run. The recall list commands show only while the recall list is turned on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list).
+Most commands are for the book that is open in the active pane. The palette shows a command only when it can run. The recall list commands show only while the recall list is turned on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list). The reading history commands show only while reading history is turned on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
 
 ---
 
@@ -51,6 +51,7 @@ You can run these commands when no book is open, except where the table gives a 
 | Manage annotation presets… | Opens the **Marks manager** on the **Presets** tab |
 | Show pronunciation glossary… | Opens the **Pronunciation glossary** dialog |
 | Browse book sources | Opens the list of your OPDS feeds. Available when Book sources is enabled on this device |
+| Open reading history | Opens the reading history view, with today against the daily goal, the streak, the last 30 days and the books you read recently. See [The reading history view](reading-history.md#the-reading-history-view) |
 | About Orbis Reader | Opens the **About Orbis Reader** dialog, which shows the version and the build |
 | Show what's new | Opens **What's new**, which lists the changes in each release |
 
@@ -241,6 +242,7 @@ These commands convert the book itself into another format.
 |---|---|
 | Cycle reading progress display | Changes the progress indicator to the next enabled mode. After the last mode, the indicator is blank, then the cycle starts again |
 | Show reading locations on all devices | Opens the **Device locations** dialog, which shows the reading location of this book on each device |
+| Set a finish-by date for this book | Opens a dialog where you set a date to finish the book by and the chapter it runs to, or clear the goal. See [Finish a book by a date](reading-history.md#finish-a-book-by-a-date) |
 
 The progress indicator modes show the book or chapter as a percentage, as locations, or as time remaining.
 
@@ -248,7 +250,7 @@ The progress indicator modes show the book or chapter as a percentage, as locati
 
 | Command | What it does |
 |---|---|
-| Show reading data for this book | Opens the reading data of the book's .orbis file: the cover, reading activity, contents, passage selections, notes and linked vault notes |
+| Show reading data for this book | Opens the reading data of the book's .orbis file: the cover, reading activity, contents, passage selections, notes and linked vault notes. With the recall list or reading history turned on, it also shows the book's recall list or reading history |
 | Scan annotation data for problems | Opens the **Annotation data check** dialog. It lists passage selections and annotation notes that cannot be shown or gone to, and you can remove them. For those marked *can be repaired*, **Repair** puts them back where they were made |
 
 **Scan annotation data for problems** finds annotations with a broken range, and exact duplicates. Some annotations with a broken range can be repaired. These are marks and notes made from the full-screen audio player while a recording played, with **How much the mark button marks** or **How much the note button captures** set to **Paragraph**, before version 0.1.7. They were saved but did not show. **Repair** puts each one back on its paragraph, with its mark and note.

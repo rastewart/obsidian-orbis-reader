@@ -306,7 +306,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
 - [x] **Finish by** (2026-12-16). The `.orbis` section with session removal, the finish-by date and end point, its
       command and its mode, with unit tests and an e2e test
 - [x] **The Library widget** (2026-12-16). The Reading history widget kind, with unit tests and an e2e test
-- [ ] **Docs and tests.** The guide, a test plan and the CHANGELOG
+- [x] **Docs and tests** (2026-12-16). The guide's Reading History page and the pages it touches, a test plan and
+      the CHANGELOG
 - [ ] **Released**
 
 **Later phases**, each released when it's done

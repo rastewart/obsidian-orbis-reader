@@ -25,8 +25,21 @@ export function multiDeviceEnabled(): boolean {
   return readDeviceValue(MULTI_DEVICE_KEY) === 'true';
 }
 
+/** Who wants to know when this device starts or stops using the vault with others. */
+const multiDeviceListeners = new Set<() => void>();
+
 export function setMultiDeviceEnabled(on: boolean): void {
   writeDeviceValue(MULTI_DEVICE_KEY, on ? 'true' : null);
+  for (const fn of multiDeviceListeners) fn();
+}
+
+/**
+ * Call `fn` whenever this device starts or stops using the vault with others: reading history's totals add up the
+ * other devices only while it does. Returns the way to stop.
+ */
+export function onMultiDeviceChange(fn: () => void): () => void {
+  multiDeviceListeners.add(fn);
+  return () => multiDeviceListeners.delete(fn);
 }
 
 const ASKED_KEY = 'orbis-multi-device-asked';
