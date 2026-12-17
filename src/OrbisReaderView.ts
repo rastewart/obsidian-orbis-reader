@@ -746,10 +746,10 @@ export class OrbisReaderView
     return deviceSetting('progressModes');
   }
 
-  /** Today's minutes against the daily goal, while reading history is on and a daily goal is set. */
+  /** Today against the daily goal, or this week against the weekly one, while reading history has either. */
   todayReading(): TodayTotal | null {
     if (this.plugin.settings.historyEnabled !== true) return null;
-    const today = this.plugin.history.today();
+    const today = this.plugin.history.indicatorTotal();
     return today.goalMin > 0 ? today : null;
   }
 

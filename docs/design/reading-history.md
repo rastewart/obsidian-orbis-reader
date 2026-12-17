@@ -74,6 +74,11 @@ with the shared settings (`src/sync/shared-settings.ts`), as `recallEnabled` doe
 history describes the reader and not the device.
 
 - **It's turned on** on its own settings page, **Reading history**, or from an item in Setup.
+- **The page's groups**, below the switch and only while it's on: **Goals** (minutes a day, a week, a month and a
+  year, days read a week, the first day of the week and the notices), **Listening goals**, **Daily streak** (one
+  missed day a week, and a switch for each rest day from the week's first day, shown once a daily goal is set) and
+  **On this device** (the idle cut-off). A goal's dropdown offers set values in minutes, shown in hours past an
+  hour. Rest days and the missed day are part of the goals entry, so each change dates a new entry, as a goal does.
 - **The same page holds the goals**, rest days, the first day of the week, the notices, the reminder and the
   daily-note line. All of them are shared settings.
 - **The idle cut-off is on the same page but kept on each device**, near the bottom, since most readers never change
@@ -432,6 +437,11 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
 - **`missesPerWeek` set to 1** lets one missed day a week pass without breaking a daily streak. The missed day adds
   nothing.
 - **A days-a-week goal is the forgiving habit goal** on its own. Five days a week leaves two free, whichever they are.
+- **Which day is the missed one** depends on the direction. Counting back from today, the first day missed in a
+  week is the one passed over. The longest streak counts forward from the first day read, so its passed-over day is
+  the first missed in each week from that side. Either way a week passes over one day at most.
+- **A period with no goal of its kind in force** counts toward that goal's streak if it had a day read, as a day does
+  for the daily goal. So a goal set this week doesn't undo the weeks read before it.
 
 ### Finish by
 
@@ -514,7 +524,8 @@ With the Library on. A reading list is a Library collection with a date to finis
   **Books goal for 2027 met. 12 books.**
 - **Only on the device whose counting crossed the goal**, so opening a second device later doesn't show it again. Two
   devices reading at once, before the rollups sync, could both show it.
-- **Each device keeps the date it last showed the daily notice**, in its own storage. A goal found met in any other
+- **Each device keeps the period it last showed each goal's notice for**, in its own storage, as the period's first
+  day: `orbis-history-noticed.<goal>`, and `orbis-history-noticed-day` for the daily goal, as it was. A goal found met in any other
   way, by another device's rollup arriving or by a goal set below today's time, is marked without a notice.
 - **A finish-by goal or a reading list met** before its date shows one too.
 - **The readout shows ✓** beside a goal met for the rest of its period.
@@ -592,7 +603,9 @@ Reading is not a chore, and a goal missed is not a failure.
    - The dates the book was finished.
 3. **The reading history view**, which needs no Library. **Open reading history** opens it in a tab, which can be
    moved to a sidebar.
-   - Each goal set, with its progress, its streak and its longest streak.
+   - Today's reading and listening.
+   - Each goal set, with its period's total against it, ✓ once met, its streak and its longest streak. With no goal
+     set, the days read in a row.
    - Minutes for each of the last 30 days, reading and listening apart.
    - Books read recently, with their time and finish-by state. Selecting one opens it.
    - Books finished this year, and reading lists with their goals.
@@ -664,6 +677,9 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
+- `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of
+  each goal with rest days and the missed day, and when each goal's notice is due.
+- `src/history-format.ts`. How a time and a date are written, for the panel, the reading data and the notices.
 - `src/history-panel.ts`. The panel, shared by the history view and the Library widget, which each redraw it only when
   what it shows has changed (`livePanel`).
 - `src/HistoryView.ts`. The history view.

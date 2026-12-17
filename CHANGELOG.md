@@ -15,9 +15,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Added
 
 - **Reading history.** Record how long you read and listen each day, in every book and on every device. It is off until you turn it on, in **Setup** or on the new **Reading history** settings page. Update Orbis Reader on all your devices, so an older version does not turn it off again. Time counts while the book is in front of you and you used it in the last 2 minutes, and read-aloud counts as listening. A page counts as read only if it was on screen long enough to read, so the pages that a link or **Go to** skips do not count. Your history is stored in files beside each book and needs no Library.
-  - **Minutes a day**, a daily goal across every book, with a streak of the days that you met it. A notice shows once when you meet it. To turn the notice off, use **Notice when a goal is met**.
-  - **⏱ Today**, a new progress indicator mode, such as `⏱ 12 of 30 min today`, with ✓ once you meet the goal. Near the goal it also shows the time to the end of the chapter.
-  - **Open reading history** opens a view of today against your goal, your streak, the last 30 days and the books you read recently.
+  - **Goals in time and days**, across every book: minutes a day, a week, a month or a year, minutes of listening, and days read a week. Each goal has a streak of the periods in a row that you met it, and a notice shows once when you meet it. To turn the notices off, use **Notice when a goal is met**.
+  - **Rest days** and **One missed day a week** keep a daily streak going on the days you choose. **First day of the week** sets where a week starts.
+  - **⏱ Today**, a new progress indicator mode, such as `⏱ 12 of 30 min today`, with ✓ once you meet the goal. Near the goal it also shows the time to the end of the chapter. With only a weekly goal, it shows the week, such as `⏱ 1 h 40 of 3 h this week`.
+  - **Open reading history** opens a view of today, each goal with its streak, the last 30 days and the books you read recently.
   - **Finish by a date.** Run **Set a finish-by date for this book** to choose a date and the last chapter to read. The new **🏁 Finish by** mode shows the minutes a day that it needs, such as `🏁 18 min a day to Jan 31`. A notice shows when you reach the chapter's end.
   - The book's reading data has a **Reading history** section with its finish-by date, whether you are on track, your time on each device and day, and your recent sessions. Select **Remove** on a session to take its time out of your totals on every device.
   - A Library dashboard can show the reading history view's panel, with a new **Reading history** widget.

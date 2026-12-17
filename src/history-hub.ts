@@ -5,9 +5,11 @@
 // books' time not yet written, so Today never waits for a write. The progress indicator's Today mode and the reading
 // history view read it. See docs/design/reading-history.md, What's worked out.
 
-import { type App, Notice, type TAbstractFile, TFile } from 'obsidian';
+import { type App, moment, Notice, type TAbstractFile, TFile } from 'obsidian';
 import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';
 import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
+import { formatDuration } from './history-format';
+import { firstDayOf, GOAL_PATHS, goalNoticeDue, goalShape, periodStart, periodTotal } from './history-periods';
 import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
 import { t } from './i18n';
 import { multiDeviceEnabled, onMultiDeviceChange } from './multi-device';
@@ -16,9 +18,9 @@ import {
   type BookSum,
   booksAcross,
   type DaySum,
-  dailyNoticeDue,
   daysAcross,
   type GoalEntry,
+  type GoalPath,
   goalOn,
   localDate,
   type Rollup,
@@ -28,7 +30,13 @@ import { bookPathForOrbisFile } from './sidecar-names';
 /** What the hub needs from the plugin. */
 interface HistoryHubHost {
   app: App;
-  settings: { historyEnabled?: boolean; historyGoals: GoalEntry[]; historyGoalNotices?: boolean; syncFolder?: string };
+  settings: {
+    historyEnabled?: boolean;
+    historyGoals: GoalEntry[];
+    historyGoalNotices?: boolean;
+    historyWeekStart?: string;
+    syncFolder?: string;
+  };
   /** Seconds counted on a date in the open books that this device's rollup doesn't have yet. */
   pendingSec(date: string): number;
   /** Listen for a vault event for the plugin's life. */
@@ -40,10 +48,16 @@ export interface TodayTotal {
   sec: number;
   /** The daily goal in minutes, 0 for none. */
   goalMin: number;
+  /** What the total covers: today, or this week for the indicator with only a weekly goal. Today when absent. */
+  period?: 'day' | 'week';
 }
 
-/** The date this device last showed the daily goal's notice. Per device, so a second device doesn't show it again. */
-const NOTICED_KEY = 'orbis-history-noticed-day';
+/**
+ * Where this device keeps the period it last showed a goal's notice for. Per device, so a second device doesn't show
+ * it again. The daily goal keeps the key it had before the other goals.
+ */
+const noticedKey = (path: GoalPath): string =>
+  path === 'minutes.day' ? 'orbis-history-noticed-day' : `orbis-history-noticed.${path}`;
 
 /** How long a burst of vault events waits before the rollups are read again. */
 const RELOAD_WAIT_MS = 500;
@@ -167,6 +181,28 @@ export class HistoryHub {
     };
   }
 
+  /**
+   * What the progress indicator's Today mode shows: today against the daily goal, or this week against the weekly one
+   * when there is no daily goal. No goal at all is 0.
+   */
+  indicatorTotal(now = Date.now()): TodayTotal {
+    const today = this.today(now);
+    if (today.goalMin > 0) return today;
+    const date = localDate(now);
+    const weekGoal = goalOn(this.host.settings.historyGoals, date, 'minutes.week');
+    if (weekGoal <= 0) return today;
+    return {
+      sec: periodTotal(this.days(now), 'minutes.week', date, this.firstDay()),
+      goalMin: weekGoal,
+      period: 'week',
+    };
+  }
+
+  /** The week's first day, 0 for Sunday: the setting, or the first day for Obsidian's language. */
+  firstDay(): number {
+    return firstDayOf(this.host.settings.historyWeekStart, moment.localeData().firstDayOfWeek());
+  }
+
   /** Every day across every device, with the open books' time not yet written added to today. */
   days(now = Date.now()): Map<string, DaySum> {
     const days = daysAcross([...this.rollups.values()]);
@@ -256,22 +292,51 @@ export class HistoryHub {
   }
 
   /**
-   * Show the daily goal's notice once, on the device whose counting met it. `own` says whether this device's counting
-   * moved the total. A goal found met any other way is marked as noticed without a notice.
+   * Show each goal's notice once a period, on the device whose counting met it. `own` says whether this device's
+   * counting moved the totals. A goal found met any other way is marked as noticed without a notice.
    */
   private checkGoal(own: boolean): void {
     if (!this.host.settings.historyEnabled) return;
     const now = Date.now();
     const date = localDate(now);
-    const { sec, goalMin } = this.today(now);
-    if (!dailyNoticeDue(sec, goalMin, readDeviceValue(NOTICED_KEY), date)) return;
-    writeDeviceValue(NOTICED_KEY, date);
-    if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
-      new Notice(t('history.goal_met_day', { n: String(Math.floor(sec / 60)) }));
+    const days = this.days(now);
+    const firstDay = this.firstDay();
+    const goals = this.host.settings.historyGoals;
+    for (const path of GOAL_PATHS) {
+      if (!goalNoticeDue(days, goals, path, date, firstDay, readDeviceValue(noticedKey(path)))) continue;
+      writeDeviceValue(noticedKey(path), periodStart(date, goalShape(path).period, firstDay));
+      if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
+        new Notice(goalMetText(path, periodTotal(days, path, date, firstDay), date));
+      }
     }
   }
 
   private emit(): void {
     for (const fn of this.listeners) fn();
+  }
+}
+
+/** What a goal's notice says: which goal, and the period's total. */
+function goalMetText(path: GoalPath, total: number, date: string): string {
+  const time = formatDuration(total);
+  switch (path) {
+    case 'minutes.day':
+      return t('history.goal_met_day', { n: String(Math.floor(total / 60)) });
+    case 'minutes.week':
+      return t('history.goal_met_week', { time });
+    case 'minutes.month':
+      return t('history.goal_met_month', { time });
+    case 'minutes.year':
+      return t('history.goal_met_year', { time, year: date.slice(0, 4) });
+    case 'days.week':
+      return t('history.goal_met_days_week', { n: String(total) });
+    case 'listening.day':
+      return t('history.listen_met_day', { time });
+    case 'listening.week':
+      return t('history.listen_met_week', { time });
+    case 'listening.month':
+      return t('history.listen_met_month', { time });
+    default:
+      return t('history.listen_met_year', { time, year: date.slice(0, 4) });
   }
 }

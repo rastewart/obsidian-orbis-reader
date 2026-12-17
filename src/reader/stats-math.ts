@@ -461,6 +461,7 @@ const TODAY_CHAPTER_MAX_MIN = 60;
 function todayLabel(s: LocLabelState, spoken = false): string {
   const today = s.today;
   if (!today) return NO_VALUE_YET;
+  if (today.period === 'week') return weekLabel(today, spoken);
   const vars = { read: count(Math.floor(today.sec / 60)), goal: count(today.goalMin) };
   const left = today.goalMin * 60 - today.sec;
   if (left <= 0) return t(spoken ? 'progress.spoken_today_met' : 'progress.today_met', vars);
@@ -489,6 +490,22 @@ function finishLabel(s: LocLabelState, spoken = false): string {
     return t(spoken ? 'progress.spoken_finish_gathering' : 'progress.finish_gathering', { date });
   if (!state.minPerDay) return t(spoken ? 'progress.spoken_finish_plain' : 'progress.finish_plain', { date });
   return t(spoken ? 'progress.spoken_finish_pace' : 'progress.finish_pace', { date, n: count(state.minPerDay) });
+}
+
+/** Minutes as the Today mode's week form writes them: `40 min`, `1 h 40` or `3 h`. */
+function shortTime(min: number): string {
+  const m = Math.floor(min);
+  if (m < 60) return t('progress.short_minutes', { m: count(m) });
+  const rest = m % 60;
+  const h = count(Math.floor(m / 60));
+  return rest ? t('progress.short_hours_minutes', { h, m: String(rest) }) : t('progress.short_hours', { h });
+}
+
+/** The Today mode with only a weekly goal: `⏱ 1 h 40 of 3 h this week`, with ✓ once met. */
+function weekLabel(today: TodayTotal, spoken: boolean): string {
+  const vars = { read: shortTime(today.sec / 60), goal: shortTime(today.goalMin) };
+  if (today.sec >= today.goalMin * 60) return t(spoken ? 'progress.spoken_week_met' : 'progress.week_met', vars);
+  return t(spoken ? 'progress.spoken_week' : 'progress.week', vars);
 }
 
 /** Format the progress chip text for the given stop, an index into `LOC_MODE_MAP`. */
@@ -538,6 +555,8 @@ export interface WidestLabelBook {
   pageDisplay: PageDisplay;
   /** The finish-by date as the Finish by mode shows it, while the book has one. */
   finishDate?: string | null;
+  /** Whether the Today mode shows this week, with only a weekly goal set. */
+  todayWeek?: boolean;
 }
 
 /**
@@ -567,22 +586,30 @@ export function widestLocLabels(enabledRealIds: readonly ProgressMode[], book: W
   const labels = cycleStops(enabledRealIds, pages && book.pageDisplay === 'both').map((stop) =>
     formatLocLabel(LOC_MODE_MAP.indexOf(stop), state)
   );
-  // Today's other form, near the goal with the chapter's end: as wide as it gets, a minute short with 59 to go.
-  if (enabledRealIds.includes('today'))
-    labels.push(
-      formatLocLabel(LOC_MODE_MAP.indexOf('today'), {
-        ...state,
-        today: { sec: 998 * 60, goalMin: 999 },
-        wordsRemainingChapter: 59,
-      })
-    );
-  // Finish by's two longer forms: three digits of minutes a day, and the date with Gathering data….
+  labels.push(...historyWidest(enabledRealIds, book, state));
+  return labels.filter((label) => label.length > 0);
+}
+
+/**
+ * The reading history modes' longer forms, beyond what the cycle's own labels show: Today near the goal with the
+ * chapter's end, Today's week, and Finish by's minutes a day and Gathering data….
+ */
+function historyWidest(enabledRealIds: readonly ProgressMode[], book: WidestLabelBook, state: LocLabelState): string[] {
+  const out: string[] = [];
+  const today = LOC_MODE_MAP.indexOf('today');
+  if (enabledRealIds.includes('today')) {
+    // As wide as it gets, a minute short with 59 to go.
+    out.push(formatLocLabel(today, { ...state, today: { sec: 998 * 60, goalMin: 999 }, wordsRemainingChapter: 59 }));
+    // 99 hours and 59 minutes read of 99 hours, while the week is what it shows.
+    const week = { sec: 99 * 3600 + 59 * 60, goalMin: 99 * 60, period: 'week' } as const;
+    if (book.todayWeek) out.push(formatLocLabel(today, { ...state, today: week }));
+  }
   if (enabledRealIds.includes('finish') && book.finishDate) {
     const date = book.finishDate;
     const pace = { kind: 'pace', finishBy: '', wordsLeft: 1, minPerDay: 999, daysLeft: 1, recentMin: null } as const;
     const gathering = { kind: 'gathering', finishBy: '', wordsLeft: 1 } as const;
     for (const finish of [pace, gathering])
-      labels.push(formatLocLabel(LOC_MODE_MAP.indexOf('finish'), { ...state, finish: { state: finish, date } }));
+      out.push(formatLocLabel(LOC_MODE_MAP.indexOf('finish'), { ...state, finish: { state: finish, date } }));
   }
-  return labels.filter((label) => label.length > 0);
+  return out;
 }

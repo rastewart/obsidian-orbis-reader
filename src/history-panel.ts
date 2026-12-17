@@ -1,31 +1,19 @@
-// The reading history panel: today against the daily goal, the streak, the last 30 days and the books read recently.
+// The reading history panel: today, each goal set with its progress and streak, the last 30 days and the books read
+// recently.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
 
+import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
+import { goalShape, goalStreak, goalsSetOn, type Period, periodTotal } from './history-periods';
 import { t } from './i18n';
-import { dailyStreak, type GoalEntry, localDate, shiftDate } from './reading-history';
+import { type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
 
 /** How many days the chart shows. */
 const CHART_DAYS = 30;
 /** How many recent books the panel lists. */
 const RECENT_BOOKS = 10;
-
-/** A time as the panel shows it: `12 min`, `1 h 5 min` or `2 h`. Under a minute is `0 min`. */
-export function formatDuration(sec: number): string {
-  const mins = Math.floor(Math.max(0, sec) / 60);
-  if (mins < 60) return t('history.n_min', { n: String(mins) });
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m ? t('history.n_h_n_min', { h: String(h), m: String(m) }) : t('history.n_h', { h: String(h) });
-}
-
-/** A date as `Dec 14`, in Obsidian's language. */
-export function shortDate(date: string): string {
-  const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
 
 /** What the panel needs besides the totals. */
 interface PanelHost {
@@ -56,7 +44,8 @@ function panelKey(host: PanelHost, now = Date.now()): string {
   return JSON.stringify([
     localDate(now),
     Math.floor(today.sec / 60),
-    today.goalMin,
+    host.hub.firstDay(),
+    goalsSetOn(host.goals, localDate(now)),
     [...days].map(([d, s]) => [d, Math.floor(s.readSec / 60), Math.floor(s.listenSec / 60)]),
     recent.map((b) => [
       b.path,
@@ -97,40 +86,90 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, now = Date.now()):
     return;
   }
   renderToday(el, host, now);
-  renderStreak(el, host, days, date);
+  renderGoals(el, host, days, date);
   renderChart(el, host, days, date);
   renderBooks(el, host);
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
-  const { sec, goalMin } = host.hub.today(now);
+  const { sec } = host.hub.today(now);
   const day = host.hub.days(now).get(localDate(now)) ?? { readSec: 0, listenSec: 0 };
   section(el, t('history.today'));
-  if (goalMin > 0) {
-    const met = sec >= goalMin * 60;
-    row(
-      el,
-      t('history.daily_goal'),
-      t('history.n_of_goal', { n: String(Math.floor(sec / 60)), goal: String(goalMin) }),
-      met ? t('history.goal_met') : undefined
-    );
-  } else row(el, t('history.read_today'), formatDuration(sec));
+  row(el, t('history.read_today'), formatDuration(sec));
   row(el, t('history.reading'), formatDuration(day.readSec));
   if (day.listenSec > 0) row(el, t('history.listening'), formatDuration(day.listenSec));
 }
 
-function renderStreak(
+/**
+ * Each goal set today: its period's total against it, ✓ once met, and its streak with the longest. With no goal set,
+ * the days read in a row.
+ */
+function renderGoals(
   el: HTMLElement,
   host: PanelHost,
   days: Map<string, { readSec: number; listenSec: number }>,
   date: string
 ): void {
-  const secs = new Map([...days].map(([d, s]) => [d, s.readSec + s.listenSec]));
-  const { current, longest } = dailyStreak(secs, host.goals, date);
-  const withGoal = host.hub.today().goalMin > 0;
-  section(el, withGoal ? t('history.goal_streak') : t('history.days_in_a_row'));
-  row(el, t('history.current'), t(current === 1 ? 'history.one_day' : 'history.n_days', { n: String(current) }));
-  row(el, t('history.longest'), t(longest === 1 ? 'history.one_day' : 'history.n_days', { n: String(longest) }));
+  const firstDay = host.hub.firstDay();
+  const set = goalsSetOn(host.goals, date);
+  if (!set.length) {
+    const { current, longest } = goalStreak(days, [], 'minutes.day', date, firstDay);
+    section(el, t('history.days_in_a_row'));
+    row(el, t('history.current'), periodCount('day', current));
+    row(el, t('history.longest'), periodCount('day', longest));
+    return;
+  }
+  section(el, t('history.goals'));
+  for (const { path, goal } of set) {
+    const total = periodTotal(days, path, date, firstDay);
+    const days_ = goalShape(path).measure === 'days';
+    const met = total >= (days_ ? goal : goal * 60);
+    const progress = days_
+      ? t('history.days_of_goal', { n: String(total), goal: String(goal) })
+      : t('history.time_of_goal', { n: formatDuration(total), goal: formatDuration(goal * 60) });
+    row(el, goalName(path), progress, met ? t('history.goal_met') : undefined);
+    const { current, longest } = goalStreak(days, host.goals, path, date, firstDay);
+    const period = goalShape(path).period;
+    row(
+      el,
+      t('history.streak'),
+      periodCount(period, current),
+      t('history.longest_note', { n: periodCount(period, longest) })
+    );
+  }
+}
+
+/** A goal's name, as the panel lists it. */
+function goalName(path: GoalPath): string {
+  const names: Partial<Record<GoalPath, Parameters<typeof t>[0]>> = {
+    'minutes.day': 'history.daily_goal',
+    'minutes.week': 'history.weekly_goal',
+    'minutes.month': 'history.monthly_goal',
+    'minutes.year': 'history.yearly_goal',
+    'days.week': 'history.days_week_goal',
+    'listening.day': 'history.daily_listening',
+    'listening.week': 'history.weekly_listening',
+    'listening.month': 'history.monthly_listening',
+    'listening.year': 'history.yearly_listening',
+  };
+  return t(names[path] ?? 'history.daily_goal');
+}
+
+/** A number of periods, as a streak counts them: `1 day`, `3 weeks`. */
+function periodCount(period: Period, n: number): string {
+  const one = {
+    day: 'history.one_day',
+    week: 'history.one_week',
+    month: 'history.one_month',
+    year: 'history.one_year',
+  } as const;
+  const many = {
+    day: 'history.n_days',
+    week: 'history.n_weeks',
+    month: 'history.n_months',
+    year: 'history.n_years',
+  } as const;
+  return t(n === 1 ? one[period] : many[period], { n: String(n) });
 }
 
 /**

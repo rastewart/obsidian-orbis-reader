@@ -90,8 +90,9 @@ export class ReadingStats {
   }
 
   /**
-   * The modes in the cycle: the six that are on, then Today while reading history has a daily goal and Finish by
-   * while the book has a date, each unless it was turned off. A config from before them has no entry, which means on.
+   * The modes in the cycle: the six that are on, then Today while reading history has a daily or weekly goal and
+   * Finish by while the book has a date, each unless it was turned off. A config from before them has no entry, which
+   * means on.
    */
   private enabledRealIds(): ProgressMode[] {
     const config = this.host.progressModesConfig() ?? PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({ id, visible: true }));
@@ -129,6 +130,7 @@ export class ReadingStats {
       longestPageLabel: this.host.longestPageLabel(),
       pageDisplay: this.host.pageDisplay,
       finishDate: this.finishDate(),
+      todayWeek: this.host.todayReading()?.period === 'week',
     });
   }
 

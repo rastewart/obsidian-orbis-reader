@@ -8,7 +8,7 @@
 
 Reading history records how long you read and listen each day, in every book and on every device. You can set two kinds of goal:
 
-- **Minutes a day**, across every book, with a streak of the days that you met it.
+- **Goals in time and days**, across every book: minutes a day, a week, a month or a year, minutes of listening, and days read a week. Each has a streak of the periods in a row that you met it.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
 
 You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. Reading history does not need the Library.
@@ -65,41 +65,67 @@ A day is the date on the device you read on. Reading that goes past midnight cou
 
 ---
 
-## The daily goal
+## Goals
 
-To set a daily goal, go to **Settings → Orbis Reader → Reading history** and select a number under **Minutes a day**. The choices go from 5 to 120 minutes. **No goal** is the default.
+### Set a goal
 
-The goal counts reading and listening together, across every book and device.
+Go to **Settings → Orbis Reader → Reading history** and select a value for each goal that you want. **No goal** is the default for each.
 
-A change applies from today. A day before the change keeps the goal it had, so changing the goal does not change your streak.
+| Goal | Where | What it counts |
+|---|---|---|
+| **Minutes a day**, **Minutes a week**, **Minutes a month**, **Minutes a year** | Under **Goals** | Reading and listening together |
+| **Days read a week** | Under **Goals** | Days with at least 1 minute of reading or listening. The other days are free, whichever they are |
+| **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals** | Listening with read-aloud alone. It counts toward the minutes goals too |
 
-### The streak
+Each goal counts every book and device. A month and a year are calendar months and years.
 
-The streak is the number of days in a row that you met the daily goal. The longest streak you have had is shown beside it.
+A change applies from today. A day before the change keeps the goal it had, so changing a goal does not change your streak. A week, a month or a year is judged by the goal on its last day. So a weekly goal that you raise on a Wednesday is the goal for that whole week.
 
-- **Today does not break the streak until it ends.** Until you meet today's goal, the streak counts to yesterday.
-- **With no daily goal**, the streak counts the days in a row that you read for at least 1 minute.
-- **A day before you set a goal** counts toward the streak if you read on it for at least 1 minute.
+### The first day of the week
 
-### The goal notice
+**First day of the week** sets where a week starts, for the weekly goals and the missed day a week. **The default for your language** is the default. You can select **Sunday**, **Monday** or **Saturday** instead.
 
-When you meet the daily goal, a notice shows **Daily reading goal met.** with your minutes today. It shows once a day, on the device whose reading met the goal.
+Changing it regroups your history into the new weeks. It does not change any file.
 
-To stop the notice, turn off **Notice when a goal is met** in **Settings → Orbis Reader → Reading history**. The progress indicator still shows ✓ when you meet the goal.
+### Streaks
+
+Each goal has its own streak: the days in a row that you met a daily goal, the weeks in a row for a weekly goal, and so on. The longest streak you have had is shown beside it.
+
+- **The period going on does not break the streak until it ends.** Until you meet this week's goal, the weekly streak counts to last week.
+- **With no goal set**, the reading history view shows the days in a row that you read for at least 1 minute.
+- **A period before you set a goal** counts toward the streak if you read in it for at least 1 minute.
+
+### Rest days and a missed day
+
+These are for the daily goals, **Minutes a day** and **Listening a day**. They are under **Daily streak**, which shows once you set a daily goal.
+
+- **Rest days.** Check the days of the week that you rest. A rest day that misses the goal is passed over and does not break the streak. A rest day that meets the goal adds to the streak.
+- **One missed day a week.** When it is on, missing the goal on one day a week does not break the streak. The missed day adds nothing.
+
+Like the goals, a change applies from today, so your past streaks do not change.
+
+### Goal notices
+
+When you meet a goal, a notice says so, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal.
+
+A goal that was met another way, such as by reading on another device or by lowering the goal, shows no notice.
+
+To stop the notices, turn off **Notice when a goal is met** in **Settings → Orbis Reader → Reading history**. The progress indicator still shows ✓ when you meet the goal.
 
 ---
 
 ## Today in the progress indicator
 
-The **Today** mode shows your minutes today against the daily goal. It is in the progress indicator's cycle while reading history is on and a daily goal is set.
+The **Today** mode shows your minutes today against the daily goal. With no daily goal and a weekly one, it shows the week. It is in the progress indicator's cycle while reading history is on and a daily or weekly goal is set.
 
 | Example | What it means |
 |---|---|
 | `⏱ 12 of 30 min today` | You read or listened for 12 minutes today, and the goal is 30 |
 | `⏱ 34 of 30 min today ✓` | You met the goal |
 | `⏱ 22 of 30 min · 📑 ~6m` | You are within 15 minutes of the goal, and the chapter ends in about 6 minutes. A chapter end near the goal is a good place to stop |
+| `⏱ 1 h 40 of 3 h this week` | With only a weekly goal, your time this week against it, with ✓ once you meet it |
 
-The chapter end shows only when your reading speed for the book is known and the chapter ends in less than an hour.
+The chapter end shows only for the daily goal, when your reading speed for the book is known and the chapter ends in less than an hour.
 
 Today counts every book and device. It updates as you read.
 
@@ -113,8 +139,8 @@ To open the reading history view, run **Open reading history** from the command 
 
 | Section | What it shows |
 |---|---|
-| **Today** | **Daily goal** with your minutes of the goal, and **✓ met** once you meet it. With no goal, **Read today**. Then your **Reading** and **Listening** today |
-| **Daily goal streak** | **Current** and **Longest**. With no daily goal, it is **Days read in a row** |
+| **Today** | **Read today**, then your **Reading** and **Listening** today |
+| **Goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it. Under each, its **Streak** and the longest. With no goal set, this is **Days read in a row**, with **Current** and **Longest** |
 | **Last 30 days** | A bar for each day, with reading and listening apart, and a line at the daily goal if one is set. Below it, **Days read** and **Time in all** |
 | **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. A book with a finish-by date shows it too. Select a book to open it |
 
@@ -227,7 +253,8 @@ The other devices count only while **Use this vault on more than one device** is
 ### Shared with your other devices
 
 - **Enable reading history**
-- **Minutes a day**, with the goals that you had before
+- Every goal, with the goals that you had before, the rest days and **One missed day a week**
+- **First day of the week**
 - **Notice when a goal is met**
 - Each book's finish-by date and end point
 - The sessions that you removed

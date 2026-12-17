@@ -109,6 +109,8 @@ export const SHARED_SETTINGS_KEYS = [
   'historyEnabled',
   'historyGoals',
   'historyGoalNotices',
+  // The week's first day decides which days a weekly goal adds up, so every device has to agree on it.
+  'historyWeekStart',
   // Where Export recall list writes its note, and its deck tag: destinations, as the other exports' are.
   'recallExportSameFolderAsBook',
   'recallExportFolder',

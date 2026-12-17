@@ -1250,7 +1250,7 @@ export default class OrbisReaderPlugin extends Plugin {
         if (changed.includes('libraryEnabled')) this.applyLibraryEnabled();
         if (changed.includes('recallEnabled')) this.applyRecallEnabled();
         if (changed.includes('historyEnabled')) this.applyHistoryEnabled();
-        if (changed.includes('historyGoals')) this.history.goalsChanged();
+        if (changed.includes('historyGoals') || changed.includes('historyWeekStart')) this.history.goalsChanged();
         if (changed.includes('bookSources')) this.forgetDepartedCredentials(heldSources);
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
@@ -2004,14 +2004,8 @@ export default class OrbisReaderPlugin extends Plugin {
     // `onload` on a phone can be nothing at all.
     this.startSync();
 
-    this.settingsTab = new OrbisSettings(this.app, this);
-    this.addSettingTab(this.settingsTab);
-
-    // Orbis's tooltips, as far from their controls as this device's pointer needs — see `tooltip-gap.ts`.
-    if (!Platform.isMobile) installTooltipGap(this);
-    // The keyboard ring on a labeled checkbox or radio row — see `label-focus-ring.ts`.
-    installLabelFocusRing(this);
-    // Reading history's totals, view and command, before any book opens and starts counting.
+    // Reading history's totals, view and command, before any book opens and starts counting, and before the settings
+    // tab, whose Reading history page asks the hub which day starts the week.
     this.history = registerHistory(
       this,
       (date) => this.readerViews().reduce((n, v) => n + v.historyPendingSec(date), 0),
@@ -2020,6 +2014,13 @@ export default class OrbisReaderPlugin extends Plugin {
         return view?.currentFile ? { file: view.currentFile, entries: view.bookTocFlat } : null;
       }
     );
+    this.settingsTab = new OrbisSettings(this.app, this);
+    this.addSettingTab(this.settingsTab);
+
+    // Orbis's tooltips, as far from their controls as this device's pointer needs — see `tooltip-gap.ts`.
+    if (!Platform.isMobile) installTooltipGap(this);
+    // The keyboard ring on a labeled checkbox or radio row — see `label-focus-ring.ts`.
+    installLabelFocusRing(this);
     this.registerView(VIEW_TYPE_ORBIS, (leaf: WorkspaceLeaf) => new OrbisReaderView(leaf, this));
     this.registerExtensions([...BOOK_EXTENSIONS], VIEW_TYPE_ORBIS);
 

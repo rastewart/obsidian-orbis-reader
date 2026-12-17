@@ -1,0 +1,18 @@
+// How reading history writes a time and a date, for the panel, the reading data and the goal notices.
+
+import { t } from './i18n';
+
+/** A time as the panel shows it: `12 min`, `1 h 5 min` or `2 h`. Under a minute is `0 min`. */
+export function formatDuration(sec: number): string {
+  const mins = Math.floor(Math.max(0, sec) / 60);
+  if (mins < 60) return t('history.n_min', { n: String(mins) });
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? t('history.n_h_n_min', { h: String(h), m: String(m) }) : t('history.n_h', { h: String(h) });
+}
+
+/** A date as `Dec 14`, in Obsidian's language. */
+export function shortDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}

@@ -64,7 +64,7 @@ export interface StatsHost {
   progressModesConfig(): Array<{ id: ProgressMode; visible: boolean }> | undefined;
   /** Persist the active progress mode and save plugin settings. */
   persistProgressMode(mode: ProgressStop): void;
-  /** Today's time against the daily goal, or null while reading history is off or has no daily goal. */
+  /** Today against the daily goal, or this week against the weekly one, or null while there is neither. */
   todayReading(): TodayTotal | null;
   /** The book's finish-by goal, or null while reading history is off or the book has none. */
   finishGoal(): HistoryOrbis | null;

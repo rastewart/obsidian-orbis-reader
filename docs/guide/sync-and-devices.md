@@ -202,7 +202,7 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 | **Annotations → Save annotations as PDF** | **Default folder for PDF files**, **PDF folder path**, **Marked up by** and **Font** |
 | **Look-up** | **Look-up sections** and **Search destinations** |
 | **Recall list** | Every setting |
-| **Reading history** | **Enable reading history**, **Minutes a day** and **Notice when a goal is met** |
+| **Reading history** | Every setting but **Idle cut-off** |
 | **Library dashboards** | **Enable the library**, **Folder for new title notes**, **Save cover images** and **Covers folder** |
 | **Book sources** | **Downloads folder**, and the feeds in **OPDS feeds** |
 | **Conversions → Save as Markdown** | **Default folder for Markdown files**, **Markdown folder path**, **Default format**, **Include images** and **Link format** |

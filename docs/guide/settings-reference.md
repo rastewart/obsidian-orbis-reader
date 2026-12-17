@@ -395,11 +395,19 @@ To add a sentence, select the word somewhere else in the book and select **Recal
 
 These settings are in **Settings → Orbis Reader → Reading history**. The first, **Enable reading history**, turns reading history on or off. It is off at first, and the other settings show only while it is on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
 
+Every setting but **Idle cut-off** is shared with your other devices.
+
 | Setting | What it does |
 |---|---|
-| **Enable reading history** | Records how long you read and listen each day. Turning it off keeps your history. Shared with your other devices |
-| **Minutes a day** | Under **Goals**. The daily goal, from 5 to 120 minutes, or **No goal**, the default. It counts reading and listening together, across every book. A change applies from today. Shared with your other devices. See [The daily goal](reading-history.md#the-daily-goal) |
-| **Notice when a goal is met** | Under **Goals**. Shows a notice once, on the device that met the goal. On by default. Shared with your other devices |
+| **Enable reading history** | Records how long you read and listen each day. Turning it off keeps your history |
+| **Minutes a day** | Under **Goals**. The daily goal, from 5 to 120 minutes, or **No goal**, the default. It counts reading and listening together, across every book. A change applies from today. See [Goals](reading-history.md#goals) |
+| **Minutes a week**, **Minutes a month**, **Minutes a year** | Under **Goals**. Goals over a week, from 30 minutes to 14 hours, a calendar month, from 2 to 50 hours, and a calendar year, from 20 to 500 hours. **No goal** by default |
+| **Days read a week** | Under **Goals**. Days a week with at least 1 minute of reading or listening, from 1 to 7. **No goal** by default |
+| **First day of the week** | Under **Goals**. Where a week starts, for the weekly goals and the missed day a week: **The default for your language** (the default), **Sunday**, **Monday** or **Saturday** |
+| **Notice when a goal is met** | Under **Goals**. Shows a notice once in each period for each goal, on the device that met it. On by default |
+| **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals**. Goals for listening with read-aloud alone, with the same choices as the minutes goals. **No goal** by default |
+| **One missed day a week** | Under **Daily streak**, shown once a daily goal is set. Missing a daily goal on one day a week does not break its streak. Off by default. See [Rest days and a missed day](reading-history.md#rest-days-and-a-missed-day) |
+| **Rest days** | Under **Daily streak**. A switch for each day of the week. A rest day that misses a daily goal does not break its streak. None by default |
 | **Idle cut-off** | Under **On this device**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [The idle cut-off](reading-history.md#the-idle-cut-off) |
 
 A book's finish-by date is set from the book, not here. See [Finish a book by a date](reading-history.md#finish-a-book-by-a-date).

@@ -523,7 +523,7 @@ export class OrbisSettings extends PluginSettingTab {
         type: 'page',
         name: t('settings_pages.history'),
         desc: t('settings_pages.history_desc'),
-        items: historySettingsItems(this.plugin.settings),
+        items: historySettingsItems(this.plugin.settings, this.plugin.history.firstDay()),
       },
       // The other thing a selection can lead to: mark the passage, keep it, or look the word up.
       // Imperative, because both of its lists reorder — see `buildLookupPage`.
@@ -624,6 +624,12 @@ export class OrbisSettings extends PluginSettingTab {
     if (key === 'historyEnabled') this.plugin.applyHistoryEnabled();
     await this.plugin.saveSettings();
     this.plugin.refreshViews();
+    // The week's first day regroups every weekly goal, and reorders the rest days, which are built from it.
+    if (key === 'historyWeekStart') {
+      this.plugin.history.goalsChanged();
+      this.renderSettings();
+      return;
+    }
     // `refreshDomState()` re-runs the predicates in place and is what most writes need. The two visibility
     // arrays need more: the row that becomes the last one changes its DESCRIPTION to say so, and a description
     // is built in `getSettingDefinitions()`, so those rebuild.

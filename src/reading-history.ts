@@ -405,8 +405,16 @@ export function withBookRenamed(rollup: Rollup, oldPath: string, newPath: string
 // ── Goals ────────────────────────────────────────────────────────────────────
 
 /** The weekdays rest days are named by. */
-type Weekday = 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
-const WEEKDAYS: readonly Weekday[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+export type Weekday = 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
+export const WEEKDAYS: readonly Weekday[] = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
 
 /**
  * Every goal, from a date until the next entry. 0 means no goal. The first version uses only `minutes.day`; the rest
@@ -476,7 +484,7 @@ export function settleGoals(raw: unknown): GoalEntry[] {
 }
 
 /** The goals in force on a date: the last entry from that date or before, or no goals. */
-function goalsOn(goals: readonly GoalEntry[], date: string): GoalEntry {
+export function entryOn(goals: readonly GoalEntry[], date: string): GoalEntry {
   let found: GoalEntry | null = null;
   for (const g of goals) if (g.from <= date) found = g;
   return found ?? noGoals(date);
@@ -485,7 +493,7 @@ function goalsOn(goals: readonly GoalEntry[], date: string): GoalEntry {
 /** One goal's value on a date. */
 export function goalOn(goals: readonly GoalEntry[], date: string, path: GoalPath): number {
   const [group, key] = path.split('.') as [keyof GoalEntry, string];
-  return (goalsOn(goals, date)[group] as Record<string, number>)[key] ?? 0;
+  return (entryOn(goals, date)[group] as Record<string, number>)[key] ?? 0;
 }
 
 /**
@@ -493,9 +501,19 @@ export function goalOn(goals: readonly GoalEntry[], date: string, path: GoalPath
  * changed. Earlier entries are never touched, so a past day is still judged by the goal it had.
  */
 export function withGoal(goals: readonly GoalEntry[], today: string, path: GoalPath, value: number): GoalEntry[] {
-  const current = structuredClone(goalsOn(goals, today));
   const [group, key] = path.split('.') as [keyof GoalEntry, string];
-  (current[group] as Record<string, number>)[key] = goalValue(value);
+  return withEntry(goals, today, (entry) => {
+    (entry[group] as Record<string, number>)[key] = goalValue(value);
+  });
+}
+
+/**
+ * The goals after today's entry is changed by `change`, as `withGoal` does for one goal: rest days, say, or the
+ * missed day a week. Earlier entries are never touched.
+ */
+export function withEntry(goals: readonly GoalEntry[], today: string, change: (entry: GoalEntry) => void): GoalEntry[] {
+  const current = structuredClone(entryOn(goals, today));
+  change(current);
   current.from = today;
   const rest = goals.filter((g) => g.from !== today);
   const next = [...rest, current].sort((a, b) => a.from.localeCompare(b.from));
@@ -532,51 +550,6 @@ export function daysAcross(rollups: readonly Rollup[]): Map<string, DaySum> {
     }
   }
   return out;
-}
-
-/** A day read: at least a minute counted, reading and listening together, so a glance at a book is not a day. */
-const DAY_READ_SEC = 60;
-
-/**
- * Whether a day met its daily goal in minutes. A day with no daily goal in force meets it by being a day read, so a
- * streak with no goal counts days read in a row, and a goal set today does not undo the days before it.
- */
-export function dayMet(sec: number, goals: readonly GoalEntry[], date: string): boolean {
-  const goal = goalOn(goals, date, 'minutes.day');
-  return goal > 0 ? sec >= goal * 60 : sec >= DAY_READ_SEC;
-}
-
-/** Days in a row that met the daily goal, to today, and the most there have ever been. */
-interface Streak {
-  current: number;
-  longest: number;
-}
-
-/**
- * The daily streak, from each day's seconds across every device. **Today, until it is met, does not break it**: the
- * streak is counted to yesterday. The longest is worked out from the days, so it needs no field of its own.
- */
-export function dailyStreak(days: ReadonlyMap<string, number>, goals: readonly GoalEntry[], today: string): Streak {
-  const met = (date: string) => dayMet(days.get(date) ?? 0, goals, date);
-  let current = 0;
-  for (let d = met(today) ? today : shiftDate(today, -1); met(d); d = shiftDate(d, -1)) current++;
-  let longest = 0;
-  let run = 0;
-  let prev = '';
-  for (const date of [...days.keys()].filter((d) => d <= today && met(d)).sort()) {
-    run = prev && shiftDate(prev, 1) === date ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    prev = date;
-  }
-  return { current, longest: Math.max(longest, current) };
-}
-
-/**
- * Whether today's goal notice is due: the goal is met, and no notice has been shown for it today. `noticedOn` is the
- * date the last one was shown on this device.
- */
-export function dailyNoticeDue(sec: number, goalMin: number, noticedOn: string | null, today: string): boolean {
-  return goalMin > 0 && sec >= goalMin * 60 && noticedOn !== today;
 }
 
 /** One book across every device. */

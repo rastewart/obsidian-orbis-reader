@@ -2,6 +2,7 @@ import { App, Plugin } from 'obsidian';
 import type { AnnotationPreset, BookPreset, PromotedPreset, RemapChoice } from './annotation-presets';
 import { type BoldText, boldTextCss, parseBoldText, STORAGE_KEY_BOLD_TEXT } from './bold-text';
 import type { HistoryHub } from './history-hub';
+import type { WeekStart } from './history-periods';
 import { type Hyphenation, hyphenationCss, parseHyphenation, STORAGE_KEY_HYPHENATION } from './hyphenation';
 import { TranslationKey } from './i18n/en';
 import type { FieldValues, GroupKey, GroupOrder, SortSpec } from './library/arrange';
@@ -934,6 +935,8 @@ export interface OrbisPluginSettings {
   historyGoals: GoalEntry[];
   /** A notice when a goal is met, once per goal per period, on the device that met it. The ✓ in the readout stays. */
   historyGoalNotices: boolean;
+  /** The week's first day for the weekly goals: the language's, or Sunday, Monday or Saturday. Synced. */
+  historyWeekStart: WeekStart;
   /** Which sentences Fill in the blank uses, unless an entry says otherwise. Synced. See `BlankFrom`. */
   recallBlankFrom: BlankFrom;
   /** The review start page's Shuffle all the cards, for every book. Synced. See `reviewOrder`. */
@@ -1248,6 +1251,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   historyEnabled: false, // turned on in Setup or on the Reading history page
   historyGoals: [], // none
   historyGoalNotices: true,
+  historyWeekStart: 'locale',
   recallBlankFrom: 'furthest',
   recallShuffleAll: false,
   recallExportSameFolderAsBook: true,

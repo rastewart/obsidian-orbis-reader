@@ -16,8 +16,9 @@ import {
   type HistoryOrbis,
   recentMinPerDay,
 } from './finish-by';
+import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
-import { formatDuration, row, section, shortDate } from './history-panel';
+import { row, section } from './history-panel';
 import { openFinishBy } from './history-setup';
 import { readBookHistories } from './history-store';
 import { t } from './i18n';

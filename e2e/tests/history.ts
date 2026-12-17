@@ -249,6 +249,47 @@ async function setDailyGoal(minutes: number): Promise<void> {
   plugin.history.goalsChanged();
 }
 
+/**
+ * Sets goals from today, as the settings page does, from `minutes.week` to `listening.day`, with every other goal
+ * none, and forgets this device's last notice for each.
+ */
+async function setGoals(set: Record<string, number>): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        plugins: {
+          plugins: Record<
+            string,
+            { settings: { historyGoals: unknown[] }; saveSettings(): Promise<void>; history: { goalsChanged(): void } }
+          >;
+        };
+        saveLocalStorage(key: string, value: string | null): void;
+      };
+    }
+  ).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const entry: Record<string, unknown> = {
+    from: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    minutes: { day: 0, week: 0, month: 0, year: 0 },
+    listening: { day: 0, week: 0, month: 0, year: 0 },
+    days: { week: 0 },
+    chapters: { day: 0 },
+    books: { week: 0, month: 0, year: 0 },
+    restDays: [],
+    missesPerWeek: 0,
+  };
+  for (const [path, value] of Object.entries(set)) {
+    const [group, key] = path.split('.');
+    (entry[group] as Record<string, number>)[key] = value;
+    app.saveLocalStorage(path === 'minutes.day' ? 'orbis-history-noticed-day' : `orbis-history-noticed.${path}`, null);
+  }
+  plugin.settings.historyGoals = Object.keys(set).length ? [entry] : [];
+  await plugin.saveSettings();
+  plugin.history.goalsChanged();
+}
+
 /** Writes this device's rollup with `sec` seconds of reading today in `bookPath`, as an earlier session would have. */
 async function seedRollup(bookPath: string, title: string, sec: number): Promise<void> {
   const app = (
@@ -630,7 +671,7 @@ export const historyTests: E2eTest[] = [
         const text = await page.run(historyViewText, 'Café sample', 5000);
         expect(text.includes('Daily goal'), `the view has no daily goal: ${text}`);
         expect(text.includes('Café sample'), `the view does not list the book read earlier: ${text}`);
-        expect(text.includes('Days read in a row') || text.includes('Daily goal streak'), `no streak: ${text}`);
+        expect(text.includes('Streak'), `no streak: ${text}`);
       } finally {
         // The indicator back where it was, through the chip, so this device's cached settings follow.
         for (let i = 0; i < 12 && chipWas; i++) {
@@ -761,6 +802,57 @@ export const historyTests: E2eTest[] = [
         await page.run(closeEveryTab);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(setPluginSetting, 'librarySetupDone', setupWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'reading history adds up the week: a weekly goal in the indicator, its notice once, and each goal in the view',
+    timeoutMs: 150_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      // No daily goal, so the indicator shows the week. Days read a week is met already, and says nothing.
+      await page.run(setGoals, { 'minutes.week': 30, 'days.week': 1 });
+      // 29 min 40 s read earlier today in another book: a few seconds more here meets the weekly goal.
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 29 * 60 + 40);
+      await page.run(setHistoryEnabled, true);
+      let chipWas = '';
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        chipWas = (await page.run(readerShows)).chip;
+        let chip = chipWas;
+        for (let i = 0; i < 12 && !chip.startsWith('⏱'); i++) {
+          await page.run(tapProgressChip);
+          chip = (await page.run(readerShows)).chip;
+        }
+        expect(/^⏱ 29 min of 30 min this week$/.test(chip), `the Today mode shows "${chip}"`);
+        expect(!(await page.run(noticeShown, 'Days-a-week goal met', 1000)), 'a goal met before was noticed');
+
+        if (await page.run(windowFocused)) {
+          expect(await page.run(noticeShown, 'Weekly reading goal met', 60_000), 'no notice when the goal was met');
+          chip = (await page.run(readerShows)).chip;
+          expect(/^⏱ 30 min of 30 min this week ✓$/.test(chip), `after the goal the Today mode shows "${chip}"`);
+        }
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
+        const text = await page.run(historyViewText, 'Weekly goal', 5000);
+        expect(text.includes('Goals') && text.includes('Weekly goal'), `the view has no weekly goal: ${text}`);
+        expect(text.includes('Days read this week') && text.includes('1 of 1 days'), `no days goal: ${text}`);
+        expect(text.includes('Streak') && text.includes('1 week'), `no weekly streak: ${text}`);
+      } finally {
+        for (let i = 0; i < 12 && chipWas; i++) {
+          const now = await page.run(readerShows).catch(() => null);
+          if (!now || now.chip === chipWas) break;
+          await page.run(tapProgressChip);
+        }
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
       }
     },

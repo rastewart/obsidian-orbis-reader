@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration } from '../history-panel';
+import { formatDuration } from '../history-format';
 import { HistoryRecorder } from '../history-recorder';
 import {
   cycleLocMode,
@@ -9,19 +9,7 @@ import {
   spokenLocLabel,
   widestLocLabels,
 } from '../reader/stats-math';
-import {
-  booksAcross,
-  dailyNoticeDue,
-  dailyStreak,
-  dayMet,
-  daysAcross,
-  emptyRollup,
-  type GoalEntry,
-  type Rollup,
-  settleGoals,
-  shiftDate,
-  withGoal,
-} from '../reading-history';
+import { booksAcross, daysAcross, emptyRollup, type Rollup, shiftDate } from '../reading-history';
 
 const SEC = 1000;
 const at = (h: number, m = 0, s = 0, day = 13) => new Date(2026, 11, day, h, m, s).getTime();
@@ -35,13 +23,6 @@ function rollup(deviceId: string, days: Record<string, [number, number]>, books:
   r.books = books;
   return r;
 }
-
-/** Seconds a day, for the streak. */
-const secs = (entries: Record<string, number>) => new Map(Object.entries(entries));
-
-/** Goals with a daily goal from a date. */
-const goalFrom = (from: string, minutes: number, goals: GoalEntry[] = []) =>
-  withGoal(settleGoals(goals), from, 'minutes.day', minutes);
 
 describe('reading history dates', () => {
   it('moves a date by days across a month and a year', () => {
@@ -82,57 +63,6 @@ describe('reading history totals across devices', () => {
     ]);
     expect(books.map((b) => b.path)).toEqual(['a.epub', 'b.epub']);
     expect(books[0]).toMatchObject({ title: 'New title', readSec: 900, lastRead: '2026-12-13' });
-  });
-});
-
-describe('reading history daily goal and streak', () => {
-  it('meets a day by its goal, or by a minute read with no goal', () => {
-    const goals = goalFrom('2026-12-10', 30);
-    expect(dayMet(29 * 60, goals, '2026-12-13')).toBe(false);
-    expect(dayMet(30 * 60, goals, '2026-12-13')).toBe(true);
-    expect(dayMet(59, goals, '2026-12-01')).toBe(false); // before the goal: a day read needs a minute
-    expect(dayMet(60, goals, '2026-12-01')).toBe(true);
-  });
-
-  it('counts the days in a row to today, and today not yet met does not break it', () => {
-    const goals = goalFrom('2026-12-01', 10);
-    const days = secs({ '2026-12-10': 600, '2026-12-11': 900, '2026-12-12': 700, '2026-12-13': 120 });
-    expect(dailyStreak(days, goals, '2026-12-13')).toEqual({ current: 3, longest: 3 });
-    days.set('2026-12-13', 600);
-    expect(dailyStreak(days, goals, '2026-12-13')).toEqual({ current: 4, longest: 4 });
-  });
-
-  it('breaks the streak at a day missed and keeps the longest', () => {
-    const goals = goalFrom('2026-12-01', 10);
-    const days = secs({
-      '2026-12-01': 600,
-      '2026-12-02': 600,
-      '2026-12-03': 600,
-      '2026-12-04': 100, // missed
-      '2026-12-12': 600,
-      '2026-12-13': 600,
-    });
-    expect(dailyStreak(days, goals, '2026-12-13')).toEqual({ current: 2, longest: 3 });
-    expect(dailyStreak(days, goals, '2026-12-15')).toEqual({ current: 0, longest: 3 });
-  });
-
-  it('judges a day by the goal it had, so a goal raised today leaves yesterday met', () => {
-    const goals = withGoal(goalFrom('2026-12-01', 10), '2026-12-13', 'minutes.day', 60);
-    const days = secs({ '2026-12-12': 600, '2026-12-13': 1200 });
-    expect(dailyStreak(days, goals, '2026-12-13')).toEqual({ current: 1, longest: 1 });
-  });
-
-  it('counts days read in a row with no goal', () => {
-    const days = secs({ '2026-12-11': 60, '2026-12-12': 3000, '2026-12-13': 30 });
-    expect(dailyStreak(days, [], '2026-12-13')).toEqual({ current: 2, longest: 2 });
-  });
-
-  it('has a notice due once a day, when the goal is met', () => {
-    expect(dailyNoticeDue(29 * 60, 30, null, '2026-12-13')).toBe(false);
-    expect(dailyNoticeDue(30 * 60, 30, null, '2026-12-13')).toBe(true);
-    expect(dailyNoticeDue(30 * 60, 30, '2026-12-13', '2026-12-13')).toBe(false);
-    expect(dailyNoticeDue(30 * 60, 30, '2026-12-12', '2026-12-13')).toBe(true);
-    expect(dailyNoticeDue(99 * 60, 0, null, '2026-12-13')).toBe(false); // no goal, no notice
   });
 });
 
@@ -189,6 +119,12 @@ describe('the Today mode', () => {
     expect(label({ today: near, wpm: 200, wordsRemainingChapter: 12_000 })).toBe('⏱ 22 of 30 min today');
   });
 
+  it('shows the week with only a weekly goal, in hours and minutes', () => {
+    expect(label({ today: { sec: 100 * 60, goalMin: 180, period: 'week' } })).toBe('⏱ 1 h 40 of 3 h this week');
+    expect(label({ today: { sec: 40 * 60, goalMin: 90, period: 'week' } })).toBe('⏱ 40 min of 1 h 30 this week');
+    expect(label({ today: { sec: 200 * 60, goalMin: 180, period: 'week' } })).toBe('⏱ 3 h 20 of 3 h this week ✓');
+  });
+
   it('spells it out for a screen reader', () => {
     const s: LocLabelState = {
       fraction: null,
@@ -214,6 +150,9 @@ describe('the Today mode', () => {
     expect(labels).toContain('⏱ 999 of 999 min today ✓');
     expect(labels.some((l) => l.includes('📑 ~59m'))).toBe(true);
     expect(widestLocLabels(['book-percent'], book).some((l) => l.startsWith('⏱'))).toBe(false);
+    // The week form only while it is the one shown.
+    expect(widestLocLabels(['today'], { ...book, todayWeek: true })).toContain('⏱ 99 h 59 of 99 h this week ✓');
+    expect(widestLocLabels(['today'], book).some((l) => l.includes('this week'))).toBe(false);
   });
 });
 

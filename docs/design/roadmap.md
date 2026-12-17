@@ -312,7 +312,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
 
 **Later phases**, each released when it's done
 
-- [ ] **More goals in time and days.** Minutes a week, a month and a year, listening, days a week and rest days
+- [x] **More goals in time and days** (2026-12-16). Minutes a week, a month and a year, listening, days a week, the
+      first day of the week, rest days and one missed day a week, with unit tests and an e2e test
 - [ ] **Finished books.** Mark as finished, the Library sync and books a week, a month and a year
 - [ ] **Chapters a day**
 - [ ] **Bests and the year.** Personal bests, milestones, the year calendar and the year in review
