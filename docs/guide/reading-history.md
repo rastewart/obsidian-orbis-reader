@@ -102,7 +102,7 @@ Changing it regroups your history into the new weeks. It does not change any fil
 
 ### Streaks
 
-Each goal has its own streak. For a daily goal, it is the days in a row that you met the goal, for a weekly goal the weeks in a row, and so on. The longest streak you have had is shown beside it.
+Each goal has its own streak. For a daily goal, it is the days in a row that you met the goal. For a weekly goal, it is the weeks in a row, and so on. The longest streak you have had is shown beside it.
 
 - **The period going on does not break the streak until it ends.** Until you meet this week's goal, the weekly streak counts to last week.
 - **With no goal set**, the reading history view shows the days in a row that you read for at least 1 minute.
