@@ -19,14 +19,15 @@ view across every book reads a handful of files and not one per book.
 
 *As a reader, I want to see how much I read each day and set a goal, so that I keep a habit and finish what I start.*
 
-- **Nothing in Orbis covers days.** The Stats tab and the progress indicator describe the open book now: speed, time
-  left and progress. The `.orbis` file keeps the last 15 speed samples and no dates.
+- **Nothing in Orbis covers days.** The Stats tab and the progress indicator describe the open book now, with its
+  speed, time left and progress. The `.orbis` file keeps the last 15 speed samples and no dates.
 - **Other readers have it.** Apple Books has a goal in minutes a day, a streak of days the goal was met and a goal in
   books a year. Kindle counts days and weeks in a row with any reading. Kobo and Moon+ show time per book.
   EzReader, an Obsidian plugin, counts active minutes and logs sessions, according to its README. None of them has a
-  date to finish a book by.
+  date by which to finish a book.
 - **It is a capability, not an enhancement** in the terms of the
-  [Feature Development Guide](feature-development-guide.md), because it needs new nouns: a day, a session and a goal.
+  [Feature Development Guide](feature-development-guide.md), because it needs three new nouns, a day, a session and
+  a goal.
 - **The format comes first.** Once readers have months of history, changing the files costs a migration. So this
   document settles them before any code, including the fields only later phases use.
 
@@ -51,7 +52,7 @@ Settled 2026-12-13 to 2026-12-15.
 - **Later phases also add** rest days for streaks, personal bests and milestones, a year calendar and a year in
   review, a reminder when Obsidian opens and a daily-note line.
 - **No goals in pages, locations or words.** Printed page numbers exist only in some EPUBs and in no other format.
-  Locations exist in every book, but a location is not something a reader thinks in. Words are even across formats,
+  Locations exist in every book, but a reader does not think in locations. Words are even across formats,
   but readers don't think in words either. Locations are used to measure, and words are shown as a statistic.
 - **The idle cut-off is a setting on each device**, 2 minutes by default, from 30 seconds to 3 minutes in 15-second
   steps. It's per device because the time a screen takes depends on how much the screen holds. See [Time](#time).
@@ -74,7 +75,7 @@ with the shared settings (`src/sync/shared-settings.ts`), as `recallEnabled` doe
 history describes the reader and not the device.
 
 - **It's turned on** on its own settings page, **Reading history**, or from an item in Setup.
-- **The page's groups**, below the switch and only while it's on: **Goals** (minutes a day, a week, a month and a
+- **The page's groups**, below the switch and only while it's on, are **Goals** (minutes a day, a week, a month and a
   year, days read a week, the first day of the week and the notices), **Listening goals**, **Daily streak** (one
   missed day a week, and a switch for each rest day from the week's first day, shown once a daily goal is set) and
   **On this device** (the idle cut-off). A goal's dropdown offers set values in minutes, shown in hours past an
@@ -180,9 +181,10 @@ counting the moment it appears.
 - **In Scrolled mode** the page is whatever is in view. A location counts once it has been in view long enough.
 - **Read-aloud with page-follow** moves the pages at speaking pace, so they count.
 
-A location partly on screen counts with the page it starts on. The next page does not count it again, because of the
-once-a-day rule. The words on a page come from the location index (`locWordCounts` in `src/reader/LocationIndex.ts`),
-so the measure is the same in every format, and is not affected by font size or window width.
+A location partly on screen counts with the page where it starts. The next page does not count it again, because of
+the once-a-day rule. The words on a page come from the location index (`locWordCounts` in
+`src/reader/LocationIndex.ts`), so the measure is the same in every format, and is not affected by font size or window
+width.
 
 Locations measure the reader's progress, feed the finish-by pace and tell when an end point or a chapter is reached.
 They are never a goal, and they are shown only in the book's own history, as words read.
@@ -297,8 +299,8 @@ no Library record.
 
 | Field | Meaning | Used from |
 |---|---|---|
-| `finishBy` | The date to finish by. Missing means no goal | Phase 4 |
-| `finishAt` | The contents entry the goal runs through to the end of. Missing means the end of the book | Phase 4 |
+| `finishBy` | The date by which to finish. Missing means no goal | Phase 4 |
+| `finishAt` | The contents entry whose end the goal runs through. Missing means the end of the book | Phase 4 |
 | `finishReached` | The date the end point was reached. Setting a new date or end point takes it out | Phase 4 |
 | `historyRemoved` | Sessions the reader removed, as `deviceId@start` | Phase 4 |
 | `finished` | The dates the book was finished, one for each time through | Phase 8 |
@@ -434,8 +436,8 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
 
 ### Streaks
 
-- **Each goal has its own streak**: days in a row the daily goal was met, weeks in a row for a weekly goal, and so
-  on.
+- **Each goal has its own streak**, the days in a row the daily goal was met, the weeks in a row for a weekly goal,
+  and so on.
 - **The period still going does not break a streak.** Until it is met, its streak is counted to the period before.
 - **With no goal set**, the reading history view shows days read in a row.
 - **A day with no daily goal in force** counts toward the daily streak if it was a day read. So setting a goal today
@@ -508,7 +510,7 @@ end is not finishing.
 - **The `.orbis` view lists the dates**, each with **Remove**. Removing a date doesn't change the Library.
 - **With the Library on and a record for the book**, marking it finished sets `reading_status` to `read` and
   `date_read`, through `setReadingStatus` (`src/library/status.ts`). Marking it read in the Library adds the date to
-  `finished`: `setReadingStatus` tells the listeners `onMarkedRead` registered when a status becomes `read`, and the
+  `finished`. `setReadingStatus` tells the listeners `onMarkedRead` registered when a status becomes `read`, and the
   hub marks each of the record's books finished. A status typed into the note's properties isn't heard, and a book
   marked finished today already is left alone, so the two directions don't loop. Moving the status off `read`
   removes no date.
@@ -517,7 +519,8 @@ end is not finishing.
 
 ### Reading lists
 
-With the Library on. A reading list is a Library collection with a date to finish it by, e.g. five books by June.
+With the Library on. A reading list is a Library collection with a date by which to finish it, e.g. five books by
+June.
 
 - **The goal is stored with the collection**, as `readingGoal: { "from": "2026-12-14", "by": "2027-06-30" }`. A
   collection is already one synced file each ([Library](library.md#collections)), and the goal is about the
@@ -547,10 +550,11 @@ With the Library on. A reading list is a Library collection with a date to finis
 
 ### Bests and milestones
 
-- **Personal bests**, shown in the reading history view: the longest streak of each kind, the best day, week and
-  month in minutes, the most chapters in a day and the most books in a year.
-- **Milestones**, each shown once as a notice: total hours (10, 50, 100, 250, 500, 1,000), words (100,000, 1 million,
-  then each million) and books finished (10, 25, 50, 100). Words are shown here as a statistic, never as a goal.
+- **Personal bests**, shown in the reading history view, are the longest streak of each kind, the best day, week
+  and month in minutes, the most chapters in a day and the most books in a year.
+- **Milestones**, each shown once as a notice, are total hours (10, 50, 100, 250, 500, 1,000), words
+  (100,000, 1 million, then each million) and books finished (10, 25, 50, 100). Words are shown here as a statistic,
+  never as a goal.
 - **Both are worked out from the rollups**, so neither needs a field of its own. A milestone's notice follows the
   same rule as a goal's.
 - **The longest streak in the bests is days read in a row**, whatever the goals. Each goal's own longest streak is
@@ -576,9 +580,10 @@ With the Library on. A reading list is a Library collection with a date to finis
   **Books goal for 2027 met. 12 books.**
 - **Only on the device whose counting crossed the goal**, so opening a second device later doesn't show it again. Two
   devices reading at once, before the rollups sync, could both show it.
-- **Each device keeps the period it last showed each goal's notice for**, in its own storage, as the period's first
-  day: `orbis-history-noticed.<goal>`, and `orbis-history-noticed-day` for the daily goal, as it was. A goal found met in any other
-  way, by another device's rollup arriving or by a goal set below today's time, is marked without a notice.
+- **Each device keeps the last period for which it showed each goal's notice**, in its own storage, as the period's
+  first day. The keys are `orbis-history-noticed.<goal>`, and `orbis-history-noticed-day` for the daily goal, as it
+  was. A goal found met in any other way, by another device's rollup arriving or by a goal set below today's time, is
+  marked without a notice.
 - **A finish-by goal or a reading list met** before its date shows one too.
 - **The readout shows ✓** beside a goal met for the rest of its period.
 - **`historyGoalNotices` turns them off.** The ✓ stays.
@@ -608,8 +613,8 @@ With the Library on. A reading list is a Library collection with a date to finis
   has edited is left alone.
 - **It goes under a heading named Reading**, at any level, at the end of that section. With none, `## Reading` is
   added at the end of the note.
-- **The line is `- Read 34 min in <link>`**, with listening said apart: `- Listened 10 min in`, or `- Read 30 min and
-  listened 10 min in`. Under a minute in a day writes no line.
+- **The line is `- Read 34 min in <link>`**, with listening said apart, as `- Listened 10 min in` or `- Read 30 min
+  and listened 10 min in`. Under a minute in a day writes no line.
 - **The link is made by `generateMarkdownLink`**, with the book's title shown, so it follows the vault's link format.
 - **A line with the book's link is the book's line.** One that still reads as the line would, with any time, is
   replaced. One the reader changed, or wrote with the link, is left alone, and no second line is added.
@@ -683,8 +688,8 @@ Reading is not a chore, and a goal missed is not a failure.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
    - A year calendar, a square a day shaded by minutes, for this year or any earlier one.
-   - A year in review for any year: time, days read, books finished, chapters, words, the longest streak, the best
-     week and the most-read book.
+   - A year in review for any year, with its time, days read, books finished, chapters, words, the longest streak,
+     the best week and the most-read book.
 4. **The Library widget**, for people who use both. A widget kind, **Reading history**, showing the same panel as the
    history view. It's offered only while both switches are on, and draws nothing while reading history is off, so a
    dashboard keeps it through the switch going off and on. It draws from no collection, and follows the totals as
@@ -737,11 +742,11 @@ its own guide, test plan and CHANGELOG changes.
 
 ### Code
 
-- `src/reading-history.ts`. Pure: the clock's rule, the midnight split, the location test and the once-a-day rule,
-  merging rollups, periods and their totals, goals in force, streaks with rest days, bests, milestones,
-  the finish-by numbers and when a notice is due.
-- `src/history-recorder.ts`. Pure too: one open book's counting. Turns ticks, input, the pane's state and the pages
-  shown into sessions, with every call told the time, so a test can run a day in a few lines.
+- `src/reading-history.ts`. Pure, with the clock's rule, the midnight split, the location test and the once-a-day
+  rule, merging rollups, periods and their totals, goals in force, streaks with rest days, bests, milestones, the
+  finish-by numbers and when a notice is due.
+- `src/history-recorder.ts`. Pure too, for one open book's counting. Turns ticks, input, the pane's state and the
+  pages shown into sessions, with every call told the time, so a test can run a day in a few lines.
 - `src/history-store.ts`. Reads and writes the per-book files and the rollup, and rebuilds the rollup.
 - `src/reader/ReadingHistory.ts`. The reader's collaborator. Holds the timer and the input listeners, feeds the
   recorder from the relocate handler, beside `recordWpmSample`, and writes what it hands back.
@@ -749,22 +754,23 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
-- `src/chapters-read.ts`. Pure: which contents entries are chapters, the locations each spans, and when one counts.
-- `src/history-bests.ts`. Pure: personal bests, the milestones reached, a year in review and a day's shade in the
+- `src/chapters-read.ts`. Pure. Decides which contents entries are chapters, the locations each spans, and when one
+  counts.
+- `src/history-bests.ts`. Pure, with personal bests, the milestones reached, a year in review and a day's shade in the
   year calendar.
 - `src/history-year.ts`. The panel's personal bests and year in review, with the year calendar.
 - `src/history-rows.ts`. The rows the panel and the `.orbis` view are drawn from.
-- `src/daily-note-line.ts`. Pure: the daily-note line, where it goes, when it is left alone, and a new note filled
-  from the template.
+- `src/daily-note-line.ts`. Pure, with the daily-note line, where it goes, when it is left alone, and a new note
+  filled from the template.
 - `src/history-daily-note.ts`. Writes the daily-note line, following the Daily notes core plugin's settings.
-- `src/history-reminder.ts`. The reminder: when it's due, and its listeners.
-- `src/reading-lists.ts`. Pure: when a book counts toward a reading list, where a list stands and when its notice
-  is due.
+- `src/history-reminder.ts`. The reminder, with when it's due and its listeners.
+- `src/reading-lists.ts`. Pure. Decides when a book counts toward a reading list, where a list stands and when its
+  notice is due.
 - `src/history-lists.ts`. Counts the reading lists over the title notes, writes a list's line and shows its notice.
 - `src/collection-goal.ts`. The collection dialog's **Reading goal** tab.
-- `src/finished-books.ts`. Pure: marking a book finished and taking a date out, the books finished on each day and
-  the ones finished in a year.
-- `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of
+- `src/finished-books.ts`. Pure. Marks a book finished and takes a date out, and finds the books finished on each day
+  and the ones finished in a year.
+- `src/history-periods.ts`. Pure, with weeks, months and years, a goal's total and whether it was met, the streak of
   each goal with rest days and the missed day, and when each goal's notice is due.
 - `src/history-format.ts`. How a time and a date are written, for the panel, the reading data and the notices.
 - `src/history-panel.ts`. The panel, shared by the history view and the Library widget, which each redraw it only when
@@ -773,8 +779,8 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-setup.ts`. Registers the hub, the view and the commands, and opens the finish-by dialog.
 - `src/mark-finished.ts`. Marks a book finished with the Library kept in step both ways, and offers **Mark as
   finished** at the end point. Apart from `history-setup.ts`, so the reader needn't import the history view.
-- `src/finish-by.ts`. Pure: the book's fields in its `.orbis`, the minutes a day, on track and behind, and the rows
-  the `.orbis` view shows for a goal.
+- `src/finish-by.ts`. Pure, with the book's fields in its `.orbis`, the minutes a day, on track and behind, and the
+  rows the `.orbis` view shows for a goal.
 - `src/FinishByModal.ts`. The finish-by dialog.
 - `src/history-section.ts`. The Reading history section of the `.orbis` view.
 

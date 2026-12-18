@@ -8,10 +8,10 @@
 
 Reading history records how long you read and listen each day, in every book and on every device. It also records the books that you finish. You can set these kinds of goal:
 
-- **Goals in time and days**, across every book: minutes a day, a week, a month or a year, minutes of listening, and days read a week. Each has a streak of the periods in a row that you met it.
-- **Goals in chapters and books**: chapters read a day, and books finished a week, a month or a year.
+- **Goals in time and days**, across every book, for minutes a day, a week, a month or a year, for minutes of listening, or for days read a week. Each has a streak of the periods in a row that you met it.
+- **Goals in chapters and books**, for chapters read a day, or for books finished a week, a month or a year.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
-- **Reading lists**, with the Library on: the books in a collection, read by a date.
+- **Reading lists**, with the Library on. A reading list is the books in a collection, with the date by which you want to read them.
 
 You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading history does not need the Library.
 
@@ -72,7 +72,7 @@ A chapter counts as read on the day that you read its last page, if you read at 
 
 ### Days
 
-A day is the date on the device you read on. Reading that goes past midnight counts on each day for the time on that day.
+A day is the date on the device that you read with. Reading that goes past midnight counts on each day for the time on that day.
 
 ---
 
@@ -102,7 +102,7 @@ Changing it regroups your history into the new weeks. It does not change any fil
 
 ### Streaks
 
-Each goal has its own streak: the days in a row that you met a daily goal, the weeks in a row for a weekly goal, and so on. The longest streak you have had is shown beside it.
+Each goal has its own streak. For a daily goal, it is the days in a row that you met the goal, for a weekly goal the weeks in a row, and so on. The longest streak you have had is shown beside it.
 
 - **The period going on does not break the streak until it ends.** Until you meet this week's goal, the weekly streak counts to last week.
 - **With no goal set**, the reading history view shows the days in a row that you read for at least 1 minute.
@@ -181,13 +181,13 @@ To open the reading history view, run **Open reading history** from the command 
 | **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. A book with a finish-by date shows it too. Select a book to open it |
 | **Finished this year** | The books that you marked as finished this year, the latest first, each with its date. Select a book to open it |
 | **Personal bests** | **Most days read in a row**, your **Best day**, **Best week** and **Best month** in time, the **Most chapters in a day** and the **Most books in a year**, each with when it was. A tie keeps the earlier best |
-| **Year in review** | A year to choose, this year first. Below it, the year calendar and what the year came to. See [Year in review](#year-in-review) |
+| **Year in review** | A year to choose, this year first. Below it, the year calendar and the year's totals. See [Year in review](#year-in-review) |
 
 The view updates as you read, and when reading from another device syncs.
 
 ### Year in review
 
-Select a year from the list. You can choose any year from the first one you read in.
+Select a year from the list. You can choose any year since the first year that you read.
 
 The year calendar has a row for each month and a square for each day. The more you read on a day, the darker its square, in your accent color. The days still to come are outlines. To see a day's time, hover over its square or touch it.
 
@@ -205,7 +205,7 @@ Below the calendar are the year's **Time in all**, **Days read**, **Most days re
 
 ## Finish a book by a date
 
-A finish-by goal is a date to finish one book by. The progress indicator shows the minutes a day that it needs.
+A finish-by goal is the date by which you want to finish one book. The progress indicator shows the minutes a day that it needs.
 
 ### Set a finish-by date
 
@@ -291,7 +291,7 @@ Changing the status from **read** to another status does not remove a finished d
 
 ## Reading lists
 
-With the Library on, a collection can be a reading list: a set of books to read by a date, such as five books by June.
+With the Library on, a collection can be a reading list, a set of books to read by a date, such as five books by June.
 
 ### Set a reading list
 
@@ -377,7 +377,7 @@ When you close a book, and at midnight while it is open, its line is written to 
 - **The line is updated in place.** It is found by the link to the book, so each book has one line.
 - **A line that you change is left alone.** If you edit the line, or write your own line with the link to the book, it is not changed again.
 - **A day under 1 minute in a book writes no line.**
-- **The note follows your Daily notes settings**: its folder, its date format and its template. If that day's note does not exist yet, it is made from the template.
+- **The note follows your Daily notes settings**, for its folder, its date format and its template. If that day's note does not exist yet, it is made from the template.
 - **With the Daily notes core plugin off**, nothing is written.
 
 ## The idle cut-off

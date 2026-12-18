@@ -210,7 +210,9 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 | **Conversions → Save as EPUB** | **Default folder for EPUB files**, **EPUB folder path**, **Type for converted books**, **Chapter breaks** and **Font** |
 | **Devices** | **Vault folder for configuration files** |
 
-Your answers to the setup questions for Library dashboards and Reading records are also shared. So are your reading history, each book's finish-by date and the sessions that you removed. See [Reading History](reading-history.md#on-more-than-one-device). On your other devices, these tasks on the **Setup** page show **Ready**, and Orbis Reader does not prompt you for their folders again.
+Your answers to the setup questions for Library dashboards and Reading records are also shared. On your other devices, these tasks on the **Setup** page show **Ready**, and Orbis Reader does not prompt you for their folders again.
+
+Your reading history, each book's finish-by date and the sessions that you removed are shared too. See [Reading History](reading-history.md#on-more-than-one-device).
 
 ### Settings on each device
 
