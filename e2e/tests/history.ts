@@ -163,10 +163,15 @@ async function noticeButton(label: string, timeoutMs: number): Promise<boolean> 
   return false;
 }
 
-/** Whether the window has focus, which a desktop needs for reading to count. */
+/**
+ * Whether the window has focus, which a desktop needs for reading to count. The test driver keeps it focused (see
+ * `Page.connect`), so a test that finds it unfocused fails rather than leaving out what it came to check.
+ */
 function windowFocused(): boolean {
   return document.hasFocus();
 }
+
+const NO_FOCUS = 'the window does not have focus, so no reading counts';
 
 /** Opens Orbis's Reading history settings page, by its row on Orbis's tab. False if there was no row. */
 async function openHistorySettings(): Promise<boolean> {
@@ -355,7 +360,12 @@ async function seedRollup(bookPath: string, title: string, sec: number): Promise
     deviceName: '',
     built: Date.now(),
     days: { [today]: { ...totals, books: { [bookPath]: totals } } },
-    books: { [bookPath]: { title, readSec: sec, listenSec: 0, words: 0, lastRead: today } },
+    // **The `.orbis` copy as of now**, as every real entry has. Without it, a book whose `.orbis` an earlier test
+    // wrote looks changed since, and turning reading history on builds its entry again from its history file. There is
+    // none behind a seeded entry, so its time would go.
+    books: {
+      [bookPath]: { title, readSec: sec, listenSec: 0, words: 0, lastRead: today, orbis: { mtime: Date.now() } },
+    },
   };
   for (const folder of ['!orbis-data', '!orbis-data/sync']) {
     if (!(await app.vault.adapter.exists(folder))) await app.vault.adapter.mkdir(folder);
@@ -735,7 +745,8 @@ async function seedTwoYears(bookPath: string, title: string, todaySec: number, l
       [lastYear]: { ...totals(lastYearSec), books: { [bookPath]: totals(lastYearSec) } },
       [today]: { ...totals(todaySec), books: { [bookPath]: totals(todaySec) } },
     },
-    books: { [bookPath]: { title, ...totals(todaySec + lastYearSec), lastRead: today } },
+    // The `.orbis` copy as of now, as every real entry has. See `seedRollup`.
+    books: { [bookPath]: { title, ...totals(todaySec + lastYearSec), lastRead: today, orbis: { mtime: Date.now() } } },
   };
   for (const folder of ['!orbis-data', '!orbis-data/sync']) {
     if (!(await app.vault.adapter.exists(folder))) await app.vault.adapter.mkdir(folder);
@@ -917,8 +928,8 @@ export const historyTests: E2eTest[] = [
           sessions.every((s) => s.cutoffSec === 120),
           'a session did not record the 2-minute cut-off'
         );
-        const focused = await page.run(windowFocused);
-        expect(readSec >= 20 || !focused, `only ${readSec} s counted in 25 s of reading`);
+        expect(await page.run(windowFocused), NO_FOCUS);
+        expect(readSec >= 20, `only ${readSec} s counted in 25 s of reading`);
 
         // The rollup says the same.
         expect(found.rollups.length === 1, `expected one rollup, found ${found.rollups.length}`);
@@ -978,11 +989,10 @@ export const historyTests: E2eTest[] = [
         }
         expect(/^⏱ 4 of 5 min today$/.test(chip), `the Today mode shows "${chip}"`);
 
-        if (await page.run(windowFocused)) {
-          expect(await page.run(noticeShown, 'Daily reading goal met', 90_000), 'no notice when the goal was met');
-          chip = (await page.run(readerShows)).chip;
-          expect(/^⏱ 5 of 5 min today ✓$/.test(chip), `after the goal the Today mode shows "${chip}"`);
-        }
+        expect(await page.run(windowFocused), NO_FOCUS);
+        expect(await page.run(noticeShown, 'Daily reading goal met', 90_000), 'no notice when the goal was met');
+        chip = (await page.run(readerShows)).chip;
+        expect(/^⏱ 5 of 5 min today ✓$/.test(chip), `after the goal the Today mode shows "${chip}"`);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, 'Café sample', 5000);
@@ -1149,11 +1159,10 @@ export const historyTests: E2eTest[] = [
         expect(/^⏱ 29 min of 30 min this week$/.test(chip), `the Today mode shows "${chip}"`);
         expect(!(await page.run(noticeShown, 'Days-a-week goal met', 1000)), 'a goal met before was noticed');
 
-        if (await page.run(windowFocused)) {
-          expect(await page.run(noticeShown, 'Weekly reading goal met', 60_000), 'no notice when the goal was met');
-          chip = (await page.run(readerShows)).chip;
-          expect(/^⏱ 30 min of 30 min this week ✓$/.test(chip), `after the goal the Today mode shows "${chip}"`);
-        }
+        expect(await page.run(windowFocused), NO_FOCUS);
+        expect(await page.run(noticeShown, 'Weekly reading goal met', 60_000), 'no notice when the goal was met');
+        chip = (await page.run(readerShows)).chip;
+        expect(/^⏱ 30 min of 30 min this week ✓$/.test(chip), `after the goal the Today mode shows "${chip}"`);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, 'Weekly goal', 5000);
@@ -1272,7 +1281,7 @@ export const historyTests: E2eTest[] = [
         const last = await page.run(lastLocOf);
         expect(last !== null, 'the book has no locations');
         await page.run(goToLocation, String(last));
-        if (!(await page.run(windowFocused))) return;
+        expect(await page.run(windowFocused), NO_FOCUS);
         // Long enough for the last page to count, then away from it, which is when a page counts.
         await sleep(15_000);
         await page.run(prevPage);
@@ -1321,7 +1330,7 @@ export const historyTests: E2eTest[] = [
         await page.run(openBook, BOOK, 20000);
         await dismissDialogs(page);
         expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
-        if (!(await page.run(windowFocused))) return;
+        expect(await page.run(windowFocused), NO_FOCUS);
 
         // A jump to the end of a chapter not read: its last page counts, the chapter doesn't.
         await page.run(goToLocation, String(far.last));
@@ -1366,9 +1375,8 @@ export const historyTests: E2eTest[] = [
         await page.run(openBook, BOOK, 20000);
         await dismissDialogs(page);
         expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
-        if (await page.run(windowFocused)) {
-          expect(await page.run(noticeShown, 'read for 10 hours in all', 60_000), 'no notice at 10 hours');
-        }
+        expect(await page.run(windowFocused), NO_FOCUS);
+        expect(await page.run(noticeShown, 'read for 10 hours in all', 60_000), 'no notice at 10 hours');
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, 'Year in review', 5000);
@@ -1418,7 +1426,7 @@ export const historyTests: E2eTest[] = [
           await page.run(openBook, BOOK, 20000);
           await dismissDialogs(page);
           expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
-          if (!(await page.run(windowFocused))) return;
+          expect(await page.run(windowFocused), NO_FOCUS);
           await sleep(5000);
           await page.run(closeEveryTab);
           expect(await page.run(fileContains, notePath, 'Read 15 min in', 10_000), 'no line in the daily note');

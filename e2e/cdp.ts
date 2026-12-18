@@ -73,6 +73,10 @@ export class Page {
     const page = new Page(ws);
     await page.send('Runtime.enable');
     await page.send('Page.enable');
+    // **The window keeps focus, whatever else is in front.** On a desktop, reading history counts time only while
+    // Obsidian's window has focus. A run that someone works beside, or a window that opens behind another, would
+    // otherwise count nothing, and its tests would fail at random.
+    await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     return page;
   }
 
