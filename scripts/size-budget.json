@@ -1,13 +1,13 @@
 {
   "src/AnnotationPresetsModal.ts": 2233,
   "src/CatalogModal.ts": 928,
-  "src/CollectionModal.ts": 1241,
+  "src/CollectionModal.ts": 1259,
   "src/EpubExportModal.ts": 1474,
   "src/GenerateNotesModal.ts": 1190,
-  "src/LibraryView.ts": 2398,
+  "src/LibraryView.ts": 2411,
   "src/MarksPdfModal.ts": 945,
   "src/OrbisReaderView.ts": 5323,
-  "src/OrbisSettings.ts": 4526,
+  "src/OrbisSettings.ts": 4543,
   "src/RecordingsModal.ts": 1803,
   "src/annotation-presets.ts": 1582,
   "src/book-extractor.ts": 1222,
@@ -21,6 +21,6 @@
   "src/reader/export-format.ts": 917,
   "src/reader/recall/RecallController.ts": 918,
   "src/reader/tts/recording.ts": 1223,
-  "src/settings.ts": 1612,
+  "src/settings.ts": 1618,
   "src/ui-utils.ts": 2330
 }

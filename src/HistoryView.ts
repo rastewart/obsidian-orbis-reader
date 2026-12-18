@@ -5,16 +5,23 @@
 
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import type { HistoryHub } from './history-hub';
+import { readingListSums } from './history-lists';
 import { livePanel } from './history-panel';
 import { t } from './i18n';
 import { openBookForReading } from './OrbisReaderView';
 import type { GoalEntry } from './reading-history';
+import type { LibraryCollection } from './settings';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
 
 /** What the view needs from the plugin. */
 interface HistoryViewPlugin {
   history: HistoryHub;
-  settings: { historyGoals: GoalEntry[] };
+  settings: {
+    historyGoals: GoalEntry[];
+    historyEnabled?: boolean;
+    libraryEnabled?: boolean;
+    libraryCollections: LibraryCollection[];
+  };
 }
 
 export class HistoryView extends ItemView {
@@ -49,8 +56,19 @@ export class HistoryView extends ItemView {
         return plugin.settings.historyGoals;
       },
       openBook: (path: string) => void openHistoryBook(this.app, path),
+      lists: () => readingListSums(this.app, plugin.settings),
     });
     this.register(plugin.history.onChange(() => this.refresh()));
+    // A reading list moves when a title note's status changes. Only once the changes stop, since a key that counts
+    // the lists reads every title note.
+    let timer = 0;
+    this.registerEvent(
+      this.app.metadataCache.on('changed', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => this.refresh(), 1000);
+      })
+    );
+    this.register(() => window.clearTimeout(timer));
     this.refresh(true);
   }
 

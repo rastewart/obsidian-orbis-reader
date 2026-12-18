@@ -1,5 +1,5 @@
-// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view, its commands
-// and the reminder.
+// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view, its commands,
+// the reminder and the reading lists' notice.
 // Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
 
 import type { App, Plugin, TFile } from 'obsidian';
@@ -7,11 +7,13 @@ import { type EndPointChoice, FinishByModal } from './FinishByModal';
 import { finishGoalPatch } from './finish-by';
 import { HistoryView, openHistoryView } from './HistoryView';
 import { HistoryHub } from './history-hub';
+import { listsMarkedRead } from './history-lists';
 import { startReminder } from './history-reminder';
 import { t } from './i18n';
 import { onMarkedRead } from './library/status';
 import { markBookFinished, markedReadInLibrary } from './mark-finished';
 import type { GoalEntry } from './reading-history';
+import type { LibraryCollection } from './settings';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
 
 /** What reading history needs from the plugin. */
@@ -24,6 +26,7 @@ interface HistoryPlugin extends Plugin {
     historyReminder?: string;
     syncFolder?: string;
     libraryEnabled?: boolean;
+    libraryCollections: LibraryCollection[];
   };
 }
 
@@ -84,7 +87,12 @@ export function registerHistory(
       return true;
     },
   });
-  plugin.register(onMarkedRead((notePath) => markedReadInLibrary(plugin, hub, notePath)));
+  plugin.register(
+    onMarkedRead((notePath) => {
+      markedReadInLibrary(plugin, hub, notePath);
+      listsMarkedRead(plugin.app, plugin.settings, notePath);
+    })
+  );
   // The hub itself, not `plugin.history`: with the layout already ready this runs before the hub is returned.
   plugin.app.workspace.onLayoutReady(() => {
     hub.start();

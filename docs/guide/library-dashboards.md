@@ -314,6 +314,7 @@ A collection has two tabs:
 
 - **Filters**: conditions on the properties of your notes. Select **Match all of** or **Match any of**. To add another set of conditions, select **Add another filter**.
 - **Group by and sort**: how the matching titles show. You can group by author, series, rating, tag, folder, first letter of the title, or a date property.
+- **Reading goal**: a date to read the collection's titles by. Shown while reading history is on. See [Reading lists](reading-history.md#reading-lists).
 
 You can group a date property by year, quarter, month, week, day, month of the year, decade or how long ago.
 

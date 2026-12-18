@@ -17,6 +17,7 @@ import { isBookExtension } from './book-formats';
 import { openCatalogReview } from './CatalogModal';
 import { deviceSetting, setDeviceSetting } from './device-settings';
 import { openHistoryBook } from './HistoryView';
+import { readingListSums, widgetListLine } from './history-lists';
 import { livePanel } from './history-panel';
 import { t } from './i18n';
 import {
@@ -85,7 +86,7 @@ import type {
   NoteSpecies,
 } from './settings';
 import { captureFocus, guardDragSwipe, onActivate } from './ui-utils';
-import { VIEW_TYPE_ORBIS_LIBRARY } from './view-types';
+import { VIEW_TYPE_ORBIS_HISTORY, VIEW_TYPE_ORBIS_LIBRARY } from './view-types';
 
 export { VIEW_TYPE_ORBIS_LIBRARY };
 
@@ -562,6 +563,10 @@ export class LibraryView extends ItemView {
       primary: this.primaryFor(widget),
       fields: widget.fields,
       widgetId: widget.id,
+      goal:
+        widget.kind === 'titles' && this.plugin.settings.historyEnabled === true
+          ? widgetListLine(this.collectionOf(widget), records)
+          : undefined,
     });
   }
 
@@ -580,6 +585,7 @@ export class LibraryView extends ItemView {
         return plugin.settings.historyGoals;
       },
       openBook: (path: string) => void openHistoryBook(this.app, path),
+      lists: () => readingListSums(this.app, plugin.settings),
     });
     refresh(true);
     this.historyPanels.push(refresh);
@@ -1543,6 +1549,8 @@ export class LibraryView extends ItemView {
       fields?: readonly string[];
       /** Whose section this is — see `renderBody`. */
       widgetId?: string;
+      /** The reading list's line under the heading, when its collection has a goal. */
+      goal?: string;
     }
   ): void {
     const section = parent.createDiv({ cls: 'orbis-library-collection' });
@@ -1562,6 +1570,7 @@ export class LibraryView extends ItemView {
         act.addEventListener('click', opts.action.run);
       }
     }
+    if (opts.goal) section.createDiv({ cls: 'orbis-library-list-goal', text: opts.goal });
     if (records.length === 0) {
       section.createDiv({ cls: 'orbis-library-collection-empty', text: t('library.collection_empty') });
       return;
@@ -2393,5 +2402,9 @@ export function refreshLibraryViews(plugin: IOrbisReaderPlugin): void {
   for (const leaf of plugin.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_LIBRARY)) {
     const view = leaf.view;
     if (view instanceof LibraryView) view.refresh();
+  }
+  // The reading history view lists the reading lists, which are collections.
+  for (const leaf of plugin.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_HISTORY)) {
+    (leaf.view as { refresh?: () => void }).refresh?.();
   }
 }

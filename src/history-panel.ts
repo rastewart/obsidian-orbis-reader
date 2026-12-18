@@ -1,5 +1,5 @@
 // The reading history panel: today, each goal set with its progress and streak, the last 30 days, the books read
-// recently, the books finished this year, personal bests and a year in review.
+// recently, the books finished this year, reading lists, personal bests and a year in review.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
@@ -7,11 +7,13 @@
 import { finishedInYear } from './finished-books';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
+import { listLine } from './history-lists';
 import { goalShape, goalStreak, goalsSetOn, goalTarget, periodTotal } from './history-periods';
 import { periodCount, row, section } from './history-rows';
 import { renderBests, renderYear, type YearChoice } from './history-year';
 import { t } from './i18n';
 import { type BookSum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
+import type { ReadingListSum } from './reading-lists';
 
 /** How many days the chart shows. */
 const CHART_DAYS = 30;
@@ -24,6 +26,8 @@ interface PanelHost {
   goals: readonly GoalEntry[];
   /** Open a book from the recent list. */
   openBook(path: string): void;
+  /** The reading lists, with the Library on. */
+  lists?(): ReadingListSum[];
 }
 
 /**
@@ -58,6 +62,7 @@ function panelKey(host: PanelHost, year: string, now = Date.now()): string {
       b.finishReached,
     ]),
     finishedInYear(books, localDate(now).slice(0, 4)),
+    host.lists?.() ?? [],
   ]);
 }
 
@@ -91,6 +96,8 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
   const days = host.hub.days(now);
   if (![...days.values()].some((d) => d.readSec + d.listenSec > 0)) {
     el.createEl('p', { cls: 'orbis-history-empty', text: t('history.nothing_yet') });
+    // A list of print books can be read with no time counted.
+    renderLists(el, host, date);
     return;
   }
   renderToday(el, host, now);
@@ -98,6 +105,7 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
   renderChart(el, host, days, date);
   renderBooks(el, host);
   renderFinished(el, host, date);
+  renderLists(el, host, date);
   renderBests(el, host.hub, days, date);
   renderYear(el, host.hub, days, date, choice);
 }
@@ -258,5 +266,16 @@ function renderFinished(el: HTMLElement, host: PanelHost, date: string): void {
     btn.createSpan({ cls: 'orbis-history-book-title', text: book.title || book.path });
     btn.createSpan({ cls: 'orbis-history-book-meta', text: t('history.finished_on', { date: shortDate(book.date) }) });
     btn.addEventListener('click', () => host.openBook(book.path));
+  }
+}
+
+/** Each reading list with its line, e.g. `3 of 5 read · 2 left by Jun 30`, and ✓ once every book is read. */
+function renderLists(el: HTMLElement, host: PanelHost, date: string): void {
+  const lists = host.lists?.() ?? [];
+  if (!lists.length) return;
+  section(el, t('history.reading_lists'));
+  for (const sum of lists) {
+    const line = listLine(sum, date);
+    row(el, sum.name, line.text, line.met ? t('history.goal_met') : undefined);
   }
 }

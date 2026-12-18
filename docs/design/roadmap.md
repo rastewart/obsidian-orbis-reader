@@ -322,7 +322,8 @@ books, and a date to finish a book or a reading list by. What is still undecided
       unit tests and an e2e test
 - [x] **The reminder and the daily-note line** (2026-12-17). The reminder after a time the reader sets, and each
       book's line in the daily note, with unit tests and two e2e tests
-- [ ] **Reading lists**, with the Library on
+- [x] **Reading lists** (2026-12-17). A collection's reading goal with its first day and date, counted from the title
+      notes, in the view, the Library widget and the collection's widget, with its notice, unit tests and an e2e test
 
 ---
 

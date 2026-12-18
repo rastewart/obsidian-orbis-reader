@@ -526,9 +526,24 @@ With the Library on. A reading list is a Library collection with a date to finis
   print book with no file counts too, once it's marked read.
 - **A collection's members follow its filters**, so the list grows or shrinks when they change. The goal is always
   over the members now.
-- **It shows books left and days left**, e.g. `3 of 5 read · 2 left by Jun 30`, in the history view, the Library
+- **It shows books left and the date**, e.g. `3 of 5 read · 2 left by Jun 30`, in the history view, the Library
   widget and the collection's own widget. Minutes a day aren't shown, because books with no file have no word count.
-- **Setting it** is on the collection's settings, with a date and **Clear**.
+  Once every book is read it shows ✓, and past the date with books left, `3 of 5 read · Jun 30 passed`. A list with
+  no books is never met.
+- **The collection's own widget** is a widget showing the collection's titles, with the line under its heading. Other
+  kinds take a slice of the collection, so a count of the slice would say less than the list.
+- **Setting it** is on the collection dialog's **Reading goal** tab, offered for title collections while reading
+  history is on. It has the date to finish by, the first day books count from and **Clear**. The first day is today
+  when left empty. A first day of its own lets a list count a book already read this year, which a goal that always
+  started the day it was set couldn't. Saving with reading history off keeps the goal as it was.
+- **A partial `date_read`** is compared at its own precision, so a book read in `2027` counts toward a list running
+  through 2027. Orbis writes a full date, but a catalog from elsewhere may not.
+- **The notice** shows when marking a book read here takes the list from not met to met, on or before its date. The
+  note is counted unread and read by hand, since the metadata cache may not have the new status yet. Each device
+  keeps the goal it last showed the notice for, as `orbis-history-noticed.list.<id>`, so marking the book unread and
+  read again shows nothing new. A status typed into the note's properties isn't heard, as with finished books.
+- **Counting reads the vault's title notes**, so it happens only while a collection has a goal. The history view
+  counts again a second after the metadata cache stops changing, and when settings change the Library.
 
 ### Bests and milestones
 
@@ -743,6 +758,10 @@ its own guide, test plan and CHANGELOG changes.
   from the template.
 - `src/history-daily-note.ts`. Writes the daily-note line, following the Daily notes core plugin's settings.
 - `src/history-reminder.ts`. The reminder: when it's due, and its listeners.
+- `src/reading-lists.ts`. Pure: when a book counts toward a reading list, where a list stands and when its notice
+  is due.
+- `src/history-lists.ts`. Counts the reading lists over the title notes, writes a list's line and shows its notice.
+- `src/collection-goal.ts`. The collection dialog's **Reading goal** tab.
 - `src/finished-books.ts`. Pure: marking a book finished and taking a date out, the books finished on each day and
   the ones finished in a year.
 - `src/history-periods.ts`. Pure: weeks, months and years, a goal's total and whether it was met, the streak of

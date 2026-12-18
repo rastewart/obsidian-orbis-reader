@@ -4,6 +4,7 @@
 // row of that set opens this.
 
 import { App, DropdownComponent, Notice, Setting, setIcon } from 'obsidian';
+import { type GoalDraft, goalDraft, goalToSave, renderGoalTab } from './collection-goal';
 import { actionButton, actionRow } from './controls';
 import { t } from './i18n';
 import { TranslationKey } from './i18n/en';
@@ -468,7 +469,9 @@ export class CollectionModal extends OrbisModal {
   /** Group order's dropdown, so dragging a value can rename its first two options without redrawing the tab. */
   private orderDd: DropdownComponent | null = null;
   private bodyEl: HTMLElement | null = null;
-  private tab: 'filters' | 'arrangement' = 'filters';
+  private tab: 'filters' | 'arrangement' | 'goal' = 'filters';
+  /** The Reading goal tab's two dates. See `collection-goal.ts`. */
+  private readonly goal: GoalDraft;
   private readonly valueDrag: { from: number | null } = { from: null };
   private sort: SortSpec[];
   private rulesEl: HTMLElement | null = null;
@@ -492,7 +495,9 @@ export class CollectionModal extends OrbisModal {
      * record collection and a title's for a title one, and the counts count against that species' notes.
      */
     private readonly species: NoteSpecies,
-    private readonly onConfirm: (values: Omit<LibraryCollection, 'id' | 'enabled'>) => void
+    private readonly onConfirm: (values: Omit<LibraryCollection, 'id' | 'enabled'>) => void,
+    /** Whether to offer the Reading goal tab: a title collection, with reading history on. */
+    private readonly goalTab = false
   ) {
     // Full screen rather than pinned: this dialog grows a row per rule, and capping its height to clear a
     // keyboard also cuts off Save. The only field you type into is Name, at the top, where a keyboard was never
@@ -504,6 +509,7 @@ export class CollectionModal extends OrbisModal {
     this.groupOrder = collection?.groupOrder ?? 'value';
     this.groupBucket = collection?.groupBucket;
     this.fieldValues = { ...(collection?.fieldValues ?? {}) };
+    this.goal = goalDraft(collection?.readingGoal);
     // At least one level, always: a collection with no ordering is a collection whose order is whatever the vault
     // listed files in, which looks like a bug every time.
     const saved = (collection?.sort ?? []).filter((s) => s.key);
@@ -565,6 +571,7 @@ export class CollectionModal extends OrbisModal {
       [
         { id: 'filters', label: t('library_page.tab_filters') },
         { id: 'arrangement', label: t('library_page.tab_arrangement') },
+        ...(this.goalTab ? [{ id: 'goal' as const, label: t('library_page.tab_goal') }] : []),
       ],
       this.tab,
       (id) => {
@@ -589,6 +596,10 @@ export class CollectionModal extends OrbisModal {
     const body = this.bodyEl;
     if (!body) return;
     body.empty();
+    if (this.tab === 'goal') {
+      renderGoalTab(body, this.goal, () => this.renderDialogBody());
+      return;
+    }
     if (this.tab === 'filters') {
       // One line, with the rest behind a fold — the same shape the presets dialogs use. Three lines of
       // explanation above the thing being explained is read once and then scrolled past forever.
@@ -788,6 +799,12 @@ export class CollectionModal extends OrbisModal {
     const ruleSets = this.ruleSets
       .map((set) => ({ match: set.match, rules: set.rules.filter((r) => r.field) }))
       .filter((set) => set.rules.length > 0);
+    // Kept as it was while the tab isn't offered, so turning reading history off loses no goal.
+    const readingGoal = this.goalTab ? goalToSave(this.goal) : this.collection?.readingGoal;
+    if (readingGoal === null) {
+      new Notice(t('library_page.goal_invalid'));
+      return;
+    }
     // No guard on the conditions: a collection with none gathers every title, which is the only way to arrange the
     // whole library your own way — the provided All titles is rebuilt from code and cannot be edited. Requiring one
     // would drive people to write `file.folder under ""` instead, which says the same thing less clearly.
@@ -804,6 +821,7 @@ export class CollectionModal extends OrbisModal {
       // Kept for every field that has one, not only the field being grouped by today: changing the grouping and
       // changing it back should not lose the order someone arranged.
       fieldValues: Object.keys(this.fieldValues).length > 0 ? this.fieldValues : undefined,
+      readingGoal,
     });
     this.close();
   }

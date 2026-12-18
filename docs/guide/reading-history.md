@@ -11,6 +11,7 @@ Reading history records how long you read and listen each day, in every book and
 - **Goals in time and days**, across every book: minutes a day, a week, a month or a year, minutes of listening, and days read a week. Each has a streak of the periods in a row that you met it.
 - **Goals in chapters and books**: chapters read a day, and books finished a week, a month or a year.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
+- **Reading lists**, with the Library on: the books in a collection, read by a date.
 
 You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading history does not need the Library.
 
@@ -285,6 +286,37 @@ With the Library on and a title note for the book, the two stay in step:
 - Marking the note **read** in the Library adds today's date to the book's finished dates. This works from the Library's status menu and from **Set reading status**. A status that you type into the note's properties is not counted.
 
 Changing the status from **read** to another status does not remove a finished date.
+
+---
+
+## Reading lists
+
+With the Library on, a collection can be a reading list: a set of books to read by a date, such as five books by June.
+
+### Set a reading list
+
+1. Go to **Settings → Orbis Reader → Library**.
+2. Under **Title note collections**, select the pencil on a collection, or add one.
+3. Select the **Reading goal** tab.
+4. In **Finish by**, enter the date.
+5. Optional: In **Count books read from**, enter the first day. If you leave it empty, it's the day you save.
+6. Select **Save**.
+
+The **Reading goal** tab shows while reading history is on. To remove the goal, select **Clear** on the tab, then **Save**.
+
+### What counts
+
+A book counts when its title note's reading status is **read** and its **Date read** is from the first day to the finish-by date. A print book with no file counts too, once you mark it read.
+
+The list is the books in the collection now. If you change the collection's filters, or a book's properties no longer match them, the list changes.
+
+Marking a book as finished sets **Date read** only if the note has none. If you read a book again, change its **Date read** for it to count.
+
+### Where it shows
+
+- In the reading history view, under **Reading lists**, such as `3 of 5 read · 2 left by Jun 30`. Once every book is read, it shows ✓.
+- Under the heading of a dashboard widget that shows the collection's titles.
+- A notice, **Reading list goal met**, shows once when you mark the last book **read** on or before the date. **Notice when a goal is met** turns it off. A status that you type into the note's properties shows no notice.
 
 ---
 

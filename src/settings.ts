@@ -734,6 +734,12 @@ export interface LibraryCollection {
    */
   fieldValues?: FieldValues;
   /**
+   * A reading list's goal: the books in it read from `from` to `by`, ISO days. Title collections only, and used
+   * only while reading history is on. On the collection, since the goal is about the list and not any one book. See
+   * docs/design/reading-history.md, Reading lists.
+   */
+  readingGoal?: { from: string; by: string };
+  /**
    * Whether it showed, before widgets had their own switch.
    *
    * Read once at load to disable the widgets pointing at it, then deleted. A collection is a definition; whether it

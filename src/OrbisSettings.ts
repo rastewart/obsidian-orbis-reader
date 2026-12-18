@@ -3285,16 +3285,22 @@ export class OrbisSettings extends PluginSettingTab {
         label: t(entry.add),
         run: () => {
           // The species is stamped at creation and never asked again — the whole point of two lists.
-          new CollectionModal(this.app, null, entry.species, (values) => {
-            collections.push({
-              id: `collection-${generateStyleId()}`,
-              ...values,
-              species: entry.species === 'title' ? undefined : entry.species,
-              enabled: true,
-            });
-            void this.saveLibraryAndRedraw();
-            new Notice(t('library_page.collection_added'));
-          }).open();
+          new CollectionModal(
+            this.app,
+            null,
+            entry.species,
+            (values) => {
+              collections.push({
+                id: `collection-${generateStyleId()}`,
+                ...values,
+                species: entry.species === 'title' ? undefined : entry.species,
+                enabled: true,
+              });
+              void this.saveLibraryAndRedraw();
+              new Notice(t('library_page.collection_added'));
+            },
+            this.goalTabFor(entry.species)
+          ).open();
         },
       },
       rows: collectionsOfSpecies(collections, entry.species).map((collection) => this.collectionRow(collection)),
@@ -3368,6 +3374,11 @@ export class OrbisSettings extends PluginSettingTab {
   }
 
   /** Save, refresh the library views, and redraw this page. */
+  /** Whether a collection's dialog offers a reading goal: title collections, while reading history is on. */
+  private goalTabFor(species: NoteSpecies): boolean {
+    return species === 'title' && this.plugin.settings.historyEnabled === true;
+  }
+
   private async saveLibraryAndRedraw(): Promise<void> {
     await this.plugin.saveSettings();
     refreshLibraryViews(this.plugin);
@@ -3405,10 +3416,16 @@ export class OrbisSettings extends PluginSettingTab {
       void this.saveLibraryAndRedraw();
     };
     const openEditor = (): void =>
-      new CollectionModal(this.app, collection, speciesOf(collection), (values) => {
-        Object.assign(collection, values);
-        void this.saveLibraryAndRedraw();
-      }).open();
+      new CollectionModal(
+        this.app,
+        collection,
+        speciesOf(collection),
+        (values) => {
+          Object.assign(collection, values);
+          void this.saveLibraryAndRedraw();
+        },
+        this.goalTabFor(speciesOf(collection))
+      ).open();
     /**
      * **Delete is the row's**, as it is everywhere else in settings — not inside the editor, which would make the
      * pencil the way to destroy a collection.

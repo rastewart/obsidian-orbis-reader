@@ -784,9 +784,85 @@ function hourNow(): number {
   return new Date().getHours();
 }
 
+/** Sets fields on a note's frontmatter, as typing them into its properties would. A null value removes the field. */
+async function setNoteFields(path: string, fields: Record<string, unknown>): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        vault: { getAbstractFileByPath(p: string): unknown };
+        fileManager: { processFrontMatter(f: unknown, fn: (fm: Record<string, unknown>) => void): Promise<void> };
+      };
+    }
+  ).app;
+  const note = app.vault.getAbstractFileByPath(path);
+  if (!note) throw new Error(`no note at ${path}`);
+  await app.fileManager.processFrontMatter(note, (fm) => {
+    for (const [key, value] of Object.entries(fields)) {
+      if (value === null) delete fm[key];
+      else fm[key] = value;
+    }
+  });
+}
+
+/**
+ * Adds a reading list of the title notes tagged `e2e-list`, from `from` to `by`, with a titles widget on each
+ * dashboard, or takes both away when `from` is empty.
+ */
+async function readingList(from: string, by: string): Promise<void> {
+  type Plugin = {
+    settings: {
+      libraryCollections: { id: string }[];
+      libraryDashboards: { widgets: { id: string }[] }[];
+    };
+    saveSettings(): Promise<void>;
+  };
+  const app = (
+    window as unknown as {
+      app: {
+        plugins: { plugins: Record<string, Plugin> };
+        workspace: { getLeavesOfType(t: string): { view: { refresh?: () => void } }[] };
+      };
+    }
+  ).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  const { settings } = plugin;
+  settings.libraryCollections = settings.libraryCollections.filter((c) => c.id !== 'e2e-list');
+  for (const dashboard of settings.libraryDashboards) {
+    dashboard.widgets = dashboard.widgets.filter((w) => w.id !== 'e2e-list-widget');
+  }
+  if (from) {
+    const rules = [{ field: 'file.tag', op: 'is', value: 'e2e-list' }];
+    const list = { id: 'e2e-list', name: 'E2E list', ruleSets: [{ match: 'all', rules }], readingGoal: { from, by } };
+    settings.libraryCollections.push(list);
+    const widget = { id: 'e2e-list-widget', kind: 'titles', collection: 'e2e-list', view: 'list', enabled: true };
+    for (const dashboard of settings.libraryDashboards) dashboard.widgets.unshift(widget);
+  }
+  await plugin.saveSettings();
+  for (const leaf of app.workspace.getLeavesOfType('orbis-library')) leaf.view.refresh?.();
+}
+
+/** The reading list line under a Library widget's heading, once it shows `want`, or what it shows at the end. */
+async function libraryListLine(want: string, timeoutMs: number): Promise<string> {
+  const started = Date.now();
+  for (;;) {
+    const text = document.querySelector('.orbis-library .orbis-library-list-goal')?.textContent ?? '';
+    if (text.includes(want) || Date.now() - started > timeoutMs) return text;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
+/** A day `days` from today, as reading history writes it. */
+function dayFromToday(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 const NOTE = 'fixtures/library/Annotation Workhorse.md';
+const SECOND_NOTE = 'fixtures/library/First Open.md';
 
 export const historyTests: E2eTest[] = [
   {
@@ -1387,6 +1463,63 @@ export const historyTests: E2eTest[] = [
         await page.run(setPluginSetting, 'historyReminder', '');
         await page.run(setGoals, {});
         await page.run(forgetReminder);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a reading list counts the books read between its dates, in the view and its widget, and notices when met',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const noteWas = await page.run(fileText, NOTE);
+      const secondWas = await page.run(fileText, SECOND_NOTE);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      const setupWas = await page.run(pluginSettingNow, 'librarySetupDone');
+      await page.run(setPluginSetting, 'librarySetupDone', true);
+      await page.run(setPluginSetting, 'libraryEnabled', true);
+      const today = await page.run(todayKey);
+      try {
+        await page.run(setNoteFields, NOTE, { reading_status: 'reading', date_read: null, tags: ['e2e-list'] });
+        await page.run(setNoteFields, SECOND_NOTE, { reading_status: 'read', date_read: today, tags: ['e2e-list'] });
+        await page.run(readingList, today, await page.run(dayFromToday, 30));
+        await page.run(setHistoryEnabled, true);
+        await sleep(500);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const text = await page.run(historyViewText, '1 of 2 read', 10_000);
+        expect(text.includes('Reading lists') && text.includes('E2E list'), `no reading list in the view: ${text}`);
+        expect(text.includes('1 of 2 read · 1 left by'), `the list does not count 1 of 2: ${text}`);
+        await page.run(closeEveryTab);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-the-library'), 'the Library did not open');
+        const line = await page.run(libraryListLine, '1 of 2 read', 10_000);
+        expect(line.startsWith('1 of 2 read · 1 left by'), `the collection's widget shows "${line}"`);
+        await page.run(closeEveryTab);
+
+        // Marking the other book read meets the list, with a notice.
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-set-reading-status'), 'the status command did not run');
+        expect(await page.run(pickRow, 'Read'), 'the status dialog had no Read');
+        expect(
+          await page.run(noticeShown, 'Reading list goal met. E2E list: 2 books read.', 8000),
+          'no notice that the reading list was met'
+        );
+        await page.run(closeEveryTab);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open again');
+        const met = await page.run(historyViewText, '2 of 2 read', 10_000);
+        expect(met.includes('2 of 2 read ✓ met'), `the list is not shown as met: ${met}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(readingList, '', '');
+        await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(restoreFile, NOTE, noteWas);
+        await page.run(restoreFile, SECOND_NOTE, secondWas);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(setPluginSetting, 'librarySetupDone', setupWas);
         await page.run(clearHistory, STEM);
       }
     },

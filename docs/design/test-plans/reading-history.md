@@ -2,7 +2,7 @@
 
 ← [Design Docs](../README.md)
 
-Reading history. It covers the switch and its settings page, what counts as reading, the daily goal with the **Today** mode and its notice, the reading history view, a finish-by date with the **Finish by** mode, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading History](../../guide/reading-history.md), and the design is [Reading history](../reading-history.md).
+Reading history. It covers the switch and its settings page, what counts as reading, the daily goal with the **Today** mode and its notice, the reading history view, a finish-by date with the **Finish by** mode, reading lists, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading History](../../guide/reading-history.md), and the design is [Reading history](../reading-history.md).
 
 **Not here.** The progress indicator's other modes are on [Reading a book](reading-a-book.md). Read-aloud itself is on [Listening](listening.md), dashboards and widgets in general are on [Library dashboards](library-dashboards.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
 
@@ -184,6 +184,27 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `mobile` On a phone, the reading history view lists the book under **Finished this year** once the vault has synced. Open the book there, go to the last page, read it and turn back a page. No offer shows, since it was marked today.
 
 - [ ] `once` Set **Books a week** to **No goal**. Remove today's date from **Finished**. Turn the Library back off and put the note's `reading_status` back to `read`.
+
+---
+## Reading lists
+
+- [ ] `once` Turn on the Library. Add `e2e-list` to the tags of **Annotation Workhorse**'s and **First Open**'s title notes. Set **Annotation Workhorse**'s `reading_status` to `reading`. Set **First Open**'s to `read`, with `date_read` today.
+
+- [ ] `once` In **Settings → Orbis Reader → Library**, add a title note collection named **Test list** with the filter **file.tag is e2e-list**. The dialog has a third tab, **Reading goal**. Select it.
+
+- [ ] `once` Enter a **Finish by** date before today and select **Save**. The Notice **Enter a finish-by date on or after the first day.** shows and the dialog stays open. Enter a date a month from now and select **Save**.
+
+- [ ] `once` Run **Open reading history**. **Reading lists** lists **Test list** with **1 of 2 read · 1 left by** and the date.
+
+- [ ] `once` Add a widget showing **Test list**'s titles to a dashboard and open the library. Under the widget's heading, **1 of 2 read · 1 left by** and the date show.
+
+- [ ] `desktop` Open **Annotation Workhorse**, run **Set reading status** and select **Read**. The Notice **Reading list goal met. Test list: 2 books read.** shows. The view reads **2 of 2 read** with **✓ met**, and so does the widget.
+
+- [ ] `once` Set **Annotation Workhorse**'s status to `reading` and back to `read` from the Library. No second notice shows.
+
+- [ ] `mobile` On a phone, the collection dialog's **Reading goal** tab fits the screen, and the date fields open the system's date picker.
+
+- [ ] `once` Edit **Test list**, select **Clear** on **Reading goal**, then **Save**. **Reading lists** goes from the view and the line from the widget. Delete the widget and **Test list**. Take `e2e-list` off both notes, put their `reading_status` back and remove today's finished date from **Annotation Workhorse**'s reading data.
 
 ---
 ## Removing a session
