@@ -621,8 +621,9 @@ June.
 - **The time is the book's that day across every device**, from the rollups, after this device's write has finished.
   So two devices write the same line, each with the newest totals it has.
 - **Written when the book closes, for each day it counted time on, and at midnight for the day just done.**
-- **A daily note that isn't there yet is made**, with its folders, from the Daily notes template. `{{date}}`,
-  `{{time}}` and `{{title}}` are filled as the core plugin fills them, each date or time with an optional format.
+- **Only a daily note that is there already gets the line.** None is made. The setting is shared, so each device that
+  reads writes the line, and two devices that each made the day's note before sync would leave two notes for one day,
+  or a conflict. A day whose note is made later gets its line at the next close or at midnight.
 - **It's a shared setting**, as the goals are.
 
 ### Removing a session
@@ -631,6 +632,8 @@ June.
   removed from any device.
 - **Removing adds `deviceId@start` to `historyRemoved`** in the book's `.orbis`, and never edits another device's
   history file. Each device leaves those sessions out when it builds its rollup.
+- **The list is read and written as one step** in the book's `.orbis` write queue, as marking a book finished is, so
+  two sessions removed close together both stay removed.
 - **Listening long after the last input is flagged** in the list, e.g. *Listening, no input for 3 h*, so a night of
   read-aloud is easy to find.
 - **The session's locations count again** if they're read later that day.
@@ -760,8 +763,7 @@ its own guide, test plan and CHANGELOG changes.
   year calendar.
 - `src/history-year.ts`. The panel's personal bests and year in review, with the year calendar.
 - `src/history-rows.ts`. The rows the panel and the `.orbis` view are drawn from.
-- `src/daily-note-line.ts`. Pure, with the daily-note line, where it goes, when it is left alone, and a new note
-  filled from the template.
+- `src/daily-note-line.ts`. Pure, with the daily-note line, where it goes and when it is left alone.
 - `src/history-daily-note.ts`. Writes the daily-note line, following the Daily notes core plugin's settings.
 - `src/history-reminder.ts`. The reminder, with when it's due and its listeners.
 - `src/reading-lists.ts`. Pure. Decides when a book counts toward a reading list, where a list stands and when its

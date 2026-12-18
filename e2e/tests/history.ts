@@ -472,6 +472,24 @@ async function restoreFile(path: string, text: string | null): Promise<void> {
   else if (await adapter.exists(path)) await adapter.remove(path);
 }
 
+/** Makes a note through the vault, so Obsidian knows of it at once, or sets the text of the note that is there. */
+async function putNote(path: string, text: string): Promise<void> {
+  const vault = (
+    window as unknown as {
+      app: {
+        vault: {
+          getAbstractFileByPath(p: string): { extension?: string } | null;
+          create(p: string, d: string): Promise<unknown>;
+          modify(f: unknown, d: string): Promise<void>;
+        };
+      };
+    }
+  ).app.vault;
+  const held = vault.getAbstractFileByPath(path);
+  if (held?.extension) await vault.modify(held, text);
+  else await vault.create(path, text);
+}
+
 /** Fills the finish-by dialog with a date some days from today and saves it. Answers the date, or null with no dialog. */
 async function fillFinishBy(days: number): Promise<string | null> {
   const started = Date.now();
@@ -1408,8 +1426,8 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
-    name: 'the daily-note line writes the day’s reading of a book under Reading when it closes, and updates it in place',
-    timeoutMs: 120_000,
+    name: 'the daily-note line writes the day’s reading of a book under Reading when it closes, updates it in place, and makes no note',
+    timeoutMs: 150_000,
     async run({ page }) {
       await page.run(clearHistory, STEM);
       const today = await page.run(todayKey);
@@ -1422,6 +1440,17 @@ export const historyTests: E2eTest[] = [
       await page.run(seedHistoryFile, BOOK);
       await page.run(setHistoryEnabled, true);
       try {
+        // With no note for the day, none is made: another device may be making its own.
+        await page.run(restoreFile, notePath, null);
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        expect(await page.run(windowFocused), NO_FOCUS);
+        await sleep(5000);
+        await page.run(closeEveryTab);
+        await sleep(3000);
+        expect((await page.run(fileText, notePath)) === null, 'a daily note was made for the line');
+        await page.run(putNote, notePath, '# Today\n');
         for (let pass = 0; pass < 2; pass++) {
           await page.run(openBook, BOOK, 20000);
           await dismissDialogs(page);

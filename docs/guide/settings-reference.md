@@ -411,7 +411,7 @@ Every setting but **Idle cut-off** is shared with your other devices.
 | **One missed day a week** | Under **Daily streak**, shown once a daily goal is set. Missing a daily goal on one day a week does not break its streak. Off by default. See [Rest days and a missed day](reading-history.md#rest-days-and-a-missed-day) |
 | **Rest days** | Under **Daily streak**. A switch for each day of the week. A rest day that misses a daily goal does not break its streak. None by default |
 | **Reminder** | Under **Reminder and daily note**, shown once **Minutes a day** has a goal. A time from 6:00 AM to 11:30 PM, every half hour, or **No reminder**, the default. After it, opening Obsidian or bringing it to the front shows what is left of the daily goal, once a day. See [The reminder](reading-history.md#the-reminder) |
-| **Add a line to the daily note** | Under **Reminder and daily note**. Writes each book's reading to that day's daily note, under **Reading**. Needs the **Daily notes** core plugin. Off by default. See [In your daily note](reading-history.md#in-your-daily-note) |
+| **Add a line to the daily note** | Under **Reminder and daily note**. Writes each book's reading to that day's daily note, under **Reading**, once the note exists. Needs the **Daily notes** core plugin. Off by default. See [In your daily note](reading-history.md#in-your-daily-note) |
 | **Idle cut-off** | Under **On this device**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [The idle cut-off](reading-history.md#the-idle-cut-off) |
 
 A book's finish-by date is set from the book, not here. See [Finish a book by a date](reading-history.md#finish-a-book-by-a-date).

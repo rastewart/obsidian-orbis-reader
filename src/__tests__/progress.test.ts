@@ -1,8 +1,10 @@
 import type { App, TFile } from 'obsidian';
 import { describe, expect, it } from 'vitest';
 import { BOOK_CHANGED_EVENT, clearBook, rebuildBookFromDevices } from '../book-marks-store';
+import type { HistoryOrbis } from '../finish-by';
 import { isOwnOrbisWrite } from '../orbis-io';
 import {
+  changeHistoryOrbis,
   ensureOrbisFileExists,
   progressFilePath,
   progressFolderPath,
@@ -452,6 +454,34 @@ describe('saveHighlights / writeOrbisFile', () => {
     const file = mockFile('Sample Book', 'Books');
     await saveHighlights(app, file, [{ id: 'h1', cfiRange: 'x', text: 'y', color: '#fff', createdAt: 1 }]);
     expect(await readHighlights(app, file)).toHaveLength(1);
+  });
+});
+
+describe('changeHistoryOrbis', () => {
+  const remove = (key: string) => (held: HistoryOrbis) => {
+    const removed = held.historyRemoved ?? [];
+    return removed.includes(key) ? null : { historyRemoved: [...removed, key] };
+  };
+
+  it('keeps both of two changes started together, as each reads the file the one before it wrote', async () => {
+    const { app, files } = createMockApp();
+    const file = mockFile('Sample Book', 'Books');
+    files.set(progressFilePath(file), JSON.stringify({ historyRemoved: ['dev1@100'] }));
+    await Promise.all([
+      changeHistoryOrbis(app, file, remove('dev1@200')),
+      changeHistoryOrbis(app, file, remove('dev1@300')),
+    ]);
+    expect(readJsonFile(files, progressFilePath(file)).historyRemoved).toEqual(['dev1@100', 'dev1@200', 'dev1@300']);
+  });
+
+  it('writes nothing for no change, and says so', async () => {
+    const { app, files } = createMockApp();
+    const file = mockFile('Sample Book', 'Books');
+    const text = JSON.stringify({ historyRemoved: ['dev1@100'] });
+    files.set(progressFilePath(file), text);
+    expect(await changeHistoryOrbis(app, file, remove('dev1@100'))).toBe(false);
+    expect(files.get(progressFilePath(file))).toBe(text);
+    expect(await changeHistoryOrbis(app, file, remove('dev1@200'))).toBe(true);
   });
 });
 

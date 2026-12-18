@@ -474,7 +474,7 @@ const en = {
   'history_page.no_reminder': 'No reminder',
   'history_page.daily_note': 'Add a line to the daily note',
   'history_page.daily_note_desc':
-    'Writes each book’s reading to that day’s daily note, under Reading. Needs the Daily notes core plugin.',
+    'Writes each book’s reading to that day’s daily note, under Reading, once the note exists. Needs the Daily notes core plugin.',
   'history_page.goal_notices': 'Notice when a goal is met',
   'history_page.goal_notices_desc':
     'Shows a notice once, on the device that met the goal or reached a milestone. The ✓ in the progress indicator stays either way.',

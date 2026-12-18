@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fillDailyTemplate, readingLine, withReadingLine } from '../daily-note-line';
+import { readingLine, withReadingLine } from '../daily-note-line';
 import { reminderDue, reminderTimes } from '../history-reminder';
 
 const LINK = '[[sample.epub|Sample Book]]';
@@ -35,16 +35,6 @@ describe('the daily-note line', () => {
     );
     expect(withReadingLine(note, LINK, `- Read 5 min in ${LINK}`)).toBeNull();
     expect(withReadingLine(`- Loved the ending of ${LINK}\n`, LINK, `- Read 20 min in ${LINK}`)).toBeNull();
-  });
-
-  it('fills a new note from the daily note template', () => {
-    const format = (fmt: string) => `<${fmt}>`;
-    const filled = fillDailyTemplate('# {{title}}\n{{date}} {{date:dddd}} {{ time }} {{time:h a}}', {
-      format,
-      dateFormat: 'YYYY-MM-DD',
-      title: '2026-12-17',
-    });
-    expect(filled).toBe('# 2026-12-17\n<YYYY-MM-DD> <dddd> <HH:mm> <h a>');
   });
 });
 

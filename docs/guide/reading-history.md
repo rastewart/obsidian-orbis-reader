@@ -377,7 +377,8 @@ When you close a book, and at midnight while it is open, its line is written to 
 - **The line is updated in place.** It is found by the link to the book, so each book has one line.
 - **A line that you change is left alone.** If you edit the line, or write your own line with the link to the book, it is not changed again.
 - **A day under 1 minute in a book writes no line.**
-- **The note follows your Daily notes settings**, for its folder, its date format and its template. If that day's note does not exist yet, it is made from the template.
+- **The note follows your Daily notes settings**, for its folder and its date format.
+- **Only a note that exists gets the line.** Orbis does not create the daily note, so that two devices cannot each create the same day's note. Create the note first, such as with **Open today's daily note**. If you create it later in the day, the line is added the next time that you close a book, or at midnight while one is open.
 - **With the Daily notes core plugin off**, nothing is written.
 
 ## The idle cut-off

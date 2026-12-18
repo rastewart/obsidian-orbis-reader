@@ -15,7 +15,7 @@ import { firstDayOf, GOAL_PATHS, goalNoticeDue, goalShape, periodStart, periodTo
 import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
 import { t } from './i18n';
 import { multiDeviceEnabled, onMultiDeviceChange } from './multi-device';
-import { progressFilePathFor, readHistoryOrbis, saveHistoryOrbis } from './progress';
+import { changeHistoryOrbis, progressFilePathFor, readHistoryOrbis } from './progress';
 import {
   type BookSum,
   booksAcross,
@@ -117,27 +117,36 @@ export class HistoryHub {
    * finished goes in even when this device has no time on it, so it counts toward the books goals.
    */
   async saveGoal(bookFile: TFile, patch: Record<string, unknown>): Promise<void> {
-    await saveHistoryOrbis(this.host.app, bookFile, patch);
+    await this.changeGoal(bookFile, () => patch);
+  }
+
+  /**
+   * Change a book's goal fields as they stand in its `.orbis`, read and written as one step so that a change close
+   * behind it keeps this one, then put its entry in this device's rollup again. `change` gives the patch, or null for
+   * no change. Returns whether it changed.
+   */
+  private async changeGoal(
+    bookFile: TFile,
+    change: (held: HistoryOrbis) => Record<string, unknown> | null
+  ): Promise<boolean> {
+    if (!(await changeHistoryOrbis(this.host.app, bookFile, change))) return false;
     await this.loadGoal(bookFile.path);
     const rollup = await refreshBookInRollup(this.host.app, bookFile.path, this.place(), true).catch(() => null);
     if (rollup) this.written(rollup);
+    return true;
   }
 
   /**
    * Mark a book finished on a date, which also reaches a finish-by goal not yet reached. Returns false when it was
    * marked finished on that date already.
    */
-  async markFinished(bookFile: TFile, date: string): Promise<boolean> {
-    const patch = finishedPatch(await readHistoryOrbis(this.host.app, bookFile.path), date);
-    if (!patch) return false;
-    await this.saveGoal(bookFile, patch);
-    return true;
+  markFinished(bookFile: TFile, date: string): Promise<boolean> {
+    return this.changeGoal(bookFile, (held) => finishedPatch(held, date));
   }
 
   /** Take a date out of the dates a book was finished. */
   async unmarkFinished(bookFile: TFile, date: string): Promise<void> {
-    const patch = unfinishedPatch(await readHistoryOrbis(this.host.app, bookFile.path), date);
-    if (patch) await this.saveGoal(bookFile, patch);
+    await this.changeGoal(bookFile, (held) => unfinishedPatch(held, date));
   }
 
   /**
@@ -145,10 +154,10 @@ export class HistoryHub {
    * leaves it out of its rollup. No history file is changed.
    */
   async removeSession(bookFile: TFile, key: string): Promise<void> {
-    const held = await readHistoryOrbis(this.host.app, bookFile.path);
-    const removed = new Set(held.historyRemoved ?? []);
-    if (removed.has(key)) return;
-    await this.saveGoal(bookFile, { historyRemoved: [...removed, key] });
+    await this.changeGoal(bookFile, (held) => {
+      const removed = held.historyRemoved ?? [];
+      return removed.includes(key) ? null : { historyRemoved: [...removed, key] };
+    });
   }
 
   /** A book's seconds on a date across every device, reading and listening together, from the rollups. */

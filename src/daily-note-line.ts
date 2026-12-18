@@ -1,5 +1,5 @@
 // The daily-note line, without Obsidian: what a book's line says, where it goes in the note, when it is changed and
-// when it is left alone, and a new note filled from the daily note template.
+// when it is left alone.
 //
 // Pure, so every rule can be tested on a note's text. `history-daily-note.ts` reads and writes the note. See
 // docs/design/reading-history.md, The daily-note line.
@@ -75,19 +75,4 @@ export function withReadingLine(text: string, link: string, line: string): strin
   const gap = last === start ? [''] : [];
   lines.splice(last + 1, 0, ...gap, line);
   return lines.join('\n');
-}
-
-/**
- * A new daily note's text from the daily note template, as the Daily notes core plugin fills it: `{{date}}` and
- * `{{time}}`, each with an optional format such as `{{date:dddd}}`, and `{{title}}`, the note's name.
- */
-export function fillDailyTemplate(
-  template: string,
-  opts: { format(fmt: string): string; dateFormat: string; title: string }
-): string {
-  return template
-    .replace(/{{\s*title\s*}}/gi, opts.title)
-    .replace(/{{\s*(date|time)\s*(?::(.*?))?\s*}}/gi, (_m, kind: string, fmt?: string) =>
-      opts.format(fmt?.trim() || (kind.toLowerCase() === 'date' ? opts.dateFormat : 'HH:mm'))
-    );
 }

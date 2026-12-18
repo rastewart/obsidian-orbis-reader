@@ -359,16 +359,22 @@ export interface Highlight {
 // A write that touches a key device files decide (`DEVICE_FILE_KEYS`) records the change in this device's file first,
 // and writes those keys as the rebuild of every device's file — never as the patch alone. `recorded` is a change
 // stated outright rather than found in the patch.
+//
+// The patch can be worked out from the file as it stands, inside the same queued step, for a change that depends on
+// what is there: no other write can come between the read and the write. Null leaves the file as it is. Returns
+// whether it wrote.
 async function writeOrbisFile(
   app: App,
   bookFile: TFile,
-  patch: Record<string, unknown>,
+  patchOrChange: Record<string, unknown> | ((existing: Record<string, unknown>) => Record<string, unknown> | null),
   recorded?: RecordedChange
-): Promise<void> {
+): Promise<boolean> {
   const path = progressFilePath(bookFile);
-  await serialOrbisWrite(path, async () => {
+  return serialOrbisWrite(path, async () => {
     await ensureFolder(app, bookFile);
     const existing = await readProgressJson(app, path);
+    const patch = typeof patchOrChange === 'function' ? patchOrChange(existing) : patchOrChange;
+    if (!patch) return false;
     const decided = !!recorded || DEVICE_FILE_KEYS.some((key) => key in patch);
     if (decided) await recordChanges(app, bookFile, existing, patch, recorded);
     // Rebuilt over the file WITH this save applied, so what is being saved stands even where a change went unnoticed
@@ -382,6 +388,7 @@ async function writeOrbisFile(
       rememberHad(bookFile, rebuilt);
       app.workspace.trigger(BOOK_CHANGED_EVENT, bookFile.path);
     }
+    return true;
   }).catch((err: unknown) => {
     tellSaveFailed(bookFile, err);
     throw err;
@@ -703,9 +710,18 @@ export async function readHistoryOrbis(app: App, bookPath: string): Promise<Hist
   return historyOrbisOf(await readProgressJson(app, progressFilePathFor(bookPath)));
 }
 
-/** Change the book's reading history fields. A field set to `undefined` is taken out of the file. */
-export async function saveHistoryOrbis(app: App, bookFile: TFile, patch: Record<string, unknown>): Promise<void> {
-  await writeOrbisFile(app, bookFile, patch);
+/**
+ * Change the book's reading history fields, worked out from them as they stand in the file. The read and the write
+ * are one step in the book's write queue, so two changes close together, such as removing two sessions, each keep
+ * the other's. `change` gives the patch, or null for no change. A field set to `undefined` is taken out of the file.
+ * Returns whether it wrote.
+ */
+export function changeHistoryOrbis(
+  app: App,
+  bookFile: TFile,
+  change: (held: HistoryOrbis) => Record<string, unknown> | null
+): Promise<boolean> {
+  return writeOrbisFile(app, bookFile, (existing) => change(historyOrbisOf(existing)));
 }
 
 /** The book's own records decision, or null when it has never been asked (→ the global default applies). */
