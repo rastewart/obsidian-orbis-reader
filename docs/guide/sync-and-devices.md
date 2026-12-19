@@ -38,7 +38,7 @@ Orbis Reader keeps your books and its data in ordinary files in the vault. None 
 
 If your sync tool does not copy a book or its `!orbis-data` folder, the book is missing on your other devices, or opens there without your annotations and reading location.
 
-The Files pane does not show every one of these files. Obsidian shows only the file types that Obsidian or an enabled plugin can open, so the `.json` files are not in the Files pane. They are still in your vault, and your sync tool still sees them.
+The Files pane does not show every one of these files. Obsidian shows only the file types that Obsidian or an enabled plugin can open, so the `.json` files are not in the Files pane. They are still in your vault, and your sync tool still syncs them.
 
 ### Obsidian Sync
 

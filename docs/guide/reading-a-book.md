@@ -148,23 +148,23 @@ When you select a link to a website, an email address or another app, **Open thi
 
 **Link text** and **Link address** are in a code font on a shaded background, so you can compare them letter by letter.
 
-When a link could mislead you about where it goes, an orange line under the row it concerns says how. For example:
+When a link could mislead you about where it goes, an orange line under the row it concerns shows how. For example:
 
 - The link text names one site, and the link address goes to another.
 - The domain has a character from another alphabet, such as a Cyrillic letter that looks like a Latin one. The domain then shows in its encoded form, which starts with `xn--`, and the orange line names the character.
 - The link address has a name before `@`. The domain is the part after it.
 
-These lines state facts. Many such links are harmless, such as a publisher's short web address. When there is a difference, the dialog says *This link may be unsafe. Open it only if you trust the book's source.* above the buttons, and **Open** turns red.
+These lines state facts. Many such links are harmless, such as a publisher's short web address. When there is a difference, the dialog shows *This link may be unsafe. Open it only if you trust the book's source.* above the buttons, and **Open** turns red.
 
 Characters you can't see in the book, such as one that reverses the direction of text, show in **Link text** as their code, such as `[U+202E]`, with a grey note that explains it. In a link address, the browser removes or encodes them, so **Link address** shows the address as it will be opened. These don't change where the link goes, so they don't turn **Open** red.
 
-A link whose address no browser can open, such as one with a space in its domain, shows *Not a valid address* as its **Link type**. The dialog says *This address can't be opened.* above the buttons, and offers only **Cancel**.
+A link whose address no browser can open, such as one with a space in its domain, shows *Not a valid address* as its **Link type**. The dialog shows *This address can't be opened.* above the buttons, and has only **Cancel**.
 
 To copy the address without opening it, select the copy button beside **Link address**. To leave the link closed, select **Cancel** or press Escape.
 
 This check can't be turned off, and **Link preview** doesn't change it. Links to another place in the book, and links between the books of a converted set, open without it.
 
-Orbis Reader doesn't open a link that runs a script. When you select one, a notice says so.
+Orbis Reader doesn't open a link that runs a script. When you select one, a notice is displayed.
 
 ---
 

@@ -64,7 +64,7 @@ The EPUB has the name in **File name** under **Save to**. The folder under **Sav
 
 Nothing in the vault changes. Orbis Reader does not ask about a book with the same name in the vault, and it does not write a title note.
 
-On a computer, the save dialog asks before it replaces a file. If you cancel the save dialog, the dialog stays open with your choices kept. A notice shows where the EPUB was saved.
+On a computer, you confirm in the save dialog before a file is replaced. If you cancel the save dialog, the dialog stays open with your choices kept. A notice shows where the EPUB was saved.
 
 On a phone or tablet, Orbis Reader keeps the EPUB in its plugin folder, in `.obsidian/plugins/orbis-reader/share`, until you share another file or Obsidian starts again. On Android, the first list shows the apps that open an EPUB. To send the EPUB to a person, select Android Share.
 
@@ -146,7 +146,7 @@ The list has the fonts in your vault's fonts folder that a book can carry, inclu
 
 The font's files go into the EPUB, so the book looks the same on every device. Most reading apps use the book's font unless you select another one. In Orbis Reader, the book's font shows when **Font** in the display style is **Default**.
 
-If the font in your settings is not on this device, for example because it has not synced yet, the book is made without a font and a notice tells you.
+If the font in your settings is not on this device, for example because it has not synced yet, the book is made without a font and a notice is displayed.
 
 Read in Orbis Reader does not add a font.
 

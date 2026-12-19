@@ -45,7 +45,7 @@ Save the PDF outside the vault when you make it to send to someone, or to keep w
 
 The PDF has the name in **File name** under **Save to**. The folder under **Save to** is used only by **Save**.
 
-On a computer, the save dialog asks before it replaces a file. If you cancel the save dialog, the **Save annotations as PDF** dialog stays open with your choices kept. A notice shows where the PDF was saved.
+On a computer, you confirm in the save dialog before a file is replaced. If you cancel the save dialog, the **Save annotations as PDF** dialog stays open with your choices kept. A notice shows where the PDF was saved.
 
 On a phone or tablet, the PDF is not saved in your vault. Orbis Reader keeps it in its plugin folder, in `.obsidian/plugins/orbis-reader/share`, until you share another PDF or Obsidian starts again. On Android, the first list shows the apps that open a PDF. To send the PDF to a person, select Android Share.
 

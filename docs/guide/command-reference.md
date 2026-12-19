@@ -44,7 +44,7 @@ You can run these commands when no book is open, except where the table gives a 
 | Switch reader theme | Opens a list of the reader themes that the **Reader theme** list offers, which you can search. Available when a book is open in any pane |
 | Switch font | Opens a list of the fonts that the **Font** list offers, which you can search. Available when a book is open in any pane |
 | Cycle page numbers or locations | Changes **Page numbers or locations** to the next value: **Page numbers**, **Locations**, then **Both**. A notice shows the new value. See [Page numbers](reading-progress.md#page-numbers) |
-| Toggle page breaks in the text | Enables or disables **Show page breaks in the text**. Page breaks do not show when **Page numbers or locations** is set to **Locations**, and a notice says so |
+| Toggle page breaks in the text | Enables or disables **Show page breaks in the text**. Page breaks do not show when **Page numbers or locations** is set to **Locations**, and a notice is displayed |
 | Toggle reading progress indicator | Shows or hides the progress indicator on the toolbar |
 | Toggle page arrows | Shows or hides the ‹ and › at the edges of the page |
 | Toggle link preview | Enables or disables Link preview on this device. When it is enabled, selecting a link to another place in the book shows a preview first |
@@ -142,7 +142,7 @@ The full-screen audio player shows the cover, a progress bar, the chapter skip b
 | Cycle text alignment | Changes the body text alignment to the next value: **Follow the book**, **Left**, then **Justified**. A notice shows the new value |
 | Toggle column layout | Switches between one column and the two-column layout. Has no effect in **Scrolled mode** |
 | Toggle bold text | Enables or disables **Bold text** |
-| Cycle hyphenation | Changes **Hyphenation** to the next value: **Follow the book**, **On**, then **Off**. A notice shows the new value, and says when this device cannot hyphenate words |
+| Cycle hyphenation | Changes **Hyphenation** to the next value: **Follow the book**, **On**, then **Off**. A notice shows the new value, with a warning when this device cannot hyphenate words |
 | Toggle page turn animation | Switches **Page turn** between **None** and **Slide**. A notice shows the new value. Available in **Paged mode** |
 | Toggle focus mode | Enables or disables Focus mode. See the next paragraph |
 
@@ -200,7 +200,7 @@ Use these commands to select and mark text without a pointer. Give each one a ho
 
 ### Acting on the selection
 
-These commands do what the buttons on the marks bar do, for the text that you selected. If nothing is selected, a notice says so. Some buttons are not on the marks bar for every selection. For example, text that is already marked has no **Add note** button, and the command shows a notice.
+These commands do what the buttons on the marks bar do, for the text that you selected. If nothing is selected, a notice is displayed. Some buttons are not on the marks bar for every selection. For example, text that is already marked has no **Add note** button, and the command shows a notice.
 
 | Command | What it does |
 |---|---|

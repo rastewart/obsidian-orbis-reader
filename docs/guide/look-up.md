@@ -120,7 +120,7 @@ The dictionaries are not included with the plugin. In settings, the rows are nam
 
 Download both dictionaries for the most results. A word can be in one dictionary and not in the other.
 
-To download a dictionary, Orbis Reader sends a request to a web server. The request asks only for the dictionary file. It does not include text from your books or your vault.
+To download a dictionary, Orbis Reader sends a request to a web server. The request is only for the dictionary file. It does not include text from your books or your vault.
 
 The Look-up dialog uses each dictionary that is on this device. To stop using a dictionary, select **Remove** beside it.
 

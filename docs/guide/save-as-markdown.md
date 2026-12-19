@@ -54,7 +54,7 @@ The note is written to work outside Obsidian:
 - The images are left out, even when **Include images** is checked, because they are separate files.
 - The `book` property has the book's file name as text, not a link.
 
-Nothing in the vault changes, so **File already exists** does not apply. On a computer, the save dialog asks before it replaces a file. If you cancel the save dialog, the dialog stays open with your choices kept. A notice shows where the note was saved.
+Nothing in the vault changes, so **File already exists** does not apply. On a computer, you confirm in the save dialog before a file is replaced. If you cancel the save dialog, the dialog stays open with your choices kept. A notice shows where the note was saved.
 
 On a phone or tablet, Orbis Reader keeps the note in its plugin folder, in `.obsidian/plugins/orbis-reader/share`, until you share another file or Obsidian starts again. On Android, the first list shows the apps that open a Markdown file. To send the note to a person, select Android Share.
 

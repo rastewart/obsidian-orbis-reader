@@ -289,7 +289,7 @@ Most feeds are public and need no username or password. If a feed needs a sign-i
 - So they stay on the device where you enter them. A Calibre server feed that you signed in to on your computer arrives on your phone without a username or password. See [Add a username and password on your other devices](#add-a-username-and-password-on-your-other-devices).
 - A username without a password is allowed. Some feeds sign you in with an account name only. For example, Standard Ebooks uses your email address and an empty password.
 
-If a sign-in fails, Orbis Reader shows its own message, then the server's message. The server's message often tells you what the server needs. These messages show when you browse, when you search, and on the line for a download in the report.
+If a sign-in fails, Orbis Reader shows its own message, then the server's message. The server's message often contains the reason. These messages show when you browse, when you search, and on the line for a download in the report.
 
 The debug log shows **(with credentials)** when a request includes a username and password. It never shows the username or the password. If an address contains a username and password, such as `https://me:secret@host/opds`, the debug log masks them.
 

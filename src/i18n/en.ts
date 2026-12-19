@@ -418,11 +418,10 @@ const en = {
   'settings_pages.recall': 'Recall list',
   'settings_pages.recall_desc': 'Choose the words, phrases and passages you want to remember and review them as cards.',
   'settings_pages.history': 'Reading history',
-  'settings_pages.history_desc': 'Record how long you read and listen each day, with a daily goal if you want one.',
+  'settings_pages.history_desc': 'Track your reading and listening and set goals.',
   // The Reading history page. The switch is first, and the Setup task's answer. Off by default.
   'history_page.enabled': 'Enable reading history',
-  'history_page.enabled_desc':
-    'Record how long you read and listen each day, with a daily goal if you want one. Turning it off keeps your history.',
+  'history_page.enabled_desc': 'Track your reading and listening and set goals. Turning it off keeps your history.',
   'history_page.goals_heading': 'Goals',
   'history_page.daily_goal': 'Minutes a day',
   'history_page.daily_goal_desc': 'Reading and listening together, across every book. A change applies from today.',
@@ -851,7 +850,7 @@ const en = {
   'setup.recall_desc':
     'Enable the recall list to choose the words, phrases and passages you want to remember and review them as cards.',
   'setup.history_name': 'Reading history',
-  'setup.history_desc': 'Enable reading history to record how long you read each day and set a daily goal.',
+  'setup.history_desc': 'Enable reading history to track your reading and listening and set goals.',
   'setup.records_name': 'Reading records',
   // "using", not "in": a base is a VIEW OVER notes, not a place notes live, and "browse them in Obsidian bases"
   // quietly misdescribes what a base is.

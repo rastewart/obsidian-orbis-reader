@@ -6,12 +6,15 @@
 
 ## Overview
 
-Reading history records how long you read and listen each day, in every book and on every device. It also records the books that you finish. You can set these kinds of goal:
+Reading history records how long you read and listen each day, in every book and on every device. It also records the books that you finish. You can set five kinds of goals:
 
-- **Goals in time and days**, across every book, for minutes a day, a week, a month or a year, for minutes of listening, or for days read a week. Each has a streak of the periods in a row that you met it.
-- **Goals in chapters and books**, for chapters read a day, or for books finished a week, a month or a year.
+- **Time goals**, for minutes a day, a week, a month or a year, across every book. Reading and listening both count.
+- **Listening goals**, for minutes a day, a week, a month or a year. Only listening counts.
+- **Day, chapter and book goals**, for days read a week, chapters read a day, or books finished a week, a month or a year.
 - **Finish by a date**, for one book, with the minutes a day that it needs.
 - **Reading lists**, with the Library on. A reading list is the books in a collection, with the date by which you want to read them.
+
+Each goal for a day, a week, a month or a year has a streak of the periods in a row that you met it.
 
 You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading history does not need the Library.
 
@@ -119,7 +122,7 @@ Like the goals, a change applies from today, so your past streaks do not change.
 
 ### Goal notices
 
-When you meet a goal, a notice says so, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal. A books goal's notice shows on the device where you marked the book as finished.
+When you meet a goal, a notice is displayed, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal. A books goal's notice shows on the device where you marked the book as finished.
 
 A goal that was met another way, such as by reading on another device or by lowering the goal, shows no notice.
 
@@ -144,7 +147,7 @@ A reminder can tell you what is left of your daily goal later in the day. It is 
 1. Go to **Settings → Orbis Reader → Reading history**.
 2. Under **Reminder and daily note**, select a time in **Reminder**, such as 6:00 PM.
 
-After that time, when Obsidian opens or comes back to the front, a notice says how much is left, such as **18 minutes left for today’s reading goal.** It shows once a day on each device, and not once you meet the goal.
+After that time, when Obsidian opens or comes back to the front, a notice shows how much is left, such as **18 minutes left for today’s reading goal.** It shows once a day on each device, and not once you meet the goal.
 
 Obsidian has to be running for the reminder to show. So there is no reminder at the time itself, only the next time you open Obsidian or come back to it.
 
@@ -244,7 +247,7 @@ To remove **Finish by** from the cycle, uncheck **🏁 Finish by** in **Settings
 
 ### Reaching the end point
 
-You reach the end point when the page with its last location counts as read. A notice shows **Finish-by goal reached.** It follows **Notice when a goal is met**. The notice also offers **Mark as finished**. See [Finished books](#finished-books).
+You reach the end point when the page with its last location counts as read. A notice shows **Finish-by goal reached.** It follows **Notice when a goal is met**. The notice also has a **Mark as finished** button. See [Finished books](#finished-books).
 
 Marking the book as finished also reaches the goal.
 
@@ -434,12 +437,12 @@ The finish-by date, the end point, the dates finished and the removed sessions a
 
 ---
 
-## What reading history does not do
+## Reading history limitations
 
 - **It is not exact.** It counts time with the book in front of you and recent input. A pause of a minute counts. A long page read without input for longer than the cut-off counts only up to the cut-off.
 - **It does not count reading from before you turned it on.**
 - **It does not count reading in print or in another app.**
-- **It has no goals in pages or words.** Page numbers exist only in some books, and readers do not think in words.
+- **It has no goals for pages or words.** Page numbers exist only in some books, and readers do not think in words.
 - **It finds chapters from the book's contents.** In a book whose contents list sections, such as 1.1 and 1.2, each section counts as a chapter.
 
 ---

@@ -149,7 +149,7 @@ These settings are in **Settings → Orbis Reader → Fonts**. They set where fo
 | **Vault folder for fonts** | Sets the folder for the fonts that you import. The default is `!orbis-data/fonts`. When you change the folder, Orbis Reader moves the fonts and their license files into it. Other files stay where they are |
 | **Import fonts** | **Import…** opens your device's file picker. Select the TrueType or OpenType files (`.ttf` or `.otf`) of a font, or the zip file that you downloaded them in |
 | **Vault fonts** | Lists each font in the fonts folder with the faces it has, and a line of sample text in the font. The trash button moves the font's files to the trash, and the font's folder if it contains nothing else. The switch shows or hides the font in the **Font** list |
-| **System fonts** | Lists the fonts that come with devices, in alphabetical order, with a line of sample text in each font. Each says whether this device has the font. The switch shows or hides the font in the **Font** list |
+| **System fonts** | Lists the fonts that come with devices, in alphabetical order, with a line of sample text in each font. Each shows whether this device has the font. The switch shows or hides the font in the **Font** list |
 | **Downloadable fonts** | Lists the open source fonts that Orbis Reader offers and that are not in your vault, with what each is for and its size. A font that is missing a face, or has a damaged file, is listed too. **Download** puts the font in the fonts folder. See [Downloading a font](#downloading-a-font) |
 
 All fonts are shown in the **Font** list by default. A font that is in use stays in the list when you hide it.
@@ -182,7 +182,7 @@ Orbis Reader downloads each font from its releases on GitHub, as one zip file wi
 
 Every font in this list is free to use, including in a PDF or EPUB that you share. Each font's license file is in its folder.
 
-DejaVu is three fonts: DejaVu Serif, DejaVu Sans and DejaVu Sans Mono. Under **Vault fonts**, their rows say they are for PDF exports. You can also read in them. If you delete any of the three, PDF exports use the built-in fonts, which have fewer characters, until you download DejaVu again. The delete confirmation says so.
+DejaVu is three fonts: DejaVu Serif, DejaVu Sans and DejaVu Sans Mono. Under **Vault fonts**, their rows show that they are for PDF exports. You can also read in them. If you delete any of the three, PDF exports use the built-in fonts, which have fewer characters, until you download DejaVu again. The delete confirmation includes this warning.
 
 ### Fonts on other devices
 
@@ -190,7 +190,7 @@ The fonts folder is part of your vault, so your sync tool copies the fonts to yo
 
 Until a font's files reach a device, the **Font** list on that device shows the font as *not on this device*, and books use the default font. A system font that a device does not have is shown the same way. A missing system font is drawn in a similar font that the device has. Georgia, Palatino and Times New Roman are drawn in the device's serif font, and Arial, Trebuchet MS and Verdana in its sans-serif font.
 
-Android answers some system font names with its own fonts. There, Georgia, Palatino and Times New Roman are drawn in the same serif font, and Arial and Verdana in the same sans-serif font. On Android, the **Fonts** page says *Same as the device's serif font* or *Same as the device's sans-serif font* for these, and the **Font** list adds *(device serif)* or *(device sans-serif)*. Trebuchet MS is not on Android.
+Android uses its own fonts for some system font names. There, Georgia, Palatino and Times New Roman are drawn in the same serif font, and Arial and Verdana in the same sans-serif font. On Android, the **Fonts** page shows *Same as the device's serif font* or *Same as the device's sans-serif font* for these, and the **Font** list adds *(device serif)* or *(device sans-serif)*. Trebuchet MS is not on Android.
 
 If you move or rename the fonts folder in Obsidian's file explorer, **Vault folder for fonts** changes to match.
 
@@ -261,10 +261,10 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter position** | Shows your page number in the chapter and the chapter's pages, or your location in the chapter and the chapter's locations |
 | **📖 Book time remaining** | Shows the estimated time to finish the book, based on your reading speed |
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
-| **⏱ Today** | Shows your minutes read today of the daily goal, while one is set. Shown only while reading history is turned on. See [Reading History](reading-history.md#today-in-the-progress-indicator) |
+| **⏱ Today** | Shows your minutes today against the daily goal, or your minutes this week against the weekly goal when there is no daily goal. Shown only while reading history is turned on and a daily or weekly goal is set. See [Reading History](reading-history.md#today-in-the-progress-indicator) |
 | **🏁 Finish by** | Shows the minutes a day to finish the book by its date, while it has one. Shown only while reading history is turned on. See [Reading History](reading-history.md#finish-by-in-the-progress-indicator) |
 
-All six modes are enabled by default. At least one mode must stay enabled.
+The first six modes are enabled by default, and at least one of them must stay enabled. **⏱ Today** and **🏁 Finish by** show while their goals are set.
 
 ---
 

@@ -119,7 +119,7 @@ To open the editor, select **Edit** in the entry view. The fields depend on the 
 | **Passage** | The passage. You can shorten it to the part worth remembering |
 | **Words to hide** | For a passage, the words that a **Hidden words** card hides. Select a word to hide it, and select it again to show it |
 | **Extra context** | Text shown under a passage on the back of its card, for example who is speaking |
-| **Cards** | The kinds of card that this entry uses. The last one left stays on. **Multiple choice** is unavailable until three other words in the book have a definition, and the line under it says how many more it needs |
+| **Cards** | The kinds of card that this entry uses. The last one left stays on. **Multiple choice** is unavailable until three other words in the book have a definition, and the line under it shows how many more are needed |
 | **Other sentences for Fill in the blank** | Under **Saved from**, the sentences that you added under **This sentence** in the entry view, in book order under their chapters. Select **Remove this sentence** to remove one. **Sentences for Fill in the blank** is under them. See [Which sentences Fill in the blank uses](#which-sentences-fill-in-the-blank-uses) |
 
 If the entry comes from one of your annotation notes, the note is shown under **From your note**, above the fields. You can copy from it. It is not saved with the entry.
@@ -301,7 +301,7 @@ When you select **Select entries**, the entries that you last selected in the bo
 3. To leave out some chapters, select **Chapters** and clear them. This is shown when the entries are in more than one chapter.
 4. Select **Export**.
 
-The dialog says how many entries are exported. **4 of 6 entries** means that some are in chapters that you cleared.
+The dialog shows how many entries are exported. **4 of 6 entries** means that some are in chapters that you cleared.
 
 The note starts with a deck tag, such as `#flashcards/book-title`, so each book is its own deck in the plugin.
 

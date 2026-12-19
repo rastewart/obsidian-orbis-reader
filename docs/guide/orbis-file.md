@@ -189,7 +189,7 @@ The `!` at the start of the name puts the folder at the top of the Files pane.
 
 ## Books moved outside Obsidian
 
-If you move a book in Finder, File Explorer or a terminal while Obsidian is running, Obsidian sees a deleted book and a new book. If a book with the same file name and size appears in the vault a few seconds later, Orbis Reader moves its data with it.
+If you move a book in Finder, File Explorer or a terminal while Obsidian is running, Obsidian treats it as a deleted book and a new book. If a book with the same file name and size appears in the vault a few seconds later, Orbis Reader moves its data with it.
 
 If you also renamed the book, Orbis Reader cannot match the two. The book opens without its annotations and reading location, and its old data goes to the trash.
 

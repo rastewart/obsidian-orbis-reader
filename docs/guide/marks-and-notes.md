@@ -247,7 +247,7 @@ Use these commands to move between your passage selections and annotation notes.
 | **Go to next note**, **Go to previous note** | Goes to the next or previous note |
 | **Delete the selected mark or note** | Deletes the passage selection or note that you selected or went to |
 
-You can also press **Delete** or **Backspace** to delete the passage selection whose marks bar is open, or the note that is open in the note view. On a Mac, this is the **delete** key. A passage selection is deleted at once. A note asks first if **Confirm before deleting notes** is turned on. The keys do nothing while the marks bar is open on a new selection, and they edit text as usual in the note editor.
+You can also press **Delete** or **Backspace** to delete the passage selection whose marks bar is open, or the note that is open in the note view. On a Mac, this is the **delete** key. A passage selection is deleted at once. Deleting a note needs your confirmation if **Confirm before deleting notes** is turned on. The keys do nothing while the marks bar is open on a new selection, and they edit text as usual in the note editor.
 
 ---
 
