@@ -6,9 +6,10 @@ This design's status is in the [Roadmap](roadmap.md), and what is still undecide
 [Open questions](#open-questions).
 
 A record of when and how much a reader reads, and goals built on it. The first version has **minutes a day** across
-every book, with a streak, and **finish a book by a date**. Later phases add more goals in time, days, chapters and
-books, a reading list to finish by a date, personal bests and a year in review. The file format covers all of them
-from the start.
+every book, with a streak, and **finish a book by a date**. Later phases add more goals in time, chapters and books,
+streaks of days and weeks read, rest days, a reading list to finish by a date, personal bests and a year in review.
+The file format covers all of them from the start. Phase 13 simplifies the goals and the streaks before the first
+release. See [Phase 13, goals and streaks simplified](#phase-13-goals-and-streaks-simplified).
 
 Each device writes one small file per book, with an entry for each day. A rollup per device adds the books up, so a
 view across every book reads a handful of files and not one per book.
@@ -35,22 +36,20 @@ view across every book reads a handful of files and not one per book.
 
 ## Decided with the reader
 
-Settled 2026-12-13 to 2026-12-15.
+Settled 2026-12-13 to 2026-12-15, and changed in phase 13 on 2026-12-19.
 
 - **One switch for the whole capability, off by default**, like the recall list and the Library.
 - **It works without the Library.** Goals can be set and seen with the Library off. The Library widget and reading
   lists are extras for people who use both.
 - **The first version** has minutes a day with a streak, a date to finish a book by with an end point the reader
   chooses, a notice when a goal is met and a way to remove a session.
-- **Later phases** add these goals, each with its own streak and notice.
-  - Minutes a week, a month and a year.
-  - Minutes of listening, a day, a week, a month and a year.
-  - Days read a week.
-  - Chapters a day.
-  - Books finished a week, a month and a year.
+- **Later phases** add these goals, each with its own streak, hit rate and notice. Phase 13 settled the set.
+  - Reading time a day in minutes, a week in minutes or hours and a month in hours.
+  - Chapters read a day, a week or a month, one goal at a time.
+  - Books finished a week, a month or a year, one goal at a time.
   - A reading list to finish by a date, with the Library on.
-- **Later phases also add** rest days for streaks, personal bests and milestones, a year calendar and a year in
-  review, a reminder when Obsidian opens and a daily-note line.
+- **Later phases also add** streaks of days and weeks read apart from any goal, rest days, personal bests and
+  milestones, a year calendar and a year in review, a reminder when Obsidian opens and a daily-note line.
 - **No goals in pages, locations or words.** Printed page numbers exist only in some EPUBs and in no other format.
   Locations exist in every book, but a reader does not think in locations. Words are even across formats,
   but readers don't think in words either. Locations are used to measure, and words are shown as a statistic.
@@ -60,11 +59,60 @@ Settled 2026-12-13 to 2026-12-15.
 - **No guilt.** See [Tone](#tone).
 - **The finish-by date, its end point and the dates a book was finished are stored in the book's `.orbis` file**, so
   they work for any book, with or without a Library record.
-- **Listening counts toward the goals in minutes**, and history shows reading and listening apart.
+- **Listening counts toward the reading time goals and the streaks only when the reader turns it on.** Chapters and
+  books count it always. History shows reading and listening apart.
 - **A link followed and come back from does not count the pages skipped.** See
   [Locations read](#locations-read).
 - **The per-book files are the source of truth.** Everything shown across books comes from the rollup, which is
   rebuilt from them.
+
+### Phase 13, goals and streaks simplified
+
+Settled 2026-12-19, before the first release, so no reader has goals to carry over.
+
+The settings page had 13 goals in 4 groups. Listening goals sat beside reading ones, minutes a year were a unit no
+reader uses, and a days-a-week goal was really a habit streak. Phase 13 keeps the goals a reader would set and moves
+the habit into streaks of its own.
+
+- **Tracking comes first.** Reading history tracks reading. Streaks are a report on that tracking, and goals are set
+  on it. The settings page, the view, the guide and the CHANGELOG all present it in that order.
+- **The name stays Reading history**, with "track" as its verb. The name covers the record, and it's already in the
+  commands, the view, the Library widget, the reading data and the guide. "Reading history tracking" would say the
+  same thing twice and lengthen every one of them. The word "tracking" goes where it explains something, in the
+  descriptions and the settings page's **Tracking** group.
+- **The descriptions say "Track your reading and set goals."** A streak is a report, so it isn't something a reader
+  keeps, and listening is left out now that it counts only when the reader turns it on.
+
+  | Where | Text |
+  |---|---|
+  | The settings page | Track your reading and set goals. |
+  | The switch | Track your reading and set goals. Turning it off keeps your history. |
+  | The Setup item | Enable reading history to track your reading and set goals. |
+
+- **Reading time goals are a day, a week and a month.** A day is in minutes, a week in minutes or hours and a month
+  in hours, since a goal of 1,800 minutes means nothing at a glance. Minutes a year are dropped.
+- **One chapters goal and one books goal**, each a number and a period. Chapters are a day, a week or a month.
+  Books are a week, a month or a year, since books a year is the goal most readers know.
+- **No listening goals.** One switch, **Count listening toward streaks and goals**, off by default, sets whether
+  listening counts toward the reading time goals and toward a day read. Most readers read, and listening is extra
+  flexibility. Listening goals can come back if readers ask for them.
+- **Streaks are apart from goals.** The daily streak counts the days in a row with a day read. The weekly streak
+  counts the weeks in a row with a number of days read, 5 by default. Neither needs a goal.
+- **Each goal keeps its own streak** of periods in a row met, so a reader who sets a goal can see whether they meet
+  it steadily.
+- **A hit rate beside each goal's streak**, such as *met 9 of the last 12 weeks*. A streak goes back to 0 after one
+  miss, and the hit rate still shows a reader who mostly meets the goal.
+- **Rest days protect streaks, never goals.** Rest weekdays are set on the settings page as before. A reader can also
+  mark any day as a rest day, past, today or up to a year ahead, for a day off sick or a busy day coming. A week with
+  rest days still needs its full weekly goal.
+- **Days read a week and one missed day a week are dropped.** The weekly streak and marked rest days do both jobs.
+- **No month or year streaks apart from goals.** A month or a year with some reading is almost always met. A monthly
+  time goal or a books-a-year goal has its own streak.
+- **No reminder about streaks.**
+- **The Today mode works without a goal**, since tracking comes first. It's in the cycle whenever reading history is
+  on, and shows the minutes today, e.g. `⏱ 12 min today`. See [Where it shows](#where-it-shows).
+- **Every rule is dated**, as goals are, so changing one never changes a past day's or week's result. The first day
+  of the week is the exception, since a week can't change its first day partway through history.
 
 ---
 
@@ -75,13 +123,33 @@ with the shared settings (`src/sync/shared-settings.ts`), as `recallEnabled` doe
 history describes the reader and not the device.
 
 - **It's turned on** on its own settings page, **Reading history**, or from an item in Setup.
-- **The page's groups**, below the switch and only while it's on, are **Goals** (minutes a day, a week, a month and a
-  year, days read a week, the first day of the week and the notices), **Listening goals**, **Daily streak** (one
-  missed day a week, and a switch for each rest day from the week's first day, shown once a daily goal is set) and
-  **On this device** (the idle cut-off). A goal's dropdown offers set values in minutes, shown in hours past an
-  hour. Rest days and the missed day are part of the goals entry, so each change dates a new entry, as a goal does.
-- **The same page holds the goals**, rest days, the first day of the week, the notices, the reminder and the
-  daily-note line. All of them are shared settings.
+- **The page's groups**, below the switch and only while it's on, are these. All of them but the last are shared
+  settings.
+  - **Tracking.** **Count listening toward streaks and goals** and **First day of the week**. Both shape the streaks
+    as well as the goals, so they come first.
+  - **Goals.** **Daily**, **Weekly** and **Monthly** reading time, then **Chapters** and **Books**, then **Notice
+    when a goal is met**. The chapters and books rows each draw a number and a period side by side, each with its
+    own accessible name.
+  - **Streaks.** **Weekly streak**, from **No weekly streak** to **7 days a week**, 5 by default, then a switch for
+    each rest weekday from the week's first day, and a **Mark rest days** button. It comes after Goals, as the
+    settings for a report.
+  - **Reminder and daily note**, as before.
+  - **On this device**, the idle cut-off.
+- **The goals, the weekly streak, rest weekdays and the listening switch are part of the goals entry**, so each
+  change dates a new entry. Marked rest days are kept apart, in a file per device. See
+  [Rest days marked, per device](#rest-days-marked-per-device).
+- **The choices** each row offers are these.
+
+  | Row | Choices |
+  |---|---|
+  | Daily | 5, 10, 15, 20, 30 and 45 minutes, 1 hour, 1 h 30 min and 2 hours |
+  | Weekly | 30 minutes, 1 hour, 1 h 30 min, 2, 3, 4, 5, 7, 10 and 14 hours |
+  | Monthly | 2, 5, 10, 15, 20, 30, 40 and 50 hours |
+  | Chapters | 1 to 6, 8 and 10 a day. 1 to 6, 8, 10, 12, 15, 20, 25 and 30 a week. 5, 10, 15, 20, 25, 30, 40, 50, 60, 80 and 100 a month |
+  | Books | 1 to 5 a week. 1 to 6, 8, 10 and 12 a month. 5, 10, 12, 15, 20, 25, 30, 40, 50, 75 and 100 a year |
+
+  Each row also offers **No goal**. Changing a row's period keeps its number when the new period offers it, or
+  takes the nearest one that it does.
 - **The idle cut-off is on the same page but kept on each device**, near the bottom, since most readers never change
   it. See [The idle cut-off](#the-idle-cut-off).
 - **While it's off nothing is tracked or written**, and every surface is hidden. That includes the progress modes,
@@ -144,8 +212,10 @@ A day is the device's local date when the time was counted. Time that crosses mi
 the two days. A reader who travels across time zones gets each day as the device saw it, which is what a reader
 expects to see.
 
-**A day read** is a day with at least 1 minute counted, reading and listening together. That's what the days-a-week
-goal and the streak with no goal count. The minute stops a glance at a book from counting as a day.
+**A day read** is a day with at least 1 minute of reading counted, or of reading and listening together on a day
+when `countListening` is on. That's what the daily and weekly streaks count. The minute stops a glance at a book from
+counting as a day. Statistics, such as the days read in a year in review, count reading and listening together
+either way.
 
 ### Weeks, months and years
 
@@ -317,14 +387,13 @@ is kept for showing. A book with no contents has only the end of the book.
 {
   "historyGoals": [
     {
-      "from": "2026-12-14",
-      "minutes": { "day": 30, "week": 0, "month": 0, "year": 0 },
-      "listening": { "day": 0, "week": 0, "month": 0, "year": 0 },
-      "days": { "week": 0 },
-      "chapters": { "day": 0 },
-      "books": { "week": 0, "month": 0, "year": 0 },
-      "restDays": [],
-      "missesPerWeek": 0
+      "from": "2026-12-19",
+      "minutes": { "day": 30, "week": 0, "month": 0 },
+      "chapters": { "day": 0, "week": 3, "month": 0 },
+      "books": { "week": 0, "month": 0, "year": 12 },
+      "weekStreakDays": 5,
+      "restDays": ["saturday", "sunday"],
+      "countListening": false
     }
   ],
   "historyWeekStart": "locale",
@@ -334,23 +403,30 @@ is kept for showing. A book with no contents has only the end of the book.
 }
 ```
 
-| Goal | Counts | Used from |
+| Field | Counts or keeps | Used from |
 |---|---|---|
-| `minutes` | Reading and listening together, in minutes | Phase 3 for a day, phase 7 for the rest |
-| `listening` | Listening only, in minutes | Phase 7 |
-| `days.week` | Days read in the week | Phase 7 |
-| `chapters.day` | Chapters read in the day | Phase 9 |
+| `minutes` | Reading time in minutes, with listening while `countListening` is on | Phase 3 for a day, phase 7 for the rest |
+| `chapters` | Chapters read in the period, read or listened to | Phase 9 for a day, phase 13 for the rest |
 | `books` | Books finished in the period | Phase 8 |
+| `weekStreakDays` | The days read a week that keep the weekly streak. 0 is no weekly streak | Phase 13 |
+| `restDays` | Rest weekdays by name, e.g. `["saturday", "sunday"]` | Phase 7 |
+| `countListening` | Whether listening counts toward `minutes` and a day read | Phase 13 |
 
-- **0 means no goal.** The first version uses only `minutes.day`. The rest are there so later phases add no new
+- **0 means no goal.**
+- **At most one chapters goal and one books goal are set.** The settings row writes its number to the period chosen
+  and 0 to the others. The shape stays one number per period, so a goal's path, such as `chapters.week`, names its
+  streak and its notice as before. It also leaves room for two goals of a kind at once, if readers ask, with no new
   shape.
-- **Each entry holds every goal from its date** until the next entry. Changing a goal adds an entry dated today, or
-  replaces today's.
+- **An entry with more than one set**, which only one from before phase 13 can have, shows the shortest period set in
+  its row. The next change keeps only that one.
+- **Each entry holds every goal and rule from its date** until the next entry. Changing one adds an entry dated
+  today, or replaces today's.
 - **A period is judged by the entry in force on its last day**, or today for the period still going. So lowering the
   daily goal today judges today by the new goal, and yesterday keeps the old one. Raising the weekly goal on a
-  Wednesday raises it for the whole week.
-- **Rest days are part of the entry**, so changing them doesn't change past streaks. `restDays` lists days of the
-  week by name, e.g. `["saturday", "sunday"]`. `missesPerWeek` is 0 or 1. See [Streaks](#streaks).
+  Wednesday raises it for the whole week. The weekly streak's days are judged the same way.
+- **A missing `weekStreakDays` is 5, and a missing `countListening` is false**, so an entry from before phase 13
+  reads as the defaults. Its `minutes.year`, `listening`, `days` and `missesPerWeek` are ignored, and dropped at the
+  next write. No release had them.
 - **Entries are never trimmed.** A reader changes goals a few times a year at most.
 - **`historyWeekStart`** is `locale`, `sunday`, `monday` or `saturday`.
 - **`historyGoalNotices`** turns the goal and milestone notices off for a reader who'd rather not have them.
@@ -358,6 +434,32 @@ is kept for showing. A book with no contents has only the end of the book.
 - **`historyDailyNote`** turns the daily-note line on. See [The daily-note line](#the-daily-note-line).
 
 A reading list's goal is stored with its Library collection, not here. See [Reading lists](#reading-lists).
+
+### Rest days marked, per device
+
+One file per device, `orbis-rest-days.<deviceId>.json`, in the vault-level data folder beside the rollups. Each
+device writes only its own, so syncing never conflicts.
+
+```json
+{
+  "version": 1,
+  "deviceId": "abc123xyz789",
+  "days": {
+    "2026-12-24": { "rest": true, "at": 1766534400000 },
+    "2026-12-02": { "rest": false, "at": 1766448000000 }
+  }
+}
+```
+
+- **Each date keeps this device's last change**, marked (`true`) or unmarked (`false`), with when it was made.
+- **The newest change for a date across every device wins.** So a day marked on the phone and unmarked later on the
+  laptop is unmarked, though neither device writes the other's file. A clock that is minutes wrong matters only for
+  two changes to one date minutes apart.
+- **Any date can be marked**, from the past up to a year ahead. A day with no history, such as one with reading
+  history off, can be marked too.
+- **With multi-device use off** (`multiDeviceEnabled()`), only this device's file is read, as with the rollups.
+- **It isn't derived**, unlike the rollup, so it's never rebuilt. Losing it loses only the marks.
+- **Entries are never trimmed.** A reader marks a few days a year.
 
 ### Across books, the rollup
 
@@ -423,37 +525,69 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
 
 ### Totals and goals
 
-- **A period's total** comes from the rollups, plus the open books' time not yet written. Minutes are reading plus
-  listening, across every book and device. Listening is listening alone.
+- **A period's total** comes from the rollups, plus the open books' time not yet written, across every book and
+  device. Minutes are reading, plus listening on the days `countListening` is on.
 - **The rollups are read once**, when the switch goes on or Obsidian starts, and again only when one changes in the
   vault (`src/history-hub.ts`). The time not yet written, a minute at most, comes from each open book's recorder, and
   is shown as reading until it's written.
 - **A period meets its goal** when its total reaches the goal in force on its last day.
-- **Days read in a week** are its days with at least 1 minute counted.
-- **Chapters in a day** are the chapters finished that day, across every book and device.
+- **Chapters in a period** are the chapters finished in it, across every book and device. The pages that read-aloud
+  turns count, whatever `countListening` is.
 - **Books finished in a period** are the books with a `finished` date in it. A book finished twice in a year counts
   twice.
 
 ### Streaks
 
-- **Each goal has its own streak**, the days in a row the daily goal was met, the weeks in a row for a weekly goal,
-  and so on.
-- **The period still going does not break a streak.** Until it is met, its streak is counted to the period before.
-- **With no goal set**, the reading history view shows days read in a row.
-- **A day with no daily goal in force** counts toward the daily streak if it was a day read. So setting a goal today
-  doesn't undo the days read before it.
-- **The longest streak** of each kind is shown beside the current one. It is worked out from the days, so it needs no
-  field of its own.
-- **Rest days**, for the daily goals only. A rest day that meets the goal adds to the streak. A rest day that doesn't
-  is skipped, and doesn't break it.
-- **`missesPerWeek` set to 1** lets one missed day a week pass without breaking a daily streak. The missed day adds
-  nothing.
-- **A days-a-week goal is the forgiving habit goal** on its own. Five days a week leaves two free, whichever they are.
-- **Which day is the missed one** depends on the direction. Counting back from today, the first day missed in a
-  week is the one passed over. The longest streak counts forward from the first day read, so its passed-over day is
-  the first missed in each week from that side. Either way a week passes over one day at most.
-- **A period with no goal of its kind in force** counts toward that goal's streak if it had a day read, as a day does
-  for the daily goal. So a goal set this week doesn't undo the weeks read before it.
+**The daily streak** is the days in a row with a day read, apart from any goal.
+
+- **A rest day that isn't a day read is passed over.** It neither adds nor breaks. A rest day that is a day read
+  adds.
+- **A rest day is a rest weekday** of the entry in force that day, **or a marked day**. See
+  [Rest days marked, per device](#rest-days-marked-per-device).
+- **Today doesn't break it** until today ends.
+
+**The weekly streak** is the weeks in a row with at least `weekStreakDays` days read, apart from any goal.
+
+- **A marked rest day counts as a day read** toward the number, so a week with a sick day needs one day fewer. A
+  marked day that was read counts once.
+- **Rest weekdays don't count toward it.** A reader who never reads at weekends and keeps 5 days a week means the 5
+  weekdays.
+- **A week is judged by the entry in force on its last day**, as a goal is. With `weekStreakDays` at 0 there is no
+  weekly streak.
+- **The week still going doesn't break it** until the week ends. The view shows its days so far, e.g.
+  `6 weeks · 3 of 5 days this week`.
+
+**Each goal has its own streak**, the periods in a row that met it, such as the days in a row for a daily goal or the
+weeks in a row for a weekly one.
+
+- **Only periods with the goal in force count.** A period without it ends the streak, so a goal set today starts at
+  0, and a goal stopped and set again starts over. The daily and weekly streaks already show the reading before it.
+- **For a daily goal, a rest day that misses the goal is passed over**, and one that meets it adds, as for the daily
+  streak.
+- **For a weekly, monthly or yearly goal, rest days change nothing.** A 5-hour weekly goal still needs 5 hours in a
+  week with sick days. The guide says so plainly.
+- **The period still going doesn't break it.** Until it's met, the streak is counted to the period before.
+
+**The hit rate** is beside each goal's streak, e.g. *met 9 of the last 12 weeks*.
+
+| Goal | Looks back over |
+|---|---|
+| Daily | The last 30 days |
+| Weekly | The last 12 weeks |
+| Monthly | The last 12 months |
+| Yearly | The last 5 years |
+
+- **Only periods with the goal in force count**, so a goal set a month ago shows *met 3 of 4 weeks*.
+- **The period still going isn't counted** until it ends. With no period ended yet, no hit rate shows.
+- **For a daily goal, a rest day that misses is left out**, neither met nor missed. One that meets counts as met.
+
+**Streaks and hit rates are worked out from the days and the dated entries**, never stored, so they need no field of
+their own. The longest of each streak is shown beside the current one.
+
+- **Changing a rule leaves past results alone**, because every rule is dated.
+- **Three things change past results by design.** These are marking a rest day, removing a session and marking a
+  book finished on a past date.
+- **Changing the first day of the week regroups every week**, as it always has.
 
 ### Finish by
 
@@ -550,15 +684,16 @@ June.
 
 ### Bests and milestones
 
-- **Personal bests**, shown in the reading history view, are the longest streak of each kind, the best day, week
-  and month in minutes, the most chapters in a day and the most books in a year.
+- **Personal bests**, shown in the reading history view, are the longest daily and weekly streaks, the best day,
+  week and month in minutes, the most chapters in a day and the most books in a year. The minutes count reading and
+  listening together, as statistics do.
 - **Milestones**, each shown once as a notice, are total hours (10, 50, 100, 250, 500, 1,000), words
   (100,000, 1 million, then each million) and books finished (10, 25, 50, 100). Words are shown here as a statistic,
   never as a goal.
 - **Both are worked out from the rollups**, so neither needs a field of its own. A milestone's notice follows the
   same rule as a goal's.
-- **The longest streak in the bests is days read in a row**, whatever the goals. Each goal's own longest streak is
-  beside it under Goals, so the bests don't list them again.
+- **The longest streaks in the bests are the daily and weekly streaks**, with their rest days and rules. Each goal's
+  own longest streak is beside it under Goals, so the bests don't list them again.
 - **A tie keeps the earlier best**, so a best moves only when it's beaten. A week's best counts from the first day of
   the week set, and the year in review's best week counts only the week's days in that year.
 - **Each device keeps the highest milestone of each kind it has shown**, or found reached without a notice, as
@@ -571,8 +706,8 @@ June.
   days, so one year compares with another. It's one image to a screen reader, named by the year's totals, as the last
   30 days are.
 - **A year can be chosen** from the first year with reading to this one. The choice lasts while the panel is open.
-- **The year in review lists** time, days read, the most days read in a row, books finished, chapters, words, the best
-  week and the most-read book, from the rollups' books for each day.
+- **The year in review lists** time, days read, the longest daily streak in the year, books finished, chapters,
+  words, the best week and the most-read book, from the rollups' books for each day.
 
 ### Goal notices
 
@@ -595,8 +730,9 @@ June.
   says how much is left, e.g. **18 minutes left for today's reading goal.** Once a day, on each device.
 - **Only while Obsidian is running.** A plugin can't send a reminder while Obsidian is closed, so there is no reminder
   at the set time itself.
-- **It's for the minutes a day.** The setting shows once that goal is set, and the notice says the minutes left
-  across every device. The other daily goals have no reminder.
+- **It's for the minutes a day.** The setting shows once that goal is set, and the notice shows the minutes left
+  across every device, with listening only while `countListening` is on. The other daily goals have no reminder,
+  and streaks have none.
 - **A time every half hour from 6:00 to 23:30**, from a list, written as the language writes a time.
 - **"Opens" is the first time the totals are read**, since the minutes left aren't known before. "Comes back to the
   front" is the window's `focus`, or the document becoming visible again, which is how a phone app comes back. Not
@@ -650,15 +786,22 @@ Reading is not a chore, and a goal missed is not a failure.
 - **Notices only mark something done**, a goal or a milestone. The one exception, the reminder, is off by default.
 - **Every notice can be turned off**, and the ✓ in the readout says the same thing quietly.
 - **Nothing counts down**, flashes or asks the reader to come back.
+- **Rest days are the reader's to take**, ahead of time or after, with no limit and no reason asked.
 
 ---
 
 ## Where it shows
 
 1. **The progress indicator.** Two new modes, added after the page stops so existing indexes keep their places
-   (`LOC_MODE_MAP` in `src/reader/stats-math.ts`, `ProgressMode` in `src/settings.ts`). Each is in the cycle only
-   while the switch is on and its goal is set.
+   (`LOC_MODE_MAP` in `src/reader/stats-math.ts`, `ProgressMode` in `src/settings.ts`). Today is in the cycle while
+   the switch is on, from phase 13 with or without a goal. Finish by is in it while the switch is on and the book has
+   its goal.
    - **Today**, e.g. `⏱ 12 of 30 min today`.
+     - With no daily or weekly goal, the minutes today alone, e.g. `⏱ 12 min today`. No streak, since the chip is
+       short on purpose. The streaks are in the view.
+     - Listening counts only while `countListening` is on, with a goal or without, so the number doesn't change
+       when a goal is set. A reader who only listened today, with it off, sees `⏱ 0 min today`.
+     - The text a screen reader announces has a version without a goal too.
      - Once met, `⏱ 34 of 30 min today ✓`.
      - Within 15 minutes of the goal, with the pace known, the time to the end of the chapter takes the place of
        "today", e.g. `⏱ 22 of 30 min · 📑 ~6m`. A goal that lands near the end of a chapter gives a natural place to
@@ -683,14 +826,21 @@ Reading is not a chore, and a goal missed is not a failure.
    - The dates the book was finished.
 3. **The reading history view**, which needs no Library. **Open reading history** opens it in a tab, which can be
    moved to a sidebar.
+   - Its parts come in this order, tracking first, then streaks as its report, then goals.
    - Today's reading and listening.
-   - Each goal set, with its period's total against it, ✓ once met, its streak and its longest streak. With no goal
-     set, the days read in a row.
-   - Minutes for each of the last 30 days, reading and listening apart.
+   - The daily and weekly streaks with their longest, e.g. `Streak 14 days · 6 weeks · 3 of 5 days this week`, and a
+     **Mark rest days** button.
+   - Each goal set, with its period's total against it, ✓ once met, its streak, its longest streak and its hit rate.
+   - Minutes for each of the last 30 days, reading and listening apart, with rest days shown as rest days. The
+     image's name counts them, e.g. *2 rest days*.
    - Books read recently, with their time and finish-by state. Selecting one opens it.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
-   - A year calendar, a square a day shaded by minutes, for this year or any earlier one.
+   - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with rest days shown,
+     those ahead of today too. Selecting a day opens **Mark rest days** with that date. That's for pointer users. The
+     button is the keyboard route, since the calendar is one image to a screen reader, and a square is too small to
+     be a good target. The click on the squares carries `lint:keyboard`'s opt-out comment with that reason. The last
+     30 days aren't selectable.
    - A year in review for any year, with its time, days read, books finished, chapters, words, the longest streak,
      the best week and the most-read book.
 4. **The Library widget**, for people who use both. A widget kind, **Reading history**, showing the same panel as the
@@ -700,10 +850,21 @@ Reading is not a chore, and a goal missed is not a failure.
 
 ### Setting goals
 
-- **Goals in minutes, days, chapters and books**, and rest days, on the Reading history settings page.
+- **Goals in time, chapters and books**, the weekly streak, rest weekdays and the listening switch, on the Reading
+  history settings page.
 - **A finish-by date** from the `.orbis` view, or the command **Set a finish-by date for this book**. It opens a date
   field and an end point chosen from the contents, with **Clear** beside them.
 - **A reading list's date** on the collection's settings.
+
+### Marking rest days
+
+- **Mark today as a rest day**, a command, marks today in one step, and a notice is displayed. It's offered only
+  while today isn't marked.
+- **Mark rest days**, a command and a button in the view and on the settings page, opens a dialog with a first and a
+  last date, both today at first. **Mark** marks each day from the first to the last, and **Unmark** takes their
+  marks off. Below, it lists the days marked from 30 days ago to a year ahead, each with a button to unmark it.
+- **A notice is displayed after each change**, e.g. **3 days marked as rest days.**
+- **Both follow the switch**, as the other commands do.
 
 ---
 
@@ -742,6 +903,20 @@ its own guide, test plan and CHANGELOG changes.
 10. **Bests and the year.** Personal bests, milestones, the year calendar and the year in review.
 11. **The reminder and the daily-note line.**
 12. **Reading lists**, with the Library on.
+13. **Goals and streaks simplified**, before the first release. See
+    [Phase 13, goals and streaks simplified](#phase-13-goals-and-streaks-simplified). Each step is its own commit.
+    - This document's changes, reviewed before any code.
+    - The goals entry's new shape, the daily and weekly streaks, each goal's streak with rest days, hit rates and
+      marked rest days with their file, in the pure modules with unit tests.
+    - The settings page.
+    - The view, the Library widget, the commands and the **Mark rest days** dialog.
+    - The guide, the test plan, the CHANGELOG and the e2e tests, in the tracking-first order.
+      - The guide's overview opens with tracking, then streaks and goals. Streaks become their own section, after
+        What counts as reading and before Goals.
+      - The CHANGELOG's reading history entry lists tracking, streaks and goals in that order.
+      - The settings reference's Today mode row and the guide's Today section cover the mode without a goal.
+      - The three descriptions in the table under
+        [Phase 13, goals and streaks simplified](#phase-13-goals-and-streaks-simplified).
 
 ### Code
 
@@ -750,10 +925,12 @@ its own guide, test plan and CHANGELOG changes.
   finish-by numbers and when a notice is due.
 - `src/history-recorder.ts`. Pure too, for one open book's counting. Turns ticks, input, the pane's state and the
   pages shown into sessions, with every call told the time, so a test can run a day in a few lines.
-- `src/history-store.ts`. Reads and writes the per-book files and the rollup, and rebuilds the rollup.
+- `src/history-store.ts`. Reads and writes the per-book files and the rollup, rebuilds the rollup, and reads and
+  writes this device's marked rest days.
 - `src/reader/ReadingHistory.ts`. The reader's collaborator. Holds the timer and the input listeners, feeds the
   recorder from the relocate handler, beside `recordWpmSample`, and writes what it hands back.
-- `src/settings-history.ts`. The settings page, modeled on `src/settings-recall.ts`.
+- `src/settings-history.ts`. The settings page, modeled on `src/settings-recall.ts`. The chapters and books rows
+  draw their two dropdowns themselves (`SettingDefinitionRender`), since a row's `control` is one control.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
@@ -772,8 +949,10 @@ its own guide, test plan and CHANGELOG changes.
 - `src/collection-goal.ts`. The collection dialog's **Reading goal** tab.
 - `src/finished-books.ts`. Pure. Marks a book finished and takes a date out, and finds the books finished on each day
   and the ones finished in a year.
-- `src/history-periods.ts`. Pure, with weeks, months and years, a goal's total and whether it was met, the streak of
-  each goal with rest days and the missed day, and when each goal's notice is due.
+- `src/history-periods.ts`. Pure, with weeks, months and years, a goal's total and whether it was met, the daily and
+  weekly streaks, each goal's streak and hit rate with rest days, and when each goal's notice is due.
+- `src/rest-days.ts`. Pure. Merges every device's marked rest days and decides whether a day is a rest day.
+- `src/RestDaysModal.ts`. The **Mark rest days** dialog.
 - `src/history-format.ts`. How a time and a date are written, for the panel, the reading data and the notices.
 - `src/history-panel.ts`. The panel, shared by the history view and the Library widget, which each redraw it only when
   what it shows has changed (`livePanel`).
@@ -801,8 +980,12 @@ its own guide, test plan and CHANGELOG changes.
   - Rollups merge across devices, rebuild from the per-book files and leave out removed sessions.
   - A goal changed today judges today by the new value and yesterday by the old.
   - Weeks follow the first day set, and months and years the calendar.
-  - Streaks, with and without a goal, with the period still going not yet met, with rest days and a missed day, and
-    the longest streak.
+  - The daily and weekly streaks and each goal's streak and hit rate, with the period still going, rest weekdays,
+    marked rest days and a goal stopped and set again, and the longest of each.
+  - Marked rest days merge across devices, with the newest change for a date winning.
+  - A goals entry from before phase 13 reads as the defaults.
+  - Listening counts toward the minutes and a day read only while `countListening` is on.
+  - The Today mode shows the minutes today with no goal, and is in the cycle whenever the switch is on.
   - Finish-by minutes a day, on track and behind, to an end point and to the end of the book, and nothing shown before
     the pace is known.
   - A notice is due once per goal per period, and only on the crossing device. The reminder is due once a day, after
@@ -815,12 +998,19 @@ its own guide, test plan and CHANGELOG changes.
     each once, with time counted. The rollup agrees.
   - Removing a session takes its time out of the history view.
   - With the Library off, the history view and the Today mode work.
+  - Marking yesterday as a rest day keeps the daily streak, and the view shows the rest day.
 - **On devices.** Read for a few minutes on a phone and on a desktop. Today shows the sum. A phone left alone stops
   counting. Read-aloud adds listening minutes, with the screen locked too.
 
 ---
 
 ## Open questions
+
+- **A goal stopped and set again starts its streak over.** Passing over the periods without it would keep a streak
+  that the reader chose to stop. Worth checking once readers use it.
+- **The chapters choices for a week and a month** are guesses, sized from a chapter of 3,000 to 5,000 words and 30
+  minutes a day, then about doubled. Books with short chapters, and contents that list sections, count more. A list
+  that's too short stops a reader from setting the goal they want, so the top ends err high.
 
 - **The default cut-off.** 2 minutes is a guess between EzReader's 30 seconds, which loses slow pages, and counting a
   phone left alone. Worth checking after some real use.

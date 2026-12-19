@@ -291,9 +291,9 @@ each is in and its definitions, and review them as cards. What is still undecide
 
 ### 8.19 Reading history
 
-See [Reading history](reading-history.md). When and how much a reader reads, with goals in time, days, chapters and
-books, and a date to finish a book or a reading list by. What is still undecided is in its
-[Open questions](reading-history.md#open-questions).
+See [Reading history](reading-history.md). When and how much a reader reads, with goals in time, chapters and books,
+streaks of days and weeks read, and a date by which to finish a book or a reading list. What is still undecided is
+in its [Open questions](reading-history.md#open-questions).
 
 **First version**
 
@@ -324,6 +324,9 @@ books, and a date to finish a book or a reading list by. What is still undecided
       book's line in the daily note, with unit tests and two e2e tests
 - [x] **Reading lists** (2026-12-17). A collection's reading goal with its first day and date, counted from the title
       notes, in the view, the Library widget and the collection's widget, with its notice, unit tests and an e2e test
+- [ ] **Goals and streaks simplified**, before the first release. Reading time a day, a week and a month, one chapters
+      goal and one books goal, daily and weekly streaks apart from goals, hit rates, rest days marked ahead or after,
+      **Count listening toward streaks and goals** and the Today mode without a goal. The design is in review
 
 ---
 
