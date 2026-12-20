@@ -6,10 +6,11 @@ import {
   finishSummary,
   historyOrbisOf,
   onTrack,
+  recentDays,
   recentMinPerDay,
   sameHistoryOrbis,
 } from '../finish-by';
-import { finishFrom, secOnFrom } from '../finish-by-book';
+import { bookDaysFrom, finishFrom } from '../finish-by-book';
 import {
   formatLocLabel,
   LOC_MODE_MAP,
@@ -46,14 +47,21 @@ describe('finish-by fields in the .orbis file', () => {
   });
 
   it('starts a goal again when it is set, and takes every field out when cleared', () => {
-    expect(finishGoalPatch('2027-01-31', null)).toEqual({
+    expect(finishGoalPatch('2027-01-31', null, '2026-12-20')).toEqual({
       finishBy: '2027-01-31',
       finishAt: undefined,
       finishReached: undefined,
+      finishSet: '2026-12-20',
     });
     const at = { href: 'a.xhtml', label: 'A' };
-    expect(finishGoalPatch('2027-01-31', at).finishAt).toEqual(at);
-    expect(finishGoalPatch(null, at)).toEqual({ finishBy: undefined, finishAt: undefined, finishReached: undefined });
+    expect(finishGoalPatch('2027-01-31', at, '2026-12-20').finishAt).toEqual(at);
+    expect(finishGoalPatch(null, at, '2026-12-20')).toEqual({
+      finishBy: undefined,
+      finishAt: undefined,
+      finishReached: undefined,
+      finishSet: undefined,
+    });
+    expect(historyOrbisOf({ finishBy: '2027-01-31', finishSet: '2026-12-20' }).finishSet).toBe('2026-12-20');
   });
 
   it('compares the removed sessions in any order', () => {
@@ -110,6 +118,29 @@ describe('finish-by minutes a day', () => {
     expect(onTrack(state(9.9))).toBe(false);
     expect(onTrack(finishState({ goal, today: '2026-12-16', wordsLeft: 10_000, wpm: 0, recentMin: 30 }))).toBeNull();
   });
+
+  it('averages only the days since the goal was saved, up to 7', () => {
+    const secs: Record<string, number> = { '2026-12-16': 8 * 60, '2026-12-14': 50 * 60 };
+    const secOn = (d: string) => secs[d] ?? 0;
+    // Saved today: today alone, so 8 minutes read today against a goal that needs 4 is on track.
+    expect(recentDays('2026-12-16', '2026-12-16')).toBe(1);
+    expect(recentMinPerDay(secOn, '2026-12-16', '2026-12-16')).toBe(8);
+    // Saved 3 days ago: 58 minutes over 3 days. Saved long ago, or never: the last 7.
+    expect(recentMinPerDay(secOn, '2026-12-16', '2026-12-14')).toBeCloseTo(58 / 3);
+    expect(recentDays('2026-12-16', '2026-11-01')).toBe(7);
+    expect(recentDays('2026-12-16', null)).toBe(7);
+  });
+
+  it('names the days the average covers in the reading data', () => {
+    const state = (recentDays: number) =>
+      finishState({ goal, today: '2026-12-16', wordsLeft: 10_000, wpm: 200, recentMin: 8, recentDays });
+    const note = (recentDays: number) => {
+      const s = state(recentDays);
+      return s ? finishSummary(s, { endLabel: null, wordsLeft: 10_000, samples: { n: 8, min: 8 } }, (d) => d).note : '';
+    };
+    expect(note(1)).toContain('8 min today');
+    expect(note(3)).toContain('8 min a day over the last 3 days');
+  });
 });
 
 describe('the Finish by mode', () => {
@@ -122,7 +153,15 @@ describe('the Finish by mode', () => {
     wordsRemainingBook: 0,
     wordsRemainingChapter: 0,
   };
-  const pace = { kind: 'pace', finishBy: '', wordsLeft: 1, minPerDay: 18, daysLeft: 3, recentMin: null } as const;
+  const pace = {
+    kind: 'pace',
+    finishBy: '',
+    wordsLeft: 1,
+    minPerDay: 18,
+    daysLeft: 3,
+    recentMin: null,
+    recentDays: 7,
+  } as const;
 
   it('shows the minutes a day to the date, and each other state', () => {
     const label = (state: NonNullable<LocLabelState['finish']>['state']) =>
@@ -212,13 +251,22 @@ describe('a closed book’s goal', () => {
   ];
 
   it('adds up every device’s time on a day, less the sessions removed', () => {
-    expect(secOnFrom(files, new Set())('2026-12-15')).toBe(960);
-    expect(secOnFrom(files, new Set([sessionKey('dev2', 2)]))('2026-12-15')).toBe(660);
-    expect(secOnFrom(files, new Set())('2026-12-16')).toBe(0);
+    const all = bookDaysFrom(files, new Set());
+    expect(all.secOn('2026-12-15')).toBe(960);
+    expect(bookDaysFrom(files, new Set([sessionKey('dev2', 2)])).secOn('2026-12-15')).toBe(660);
+    expect(all.secOn('2026-12-16')).toBe(0);
+    expect(all.firstRead).toBe('2026-12-15');
   });
 
   it('shows only the date while the words left are not known', () => {
-    const src = { toc: [], wpmSamples: [250, 250, 250, 250, 250], locsCache: null, latestCfi: null, secOn: () => 0 };
+    const src = {
+      toc: [],
+      wpmSamples: [250, 250, 250, 250, 250],
+      locsCache: null,
+      latestCfi: null,
+      secOn: () => 0,
+      firstRead: null,
+    };
     const { state, wordsLeft } = finishFrom({ finishBy: '2027-01-31' }, '2026-12-20', src);
     expect(wordsLeft).toBeNull();
     expect(state?.kind).toBe('gathering');
@@ -241,7 +289,14 @@ describe('where a goal stands, in the reading data', () => {
   });
 
   it('says the minutes a day with on track or behind, and the last 7 days under it', () => {
-    const pace = { kind: 'pace', finishBy: '2027-01-31', wordsLeft: 1, minPerDay: 18, daysLeft: 3 } as const;
+    const pace = {
+      kind: 'pace',
+      finishBy: '2027-01-31',
+      wordsLeft: 1,
+      minPerDay: 18,
+      daysLeft: 3,
+      recentDays: 7,
+    } as const;
     expect(summary({ ...pace, recentMin: 22.4 }, { wordsLeft: null })).toEqual({
       value: 'on 2027-01-31 · 18 min a day · On track',
       note: '22 min a day over the last 7 days',

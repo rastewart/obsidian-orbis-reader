@@ -271,7 +271,7 @@ It opens in a tab. You can move the tab to a sidebar.
 | **Today** | **Read today**, then your **Reading** and **Listening** today. **Read today** counts listening only while **Count listening time** is on |
 | **Streaks** | **Daily streak** and **Weekly streak**, each with the longest. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
 | **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
-| **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, as the progress indicator's **Finish by** mode does, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. See [Finish a book by a date](#finish-a-book-by-a-date) |
+| **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, as the progress indicator's **Finish by** mode does, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. Select **Change** to change its date or end point, or to clear it. See [Finish a book by a date](#finish-a-book-by-a-date) |
 | **Last 30 days** | A bar for each day, with reading and listening apart and a line at the daily goal if one is set. A rest day's bar stands on a faint column. Below it, **Days read** and **Total time** |
 | **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. Select a book to open it |
 | **Finished this year** | The books that you marked as finished this year, the latest first, each with its date. Select a book to open it |
@@ -321,7 +321,7 @@ You can also set a date from the book's reading data. Select **Set a date** on i
 
 **End point** is **End of the book** at first. Most books end with an index, notes or other back matter that you may not read. Select the last chapter to leave them out, so that the minutes a day are not too high. You can also select an earlier chapter if you mean to read only part of the book.
 
-To change the date or the end point, do the same steps. To remove the goal, open the dialog and select **Clear**.
+To change the date or the end point, do the same steps. Or select **Change** beside the book in the reading history view's **Finish by** section. To remove the goal, open the dialog and select **Clear**.
 
 The finish-by date is stored with the book, so it is shared with your other devices. Each book can have one finish-by date.
 
@@ -343,6 +343,12 @@ Your reading speed for each book takes a few minutes of reading to learn, 8 page
 The year shows only when the date is not this year.
 
 To remove **Finish by** from the cycle, uncheck **🏁 Finish by** in **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
+
+### On track or behind
+
+The reading data and the reading history view show **On track** or **Behind** beside the minutes a day. It compares the minutes a day that the goal needs with your average on the book, days without reading included.
+
+The average starts on the day that you set or change the date. On that day it counts only that day's reading. After a week it covers the last 7 days. So a goal set today is on track once you read its minutes today.
 
 ### Reaching the end point
 
@@ -430,7 +436,7 @@ While Reading streaks and goals is on, a book's reading data shows two rows at t
 
 | Row | What it shows |
 |---|---|
-| **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
+| **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book since you set the date, over the last 7 days at most. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
 | **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
 
 **Reading sessions** shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.

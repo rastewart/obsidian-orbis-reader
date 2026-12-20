@@ -4,6 +4,7 @@
 // when the totals move, and only when what it shows would change. See docs/design/reading-history.md.
 
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
+import { openFinishByFor } from './FinishByModal';
 import type { HistoryHub } from './history-hub';
 import { readingListSums } from './history-lists';
 import { livePanel } from './history-panel';
@@ -58,6 +59,7 @@ export class HistoryView extends ItemView {
       },
       openBook: (path: string) => void openHistoryBook(this.app, path),
       lists: () => readingListSums(this.app, plugin.settings),
+      changeFinishBy: (path: string) => void openFinishByFor(this.app, plugin.history, path),
       markRestDays: (date?: string) => openRestDays(this.app, plugin.history, date),
     });
     this.register(plugin.history.onChange(() => this.refresh()));

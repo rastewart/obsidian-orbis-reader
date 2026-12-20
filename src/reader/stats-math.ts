@@ -614,7 +614,15 @@ function historyWidest(enabledRealIds: readonly ProgressMode[], book: WidestLabe
   }
   if (enabledRealIds.includes('finish') && book.finishDate) {
     const date = book.finishDate;
-    const pace = { kind: 'pace', finishBy: '', wordsLeft: 1, minPerDay: 999, daysLeft: 1, recentMin: null } as const;
+    const pace = {
+      kind: 'pace',
+      finishBy: '',
+      wordsLeft: 1,
+      minPerDay: 999,
+      daysLeft: 1,
+      recentMin: null,
+      recentDays: 7,
+    } as const;
     const gathering = { kind: 'gathering', finishBy: '', wordsLeft: 1 } as const;
     for (const finish of [pace, gathering])
       out.push(formatLocLabel(LOC_MODE_MAP.indexOf('finish'), { ...state, finish: { state: finish, date } }));

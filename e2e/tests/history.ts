@@ -635,6 +635,26 @@ async function fillFinishBy(days: number): Promise<string | null> {
   return date;
 }
 
+/**
+ * Selects **Change** beside a book in the reading history view's Finish by section, and answers the date the dialog
+ * opens with, or null when there was no button or no dialog.
+ */
+async function changeInView(bookPath: string): Promise<string | null> {
+  const panel = [...document.querySelectorAll<HTMLElement>('.orbis-history-panel')].find(
+    (p) => !p.closest('.orbis-data-view')
+  );
+  const button = panel?.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(`finish-change:${bookPath}`)}"]`);
+  if (!button) return null;
+  button.click();
+  const started = Date.now();
+  while (Date.now() - started < 5000) {
+    const input = document.querySelector<HTMLInputElement>('.modal input[type="date"]');
+    if (input) return input.value;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return null;
+}
+
 /** The reading data's text, once it shows `want`, or what it shows when the time is up. */
 async function readingDataText(want: string, timeoutMs: number): Promise<string> {
   const started = Date.now();
@@ -1760,6 +1780,17 @@ export const historyTests: E2eTest[] = [
           /Finish byannotation-workhorse(\d+ min a day to |Finish by )/.test(text),
           `no book in the Finish by section: ${text}`
         );
+        // Change beside the book opens the dialog at its date. A new date saved records today as the day it was set.
+        const set = await page.run(saveFinishBy, BOOK, 10);
+        expect((await page.run(changeInView, BOOK)) === set, 'Change did not open the dialog at the book’s date');
+        const moved = await page.run(fillFinishBy, 20);
+        const today = await page.run(todayKey);
+        const saved = (await page.run(jsonWhen, ORBIS, `j.finishBy === ${JSON.stringify(moved)}`, 5000)) as {
+          finishBy?: string;
+          finishSet?: string;
+        } | null;
+        expect(saved?.finishSet === today, `the goal was set on ${saved?.finishSet}, not today`);
+
         await page.run(saveFinishBy, BOOK, null);
         let after = text;
         for (let i = 0; i < 20 && after.includes('annotation-workhorse'); i++) {

@@ -4,7 +4,14 @@
 // it, so they agree with each other and with the progress indicator. See docs/design/reading-history.md, Finish by.
 
 import { type App, TFile } from 'obsidian';
-import { type FinishState, finishState, type HistoryOrbis, historyOrbisOf, recentMinPerDay } from './finish-by';
+import {
+  type FinishState,
+  finishState,
+  type HistoryOrbis,
+  historyOrbisOf,
+  recentDays,
+  recentMinPerDay,
+} from './finish-by';
 import { readBookHistories } from './history-store';
 import { readProgressJson } from './orbis-io';
 import {
@@ -30,6 +37,8 @@ export interface FinishSource {
   latestCfi: string | null;
   /** The book's seconds on a date, reading and listening together, on every device. */
   secOn: (date: string) => number;
+  /** The first day the book was read on any device, for a goal with no date saved. Null with none. */
+  firstRead: string | null;
 }
 
 /** The contents as the flattening reads them: an entry with no href matches nothing. */
@@ -65,25 +74,37 @@ function wordsLeft(src: FinishSource, goal: HistoryOrbis): number | null {
   });
 }
 
-/** Where a goal stands today, with the words left, or null for the words where they aren't known. */
+/**
+ * Where a goal stands today, with the words left, or null for the words where they aren't known. On track is judged
+ * over the days since the goal was saved, up to 7, or since the book's first session for a goal saved before that
+ * date was kept.
+ */
 export function finishFrom(
   goal: HistoryOrbis,
   today: string,
   src: FinishSource
 ): { state: FinishState | null; wordsLeft: number | null } {
   const left = goal.finishBy ? wordsLeft(src, goal) : null;
+  const since = goal.finishSet ?? src.firstRead;
   const state = finishState({
     goal,
     today,
     wordsLeft: left ?? 0,
     wpm: left === null ? 0 : trimmedMeanWpm(src.wpmSamples, WPM_MIN_SAMPLES),
-    recentMin: recentMinPerDay(src.secOn, today),
+    recentMin: recentMinPerDay(src.secOn, today, since),
+    recentDays: recentDays(today, since),
   });
   return { state, wordsLeft: left };
 }
 
-/** The book's seconds on each date from every device's history of it, less the sessions removed. */
-export function secOnFrom(files: readonly HistoryFile[], removed: ReadonlySet<string>): (date: string) => number {
+/**
+ * The book's seconds on each date from every device's history of it, less the sessions removed, and the first date
+ * with any.
+ */
+export function bookDaysFrom(
+  files: readonly HistoryFile[],
+  removed: ReadonlySet<string>
+): Pick<FinishSource, 'secOn' | 'firstRead'> {
   const secOn = new Map<string, number>();
   for (const file of files) {
     for (const [date, day] of Object.entries(file.days)) {
@@ -93,7 +114,7 @@ export function secOnFrom(files: readonly HistoryFile[], removed: ReadonlySet<st
       }
     }
   }
-  return (date) => secOn.get(date) ?? 0;
+  return { secOn: (date) => secOn.get(date) ?? 0, firstRead: [...secOn.keys()].sort()[0] ?? null };
 }
 
 const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -114,7 +135,7 @@ async function readFinishState(app: App, bookFile: TFile, today: string): Promis
     wpmSamples: listOf(stats?.wpmSamples).filter((n): n is number => typeof n === 'number'),
     locsCache,
     latestCfi: devices[0]?.location ?? null,
-    secOn: secOnFrom(files, new Set(goal.historyRemoved ?? [])),
+    ...bookDaysFrom(files, new Set(goal.historyRemoved ?? [])),
   }).state;
 }
 

@@ -23,6 +23,11 @@ export interface HistoryOrbis {
   finishAt?: FinishAt;
   /** The date the end point was reached, while this goal stands. */
   finishReached?: string;
+  /**
+   * The date the goal was last saved, from which on track is judged. Missing on a goal saved before it was kept, which
+   * is judged from the book's first session instead.
+   */
+  finishSet?: string;
   /** Sessions the reader removed, as `deviceId@start`. */
   historyRemoved?: string[];
   /** The dates the book was finished, one for each time through, oldest first. */
@@ -33,23 +38,31 @@ const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** The goal's date fields, each `YYYY-MM-DD`. */
+const DATE_FIELDS = ['finishBy', 'finishReached', 'finishSet'] as const;
+
+/** The strings in a list that pass `keep`, each once, or undefined for none. */
+function listOf(raw: unknown, keep: (s: string) => boolean): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const kept = raw.filter((v): v is string => typeof v === 'string' && keep(v));
+  return kept.length ? [...new Set(kept)] : undefined;
+}
+
 /** Reading history's fields from a parsed `.orbis`. Anything of the wrong shape is left out. */
 export function historyOrbisOf(raw: Record<string, unknown>): HistoryOrbis {
   const out: HistoryOrbis = {};
-  if (typeof raw.finishBy === 'string' && DATE_KEY.test(raw.finishBy)) out.finishBy = raw.finishBy;
+  for (const key of DATE_FIELDS) {
+    const value = raw[key];
+    if (typeof value === 'string' && DATE_KEY.test(value)) out[key] = value;
+  }
   const at = raw.finishAt;
   if (isObject(at) && typeof at.href === 'string' && at.href) {
     out.finishAt = { href: at.href, label: typeof at.label === 'string' ? at.label : '' };
   }
-  if (typeof raw.finishReached === 'string' && DATE_KEY.test(raw.finishReached)) out.finishReached = raw.finishReached;
-  if (Array.isArray(raw.historyRemoved)) {
-    const keys = raw.historyRemoved.filter((k): k is string => typeof k === 'string' && k.includes('@'));
-    if (keys.length) out.historyRemoved = [...new Set(keys)];
-  }
-  if (Array.isArray(raw.finished)) {
-    const dates = raw.finished.filter((d): d is string => typeof d === 'string' && DATE_KEY.test(d));
-    if (dates.length) out.finished = [...new Set(dates)].sort();
-  }
+  const removed = listOf(raw.historyRemoved, (k) => k.includes('@'));
+  if (removed) out.historyRemoved = removed;
+  const finished = listOf(raw.finished, (d) => DATE_KEY.test(d));
+  if (finished) out.finished = finished.sort();
   return out;
 }
 
@@ -60,6 +73,7 @@ export function sameHistoryOrbis(a: HistoryOrbis, b: HistoryOrbis): boolean {
       o.finishBy ?? '',
       o.finishAt?.href ?? '',
       o.finishReached ?? '',
+      o.finishSet ?? '',
       [...(o.historyRemoved ?? [])].sort(),
       o.finished ?? [],
     ]);
@@ -67,14 +81,19 @@ export function sameHistoryOrbis(a: HistoryOrbis, b: HistoryOrbis): boolean {
 }
 
 /**
- * The patch that sets a goal, or clears it with a null date. A new date or end point starts the goal again, so a
- * goal reached before no longer counts as reached.
+ * The patch that sets a goal on `today`, or clears it with a null date. Saving starts the goal again, so a goal
+ * reached before no longer counts as reached, and on track is judged from `today`.
  */
-export function finishGoalPatch(finishBy: string | null, finishAt: FinishAt | null): Record<string, unknown> {
+export function finishGoalPatch(
+  finishBy: string | null,
+  finishAt: FinishAt | null,
+  today: string
+): Record<string, unknown> {
   return {
     finishBy: finishBy ?? undefined,
     finishAt: finishBy ? (finishAt ?? undefined) : undefined,
     finishReached: undefined,
+    finishSet: finishBy ? today : undefined,
   };
 }
 
@@ -93,7 +112,7 @@ export type FinishState =
   | { kind: 'past'; finishBy: string; wordsLeft: number }
   /** No pace yet, so no minutes a day. */
   | { kind: 'gathering'; finishBy: string; wordsLeft: number }
-  /** The minutes a day it needs, and the average of the last 7 days to compare, when known. */
+  /** The minutes a day it needs, and the recent average to compare, when known, with the days it covers. */
   | {
       kind: 'pace';
       finishBy: string;
@@ -101,6 +120,7 @@ export type FinishState =
       minPerDay: number;
       daysLeft: number;
       recentMin: number | null;
+      recentDays: number;
     };
 
 /** What `finishState` works from. */
@@ -111,8 +131,10 @@ interface FinishInput {
   wordsLeft: number;
   /** The effective words a minute on this book, 0 until the pace is known. */
   wpm: number;
-  /** The average minutes a day on this book over the last 7 days, or null where it isn't known. */
+  /** The average minutes a day on this book over `recentDays`, or null where it isn't known. */
   recentMin?: number | null;
+  /** The days the average covers, from `recentDays`. 7 when not given. */
+  recentDays?: number;
 }
 
 /**
@@ -128,26 +150,38 @@ export function finishState(i: FinishInput): FinishState | null {
   if (daysLeft < 1) return { kind: 'past', finishBy, wordsLeft };
   if (!i.wpm) return { kind: 'gathering', finishBy, wordsLeft };
   const minPerDay = wordsLeft > 0 ? Math.max(1, Math.ceil(wordsLeft / i.wpm / daysLeft)) : 0;
-  return { kind: 'pace', finishBy, wordsLeft, minPerDay, daysLeft, recentMin: i.recentMin ?? null };
+  const recentDays = i.recentDays ?? RECENT_DAYS;
+  return { kind: 'pace', finishBy, wordsLeft, minPerDay, daysLeft, recentMin: i.recentMin ?? null, recentDays };
 }
 
-/** On track: the last 7 days' average is at or above what the goal needs. Null while either isn't known. */
+/** On track: the recent average is at or above what the goal needs. Null while either isn't known. */
 export function onTrack(state: FinishState | null): boolean | null {
   if (state?.kind !== 'pace' || state.recentMin === null) return null;
   return state.recentMin >= state.minPerDay;
 }
 
-/** How many days the recent average covers. */
+/** How many days the recent average covers at most. */
 const RECENT_DAYS = 7;
 
 /**
- * The average minutes a day on a book over the last 7 days, today included, days without reading included. `secOn`
+ * The days the recent average covers: the last 7, today included, or only those since `since` when that is fewer.
+ * `since` is the day the goal was saved, so the days before it don't count against it. See docs/design/reading-
+ * history.md, Finish by.
+ */
+export function recentDays(today: string, since: string | null | undefined): number {
+  if (!since) return RECENT_DAYS;
+  return Math.min(RECENT_DAYS, Math.max(1, daysBetween(since, today) + 1));
+}
+
+/**
+ * The average minutes a day on a book over `recentDays`, today included, days without reading included. `secOn`
  * gives the book's seconds on a date, reading and listening together.
  */
-export function recentMinPerDay(secOn: (date: string) => number, today: string): number {
+export function recentMinPerDay(secOn: (date: string) => number, today: string, since?: string | null): number {
+  const days = recentDays(today, since);
   let sec = 0;
-  for (let i = 0; i < RECENT_DAYS; i++) sec += secOn(shiftDate(today, -i));
-  return sec / 60 / RECENT_DAYS;
+  for (let i = 0; i < days; i++) sec += secOn(shiftDate(today, -i));
+  return sec / 60 / days;
 }
 
 /** A date as the goal shows it: `Jan 31`, with the year when it isn't this year. */
@@ -206,7 +240,12 @@ export function finishSummary(
     notes.push(t('history_section.n_words_left', { n: formatWordCount(detail.wordsLeft) }));
   }
   if (state.kind === 'pace' && onTrack(state) !== null) {
-    notes.push(t('history_section.recent_avg', { n: String(Math.round(state.recentMin ?? 0)) }));
+    const n = String(Math.round(state.recentMin ?? 0));
+    notes.push(
+      state.recentDays === 1
+        ? t('history_section.recent_today', { n })
+        : t('history_section.recent_avg', { n, days: String(state.recentDays) })
+    );
   }
   return { value, note: notes.join(' · ') };
 }

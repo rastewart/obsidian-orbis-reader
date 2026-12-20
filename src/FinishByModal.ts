@@ -5,12 +5,16 @@
 // `openFinishBy` is here, with the dialog, and not in `history-setup.ts`, so the book's ⋯ menu (`book-menu.ts`) can
 // open it without importing the reading history view into the reader.
 
-import { type App, Setting, type TFile } from 'obsidian';
+import { type App, Setting, TFile } from 'obsidian';
 import { actionButton, actionRow } from './controls';
 import { type FinishAt, finishGoalPatch, type HistoryOrbis } from './finish-by';
+import { flatToc } from './finish-by-book';
 import type { HistoryHub } from './history-hub';
 import { t } from './i18n';
 import { OrbisModal } from './OrbisModal';
+import { readProgressJson } from './orbis-io';
+import { progressFilePath, type TocEntry } from './progress';
+import { localDate } from './reading-history';
 
 /** A contents entry the goal can run to the end of. */
 export interface EndPointChoice {
@@ -106,6 +110,23 @@ export async function openFinishBy(
 ): Promise<void> {
   const held = await hub.loadGoal(bookFile.path);
   new FinishByModal(app, held, entries, (finishBy, finishAt) => {
-    void hub.saveGoal(bookFile, finishGoalPatch(finishBy, finishAt));
+    void hub.saveGoal(bookFile, finishGoalPatch(finishBy, finishAt, localDate(Date.now())));
   }).open();
+}
+
+/**
+ * Open the finish-by dialog for a book that may be closed, from the reading history view, with the end points from
+ * the contents its `.orbis` keeps. With none kept, only **End of the book** and the end point already chosen.
+ */
+export async function openFinishByFor(app: App, hub: HistoryHub, bookPath: string): Promise<void> {
+  const file = app.vault.getAbstractFileByPath(bookPath);
+  if (!(file instanceof TFile)) return;
+  const raw = await readProgressJson(app, progressFilePath(file));
+  const toc = Array.isArray(raw.toc) ? (raw.toc as TocEntry[]) : [];
+  await openFinishBy(
+    app,
+    hub,
+    file,
+    flatToc(toc).map((e) => ({ href: e.href, label: e.displayLabel }))
+  );
 }

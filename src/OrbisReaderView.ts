@@ -768,13 +768,18 @@ export class OrbisReaderView
     return goal.finishBy ? goal : null;
   }
 
-  /** The average minutes a day on this book over the last 7 days, with the time not yet written. */
+  /**
+   * The average minutes a day on this book with the time not yet written, over the days since its goal was saved, up
+   * to 7, as the reading data and the reading history view judge on track.
+   */
   recentBookMin(): number | null {
     const file = this.currentFile;
     const hub = this.plugin.history;
     if (!file || !hub.ready) return null;
     const today = localDate(Date.now());
-    return recentMinPerDay((d) => hub.bookSecOn(file.path, d) + (d === today ? this.history.pendingSec(d) : 0), today);
+    const since = hub.goalOf(file.path).finishSet ?? hub.bookFirstDay(file.path) ?? today;
+    const secOn = (d: string) => hub.bookSecOn(file.path, d) + (d === today ? this.history.pendingSec(d) : 0);
+    return recentMinPerDay(secOn, today, since);
   }
 
   /** A page was read. On the end point's last location, a finish-by goal is reached and **Mark as finished** offered. */

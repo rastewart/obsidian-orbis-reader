@@ -580,6 +580,8 @@ const en = {
   'history.finish_by_date': 'Finish by {{date}}',
   'history.finish_by_reached': 'Finish by {{date}} ✓',
   'history.finish_pace': '{{n}} min a day to {{date}}',
+  // The name of the Change button beside a book in the Finish by section, read out and shown on hover.
+  'history.change_finish_by': 'Change the finish-by date for {{title}}',
   'history.finish_reached_notice': 'Finish-by goal reached.',
   'history.end_reached_notice': 'You reached the end.',
   'history.mark_finished': 'Mark as finished',
@@ -610,7 +612,9 @@ const en = {
   'history_section.past': 'The date has passed',
   'history_section.samples': '{{n}} / {{min}}',
   'history_section.min_a_day': '{{n}} min a day',
-  'history_section.recent_avg': '{{n}} min a day over the last 7 days',
+  // On track is judged over the days since the goal was saved, up to 7: one day reads as today.
+  'history_section.recent_avg': '{{n}} min a day over the last {{days}} days',
+  'history_section.recent_today': '{{n}} min today',
   'history_section.on_track': 'On track',
   'history_section.behind': 'Behind',
   'history_section.total': 'This book',

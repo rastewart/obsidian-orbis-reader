@@ -184,9 +184,11 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Choose a date 10 days from today. Under **End point**, select **THE NIGHT FERRY**. Select **Save**. Select the progress indicator until it starts with 🏁. It reads `🏁 N min a day to <date>`, or `🏁 <date> · Gathering data…` before the pace is known.
 
-- [ ] `once` Run **Show reading data for this book**. Below the title, **Finish by** shows the date and **Gathering data…** or the minutes a day, with **Change**. Under them, **To THE NIGHT FERRY** and the words left show. With the pace known, **On track** or **Behind** follows the minutes a day, and the average of the last 7 days shows under them.
+- [ ] `once` Run **Show reading data for this book**. Below the title, **Finish by** shows the date and **Gathering data…** or the minutes a day, with **Change**. Under them, **To THE NIGHT FERRY** and the words left show. With the pace known, **On track** or **Behind** follows the minutes a day, and the average since the date was set shows under them, such as `8 min today`.
 
-- [ ] `once` Run **Open reading history**. **Finish by** follows **Reading goals** and lists **Annotation Workhorse** with the same minutes a day as the indicator, such as `18 min a day to <date>`, or **Gathering data…**. With the pace known, **On track** or **Behind** follows. Select the book. It opens.
+- [ ] `once` Run **Open reading history**. **Finish by** follows **Reading goals** and lists **Annotation Workhorse** with the same minutes a day as the indicator, such as `18 min a day to <date>`, or **Gathering data…**. With the pace known, **On track** or **Behind** follows. With the minutes a day read today, it is **On track**. Select the book. It opens.
+
+- [ ] `once` In the reading history view, hover over **Change** beside the book. The tooltip names the book. Select **Change**. The finish-by dialog opens with the book's date and **THE NIGHT FERRY**. Choose a date one day later and select **Save**. The book's line shows the new date.
 
 - [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows with **Mark as finished**. Don't select it. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**. In the reading history view, the book reads `Finish by <date> ✓`.
 

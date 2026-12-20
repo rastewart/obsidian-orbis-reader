@@ -2414,6 +2414,18 @@ body > .tooltip {
   text-decoration: underline;
 }
 
+/* A book in the Finish by section, with **Change** beside it. The book takes the room left. */
+.orbis-history-finish {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.orbis-history-finish > button.orbis-history-book {
+  flex: 1;
+  min-width: 0;
+}
+
 /* A book title as a row's value, Year in review's **Most-read book**: a link, with no button around it. */
 .orbis-stats-value button.orbis-history-title-link {
   height: auto;

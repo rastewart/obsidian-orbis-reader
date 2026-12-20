@@ -387,6 +387,7 @@ no Library record.
   "finishBy": "2027-01-31",
   "finishAt": { "href": "Text/chapter10.xhtml", "label": "Chapter 10" },
   "finishReached": "2027-01-28",
+  "finishSet": "2027-01-02",
   "finished": ["2026-03-02", "2026-12-13"],
   "historyRemoved": ["abc123xyz789@1765660000000"]
 }
@@ -397,6 +398,7 @@ no Library record.
 | `finishBy` | The date by which to finish. Missing means no goal | Phase 4 |
 | `finishAt` | The contents entry whose end the goal runs through. Missing means the end of the book | Phase 4 |
 | `finishReached` | The date the end point was reached. Setting a new date or end point takes it out | Phase 4 |
+| `finishSet` | The date the goal was last saved, which on track is judged from. Missing on a goal saved before it was kept | 0.1.12 |
 | `historyRemoved` | Sessions the reader removed, as `deviceId@start` | Phase 4 |
 | `finished` | The dates the book was finished, one for each time through | Phase 8 |
 
@@ -626,8 +628,11 @@ minutes a day = words left ÷ effective words a minute ÷ days left
 - **Effective words a minute** is `effectiveWpm()` (`src/reader/ReadingStats.ts`). It's measured on this book and
   needs 8 pace samples (`WPM_MIN_SAMPLES` in `src/reader/stats-math.ts`), a few minutes of reading.
 - **Days left** count today and the finish-by day.
-- **On track** compares that with the average minutes a day spent on this book over the last 7 days, days without
-  reading included. At or above it is on track.
+- **On track** compares that with the average minutes a day spent on this book since the goal was saved
+  (`finishSet`), over the last 7 days at most, days without reading included. At or above it is on track. A goal
+  saved before `finishSet` was kept is judged from the book's first session instead. Changed 2026-12-20: the average
+  was always over 7 days, so a goal set today, with its minutes read, showed **Behind** for most of a week, the days
+  before it counting as 0. Saving the dialog starts the goal again, so it starts the average again too.
 - **Reaching the end point**, meaning a page with its last location is read long enough to count, meets the goal.
   The reader writes today's date to `finishReached` once, and shows a notice, **Finish-by goal reached**, unless goal
   notices are off. A page counted earlier the same day counts here too. Marking the book finished meets it from
@@ -851,8 +856,9 @@ Reading is not a chore, and a goal missed is not a failure.
    the section, then named Reading history, a fold named for the record, where a reader looking for **Mark as
    finished** wouldn't think to open it.
    - **Finish by**, in the header. The date and where it stands on one line, e.g. `Jan 31 · 18 min a day · On
-     track`, and under it the end point when it isn't the end of the book, the words left and the last 7 days'
-     average. **Change** opens the dialog, which has **Clear**. With no goal, **Not set** and **Set a date**.
+     track`, and under it the end point when it isn't the end of the book, the words left and the recent
+     average, e.g. `8 min today` or `12 min a day over the last 3 days`. **Change** opens the dialog, which has
+     **Clear**. With no goal, **Not set** and **Set a date**.
    - **Finished**, in the header. The dates the book was finished, each with an × named for screen readers, and
      **Mark as finished** unless today is marked. With none, **Not yet**.
    - The section starts with **Open reading history**, the way from one book's sessions to all your reading. It
@@ -875,7 +881,9 @@ Reading is not a chore, and a goal missed is not a failure.
    - **Reading goals**, each goal set with its period's total against it, ✓ once met, its streak, its longest streak
      and its hit rate.
    - **Finish by**, each book with a finish-by date, the soonest first, with where it stands as the **Finish by** mode
-     says it, plus on track or behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it. Added
+     says it, plus on track or behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it, and
+     **Change** beside it opens the finish-by dialog (`openFinishByFor`), with the end points from the contents the
+     `.orbis` keeps. Its name for a screen reader says which book. Added
      2026-12-20: the state was a note on the book in Recent books, which lists only the 10 latest, so a book set
      aside fell off it, and a book with a date and no reading time was never there.
      - A goal passed and not reached stays until the reader sets a new date or clears it. A goal reached stays until

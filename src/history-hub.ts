@@ -195,6 +195,18 @@ export class HistoryHub {
     return readSec + listenSec;
   }
 
+  /** The first day a book was read on any device, from the rollups, or null for none. */
+  bookFirstDay(bookPath: string): string | null {
+    let first: string | null = null;
+    for (const rollup of this.rollups.values()) {
+      for (const [date, day] of Object.entries(rollup.days)) {
+        const t = day.books[bookPath];
+        if (t && t.readSec + t.listenSec > 0 && (first === null || date < first)) first = date;
+      }
+    }
+    return first;
+  }
+
   /** A book's reading and listening on a date across every device, in seconds, from the rollups. */
   bookDayOn(bookPath: string, date: string): { readSec: number; listenSec: number } {
     const out = { readSec: 0, listenSec: 0 };

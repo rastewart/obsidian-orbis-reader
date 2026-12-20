@@ -15,7 +15,7 @@ import { confirmThen } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
 import { openFinishBy } from './FinishByModal';
 import { finishDateLabel, finishSummary, type HistoryOrbis } from './finish-by';
-import { type FinishSource, finishFrom, flatToc, secOnFrom } from './finish-by-book';
+import { bookDaysFrom, type FinishSource, finishFrom, flatToc } from './finish-by-book';
 import { formatDuration } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { row, section } from './history-rows';
@@ -83,7 +83,7 @@ export async function renderHistorySection(
   const files = await readBookHistories(host.app, host.bookFile.path);
   const removed = new Set(goal.historyRemoved ?? []);
   const sessions = sessionsOf(files, removed);
-  renderFinish(status, host, goal, secOnFrom(files, removed));
+  renderFinish(status, host, goal, bookDaysFrom(files, removed));
   renderFinished(status, host, goal);
   const details = container.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'history' } });
   const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
@@ -122,7 +122,7 @@ function renderFinish(
   el: HTMLElement,
   host: HistorySectionHost,
   goal: HistoryOrbis,
-  secOn: FinishSource['secOn']
+  days: Pick<FinishSource, 'secOn' | 'firstRead'>
 ): void {
   const { value, buttons } = statusRow(el, t('history_section.finish_by'));
   const open = () => {
@@ -130,7 +130,7 @@ function renderFinish(
     void openFinishBy(host.app, host.hub, host.bookFile, entries);
   };
   const today = localDate(Date.now());
-  const { state, wordsLeft: left } = finishFrom(goal, today, { ...host, secOn });
+  const { state, wordsLeft: left } = finishFrom(goal, today, { ...host, ...days });
   if (!state) {
     value.createSpan({ text: t('history_section.not_set') });
     actionButton(buttons, { label: t('history_section.set_date'), key: 'history:finish', onClick: open });

@@ -42,6 +42,8 @@ interface PanelHost {
   openBook(path: string): void;
   /** The reading lists, with the Library on. */
   lists?(): ReadingListSum[];
+  /** Open the finish-by dialog for a book in the Finish by section. */
+  changeFinishBy?: (path: string) => void;
   /** Open the Mark rest days dialog, at a date selected in the year calendar or today. */
   markRestDays?: (date?: string) => void;
 }
@@ -296,19 +298,31 @@ function finishLine(book: BookSum, state: FinishState | null | undefined, today:
   return track === null ? pace : `${pace} · ${t(track ? 'history_section.on_track' : 'history_section.behind')}`;
 }
 
-/** Each book with a finish-by date and where it stands. Selecting one opens it. */
+/**
+ * Each book with a finish-by date and where it stands. Selecting one opens it, and **Change** beside it opens the
+ * finish-by dialog, which has **Clear**.
+ */
 function renderFinishBy(el: HTMLElement, host: PanelHost, date: string): void {
   const books = finishBooks(host.hub.books(), date);
   if (!books.length) return;
   section(el, t('history_section.finish_by'));
   const list = el.createDiv({ cls: 'orbis-history-books' });
+  const change = host.changeFinishBy;
   for (const book of books) {
-    const btn = list.createEl('button', { cls: 'orbis-history-book' });
+    const line = list.createDiv({ cls: 'orbis-history-finish' });
+    const btn = line.createEl('button', { cls: 'orbis-history-book' });
     btn.dataset.orbisFocus = `finish:${book.path}`;
     btn.createSpan({ cls: 'orbis-history-book-title', text: book.title || book.path });
-    const line = finishLine(book, host.hub.finish.of(book, date), date);
-    btn.createSpan({ cls: 'orbis-history-book-meta', text: line });
+    const text = finishLine(book, host.hub.finish.of(book, date), date);
+    btn.createSpan({ cls: 'orbis-history-book-meta', text });
     btn.addEventListener('click', () => host.openBook(book.path));
+    if (!change) continue;
+    actionButton(actionRow(line, { placement: 'inline' }), {
+      label: t('history_section.change'),
+      key: `finish-change:${book.path}`,
+      tooltip: t('history.change_finish_by', { title: book.title || book.path }),
+      onClick: () => change(book.path),
+    });
   }
 }
 
