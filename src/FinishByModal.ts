@@ -2,8 +2,8 @@
 // command Set a finish-by date for this book, from the book's ⋯ menu and from its `.orbis` view. See
 // docs/design/reading-history.md, Setting goals.
 //
-// `openFinishBy` is here, with the dialog, and not in `history-setup.ts`, so the reader can open it without importing
-// the reading history view.
+// `openFinishBy` is here, with the dialog, and not in `history-setup.ts`, so the book's ⋯ menu (`book-menu.ts`) can
+// open it without importing the reading history view into the reader.
 
 import { type App, Setting, type TFile } from 'obsidian';
 import { actionButton, actionRow } from './controls';

@@ -885,7 +885,7 @@ Reading is not a chore, and a goal missed is not a failure.
   book**. It opens a date field and an end point chosen from the contents, with **Clear** beside them.
 - **The book's ⋯ menu** has a group of its own under **Show reading data** while the switch is on: **Set a
   finish-by date…** and, while the Library is off, **Mark as finished**. Both wear `calendar-clock`, since the
-  menu's icons name the system (`src/history-book-menu.ts`).
+  menu's icons name the system. The whole menu is in `src/book-menu.ts`, so its order is seen in one place.
 - **A reading list's date** on the collection's settings.
 
 ### Marking rest days
@@ -1008,9 +1008,10 @@ its own guide, test plan and CHANGELOG changes.
   finished** at the end point. Apart from `history-setup.ts`, so the reader needn't import the history view.
 - `src/finish-by.ts`. Pure, with the book's fields in its `.orbis`, the minutes a day, on track and behind, and the
   `.orbis` view's **Finish by** row for a goal.
-- `src/FinishByModal.ts`. The finish-by dialog, and `openFinishBy`, which the reader's menu can use without importing
+- `src/FinishByModal.ts`. The finish-by dialog, and `openFinishBy`, which the book's ⋯ menu can use without importing
   the history view.
-- `src/history-book-menu.ts`. The book's ⋯ menu group: **Set a finish-by date…** and **Mark as finished**.
+- `src/book-menu.ts`. The open book's whole ⋯ menu, this group among the others, arranged in one place. The book's
+  view does the work and passes what the menu needs.
 - `src/history-section.ts`. The `.orbis` view's **Finish by** and **Finished** rows and its Reading sessions section.
 
 ---
