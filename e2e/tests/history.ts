@@ -208,6 +208,68 @@ async function chooseInRow(name: string, value: string): Promise<string | null> 
   return select.value;
 }
 
+/** The text of the settings rows shown now, each row's text in order, for checking what a page draws. */
+function settingsRowsShown(): string[] {
+  const app = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app;
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
+  return [...(doc?.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item') ?? [])]
+    .filter((el) => el.offsetParent !== null)
+    .map((el) => el.textContent?.trim() ?? '');
+}
+
+/** Selects **Choose** on the Daily streak rest days row. Answers whether the dialog opened. */
+async function openRestDays(): Promise<boolean> {
+  const doc = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app.setting
+    .activeTab?.containerEl?.ownerDocument;
+  const row = [...(doc?.querySelectorAll<HTMLElement>('.setting-item') ?? [])].find(
+    (el) => el.offsetParent !== null && el.querySelector('.setting-item-name')?.textContent === 'Daily streak rest days'
+  );
+  row?.querySelector<HTMLButtonElement>('button')?.click();
+  await new Promise((r) => setTimeout(r, 400));
+  return !!doc?.querySelector('.modal .orbis-checklist');
+}
+
+/** Checks the days named in the rest days dialog. Answers the first it couldn't find, or null. */
+function checkRestDays(days: string[]): string | null {
+  const doc = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app.setting
+    .activeTab?.containerEl?.ownerDocument;
+  // The settings window is a modal too, with checkboxes of its own: the dialog is the one with a checklist.
+  const modal = [...(doc?.querySelectorAll<HTMLElement>('.modal') ?? [])].find((m) =>
+    m.querySelector('.orbis-checklist')
+  );
+  for (const day of days) {
+    const box = [...(modal?.querySelectorAll<HTMLInputElement>('input[type=checkbox]') ?? [])].find(
+      (b) => b.getAttribute('aria-label') === day
+    );
+    if (!box) return day;
+    box.click();
+  }
+  return null;
+}
+
+/** Selects a button by its text in the dialog with a checklist. Answers whether there was one. */
+function selectInRestDays(label: string): boolean {
+  const doc = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app.setting
+    .activeTab?.containerEl?.ownerDocument;
+  const modal = [...(doc?.querySelectorAll<HTMLElement>('.modal') ?? [])].find((m) =>
+    m.querySelector('.orbis-checklist')
+  );
+  const button = [...(modal?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent === label);
+  button?.click();
+  return !!button;
+}
+
+/** The description the settings row named `name` shows now, of the rows drawn: a hidden copy can come first. */
+function rowDesc(name: string): string | null {
+  const doc = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app.setting
+    .activeTab?.containerEl?.ownerDocument;
+  if (!doc) return null;
+  const row = [...doc.querySelectorAll<HTMLElement>('.setting-item')].find(
+    (el) => el.offsetParent !== null && el.querySelector('.setting-item-name')?.textContent === name
+  );
+  return row?.querySelector('.setting-item-description')?.textContent ?? null;
+}
+
 /** Today's daily goal from the settings, and this device's idle cut-off. */
 function historySettingsNow(): { goals: { from: string; minutes: { day: number } }[]; cutoff: unknown } {
   const app = (
@@ -277,13 +339,12 @@ async function setDailyGoal(minutes: number): Promise<void> {
     ? [
         {
           from: today,
-          minutes: { day: minutes, week: 0, month: 0, year: 0 },
-          listening: { day: 0, week: 0, month: 0, year: 0 },
-          days: { week: 0 },
-          chapters: { day: 0 },
+          minutes: { day: minutes, week: 0, month: 0 },
+          chapters: { day: 0, week: 0, month: 0 },
           books: { week: 0, month: 0, year: 0 },
+          weekStreakDays: 5,
           restDays: [],
-          missesPerWeek: 0,
+          countListening: false,
         },
       ]
     : [];
@@ -293,8 +354,8 @@ async function setDailyGoal(minutes: number): Promise<void> {
 }
 
 /**
- * Sets goals from today, as the settings page does, from `minutes.week` to `listening.day`, with every other goal
- * none, and forgets this device's last notice for each.
+ * Sets goals from today, as the settings page does, from `minutes.week` to `books.year`, with every other goal none
+ * and the default rules, and forgets this device's last notice for each.
  */
 async function setGoals(set: Record<string, number>): Promise<void> {
   const app = (
@@ -315,13 +376,12 @@ async function setGoals(set: Record<string, number>): Promise<void> {
   const pad = (n: number) => String(n).padStart(2, '0');
   const entry: Record<string, unknown> = {
     from: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-    minutes: { day: 0, week: 0, month: 0, year: 0 },
-    listening: { day: 0, week: 0, month: 0, year: 0 },
-    days: { week: 0 },
-    chapters: { day: 0 },
+    minutes: { day: 0, week: 0, month: 0 },
+    chapters: { day: 0, week: 0, month: 0 },
     books: { week: 0, month: 0, year: 0 },
+    weekStreakDays: 5,
     restDays: [],
-    missesPerWeek: 0,
+    countListening: false,
   };
   for (const [path, value] of Object.entries(set)) {
     const [group, key] = path.split('.');
@@ -790,29 +850,6 @@ function chooseYear(year: string): void {
   pick.dispatchEvent(new Event('change'));
 }
 
-/** Removes every notice on screen, so the next one can be told apart. */
-function clearNotices(): void {
-  for (const n of document.querySelectorAll('.notice')) n.remove();
-}
-
-/** Brings the window to the front, as far as the plugin can tell. */
-function windowFocusEvent(): void {
-  window.dispatchEvent(new Event('focus'));
-}
-
-/** Forgets the day this device last reminded on. */
-function forgetReminder(): void {
-  (window as unknown as { app: { saveLocalStorage(k: string, v: string | null): void } }).app.saveLocalStorage(
-    'orbis-history-reminded-day',
-    null
-  );
-}
-
-/** The hour now, on this device. */
-function hourNow(): number {
-  return new Date().getHours();
-}
-
 /** Sets fields on a note's frontmatter, as typing them into its properties would. A null value removes the field. */
 async function setNoteFields(path: string, fields: Record<string, unknown>): Promise<void> {
   const app = (
@@ -961,13 +998,52 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
+    name: 'the daily streak rest days dialog saves the days checked as one change dated today',
+    async run({ page }) {
+      await page.run(resetHistoryGoals);
+      await page.run(setHistoryEnabled, true);
+      try {
+        expect(await page.run(openHistorySettings), 'there is no Reading history row on the settings tab');
+        const before = await page.run(rowDesc, 'Daily streak rest days');
+        expect(before === 'No rest days', `the row started with "${before}"`);
+        expect(await page.run(openRestDays), 'Choose opened no rest days dialog');
+        const missing = await page.run(checkRestDays, ['Saturday', 'Sunday']);
+        expect(missing === null, `the dialog has no box for ${missing}`);
+        expect(await page.responsive(5000), 'Obsidian stopped answering after the boxes were checked');
+        expect(await page.run(selectInRestDays, 'Save'), 'the dialog has no Save');
+        expect(await page.responsive(5000), 'Obsidian stopped answering after Save');
+        await sleep(300);
+        const now = await page.run(historySettingsNow);
+        const rest = (now.goals as unknown as { restDays?: string[] }[])[0]?.restDays;
+        expect(
+          now.goals.length === 1 && JSON.stringify(rest) === JSON.stringify(['sunday', 'saturday']),
+          `the goals are ${JSON.stringify(now.goals)}`
+        );
+        const desc = await page.run(rowDesc, 'Daily streak rest days');
+        expect(desc === 'Saturday and Sunday' || desc === 'Sunday and Saturday', `the row shows "${desc}"`);
+      } finally {
+        await page.run(closeSettings);
+        await page.run(resetHistoryGoals);
+        await page.run(setHistoryEnabled, false);
+      }
+    },
+  },
+  {
     name: 'reading history settings set the daily goal from today and the idle cut-off on this device',
     async run({ page }) {
       await page.run(setHistoryEnabled, true);
       try {
         expect(await page.run(openHistorySettings), 'there is no Reading history row on the settings tab');
-        expect((await page.run(chooseInRow, 'Minutes a day', '30')) === '30', 'Minutes a day did not take 30');
-        expect((await page.run(chooseInRow, 'Idle cut-off', '45')) === '45', 'Idle cut-off did not take 45');
+        // Each group opens with its sentence, drawn as a row of its own.
+        const rows = await page.run(settingsRowsShown);
+        for (const lead of ['Track the days and weeks when you read', 'Set reading targets to stay motivated']) {
+          expect(
+            rows.some((r) => r.startsWith(lead)),
+            `no row says "${lead}…": ${JSON.stringify(rows.slice(0, 6))}`
+          );
+        }
+        expect((await page.run(chooseInRow, 'Daily', '30')) === '30', 'Daily did not take 30');
+        expect((await page.run(chooseInRow, 'Pause when idle', '45')) === '45', 'Pause when idle did not take 45');
         const now = await page.run(historySettingsNow);
         expect(
           now.goals.length === 1 && now.goals[0]?.minutes.day === 30,
@@ -976,7 +1052,7 @@ export const historyTests: E2eTest[] = [
         expect(now.cutoff === 45, `this device's cut-off is ${JSON.stringify(now.cutoff)}`);
       } finally {
         // Back through the page, which is what clears this device's cached settings too.
-        await page.run(chooseInRow, 'Idle cut-off', '120');
+        await page.run(chooseInRow, 'Pause when idle', '120');
         await page.run(closeSettings);
         await page.run(resetHistoryGoals);
         await page.run(setHistoryEnabled, false);
@@ -1152,14 +1228,14 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
-    name: 'reading history adds up the week: a weekly goal in the indicator, its notice once, and each goal in the view',
+    name: 'reading history adds up the week: a weekly goal in the indicator, its notice once, and the streaks and goal in the view',
     timeoutMs: 150_000,
     async run({ page }) {
       await page.run(clearHistory, STEM);
       const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
       await page.run(setPluginSetting, 'libraryEnabled', false);
-      // No daily goal, so the indicator shows the week. Days read a week is met already, and says nothing.
-      await page.run(setGoals, { 'minutes.week': 30, 'days.week': 1 });
+      // No daily goal, so the indicator shows the week.
+      await page.run(setGoals, { 'minutes.week': 30 });
       // 29 min 40 s read earlier today in another book: a few seconds more here meets the weekly goal.
       await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 29 * 60 + 40);
       await page.run(setHistoryEnabled, true);
@@ -1175,7 +1251,6 @@ export const historyTests: E2eTest[] = [
           chip = (await page.run(readerShows)).chip;
         }
         expect(/^⏱ 29 min of 30 min this week$/.test(chip), `the Today mode shows "${chip}"`);
-        expect(!(await page.run(noticeShown, 'Days-a-week goal met', 1000)), 'a goal met before was noticed');
 
         expect(await page.run(windowFocused), NO_FOCUS);
         expect(await page.run(noticeShown, 'Weekly reading goal met', 60_000), 'no notice when the goal was met');
@@ -1184,9 +1259,11 @@ export const historyTests: E2eTest[] = [
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, 'Weekly goal', 5000);
-        expect(text.includes('Goals') && text.includes('Weekly goal'), `the view has no weekly goal: ${text}`);
-        expect(text.includes('Days read this week') && text.includes('1 of 1 days'), `no days goal: ${text}`);
-        expect(text.includes('Streak') && text.includes('1 week'), `no weekly streak: ${text}`);
+        expect(text.includes('Reading goals') && text.includes('Weekly goal'), `the view has no weekly goal: ${text}`);
+        expect(text.includes('Streak') && text.includes('1 week'), `no weekly goal streak: ${text}`);
+        // The streaks apart from goals: today is a day read, and the week has 1 of the 5 days its streak needs.
+        expect(text.includes('Daily streak') && text.includes('1 day'), `no daily streak: ${text}`);
+        expect(text.includes('Weekly streak') && text.includes('1 of 5 days this week'), `no weekly streak: ${text}`);
       } finally {
         for (let i = 0; i < 12 && chipWas; i++) {
           const now = await page.run(readerShows).catch(() => null);
@@ -1471,35 +1548,6 @@ export const historyTests: E2eTest[] = [
         await page.run(setPluginSetting, 'historyDailyNote', false);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(restoreFile, notePath, noteWas);
-        await page.run(clearHistory, STEM);
-      }
-    },
-  },
-  {
-    name: 'the reminder says what’s left of the daily goal when Obsidian comes to the front, once a day',
-    timeoutMs: 60_000,
-    async run({ page }) {
-      if ((await page.run(hourNow)) < 6) return;
-      await page.run(clearHistory, STEM);
-      await page.run(setGoals, { 'minutes.day': 120 });
-      await page.run(setPluginSetting, 'historyReminder', '06:00');
-      await page.run(forgetReminder);
-      await page.run(setHistoryEnabled, true);
-      try {
-        await sleep(1500);
-        await page.run(windowFocusEvent);
-        expect(
-          await page.run(noticeShown, 'minutes left for today’s reading goal', 5000),
-          'no reminder when Obsidian came to the front'
-        );
-        await page.run(clearNotices);
-        await page.run(windowFocusEvent);
-        expect(!(await page.run(noticeShown, 'left for today’s reading goal', 1500)), 'a second reminder today');
-      } finally {
-        await page.run(setHistoryEnabled, false);
-        await page.run(setPluginSetting, 'historyReminder', '');
-        await page.run(setGoals, {});
-        await page.run(forgetReminder);
         await page.run(clearHistory, STEM);
       }
     },

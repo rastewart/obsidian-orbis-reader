@@ -425,39 +425,48 @@ export const WEEKDAYS: readonly Weekday[] = [
 ];
 
 /**
- * Every goal, from a date until the next entry. 0 means no goal. The first version uses only `minutes.day`; the rest
- * are here so later phases add no new shape.
+ * Every goal and the rules streaks and goals are judged by, from a date until the next entry. 0 means no goal. At most
+ * one chapters goal and one books goal are set, which the settings page keeps so; the shape is one number per period,
+ * so a goal's path names its streak and its notice. See docs/design/reading-history.md, Phase 13.
  */
 export interface GoalEntry {
   from: string;
-  minutes: { day: number; week: number; month: number; year: number };
-  listening: { day: number; week: number; month: number; year: number };
-  days: { week: number };
-  chapters: { day: number };
+  minutes: { day: number; week: number; month: number };
+  chapters: { day: number; week: number; month: number };
   books: { week: number; month: number; year: number };
+  /** The days read a week that keep the weekly streak. 0 is no weekly streak. */
+  weekStreakDays: number;
   restDays: Weekday[];
-  missesPerWeek: number;
+  /** Whether listening counts toward the time goals and a day read. Chapters and books count it always. */
+  countListening: boolean;
 }
 
 /** A goal's place in an entry, such as `minutes.day`. */
 export type GoalPath =
-  | `minutes.${'day' | 'week' | 'month' | 'year'}`
-  | `listening.${'day' | 'week' | 'month' | 'year'}`
-  | 'days.week'
-  | 'chapters.day'
+  | `minutes.${'day' | 'week' | 'month'}`
+  | `chapters.${'day' | 'week' | 'month'}`
   | `books.${'week' | 'month' | 'year'}`;
 
-/** An entry with no goals. */
+/** The kinds of goal there is one of at a time, each with its periods from the shortest. */
+export const ONE_AT_A_TIME = {
+  chapters: ['day', 'week', 'month'],
+  books: ['week', 'month', 'year'],
+} as const;
+export type OneGoalKind = keyof typeof ONE_AT_A_TIME;
+
+/** The weekly streak's days when nothing is set. */
+const WEEK_STREAK_DEFAULT = 5;
+
+/** An entry with no goals, and the default rules. */
 function noGoals(from: string): GoalEntry {
   return {
     from,
-    minutes: { day: 0, week: 0, month: 0, year: 0 },
-    listening: { day: 0, week: 0, month: 0, year: 0 },
-    days: { week: 0 },
-    chapters: { day: 0 },
+    minutes: { day: 0, week: 0, month: 0 },
+    chapters: { day: 0, week: 0, month: 0 },
     books: { week: 0, month: 0, year: 0 },
+    weekStreakDays: WEEK_STREAK_DEFAULT,
     restDays: [],
-    missesPerWeek: 0,
+    countListening: false,
   };
 }
 
@@ -465,18 +474,24 @@ function noGoals(from: string): GoalEntry {
 const goalValue = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
 
-/** An entry as read: every goal it lacks is 0, and anything of the wrong kind is 0 too. */
+/**
+ * An entry as read: every goal it lacks is 0, and anything of the wrong kind is 0 too. A missing weekly streak is the
+ * default and a missing listening switch is off, so an entry from before phase 13 reads as the defaults; its goals
+ * that are gone, such as minutes a year and listening, are left behind.
+ */
 function settleEntry(raw: Record<string, unknown>, from: string): GoalEntry {
   const entry = noGoals(from);
-  const groups = ['minutes', 'listening', 'days', 'chapters', 'books'] as const;
+  const groups = ['minutes', 'chapters', 'books'] as const;
   for (const group of groups) {
     const value = raw[group];
     const held = isObject(value) ? value : {};
     const target = entry[group] as Record<string, number>;
     for (const key of Object.keys(target)) target[key] = goalValue(held[key]);
   }
+  const days = raw.weekStreakDays;
+  if (typeof days === 'number' && Number.isInteger(days) && days >= 0 && days <= 7) entry.weekStreakDays = days;
   entry.restDays = Array.isArray(raw.restDays) ? WEEKDAYS.filter((d) => (raw.restDays as unknown[]).includes(d)) : [];
-  entry.missesPerWeek = raw.missesPerWeek === 1 ? 1 : 0;
+  entry.countListening = raw.countListening === true;
   return entry;
 }
 
@@ -517,7 +532,7 @@ export function withGoal(goals: readonly GoalEntry[], today: string, path: GoalP
 
 /**
  * The goals after today's entry is changed by `change`, as `withGoal` does for one goal: rest days, say, or the
- * missed day a week. Earlier entries are never touched.
+ * weekly streak. Earlier entries are never touched.
  */
 export function withEntry(goals: readonly GoalEntry[], today: string, change: (entry: GoalEntry) => void): GoalEntry[] {
   const current = structuredClone(entryOn(goals, today));
@@ -529,6 +544,35 @@ export function withEntry(goals: readonly GoalEntry[], today: string, change: (e
   return next.filter(
     (g, i) => i === 0 || JSON.stringify({ ...g, from: '' }) !== JSON.stringify({ ...next[i - 1], from: '' })
   );
+}
+
+/**
+ * The chapters or books goal in force on a date: its period and number. **More than one set**, which only an entry
+ * from before phase 13 can have, gives the shortest period set. None set gives the shortest period and 0.
+ */
+export function oneGoalOn(
+  goals: readonly GoalEntry[],
+  date: string,
+  kind: OneGoalKind
+): { period: (typeof ONE_AT_A_TIME)[OneGoalKind][number]; goal: number } {
+  const held = entryOn(goals, date)[kind] as Record<string, number>;
+  const periods = ONE_AT_A_TIME[kind];
+  const period = periods.find((p) => (held[p] ?? 0) > 0) ?? periods[0];
+  return { period, goal: held[period] ?? 0 };
+}
+
+/** The goals after the chapters or books goal is set today: its number in the period chosen, and 0 in the others. */
+export function withOneGoal(
+  goals: readonly GoalEntry[],
+  today: string,
+  kind: OneGoalKind,
+  period: string,
+  value: number
+): GoalEntry[] {
+  return withEntry(goals, today, (entry) => {
+    const held = entry[kind] as Record<string, number>;
+    for (const p of ONE_AT_A_TIME[kind]) held[p] = p === period ? goalValue(value) : 0;
+  });
 }
 
 /** The minutes a day offered on the settings page. 0 is no goal. */

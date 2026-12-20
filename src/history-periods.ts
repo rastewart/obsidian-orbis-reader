@@ -1,8 +1,9 @@
-// Reading history's goals over periods, without Obsidian: days, weeks, months and years, their totals, whether a goal
-// was met, the streak of each goal with rest days and one missed day a week, and when a goal's notice is due.
+// Reading history's goals and streaks over periods, without Obsidian: days, weeks, months and years, their totals,
+// whether a goal was met, each goal's streak and hit rate, the daily and weekly streaks apart from any goal, rest days,
+// and when a goal's notice is due.
 //
-// Pure, so every rule can be tested with made-up days. The daily goal's own rules began in `reading-history.ts`; this
-// carries them to every goal. See docs/design/reading-history.md, Weeks, months and years, and Streaks.
+// Pure, so every rule can be tested with made-up days. Goals and streaks count the days `goalDays` gives, with
+// listening only where the reader counts it. See docs/design/reading-history.md, Weeks, months and years, and Streaks.
 
 import {
   type DaySum,
@@ -18,11 +19,8 @@ import {
 /** The periods a goal can be over. */
 export type Period = 'day' | 'week' | 'month' | 'year';
 
-/**
- * What a goal counts: reading and listening together in minutes, listening alone in minutes, days read, chapters read
- * or books finished.
- */
-type Measure = 'minutes' | 'listening' | 'days' | 'chapters' | 'books';
+/** What a goal counts: time in minutes, chapters read or books finished. */
+type Measure = 'minutes' | 'chapters' | 'books';
 
 /** Which day starts the week: the language's, or one the reader chose. */
 export type WeekStart = 'locale' | 'sunday' | 'monday' | 'saturday';
@@ -63,32 +61,45 @@ function previousPeriod(date: string, period: Period, firstDay: number): string 
   return periodStart(shiftDate(periodStart(date, period, firstDay), -1), period, firstDay);
 }
 
-/** A day read: at least a minute counted, reading and listening together. */
+/** The first day of the period after the one a date is in. */
+function nextPeriod(date: string, period: Period, firstDay: number): string {
+  return shiftDate(periodEnd(date, period, firstDay), 1);
+}
+
+/** A day read: at least a minute counted. */
 const DAY_READ_SEC = 60;
 
-/** One day's amount of what a goal counts: seconds, 1 for a day read, or the chapters read or books finished. */
+/**
+ * The days as goals and streaks count them: listening only on the days `countListening` is on, by the entry in force
+ * that day. Chapters and books are left as they are, since they count listening always. Statistics use the days as
+ * they are.
+ */
+export function goalDays(days: ReadonlyMap<string, DaySum>, goals: readonly GoalEntry[]): Map<string, DaySum> {
+  const out = new Map<string, DaySum>();
+  for (const [date, day] of days) {
+    out.set(date, !day.listenSec || entryOn(goals, date).countListening ? day : { ...day, listenSec: 0 });
+  }
+  return out;
+}
+
+/** Whether a day is a day read: at least a minute counted. Give it a day from `goalDays`. */
+const isDayRead = (day: DaySum | undefined): boolean => !!day && day.readSec + day.listenSec >= DAY_READ_SEC;
+
+/** One day's amount of what a goal counts: seconds, or the chapters read or books finished. */
 function amountOn(day: DaySum | undefined, measure: Measure): number {
   if (!day) return 0;
-  if (measure === 'listening') return day.listenSec;
   if (measure === 'chapters') return day.chapters ?? 0;
   if (measure === 'books') return day.books ?? 0;
-  const sec = day.readSec + day.listenSec;
-  return measure === 'days' ? (sec >= DAY_READ_SEC ? 1 : 0) : sec;
+  return day.readSec + day.listenSec;
 }
 
 /** What a goal's path says it counts and over what period. */
 export function goalShape(path: GoalPath): { measure: Measure; period: Period } {
-  const [group, key] = path.split('.') as [string, Period];
-  const counts: Record<string, Measure> = {
-    listening: 'listening',
-    days: 'days',
-    chapters: 'chapters',
-    books: 'books',
-  };
-  return { measure: counts[group] ?? 'minutes', period: key };
+  const [group, key] = path.split('.') as [Measure, Period];
+  return { measure: group, period: key };
 }
 
-/** A goal's total over the period that `date` is in: seconds, or days read, chapters read or books finished. */
+/** A goal's total over the period that `date` is in: seconds, or chapters read or books finished. */
 export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, date: string, firstDay: number): number {
   const { measure, period } = goalShape(path);
   const end = periodEnd(date, period, firstDay);
@@ -98,14 +109,9 @@ export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, d
   return total;
 }
 
-/** Whether a goal counts whole things, days, chapters or books, and not time. */
-const countsThings = (path: GoalPath): boolean => {
-  const { measure } = goalShape(path);
-  return measure !== 'minutes' && measure !== 'listening';
-};
-
 /** The value a goal must reach, in the total's own units: seconds for time, otherwise the things it counts. */
-export const goalTarget = (path: GoalPath, goal: number): number => (countsThings(path) ? goal : goal * 60);
+export const goalTarget = (path: GoalPath, goal: number): number =>
+  goalShape(path).measure === 'minutes' ? goal * 60 : goal;
 
 /**
  * The goal a period is judged by: the one in force on its last day, or today for the period still going. So lowering a
@@ -122,93 +128,233 @@ export function goalForPeriod(
   return goalOn(goals, end < today ? end : today, path);
 }
 
-/**
- * Whether a period met its goal. **A period with no goal in force meets it by having a day read**, as the daily
- * streak always has, so a goal set this week does not undo the weeks read before it.
- */
-export function periodMet(
-  days: ReadonlyMap<string, DaySum>,
-  goals: readonly GoalEntry[],
-  path: GoalPath,
-  date: string,
-  today: string,
-  firstDay: number
-): boolean {
-  const goal = goalForPeriod(goals, path, date, today, firstDay);
-  if (goal > 0) return periodTotal(days, path, date, firstDay) >= goalTarget(path, goal);
-  return dayReadIn(days, path, date, firstDay);
+/** Whether a date is a rest day: a rest weekday of the entry in force that day, or a day the reader marked. */
+export function isRestDay(goals: readonly GoalEntry[], marked: ReadonlySet<string>, date: string): boolean {
+  return marked.has(date) || entryOn(goals, date).restDays.includes(WEEKDAYS[weekdayOf(date)]);
 }
 
-/** Whether the period `date` is in has a day read, whatever its period. */
-function dayReadIn(days: ReadonlyMap<string, DaySum>, path: GoalPath, date: string, firstDay: number): boolean {
-  const { period } = goalShape(path);
-  const end = periodEnd(date, period, firstDay);
-  for (let d = periodStart(date, period, firstDay); d <= end; d = shiftDate(d, 1)) {
-    if (amountOn(days.get(d), 'days') > 0) return true;
-  }
-  return false;
-}
-
-/** A goal's streak: periods in a row that met it, to the current one, and the most there have ever been. */
-interface GoalStreak {
+/** A streak: periods in a row to the current one, and the most there have ever been. */
+interface Streak {
   current: number;
   longest: number;
 }
 
+/** What a period does to a streak: adds to it, is passed over, or breaks it. */
+type Step = 'add' | 'skip' | 'break';
+
 /**
- * What a day that missed a daily goal does to the streak: breaks it, or is passed over because it is a rest day or
- * the week's one allowed miss. `missed` holds the weeks whose miss is used.
+ * A streak over the periods from `first` to `now`, by what each does. **The period still going doesn't break it**:
+ * until it adds, the streak is counted to the period before. A period passed over neither adds nor breaks.
  */
-function dayMissed(goals: readonly GoalEntry[], date: string, firstDay: number, missed: Set<string>): 'skip' | 'break' {
-  const entry = entryOn(goals, date);
-  if (entry.restDays.includes(WEEKDAYS[weekdayOf(date)])) return 'skip';
-  const week = periodStart(date, 'week', firstDay);
-  if (entry.missesPerWeek === 1 && !missed.has(week)) {
-    missed.add(week);
-    return 'skip';
+function streakOver(
+  first: string,
+  now: string,
+  step: (period: string) => Step,
+  next: (period: string) => string,
+  prev: (period: string) => string
+): Streak {
+  const seen = new Map<string, Step>();
+  const stepOf = (p: string): Step => {
+    let held = seen.get(p);
+    if (!held) {
+      held = step(p);
+      seen.set(p, held);
+    }
+    return held;
+  };
+  let current = 0;
+  for (let p = stepOf(now) === 'add' ? now : prev(now); p >= first; p = prev(p)) {
+    const s = stepOf(p);
+    if (s === 'add') current++;
+    else if (s === 'break') break;
   }
-  return 'break';
+  let longest = 0;
+  let run = 0;
+  for (let p = first; p <= now; p = next(p)) {
+    const s = stepOf(p);
+    if (s === 'add') run++;
+    else if (s === 'break' && p !== now) run = 0;
+    longest = Math.max(longest, run);
+  }
+  return { current, longest: Math.max(longest, current) };
+}
+
+/** What a period was for a goal: met, missed, passed over as a daily goal's rest day that missed, or without the goal. */
+function goalState(
+  days: ReadonlyMap<string, DaySum>,
+  goals: readonly GoalEntry[],
+  marked: ReadonlySet<string>,
+  path: GoalPath,
+  date: string,
+  today: string,
+  firstDay: number
+): 'met' | 'missed' | 'skip' | 'none' {
+  const goal = goalForPeriod(goals, path, date, today, firstDay);
+  if (goal <= 0) return 'none';
+  if (periodTotal(days, path, date, firstDay) >= goalTarget(path, goal)) return 'met';
+  return goalShape(path).period === 'day' && isRestDay(goals, marked, date) ? 'skip' : 'missed';
+}
+
+/** The first date a goal was in force, or null if it never was. */
+function goalSince(goals: readonly GoalEntry[], path: GoalPath): string | null {
+  return goals.find((g) => goalOn([g], g.from, path) > 0)?.from ?? null;
 }
 
 /**
- * A goal's streak. **The period still going does not break it**: until it is met, the streak is counted to the period
- * before. For a daily goal, a rest day that misses the goal is passed over, and so is one missed day a week when
- * `missesPerWeek` is 1. Either adds nothing. The longest is worked out from the days, so it needs no field of its own.
+ * A goal's streak: the periods in a row that met it. **Only periods with the goal in force count**, so a period without
+ * it ends the streak, and a goal stopped and set again starts over. For a daily goal, a rest day that misses is passed
+ * over. For a longer goal, rest days change nothing. Give it the days from `goalDays`.
  */
 export function goalStreak(
   days: ReadonlyMap<string, DaySum>,
   goals: readonly GoalEntry[],
+  marked: ReadonlySet<string>,
   path: GoalPath,
   today: string,
   firstDay: number
-): GoalStreak {
+): Streak {
+  const since = goalSince(goals, path);
+  if (!since || since > today) return { current: 0, longest: 0 };
   const { period } = goalShape(path);
-  const met = (date: string) => periodMet(days, goals, path, date, today, firstDay);
-  const read = [...days.keys()].filter((d) => d <= today && amountOn(days.get(d), 'days') > 0).sort();
-  if (!read.length) return { current: 0, longest: 0 };
-  const first = periodStart(read[0], period, firstDay);
+  const state = (p: string) => goalState(days, goals, marked, path, p, today, firstDay);
+  return streakOver(
+    periodStart(since, period, firstDay),
+    periodStart(today, period, firstDay),
+    (p) => {
+      const s = state(p);
+      return s === 'met' ? 'add' : s === 'skip' ? 'skip' : 'break';
+    },
+    (p) => nextPeriod(p, period, firstDay),
+    (p) => previousPeriod(p, period, firstDay)
+  );
+}
 
-  // Current: back from the period now, or the one before while it isn't met yet.
-  let current = 0;
-  const missedBack = new Set<string>();
-  let d = met(today) ? periodStart(today, period, firstDay) : previousPeriod(today, period, firstDay);
-  for (; d >= first; d = previousPeriod(d, period, firstDay)) {
-    if (met(d)) current++;
-    else if (period !== 'day' || dayMissed(goals, d, firstDay, missedBack) === 'break') break;
+/** How many periods back a goal's hit rate looks, by its period. */
+const HIT_RATE_WINDOW: Record<Period, number> = { day: 30, week: 12, month: 12, year: 5 };
+
+/**
+ * A goal's hit rate: of the periods ended in its window with the goal in force, how many met it, e.g. 9 of the last
+ * 12 weeks. The period still going isn't counted, and for a daily goal neither is a rest day that missed. Null with no
+ * period to count. Give it the days from `goalDays`.
+ */
+export function hitRate(
+  days: ReadonlyMap<string, DaySum>,
+  goals: readonly GoalEntry[],
+  marked: ReadonlySet<string>,
+  path: GoalPath,
+  today: string,
+  firstDay: number
+): { met: number; of: number } | null {
+  const { period } = goalShape(path);
+  let met = 0;
+  let of = 0;
+  let p = previousPeriod(today, period, firstDay);
+  for (let i = 0; i < HIT_RATE_WINDOW[period]; i++, p = previousPeriod(p, period, firstDay)) {
+    const s = goalState(days, goals, marked, path, p, today, firstDay);
+    if (s === 'met') met++;
+    if (s === 'met' || s === 'missed') of++;
   }
+  return of ? { met, of } : null;
+}
 
-  // Longest: forward from the first period read, with the same rules.
+/** The first day read, or null with none. */
+function firstDayRead(days: ReadonlyMap<string, DaySum>, today: string): string | null {
+  const read = [...days].filter(([d, day]) => d <= today && isDayRead(day)).map(([d]) => d);
+  return read.length ? read.sort()[0] : null;
+}
+
+/** What a day does to the daily streak: a day read adds, a rest day not read is passed over, any other day breaks. */
+function dayStep(days: ReadonlyMap<string, DaySum>, goals: readonly GoalEntry[], marked: ReadonlySet<string>) {
+  return (date: string): Step =>
+    isDayRead(days.get(date)) ? 'add' : isRestDay(goals, marked, date) ? 'skip' : 'break';
+}
+
+/**
+ * The daily streak: the days in a row with a day read, apart from any goal. A rest day not read is passed over, and
+ * today doesn't break it until today ends. Give it the days from `goalDays`.
+ */
+export function dailyStreak(
+  days: ReadonlyMap<string, DaySum>,
+  goals: readonly GoalEntry[],
+  marked: ReadonlySet<string>,
+  today: string
+): Streak {
+  const first = firstDayRead(days, today);
+  if (!first) return { current: 0, longest: 0 };
+  return streakOver(
+    first,
+    today,
+    dayStep(days, goals, marked),
+    (d) => shiftDate(d, 1),
+    (d) => shiftDate(d, -1)
+  );
+}
+
+/** The longest daily streak between two dates, both included, for a year in review. Give it the days from `goalDays`. */
+export function longestDailyRun(
+  days: ReadonlyMap<string, DaySum>,
+  goals: readonly GoalEntry[],
+  marked: ReadonlySet<string>,
+  from: string,
+  to: string
+): number {
+  const step = dayStep(days, goals, marked);
   let longest = 0;
   let run = 0;
-  const missedForward = new Set<string>();
-  const now = periodStart(today, period, firstDay);
-  for (let p = first; p <= now; p = periodStart(shiftDate(periodEnd(p, period, firstDay), 1), period, firstDay)) {
-    if (met(p)) run++;
-    else if (p === now) break;
-    else if (period !== 'day' || dayMissed(goals, p, firstDay, missedForward) === 'break') run = 0;
+  for (let d = from; d <= to; d = shiftDate(d, 1)) {
+    const s = step(d);
+    if (s === 'add') run++;
+    else if (s === 'break') run = 0;
     longest = Math.max(longest, run);
   }
-  return { current, longest: Math.max(longest, current) };
+  return longest;
+}
+
+/** The weekly streak, with the week still going: its days so far and the days it needs. */
+interface WeeklyStreak extends Streak {
+  thisWeek: { days: number; need: number };
+}
+
+/**
+ * The weekly streak: the weeks in a row with at least `weekStreakDays` days read, by the entry in force on the week's
+ * last day, or today for this week. **A marked rest day counts as a day read**, once. Rest weekdays don't count. A week
+ * with no number set breaks it. Null while today's entry sets none. Give it the days from `goalDays`.
+ */
+export function weeklyStreak(
+  days: ReadonlyMap<string, DaySum>,
+  goals: readonly GoalEntry[],
+  marked: ReadonlySet<string>,
+  today: string,
+  firstDay: number
+): WeeklyStreak | null {
+  const needOn = (week: string): number => {
+    const end = periodEnd(week, 'week', firstDay);
+    return entryOn(goals, end < today ? end : today).weekStreakDays;
+  };
+  const daysIn = (week: string): number => {
+    let n = 0;
+    for (let i = 0, d = week; i < 7 && d <= today; i++, d = shiftDate(d, 1)) {
+      if (isDayRead(days.get(d)) || marked.has(d)) n++;
+    }
+    return n;
+  };
+  const now = periodStart(today, 'week', firstDay);
+  const need = needOn(now);
+  if (need <= 0) return null;
+  const thisWeek = { days: daysIn(now), need };
+  const first = firstDayRead(days, today);
+  if (!first) return { current: 0, longest: 0, thisWeek };
+  const streak = streakOver(
+    periodStart(first, 'week', firstDay),
+    now,
+    (week) => {
+      const n = needOn(week);
+      return n > 0 && daysIn(week) >= n ? 'add' : 'break';
+    },
+    (week) => nextPeriod(week, 'week', firstDay),
+    (week) => previousPeriod(week, 'week', firstDay)
+  );
+  return { ...streak, thisWeek };
 }
 
 /** Every goal a reader can set, in the order they are shown. */
@@ -216,13 +362,9 @@ export const GOAL_PATHS: readonly GoalPath[] = [
   'minutes.day',
   'minutes.week',
   'minutes.month',
-  'minutes.year',
-  'days.week',
   'chapters.day',
-  'listening.day',
-  'listening.week',
-  'listening.month',
-  'listening.year',
+  'chapters.week',
+  'chapters.month',
   'books.week',
   'books.month',
   'books.year',
@@ -235,7 +377,7 @@ export function goalsSetOn(goals: readonly GoalEntry[], today: string): { path: 
 
 /**
  * Whether a goal's notice is due: met this period, and not yet shown for it on this device. `noticedFor` is the first
- * day of the period the last notice was shown for.
+ * day of the period the last notice was shown for. Give it the days from `goalDays`.
  */
 export function goalNoticeDue(
   days: ReadonlyMap<string, DaySum>,

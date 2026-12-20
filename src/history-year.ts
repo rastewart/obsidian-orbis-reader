@@ -20,7 +20,7 @@ export interface YearChoice {
 
 /** The reader's bests across every year. Nothing shows until there is a best to show. */
 export function renderBests(el: HTMLElement, hub: HistoryHub, days: ReadonlyMap<string, DaySum>, date: string): void {
-  const bests = personalBests(days, hub.firstDay(), date);
+  const bests = personalBests(days, hub.firstDay(), date, hub.goalEntries(), hub.restDays());
   if (!bests.day) return;
   section(el, t('history.bests'));
   row(el, t('history.most_days_row'), periodCount('day', bests.longestRun));
@@ -53,7 +53,7 @@ export function renderYear(
   for (const y of years) pick.createEl('option', { value: y, text: y });
   pick.value = year;
   pick.addEventListener('change', () => choice.choose(pick.value));
-  const review = yearReview(days, year, hub.firstDay());
+  const review = yearReview(days, year, hub.firstDay(), hub.goalEntries(), hub.restDays());
   renderCalendar(el, days, year, date, review);
   const listening =
     review.listenSec > 0 ? t('history_section.listening_note', { time: formatDuration(review.listenSec) }) : undefined;

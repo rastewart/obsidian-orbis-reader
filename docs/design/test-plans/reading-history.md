@@ -127,15 +127,9 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `once` Milestones can't be reached on demand. When one shows, such as **You’ve read for 10 hours in all.**, check it shows on one device only.
 
 ---
-## The reminder and the daily note
+## The daily note
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Minutes a day** to **No goal**. **Reminder and daily note** shows **Add a line to the daily note**, and no **Reminder**. Set **Minutes a day** to **120 minutes**. **Reminder** shows, reading **No reminder**.
-
-- [ ] `each` Set **Reminder** to a half hour already past. Switch to another app, then back to Obsidian. The Notice **N minutes left for today’s reading goal.** shows. Switch away and back again. No second notice shows.
-
-- [ ] `mobile` On a phone, set **Reminder** to a time already past on a day the reminder hasn't shown. Put Obsidian in the background and open it again. The reminder shows.
-
-- [ ] `once` If today's daily note exists, rename it, such as to `Today old`. Turn on **Add a line to the daily note**. Open the book, read for a minute and close it. No daily note is created.
+- [ ] `once` If today's daily note exists, rename it, such as to `Today old`. In **Settings → Orbis Reader → Reading history**, turn on **Add reading time to the daily note**. Open the book, read for a minute and close it. No daily note is created.
 
 - [ ] `once` Run **Open today's daily note**. Open the book, read for a minute and close it. Today's daily note has `## Reading` at the end, with `- Read N min in` and a link to the book. Select the link. The book opens.
 
@@ -145,7 +139,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Turn off the **Daily notes** core plugin. Read and close the book. The note doesn't change. Turn the core plugin back on.
 
-- [ ] `once` Set **Reminder** to **No reminder**, **Minutes a day** to **No goal**, and turn off **Add a line to the daily note**. Delete the daily note that this test created. If you renamed your own, give it back its name.
+- [ ] `once` Turn off **Add reading time to the daily note**. Delete the daily note that this test created. If you renamed your own, give it back its name.
 
 ---
 ## A finish-by date

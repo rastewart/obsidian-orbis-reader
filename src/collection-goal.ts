@@ -41,7 +41,8 @@ export function renderGoalTab(body: HTMLElement, draft: GoalDraft, redraw: () =>
   date(t('library_page.goal_by'), t('library_page.goal_by_desc'), 'by');
   date(t('library_page.goal_from'), t('library_page.goal_from_desc'), 'from');
   if (!draft.from && !draft.by) return;
-  actionButton(actionRow(body), {
+  // The last thing in the tab's body, below the dates: Save and Cancel are the dialog's own footer.
+  actionButton(actionRow(body, { placement: 'content' }), {
     label: t('action.clear'),
     onClick: () => {
       draft.from = '';

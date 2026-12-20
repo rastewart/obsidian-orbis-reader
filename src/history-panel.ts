@@ -1,5 +1,6 @@
-// The reading history panel: today, each goal set with its progress and streak, the last 30 days, the books read
-// recently, the books finished this year, reading lists, personal bests and a year in review.
+// The reading history panel: today, the daily and weekly streaks, each goal set with its progress, streak and hit
+// rate, the last 30 days, the books read recently, the books finished this year, reading lists, personal bests and a
+// year in review. Tracking first, then the streaks that report on it, then the goals set on it.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
@@ -8,11 +9,20 @@ import { finishedInYear } from './finished-books';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { listLine } from './history-lists';
-import { goalShape, goalStreak, goalsSetOn, goalTarget, periodTotal } from './history-periods';
+import {
+  dailyStreak,
+  goalShape,
+  goalStreak,
+  goalsSetOn,
+  goalTarget,
+  hitRate,
+  periodTotal,
+  weeklyStreak,
+} from './history-periods';
 import { periodCount, row, section } from './history-rows';
 import { renderBests, renderYear, type YearChoice } from './history-year';
 import { t } from './i18n';
-import { type BookSum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
+import { type BookSum, type DaySum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
 import type { ReadingListSum } from './reading-lists';
 
 /** How many days the chart shows. */
@@ -44,7 +54,8 @@ function panelKey(host: PanelHost, year: string, now = Date.now()): string {
     year,
     Math.floor(today.sec / 60),
     host.hub.firstDay(),
-    goalsSetOn(host.goals, localDate(now)),
+    host.goals,
+    [...host.hub.restDays()],
     [...days].map(([d, s]) => [
       d,
       Math.floor(s.readSec / 60),
@@ -101,7 +112,9 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
     return;
   }
   renderToday(el, host, now);
-  renderGoals(el, host, days, date);
+  const counted = host.hub.goalDays(now);
+  renderStreaks(el, host, counted, date);
+  renderGoals(el, host, counted, date);
   renderChart(el, host, days, date);
   renderBooks(el, host);
   renderFinished(el, host, date);
@@ -119,31 +132,39 @@ function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
   if (day.listenSec > 0) row(el, t('history.listening'), formatDuration(day.listenSec));
 }
 
+/** The daily streak, and the weekly streak with the week so far, each with its longest. Apart from any goal. */
+function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>, date: string): void {
+  const marked = host.hub.restDays();
+  const daily = dailyStreak(days, host.goals, marked, date);
+  const weekly = weeklyStreak(days, host.goals, marked, date, host.hub.firstDay());
+  section(el, t('history.streaks'));
+  const longest = (period: 'day' | 'week', n: number) => t('history.longest_note', { n: periodCount(period, n) });
+  row(el, t('history.daily_streak'), periodCount('day', daily.current), longest('day', daily.longest));
+  if (!weekly) return;
+  const soFar = t('history.week_so_far', { n: String(weekly.thisWeek.days), need: String(weekly.thisWeek.need) });
+  row(
+    el,
+    t('history.weekly_streak'),
+    periodCount('week', weekly.current),
+    `${soFar} · ${longest('week', weekly.longest)}`
+  );
+}
+
 /**
- * Each goal set today: its period's total against it, ✓ once met, and its streak with the longest. With no goal set,
- * the days read in a row.
+ * Each goal set today: its period's total against it, ✓ once met, its streak with the longest, and its hit rate once a
+ * period with it has ended. Nothing with no goal set.
  */
-function renderGoals(
-  el: HTMLElement,
-  host: PanelHost,
-  days: Map<string, { readSec: number; listenSec: number }>,
-  date: string
-): void {
+function renderGoals(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>, date: string): void {
   const firstDay = host.hub.firstDay();
+  const marked = host.hub.restDays();
   const set = goalsSetOn(host.goals, date);
-  if (!set.length) {
-    const { current, longest } = goalStreak(days, [], 'minutes.day', date, firstDay);
-    section(el, t('history.days_in_a_row'));
-    row(el, t('history.current'), periodCount('day', current));
-    row(el, t('history.longest'), periodCount('day', longest));
-    return;
-  }
+  if (!set.length) return;
   section(el, t('history.goals'));
   for (const { path, goal } of set) {
     const total = periodTotal(days, path, date, firstDay);
     const met = total >= goalTarget(path, goal);
     row(el, goalName(path), goalProgress(path, total, goal), met ? t('history.goal_met') : undefined);
-    const { current, longest } = goalStreak(days, host.goals, path, date, firstDay);
+    const { current, longest } = goalStreak(days, host.goals, marked, path, date, firstDay);
     const period = goalShape(path).period;
     row(
       el,
@@ -151,14 +172,18 @@ function renderGoals(
       periodCount(period, current),
       t('history.longest_note', { n: periodCount(period, longest) })
     );
+    const rate = hitRate(days, host.goals, marked, path, date, firstDay);
+    if (rate) {
+      const value = t('history.hit_rate_value', { met: String(rate.met), periods: periodCount(period, rate.of) });
+      row(el, t('history.hit_rate'), value);
+    }
   }
 }
 
-/** A goal's period total against it: `2 h 10 min of 3 h`, `4 of 5 days`, `1 of 3 chapters` or `1 of 2 books`. */
+/** A goal's period total against it: `2 h 10 min of 3 h`, `1 of 3 chapters` or `1 of 2 books`. */
 function goalProgress(path: GoalPath, total: number, goal: number): string {
   const n = String(total);
   const measure = goalShape(path).measure;
-  if (measure === 'days') return t('history.days_of_goal', { n, goal: String(goal) });
   if (measure === 'chapters') return t('history.chapters_of_goal', { n, goal: String(goal) });
   if (measure === 'books') return t('history.books_of_goal', { n, goal: String(goal) });
   return t('history.time_of_goal', { n: formatDuration(total), goal: formatDuration(goal * 60) });
@@ -170,13 +195,9 @@ function goalName(path: GoalPath): string {
     'minutes.day': 'history.daily_goal',
     'minutes.week': 'history.weekly_goal',
     'minutes.month': 'history.monthly_goal',
-    'minutes.year': 'history.yearly_goal',
-    'days.week': 'history.days_week_goal',
     'chapters.day': 'history.daily_chapters',
-    'listening.day': 'history.daily_listening',
-    'listening.week': 'history.weekly_listening',
-    'listening.month': 'history.monthly_listening',
-    'listening.year': 'history.yearly_listening',
+    'chapters.week': 'history.weekly_chapters',
+    'chapters.month': 'history.monthly_chapters',
     'books.week': 'history.weekly_books',
     'books.month': 'history.monthly_books',
     'books.year': 'history.yearly_books',

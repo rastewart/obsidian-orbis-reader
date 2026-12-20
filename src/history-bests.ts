@@ -4,8 +4,8 @@
 // Pure, so every rule can be tested with a made-up year of days. Worked out from the days the hub adds up from every
 // device's rollup, so none of it needs a field of its own. See docs/design/reading-history.md, Bests and milestones.
 
-import { goalStreak, periodStart } from './history-periods';
-import { type DaySum, type Rollup, shiftDate } from './reading-history';
+import { dailyStreak, goalDays, longestDailyRun, periodStart } from './history-periods';
+import { type DaySum, type GoalEntry, type Rollup, shiftDate } from './reading-history';
 
 /** A day read: at least a minute counted, reading and listening together. */
 const DAY_READ_SEC = 60;
@@ -20,7 +20,7 @@ interface Best {
 
 /** The reader's bests across every year. A best is null until there is one. */
 interface PersonalBests {
-  /** The most days read in a row, with or without a goal. */
+  /** The longest daily streak, with its rest days and rules, whatever the goals. */
   longestRun: number;
   /** The most minutes in a day, a week and a month, as seconds. */
   day: Best | null;
@@ -47,9 +47,16 @@ function highest(map: ReadonlyMap<string, number>): Best | null {
 
 /**
  * The reader's personal bests, from every day to `today`. **A tie keeps the earlier best**, so a best moves only when
- * it's beaten.
+ * it's beaten. The minutes count reading and listening together, as statistics do. The longest streak follows the
+ * streak rules, with `goals` and the rest days `marked`.
  */
-export function personalBests(days: ReadonlyMap<string, DaySum>, firstDay: number, today: string): PersonalBests {
+export function personalBests(
+  days: ReadonlyMap<string, DaySum>,
+  firstDay: number,
+  today: string,
+  goals: readonly GoalEntry[] = [],
+  marked: ReadonlySet<string> = new Set()
+): PersonalBests {
   const byDay = new Map<string, number>();
   const byWeek = new Map<string, number>();
   const byMonth = new Map<string, number>();
@@ -65,7 +72,7 @@ export function personalBests(days: ReadonlyMap<string, DaySum>, firstDay: numbe
     addTo(books, periodStart(date, 'year', firstDay), day.books ?? 0);
   }
   return {
-    longestRun: goalStreak(days, [], 'minutes.day', today, firstDay).longest,
+    longestRun: dailyStreak(goalDays(days, goals), goals, marked, today).longest,
     day: highest(byDay),
     week: highest(byWeek),
     month: highest(byMonth),
@@ -118,7 +125,7 @@ interface YearReview {
   books: number;
   chapters: number;
   words: number;
-  /** The most days read in a row within the year. */
+  /** The longest daily streak within the year, with its rest days and rules. */
   longestRun: number;
   /** The week with the most time, counting only its days in the year. */
   bestWeek: Best | null;
@@ -131,8 +138,14 @@ function datesIn(year: string): string[] {
   return out;
 }
 
-/** What a year came to, from its days. */
-export function yearReview(days: ReadonlyMap<string, DaySum>, year: string, firstDay: number): YearReview {
+/** What a year came to, from its days. The longest streak follows the streak rules, with `goals` and `marked`. */
+export function yearReview(
+  days: ReadonlyMap<string, DaySum>,
+  year: string,
+  firstDay: number,
+  goals: readonly GoalEntry[] = [],
+  marked: ReadonlySet<string> = new Set()
+): YearReview {
   const out: YearReview = {
     sec: 0,
     listenSec: 0,
@@ -144,7 +157,6 @@ export function yearReview(days: ReadonlyMap<string, DaySum>, year: string, firs
     bestWeek: null,
   };
   const weeks = new Map<string, number>();
-  let run = 0;
   for (const date of datesIn(year)) {
     const day = days.get(date);
     const sec = secOf(day);
@@ -153,11 +165,10 @@ export function yearReview(days: ReadonlyMap<string, DaySum>, year: string, firs
     out.books += day?.books ?? 0;
     out.chapters += day?.chapters ?? 0;
     out.words += day?.words ?? 0;
-    run = sec >= DAY_READ_SEC ? run + 1 : 0;
-    if (run) out.daysRead++;
-    out.longestRun = Math.max(out.longestRun, run);
+    if (sec >= DAY_READ_SEC) out.daysRead++;
     addTo(weeks, periodStart(date, 'week', firstDay), sec);
   }
+  out.longestRun = longestDailyRun(goalDays(days, goals), goals, marked, `${year}-01-01`, `${year}-12-31`);
   out.bestWeek = highest(weeks);
   return out;
 }

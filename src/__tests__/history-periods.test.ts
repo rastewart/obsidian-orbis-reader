@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dailyStreak,
   firstDayOf,
+  goalDays,
   goalForPeriod,
   goalNoticeDue,
   goalStreak,
   goalsSetOn,
+  hitRate,
+  isRestDay,
+  longestDailyRun,
   periodEnd,
-  periodMet,
   periodStart,
   periodTotal,
+  weeklyStreak,
 } from '../history-periods';
-import { type DaySum, type GoalEntry, type GoalPath, settleGoals, withGoal } from '../reading-history';
+import { type DaySum, type GoalEntry, type GoalPath, settleGoals, withEntry, withGoal } from '../reading-history';
 
 /** Days of reading, by date, in seconds; listening as a second number. */
 const days = (entries: Record<string, number | [number, number]>) =>
@@ -23,6 +28,7 @@ const days = (entries: Record<string, number | [number, number]>) =>
 /** Goals from a date, each path to a value. */
 const goalsFrom = (from: string, set: Partial<Record<GoalPath, number>>, held: GoalEntry[] = []) =>
   Object.entries(set).reduce((g, [path, v]) => withGoal(g, from, path as GoalPath, v), settleGoals(held));
+const NONE: ReadonlySet<string> = new Set();
 const MONDAY = 1;
 const SUNDAY = 0;
 
@@ -45,12 +51,22 @@ describe('reading history periods', () => {
     expect(periodEnd('2026-12-31', 'week', MONDAY)).toBe('2027-01-03');
   });
 
-  it('adds a week’s minutes, listening and days read', () => {
+  it('adds a week’s minutes and chapters', () => {
     const d = days({ '2026-12-13': 999, '2026-12-14': [600, 300], '2026-12-15': 30, '2026-12-16': 120 });
+    d.set('2026-12-15', { readSec: 30, listenSec: 0, chapters: 2 });
     expect(periodTotal(d, 'minutes.week', '2026-12-16', MONDAY)).toBe(1050);
-    expect(periodTotal(d, 'listening.week', '2026-12-16', MONDAY)).toBe(300);
-    // A day read needs a minute: the 30 seconds on the 15th is not one.
-    expect(periodTotal(d, 'days.week', '2026-12-16', MONDAY)).toBe(2);
+    expect(periodTotal(d, 'chapters.week', '2026-12-16', MONDAY)).toBe(2);
+  });
+
+  it('counts listening toward goals only on the days the reader counts it', () => {
+    const d = days({ '2026-12-14': [600, 300], '2026-12-16': [0, 600] });
+    d.set('2026-12-15', { readSec: 0, listenSec: 900, chapters: 1 });
+    expect(periodTotal(goalDays(d, []), 'minutes.week', '2026-12-16', MONDAY)).toBe(600);
+    // Chapters count listening always.
+    expect(periodTotal(goalDays(d, []), 'chapters.week', '2026-12-16', MONDAY)).toBe(1);
+    // Turned on from the 16th: the 16th counts its listening, the days before don't.
+    const on = withEntry([], '2026-12-16', (e) => (e.countListening = true));
+    expect(periodTotal(goalDays(d, on), 'minutes.week', '2026-12-16', MONDAY)).toBe(1200);
   });
 
   it('judges a period by the goal on its last day, or today for the one going on', () => {
@@ -60,28 +76,30 @@ describe('reading history periods', () => {
     expect(goalForPeriod(goals, 'minutes.week', '2026-12-14', '2026-12-16', MONDAY)).toBe(120);
   });
 
-  it('meets a day by its goal, or by a minute read with no goal', () => {
-    const goals = goalsFrom('2026-12-10', { 'minutes.day': 30 });
-    expect(periodMet(days({ '2026-12-13': 29 * 60 }), goals, 'minutes.day', '2026-12-13', '2026-12-13', 0)).toBe(false);
-    expect(periodMet(days({ '2026-12-13': 30 * 60 }), goals, 'minutes.day', '2026-12-13', '2026-12-13', 0)).toBe(true);
-    expect(periodMet(days({ '2026-12-01': 59 }), goals, 'minutes.day', '2026-12-01', '2026-12-13', 0)).toBe(false);
-    expect(periodMet(days({ '2026-12-01': 60 }), goals, 'minutes.day', '2026-12-01', '2026-12-13', 0)).toBe(true);
+  it('lists the goals set today, in their order', () => {
+    const goals = goalsFrom('2026-12-01', { 'books.year': 12, 'minutes.week': 120, 'chapters.week': 5 });
+    expect(goalsSetOn(goals, '2026-12-16').map((g) => g.path)).toEqual(['minutes.week', 'chapters.week', 'books.year']);
   });
 
-  it('lists the goals set today, in their order', () => {
-    const goals = goalsFrom('2026-12-01', { 'listening.day': 10, 'minutes.week': 120, 'days.week': 5 });
-    expect(goalsSetOn(goals, '2026-12-16').map((g) => g.path)).toEqual(['minutes.week', 'days.week', 'listening.day']);
+  it('finds a rest day by its weekday, or by a mark', () => {
+    // 2026-12-12 is a Saturday.
+    const rest = withEntry([], '2026-12-01', (e) => (e.restDays = ['saturday']));
+    expect(isRestDay(rest, NONE, '2026-12-12')).toBe(true);
+    expect(isRestDay(rest, NONE, '2026-12-11')).toBe(false);
+    expect(isRestDay(rest, new Set(['2026-12-11']), '2026-12-11')).toBe(true);
+    // Before the rest days were set, a Saturday was a day like any other.
+    expect(isRestDay(rest, NONE, '2026-11-28')).toBe(false);
   });
 });
 
-describe('reading history streaks', () => {
+describe('reading history goal streaks', () => {
   const daily = goalsFrom('2026-12-01', { 'minutes.day': 10 });
 
   it('counts the days in a row to today, and today not yet met does not break it', () => {
     const d = days({ '2026-12-10': 600, '2026-12-11': 900, '2026-12-12': 700, '2026-12-13': 120 });
-    expect(goalStreak(d, daily, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 3, longest: 3 });
+    expect(goalStreak(d, daily, NONE, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 3, longest: 3 });
     d.set('2026-12-13', { readSec: 600, listenSec: 0 });
-    expect(goalStreak(d, daily, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 4, longest: 4 });
+    expect(goalStreak(d, daily, NONE, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 4, longest: 4 });
   });
 
   it('breaks at a day missed and keeps the longest', () => {
@@ -93,56 +111,126 @@ describe('reading history streaks', () => {
       '2026-12-12': 600,
       '2026-12-13': 600,
     });
-    expect(goalStreak(d, daily, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 2, longest: 3 });
-    expect(goalStreak(d, daily, 'minutes.day', '2026-12-15', 0)).toEqual({ current: 0, longest: 3 });
+    expect(goalStreak(d, daily, NONE, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 2, longest: 3 });
+    expect(goalStreak(d, daily, NONE, 'minutes.day', '2026-12-15', 0)).toEqual({ current: 0, longest: 3 });
   });
 
   it('judges a day by the goal it had, so a goal raised today leaves yesterday met', () => {
     const goals = withGoal(daily, '2026-12-13', 'minutes.day', 60);
-    expect(goalStreak(days({ '2026-12-12': 600, '2026-12-13': 1200 }), goals, 'minutes.day', '2026-12-13', 0)).toEqual({
-      current: 1,
-      longest: 1,
-    });
+    const d = days({ '2026-12-12': 600, '2026-12-13': 1200 });
+    expect(goalStreak(d, goals, NONE, 'minutes.day', '2026-12-13', 0)).toEqual({ current: 1, longest: 1 });
   });
 
-  it('counts days read in a row with no goal', () => {
-    const d = days({ '2026-12-11': 60, '2026-12-12': 3000, '2026-12-13': 30 });
-    expect(goalStreak(d, [], 'minutes.day', '2026-12-13', 0)).toEqual({ current: 2, longest: 2 });
+  it('counts only the days with the goal in force, so a goal set today starts at 0', () => {
+    const d = days({ '2026-12-08': 600, '2026-12-09': 600, '2026-12-10': 600, '2026-12-11': 600 });
+    const goals = goalsFrom('2026-12-10', { 'minutes.day': 10 });
+    expect(goalStreak(d, goals, NONE, 'minutes.day', '2026-12-11', 0)).toEqual({ current: 2, longest: 2 });
+    expect(goalStreak(d, [], NONE, 'minutes.day', '2026-12-11', 0)).toEqual({ current: 0, longest: 0 });
   });
 
-  it('passes over a rest day that misses the goal, and counts one that meets it', () => {
+  it('starts over when a goal is stopped and set again', () => {
+    const goals = goalsFrom('2026-12-08', { 'minutes.day': 10 }, goalsFrom('2026-12-05', { 'minutes.day': 0 }, daily));
+    const read: Record<string, number> = {};
+    for (let n = 1; n <= 10; n++) read[`2026-12-${String(n).padStart(2, '0')}`] = 600;
+    expect(goalStreak(days(read), goals, NONE, 'minutes.day', '2026-12-10', 0)).toEqual({ current: 3, longest: 4 });
+  });
+
+  it('passes over a rest day that misses a daily goal, weekday or marked, and counts one that meets it', () => {
     // 2026-12-12 and 13 are Saturday and Sunday.
-    const rest = settleGoals([{ ...daily[0], restDays: ['saturday', 'sunday'] }]);
+    const rest = withEntry(daily, '2026-12-01', (e) => (e.restDays = ['saturday', 'sunday']));
     const d = days({ '2026-12-10': 600, '2026-12-11': 600, '2026-12-13': 600, '2026-12-14': 600 });
-    expect(goalStreak(d, rest, 'minutes.day', '2026-12-14', 0)).toEqual({ current: 4, longest: 4 });
-    expect(goalStreak(d, daily, 'minutes.day', '2026-12-14', 0)).toEqual({ current: 2, longest: 2 });
-  });
-
-  it('lets one missed day a week pass, and breaks at the second', () => {
-    const misses = settleGoals([{ ...daily[0], missesPerWeek: 1 }]);
-    const d = days({ '2026-12-14': 600, '2026-12-16': 600, '2026-12-18': 600 });
-    // Back from the 18th, the 17th is the week's one miss and the 15th a second: the streak is the 16th and the 18th.
-    expect(goalStreak(d, misses, 'minutes.day', '2026-12-18', MONDAY)).toEqual({ current: 2, longest: 2 });
-    d.set('2026-12-17', { readSec: 600, listenSec: 0 });
-    expect(goalStreak(d, misses, 'minutes.day', '2026-12-18', MONDAY)).toEqual({ current: 4, longest: 4 });
+    expect(goalStreak(d, rest, NONE, 'minutes.day', '2026-12-14', 0)).toEqual({ current: 4, longest: 4 });
+    expect(goalStreak(d, daily, NONE, 'minutes.day', '2026-12-14', 0)).toEqual({ current: 2, longest: 2 });
+    expect(goalStreak(d, daily, new Set(['2026-12-12']), 'minutes.day', '2026-12-14', 0)).toEqual({
+      current: 4,
+      longest: 4,
+    });
   });
 
   it('counts weeks in a row, and the week going on does not break it', () => {
     const goals = goalsFrom('2026-11-01', { 'minutes.week': 60 });
     const d = days({ '2026-11-30': 3600, '2026-12-07': 1800, '2026-12-09': 1800, '2026-12-14': 600 });
-    expect(goalStreak(d, goals, 'minutes.week', '2026-12-16', MONDAY)).toEqual({ current: 2, longest: 2 });
+    expect(goalStreak(d, goals, NONE, 'minutes.week', '2026-12-16', MONDAY)).toEqual({ current: 2, longest: 2 });
   });
 
-  it('counts days-a-week goals by days read', () => {
-    const goals = goalsFrom('2026-11-01', { 'days.week': 2 });
-    const d = days({ '2026-12-07': 60, '2026-12-08': 60, '2026-12-14': 60, '2026-12-16': 60 });
-    expect(goalStreak(d, goals, 'days.week', '2026-12-16', MONDAY)).toEqual({ current: 2, longest: 2 });
+  it('leaves a weekly goal as it is in a week with rest days', () => {
+    const goals = goalsFrom('2026-11-30', { 'minutes.week': 60 });
+    const d = days({ '2026-11-30': 3600, '2026-12-07': 1800 });
+    const sick = new Set(['2026-12-08', '2026-12-09', '2026-12-10']);
+    expect(goalStreak(d, goals, sick, 'minutes.week', '2026-12-16', MONDAY)).toEqual({ current: 0, longest: 1 });
+  });
+});
+
+describe('reading history hit rates', () => {
+  it('counts the weeks ended with the goal in force, without the week going on', () => {
+    // From a Monday, so the week of 9 November had no goal.
+    const goals = goalsFrom('2026-11-16', { 'minutes.week': 60 });
+    const d = days({ '2026-11-16': 3600, '2026-11-30': 3600, '2026-12-07': 3600, '2026-12-14': 3600 });
+    expect(hitRate(d, goals, NONE, 'minutes.week', '2026-12-16', MONDAY)).toEqual({ met: 3, of: 4 });
+    expect(
+      hitRate(d, goalsFrom('2026-12-16', { 'minutes.week': 60 }), NONE, 'minutes.week', '2026-12-16', MONDAY)
+    ).toBe(null);
   });
 
-  it('counts a listening goal by listening alone', () => {
-    const goals = goalsFrom('2026-11-01', { 'listening.day': 10 });
-    const d = days({ '2026-12-15': [3600, 0], '2026-12-16': [0, 600] });
-    expect(goalStreak(d, goals, 'listening.day', '2026-12-16', MONDAY)).toEqual({ current: 1, longest: 1 });
+  it('looks back 30 days for a daily goal, and leaves out a rest day that missed', () => {
+    const goals = goalsFrom('2026-10-01', { 'minutes.day': 10 });
+    const read: Record<string, number> = {};
+    for (let n = 1; n <= 15; n++) read[`2026-12-${String(n).padStart(2, '0')}`] = 600;
+    expect(hitRate(days(read), goals, NONE, 'minutes.day', '2026-12-16', 0)).toEqual({ met: 15, of: 30 });
+    expect(hitRate(days(read), goals, new Set(['2026-11-20']), 'minutes.day', '2026-12-16', 0)).toEqual({
+      met: 15,
+      of: 29,
+    });
+  });
+});
+
+describe('reading history daily and weekly streaks', () => {
+  it('counts the days read in a row, passing over a rest day, and today not read does not break it', () => {
+    // 2026-12-12 is a Saturday, and 2026-12-14 a Monday.
+    const rest = withEntry([], '2026-12-01', (e) => (e.restDays = ['saturday']));
+    const d = days({ '2026-12-09': 30, '2026-12-10': 600, '2026-12-11': 60, '2026-12-13': 300 });
+    expect(dailyStreak(d, rest, NONE, '2026-12-14')).toEqual({ current: 3, longest: 3 });
+    expect(dailyStreak(d, [], NONE, '2026-12-14')).toEqual({ current: 1, longest: 2 });
+    expect(dailyStreak(d, [], new Set(['2026-12-12']), '2026-12-14')).toEqual({ current: 3, longest: 3 });
+    expect(dailyStreak(new Map(), [], NONE, '2026-12-14')).toEqual({ current: 0, longest: 0 });
+  });
+
+  it('counts listening as a day read only while the reader counts it', () => {
+    const d = days({ '2026-12-12': 600, '2026-12-13': [0, 600] });
+    expect(dailyStreak(goalDays(d, []), [], NONE, '2026-12-13')).toEqual({ current: 1, longest: 1 });
+    const on = withEntry([], '2026-12-01', (e) => (e.countListening = true));
+    expect(dailyStreak(goalDays(d, on), on, NONE, '2026-12-13')).toEqual({ current: 2, longest: 2 });
+  });
+
+  it('finds the longest run of days read between two dates', () => {
+    const d = days({ '2026-12-30': 600, '2026-12-31': 600, '2027-01-01': 600, '2027-01-03': 600 });
+    expect(longestDailyRun(d, [], NONE, '2027-01-01', '2027-12-31')).toBe(1);
+    expect(longestDailyRun(d, [], NONE, '2026-01-01', '2026-12-31')).toBe(2);
+  });
+
+  it('counts the weeks with enough days read, with a marked rest day as one', () => {
+    // Weeks from Monday: 30 November, 7 December and 14 December, today a Wednesday.
+    const read: Record<string, number> = {};
+    for (const d of ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']) read[d] = 600;
+    for (const d of ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-14', '2026-12-15']) read[d] = 600;
+    const sick = new Set(['2026-12-11']);
+    expect(weeklyStreak(days(read), [], sick, '2026-12-16', MONDAY)).toEqual({
+      current: 2,
+      longest: 2,
+      thisWeek: { days: 2, need: 5 },
+    });
+    // A rest weekday doesn't count toward the days.
+    const friday = withEntry([], '2026-11-01', (e) => (e.restDays = ['friday']));
+    expect(weeklyStreak(days(read), friday, NONE, '2026-12-16', MONDAY)).toEqual({
+      current: 0,
+      longest: 1,
+      thisWeek: { days: 2, need: 5 },
+    });
+  });
+
+  it('has no weekly streak while none is set', () => {
+    const off = withEntry([], '2026-12-01', (e) => (e.weekStreakDays = 0));
+    expect(weeklyStreak(days({ '2026-12-14': 600 }), off, NONE, '2026-12-16', MONDAY)).toBe(null);
   });
 });
 

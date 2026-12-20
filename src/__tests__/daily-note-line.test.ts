@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { readingLine, withReadingLine } from '../daily-note-line';
-import { reminderDue, reminderTimes } from '../history-reminder';
 
 const LINK = '[[sample.epub|Sample Book]]';
 
@@ -35,32 +34,5 @@ describe('the daily-note line', () => {
     );
     expect(withReadingLine(note, LINK, `- Read 5 min in ${LINK}`)).toBeNull();
     expect(withReadingLine(`- Loved the ending of ${LINK}\n`, LINK, `- Read 20 min in ${LINK}`)).toBeNull();
-  });
-});
-
-describe('the reminder', () => {
-  const at = (h: number, m = 0) => new Date(2026, 11, 17, h, m);
-  const due = (over: Partial<Parameters<typeof reminderDue>[0]>) =>
-    reminderDue({ time: '18:00', now: at(18, 30), goalMin: 30, sec: 12 * 60, remindedOn: null, ...over });
-
-  it('says the minutes left once the time has passed and the goal isn’t met', () => {
-    expect(due({})).toBe(18);
-    expect(due({ sec: 29 * 60 + 1 })).toBe(1);
-  });
-
-  it('is not due before the time, with no time or goal, with the goal met, or a second time today', () => {
-    expect(due({ now: at(17, 59) })).toBeNull();
-    expect(due({ time: '' })).toBeNull();
-    expect(due({ goalMin: 0 })).toBeNull();
-    expect(due({ sec: 30 * 60 })).toBeNull();
-    expect(due({ remindedOn: '2026-12-17' })).toBeNull();
-    expect(due({ remindedOn: '2026-12-16' })).toBe(18);
-  });
-
-  it('can be set every half hour from 6:00 to 23:30', () => {
-    const times = reminderTimes();
-    expect(times[0]).toBe('06:00');
-    expect(times.at(-1)).toBe('23:30');
-    expect(times).toHaveLength(36);
   });
 });

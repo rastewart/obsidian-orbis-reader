@@ -2358,6 +2358,8 @@ export default class OrbisReaderPlugin extends Plugin {
     const replaced = this.settings as unknown as Record<string, unknown>;
     delete replaced.themePresetsOffered;
     delete replaced.customThemes;
+    // The reading reminder's time goes the same way. The reminder was dropped on 2026-12-19, before any release.
+    delete replaced.historyReminder;
     const movedToDevice = migrateDeviceSettings(raw);
     if (movedToDevice.length) this.debug('carried this device’s own settings out of data.json', movedToDevice);
     if (Array.isArray(this.settings.pronunciations)) {

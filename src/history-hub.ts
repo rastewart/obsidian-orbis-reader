@@ -11,7 +11,15 @@ import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
 import { finishedPatch, unfinishedPatch, withFinished } from './finished-books';
 import { bookTimesIn, historyTotals, MILESTONE_KINDS, type MilestoneKind, milestoneReached } from './history-bests';
 import { formatDuration } from './history-format';
-import { firstDayOf, GOAL_PATHS, goalNoticeDue, goalShape, periodStart, periodTotal } from './history-periods';
+import {
+  firstDayOf,
+  GOAL_PATHS,
+  goalDays,
+  goalNoticeDue,
+  goalShape,
+  periodStart,
+  periodTotal,
+} from './history-periods';
 import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
 import { t } from './i18n';
 import { multiDeviceEnabled, onMultiDeviceChange } from './multi-device';
@@ -21,6 +29,7 @@ import {
   booksAcross,
   type DaySum,
   daysAcross,
+  entryOn,
   type GoalEntry,
   type GoalPath,
   goalOn,
@@ -45,7 +54,7 @@ interface HistoryHubHost {
   onVault(name: 'create' | 'modify' | 'delete' | 'rename', fn: (file: TAbstractFile, oldPath?: string) => void): void;
 }
 
-/** Today against the daily goal. */
+/** Today against the daily goal. The seconds count listening only while the reader counts it. */
 export interface TodayTotal {
   sec: number;
   /** The daily goal in minutes, 0 for none. */
@@ -72,6 +81,8 @@ const ORBIS_WAIT_MS = 1_000;
 
 export class HistoryHub {
   private rollups = new Map<string, Rollup>();
+  /** The rest days marked across every device. */
+  private marked: ReadonlySet<string> = new Set();
   private loaded = false;
   private reloadTimer: number | null = null;
   private readonly listeners = new Set<() => void>();
@@ -214,19 +225,22 @@ export class HistoryHub {
     this.emit();
   }
 
-  /** Today's seconds across every book and device, with the daily goal. */
+  /** Today's seconds across every book and device, as goals count them, with the daily goal. */
   today(now = Date.now()): TodayTotal {
     const date = localDate(now);
-    const day = this.days().get(date);
+    const goals = this.host.settings.historyGoals;
+    // Today's day alone, as `goalDays` would count it: the indicator asks often, and needs no other day.
+    const day = this.days(now).get(date);
+    const listened = day && entryOn(goals, date).countListening ? day.listenSec : 0;
     return {
-      sec: day ? day.readSec + day.listenSec : 0,
-      goalMin: goalOn(this.host.settings.historyGoals, date, 'minutes.day'),
+      sec: day ? day.readSec + listened : 0,
+      goalMin: goalOn(goals, date, 'minutes.day'),
     };
   }
 
   /**
    * What the progress indicator's Today mode shows: today against the daily goal, or this week against the weekly one
-   * when there is no daily goal. No goal at all is 0.
+   * when there is no daily goal. With no goal at all, today alone, its goal 0.
    */
   indicatorTotal(now = Date.now()): TodayTotal {
     const today = this.today(now);
@@ -235,7 +249,7 @@ export class HistoryHub {
     const weekGoal = goalOn(this.host.settings.historyGoals, date, 'minutes.week');
     if (weekGoal <= 0) return today;
     return {
-      sec: periodTotal(this.days(now), 'minutes.week', date, this.firstDay()),
+      sec: periodTotal(this.goalDays(now), 'minutes.week', date, this.firstDay()),
       goalMin: weekGoal,
       period: 'week',
     };
@@ -243,7 +257,12 @@ export class HistoryHub {
 
   /** The week's first day, 0 for Sunday: the setting, or the first day for Obsidian's language. */
   firstDay(): number {
-    return firstDayOf(this.host.settings.historyWeekStart, moment.localeData().firstDayOfWeek());
+    return firstDayOf(this.host.settings.historyWeekStart, this.languageFirstDay());
+  }
+
+  /** The first day of the week for Obsidian's language, 0 for Sunday, whatever the setting. */
+  languageFirstDay(): number {
+    return moment.localeData().firstDayOfWeek();
   }
 
   /**
@@ -259,6 +278,24 @@ export class HistoryHub {
       days.set(date, { ...held, readSec: held.readSec + pending });
     }
     return days;
+  }
+
+  /**
+   * The days as goals and streaks count them: listening only on the days the reader counts it. The panel's totals and
+   * statistics use `days`.
+   */
+  goalDays(now = Date.now()): Map<string, DaySum> {
+    return goalDays(this.days(now), this.host.settings.historyGoals);
+  }
+
+  /** The goals and their rules, every entry with its date. */
+  goalEntries(): GoalEntry[] {
+    return this.host.settings.historyGoals;
+  }
+
+  /** The rest days marked across every device. */
+  restDays(): ReadonlySet<string> {
+    return this.marked;
   }
 
   /** Every book across every device, the most recently read first. */
@@ -353,7 +390,7 @@ export class HistoryHub {
     if (!this.host.settings.historyEnabled) return;
     const now = Date.now();
     const date = localDate(now);
-    const days = this.days(now);
+    const days = this.goalDays(now);
     const firstDay = this.firstDay();
     const goals = this.host.settings.historyGoals;
     for (const path of GOAL_PATHS) {
@@ -363,7 +400,7 @@ export class HistoryHub {
         new Notice(goalMetText(path, periodTotal(days, path, date, firstDay), date));
       }
     }
-    this.checkMilestones(own, days);
+    this.checkMilestones(own, this.days(now));
   }
 
   /**
@@ -399,6 +436,7 @@ function milestoneText(kind: MilestoneKind, n: number): string {
 /** What a goal's notice says: which goal, and the period's total. */
 function goalMetText(path: GoalPath, total: number, date: string): string {
   const time = formatDuration(total);
+  const n = String(total);
   switch (path) {
     case 'minutes.day':
       return t('history.goal_met_day', { n: String(Math.floor(total / 60)) });
@@ -406,25 +444,17 @@ function goalMetText(path: GoalPath, total: number, date: string): string {
       return t('history.goal_met_week', { time });
     case 'minutes.month':
       return t('history.goal_met_month', { time });
-    case 'minutes.year':
-      return t('history.goal_met_year', { time, year: date.slice(0, 4) });
-    case 'days.week':
-      return t('history.goal_met_days_week', { n: String(total) });
     case 'chapters.day':
-      return t('history.chapters_met_day', { n: String(total) });
-    case 'listening.day':
-      return t('history.listen_met_day', { time });
-    case 'listening.week':
-      return t('history.listen_met_week', { time });
-    case 'listening.month':
-      return t('history.listen_met_month', { time });
-    case 'listening.year':
-      return t('history.listen_met_year', { time, year: date.slice(0, 4) });
+      return t('history.chapters_met_day', { n });
+    case 'chapters.week':
+      return t('history.chapters_met_week', { n });
+    case 'chapters.month':
+      return t('history.chapters_met_month', { n });
     case 'books.week':
-      return t('history.books_met_week', { n: String(total) });
+      return t('history.books_met_week', { n });
     case 'books.month':
-      return t('history.books_met_month', { n: String(total) });
+      return t('history.books_met_month', { n });
     default:
-      return t('history.books_met_year', { n: String(total), year: date.slice(0, 4) });
+      return t('history.books_met_year', { n, year: date.slice(0, 4) });
   }
 }

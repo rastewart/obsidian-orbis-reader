@@ -132,7 +132,13 @@ import {
 } from './settings';
 import { DisplayStylesPage } from './settings-display-styles';
 import { buildFontsPage } from './settings-fonts';
-import { HISTORY_GOAL_PREFIX, historySettingsItems, readGoalControl, writeGoalControl } from './settings-history';
+import {
+  goalControlRedraws,
+  HISTORY_GOAL_PREFIX,
+  historySettingsItems,
+  readGoalControl,
+  writeGoalControl,
+} from './settings-history';
 import { coerceSettingValue, readSettingKey, visibleCount, writeSettingKey } from './settings-keys';
 import { type ReorderRow, renderReorderList } from './settings-list';
 import { NoteStylesPage } from './settings-note-styles';
@@ -523,7 +529,13 @@ export class OrbisSettings extends PluginSettingTab {
         type: 'page',
         name: t('settings_pages.history'),
         desc: t('settings_pages.history_desc'),
-        items: historySettingsItems(this.plugin.settings, this.plugin.history.firstDay()),
+        items: historySettingsItems(
+          this.plugin.settings,
+          this.plugin.history.firstDay(),
+          (key, value) => this.setControlValue(key, value),
+          this.app,
+          this.plugin.history.languageFirstDay()
+        ),
       },
       // The other thing a selection can lead to: mark the passage, keep it, or look the word up.
       // Imperative, because both of its lists reorder — see `buildLookupPage`.
@@ -593,7 +605,8 @@ export class OrbisSettings extends PluginSettingTab {
       await this.plugin.saveSettings();
       this.plugin.history.goalsChanged();
       this.plugin.refreshViews();
-      this.refreshDomState();
+      if (goalControlRedraws(key)) this.renderSettings();
+      else this.refreshDomState();
       return;
     }
     if (key.startsWith('gen.')) {

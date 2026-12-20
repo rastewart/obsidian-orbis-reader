@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { historyOrbisOf, sameHistoryOrbis } from '../finish-by';
 import { finishedInYear, finishedPatch, unfinishedPatch, withFinished } from '../finished-books';
-import { goalNoticeDue, goalStreak, periodMet, periodTotal } from '../history-periods';
+import { goalNoticeDue, goalStreak, periodTotal } from '../history-periods';
 import {
   type BookSum,
   booksAcross,
@@ -108,10 +108,9 @@ describe('books finished in a period', () => {
       ['2026-12-15', { readSec: 600, listenSec: 0 }],
     ]);
     const days = withFinished(read, [book('a.epub', ['2026-12-09']), book('b.epub', ['2026-12-16'])]);
-    expect(periodMet(days, goals, 'books.week', '2026-12-16', '2026-12-16', MONDAY)).toBe(true);
     expect(goalNoticeDue(days, goals, 'books.week', '2026-12-16', MONDAY, null)).toBe(true);
     expect(goalNoticeDue(days, goals, 'books.week', '2026-12-16', MONDAY, '2026-12-14')).toBe(false);
-    expect(goalStreak(days, goals, 'books.week', '2026-12-16', MONDAY)).toEqual({ current: 2, longest: 2 });
+    expect(goalStreak(days, goals, new Set(), 'books.week', '2026-12-16', MONDAY)).toEqual({ current: 2, longest: 2 });
   });
 
   it('lists the books finished in a year, the latest first', () => {

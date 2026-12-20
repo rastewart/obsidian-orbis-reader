@@ -4,13 +4,16 @@ import {
   cutoffLabel,
   DAILY_GOAL_KEY,
   historySettingsItems,
+  numberForPeriod,
   readGoalControl,
+  restDaysSummary,
   writeGoalControl,
 } from '../settings-history';
 
 type Item = {
   name?: string;
   heading?: string;
+  render?: unknown;
   control?: { type: string; key: string; options?: Record<string, string> };
   visible?: () => boolean;
   items?: Item[];
@@ -30,89 +33,130 @@ describe('the Reading history settings page', () => {
         .slice(1)
         .every((g) => g.visible?.() === false)
     ).toBe(true);
-    // Every group but the daily streak's, which waits for a daily goal.
+    // The streaks, then the goals, then the options most readers set once or never.
     const shown = items(true)
       .slice(1)
       .filter((g) => g.visible?.() === true)
       .map((g) => g.heading);
-    expect(shown).toEqual(['Goals', 'Listening goals', 'Books goals', 'Reminder and daily note', 'On this device']);
+    expect(shown).toEqual(['Streaks', 'Reading goals', 'Tracking options']);
   });
 
-  it('offers the reminder once a minutes-a-day goal is set, and the daily-note line, both off at first', () => {
+  it('puts listening, the week’s first day, the daily note and the cut-off under Tracking options, listening off', () => {
+    const tracking = items(true).find((g) => g.heading === 'Tracking options');
+    expect((tracking?.items ?? []).map((i) => i.control?.key)).toEqual([
+      'historyGoal.countListening',
+      'historyWeekStart',
+      'historyDailyNote',
+      'historyIdleCutoffSec',
+    ]);
+    expect(readGoalControl([], 'historyGoal.countListening')).toBe(false);
+    const monday = historySettingsItems(
+      { ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true },
+      0,
+      undefined,
+      undefined,
+      1
+    );
+    const weekStart = (monday as unknown as Item[])
+      .flatMap((g) => g.items ?? [])
+      .find((i) => i.control?.key === 'historyWeekStart');
+    expect(weekStart?.control?.options?.locale).toBe('Language default (Monday)');
+    const now = new Date(2026, 11, 19).getTime();
+    const goals = writeGoalControl([], 'historyGoal.countListening', true, now);
+    expect(goals[0]).toMatchObject({ from: '2026-12-19', countListening: true });
+    expect(readGoalControl(goals, 'historyGoal.countListening', now)).toBe(true);
+  });
+
+  it('puts the time goals first under Reading goals, with no reminder, and the daily-note line off at first', () => {
     const row = (page: Item[], key: string) => page.flatMap((g) => g.items ?? []).find((i) => i.control?.key === key);
-    expect(row(items(true), 'historyReminder')?.visible?.()).toBe(false);
-    const now = new Date(2026, 11, 17).getTime();
-    const goals = writeGoalControl([], 'historyGoal.minutes.day', '20', now);
-    const page = historySettingsItems({
-      ...DEFAULT_PLUGIN_SETTINGS,
-      historyEnabled: true,
-      historyGoals: goals,
-    }) as unknown as Item[];
-    const reminder = row(page, 'historyReminder');
-    expect(reminder?.visible?.()).toBe(true);
-    expect(Object.keys(reminder?.control?.options ?? {})[0]).toBe('');
-    expect(reminder?.control?.options?.['18:00']).toBeTruthy();
+    const page = items(true);
+    const goalRows = page.find((g) => g.heading === 'Reading goals')?.items ?? [];
+    expect(goalRows.map((i) => i.control?.key).slice(1, 4)).toEqual([
+      'historyGoal.minutes.day',
+      'historyGoal.minutes.week',
+      'historyGoal.minutes.month',
+    ]);
+    expect(row(page, 'historyReminder')).toBeUndefined();
     expect(row(page, 'historyDailyNote')?.control?.type).toBe('toggle');
-    expect(DEFAULT_PLUGIN_SETTINGS.historyReminder).toBe('');
     expect(DEFAULT_PLUGIN_SETTINGS.historyDailyNote).toBe(false);
   });
 
-  it('shows the daily streak once a daily goal is set, with the rest days from the week’s first day', () => {
-    const now = new Date(2026, 11, 16).getTime();
-    const goals = writeGoalControl([], 'historyGoal.minutes.day', '20', now);
-    const page = historySettingsItems({ ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true, historyGoals: goals }, 1);
-    const streak = (page as unknown as Item[]).find((g) => g.heading === 'Daily streak');
+  it('says what streaks are, then offers the daily streak’s rest days and the weekly streak’s days, 5 by default', () => {
+    const page = historySettingsItems({ ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true }, 1);
+    const streak = (page as unknown as Item[]).find((g) => g.heading === 'Streaks');
     expect(streak?.visible?.()).toBe(true);
-    const rest = (streak?.items ?? []).filter((i) => i.control?.key.startsWith('historyGoal.restDays.'));
-    expect(rest.map((i) => i.control?.key.split('.').pop())).toEqual([
-      'monday',
-      'tuesday',
-      'wednesday',
-      'thursday',
-      'friday',
-      'saturday',
-      'sunday',
+    const week = (streak?.items ?? []).find((i) => i.control?.key === 'historyGoal.weekStreakDays')?.control;
+    expect(week?.options?.['0']).toBe('No weekly streak');
+    expect(week?.options?.['1']).toBe('1 day a week');
+    expect(week?.options?.['7']).toBe('7 days a week');
+    expect(readGoalControl([], 'historyGoal.weekStreakDays')).toBe('5');
+    expect((streak?.items ?? []).map((i) => i.name)).toEqual([
+      '',
+      'Daily streak rest days',
+      'Weekly streak minimum active days',
     ]);
+    expect(typeof streak?.items?.[1]?.render).toBe('function');
   });
 
-  it('sets rest days and the missed day in an entry dated today, keeping the goals', () => {
+  it('names the rest days in the week’s order, without a comma before and', () => {
+    const name = (index: number) => new Date(2026, 0, 4 + index).toLocaleDateString(undefined, { weekday: 'long' });
+    expect(restDaysSummary([], 0)).toBe('No rest days');
+    expect(restDaysSummary(['saturday'], 1)).toBe(name(6));
+    // From Monday, Sunday comes last.
+    expect(restDaysSummary(['sunday', 'saturday'], 1)).toBe(`${name(6)} and ${name(0)}`);
+    expect(restDaysSummary(['friday', 'saturday', 'sunday'], 1)).toBe(`${name(5)}, ${name(6)} and ${name(0)}`);
+    const all = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+    expect(restDaysSummary(all, 0)).toBe('Every day');
+  });
+
+  it('sets rest days and the weekly streak in an entry dated today, keeping the goals', () => {
     const now = new Date(2026, 11, 16).getTime();
     let goals = writeGoalControl([], 'historyGoal.minutes.day', '20', now);
-    goals = writeGoalControl(goals, 'historyGoal.restDays.sunday', true, now);
-    goals = writeGoalControl(goals, 'historyGoal.restDays.saturday', true, now);
-    goals = writeGoalControl(goals, 'historyGoal.missesPerWeek', true, now);
+    // The dialog saves every day at once, in the week's order, whatever order they come in.
+    goals = writeGoalControl(goals, 'historyGoal.restDays', ['saturday', 'sunday', 'someday'], now);
+    goals = writeGoalControl(goals, 'historyGoal.weekStreakDays', '4', now);
     expect(goals).toHaveLength(1);
-    expect(goals[0]).toMatchObject({ from: '2026-12-16', restDays: ['sunday', 'saturday'], missesPerWeek: 1 });
-    expect(readGoalControl(goals, 'historyGoal.restDays.saturday', now)).toBe(true);
-    expect(readGoalControl(goals, 'historyGoal.restDays.monday', now)).toBe(false);
+    expect(goals[0]).toMatchObject({ from: '2026-12-16', restDays: ['sunday', 'saturday'], weekStreakDays: 4 });
     expect(readGoalControl(goals, 'historyGoal.minutes.day', now)).toBe('20');
-    goals = writeGoalControl(goals, 'historyGoal.restDays.sunday', false, now);
+    goals = writeGoalControl(goals, 'historyGoal.restDays', ['saturday'], now);
     expect(goals[0]?.restDays).toEqual(['saturday']);
   });
 
-  it('offers goals in hours for a week, a month and a year', () => {
+  it('offers reading time a day, a week and a month, a week in hours past an hour and a month in hours', () => {
+    const goals = items(true).find((g) => g.heading === 'Reading goals')?.items ?? [];
+    expect(goals.map((i) => i.name)).toEqual([
+      '',
+      'Daily',
+      'Weekly',
+      'Monthly',
+      'Finished chapters',
+      'Finished books',
+      'Notices for goals and milestones',
+    ]);
     expect(control('historyGoal.minutes.week')?.options?.['90']).toBe('1 h 30 min');
     expect(control('historyGoal.minutes.month')?.options?.['600']).toBe('10 hours');
-    expect(control('historyGoal.days.week')?.options?.['1']).toBe('1 day');
+    expect(Object.values(control('historyGoal.minutes.month')?.options ?? {}).some((l) => l.includes('min'))).toBe(
+      false
+    );
   });
 
-  it('offers books a week, a month and a year, saved like any goal', () => {
-    expect(control('historyGoal.books.week')?.options?.['0']).toBe('No goal');
-    expect(control('historyGoal.books.month')?.options?.['1']).toBe('1 book');
-    expect(control('historyGoal.books.year')?.options?.['12']).toBe('12 books');
-    const now = new Date(2026, 11, 16).getTime();
-    const goals = writeGoalControl([], 'historyGoal.books.year', '12', now);
-    expect(goals[0]?.books).toEqual({ week: 0, month: 0, year: 12 });
-    expect(readGoalControl(goals, 'historyGoal.books.year', now)).toBe('12');
+  it('draws the chapters and books rows itself, and saves one goal of each, its number in its period', () => {
+    const goals = items(true).find((g) => g.heading === 'Reading goals')?.items ?? [];
+    expect(typeof goals.find((i) => i.name === 'Finished books')?.render).toBe('function');
+    const now = new Date(2026, 11, 19).getTime();
+    let saved = writeGoalControl([], 'historyGoal.one.books.year', 12, now);
+    expect(saved[0]?.books).toEqual({ week: 0, month: 0, year: 12 });
+    saved = writeGoalControl(saved, 'historyGoal.one.books.month', 2, now);
+    expect(saved[0]?.books).toEqual({ week: 0, month: 2, year: 0 });
+    saved = writeGoalControl(saved, 'historyGoal.one.chapters.week', 10, now);
+    expect(saved[0]?.chapters).toEqual({ day: 0, week: 10, month: 0 });
   });
 
-  it('offers chapters a day, saved like any goal', () => {
-    expect(control('historyGoal.chapters.day')?.options?.['1']).toBe('1 chapter');
-    expect(control('historyGoal.chapters.day')?.options?.['3']).toBe('3 chapters');
-    const now = new Date(2026, 11, 17).getTime();
-    const goals = writeGoalControl([], 'historyGoal.chapters.day', '3', now);
-    expect(goals[0]?.chapters).toEqual({ day: 3 });
-    expect(readGoalControl(goals, 'historyGoal.chapters.day', now)).toBe('3');
+  it('keeps a goal’s number when its period offers it, or takes the nearest one that it does', () => {
+    expect(numberForPeriod('chapters', 'week', 3)).toBe(3);
+    expect(numberForPeriod('chapters', 'day', 30)).toBe(10);
+    expect(numberForPeriod('chapters', 'month', 3)).toBe(5);
+    expect(numberForPeriod('books', 'year', 0)).toBe(0);
   });
 
   it('offers minutes a day, with no goal first', () => {

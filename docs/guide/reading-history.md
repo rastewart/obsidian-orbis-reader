@@ -140,17 +140,6 @@ Like a goal's notice, a milestone's notice shows on the device whose reading rea
 
 To stop the notices, turn off **Notice when a goal is met** in **Settings → Orbis Reader → Reading history**. The progress indicator still shows ✓ when you meet the goal.
 
-### The reminder
-
-A reminder can tell you what is left of your daily goal later in the day. It is off by default, and it needs a **Minutes a day** goal.
-
-1. Go to **Settings → Orbis Reader → Reading history**.
-2. Under **Reminder and daily note**, select a time in **Reminder**, such as 6:00 PM.
-
-After that time, when Obsidian opens or comes back to the front, a notice shows how much is left, such as **18 minutes left for today’s reading goal.** It shows once a day on each device, and not once you meet the goal.
-
-Obsidian has to be running for the reminder to show. So there is no reminder at the time itself, only the next time you open Obsidian or come back to it.
-
 ---
 
 ## Today in the progress indicator
@@ -364,7 +353,7 @@ Reading history can write each day's reading to that day's daily note, with a li
 
 1. Make sure the **Daily notes** core plugin is on, in **Settings → Core plugins**.
 2. Go to **Settings → Orbis Reader → Reading history**.
-3. Under **Reminder and daily note**, turn on **Add a line to the daily note**.
+3. Under **Tracking options**, turn on **Add reading time to the daily note**.
 
 When you close a book, and at midnight while it is open, its line is written to the note for that day, such as:
 
@@ -409,7 +398,7 @@ The other devices count only while **Use this vault on more than one device** is
 - Every goal, with the goals that you had before, the rest days and **One missed day a week**
 - **First day of the week**
 - **Notice when a goal is met**
-- **Reminder** and **Add a line to the daily note**
+- **Add reading time to the daily note**
 - Each book's finish-by date and end point
 - The dates that you finished each book
 - The sessions that you removed

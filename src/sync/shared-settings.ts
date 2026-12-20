@@ -111,8 +111,7 @@ export const SHARED_SETTINGS_KEYS = [
   'historyGoalNotices',
   // The week's first day decides which days a weekly goal adds up, so every device has to agree on it.
   'historyWeekStart',
-  // The reminder's time and the daily-note line describe the reader's day, not a screen.
-  'historyReminder',
+  // The daily-note line describes the reader's day, not a screen.
   'historyDailyNote',
   // Where Export recall list writes its note, and its deck tag: destinations, as the other exports' are.
   'recallExportSameFolderAsBook',

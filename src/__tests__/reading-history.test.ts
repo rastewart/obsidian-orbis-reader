@@ -9,6 +9,7 @@ import {
   goalOn,
   type HistorySession,
   locsOn,
+  oneGoalOn,
   pageReadMs,
   parseHistoryFile,
   parseRollup,
@@ -19,6 +20,7 @@ import {
   withBook,
   withBookRenamed,
   withGoal,
+  withOneGoal,
   withoutBook,
   withSessions,
 } from '../reading-history';
@@ -321,7 +323,7 @@ describe('goals', () => {
     goals = withGoal(goals, '2026-12-14', 'minutes.day', 30);
     goals = withGoal(goals, '2026-12-14', 'minutes.day', 45);
     expect(goals).toHaveLength(1);
-    expect(goals[0]?.minutes).toEqual({ day: 45, week: 180, month: 0, year: 0 });
+    expect(goals[0]?.minutes).toEqual({ day: 45, week: 180, month: 0 });
   });
 
   it('adds no entry that says the same as the one before', () => {
@@ -332,16 +334,49 @@ describe('goals', () => {
 
   it('reads stored goals in date order, every goal filled in, and drops what is not one', () => {
     const goals = settleGoals([
-      { from: '2026-12-14', minutes: { day: 20 }, restDays: ['sunday', 'someday'], missesPerWeek: 3 },
+      { from: '2026-12-14', minutes: { day: 20 }, restDays: ['sunday', 'someday'], weekStreakDays: 9 },
       { from: '2026-12-01', minutes: { day: -5, week: 'lots' } },
       { minutes: { day: 30 } },
       'nonsense',
     ]);
     expect(goals.map((g) => g.from)).toEqual(['2026-12-01', '2026-12-14']);
-    expect(goals[0]?.minutes).toEqual({ day: 0, week: 0, month: 0, year: 0 });
+    expect(goals[0]?.minutes).toEqual({ day: 0, week: 0, month: 0 });
     expect(goals[1]?.minutes.day).toBe(20);
     expect(goals[1]?.restDays).toEqual(['sunday']);
-    expect(goals[1]?.missesPerWeek).toBe(0);
+    expect(goals[1]?.weekStreakDays).toBe(5);
+    expect(goals[1]?.countListening).toBe(false);
     expect(settleGoals('nonsense')).toEqual([]);
+  });
+
+  it('reads an entry from before phase 13 as the defaults, leaving its goals that are gone', () => {
+    const [entry] = settleGoals([
+      {
+        from: '2026-12-14',
+        minutes: { day: 30, week: 0, month: 0, year: 6000 },
+        listening: { day: 10 },
+        days: { week: 5 },
+        chapters: { day: 2 },
+        missesPerWeek: 1,
+      },
+    ]);
+    expect(entry).toEqual({
+      from: '2026-12-14',
+      minutes: { day: 30, week: 0, month: 0 },
+      chapters: { day: 2, week: 0, month: 0 },
+      books: { week: 0, month: 0, year: 0 },
+      weekStreakDays: 5,
+      restDays: [],
+      countListening: false,
+    });
+  });
+
+  it('keeps one chapters goal and one books goal, the shortest period first for an old entry with two', () => {
+    let goals = withOneGoal([], '2026-12-14', 'books', 'year', 12);
+    expect(oneGoalOn(goals, '2026-12-14', 'books')).toEqual({ period: 'year', goal: 12 });
+    goals = withOneGoal(goals, '2026-12-14', 'books', 'month', 2);
+    expect(goals[0]?.books).toEqual({ week: 0, month: 2, year: 0 });
+    expect(oneGoalOn([], '2026-12-14', 'chapters')).toEqual({ period: 'day', goal: 0 });
+    const two = settleGoals([{ from: '2026-12-01', books: { week: 1, year: 20 } }]);
+    expect(oneGoalOn(two, '2026-12-14', 'books')).toEqual({ period: 'week', goal: 1 });
   });
 });

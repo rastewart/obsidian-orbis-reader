@@ -141,7 +141,10 @@ describe('chapters in the files and the goal', () => {
     expect(days.get('2026-12-17')?.chapters).toBe(2);
     const goals = withGoal(settleGoals([]), '2026-12-16', 'chapters.day', 2);
     expect(periodTotal(days, 'chapters.day', '2026-12-17', MONDAY)).toBe(2);
-    expect(goalStreak(days, goals, 'chapters.day', '2026-12-17', MONDAY)).toEqual({ current: 2, longest: 2 });
+    expect(goalStreak(days, goals, new Set(), 'chapters.day', '2026-12-17', MONDAY)).toEqual({
+      current: 2,
+      longest: 2,
+    });
     expect(goalNoticeDue(days, goals, 'chapters.day', '2026-12-17', MONDAY, null)).toBe(true);
     expect(goalNoticeDue(days, goals, 'chapters.day', '2026-12-17', MONDAY, '2026-12-17')).toBe(false);
   });
