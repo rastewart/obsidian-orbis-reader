@@ -36,6 +36,7 @@ import { checkReplace, setReplaceMessage, setSavedNotice } from './epub-replace'
 import { greetingFor, markSeenVersion, noteUpdatedFrom, seenVersion } from './first-run';
 import { removeFoliatePatches } from './foliate-patches';
 import { fontsFolderOf, initFonts, onFontsChanged, scanFonts, watchFonts } from './fonts';
+import { openHistoryView } from './HistoryView';
 import type { HistoryHub } from './history-hub';
 import { applyHistorySwitch, registerHistory } from './history-setup';
 import { refreshRollup, removeFromRollup, renameInRollup } from './history-store';
@@ -2041,6 +2042,9 @@ export default class OrbisReaderPlugin extends Plugin {
     // the first question, and an icon that opened whichever source happened to be first would be a guess. Gated the
     // same way the Library's is — an icon we keep and hide, since a ribbon icon cannot be removed once added.
     this.applyBookSourcesEnabled();
+    // The reading history view's icon, gated the same way. On the ribbon, not a book's ⋯ menu: the view covers all
+    // your reading, not one book, as the Library does.
+    this.applyHistoryRibbon();
     this.registerVaultHandlers();
     // Every command Orbis registers — see `commands.ts`.
     registerCommands(this);
@@ -2219,6 +2223,9 @@ export default class OrbisReaderPlugin extends Plugin {
   /** The same, for book sources. */
   private sourcesRibbonEl: HTMLElement | null = null;
 
+  /** The same, for the reading history view while Reading streaks and goals is on. */
+  private historyRibbonEl: HTMLElement | null = null;
+
   /**
    * Add or remove a ribbon icon, so its presence follows a switch.
    *
@@ -2312,12 +2319,27 @@ export default class OrbisReaderPlugin extends Plugin {
       if (leaf.view instanceof OrbisReaderView) leaf.view.applyHistoryEnabled(on);
     }
     applyHistorySwitch(this);
-    // The reading data shows its Reading history section, and the Library its widget, only while the switch is on.
+    this.applyHistoryRibbon();
+    // The reading data shows its Finish by and Finished rows and its Reading sessions section, and the Library its
+    // widget, only while the switch is on.
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_DATA)) {
       if (leaf.view instanceof OrbisDataView) leaf.view.redraw();
     }
     refreshLibraryViews(this);
     if (on) void this.checkHistoryRollup();
+  }
+
+  /** Show or hide the reading history view's ribbon icon. A stale icon checks the switch before it opens anything. */
+  private applyHistoryRibbon(): void {
+    this.historyRibbonEl = this.ribbonIcon(
+      this.historyRibbonEl,
+      this.settings.historyEnabled === true,
+      'calendar-clock',
+      t('command_palette.open_reading_history'),
+      () => {
+        if (this.settings.historyEnabled === true) void openHistoryView(this.app);
+      }
+    );
   }
 
   /** Build this device's reading history rollup again if it is missing, out of date or names a book now gone. */

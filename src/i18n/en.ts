@@ -38,6 +38,10 @@ const en = {
   // "nothing changed" and "one left" look different at a glance.
   'action.list_count': '{{label}} · {{n}} of {{total}}',
   'pane_menu.show_reading_data': 'Show reading data',
+  // Reading streaks and goals' group, under Show reading data. Its own strings: the ellipsis for the item that opens a
+  // dialog, and no "this book" in a menu that is already the book's.
+  'pane_menu.set_finish_by': 'Set a finish-by date…',
+  'pane_menu.mark_finished': 'Mark as finished',
   'pane_menu.open_notes': 'Open notes',
   'pane_menu.generate_notes': 'Generate notes…',
   // **"Save as Markdown", not "Export to vault".** "Export to vault" says where the file goes and leaves what it is
@@ -486,8 +490,8 @@ const en = {
   'history_page.daily_note_desc': 'Adds how long you read or listened to each book.',
   'history_page.goal_notices': 'Notices for goals and milestones',
   // The reading history view and its panel. See src/history-panel.ts. The capability is named for what it is for,
-  // Reading streaks and goals, but the view, a book's reading data section and the Library widget all show what you
-  // read, so they keep this name.
+  // Reading streaks and goals, but the view and the Library widget show what you read, so they keep this name. A
+  // book's reading data calls its fold Reading sessions (`history_section.title`).
   'history.view_title': 'Reading history',
   'history.goal_met_day': 'Daily reading goal met. {{n}} minutes today.',
   'history.goal_met_week': 'Weekly reading goal met. {{time}} this week.',
@@ -586,6 +590,10 @@ const en = {
   'history.list_passed': '{{read}} of {{total}} read · {{date}} passed',
   'history.list_empty': 'No books yet · by {{date}}',
   'history.list_met_notice': 'Reading list goal met. {{name}}: {{n}} books read.',
+  // The fold in a book's reading data with its time and sessions. Not "Reading history", which is the view of all your
+  // reading that its first button opens.
+  'history_section.title': 'Reading sessions',
+  'history_section.open_view': 'Open reading history',
   'history_section.nothing_yet': 'No reading counted for this book yet.',
   // The Finish by and Finished rows at the top of a book's reading data: a label, a value and the row's buttons.
   'history_section.finish_by': 'Finish by',

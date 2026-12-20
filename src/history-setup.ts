@@ -2,9 +2,8 @@
 // rest days among them, and the reading lists' notice.
 // Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
 
-import { type App, Notice, type Plugin, type TFile } from 'obsidian';
-import { type EndPointChoice, FinishByModal } from './FinishByModal';
-import { finishGoalPatch } from './finish-by';
+import { Notice, type Plugin, type TFile } from 'obsidian';
+import { type EndPointChoice, openFinishBy } from './FinishByModal';
 import { HistoryView, openHistoryView } from './HistoryView';
 import { HistoryHub } from './history-hub';
 import { listsMarkedRead } from './history-lists';
@@ -126,17 +125,4 @@ export function applyHistorySwitch(plugin: HistoryPlugin, hub = plugin.history):
   const on = plugin.settings.historyEnabled === true;
   hub.setEnabled(on);
   if (!on) for (const leaf of plugin.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_HISTORY)) leaf.detach();
-}
-
-/** Open the finish-by dialog for a book, with its goal as it stands, and save what is chosen. */
-export async function openFinishBy(
-  app: App,
-  hub: HistoryHub,
-  bookFile: TFile,
-  entries: readonly EndPointChoice[]
-): Promise<void> {
-  const held = await hub.loadGoal(bookFile.path);
-  new FinishByModal(app, held, entries, (finishBy, finishAt) => {
-    void hub.saveGoal(bookFile, finishGoalPatch(finishBy, finishAt));
-  }).open();
 }

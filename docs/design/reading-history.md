@@ -82,8 +82,9 @@ the habit into streaks of its own.
 - **The capability is named Reading streaks and goals**, changed 2026-12-20 from Reading history, which said what it
   keeps but not why a reader would turn it on. It also sat beside **Reading records** in Setup, a near synonym. The
   name is on the Setup item, the settings page, its switch and the guide's page, `reading-streaks-and-goals.md`. The
-  view, its command, the Library widget and a book's reading data section keep **Reading history**, since each shows
-  what was read, and a book has no streaks or goals of its own. Like **Library dashboards**, the guide gives the name
+  view, its command and the Library widget keep **Reading history**, since each shows what was read. A book's
+  reading data calls its fold **Reading sessions**, so that "Reading history" means only the view of all your
+  reading, which the fold's first button opens. Like **Library dashboards**, the guide gives the name
   a singular verb: "Reading streaks and goals is off until you turn it on". "Track" stays the verb in the
   descriptions and the settings page's **Tracking options** group.
 - **Goals are called reading goals** on the settings page and in the view, to match "Track your reading and set
@@ -660,7 +661,9 @@ end is not finishing.
   stays 20 seconds, longer than a plain notice, since it asks something. It shows whether or not goal notices are on,
   because it's an offer, not news of a goal. The finish-by line in it follows the goal notices.
 - **The command Mark this book finished** does the same at any time, for a reader who stops before the back matter.
-  So does **Mark as finished** in the `.orbis` view.
+  So does **Mark as finished** in the `.orbis` view, and in the book's ⋯ menu while the Library is off. With the
+  Library on, the menu leaves it to **Set reading status… → Read**, which does the same, so it has one item for
+  one thing. The command and the `.orbis` view keep it either way, since the Library may be off on another device.
 - **Each mark adds today's date to `finished`.** Reading a book again and finishing it adds another date. A date is
   added once, so marking a book twice in a day does nothing the second time.
 - **Marking a book finished reaches its finish-by goal** when the goal isn't reached yet.
@@ -671,7 +674,12 @@ end is not finishing.
   `finished`. `setReadingStatus` tells the listeners `onMarkedRead` registered when a status becomes `read`, and the
   hub marks each of the record's books finished. A status typed into the note's properties isn't heard, and a book
   marked finished today already is left alone, so the two directions don't loop. Moving the status off `read`
-  removes no date.
+  removes no date, and removing a date doesn't change the status.
+- **`date_read` is the first finish, and `finished` is every finish**, decided 2026-12-20. `date_read` is the
+  Library's, written once when the status first becomes `read`, and a reread doesn't move it. So a book read again
+  this year is in the history view's **Finished this year** but not in a Library collection by `date_read`. Moving
+  `date_read` to the latest finish would change what the property means in notes that already have it, so the guide
+  explains the difference instead.
 - **A book finished with no time on this device** still goes in this device's rollup, with its copy of `finished` and
   no days, so it counts toward the books goals. A rebuild keeps it while its `.orbis` has a date.
 
@@ -826,19 +834,24 @@ Reading is not a chore, and a goal missed is not a failure.
      - On track and behind are left to the `.orbis` view, to keep the chip short.
      - It has a row after Today there, shown while the switch is on, and is shown unless turned off there.
 2. **The book's `.orbis` view** (`src/OrbisDataView.ts`). Two rows in the header, below the reading speed, and a
-   **Reading history** section after the recall list. Changed 2026-12-20: the goal and the finished dates were in the
-   section, a fold named for the record, where a reader looking for **Mark as finished** wouldn't think to open it.
+   **Reading sessions** section after the recall list. Changed 2026-12-20: the goal and the finished dates were in
+   the section, then named Reading history, a fold named for the record, where a reader looking for **Mark as
+   finished** wouldn't think to open it.
    - **Finish by**, in the header. The date and where it stands on one line, e.g. `Jan 31 · 18 min a day · On
      track`, and under it the end point when it isn't the end of the book, the words left and the last 7 days'
      average. **Change** opens the dialog, which has **Clear**. With no goal, **Not set** and **Set a date**.
    - **Finished**, in the header. The dates the book was finished, each with an × named for screen readers, and
      **Mark as finished** unless today is marked. With none, **Not yet**.
+   - The section starts with **Open reading history**, the way from one book's sessions to all your reading. It
+     shows with no sessions too, since the view has every other book.
    - In the section, total time on the book, reading and listening apart, and words read.
    - The last 30 days, and a row per device.
    - Recent sessions, the 20 newest, each with **Remove**.
    - The row per device appears only when more than one device has read the book.
-3. **The reading history view**, which needs no Library. **Open reading history** opens it in a tab, which can be
-   moved to a sidebar.
+3. **The reading history view**, which needs no Library. It opens in a tab, which can be moved to a sidebar, from
+   the ribbon icon (`calendar-clock`, the view's own), the command **Open reading history** and the button in a
+   book's **Reading sessions**. The icon is on the ribbon while the switch is on, as the Library's is, and not on a
+   book's ⋯ menu: the view covers all your reading, and that menu is for the book in its pane.
    - Its parts come in this order, tracking first, then streaks as its report, then the reading goals.
    - Today's reading and listening.
    - The daily and weekly streaks with their longest, e.g. `Streak 14 days · 6 weeks · 3 of 5 days this week`, and a
@@ -868,8 +881,11 @@ Reading is not a chore, and a goal missed is not a failure.
 
 - **Goals in time, chapters and books**, the weekly streak and the listening switch, on the Reading streaks and
   goals settings page. Rest weekdays in the **Daily streak rest days** dialog from there.
-- **A finish-by date** from the `.orbis` view, or the command **Set a finish-by date for this book**. It opens a date
-  field and an end point chosen from the contents, with **Clear** beside them.
+- **A finish-by date** from the `.orbis` view, the book's ⋯ menu or the command **Set a finish-by date for this
+  book**. It opens a date field and an end point chosen from the contents, with **Clear** beside them.
+- **The book's ⋯ menu** has a group of its own under **Show reading data** while the switch is on: **Set a
+  finish-by date…** and, while the Library is off, **Mark as finished**. Both wear `calendar-clock`, since the
+  menu's icons name the system (`src/history-book-menu.ts`).
 - **A reading list's date** on the collection's settings.
 
 ### Marking rest days
@@ -992,8 +1008,10 @@ its own guide, test plan and CHANGELOG changes.
   finished** at the end point. Apart from `history-setup.ts`, so the reader needn't import the history view.
 - `src/finish-by.ts`. Pure, with the book's fields in its `.orbis`, the minutes a day, on track and behind, and the
   `.orbis` view's **Finish by** row for a goal.
-- `src/FinishByModal.ts`. The finish-by dialog.
-- `src/history-section.ts`. The `.orbis` view's **Finish by** and **Finished** rows and its Reading history section.
+- `src/FinishByModal.ts`. The finish-by dialog, and `openFinishBy`, which the reader's menu can use without importing
+  the history view.
+- `src/history-book-menu.ts`. The book's ⋯ menu group: **Set a finish-by date…** and **Mark as finished**.
+- `src/history-section.ts`. The `.orbis` view's **Finish by** and **Finished** rows and its Reading sessions section.
 
 ---
 

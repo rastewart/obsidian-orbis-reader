@@ -1076,6 +1076,64 @@ function selectInHistoryView(label: string): boolean {
   return !!button;
 }
 
+/** Whether the ribbon has the reading history view's icon, selecting it first when `select` is true. */
+function historyRibbon(select: boolean): boolean {
+  const icon = document.querySelector<HTMLElement>('.side-dock-ribbon-action[aria-label="Open reading history"]');
+  if (select) icon?.click();
+  return !!icon;
+}
+
+/** Whether the reading history view is open, once it is or when the time is up. */
+async function historyViewOpen(timeoutMs: number): Promise<boolean> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(type: string): unknown[] } } }).app;
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if (app.workspace.getLeavesOfType('orbis-history').length) return true;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return false;
+}
+
+/**
+ * The open book's ⋯ menu, as each item's title and icon, from the view's own `onPaneMenu` with a stand-in menu that
+ * records them. A stand-in rather than the real menu: on a Mac with native menus there is nothing in the page to read.
+ */
+function bookMenuItems(): Array<{ title: string; icon: string }> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(type: string): Array<{ view: unknown }> } } })
+    .app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | { onPaneMenu(menu: unknown, source: string): void }
+    | undefined;
+  const items: Array<{ title: string; icon: string }> = [];
+  const textOf = (v: unknown) => (typeof v === 'string' ? v : ((v as Node | null)?.textContent ?? ''));
+  const newItem = (): unknown => {
+    const rec = { title: '', icon: '' };
+    items.push(rec);
+    const item: unknown = new Proxy(
+      {},
+      {
+        get: (_t, key) => (arg: unknown) => {
+          if (key === 'setTitle') rec.title = textOf(arg);
+          if (key === 'setIcon') rec.icon = textOf(arg);
+          return item;
+        },
+      }
+    );
+    return item;
+  };
+  const menu: unknown = new Proxy(
+    {},
+    {
+      get: (_t, key) => (arg: unknown) => {
+        if (key === 'addItem') (arg as (item: unknown) => void)(newItem());
+        return menu;
+      },
+    }
+  );
+  view?.onPaneMenu(menu, 'more-options');
+  return items;
+}
+
 /** Opens the book with its location index up, and answers what the progress chip shows. */
 async function openBookChip(page: Page): Promise<string> {
   await page.run(openBook, BOOK, 20000);
@@ -1130,6 +1188,57 @@ export const historyTests: E2eTest[] = [
       } finally {
         await page.run(closeEveryTab);
       }
+    },
+  },
+  {
+    name: 'the ribbon opens reading history, the book menu sets a finish-by date, and Reading sessions opens the view',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(setHistoryEnabled, true);
+      try {
+        expect(await page.run(historyRibbon, true), 'there is no reading history icon on the ribbon');
+        expect(await page.run(historyViewOpen, 5000), 'the ribbon icon did not open the view');
+        await page.run(closeEveryTab);
+
+        await page.run(setPluginSetting, 'libraryEnabled', false);
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        const menu = await page.run(bookMenuItems);
+        const titles = menu.map((i) => i.title);
+        const at = titles.indexOf('Show reading data');
+        expect(
+          titles[at + 1] === 'Set a finish-by date…' && titles[at + 2] === 'Mark as finished',
+          `the book menu: ${JSON.stringify(titles)}`
+        );
+        expect(
+          menu.slice(at + 1, at + 3).every((i) => i.icon === 'calendar-clock'),
+          `the icons: ${JSON.stringify(menu)}`
+        );
+        expect(!titles.includes('Open reading history'), 'the book menu opens the view of all your reading');
+
+        await page.run(setPluginSetting, 'librarySetupDone', true);
+        await page.run(setPluginSetting, 'libraryEnabled', true);
+        const withLibrary = (await page.run(bookMenuItems)).map((i) => i.title);
+        expect(
+          withLibrary.includes('Set a finish-by date…') && !withLibrary.includes('Mark as finished'),
+          `with the Library on: ${JSON.stringify(withLibrary)}`
+        );
+        expect(withLibrary.includes('Set reading status…'), `no Set reading status…: ${JSON.stringify(withLibrary)}`);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        const data = await page.run(readingDataText, 'Reading sessions', 10000);
+        expect(data.includes('Reading sessions'), `no Reading sessions section: ${data}`);
+        expect(await page.run(selectInHistoryView, 'Open reading history'), 'no Open reading history in the section');
+        expect(await page.run(historyViewOpen, 5000), 'Open reading history did not open the view');
+      } finally {
+        await page.run(closeEveryTab);
+        await page.run(setHistoryEnabled, false);
+      }
+      expect(!(await page.run(historyRibbon, false)), 'the ribbon icon is still there with reading history off');
+      await page.run(openBook, BOOK, 20000);
+      const off = (await page.run(bookMenuItems)).map((i) => i.title);
+      await page.run(closeEveryTab);
+      expect(!off.includes('Set a finish-by date…'), `the book menu with reading history off: ${JSON.stringify(off)}`);
     },
   },
   {

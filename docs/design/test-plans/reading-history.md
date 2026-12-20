@@ -30,9 +30,9 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, only **Enable reading streaks and goals** shows, off. **Reading behavior → Reading progress indicator** has no **⏱ Today** or **🏁 Finish by** row.
 
-- [ ] `desktop` Open `annotation-workhorse.epub`. Select the progress indicator until it is blank, then once more. No mode starts with ⏱ or 🏁. The command palette offers neither **Open reading history** nor **Set a finish-by date for this book**. Close the book.
+- [ ] `desktop` Open `annotation-workhorse.epub`. Select the progress indicator until it is blank, then once more. No mode starts with ⏱ or 🏁. The command palette offers neither **Open reading history** nor **Set a finish-by date for this book**. The ribbon has no **Open reading history** icon, and the book's **More options** menu has no **Set a finish-by date…**. Close the book.
 
-- [ ] `once` Open **Setup**. **Reading streaks and goals** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one.
+- [ ] `once` Open **Setup**. **Reading streaks and goals** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one. The ribbon now has **Open reading history**, a calendar with a clock.
 
 - [ ] `once` The **Reading streaks and goals** page now shows **Streaks**, **Reading goals** and **Tracking options**, in that order. **Streaks** and **Reading goals** each open with a sentence that says what they're for.
 
@@ -126,7 +126,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **1 of 1 chapters** and **✓ met**, then its **Streak**.
 
-- [ ] `once` Run **Show reading data for this book**. Under **Reading history**, **This book** shows **Chapters read** with **1**. The newest session ends with **1 chapter read**.
+- [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read** with **1**. The newest session ends with **1 chapter read**.
 
 - [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** is still **1**.
 
@@ -135,7 +135,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## The reading history view
 
-- [ ] `each` Run **Open reading history**. A tab named **Reading history** opens. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
+- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
 
 - [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Time in all**. **Recent books** lists **Annotation Workhorse** with its time and today's date. Select it. The book opens.
 
@@ -178,7 +178,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## A finish-by date
 
-- [ ] `once` Open the book and run **Set a finish-by date for this book**. A dialog titled **Finish by** opens, with **Date** and **End point**. **End point** reads **End of the book** and lists the contents. **Save** is disabled until a date is chosen.
+- [ ] `once` Open the book. In its **More options** menu, **Set a finish-by date…** and **Mark as finished** follow **Show reading data**, in a group of their own, each with a calendar icon on mobile. Select **Set a finish-by date…**. A dialog titled **Finish by** opens, with **Date** and **End point**. **End point** reads **End of the book** and lists the contents. **Save** is disabled until a date is chosen.
 
 - [ ] `once` Choose a date 10 days from today. Under **End point**, select **THE NIGHT FERRY**. Select **Save**. Select the progress indicator until it starts with 🏁. It reads `🏁 N min a day to <date>`, or `🏁 <date> · Gathering data…` before the pace is known.
 
@@ -207,9 +207,9 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Select **×** beside the date. The **Remove this date?** dialog shows. Select **Remove**. **Finished** reads **Not yet** with **Mark as finished**. The reading history view no longer lists the book under **Finished this year**.
 
-- [ ] `once` Turn on the Library. In **Annotation Workhorse**'s title note, set `reading_status` to `reading` in its properties. The book's finished dates don't change. In the book, run **Mark this book finished**. The note's `reading_status` reads `read`.
+- [ ] `once` Turn on the Library. In **Annotation Workhorse**'s title note, set `reading_status` to `reading` in its properties. The book's finished dates don't change. The book's **More options** menu has **Set reading status…** and no **Mark as finished**. In the book, run **Mark this book finished**. The note's `reading_status` reads `read`, and its `date_read` is today.
 
-- [ ] `once` In the reading data, remove today's date again. In the Library, set **Annotation Workhorse**'s status to `reading`, then to `read`. The reading data lists today's date under **Finished** again.
+- [ ] `once` In the reading data, remove today's date again. In the Library, set **Annotation Workhorse**'s status to `reading`, then to `read`. The reading data lists today's date under **Finished** again. The note's `date_read` is unchanged, since it keeps the first finish.
 
 - [ ] `mobile` On a phone, the reading history view lists the book under **Finished this year** once the vault has synced. Open the book there, go to the last page, read it and turn back a page. No offer shows, since it was marked today.
 
@@ -239,7 +239,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Removing a session
 
-- [ ] `once` In the reading data's **Reading history**, note **Reading** under **This book**. Under **Recent sessions**, each row shows its date and time, its length and the device, and its locations if it read any. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
+- [ ] `once` In the reading data's **Reading sessions**, note **Reading** under **This book**. The section starts with **Open reading history**. Select it. The reading history view opens. Go back to the reading data. Under **Recent sessions**, each row shows its date and time, its length and the device, and its locations if it read any. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
 
 - [ ] `once` **This book** shows less time, by the session's length, and the session is gone from the list. In the reading history view, **Today** has gone down by the same amount. The book's `.orbis` file has a `historyRemoved` list with one entry. The history file still has the session.
 
@@ -261,11 +261,11 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Turning it off
 
-- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Finish by** or **Finished** row and no **Reading history** section.
+- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Finish by** or **Finished** row and no **Reading sessions** section. The ribbon has no **Open reading history** icon.
 
 - [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers none of its commands. Read for a minute. The history file does not change.
 
-- [ ] `once` Turn **Enable reading streaks and goals** on again. The widget and the section are back. Run **Open reading history**. The history is all there.
+- [ ] `once` Turn **Enable reading streaks and goals** on again. The widget, the section and the ribbon icon are back. Run **Open reading history**. The history is all there.
 
 ---
 ## On a second device

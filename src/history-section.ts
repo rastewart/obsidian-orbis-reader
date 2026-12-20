@@ -1,8 +1,8 @@
 // A book's reading history in its `.orbis` view. At the top, beside the reading speed, two rows: **Finish by**, with
 // the goal's date and where it stands, and **Finished**, with the dates the book was finished. They're the book's goal
-// and status, so they sit where they're seen, not inside a fold named for the record. The **Reading history** fold
+// and status, so they sit where they're seen, not inside a fold named for the record. The **Reading sessions** fold
 // below has the record: the time on the book, a row per device, the last 30 days and the recent sessions, each with
-// Remove.
+// Remove. It opens with **Open reading history**, the way from one book's sessions to all your reading.
 //
 // Read from every device's history file of the book, less the sessions removed, so it needs no rollup and no Library.
 // The book isn't open, so words left come from the book's location cache and its latest position. See
@@ -11,11 +11,11 @@
 import { type App, setIcon, type TFile } from 'obsidian';
 import { confirmThen } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
+import { openFinishBy } from './FinishByModal';
 import { finishDateLabel, finishState, finishSummary, type HistoryOrbis, recentMinPerDay } from './finish-by';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { row, section } from './history-rows';
-import { openFinishBy } from './history-setup';
 import { readBookHistories } from './history-store';
 import { t } from './i18n';
 import type { LocationsCache, TocEntry } from './progress';
@@ -45,6 +45,8 @@ interface HistorySectionHost {
   deviceId: string;
   /** Mark the book finished today, with the Library too when it is on. */
   markFinished(): void;
+  /** Open the reading history view, of all your reading. */
+  openHistory(): void;
 }
 
 /** One session, with its date and the device it was counted on. */
@@ -102,7 +104,7 @@ function wordsLeft(host: HistorySectionHost, goal: HistoryOrbis): number | null 
 
 /**
  * Draw the **Finish by** and **Finished** rows into `status`, at the top of the reading data, and the **Reading
- * history** fold into `container`.
+ * sessions** fold into `container`.
  */
 export async function renderHistorySection(
   status: HTMLElement,
@@ -117,8 +119,14 @@ export async function renderHistorySection(
   renderFinished(status, host, goal);
   const details = container.createEl('details', { cls: 'orbis-data-details' });
   const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
-  summary.createSpan({ text: t('history.view_title') });
+  summary.createSpan({ text: t('history_section.title') });
   const body = details.createDiv({ cls: 'orbis-history-panel' });
+  // Shown with no sessions too: the view still has every other book.
+  actionButton(actionRow(body, { placement: 'inline' }), {
+    label: t('history_section.open_view'),
+    key: 'history:open-view',
+    onClick: () => host.openHistory(),
+  });
   if (!sessions.length) {
     body.createEl('p', { cls: 'orbis-history-empty', text: t('history_section.nothing_yet') });
     return;

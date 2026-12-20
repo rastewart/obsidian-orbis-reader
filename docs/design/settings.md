@@ -115,8 +115,11 @@ Recall list
 
 Reading streaks and goals
    enable reading streaks and goals
-   ── Goals ──               minutes a day · notice when a goal is met
-   ── On this device ──      idle cut-off
+   ── Streaks ──             daily streak rest days · weekly streak minimum active days · mark rest days
+   ── Reading goals ──       daily · weekly · monthly · finished chapters · finished books
+                             notices for goals and milestones
+   ── Tracking options ──    count listening time · first day of the week · reading time in the daily note
+                             pause when idle   (this device)
 
 Library dashboards
    show the library · title-note folder · covers · status · uncataloged notice
@@ -161,9 +164,10 @@ dictionary with reviewing. **Show recall entries** is on Reading behavior instea
 shows while you read, and stays on each device.
 
 **Reading streaks and goals is a page of its own, after Recall list**, added 2026-12-15 as Reading history and renamed
-2026-12-20. It holds the switch, the goals and the idle cut-off. The cut-off is kept on each device, since how long a
-screen takes depends on how much it holds, so its group is headed **On this device**. See
-[Reading history](reading-history.md#the-idle-cut-off).
+2026-12-20. It holds the switch, and below it, only while it's on, **Streaks**, **Reading goals** and **Tracking
+options**, from phase 13. **Streaks** and **Reading goals** each open with a row that says what they're for.
+**Pause when idle** is last, as the one setting kept on each device, since how long a screen takes depends on how
+much it holds. See [Reading history](reading-history.md#the-idle-cut-off).
 
 **The progress indicator's Today and Finish by modes have their rows after the six**, added 2026-12-15 and
 2026-12-16, shown only while reading history is on. Neither is ever the last mode left on, so neither locks, and a

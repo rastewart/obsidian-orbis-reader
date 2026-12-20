@@ -192,6 +192,8 @@ The library shows a reading status as the value that the title note stores, such
 
 When you set the status to `read`, Orbis Reader also adds today's date to `date_read`, if the note has no `date_read`. To find the books that you finished this year, make a collection with the condition `date_read` **is in** **this year**.
 
+`date_read` keeps the first time that you finished the book. A book that you read again shows in the year you first finished it. With Reading streaks and goals on, the reading history view counts every time. See [With the Library](reading-streaks-and-goals.md#with-the-library).
+
 ---
 
 ## Set the reading status or rating of the book you are reading

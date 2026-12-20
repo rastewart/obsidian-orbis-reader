@@ -3,6 +3,7 @@ import { FileView, Menu, Notice, normalizePath, TAbstractFile, TFile } from 'obs
 import { isBookExtension } from './book-formats';
 import { deviceSetting } from './device-settings';
 import { getOrCreateDeviceId } from './device-store';
+import { openHistoryView } from './HistoryView';
 import { renderHistorySection } from './history-section';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
@@ -528,7 +529,7 @@ export class OrbisDataView extends FileView {
 
   /**
    * The book's reading history while Reading streaks and goals is on (`history-section.ts`): the Finish by and
-   * Finished rows into `status`, in the header, and the Reading history fold after the recall list, with the time on
+   * Finished rows into `status`, in the header, and the Reading sessions fold after the recall list, with the time on
    * the book and its sessions. Words left are from the latest position on any device.
    */
   private async renderHistory(
@@ -554,6 +555,7 @@ export class OrbisDataView extends FileView {
       latestCfi: latest?.location ?? null,
       deviceId: getOrCreateDeviceId(this.app),
       markFinished: () => void markBookFinished(this.plugin, bookFile),
+      openHistory: () => void openHistoryView(this.app),
     });
   }
 

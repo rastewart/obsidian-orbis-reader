@@ -1,10 +1,14 @@
 // The finish-by dialog: a date, an end point chosen from the book's contents and **Clear** beside them. Opened by the
-// command Set a finish-by date for this book and from the book's `.orbis` view. See docs/design/reading-history.md,
-// Setting goals.
+// command Set a finish-by date for this book, from the book's ⋯ menu and from its `.orbis` view. See
+// docs/design/reading-history.md, Setting goals.
+//
+// `openFinishBy` is here, with the dialog, and not in `history-setup.ts`, so the reader can open it without importing
+// the reading history view.
 
-import { type App, Setting } from 'obsidian';
+import { type App, Setting, type TFile } from 'obsidian';
 import { actionButton, actionRow } from './controls';
-import type { FinishAt, HistoryOrbis } from './finish-by';
+import { type FinishAt, finishGoalPatch, type HistoryOrbis } from './finish-by';
+import type { HistoryHub } from './history-hub';
 import { t } from './i18n';
 import { OrbisModal } from './OrbisModal';
 
@@ -14,7 +18,7 @@ export interface EndPointChoice {
   label: string;
 }
 
-export class FinishByModal extends OrbisModal {
+class FinishByModal extends OrbisModal {
   private date: string;
   private endHref: string;
 
@@ -91,4 +95,17 @@ export class FinishByModal extends OrbisModal {
   private valid(): boolean {
     return /^\d{4}-\d{2}-\d{2}$/.test(this.date);
   }
+}
+
+/** Open the finish-by dialog for a book, with its goal as it stands, and save what is chosen. */
+export async function openFinishBy(
+  app: App,
+  hub: HistoryHub,
+  bookFile: TFile,
+  entries: readonly EndPointChoice[]
+): Promise<void> {
+  const held = await hub.loadGoal(bookFile.path);
+  new FinishByModal(app, held, entries, (finishBy, finishAt) => {
+    void hub.saveGoal(bookFile, finishGoalPatch(finishBy, finishAt));
+  }).open();
 }

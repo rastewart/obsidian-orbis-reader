@@ -34,8 +34,8 @@ History starts when you turn it on. Reading from before then is not counted.
 While it is off, nothing is recorded and none of it shows:
 
 - The progress indicator has no **Today** or **Finish by** mode.
-- Its commands are not offered.
-- The reading data has no **Finish by** or **Finished** row and no **Reading history** section.
+- Its commands are not offered, and the ribbon has no **Open reading history** icon.
+- The reading data has no **Finish by** or **Finished** row and no **Reading sessions** section.
 - A Library dashboard does not show its **Reading history** widget.
 - Settings shows only the switch on the **Reading streaks and goals** page.
 
@@ -258,7 +258,13 @@ To remove **Today** from the cycle, uncheck **⏱ Today** in **Settings → Orbi
 
 ## The reading history view
 
-To open the reading history view, run **Open reading history** from the command palette. It opens in a tab. You can move the tab to a sidebar.
+To open the reading history view, do one of these:
+
+- Select **Open reading history** on the ribbon. Its icon is a calendar with a clock.
+- Run **Open reading history** from the command palette.
+- In a book's reading data, select **Open reading history** in **Reading sessions**.
+
+It opens in a tab. You can move the tab to a sidebar.
 
 | Section | What it shows |
 |---|---|
@@ -301,7 +307,7 @@ A finish-by goal is the date by which you want to finish a book. The progress in
 ### Set a finish-by date
 
 1. Open the book.
-2. Run **Set a finish-by date for this book** from the command palette.
+2. In the **More options** menu, select **Set a finish-by date**. Or run **Set a finish-by date for this book**.
 3. Under **Date**, select the date.
 4. Optional: Under **End point**, select the last chapter that you want to read.
 5. Select **Save**.
@@ -352,6 +358,7 @@ Orbis Reader records the dates that you finish each book. These count toward the
 Reaching the last page does not mark a book finished, because most books end with back matter that you may not read. Mark it yourself in one of these ways:
 
 - **At the end.** When the page with the book's last location counts as read, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
+- **From the More options menu.** In the book's **More options** menu, select **Mark as finished**. It shows only while the Library is off. With the Library on, select **Set reading status** and then **read**.
 - **From the command palette.** Open the book and run **Mark this book finished**.
 - **From the reading data.** On the book's **Finished** row, select **Mark as finished**.
 - **From the Library.** Mark the book **read** in the Library. See [With the Library](#with-the-library).
@@ -375,7 +382,9 @@ With the Library on and a title note for the book, the two stay in step:
 - Marking the book as finished sets the note's reading status to **read**. The first time, it also sets **Date read**.
 - Marking the note **read** in the Library adds today's date to the book's finished dates. This works from the Library's status menu and from **Set reading status**. A status that you type into the note's properties is not counted.
 
-Changing the status from **read** to another status does not remove a finished date.
+Changing the status from **read** to another status does not remove a finished date. Removing a finished date does not change the status.
+
+**Date read** keeps the first time that you finished the book. The reading history view counts every time. So a book that you read again this year shows under **Finished this year** in the view. A Library collection by **Date read** still shows it in the year you first finished it.
 
 ---
 
@@ -412,14 +421,14 @@ Marking a book as finished sets **Date read** only if the note has none. If you 
 
 ## In the book's reading data
 
-While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed, and a **Reading history** section further down. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed, and a **Reading sessions** section further down. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
 
 | Row | What it shows |
 |---|---|
 | **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
 | **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
 
-The **Reading history** section shows your time in the book.
+**Reading sessions** shows your time in the book. It starts with **Open reading history**, which opens the reading history view of all your reading.
 
 | Part | What it shows |
 |---|---|
@@ -434,7 +443,7 @@ A session is marked when playback ran for 30 minutes or more after your last inp
 
 ### Remove a session
 
-1. In the **Reading history** section, find the session under **Recent sessions**.
+1. In the **Reading sessions** section, find the session under **Recent sessions**.
 2. Select **Remove**.
 3. In the **Remove this session?** dialog, select **Remove**.
 

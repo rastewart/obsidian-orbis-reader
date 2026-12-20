@@ -54,6 +54,7 @@ import {
 } from './foliate-patches';
 import { useFontIn } from './fonts';
 import { GenerateNotesModal, NotesFilePickerModal, type PickerEntry } from './GenerateNotesModal';
+import { addHistoryMenuItems } from './history-book-menu';
 import { writeDailyNoteLines } from './history-daily-note';
 import type { TodayTotal } from './history-hub';
 import { t } from './i18n';
@@ -904,8 +905,9 @@ export class OrbisReaderView
       /**
        * ── One group per feature, and nothing grouped by shape ────────────────
        *
-       * Five groups: Orbis's own data file, then **Library**, **Listening**, **Annotations** and **Conversions**
-       * — the same subjects, in a recognisable order, that a reader finds in settings. The rule is worth stating
+       * Six groups: Orbis's own data file, then **Reading streaks and goals**, **Library**, **Listening**,
+       * **Annotations** and **Conversions** — the same subjects, in a recognisable order, that a reader finds in
+       * settings. The rule is worth stating
        * because the tempting arrangements break it: grouping items because they all open something, or because two
        * of them both open a per-book settings dialog. Both are descriptions of what a row LOOKS like, and a reader
        * cannot navigate by that.
@@ -931,6 +933,7 @@ export class OrbisReaderView
             if (this.file) void openBookDataFile(this.app, this.file);
           })
       );
+      if (this.file) addHistoryMenuItems(menu, this.plugin, this.file, this.bookTocFlat);
       // The catalog entry for the book being read, when the library is on. Placed before the notes items because it
       // is about the BOOK rather than about what has been written on it.
       //
