@@ -44,6 +44,8 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Devices**, **Use this vault on more than one device** is on, on every device.
 
+- [ ] `once` Set **Daily** to **30 minutes**. Run **Open reading history**. The view says nothing is counted yet. Below that, **Reading goals** shows **Daily goal** with **0 min of 30 min**. Close the view and set **Daily** to **No goal**.
+
 ---
 ## Counting
 
@@ -184,13 +186,15 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Show reading data for this book**. Below the title, **Finish by** shows the date and **Gathering data…** or the minutes a day, with **Change**. Under them, **To THE NIGHT FERRY** and the words left show. With the pace known, **On track** or **Behind** follows the minutes a day, and the average of the last 7 days shows under them.
 
-- [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows with **Mark as finished**. Don't select it. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**.
+- [ ] `once` Run **Open reading history**. **Finish by** follows **Reading goals** and lists **Annotation Workhorse** with the same minutes a day as the indicator, such as `18 min a day to <date>`, or **Gathering data…**. With the pace known, **On track** or **Behind** follows. Select the book. It opens.
+
+- [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows with **Mark as finished**. Don't select it. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**. In the reading history view, the book reads `Finish by <date> ✓`.
 
 - [ ] `once` Run **Set a finish-by date for this book** again. The dialog shows the date and **THE NIGHT FERRY**, with **Clear**. Choose a date one day later and select **Save**. The ✓ is gone. The goal starts again.
 
-- [ ] `once` On a second device with the book open, the 🏁 mode shows the new date once the vault has synced. The reading history view's **Recent books** shows *finish by* and the date after the book's time.
+- [ ] `once` On a second device with the book open, the 🏁 mode shows the new date once the vault has synced. The reading history view's **Finish by** section shows the new date.
 
-- [ ] `once` In the reading data, select **Change** on **Finish by**, then **Clear** in the dialog. The row shows **Not set** and **Set a date**. In the book, no mode starts with 🏁.
+- [ ] `once` In the reading data, select **Change** on **Finish by**, then **Clear** in the dialog. The row shows **Not set** and **Set a date**. In the book, no mode starts with 🏁. The reading history view has no **Finish by** section.
 
 ---
 ## Finished books

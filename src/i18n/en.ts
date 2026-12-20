@@ -576,8 +576,10 @@ const en = {
   'history.total_time': 'Total time',
   'history.recent_books': 'Recent books',
   'history.book_meta': '{{time}} · last read {{date}}',
-  'history.finish_note': 'finish by {{date}}',
-  'history.finish_note_reached': 'finish by {{date}} ✓',
+  // The reading history view's Finish by section, a line under each book's title. As the 🏁 progress mode says it.
+  'history.finish_by_date': 'Finish by {{date}}',
+  'history.finish_by_reached': 'Finish by {{date}} ✓',
+  'history.finish_pace': '{{n}} min a day to {{date}}',
   'history.finish_reached_notice': 'Finish-by goal reached.',
   'history.end_reached_notice': 'You reached the end.',
   'history.mark_finished': 'Mark as finished',

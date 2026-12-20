@@ -446,11 +446,15 @@ async function noticeShown(text: string, timeoutMs: number): Promise<boolean> {
   return false;
 }
 
-/** The reading history view's text, once it shows `want`, or what it shows when the time is up. */
+/**
+ * The reading history view's text, once it shows `want`, or what it shows when the time is up. The reading data's
+ * Reading sessions section has the panel's class too, so it's passed over.
+ */
 async function historyViewText(want: string, timeoutMs: number): Promise<string> {
   const started = Date.now();
   for (;;) {
-    const text = document.querySelector('.orbis-history-panel')?.textContent ?? '';
+    const panels = [...document.querySelectorAll('.orbis-history-panel')];
+    const text = panels.find((p) => !p.closest('.orbis-data-view'))?.textContent ?? '';
     if (text.includes(want) || Date.now() - started > timeoutMs) return text;
     await new Promise((r) => setTimeout(r, 250));
   }
@@ -551,6 +555,30 @@ async function putNote(path: string, text: string): Promise<void> {
   const held = vault.getAbstractFileByPath(path);
   if (held?.extension) await vault.modify(held, text);
   else await vault.create(path, text);
+}
+
+/**
+ * Sets a book's finish-by date some days from today through the plugin, without opening the book, or clears it with
+ * null. Answers the date.
+ */
+async function saveFinishBy(bookPath: string, days: number | null): Promise<string> {
+  const app = (
+    window as unknown as {
+      app: {
+        vault: { getAbstractFileByPath(p: string): unknown };
+        plugins: {
+          plugins: Record<string, { history: { saveGoal(f: unknown, patch: Record<string, unknown>): Promise<void> } }>;
+        };
+      };
+    }
+  ).app;
+  const d = new Date();
+  d.setDate(d.getDate() + (days ?? 0));
+  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const patch =
+    days === null ? { finishBy: undefined, finishAt: undefined, finishReached: undefined } : { finishBy: date };
+  await app.plugins.plugins['orbis-reader'].history.saveGoal(app.vault.getAbstractFileByPath(bookPath), patch);
+  return date;
 }
 
 /** Fills the finish-by dialog with a date some days from today and saves it. Answers the date, or null with no dialog. */
@@ -1654,6 +1682,12 @@ export const historyTests: E2eTest[] = [
           kept.focus === `history:remove:${seeded.id}@${seeded.starts[0]}`,
           `focus after the redraw is on ${kept.focus}`
         );
+
+        // The view's Finish by section works the goal out from the book's files, as the reading data does.
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const view = await page.run(historyViewText, 'min a day to', 8000);
+        const section = view.slice(view.indexOf('Finish by'));
+        expect(/(\d+ min a day to |Gathering data…)/.test(section), `the Finish by section shows: ${section}`);
       } finally {
         for (let i = 0; i < 14 && chipWas; i++) {
           const now = await page.run(readerShows).catch(() => null);
@@ -1664,6 +1698,43 @@ export const historyTests: E2eTest[] = [
         await page.run(closeEveryTab);
         await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'before any reading the view shows a goal at 0 and the Finish by section, which drops a date cleared',
+    timeoutMs: 60_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      await page.run(setGoals, { 'minutes.day': 30 });
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(saveFinishBy, BOOK, 10);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const text = await page.run(historyViewText, 'annotation-workhorse', 8000);
+        expect(text.includes('Nothing counted yet'), `the view counts reading already: ${text}`);
+        expect(text.includes('Daily goal0 min of 30 min'), `no daily goal at 0: ${text}`);
+        expect(
+          /Finish byannotation-workhorse(\d+ min a day to |Finish by )/.test(text),
+          `no book in the Finish by section: ${text}`
+        );
+        await page.run(saveFinishBy, BOOK, null);
+        let after = text;
+        for (let i = 0; i < 20 && after.includes('annotation-workhorse'); i++) {
+          await sleep(250);
+          after = await page.run(historyViewText, '', 0);
+        }
+        expect(
+          !after.includes('annotation-workhorse'),
+          `the book is still listed after its date was cleared: ${after}`
+        );
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(clearHistory, STEM);
       }
     },

@@ -14,17 +14,16 @@ import { type App, setIcon, type TFile } from 'obsidian';
 import { confirmThen } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
 import { openFinishBy } from './FinishByModal';
-import { finishDateLabel, finishState, finishSummary, type HistoryOrbis, recentMinPerDay } from './finish-by';
+import { finishDateLabel, finishSummary, type HistoryOrbis } from './finish-by';
+import { type FinishSource, finishFrom, flatToc, secOnFrom } from './finish-by-book';
 import { formatDuration } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { row, section } from './history-rows';
 import { readBookHistories } from './history-store';
 import { t } from './i18n';
 import type { LocationsCache, TocEntry } from './progress';
-import { locAtCfi, locStartsOf } from './reader/loc-lookup';
-import { formatWordCount, trimmedMeanWpm, WPM_MIN_SAMPLES, wordsInFractionRange } from './reader/stats-math';
+import { formatWordCount, WPM_MIN_SAMPLES } from './reader/stats-math';
 import { type HistoryFile, type HistorySession, localDate, sessionKey, shiftDate } from './reading-history';
-import { flattenTocWithDisambiguation, type TocItemLike } from './toc-utils';
 
 /** Listening this long after the last input is flagged, so a night of playback is easy to find. */
 const LONG_LISTEN_MS = 30 * 60_000;
@@ -71,39 +70,6 @@ function sessionsOf(files: readonly HistoryFile[], removed: ReadonlySet<string>)
   return out.sort((a, b) => b.session.start - a.session.start);
 }
 
-/** The contents as the flattening reads them: an entry with no href matches nothing. */
-function tocItems(toc: readonly TocEntry[]): TocItemLike[] {
-  return toc.map((e) => ({ label: e.label, href: e.href ?? '', subitems: e.subitems ? tocItems(e.subitems) : null }));
-}
-
-/** The contents in reading order, for the end point and its end. */
-const flatToc = (toc: readonly TocEntry[]) => flattenTocWithDisambiguation(tocItems(toc));
-
-/**
- * Words from the latest position to the end point, from the location cache: the position as a share of the
- * locations, the end where the next contents entry starts. Null without a cache or a position.
- */
-function wordsLeft(host: HistorySectionHost, goal: HistoryOrbis): number | null {
-  const cache = host.locsCache;
-  if (!cache?.sectionWordCounts?.length || !cache.totalLocs || !host.latestCfi) return null;
-  const loc = locAtCfi(locStartsOf(cache.locNavCache), host.latestCfi);
-  if (loc === null) return null;
-  const from = Math.max(0, (loc - 1) / cache.totalLocs);
-  let to = 1;
-  const flat = flatToc(host.toc);
-  const at = goal.finishAt ? flat.findIndex((e) => e.href === goal.finishAt?.href) : -1;
-  const next = at >= 0 ? flat[at + 1]?.href : undefined;
-  if (next && cache.tocStartFractions?.[next] !== undefined) to = cache.tocStartFractions[next];
-  const chars = cache.sectionCharCounts ?? [];
-  return wordsInFractionRange(from, to, {
-    sectionSizes: [],
-    totalBookSize: 0,
-    sectionWordCounts: cache.sectionWordCounts,
-    sectionCharCounts: chars,
-    totalBookChars: chars.reduce((n, c) => n + c, 0),
-  });
-}
-
 /**
  * Draw the **Finish by** and **Finished** rows into `status`, at the top of the reading data, and the **Reading
  * sessions** fold into `container`.
@@ -117,7 +83,7 @@ export async function renderHistorySection(
   const files = await readBookHistories(host.app, host.bookFile.path);
   const removed = new Set(goal.historyRemoved ?? []);
   const sessions = sessionsOf(files, removed);
-  renderFinish(status, host, goal, sessions);
+  renderFinish(status, host, goal, secOnFrom(files, removed));
   renderFinished(status, host, goal);
   const details = container.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'history' } });
   const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
@@ -152,21 +118,19 @@ function statusRow(el: HTMLElement, label: string): { value: HTMLElement; button
  * The **Finish by** row: the goal's date and where it stands, with the end point and the words left under it, and
  * **Change**. With no goal, **Not set** and **Set a date**. The dialog both open has **Clear**.
  */
-function renderFinish(el: HTMLElement, host: HistorySectionHost, goal: HistoryOrbis, sessions: Listed[]): void {
+function renderFinish(
+  el: HTMLElement,
+  host: HistorySectionHost,
+  goal: HistoryOrbis,
+  secOn: FinishSource['secOn']
+): void {
   const { value, buttons } = statusRow(el, t('history_section.finish_by'));
   const open = () => {
     const entries = flatToc(host.toc).map((e) => ({ href: e.href, label: e.displayLabel }));
     void openFinishBy(host.app, host.hub, host.bookFile, entries);
   };
   const today = localDate(Date.now());
-  const left = goal.finishBy ? wordsLeft(host, goal) : null;
-  const state = finishState({
-    goal,
-    today,
-    wordsLeft: left ?? 0,
-    wpm: left === null ? 0 : trimmedMeanWpm(host.wpmSamples, WPM_MIN_SAMPLES),
-    recentMin: recentMinPerDay(bookSecOn(sessions), today),
-  });
+  const { state, wordsLeft: left } = finishFrom(goal, today, { ...host, secOn });
   if (!state) {
     value.createSpan({ text: t('history_section.not_set') });
     actionButton(buttons, { label: t('history_section.set_date'), key: 'history:finish', onClick: open });
@@ -223,13 +187,6 @@ function finishedDate(list: HTMLElement, host: HistorySectionHost, date: string,
       () => void host.hub.unmarkFinished(host.bookFile, date)
     )
   );
-}
-
-/** The book's seconds on each date, reading and listening together, from its sessions. */
-function bookSecOn(sessions: readonly Listed[]): (date: string) => number {
-  const secOn = new Map<string, number>();
-  for (const s of sessions) secOn.set(s.date, (secOn.get(s.date) ?? 0) + s.session.readSec + s.session.listenSec);
-  return (date) => secOn.get(date) ?? 0;
 }
 
 /**

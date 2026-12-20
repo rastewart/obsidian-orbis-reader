@@ -8,6 +8,7 @@
 import { type App, moment, Notice, type TAbstractFile, TFile } from 'obsidian';
 import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';
 import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
+import { FinishStates } from './finish-by-book';
 import { finishedPatch, unfinishedPatch, withFinished } from './finished-books';
 import { bookTimesIn, historyTotals, MILESTONE_KINDS, type MilestoneKind, milestoneReached } from './history-bests';
 import { formatDuration } from './history-format';
@@ -101,8 +102,12 @@ export class HistoryHub {
   private goals = new Map<string, HistoryOrbis>();
   private orbisTimers = new Map<string, number>();
   private stopMultiDevice: (() => void) | null = null;
+  /** Each finish-by goal worked out for the reading history view, in the background. */
+  readonly finish: FinishStates;
 
-  constructor(private readonly host: HistoryHubHost) {}
+  constructor(private readonly host: HistoryHubHost) {
+    this.finish = new FinishStates(host.app, () => this.emit());
+  }
 
   /**
    * Watch the vault for rollups and files of marked rest days changing, synced in from another device or written here,
@@ -137,7 +142,8 @@ export class HistoryHub {
 
   /**
    * Change a book's goal fields in its `.orbis`, then put its entry in this device's rollup again. A book with a date
-   * finished goes in even when this device has no time on it, so it counts toward the books goals.
+   * finished or a finish-by date goes in even when this device has no time on it, so it counts toward the books goals
+   * and shows in the reading history view's **Finish by** section.
    */
   async saveGoal(bookFile: TFile, patch: Record<string, unknown>): Promise<void> {
     await this.changeGoal(bookFile, () => patch);
@@ -366,6 +372,7 @@ export class HistoryHub {
       window.setTimeout(() => {
         this.orbisTimers.delete(bookPath);
         if (this.goals.has(bookPath)) void this.loadGoal(bookPath);
+        this.finish.forget(bookPath);
         const known = [...this.rollups.values()].some((r) => bookPath in r.books);
         if (known) void refreshBookInRollup(this.host.app, bookPath, this.place()).catch(() => null);
       }, ORBIS_WAIT_MS)

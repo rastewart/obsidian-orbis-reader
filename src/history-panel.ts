@@ -1,11 +1,13 @@
 // The reading history panel: today, the daily and weekly streaks, each goal set with its progress, streak and hit
-// rate, the last 30 days, the books read recently, the books finished this year, reading lists, personal bests and a
-// year in review. Tracking first, then the streaks that report on it, then the goals set on it.
+// rate, each book's finish-by date and where it stands, the last 30 days, the books read recently, the books finished
+// this year, reading lists, personal bests and a year in review. Tracking first, then the streaks that report on it,
+// then the goals set on it.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
 
 import { actionButton, actionRow } from './controls';
+import { type FinishState, finishDateLabel, onTrack } from './finish-by';
 import { finishedInYear } from './finished-books';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
@@ -36,7 +38,7 @@ const RECENT_BOOKS = 10;
 interface PanelHost {
   hub: HistoryHub;
   goals: readonly GoalEntry[];
-  /** Open a book from the recent list. */
+  /** Open a book from one of the lists. */
   openBook(path: string): void;
   /** The reading lists, with the Library on. */
   lists?(): ReadingListSum[];
@@ -53,6 +55,7 @@ function panelKey(host: PanelHost, year: string, now = Date.now()): string {
   const days = host.hub.days(now);
   const books = host.hub.books();
   const recent = recentBooks(books);
+  const date = localDate(now);
   return JSON.stringify([
     localDate(now),
     year,
@@ -68,15 +71,9 @@ function panelKey(host: PanelHost, year: string, now = Date.now()): string {
       s.chapters ?? 0,
       s.books ?? 0,
     ]),
-    recent.map((b) => [
-      b.path,
-      b.title,
-      Math.floor((b.readSec + b.listenSec) / 60),
-      b.lastRead,
-      b.finishBy,
-      b.finishReached,
-    ]),
-    finishedInYear(books, localDate(now).slice(0, 4)),
+    recent.map((b) => [b.path, b.title, Math.floor((b.readSec + b.listenSec) / 60), b.lastRead]),
+    finishBooks(books, date).map((b) => [b.path, b.title, finishLine(b, host.hub.finish.of(b, date), date)]),
+    finishedInYear(books, date.slice(0, 4)),
     host.lists?.() ?? [],
   ]);
 }
@@ -109,16 +106,19 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
   el.empty();
   const date = localDate(now);
   const days = host.hub.days(now);
+  const counted = host.hub.goalDays(now);
   if (![...days.values()].some((d) => d.readSec + d.listenSec > 0)) {
     el.createEl('p', { cls: 'orbis-history-empty', text: t('history.nothing_yet') });
-    // A list of print books can be read with no time counted.
+    // What's set before any reading shows at once, the goals at 0. A list of print books can be read with no time.
+    renderGoals(el, host, counted, date);
+    renderFinishBy(el, host, date);
     renderLists(el, host, date);
     return;
   }
   renderToday(el, host, now);
-  const counted = host.hub.goalDays(now);
   renderStreaks(el, host, counted, date);
   renderGoals(el, host, counted, date);
+  renderFinishBy(el, host, date);
   renderChart(el, host, days, date);
   renderBooks(el, host);
   renderFinished(el, host, date);
@@ -269,11 +269,47 @@ function withRestCount(label: string, n: number): string {
   return `${label} ${n === 1 ? t('history.rest_days_one') : t('history.rest_days_n', { n: String(n) })}`;
 }
 
-/** A book's finish-by goal after its time, as ` · finish by Jan 31`, with ✓ once reached. Empty without one. */
-function finishNote(finishBy: string | undefined, reached: string | undefined): string {
-  if (!finishBy) return '';
-  const date = shortDate(finishBy);
-  return ` · ${reached ? t('history.finish_note_reached', { date }) : t('history.finish_note', { date })}`;
+/**
+ * The books with a finish-by date, the soonest first: each open goal, each one passed and not reached, and each one
+ * reached until its date has gone by. Clearing a goal takes its book off.
+ */
+function finishBooks(books: readonly BookSum[], date: string): BookSum[] {
+  return books
+    .filter((b) => b.finishBy && !(b.finishReached && b.finishBy < date))
+    .sort((a, b) => (a.finishBy ?? '').localeCompare(b.finishBy ?? ''));
+}
+
+/**
+ * Where a book's goal stands, as the progress indicator's **🏁 Finish by** mode says it: `18 min a day to Jan 31 · On
+ * track`, `Finish by Jan 31 ✓` once reached, or with the date passed or the pace still gathering. Only the date until
+ * the book's files have been read, or where they can't tell the words left.
+ */
+function finishLine(book: BookSum, state: FinishState | null | undefined, today: string): string {
+  const date = finishDateLabel(book.finishBy ?? '', today);
+  const plain = t('history.finish_by_date', { date });
+  if (book.finishReached || state?.kind === 'reached') return t('history.finish_by_reached', { date });
+  if (state?.kind === 'past') return `${plain} · ${t('history_section.past')}`;
+  if (state?.kind === 'gathering') return `${plain} · ${t('stats_tab.gathering_data')}`;
+  if (state?.kind !== 'pace') return plain;
+  const pace = t('history.finish_pace', { n: String(state.minPerDay), date });
+  const track = onTrack(state);
+  return track === null ? pace : `${pace} · ${t(track ? 'history_section.on_track' : 'history_section.behind')}`;
+}
+
+/** Each book with a finish-by date and where it stands. Selecting one opens it. */
+function renderFinishBy(el: HTMLElement, host: PanelHost, date: string): void {
+  const books = finishBooks(host.hub.books(), date);
+  if (!books.length) return;
+  section(el, t('history_section.finish_by'));
+  const list = el.createDiv({ cls: 'orbis-history-books' });
+  for (const book of books) {
+    const btn = list.createEl('button', { cls: 'orbis-history-book' });
+    btn.dataset.orbisFocus = `finish:${book.path}`;
+    btn.createSpan({ cls: 'orbis-history-book-title', text: book.title || book.path });
+    const line = finishLine(book, host.hub.finish.of(book, date), date);
+    btn.createSpan({ cls: 'orbis-history-book-meta', text: line });
+    btn.addEventListener('click', () => host.openBook(book.path));
+  }
 }
 
 function renderBooks(el: HTMLElement, host: PanelHost): void {
@@ -289,7 +325,7 @@ function renderBooks(el: HTMLElement, host: PanelHost): void {
       time: formatDuration(book.readSec + book.listenSec),
       date: shortDate(book.lastRead),
     });
-    btn.createSpan({ cls: 'orbis-history-book-meta', text: meta + finishNote(book.finishBy, book.finishReached) });
+    btn.createSpan({ cls: 'orbis-history-book-meta', text: meta });
     btn.addEventListener('click', () => host.openBook(book.path));
   }
 }

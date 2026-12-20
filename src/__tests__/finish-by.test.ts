@@ -9,6 +9,7 @@ import {
   recentMinPerDay,
   sameHistoryOrbis,
 } from '../finish-by';
+import { finishFrom, secOnFrom } from '../finish-by-book';
 import {
   formatLocLabel,
   LOC_MODE_MAP,
@@ -21,6 +22,7 @@ import {
   emptyHistoryFile,
   emptyRollup,
   type HistorySession,
+  keepsEntry,
   parseRollup,
   sessionKey,
   withBook,
@@ -181,6 +183,46 @@ describe('the rollup copy of a book’s goal', () => {
     });
     const [book] = booksAcross([newer, older]);
     expect(book).toMatchObject({ finishBy: '2027-02-28', finishReached: '2027-02-01', readSec: 1800 });
+  });
+
+  it('keeps a book with a finish-by date and no time, and drops it once the goal is cleared', () => {
+    const set = withBook(emptyRollup('dev1', 'Phone'), 'a.epub', 'A', null, { mtime: 5, finishBy: '2027-01-31' });
+    expect(set.books['a.epub']).toMatchObject({ lastRead: '', readSec: 0, orbis: { finishBy: '2027-01-31' } });
+    expect(keepsEntry({ mtime: 5 })).toBe(false);
+    const cleared = withBook(set, 'a.epub', 'A', null, { mtime: 6 });
+    expect(cleared.books).toEqual({});
+  });
+});
+
+describe('a closed book’s goal', () => {
+  const day = (sessions: { start: number; readSec: number; listenSec: number }[]) => ({
+    sessions: sessions.map((s) => ({
+      ...s,
+      end: s.start,
+      lastInput: s.start,
+      cutoffSec: 120,
+      words: 0,
+      locs: [],
+      chapters: [],
+    })),
+  });
+  const files = [
+    { ...emptyHistoryFile('dev1', 'Phone'), days: { '2026-12-15': day([{ start: 1, readSec: 600, listenSec: 60 }]) } },
+    { ...emptyHistoryFile('dev2', 'Mac'), days: { '2026-12-15': day([{ start: 2, readSec: 300, listenSec: 0 }]) } },
+  ];
+
+  it('adds up every device’s time on a day, less the sessions removed', () => {
+    expect(secOnFrom(files, new Set())('2026-12-15')).toBe(960);
+    expect(secOnFrom(files, new Set([sessionKey('dev2', 2)]))('2026-12-15')).toBe(660);
+    expect(secOnFrom(files, new Set())('2026-12-16')).toBe(0);
+  });
+
+  it('shows only the date while the words left are not known', () => {
+    const src = { toc: [], wpmSamples: [250, 250, 250, 250, 250], locsCache: null, latestCfi: null, secOn: () => 0 };
+    const { state, wordsLeft } = finishFrom({ finishBy: '2027-01-31' }, '2026-12-20', src);
+    expect(wordsLeft).toBeNull();
+    expect(state?.kind).toBe('gathering');
+    expect(finishFrom({}, '2026-12-20', src).state).toBeNull();
   });
 });
 

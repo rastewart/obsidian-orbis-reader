@@ -363,9 +363,15 @@ export function withoutBook(rollup: Rollup, path: string): Rollup {
 }
 
 /**
+ * Whether a book with no time on this device keeps an entry in its rollup: while it has a date finished, which counts
+ * toward the books goals, or a finish-by date, which the reading history view lists before any reading.
+ */
+export const keepsEntry = (orbis: RollupOrbis | undefined): boolean => !!(orbis?.finished?.length || orbis?.finishBy);
+
+/**
  * The rollup with one book's entry worked out again from its history file: what was there for the book goes, and
  * every day of the file goes in, less the sessions the reader removed (`orbis.removed`). A per-book file always wins.
- * A book with no file here, or no time left in it, keeps an entry only while it has a date finished.
+ * A book with no file here, or no time left in it, keeps an entry only while `keepsEntry` says so.
  */
 export function withBook(
   rollup: Rollup,
@@ -375,7 +381,7 @@ export function withBook(
   orbis?: RollupOrbis
 ): Rollup {
   const out = withoutBook(rollup, path);
-  if (!file && !orbis?.finished?.length) return out;
+  if (!file && !keepsEntry(orbis)) return out;
   const removed = new Set(orbis?.removed ?? []);
   const book: RollupBook = { title, readSec: 0, listenSec: 0, words: 0, lastRead: '' };
   if (orbis) book.orbis = orbis;
@@ -389,8 +395,7 @@ export function withBook(
     book.lastRead = date;
     out.days[date] = summed({ ...(out.days[date]?.books ?? {}), [path]: t });
   }
-  // A book finished with no time on this device still counts toward the books goals, so it keeps an entry.
-  if (book.lastRead || orbis?.finished?.length) out.books[path] = book;
+  if (book.lastRead || keepsEntry(orbis)) out.books[path] = book;
   return out;
 }
 

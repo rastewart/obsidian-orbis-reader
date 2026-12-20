@@ -866,14 +866,29 @@ Reading is not a chore, and a goal missed is not a failure.
    book's **Reading sessions**. The icon is on the ribbon while the switch is on, as the Library's is, and not on a
    book's ⋯ menu: the view covers all your reading, and that menu is for the book in its pane.
    - Its parts come in this order, tracking first, then streaks as its report, then the reading goals.
+   - Before any reading is counted, it shows a line saying so, then only the reading goals, at 0, the finish-by dates
+     and the reading lists, so what the reader just set shows at once. Changed 2026-12-20: the goals waited for the
+     first session.
    - Today's reading and listening.
    - The daily and weekly streaks with their longest, e.g. `Streak 14 days · 6 weeks · 3 of 5 days this week`, and a
      **Mark rest days** button.
    - **Reading goals**, each goal set with its period's total against it, ✓ once met, its streak, its longest streak
      and its hit rate.
+   - **Finish by**, each book with a finish-by date, the soonest first, with where it stands as the **Finish by** mode
+     says it, plus on track or behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it. Added
+     2026-12-20: the state was a note on the book in Recent books, which lists only the 10 latest, so a book set
+     aside fell off it, and a book with a date and no reading time was never there.
+     - A goal passed and not reached stays until the reader sets a new date or clears it. A goal reached stays until
+       its date passes.
+     - The words left come from the book's files, as in the `.orbis` view (`src/finish-by-book.ts`, shared by both).
+       The panel draws at once, so `FinishStates` in the hub works each one out in the background and holds it. The
+       row shows the date alone until then. It's worked out again when the day, the book's time or its `.orbis`
+       changes.
+     - A book with a finish-by date and no time on a device still gets a rollup entry there, as a book with a date
+       finished does (`keepsEntry`), so the section has it before any reading.
    - Minutes for each of the last 30 days, reading and listening apart, with rest days shown as rest days. The
      image's name counts them, e.g. *2 rest days*.
-   - Books read recently, with their time and finish-by state. Selecting one opens it.
+   - Books read recently, with their time and the date last read. Selecting one opens it.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
    - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with a ring on each rest
