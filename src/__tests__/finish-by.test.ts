@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   daysBetween,
   finishGoalPatch,
-  finishRows,
   finishState,
+  finishSummary,
   historyOrbisOf,
   onTrack,
   recentMinPerDay,
@@ -186,28 +186,43 @@ describe('the rollup copy of a book’s goal', () => {
 
 describe('where a goal stands, in the reading data', () => {
   const samples = { n: 3, min: 8 };
-  const rows = (state: Parameters<typeof finishRows>[0], left: number | null = 12_000) =>
-    finishRows(state, left, samples, (d) => `on ${d}`).map((r) => [r.label, r.value, r.note ?? '']);
+  const summary = (
+    state: Parameters<typeof finishSummary>[0],
+    detail: Partial<Parameters<typeof finishSummary>[1]> = {}
+  ) => finishSummary(state, { endLabel: null, wordsLeft: 12_000, samples, ...detail }, (d) => `on ${d}`);
 
-  it('says gathering data with the samples so far, and the words left', () => {
-    expect(rows({ kind: 'gathering', finishBy: '', wordsLeft: 12_000 })).toEqual([
-      ['Where it stands', 'Gathering data…', '3 / 8'],
-      ['Words left', '12k', ''],
-    ]);
+  it('says gathering data with the samples so far, and the words left under it', () => {
+    expect(summary({ kind: 'gathering', finishBy: '2027-01-31', wordsLeft: 12_000 })).toEqual({
+      value: 'on 2027-01-31 · Gathering data… 3 / 8',
+      note: '12k words left',
+    });
   });
 
-  it('says on track or behind against the last 7 days', () => {
-    const pace = { kind: 'pace', finishBy: '', wordsLeft: 1, minPerDay: 18, daysLeft: 3 } as const;
-    expect(rows({ ...pace, recentMin: 22.4 }, null)).toEqual([
-      ['Where it stands', '18 min a day', ''],
-      ['On track', '22 min a day over the last 7 days', ''],
-    ]);
-    expect(rows({ ...pace, recentMin: 5 }, null)[1]?.[0]).toBe('Behind');
+  it('says the minutes a day with on track or behind, and the last 7 days under it', () => {
+    const pace = { kind: 'pace', finishBy: '2027-01-31', wordsLeft: 1, minPerDay: 18, daysLeft: 3 } as const;
+    expect(summary({ ...pace, recentMin: 22.4 }, { wordsLeft: null })).toEqual({
+      value: 'on 2027-01-31 · 18 min a day · On track',
+      note: '22 min a day over the last 7 days',
+    });
+    expect(summary({ ...pace, recentMin: 5 }, { wordsLeft: null }).value).toBe('on 2027-01-31 · 18 min a day · Behind');
+    expect(summary({ ...pace, recentMin: null }, { wordsLeft: null })).toEqual({
+      value: 'on 2027-01-31 · 18 min a day',
+      note: '',
+    });
+  });
+
+  it('names the end point when it is not the end of the book', () => {
+    const past = { kind: 'past', finishBy: '2027-01-31', wordsLeft: 500 } as const;
+    expect(summary(past, { endLabel: 'Chapter 12', wordsLeft: 500 })).toEqual({
+      value: 'on 2027-01-31 · The date has passed',
+      note: 'To Chapter 12 · 500 words left',
+    });
   });
 
   it('says when it was reached, with no words left', () => {
-    expect(rows({ kind: 'reached', finishBy: '', on: '2026-12-18' })).toEqual([
-      ['Where it stands', 'Reached on on 2026-12-18', ''],
-    ]);
+    expect(summary({ kind: 'reached', finishBy: '2027-01-31', on: '2026-12-18' })).toEqual({
+      value: 'on 2027-01-31 · Reached on on 2026-12-18',
+      note: '',
+    });
   });
 });

@@ -75,6 +75,13 @@ The header shows the cover, the title, the author and the number of annotations 
 
 The reading speed shows only after Orbis Reader has eight samples of your reading speed. It takes one sample for each page that you read. It is the same value as **Estimated reading speed** in the Stats tab. See [Reading Progress](reading-progress.md).
 
+While Reading streaks and goals is on, two rows follow:
+
+- **Finish by** shows the book's finish-by date and where it stands, with **Set a date** or **Change**.
+- **Finished** shows the dates that you finished the book, each with **×** to remove it. **Mark as finished** adds today.
+
+See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
+
 ### Reading activity
 
 **Reading activity** has one row for each device that opened the book. Each row shows the **Device**, the date it **Last opened** the book, and its **Last location**.
@@ -107,9 +114,9 @@ The section updates when you add or review an entry, on this device or another o
 
 ### Reading history
 
-**Reading history** shows the book's finish-by goal, the dates that you finished it and your time in the book, and you can expand it. It shows only while Reading streaks and goals is turned on. See [Turn on reading streaks and goals](reading-streaks-and-goals.md#turn-on-reading-streaks-and-goals).
+**Reading history** shows your time in the book, and you can expand it. It shows only while Reading streaks and goals is turned on. See [Turn on reading streaks and goals](reading-streaks-and-goals.md#turn-on-reading-streaks-and-goals).
 
-It has the finish-by date with where it stands, your time in the book on each device and on each of the last 30 days, and your recent sessions. Select **Set a date** or **Change** to set the finish-by date. Select **Mark as finished** to add today to the dates that you finished the book. Select **Remove** on a session to take its time out of your totals. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
+It has your time in the book on each device and on each of the last 30 days, and your recent sessions. Select **Remove** on a session to take its time out of your totals. The finish-by date and the dates that you finished the book are in the header. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
 
 ### Linked vault notes
 

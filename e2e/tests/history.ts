@@ -582,9 +582,14 @@ async function readingDataText(want: string, timeoutMs: number): Promise<string>
   }
 }
 
-/** Selects Remove on the newest session in the reading data, then Remove in the dialog that asks. */
-async function removeNewestSession(): Promise<boolean> {
-  const btn = document.querySelector<HTMLButtonElement>('.orbis-data-view .orbis-history-session-remove');
+/** The newest session's Remove in the reading data's Reading history fold. */
+const SESSION_REMOVE = '.orbis-data-view .orbis-history-session-remove';
+/** The × beside the newest date on the reading data's Finished row. */
+const FINISHED_REMOVE = '.orbis-data-view .orbis-data-finished-date button';
+
+/** Selects the first button in the reading data that `selector` finds, then Remove in the dialog that asks. */
+async function removeAfterAsking(selector: string): Promise<boolean> {
+  const btn = document.querySelector<HTMLButtonElement>(selector);
   if (!btn) return false;
   btn.click();
   const started = Date.now();
@@ -1448,11 +1453,11 @@ export const historyTests: E2eTest[] = [
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
         const text = await page.run(readingDataText, 'Recent sessions', 10000);
-        expect(text.includes('Finish by') && text.includes('Where it stands'), `no finish-by goal: ${text}`);
+        expect(/Finish by.*(min a day|Gathering data)/.test(text), `no finish-by goal: ${text}`);
         expect(text.includes('15 min'), `the book's total is not 15 min: ${text}`);
 
         // The newest session, of 5 minutes, goes: the .orbis file names it and the rollup leaves it out.
-        expect(await page.run(removeNewestSession), 'there was no session to remove, or no dialog asked');
+        expect(await page.run(removeAfterAsking, SESSION_REMOVE), 'there was no session to remove, or no dialog asked');
         const key = `${seeded.id}@${seeded.starts[1]}`;
         const after = (await page.run(
           jsonWhen,
@@ -1616,8 +1621,8 @@ export const historyTests: E2eTest[] = [
         await page.run(openBook, BOOK, 20000);
         expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
         const data = await page.run(readingDataText, 'Finished', 10000);
-        expect(data.includes('Finished') && !data.includes('Not marked as finished'), `no date listed: ${data}`);
-        expect(await page.run(removeNewestSession), 'there was no date to remove, or no dialog asked');
+        expect(data.includes('Finished') && !data.includes('Not yet'), `no date listed: ${data}`);
+        expect(await page.run(removeAfterAsking, FINISHED_REMOVE), 'there was no date to remove, or no dialog asked');
         const removed = (await page.run(jsonWhen, ORBIS, `!${finishedToday}`, 5000)) as { finished?: string[] } | null;
         expect(!removed?.finished?.includes(today), `the date is still there: ${removed?.finished}`);
 

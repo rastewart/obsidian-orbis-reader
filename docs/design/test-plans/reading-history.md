@@ -182,7 +182,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Choose a date 10 days from today. Under **End point**, select **THE NIGHT FERRY**. Select **Save**. Select the progress indicator until it starts with 🏁. It reads `🏁 N min a day to <date>`, or `🏁 <date> · Gathering data…` before the pace is known.
 
-- [ ] `once` Run **Show reading data for this book** and expand **Reading history**. **Finish by** shows **Date**, **End point** with **THE NIGHT FERRY**, **Where it stands** and **Words left**. With the pace known, **On track** or **Behind** shows with the average of the last 7 days.
+- [ ] `once` Run **Show reading data for this book**. Below the title, **Finish by** shows the date and **Gathering data…** or the minutes a day, with **Change**. Under them, **To THE NIGHT FERRY** and the words left show. With the pace known, **On track** or **Behind** follows the minutes a day, and the average of the last 7 days shows under them.
 
 - [ ] `once` In the book, go to the last page of **THE NIGHT FERRY** from the Navigator, read it for 30 seconds and turn the page. The Notice **Finish-by goal reached.** shows with **Mark as finished**. Don't select it. The indicator reads `🏁 <date> ✓`. The reading data shows **Reached on** with today's date and no **Words left**.
 
@@ -190,7 +190,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` On a second device with the book open, the 🏁 mode shows the new date once the vault has synced. The reading history view's **Recent books** shows *finish by* and the date after the book's time.
 
-- [ ] `once` In the reading data, select **Clear** under **Finish by**. It shows **No finish-by date.** and **Set a date**. In the book, no mode starts with 🏁.
+- [ ] `once` In the reading data, select **Change** on **Finish by**, then **Clear** in the dialog. The row shows **Not set** and **Set a date**. In the book, no mode starts with 🏁.
 
 ---
 ## Finished books
@@ -203,9 +203,9 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 books** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
 
-- [ ] `once` Run **Show reading data for this book**. Under **Reading history**, **Finished** lists today's date with **Remove**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
+- [ ] `once` Run **Show reading data for this book**. Below the title, **Finished** lists today's date with **×**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
 
-- [ ] `once` Select **Remove** beside the date. The **Remove this date?** dialog shows. Select **Remove**. **Finished** reads **Not marked as finished yet.** with **Mark as finished**. The reading history view no longer lists the book under **Finished this year**.
+- [ ] `once` Select **×** beside the date. The **Remove this date?** dialog shows. Select **Remove**. **Finished** reads **Not yet** with **Mark as finished**. The reading history view no longer lists the book under **Finished this year**.
 
 - [ ] `once` Turn on the Library. In **Annotation Workhorse**'s title note, set `reading_status` to `reading` in its properties. The book's finished dates don't change. In the book, run **Mark this book finished**. The note's `reading_status` reads `read`.
 
@@ -261,7 +261,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Turning it off
 
-- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Reading history** section.
+- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Finish by** or **Finished** row and no **Reading history** section.
 
 - [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers none of its commands. Read for a minute. The history file does not change.
 

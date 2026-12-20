@@ -638,7 +638,8 @@ minutes a day = words left ÷ effective words a minute ÷ days left
 the state the Stats tab already uses for speed.
 
 - The **Finish by** mode reads `🏁 Jan 31 · Gathering data…`.
-- The `.orbis` view shows the date, words left and **Gathering data…** with the samples so far, e.g. `3 / 8`.
+- The `.orbis` view's **Finish by** row shows the date and **Gathering data…** with the samples so far, e.g.
+  `3 / 8`, and the words left under them.
 - **The `.orbis` view works without the book open**, so its words left are an estimate from the book's location cache.
   The position is the latest any device saved, as a share of the locations, and the end is where the next contents
   entry starts. The reader's own figures are exact. A book never opened since its cache was built has no estimate,
@@ -663,7 +664,8 @@ end is not finishing.
 - **Each mark adds today's date to `finished`.** Reading a book again and finishing it adds another date. A date is
   added once, so marking a book twice in a day does nothing the second time.
 - **Marking a book finished reaches its finish-by goal** when the goal isn't reached yet.
-- **The `.orbis` view lists the dates**, each with **Remove**. Removing a date doesn't change the Library.
+- **The `.orbis` view's Finished row lists the dates**, each with an × that removes it after asking. Removing a date
+  doesn't change the Library.
 - **With the Library on and a record for the book**, marking it finished sets `reading_status` to `read` and
   `date_read`, through `setReadingStatus` (`src/library/status.ts`). Marking it read in the Library adds the date to
   `finished`. `setReadingStatus` tells the listeners `onMarkedRead` registered when a status becomes `read`, and the
@@ -823,13 +825,18 @@ Reading is not a chore, and a goal missed is not a failure.
        date isn't this year.
      - On track and behind are left to the `.orbis` view, to keep the chip short.
      - It has a row after Today there, shown while the switch is on, and is shown unless turned off there.
-2. **The book's `.orbis` view.** A **Reading history** section after the recall list (`src/OrbisDataView.ts`).
-   - Total time on the book, reading and listening apart, and words read.
+2. **The book's `.orbis` view** (`src/OrbisDataView.ts`). Two rows in the header, below the reading speed, and a
+   **Reading history** section after the recall list. Changed 2026-12-20: the goal and the finished dates were in the
+   section, a fold named for the record, where a reader looking for **Mark as finished** wouldn't think to open it.
+   - **Finish by**, in the header. The date and where it stands on one line, e.g. `Jan 31 · 18 min a day · On
+     track`, and under it the end point when it isn't the end of the book, the words left and the last 7 days'
+     average. **Change** opens the dialog, which has **Clear**. With no goal, **Not set** and **Set a date**.
+   - **Finished**, in the header. The dates the book was finished, each with an × named for screen readers, and
+     **Mark as finished** unless today is marked. With none, **Not yet**.
+   - In the section, total time on the book, reading and listening apart, and words read.
    - The last 30 days, and a row per device.
    - Recent sessions, the 20 newest, each with **Remove**.
    - The row per device appears only when more than one device has read the book.
-   - The finish-by date and end point, which can be set, changed or cleared there, with on track or behind.
-   - The dates the book was finished.
 3. **The reading history view**, which needs no Library. **Open reading history** opens it in a tab, which can be
    moved to a sidebar.
    - Its parts come in this order, tracking first, then streaks as its report, then the reading goals.
@@ -984,9 +991,9 @@ its own guide, test plan and CHANGELOG changes.
 - `src/mark-finished.ts`. Marks a book finished with the Library kept in step both ways, and offers **Mark as
   finished** at the end point. Apart from `history-setup.ts`, so the reader needn't import the history view.
 - `src/finish-by.ts`. Pure, with the book's fields in its `.orbis`, the minutes a day, on track and behind, and the
-  rows the `.orbis` view shows for a goal.
+  `.orbis` view's **Finish by** row for a goal.
 - `src/FinishByModal.ts`. The finish-by dialog.
-- `src/history-section.ts`. The Reading history section of the `.orbis` view.
+- `src/history-section.ts`. The `.orbis` view's **Finish by** and **Finished** rows and its Reading history section.
 
 ---
 

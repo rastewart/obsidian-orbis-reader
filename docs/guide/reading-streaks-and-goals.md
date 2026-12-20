@@ -35,7 +35,7 @@ While it is off, nothing is recorded and none of it shows:
 
 - The progress indicator has no **Today** or **Finish by** mode.
 - Its commands are not offered.
-- The reading data has no **Reading history** section.
+- The reading data has no **Finish by** or **Finished** row and no **Reading history** section.
 - A Library dashboard does not show its **Reading history** widget.
 - Settings shows only the switch on the **Reading streaks and goals** page.
 
@@ -58,7 +58,7 @@ While you listen with text-to-speech, the time counts as listening, whether or n
 
 ### Listening
 
-Your history always shows reading and listening apart. **Count listening time** sets whether listening also counts toward your streaks and your reading time goals. It is off by default, and it is under **Tracking options** in **Settings → Orbis Reader → Reading streaks and goals**.
+Your history always shows reading and listening s. **Count listening time** sets whether listening also counts toward your streaks and your reading time goals. It is off by default, and it is under **Tracking options** in **Settings → Orbis Reader → Reading streaks and goals**.
 
 - **With it off**, only reading counts toward the reading time goals, the **Today** mode and a day read. So a day on which you only listened does not keep a streak going.
 - **With it on**, reading and listening count together.
@@ -306,7 +306,7 @@ A finish-by goal is the date by which you want to finish a book. The progress in
 4. Optional: Under **End point**, select the last chapter that you want to read.
 5. Select **Save**.
 
-You can also set a date from the book's reading data. Select **Set a date** in its **Reading history** section. See [In the book's reading data](#in-the-books-reading-data).
+You can also set a date from the book's reading data. Select **Set a date** on its **Finish by** row. See [In the book's reading data](#in-the-books-reading-data).
 
 **End point** is **End of the book** at first. Most books end with an index, notes or other back matter that you may not read. Select the last chapter to leave them out, so that the minutes a day are not too high. You can also select an earlier chapter if you mean to read only part of the book.
 
@@ -353,7 +353,7 @@ Reaching the last page does not mark a book finished, because most books end wit
 
 - **At the end.** When the page with the book's last location counts as read, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
 - **From the command palette.** Open the book and run **Mark this book finished**.
-- **From the reading data.** In the book's **Reading history** section, select **Mark as finished** under **Finished**.
+- **From the reading data.** On the book's **Finished** row, select **Mark as finished**.
 - **From the Library.** Mark the book **read** in the Library. See [With the Library](#with-the-library).
 
 The notice at the end shows once each time you open the book. It does not show if you marked the book as finished today.
@@ -363,9 +363,8 @@ Each time you mark a book as finished, today's date is added. If you read a book
 ### Remove a date
 
 1. Run **Show reading data for this book**.
-2. In the **Reading history** section, find the date under **Finished**.
-3. Select **Remove**.
-4. In the **Remove this date?** dialog, select **Remove**.
+2. On the **Finished** row, select **×** beside the date.
+3. In the **Remove this date?** dialog, select **Remove**.
 
 The book no longer counts as finished on that date, on any device. The Library's reading status does not change.
 
@@ -413,18 +412,23 @@ Marking a book as finished sets **Date read** only if the note has none. If you 
 
 ## In the book's reading data
 
-A book's reading data has a **Reading history** section while Reading streaks and goals is on. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed, and a **Reading history** section further down. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+
+| Row | What it shows |
+|---|---|
+| **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
+| **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
+
+The **Reading history** section shows your time in the book.
 
 | Part | What it shows |
 |---|---|
-| **Finish by** | The **Date** and **End point**, and **Where it stands**. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. **Words left** is the words to the end point. **Change** and **Clear** change the goal. With no date, it shows **Set a date** |
-| **Finished** | The dates that you marked the book as finished, each with **Remove**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
 | **This book** | Your **Reading** and **Listening** in this book, the **Words read** and, once a chapter counts, the **Chapters read** |
 | **Devices** | Your time in this book on each device, in all and in the last 30 days. Shown when more than one device has read the book |
 | **Last 30 days** | Your time in this book on each day you read it |
 | **Recent sessions** | The 20 newest sessions, each with its date, time, length, device, locations and chapters read. Each has **Remove** |
 
-The book is not open here, so **Words left** is an estimate, from where you last read on any device. The progress indicator in the open book is exact.
+The book is not open here, so the words left are an estimate, from where you last read on any device. The progress indicator in the open book is exact.
 
 A session is marked when playback ran for 30 minutes or more after your last input, such as *Listening, no input for 3 h*. It may have kept playing after you stopped listening. You can remove it, see [Remove a session](#remove-a-session).
 

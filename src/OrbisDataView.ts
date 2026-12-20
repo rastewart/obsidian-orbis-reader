@@ -263,7 +263,7 @@ export class OrbisDataView extends FileView {
     const recall = bookFile && recallOn ? await readRecall(this.app, bookFile) : null;
     const container = this.contentEl.createDiv({ cls: 'orbis-data-view' });
 
-    await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
+    const status = await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
 
     // If TOC not yet cached, try the open reader first, then parse the book directly.
     this.log(`data.toc: ${data.toc ? `array[${data.toc.length}]` : 'undefined'}`);
@@ -290,7 +290,7 @@ export class OrbisDataView extends FileView {
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
     if (recallOn) this.renderRecall(container, recall, data.toc ?? [], bookFile);
-    await this.renderHistory(container, data, bookFile);
+    await this.renderHistory(container, status, data, bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 
@@ -300,7 +300,7 @@ export class OrbisDataView extends FileView {
     file: TFile,
     bookFile: TFile | null,
     recallCount: number
-  ): Promise<void> {
+  ): Promise<HTMLElement | null> {
     const header = container.createDiv({ cls: 'orbis-data-header' });
 
     // Top row: cover image (if available) + title/author block
@@ -335,27 +335,11 @@ export class OrbisDataView extends FileView {
       parts.push(count(recallCount, 'orbis_data_view.count_recall_one', 'orbis_data_view.count_recall'));
     if (parts.length > 0) meta.createDiv({ text: parts.join(' · '), cls: 'orbis-data-summary-line' });
 
-    /**
-     * Reading stats — **the same figure the Stats tab reports, by the same rule.**
-     *
-     * The pace behind every time estimate is a 10% trimmed mean over at least `WPM_MIN_SAMPLES`, and this reports the
-     * same one, so two screens never describe one book's speed with two numbers. Below the threshold there is no
-     * established pace, so nothing is claimed here either — the Stats tab says *Gathering data…* in the same state.
-     *
-     * `lastUpdated` is stamped by the pace sampler as pages turn (`ReadingStats`, the only caller of
-     * `saveReadingStats`) and by nothing else, so it is when the book was last READ — not the last annotation, which is
-     * a different event and one this field does not track.
-     */
-    const stats = data.readingStats;
-    const wpm = stats?.wpmSamples ? Math.round(trimmedMeanWpm(stats.wpmSamples, WPM_MIN_SAMPLES)) : 0;
-    const statParts: string[] = [];
-    if (wpm > 0) statParts.push(t('orbis_data_view.average_reading_speed_n_wpm', { n: wpm }));
-    if (stats?.lastUpdated) {
-      statParts.push(t('orbis_data_view.last_read_date', { date: new Date(stats.lastUpdated).toLocaleDateString() }));
-    }
-    if (statParts.length > 0) {
-      header.createDiv({ text: statParts.join(' · '), cls: 'orbis-data-summary-line' });
-    }
+    statsLine(header, data.readingStats);
+    // The book's Finish by and Finished rows, while Reading streaks and goals is on. Placed here, beside the reading
+    // speed, and filled in with the history once the contents are known (`renderHistory`).
+    const status =
+      bookFile && this.plugin.settings.historyEnabled === true ? header.createDiv({ cls: 'orbis-data-status' }) : null;
 
     // Device activity table
     if (bookFile) {
@@ -407,6 +391,7 @@ export class OrbisDataView extends FileView {
     }
 
     header.createEl('hr', { cls: 'orbis-data-divider' });
+    return status;
   }
 
   private findBookFile(orbisFile: TFile): TFile | null {
@@ -542,17 +527,24 @@ export class OrbisDataView extends FileView {
   }
 
   /**
-   * The book's reading history, after the recall list, while reading history is on: the finish-by goal, the time on
-   * the book and its sessions (`history-section.ts`). Words left are from the latest position on any device.
+   * The book's reading history while Reading streaks and goals is on (`history-section.ts`): the Finish by and
+   * Finished rows into `status`, in the header, and the Reading history fold after the recall list, with the time on
+   * the book and its sessions. Words left are from the latest position on any device.
    */
-  private async renderHistory(container: HTMLElement, data: OrbisData, bookFile: TFile | null): Promise<void> {
-    if (!bookFile || this.plugin.settings.historyEnabled !== true) return;
+  private async renderHistory(
+    container: HTMLElement,
+    status: HTMLElement | null,
+    data: OrbisData,
+    bookFile: TFile | null
+  ): Promise<void> {
+    // `status` is there only while Reading streaks and goals is on, for a book that was found (`renderHeader`).
+    if (!bookFile || !status) return;
     const [locsCache, devices] = await Promise.all([
       readLocsCache(this.app, bookFile),
       readAllDeviceLocations(this.app, bookFile),
     ]);
     const latest = [...devices].sort((a, b) => b.lastOpened - a.lastOpened)[0];
-    await renderHistorySection(container, {
+    await renderHistorySection(status, container, {
       app: this.app,
       hub: this.plugin.history,
       bookFile,
@@ -814,4 +806,31 @@ export class OrbisDataView extends FileView {
       new Notice(t('orbis_data_view.could_not_open_book_msg', { msg: String(err) }));
     }
   }
+}
+
+/**
+ * The reading speed and the date last read, under the header — **the same speed the Stats tab reports, by the same
+ * rule.**
+ *
+ * The pace behind every time estimate is a 10% trimmed mean over at least `WPM_MIN_SAMPLES`, and this reports the
+ * same one, so two screens never describe one book's speed with two numbers. Below the threshold there is no
+ * established pace, so nothing is claimed here either — the Stats tab says *Gathering data…* in the same state.
+ *
+ * `lastUpdated` is stamped by the pace sampler as pages turn (`ReadingStats`, the only caller of `saveReadingStats`)
+ * and by nothing else, so it is when the book was last READ — not the last annotation, which is a different event and
+ * one this field does not track. It's written `Dec 7, 2026`, as the Reading activity table below writes its dates.
+ */
+function statsLine(header: HTMLElement, stats: OrbisData['readingStats']): void {
+  const wpm = stats?.wpmSamples ? Math.round(trimmedMeanWpm(stats.wpmSamples, WPM_MIN_SAMPLES)) : 0;
+  const parts: string[] = [];
+  if (wpm > 0) parts.push(t('orbis_data_view.average_reading_speed_n_wpm', { n: wpm }));
+  if (stats?.lastUpdated) {
+    const date = new Date(stats.lastUpdated).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    parts.push(t('orbis_data_view.last_read_date', { date }));
+  }
+  if (parts.length > 0) header.createDiv({ text: parts.join(' · '), cls: 'orbis-data-summary-line' });
 }

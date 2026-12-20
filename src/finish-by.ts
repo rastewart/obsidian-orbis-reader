@@ -158,39 +158,55 @@ export function finishDateLabel(date: string, today: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
 }
 
-/** A row the `.orbis` view shows for a goal: a label, its value and a note after it. */
-interface FinishRow {
-  label: string;
+/** What the reading data's **Finish by** row shows for a goal: a line for where it stands and a note under it. */
+interface FinishSummary {
   value: string;
-  note?: string;
+  /** The end point when it isn't the end of the book, the words left and the last 7 days' average. Empty for none. */
+  note: string;
+}
+
+/** The details of a goal that its state doesn't hold, for `finishSummary`. */
+interface FinishDetail {
+  /** The end point's label, or null for the end of the book. */
+  endLabel: string | null;
+  /** The words to the end point, or null where it isn't known. */
+  wordsLeft: number | null;
+  /** The pace samples so far, for **Gathering data…**. */
+  samples: { n: number; min: number };
+}
+
+/** Where a goal stands after its date: reached, passed, gathering data, or the minutes a day and on track or behind. */
+function standing(state: FinishState, samples: FinishDetail['samples'], dateLabel: (date: string) => string): string[] {
+  if (state.kind === 'reached') return [t('history_section.reached', { date: dateLabel(state.on) })];
+  if (state.kind === 'past') return [t('history_section.past')];
+  if (state.kind === 'gathering') {
+    const soFar = t('history_section.samples', { n: String(samples.n), min: String(samples.min) });
+    return [samples.n < samples.min ? `${t('stats_tab.gathering_data')} ${soFar}` : t('stats_tab.gathering_data')];
+  }
+  const track = onTrack(state);
+  const parts = [t('history_section.min_a_day', { n: String(state.minPerDay) })];
+  if (track !== null) parts.push(t(track ? 'history_section.on_track' : 'history_section.behind'));
+  return parts;
 }
 
 /**
- * The rows that say where a goal stands, below its date and end point. `wordsLeft` is null where it isn't known, and
- * `samples` counts the pace samples so far, for **Gathering data…**. `shortDate` shows a date as the view does.
+ * The **Finish by** row at the top of a book's reading data, for a goal that is set: `Jan 31 · 18 min a day · On
+ * track`, with `To Chapter 12 · 12k words left · 22 min a day over the last 7 days` under it. A goal reached has no
+ * words left. `dateLabel` shows a date as the view does.
  */
-export function finishRows(
+export function finishSummary(
   state: FinishState,
-  wordsLeft: number | null,
-  samples: { n: number; min: number },
-  shortDate: (date: string) => string
-): FinishRow[] {
-  const label = t('history_section.state');
-  const rows: FinishRow[] = [];
-  if (state.kind === 'reached') return [{ label, value: t('history_section.reached', { date: shortDate(state.on) }) }];
-  if (state.kind === 'past') rows.push({ label, value: t('history_section.past') });
-  if (state.kind === 'gathering') {
-    const note = t('history_section.samples', { n: String(samples.n), min: String(samples.min) });
-    rows.push({ label, value: t('stats_tab.gathering_data'), note: samples.n < samples.min ? note : undefined });
+  detail: FinishDetail,
+  dateLabel: (date: string) => string
+): FinishSummary {
+  const value = [dateLabel(state.finishBy), ...standing(state, detail.samples, dateLabel)].join(' · ');
+  const notes: string[] = [];
+  if (detail.endLabel) notes.push(t('history_section.to_end', { chapter: detail.endLabel }));
+  if (state.kind !== 'reached' && detail.wordsLeft !== null) {
+    notes.push(t('history_section.n_words_left', { n: formatWordCount(detail.wordsLeft) }));
   }
-  if (state.kind === 'pace') {
-    rows.push({ label, value: t('history_section.min_a_day', { n: String(state.minPerDay) }) });
-    const track = onTrack(state);
-    if (track !== null) {
-      const value = t('history_section.recent_avg', { n: String(Math.round(state.recentMin ?? 0)) });
-      rows.push({ label: t(track ? 'history_section.on_track' : 'history_section.behind'), value });
-    }
+  if (state.kind === 'pace' && onTrack(state) !== null) {
+    notes.push(t('history_section.recent_avg', { n: String(Math.round(state.recentMin ?? 0)) }));
   }
-  if (wordsLeft !== null) rows.push({ label: t('history_section.words_left'), value: formatWordCount(wordsLeft) });
-  return rows;
+  return { value, note: notes.join(' · ') };
 }

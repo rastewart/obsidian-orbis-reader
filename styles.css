@@ -2499,6 +2499,52 @@ body > .tooltip {
   margin-bottom: 4px;
 }
 
+/* The book's Finish by and Finished rows, under the reading speed (src/history-section.ts). A label, the value with a
+   note under it, and the row's buttons at the end, which wrap below on a narrow pane. */
+.orbis-data-status {
+  margin-top: 8px;
+}
+
+.orbis-data-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 0;
+}
+
+.orbis-data-status-label {
+  min-width: 6em;
+  font-size: var(--orbis-font-12);
+  color: var(--text-muted);
+}
+
+.orbis-data-status-value {
+  display: flex;
+  flex: 1 1 12em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--orbis-font-13);
+}
+
+.orbis-data-status-value small {
+  font-size: var(--orbis-font-11);
+  color: var(--text-muted);
+}
+
+.orbis-data-finished-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.orbis-data-finished-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .orbis-data-devices {
   margin-top: 14px;
 }

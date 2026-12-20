@@ -1,21 +1,17 @@
-// The Reading history section of a book's `.orbis` view: the finish-by goal with where it stands, the dates the book
-// was finished, the time on the book, a row per device, the last 30 days and the recent sessions, each with Remove.
+// A book's reading history in its `.orbis` view. At the top, beside the reading speed, two rows: **Finish by**, with
+// the goal's date and where it stands, and **Finished**, with the dates the book was finished. They're the book's goal
+// and status, so they sit where they're seen, not inside a fold named for the record. The **Reading history** fold
+// below has the record: the time on the book, a row per device, the last 30 days and the recent sessions, each with
+// Remove.
 //
 // Read from every device's history file of the book, less the sessions removed, so it needs no rollup and no Library.
 // The book isn't open, so words left come from the book's location cache and its latest position. See
 // docs/design/reading-history.md, Where it shows and Removing a session.
 
-import type { App, TFile } from 'obsidian';
+import { type App, setIcon, type TFile } from 'obsidian';
 import { confirmThen } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
-import {
-  finishDateLabel,
-  finishGoalPatch,
-  finishRows,
-  finishState,
-  type HistoryOrbis,
-  recentMinPerDay,
-} from './finish-by';
+import { finishDateLabel, finishState, finishSummary, type HistoryOrbis, recentMinPerDay } from './finish-by';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { row, section } from './history-rows';
@@ -30,7 +26,7 @@ import { flattenTocWithDisambiguation, type TocItemLike } from './toc-utils';
 
 /** How many recent sessions are listed. */
 const RECENT_SESSIONS = 20;
-/** Listening this long after the last input is flagged, so a night of read-aloud is easy to find. */
+/** Listening this long after the last input is flagged, so a night of playback is easy to find. */
 const LONG_LISTEN_MS = 30 * 60_000;
 
 /** What the section needs from the `.orbis` view. */
@@ -104,18 +100,25 @@ function wordsLeft(host: HistorySectionHost, goal: HistoryOrbis): number | null 
   });
 }
 
-/** Draw the section into `container`. */
-export async function renderHistorySection(container: HTMLElement, host: HistorySectionHost): Promise<void> {
+/**
+ * Draw the **Finish by** and **Finished** rows into `status`, at the top of the reading data, and the **Reading
+ * history** fold into `container`.
+ */
+export async function renderHistorySection(
+  status: HTMLElement,
+  container: HTMLElement,
+  host: HistorySectionHost
+): Promise<void> {
   const goal = await host.hub.loadGoal(host.bookFile.path);
   const files = await readBookHistories(host.app, host.bookFile.path);
   const removed = new Set(goal.historyRemoved ?? []);
   const sessions = sessionsOf(files, removed);
+  renderFinish(status, host, goal, sessions);
+  renderFinished(status, host, goal);
   const details = container.createEl('details', { cls: 'orbis-data-details' });
   const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
   summary.createSpan({ text: t('history.view_title') });
   const body = details.createDiv({ cls: 'orbis-history-panel' });
-  renderFinish(body, host, goal, sessions);
-  renderFinished(body, host, goal);
   if (!sessions.length) {
     body.createEl('p', { cls: 'orbis-history-empty', text: t('history_section.nothing_yet') });
     return;
@@ -126,25 +129,26 @@ export async function renderHistorySection(container: HTMLElement, host: History
   renderSessions(body, host, sessions);
 }
 
+/** A row at the top of the reading data: its label, its value, with room for a note under it, and its buttons. */
+function statusRow(el: HTMLElement, label: string): { value: HTMLElement; buttons: HTMLElement } {
+  const r = el.createDiv({ cls: 'orbis-data-status-row' });
+  r.createSpan({ cls: 'orbis-data-status-label', text: label });
+  const value = r.createDiv({ cls: 'orbis-data-status-value' });
+  return { value, buttons: actionRow(r, { placement: 'inline', wrap: true }) };
+}
+
+/**
+ * The **Finish by** row: the goal's date and where it stands, with the end point and the words left under it, and
+ * **Change**. With no goal, **Not set** and **Set a date**. The dialog both open has **Clear**.
+ */
 function renderFinish(el: HTMLElement, host: HistorySectionHost, goal: HistoryOrbis, sessions: Listed[]): void {
-  section(el, t('history_section.finish_by'));
+  const { value, buttons } = statusRow(el, t('history_section.finish_by'));
   const open = () => {
     const entries = flatToc(host.toc).map((e) => ({ href: e.href, label: e.displayLabel }));
     void openFinishBy(host.app, host.hub, host.bookFile, entries);
   };
-  const buttons = actionRow(el, { placement: 'inline', wrap: true });
-  if (!goal.finishBy) {
-    buttons.before(el.createEl('p', { cls: 'orbis-history-empty', text: t('history_section.no_goal') }));
-    actionButton(buttons, { label: t('history_section.set_date'), key: 'history:finish', onClick: open });
-    return;
-  }
-  const rows = el.createDiv();
-  buttons.before(rows);
   const today = localDate(Date.now());
-  row(rows, t('history_section.date'), finishDateLabel(goal.finishBy, today));
-  const end = goal.finishAt ? goal.finishAt.label || goal.finishAt.href : t('finish_by.end_of_book');
-  row(rows, t('history_section.end_point'), end);
-  const left = wordsLeft(host, goal);
+  const left = goal.finishBy ? wordsLeft(host, goal) : null;
   const state = finishState({
     goal,
     today,
@@ -152,51 +156,62 @@ function renderFinish(el: HTMLElement, host: HistorySectionHost, goal: HistoryOr
     wpm: left === null ? 0 : trimmedMeanWpm(host.wpmSamples, WPM_MIN_SAMPLES),
     recentMin: recentMinPerDay(bookSecOn(sessions), today),
   });
+  if (!state) {
+    value.createSpan({ text: t('history_section.not_set') });
+    actionButton(buttons, { label: t('history_section.set_date'), key: 'history:finish', onClick: open });
+    return;
+  }
+  const endLabel = goal.finishAt ? goal.finishAt.label || goal.finishAt.href : null;
   const samples = { n: host.wpmSamples.length, min: WPM_MIN_SAMPLES };
-  if (state) for (const r of finishRows(state, left, samples, shortDate)) row(rows, r.label, r.value, r.note);
+  const shown = finishSummary(state, { endLabel, wordsLeft: left, samples }, (d) => finishDateLabel(d, today));
+  value.createSpan({ text: shown.value });
+  if (shown.note) value.createEl('small', { text: shown.note });
   actionButton(buttons, { label: t('history_section.change'), key: 'history:finish', onClick: open });
-  actionButton(buttons, {
-    label: t('action.clear'),
-    key: 'history:finish-clear',
-    onClick: () => void host.hub.saveGoal(host.bookFile, finishGoalPatch(null, null)),
-  });
 }
 
-/** The dates the book was finished, the latest first, each with Remove, and **Mark as finished**. */
+/**
+ * The **Finished** row: each date the book was finished, the latest first, each with a button that removes it after
+ * asking, and **Mark as finished** unless today is marked already. With none, **Not yet**.
+ */
 function renderFinished(el: HTMLElement, host: HistorySectionHost, goal: HistoryOrbis): void {
-  section(el, t('history_section.finished'));
+  const { value, buttons } = statusRow(el, t('history_section.finished'));
+  const today = localDate(Date.now());
   const dates = [...(goal.finished ?? [])].reverse();
-  if (!dates.length) el.createEl('p', { cls: 'orbis-history-empty', text: t('history_section.not_finished') });
-  const list = el.createDiv({ cls: 'orbis-history-sessions' });
-  for (const date of dates) {
-    const item = list.createDiv({ cls: 'orbis-history-session' });
-    item.createDiv({ cls: 'orbis-history-session-main' }).createSpan({
-      cls: 'orbis-history-book-title',
-      text: shortDate(date),
-    });
-    const btn = actionButton(item, {
-      label: t('action.remove'),
-      key: `history:unfinish:${date}`,
-      onClick: () =>
-        confirmThen(
-          host.app,
-          {
-            title: t('history_section.remove_finished_title'),
-            message: t('history_section.remove_finished_message'),
-            confirmText: t('action.remove'),
-          },
-          () => void host.hub.unmarkFinished(host.bookFile, date)
-        ),
-    });
-    btn.addClass('orbis-history-session-remove');
+  if (!dates.length) value.createSpan({ text: t('history_section.not_yet') });
+  else {
+    const list = value.createDiv({ cls: 'orbis-data-finished-dates' });
+    for (const date of dates) finishedDate(list, host, date, finishDateLabel(date, today));
   }
-  if (dates[0] === localDate(Date.now())) return;
-  const buttons = actionRow(el, { placement: 'inline', wrap: true });
-  actionButton(buttons, {
-    label: t('history.mark_finished'),
-    key: 'history:mark-finished',
-    onClick: () => host.markFinished(),
+  if (dates[0] === today) buttons.remove();
+  else {
+    actionButton(buttons, {
+      label: t('history.mark_finished'),
+      key: 'history:mark-finished',
+      onClick: () => host.markFinished(),
+    });
+  }
+}
+
+/** One date the book was finished, with an × that removes it once the reader confirms. */
+function finishedDate(list: HTMLElement, host: HistorySectionHost, date: string, label: string): void {
+  const item = list.createSpan({ cls: 'orbis-data-finished-date', text: label });
+  const remove = item.createEl('button', {
+    cls: 'clickable-icon',
+    attr: { type: 'button', 'aria-label': t('history_section.remove_date', { date: label }) },
   });
+  setIcon(remove, 'x');
+  remove.dataset.orbisFocus = `history:unfinish:${date}`;
+  remove.addEventListener('click', () =>
+    confirmThen(
+      host.app,
+      {
+        title: t('history_section.remove_finished_title'),
+        message: t('history_section.remove_finished_message'),
+        confirmText: t('action.remove'),
+      },
+      () => void host.hub.unmarkFinished(host.bookFile, date)
+    )
+  );
 }
 
 /** The book's seconds on each date, reading and listening together, from its sessions. */
