@@ -606,6 +606,35 @@ async function removeAfterAsking(selector: string): Promise<boolean> {
   return false;
 }
 
+/** Opens the reading data's folds that `names` names, as a reader would, and answers how many it found. */
+function openFolds(names: string[]): number {
+  const folds = [...document.querySelectorAll<HTMLDetailsElement>('.orbis-data-view details[data-orbis-fold]')];
+  const found = folds.filter((d) => names.includes(d.dataset.orbisFold ?? ''));
+  for (const fold of found) fold.open = true;
+  return found.length;
+}
+
+/** How tall the first day in the reading data's Reading sessions is, in pixels, or -1 when there is none. */
+function firstDayHeight(): number {
+  const day = document.querySelector<HTMLElement>('.orbis-data-view .orbis-session-day');
+  return day ? day.getBoundingClientRect().height : -1;
+}
+
+/** The names of the reading data's open folds, and the focus key of the control that has focus, once it has one. */
+async function foldsAndFocus(timeoutMs: number): Promise<{ open: string[]; focus: string | null }> {
+  const read = () => ({
+    open: [...document.querySelectorAll<HTMLDetailsElement>('.orbis-data-view details[data-orbis-fold]')]
+      .filter((d) => d.open)
+      .map((d) => d.dataset.orbisFold ?? ''),
+    focus:
+      (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-orbis-focus]')?.dataset.orbisFocus ??
+      null,
+  });
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs && !read().focus) await new Promise((r) => setTimeout(r, 100));
+  return read();
+}
+
 /** Waits until a JSON file passes `test`, and answers it, or what it was when the time is up. */
 async function jsonWhen(path: string, test: string, timeoutMs: number): Promise<unknown> {
   const adapter = (
@@ -1561,9 +1590,16 @@ export const historyTests: E2eTest[] = [
         expect(/^🏁 (\d+ min a day to .+|.+ · Gathering data…)$/.test(chip), `the Finish by mode shows "${chip}"`);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
-        const text = await page.run(readingDataText, 'Recent sessions', 10000);
+        const text = await page.run(readingDataText, 'Sessions by day', 10000);
         expect(/Finish by.*(min a day|Gathering data)/.test(text), `no finish-by goal: ${text}`);
         expect(text.includes('15 min'), `the book's total is not 15 min: ${text}`);
+        expect(/Reading sessions2/.test(text), `Reading sessions does not count its 2 sessions: ${text}`);
+        const today = await page.run(todayKey);
+        expect((await page.run(openFolds, ['history'])) === 1, 'no Reading sessions section');
+        // A closed day is one short row, not a square: the year calendar's day class once made it one.
+        const closedDay = await page.run(firstDayHeight);
+        expect(closedDay > 0 && closedDay < 100, `a closed day is ${closedDay}px tall`);
+        expect((await page.run(openFolds, [`history-day:${today}`])) === 1, 'no day for today');
 
         // The newest session, of 5 minutes, goes: the .orbis file names it and the rollup leaves it out.
         expect(await page.run(removeAfterAsking, SESSION_REMOVE), 'there was no session to remove, or no dialog asked');
@@ -1591,8 +1627,18 @@ export const historyTests: E2eTest[] = [
         } | null;
         expect(rollup?.books?.[BOOK]?.readSec === 600, `the rollup has ${JSON.stringify(rollup?.books?.[BOOK])}`);
         await sleep(2000);
-        const redrawn = await page.run(readingDataText, 'Recent sessions', 5000);
+        const redrawn = await page.run(readingDataText, 'Sessions by day', 5000);
         expect(!redrawn.includes('15 min'), `the reading data still counts the session: ${redrawn}`);
+        // The redraw kept Reading sessions and the day open, with focus on the session left.
+        const kept = await page.run(foldsAndFocus, 3000);
+        expect(
+          kept.open.includes('history') && kept.open.includes(`history-day:${today}`),
+          `the folds open after the redraw: ${JSON.stringify(kept.open)}`
+        );
+        expect(
+          kept.focus === `history:remove:${seeded.id}@${seeded.starts[0]}`,
+          `focus after the redraw is on ${kept.focus}`
+        );
       } finally {
         for (let i = 0; i < 14 && chipWas; i++) {
           const now = await page.run(readerShows).catch(() => null);

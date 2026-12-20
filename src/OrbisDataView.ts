@@ -103,6 +103,16 @@ export class OrbisDataView extends FileView {
    */
   private lastFocusKey: string | null = null;
 
+  /**
+   * What a redraw keeps: the names of the folds that were open, and the control to focus after. Held while a redraw
+   * is drawing, so a second one that arrives mid-draw keeps what the first saw, not a half-drawn page.
+   */
+  private kept: { open: Set<string>; focus: string | null } | null = null;
+  /** Counts redraws, so only the latest puts the folds and focus back. */
+  private drawn = 0;
+  /** The control to focus after the next redraw, set before a removal that redraws. See `history-section.ts`. */
+  private focusAfter: string | null = null;
+
   constructor(leaf: import('obsidian').WorkspaceLeaf, plugin: IOrbisReaderPlugin) {
     super(leaf);
     this.plugin = plugin;
@@ -139,10 +149,7 @@ export class OrbisDataView extends FileView {
     this.registerEvent(
       this.app.vault.on('modify', (modified: TAbstractFile) => {
         const file = this.file;
-        if (file && modified instanceof TFile && modified.path === file.path) {
-          this.contentEl.empty();
-          void this.render(file);
-        }
+        if (file && modified instanceof TFile && modified.path === file.path) void this.redrawKeeping(file);
       })
     );
     /**
@@ -161,9 +168,41 @@ export class OrbisDataView extends FileView {
   /** Draw the reading data again, as when its file changes: after the recall list's switch, say. */
   redraw(): void {
     const file = this.file;
-    if (!file) return;
+    if (file) void this.redrawKeeping(file);
+  }
+
+  /**
+   * Draw the reading data again, **keeping what the reader had open and where they were.** Each named fold
+   * (`data-orbis-fold`) that was open opens again, and focus goes to the control `focusAfter` names, or back to the
+   * one it was on. A fresh `<details>` is closed and a rebuilt control has no focus, so without this a Remove in
+   * **Reading sessions** would close the day it was in, and the section too.
+   */
+  private async redrawKeeping(file: TFile): Promise<void> {
+    const doc = this.contentEl.ownerDocument;
+    const focused = this.contentEl.contains(doc.activeElement) ? this.lastFocusKey : null;
+    const kept = this.kept ?? {
+      open: new Set(
+        [...this.contentEl.querySelectorAll<HTMLDetailsElement>('details[data-orbis-fold]')]
+          .filter((d) => d.open)
+          .map((d) => d.dataset.orbisFold ?? '')
+      ),
+      focus: focused,
+    };
+    kept.focus = this.focusAfter ?? kept.focus;
+    this.focusAfter = null;
+    this.kept = kept;
+    const draw = ++this.drawn;
     this.contentEl.empty();
-    void this.render(file);
+    await this.render(file);
+    if (draw !== this.drawn) return;
+    this.kept = null;
+    for (const fold of this.contentEl.querySelectorAll<HTMLDetailsElement>('details[data-orbis-fold]')) {
+      if (kept.open.has(fold.dataset.orbisFold ?? '')) fold.open = true;
+    }
+    const back = kept.focus
+      ? this.contentEl.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(kept.focus)}"]`)
+      : null;
+    if (back) claimFocusSoon(back);
   }
 
   getViewType() {
@@ -408,7 +447,7 @@ export class OrbisDataView extends FileView {
     type: 'bookmark' | 'highlight' | 'note',
     bookFile: TFile | null
   ): void {
-    const details = container.createEl('details', { cls: 'orbis-data-details' });
+    const details = container.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': type } });
 
     const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
     summary.createSpan({ text: title });
@@ -493,7 +532,7 @@ export class OrbisDataView extends FileView {
     bookFile: TFile | null
   ): void {
     const entries = recall?.entries ?? [];
-    const details = container.createEl('details', { cls: 'orbis-data-details' });
+    const details = container.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'recall' } });
     const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
     summary.createSpan({ text: t('orbis_data_view.recall_list') });
     if (entries.length > 0) summary.createSpan({ text: String(entries.length), cls: 'orbis-saved-badge' });
@@ -556,6 +595,9 @@ export class OrbisDataView extends FileView {
       deviceId: getOrCreateDeviceId(this.app),
       markFinished: () => void markBookFinished(this.plugin, bookFile),
       openHistory: () => void openHistoryView(this.app),
+      focusAfter: (key) => {
+        this.focusAfter = key;
+      },
     });
   }
 
@@ -684,7 +726,10 @@ export class OrbisDataView extends FileView {
   }
 
   private renderToc(container: HTMLElement, toc: TocEntry[], bookFile: TFile | null): void {
-    const details = container.createEl('details', { cls: 'orbis-data-details' });
+    const details = container.createEl('details', {
+      cls: 'orbis-data-details',
+      attr: { 'data-orbis-fold': 'contents' },
+    });
     const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
     // **No count, unlike the sections below it.** Theirs says whether there is anything to open; nearly every book has
     // contents, and the number of top-level entries — 2 for a title page and a part holding every chapter — reads
@@ -725,7 +770,10 @@ export class OrbisDataView extends FileView {
   }
 
   private async renderBacklinks(container: HTMLElement, bookFile: TFile | null): Promise<void> {
-    const details = container.createEl('details', { cls: 'orbis-data-details' });
+    const details = container.createEl('details', {
+      cls: 'orbis-data-details',
+      attr: { 'data-orbis-fold': 'backlinks' },
+    });
     const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
     summary.createSpan({ text: t('orbis_data_view.linked_notes') });
 

@@ -126,7 +126,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **1 of 1 chapters** and **✓ met**, then its **Streak**.
 
-- [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read** with **1**. The newest session ends with **1 chapter read**.
+- [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read** with **1**. Under **Sessions by day**, today shows **1 chapter read**. Select today. The newest session ends with **1 chapter read**.
 
 - [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** is still **1**.
 
@@ -239,13 +239,13 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Removing a session
 
-- [ ] `once` In the reading data's **Reading sessions**, note **Reading** under **This book**. The section starts with **Open reading history**. Select it. The reading history view opens. Go back to the reading data. Under **Recent sessions**, each row shows its date and time, its length and the device, and its locations if it read any. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
+- [ ] `once` In the reading data's **Reading sessions**, note **Reading** under **This book**. The section starts with **Open reading history**. Select it. The reading history view opens. Go back to the reading data. **Reading sessions** shows the number of sessions beside its name. Under **Sessions by day**, each day shows its date and total, newest first. Select today. Each session shows its time, its length and the device, and its locations if it read any. A session shorter than a minute shows **under 1 min**, not **0 min**. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
 
-- [ ] `once` **This book** shows less time, by the session's length, and the session is gone from the list. In the reading history view, **Today** has gone down by the same amount. The book's `.orbis` file has a `historyRemoved` list with one entry. The history file still has the session.
+- [ ] `once` **Reading sessions** and today stay open, and the focus is on the next session's **Remove**. **This book** and today's total show less time, by the session's length, the session is gone from the list and the count is one lower. In the reading history view, **Today** has gone down by the same amount. The book's `.orbis` file has a `historyRemoved` list with one entry. The history file still has the session.
 
 - [ ] `once` On a second device, the reading history view's totals go down by the same amount once the vault has synced.
 
-- [ ] `mobile` On a device that listened under **Counting**, the reading data marks that session *Listening, no input for* and a time, if it played 30 minutes or more past the last touch.
+- [ ] `mobile` On a device that listened under **Counting**, the reading data marks that session *Listening, no input for* and a time, if it played 30 minutes or more past the last touch. Its day shows the same mark while closed.
 
 ---
 ## The Library widget

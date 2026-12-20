@@ -428,24 +428,27 @@ While Reading streaks and goals is on, a book's reading data shows two rows at t
 | **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book over the last 7 days. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
 | **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
 
-**Reading sessions** shows your time in the book. It starts with **Open reading history**, which opens the reading history view of all your reading.
+**Reading sessions** shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.
 
 | Part | What it shows |
 |---|---|
 | **This book** | Your **Reading** and **Listening** in this book, the **Words read** and, once a chapter counts, the **Chapters read** |
 | **Devices** | Your time in this book on each device, in all and in the last 30 days. Shown when more than one device has read the book |
-| **Last 30 days** | Your time in this book on each day you read it |
-| **Recent sessions** | The 20 newest sessions, each with its date, time, length, device, locations and chapters read. Each has **Remove** |
+| **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions, each with its time, length, device, locations and chapters read. Each has **Remove** |
 
 The book is not open here, so the words left are an estimate, from where you last read on any device. The progress indicator in the open book is exact.
 
-A session is marked when playback ran for 30 minutes or more after your last input, such as *Listening, no input for 3 h*. It may have kept playing after you stopped listening. You can remove it, see [Remove a session](#remove-a-session).
+Every session counts, however short. A session under a minute shows **under 1 min**. Times are rounded down to the minute, so a day's sessions can add up to a minute less than its total.
+
+A session is marked when playback ran for 30 minutes or more after your last input, such as *Listening, no input for 3 h*. It may have kept playing after you stopped listening. Its day shows the mark too, so you can see which day to open. You can remove the session, see [Remove a session](#remove-a-session).
 
 ### Remove a session
 
-1. In the **Reading sessions** section, find the session under **Recent sessions**.
-2. Select **Remove**.
+1. In **Reading sessions**, under **Sessions by day**, select the session's day.
+2. Select **Remove** on the session.
 3. In the **Remove this session?** dialog, select **Remove**.
+
+The day stays open, so you can remove another session.
 
 The session's time comes out of your totals on every device. Another device's totals change once it has the book's synced reading data.
 

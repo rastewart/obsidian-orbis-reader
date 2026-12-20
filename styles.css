@@ -2441,6 +2441,45 @@ body > .tooltip {
   flex-shrink: 0;
 }
 
+/* A day in a book's Reading sessions (src/history-section.ts): its date and total, opening to its sessions. The same
+   triangle as the reading data's folds, a size down. `orbis-session-day`, not `orbis-history-day`, which is a square
+   of the year calendar. */
+.orbis-session-day {
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.orbis-session-day-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  list-style: none;
+  cursor: var(--cursor);
+}
+
+.orbis-session-day-summary::-webkit-details-marker {
+  display: none;
+}
+
+.orbis-session-day > summary::before {
+  content: "▶";
+  font-size: var(--orbis-font-9);
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.orbis-session-day[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.orbis-session-day > .orbis-history-sessions {
+  padding-left: 18px;
+}
+
+.orbis-session-day > .orbis-history-sessions > .orbis-history-session:last-child {
+  border-bottom: none;
+}
+
 /* ── Orbis Data View (.orbis file viewer) ─────────────────────────────────── */
 
 .orbis-data-view {
@@ -2511,6 +2550,11 @@ body > .tooltip {
   align-items: center;
   gap: 4px 12px;
   padding: 4px 0;
+}
+
+.orbis-data-status-row > .orbis-actions {
+  /* On the right whether it fits beside the value or wraps below it, so the rows' buttons line up. */
+  margin-left: auto;
 }
 
 .orbis-data-status-label {

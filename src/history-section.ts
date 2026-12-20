@@ -1,8 +1,10 @@
 // A book's reading history in its `.orbis` view. At the top, beside the reading speed, two rows: **Finish by**, with
 // the goal's date and where it stands, and **Finished**, with the dates the book was finished. They're the book's goal
 // and status, so they sit where they're seen, not inside a fold named for the record. The **Reading sessions** fold
-// below has the record: the time on the book, a row per device, the last 30 days and the recent sessions, each with
-// Remove. It opens with **Open reading history**, the way from one book's sessions to all your reading.
+// below has the record: the time on the book, a row per device, then every day the book was read, newest first, each
+// a fold with its total that holds its sessions, each with Remove. A day's sessions add up to its total, give or take
+// rounding, which a whole book's list never let anyone check. It opens with **Open reading history**, the way from one
+// book's sessions to all your reading.
 //
 // Read from every device's history file of the book, less the sessions removed, so it needs no rollup and no Library.
 // The book isn't open, so words left come from the book's location cache and its latest position. See
@@ -13,7 +15,7 @@ import { confirmThen } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
 import { openFinishBy } from './FinishByModal';
 import { finishDateLabel, finishState, finishSummary, type HistoryOrbis, recentMinPerDay } from './finish-by';
-import { formatDuration, shortDate } from './history-format';
+import { formatDuration } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { row, section } from './history-rows';
 import { readBookHistories } from './history-store';
@@ -24,8 +26,6 @@ import { formatWordCount, trimmedMeanWpm, WPM_MIN_SAMPLES, wordsInFractionRange 
 import { type HistoryFile, type HistorySession, localDate, sessionKey, shiftDate } from './reading-history';
 import { flattenTocWithDisambiguation, type TocItemLike } from './toc-utils';
 
-/** How many recent sessions are listed. */
-const RECENT_SESSIONS = 20;
 /** Listening this long after the last input is flagged, so a night of playback is easy to find. */
 const LONG_LISTEN_MS = 30 * 60_000;
 
@@ -47,6 +47,8 @@ interface HistorySectionHost {
   markFinished(): void;
   /** Open the reading history view, of all your reading. */
   openHistory(): void;
+  /** Name the control to focus once a removal has redrawn the view, since the one that had focus is gone. */
+  focusAfter: (key: string) => void;
 }
 
 /** One session, with its date and the device it was counted on. */
@@ -117,9 +119,11 @@ export async function renderHistorySection(
   const sessions = sessionsOf(files, removed);
   renderFinish(status, host, goal, sessions);
   renderFinished(status, host, goal);
-  const details = container.createEl('details', { cls: 'orbis-data-details' });
+  const details = container.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'history' } });
   const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
   summary.createSpan({ text: t('history_section.title') });
+  // Every session, as the other folds count every entry.
+  if (sessions.length) summary.createSpan({ text: String(sessions.length), cls: 'orbis-saved-badge' });
   const body = details.createDiv({ cls: 'orbis-history-panel' });
   // Shown with no sessions too: the view still has every other book.
   actionButton(actionRow(body, { placement: 'inline' }), {
@@ -133,8 +137,7 @@ export async function renderHistorySection(
   }
   renderTotals(body, sessions);
   renderDevices(body, host, files, sessions);
-  renderDays(body, sessions);
-  renderSessions(body, host, sessions);
+  renderDays(body, host, sessions);
 }
 
 /** A row at the top of the reading data: its label, its value, with room for a note under it, and its buttons. */
@@ -229,6 +232,12 @@ function bookSecOn(sessions: readonly Listed[]): (date: string) => number {
   return (date) => secOn.get(date) ?? 0;
 }
 
+/**
+ * A time as the section shows it: `4 min`, `1 h 20 min`, or **under 1 min** for less than a minute. Rounded down,
+ * as everywhere, so nothing on screen claims more than was read. A session under a minute counts like any other.
+ */
+const timeOf = (sec: number): string => (sec < 60 ? t('history_section.under_minute') : formatDuration(sec));
+
 function renderTotals(el: HTMLElement, sessions: Listed[]): void {
   let read = 0;
   let listen = 0;
@@ -241,8 +250,8 @@ function renderTotals(el: HTMLElement, sessions: Listed[]): void {
     chapters += session.chapters.length;
   }
   section(el, t('history_section.total'));
-  row(el, t('history.reading'), formatDuration(read));
-  if (listen > 0) row(el, t('history.listening'), formatDuration(listen));
+  row(el, t('history.reading'), timeOf(read));
+  if (listen > 0) row(el, t('history.listening'), timeOf(listen));
   row(el, t('history_section.words_read'), formatWordCount(words));
   if (chapters > 0) row(el, t('history_section.chapters_read'), String(chapters));
 }
@@ -257,72 +266,131 @@ function renderDevices(el: HTMLElement, host: HistorySectionHost, files: History
     const recent = own.filter((s) => s.date >= since).reduce((n, s) => n + s.session.readSec + s.session.listenSec, 0);
     const name = file.deviceName || file.deviceId;
     const label = file.deviceId === host.deviceId ? t('history_section.this_device', { name }) : name;
-    row(el, label, formatDuration(all), t('history_section.in_30_days', { time: formatDuration(recent) }));
+    row(el, label, timeOf(all), t('history_section.in_30_days', { time: timeOf(recent) }));
   }
 }
 
-function renderDays(el: HTMLElement, sessions: Listed[]): void {
-  const since = shiftDate(localDate(Date.now()), -29);
-  const days = new Map<string, { read: number; listen: number }>();
-  for (const { date, session } of sessions) {
-    if (date < since) continue;
-    const held = days.get(date) ?? { read: 0, listen: 0 };
-    days.set(date, { read: held.read + session.readSec, listen: held.listen + session.listenSec });
-  }
-  if (!days.size) return;
-  section(el, t('history.last_30_days'));
-  for (const [date, d] of [...days].sort((a, b) => b[0].localeCompare(a[0]))) {
-    const note = d.listen > 0 ? t('history_section.listening_note', { time: formatDuration(d.listen) }) : undefined;
-    row(el, shortDate(date), formatDuration(d.read + d.listen), note);
-  }
+/** The sessions of each day, newest day first, each day's newest first, as `sessions` already is. */
+function byDay(sessions: readonly Listed[]): Array<[string, Listed[]]> {
+  const days = new Map<string, Listed[]>();
+  for (const s of sessions) days.set(s.date, [...(days.get(s.date) ?? []), s]);
+  return [...days].sort((a, b) => b[0].localeCompare(a[0]));
 }
 
-function renderSessions(el: HTMLElement, host: HistorySectionHost, sessions: Listed[]): void {
-  section(el, t('history_section.sessions'));
-  const list = el.createDiv({ cls: 'orbis-history-sessions' });
-  for (const { date, session, file } of sessions.slice(0, RECENT_SESSIONS)) {
-    const key = sessionKey(file.deviceId, session.start);
-    const item = list.createDiv({ cls: 'orbis-history-session' });
-    const main = item.createDiv({ cls: 'orbis-history-session-main' });
-    const time = new Date(session.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    main.createSpan({
-      cls: 'orbis-history-book-title',
-      text: t('history_section.session_when', { date: shortDate(date), time }),
-    });
-    const parts = [formatDuration(session.readSec + session.listenSec), file.deviceName || file.deviceId];
-    if (session.locs.length) {
-      const first = session.locs[0];
-      const last = session.locs[session.locs.length - 1];
-      parts.push(
-        first === last
-          ? t('history_section.loc_one', { n: String(first) })
-          : t('history_section.loc_range', { from: String(first), to: String(last) })
-      );
-    }
-    const n = session.chapters.length;
-    if (n) parts.push(t(n === 1 ? 'history_section.one_chapter' : 'history_section.n_chapters', { n: String(n) }));
-    main.createSpan({ cls: 'orbis-history-book-meta', text: parts.join(' · ') });
-    const idle = session.end - session.lastInput;
-    if (session.listenSec > 0 && session.lastInput > 0 && idle >= LONG_LISTEN_MS) {
-      main.createSpan({
-        cls: 'orbis-history-book-meta',
-        text: t('history_section.long_listen', { time: formatDuration(idle / 1000) }),
-      });
-    }
-    const btn = actionButton(item, {
-      label: t('action.remove'),
-      key: `history:remove:${key}`,
-      onClick: () =>
-        confirmThen(
-          host.app,
-          {
-            title: t('history_section.remove_title'),
-            message: t('history_section.remove_message'),
-            confirmText: t('action.remove'),
-          },
-          () => void host.hub.removeSession(host.bookFile, key)
-        ),
-    });
-    btn.addClass('orbis-history-session-remove');
+/** How long a session listened on after the last input, in seconds, when that's long enough to flag, or 0. */
+function longListen(session: HistorySession): number {
+  const idle = session.end - session.lastInput;
+  return session.listenSec > 0 && session.lastInput > 0 && idle >= LONG_LISTEN_MS ? idle / 1000 : 0;
+}
+
+/** A session's Remove, by which focus finds the row after a redraw. */
+const removeKey = ({ session, file }: Listed) => `history:remove:${sessionKey(file.deviceId, session.start)}`;
+
+/** A day's fold header, by which focus finds it after a redraw. */
+const dayKey = (date: string) => `history-day:${date}`;
+
+/**
+ * Every day the book was read, newest first, in a scrolling box, each a closed fold with its total that holds its
+ * sessions. All of them, not the last 30 days, so any session can be removed. Each day is named for the view's
+ * redraw, which opens it again after a Remove inside it.
+ */
+function renderDays(el: HTMLElement, host: HistorySectionHost, sessions: Listed[]): void {
+  section(el, t('history_section.by_day'));
+  const list = el.createDiv({ cls: 'orbis-data-scroll orbis-list-box' });
+  const today = localDate(Date.now());
+  const days = byDay(sessions);
+  days.forEach(([date, own], i) => {
+    // Where focus goes when the day's last session is removed and the day goes with it.
+    const neighbor = days[i + 1] ?? days[i - 1];
+    const after = neighbor ? dayKey(neighbor[0]) : 'history:open-view';
+    renderDay(list, host, date, own, { today, after });
+  });
+}
+
+/**
+ * One day: its date, its total, the chapters finished and the listening, and the no-input flag when a session has
+ * it, so the day to open is plain. Inside, its sessions.
+ */
+function renderDay(
+  list: HTMLElement,
+  host: HistorySectionHost,
+  date: string,
+  own: Listed[],
+  at: { today: string; after: string }
+): void {
+  const fold = list.createEl('details', { cls: 'orbis-session-day', attr: { 'data-orbis-fold': dayKey(date) } });
+  const summary = fold.createEl('summary', { cls: 'orbis-session-day-summary' });
+  summary.dataset.orbisFocus = dayKey(date);
+  const main = summary.createSpan({ cls: 'orbis-history-session-main' });
+  main.createSpan({ cls: 'orbis-history-book-title', text: finishDateLabel(date, at.today) });
+  let read = 0;
+  let listen = 0;
+  let chapters = 0;
+  let idle = 0;
+  for (const { session } of own) {
+    read += session.readSec;
+    listen += session.listenSec;
+    chapters += session.chapters.length;
+    idle = Math.max(idle, longListen(session));
   }
+  const parts = [timeOf(read + listen)];
+  if (chapters) parts.push(chapterCount(chapters));
+  if (listen > 0) parts.push(t('history_section.listening_note', { time: timeOf(listen) }));
+  main.createSpan({ cls: 'orbis-history-book-meta', text: parts.join(' · ') });
+  if (idle)
+    main.createSpan({ cls: 'orbis-history-book-meta', text: t('history_section.long_listen', { time: timeOf(idle) }) });
+  const items = fold.createDiv({ cls: 'orbis-history-sessions' });
+  own.forEach((s, i) => {
+    const neighbor = own[i + 1] ?? own[i - 1];
+    renderSession(items, host, s, neighbor ? removeKey(neighbor) : at.after);
+  });
+}
+
+const chapterCount = (n: number) =>
+  t(n === 1 ? 'history_section.one_chapter' : 'history_section.n_chapters', { n: String(n) });
+
+/**
+ * One session: when it started, its length, the device, the locations and the chapters, the no-input flag, and
+ * **Remove**, which asks first. `after` is where focus goes once it's gone: the next session, or the day's neighbor.
+ */
+function renderSession(list: HTMLElement, host: HistorySectionHost, listed: Listed, after: string): void {
+  const { session, file } = listed;
+  const key = sessionKey(file.deviceId, session.start);
+  const item = list.createDiv({ cls: 'orbis-history-session' });
+  const main = item.createDiv({ cls: 'orbis-history-session-main' });
+  const time = new Date(session.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  main.createSpan({ cls: 'orbis-history-book-title', text: time });
+  const parts = [timeOf(session.readSec + session.listenSec), file.deviceName || file.deviceId];
+  if (session.locs.length) {
+    const first = session.locs[0];
+    const last = session.locs[session.locs.length - 1];
+    parts.push(
+      first === last
+        ? t('history_section.loc_one', { n: String(first) })
+        : t('history_section.loc_range', { from: String(first), to: String(last) })
+    );
+  }
+  if (session.chapters.length) parts.push(chapterCount(session.chapters.length));
+  main.createSpan({ cls: 'orbis-history-book-meta', text: parts.join(' · ') });
+  const idle = longListen(session);
+  if (idle)
+    main.createSpan({ cls: 'orbis-history-book-meta', text: t('history_section.long_listen', { time: timeOf(idle) }) });
+  const btn = actionButton(item, {
+    label: t('action.remove'),
+    key: removeKey(listed),
+    onClick: () =>
+      confirmThen(
+        host.app,
+        {
+          title: t('history_section.remove_title'),
+          message: t('history_section.remove_message'),
+          confirmText: t('action.remove'),
+        },
+        () => {
+          host.focusAfter(after);
+          void host.hub.removeSession(host.bookFile, key);
+        }
+      ),
+  });
+  btn.addClass('orbis-history-session-remove');
 }

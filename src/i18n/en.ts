@@ -617,8 +617,10 @@ const en = {
   'history_section.this_device': '{{name}} (this device)',
   'history_section.in_30_days': '{{time}} in the last 30 days',
   'history_section.listening_note': '{{time}} listening',
-  'history_section.sessions': 'Recent sessions',
-  'history_section.session_when': '{{date}}, {{time}}',
+  // The days in Reading sessions, each a fold holding that day's sessions.
+  'history_section.by_day': 'Sessions by day',
+  // A time under a minute, which still counts. Not "0 min", which reads as nothing at all.
+  'history_section.under_minute': 'under 1 min',
   'history_section.loc_one': 'loc. {{n}}',
   'history_section.loc_range': 'loc. {{from}}–{{to}}',
   'history_section.one_chapter': '1 chapter read',

@@ -116,7 +116,7 @@ The section updates when you add or review an entry, on this device or another o
 
 **Reading sessions** shows your time in the book, and you can expand it. It shows only while Reading streaks and goals is turned on. See [Turn on reading streaks and goals](reading-streaks-and-goals.md#turn-on-reading-streaks-and-goals).
 
-It starts with **Open reading history**, which opens the reading history view of all your reading. Then it has your time in the book on each device and on each of the last 30 days, and your recent sessions. Select **Remove** on a session to take its time out of your totals. The finish-by date and the dates that you finished the book are in the header. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
+It starts with **Open reading history**, which opens the reading history view of all your reading. Then it has your time in the book on each device, and every day that you read it, each opening to its sessions. Select **Remove** on a session to take its time out of your totals. The finish-by date and the dates that you finished the book are in the header. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
 
 ### Linked vault notes
 

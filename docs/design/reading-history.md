@@ -780,14 +780,27 @@ June.
 
 ### Removing a session
 
-- **The `.orbis` view lists sessions**, each with **Remove**, which asks first. A session from any device can be
-  removed from any device.
+- **The `.orbis` view lists every session by day**, changed 2026-12-20 from the 20 newest under the last 30 days'
+  totals. Each day the book was read is a closed fold, newest first, with its total, the chapters finished, the
+  listening and the no-input flag if a session has it. Inside are its sessions, each with **Remove**, which asks
+  first. A session from any device can be removed from any device.
+- **Why by day.** A day's sessions add up to the day's total, give or take rounding, a sum small enough to check.
+  A whole book's list couldn't be checked against the book's total, and dropping short sessions to tidy it would
+  have lost real time, pages and chapters. So every session counts, however short, and one under a minute shows
+  *under 1 min*, not *0 min*.
+- **Times are rounded down**, here as everywhere, so nothing on screen claims more than was read: a goal shows
+  `30 of 30` only once it's met, and a day shown as *1 min* is a day read. Sessions then add up to a little under
+  a day's total, never over. The finish-by minutes a day are the one exception, rounded up so following them
+  finishes on time.
+- **The fold and the day stay open after a Remove**, with focus on the next session, or on the next day when the
+  day goes with it. The `.orbis` view redraws whole when its file changes, so it remembers the open folds by their
+  `data-orbis-fold` names and the control to focus by its `data-orbis-focus` key (`OrbisDataView.redrawKeeping`).
 - **Removing adds `deviceId@start` to `historyRemoved`** in the book's `.orbis`, and never edits another device's
   history file. Each device leaves those sessions out when it builds its rollup.
 - **The list is read and written as one step** in the book's `.orbis` write queue, as marking a book finished is, so
   two sessions removed close together both stay removed.
-- **Listening long after the last input is flagged** in the list, e.g. *Listening, no input for 3 h*, so a night of
-  read-aloud is easy to find.
+- **Listening long after the last input is flagged** in the list, e.g. *Listening, no input for 3 h*, and on its
+  day, so a night of playback is easy to find.
 - **The session's locations count again** if they're read later that day.
 - **Another device's totals follow once it has the `.orbis` change** and rebuilds its rollup. Until then, its rollup
   still has the session.
@@ -845,9 +858,9 @@ Reading is not a chore, and a goal missed is not a failure.
    - The section starts with **Open reading history**, the way from one book's sessions to all your reading. It
      shows with no sessions too, since the view has every other book.
    - In the section, total time on the book, reading and listening apart, and words read.
-   - The last 30 days, and a row per device.
-   - Recent sessions, the 20 newest, each with **Remove**.
-   - The row per device appears only when more than one device has read the book.
+   - A row per device, only when more than one device has read the book.
+   - Every day the book was read, each a fold holding its sessions, each with **Remove**. See Removing a session.
+   - The section's name shows the number of sessions, as the other folds show their entries.
 3. **The reading history view**, which needs no Library. It opens in a tab, which can be moved to a sidebar, from
    the ribbon icon (`calendar-clock`, the view's own), the command **Open reading history** and the button in a
    book's **Reading sessions**. The icon is on the ribbon while the switch is on, as the Library's is, and not on a
