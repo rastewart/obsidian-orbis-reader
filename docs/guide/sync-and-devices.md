@@ -31,7 +31,7 @@ Orbis Reader keeps your books and its data in ordinary files in the vault. None 
 |---|---|
 | Books | `.epub`, `.mobi`, `.azw3`, `.fb2`, `.cbz` |
 | Each book's data, in its `!orbis-data` folder | The `.orbis` file, and the `.json` files for annotations, reading locations, the recall list and reading history |
-| Configuration files, if you share them, and reading history totals | The `.json` files in `!orbis-data/sync` |
+| Configuration files, if you share them, and reading history totals and rest days | The `.json` files in `!orbis-data/sync` |
 | Notes | Title notes, reading records and generated notes (`.md`), and the `.base` files for reading records |
 | Other files that you make | Cover images, recordings (`.mp3`) and PDF files |
 | Fonts, if you import them | The `.ttf` and `.otf` files in `!orbis-data/fonts` |
@@ -202,7 +202,7 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 | **Annotations → Save annotations as PDF** | **Default folder for PDF files**, **PDF folder path**, **Marked up by** and **Font** |
 | **Look-up** | **Look-up sections** and **Search destinations** |
 | **Recall list** | Every setting |
-| **Reading history** | Every setting but **Idle cut-off** |
+| **Reading history** | Every setting but **Pause when idle** |
 | **Library dashboards** | **Enable the library**, **Folder for new title notes**, **Save cover images** and **Covers folder** |
 | **Book sources** | **Downloads folder**, and the feeds in **OPDS feeds** |
 | **Conversions → Save as Markdown** | **Default folder for Markdown files**, **Markdown folder path**, **Default format**, **Include images** and **Link format** |
@@ -212,7 +212,7 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 
 Your answers to the setup questions for Library dashboards and Reading records are also shared. On your other devices, these tasks on the **Setup** page show **Ready**, and Orbis Reader does not prompt you for their folders again.
 
-Your reading history, each book's finish-by date and the sessions that you removed are shared too. See [Reading History](reading-history.md#on-more-than-one-device).
+Your reading history, the rest days that you mark, each book's finish-by date and the sessions that you removed are shared too. See [Reading History](reading-history.md#on-more-than-one-device).
 
 ### Settings on each device
 
@@ -221,7 +221,7 @@ Your reading history, each book's finish-by date and the sessions that you remov
 | **Setup** | The **Book sources**, **Look-up**, **Listening** and **Devices** tasks |
 | **Appearance** | The **This device** display style, the display style in use, **Tooltip distance**, and every setting on the **Toolbar** page |
 | **Reading behavior** | **Turn pages with the keyboard**, **Show page arrows**, **Link preview**, **Flash book text for navigation and search results**, **Show note icons**, **Show recall entries**, **Confirm before deleting notes**, the settings under **Opening a book**, the reading mode and bar for **Read in Orbis Reader**, and every setting under **Page numbers** and **Reading progress indicator** |
-| **Reading history** | **Idle cut-off** |
+| **Reading history** | **Pause when idle** |
 | **Listening** | The **Live voice** and **Recorded voice** settings, **Downloaded voices**, every setting under **Playback**, and the playback speed |
 | **Look-up** | The offline dictionaries that are downloaded |
 | **Library dashboards** | **Show a notice when books are uncataloged**, the order of the dashboards, which dashboard is **Showing now**, and which dashboards are **Disabled** |

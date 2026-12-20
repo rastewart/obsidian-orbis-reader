@@ -20,7 +20,7 @@ Orbis Reader stores your reading data in the vault, in files that you can see. Y
 |---|---|
 | Books | Where you put them. Orbis Reader never changes a book file |
 | A book's reading data | In the `!orbis-data` folder beside the book. This folder contains the `.orbis` file, a file of annotations for each device, a reading location file for each device, a file of the book's page locations (`.pages.json`), the recall list's files and a reading history file for each device if you use them, and recordings in an `audio` folder. For a book made with **Read in Orbis Reader**, it also contains a file that names the note the book was made from (`.origin.json`). A `!readme.md` file in the folder says what each file is |
-| Configuration shared between devices, and each device's reading history totals | In `!orbis-data/sync`, unless you change **Vault folder for configuration files** |
+| Configuration shared between devices, and each device's reading history totals and rest days | In `!orbis-data/sync`, unless you change **Vault folder for configuration files** |
 | Notes and files that you make with Orbis Reader, such as title notes, covers, reading records, generated notes, Markdown and PDF files, and EPUB books made from notes | In the folders that you select in settings |
 | Books from book sources | In the **Downloads folder** that you select for book sources |
 | Fonts that you import or download | In `!orbis-data/fonts`, unless you change **Vault folder for fonts** |

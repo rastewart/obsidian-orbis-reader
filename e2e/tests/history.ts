@@ -357,9 +357,9 @@ async function setDailyGoal(minutes: number): Promise<void> {
 
 /**
  * Sets goals from today, as the settings page does, from `minutes.week` to `books.year`, with every other goal none
- * and the default rules, and forgets this device's last notice for each.
+ * and the default rules, and forgets this device's last notice for each. `daysAgo` dates them that many days back.
  */
-async function setGoals(set: Record<string, number>): Promise<void> {
+async function setGoals(set: Record<string, number>, daysAgo = 0): Promise<void> {
   const app = (
     window as unknown as {
       app: {
@@ -375,6 +375,7 @@ async function setGoals(set: Record<string, number>): Promise<void> {
   ).app;
   const plugin = app.plugins.plugins['orbis-reader'];
   const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
   const pad = (n: number) => String(n).padStart(2, '0');
   const entry: Record<string, unknown> = {
     from: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
@@ -927,6 +928,82 @@ function dayFromToday(days: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Chooses `value` in the settings dropdown with the accessible name `label`, and answers what it then shows. */
+async function chooseInList(label: string, value: string): Promise<string | null> {
+  const app = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app;
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
+  const select = [...(doc?.querySelectorAll<HTMLSelectElement>('select') ?? [])].find(
+    (el) => el.offsetParent !== null && el.getAttribute('aria-label') === label
+  );
+  if (!select) return null;
+  select.value = value;
+  select.dispatchEvent(new Event('change'));
+  await new Promise((r) => setTimeout(r, 300));
+  return select.value;
+}
+
+/** Today's goals entry from the settings, or null with none from today. */
+function goalEntryToday(): Record<string, unknown> | null {
+  const plugin = (
+    window as unknown as {
+      app: { plugins: { plugins: Record<string, { settings: { historyGoals: Record<string, unknown>[] } }> } };
+    }
+  ).app.plugins.plugins['orbis-reader'];
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return plugin.settings.historyGoals.find((g) => g.from === today) ?? null;
+}
+
+/** Writes this device's rollup with `sec` seconds of reading in `bookPath` on each day that many days ago. */
+async function seedPastDays(bookPath: string, title: string, daysAgo: number[], sec: number): Promise<void> {
+  const app = (
+    window as unknown as {
+      app: {
+        loadLocalStorage(key: string): string | null;
+        vault: {
+          adapter: {
+            exists(p: string): Promise<boolean>;
+            mkdir(p: string): Promise<void>;
+            write(p: string, data: string): Promise<void>;
+          };
+        };
+      };
+    }
+  ).app;
+  const id = app.loadLocalStorage('orbis-device-id') ?? 'e2edevice';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const dateOf = (back: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - back);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const totals = { readSec: sec, listenSec: 0, words: 0, chapters: 0 };
+  const days: Record<string, unknown> = {};
+  for (const back of daysAgo) days[dateOf(back)] = { ...totals, books: { [bookPath]: totals } };
+  const rollup = {
+    version: 1,
+    deviceId: id,
+    deviceName: '',
+    built: Date.now(),
+    days,
+    books: {
+      [bookPath]: {
+        title,
+        readSec: sec * daysAgo.length,
+        listenSec: 0,
+        words: 0,
+        lastRead: dateOf(Math.min(...daysAgo)),
+        orbis: { mtime: Date.now() },
+      },
+    },
+  };
+  for (const folder of ['!orbis-data', '!orbis-data/sync']) {
+    if (!(await app.vault.adapter.exists(folder))) await app.vault.adapter.mkdir(folder);
+  }
+  await app.vault.adapter.write(`!orbis-data/sync/orbis-history.${id}.json`, JSON.stringify(rollup));
+}
+
 /** Where this device's file of marked rest days is, found by name, or null when there is none. */
 function restFilePath(): string | null {
   const app = (
@@ -1213,6 +1290,60 @@ export const historyTests: E2eTest[] = [
         const pathNow = await page.run(restFilePath);
         if (pathNow) await page.run(restoreFile, pathNow, null);
         if (pathWas) await page.run(restoreFile, pathWas, textWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'the settings page sets a books goal from its two lists and the weekly streak’s days, each from today',
+    timeoutMs: 60_000,
+    async run({ page }) {
+      await page.run(resetHistoryGoals);
+      await page.run(setHistoryEnabled, true);
+      try {
+        expect(await page.run(openHistorySettings), 'there is no Reading history row on the settings tab');
+        expect((await page.run(chooseInList, 'Finished books, how often', 'year')) === 'year', 'no a year for books');
+        expect((await page.run(chooseInList, 'Finished books, how many', '12')) === '12', 'no 12 books');
+        let entry = await page.run(goalEntryToday);
+        const books = (e: typeof entry) => JSON.stringify((e as { books?: unknown } | null)?.books);
+        expect(books(entry) === '{"week":0,"month":0,"year":12}', `books a year not saved: ${books(entry)}`);
+        expect(
+          (await page.run(chooseInList, 'Finished books, how often', 'month')) === 'month',
+          'no a month for books'
+        );
+        entry = await page.run(goalEntryToday);
+        expect(books(entry) === '{"week":0,"month":12,"year":0}', `the goal did not move to a month: ${books(entry)}`);
+        expect((await page.run(chooseInRow, 'Weekly streak minimum active days', '3')) === '3', 'no 3 days a week');
+        entry = await page.run(goalEntryToday);
+        const need = (entry as { weekStreakDays?: unknown } | null)?.weekStreakDays;
+        expect(need === 3, `the weekly streak's days were not saved: ${String(need)}`);
+      } finally {
+        await page.run(closeSettings);
+        await page.run(setHistoryEnabled, false);
+        await page.run(resetHistoryGoals);
+      }
+    },
+  },
+  {
+    name: 'a goal set 20 days ago shows its streak and hit rate in the view, and the bests show the longest streak',
+    timeoutMs: 60_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      // 10 minutes on each of the last 10 days but the third: 7 days in a row, a miss, then 2 more.
+      await page.run(seedPastDays, 'fixtures/cafe-and-co.epub', 'Café sample', [10, 9, 8, 7, 6, 5, 4, 2, 1], 600);
+      await page.run(setGoals, { 'minutes.day': 5 }, 20);
+      await page.run(setHistoryEnabled, true);
+      try {
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const text = await page.run(historyViewText, '9 of the last 20 days', 5000);
+        expect(text.includes('Met9 of the last 20 days'), `no hit rate of 9 of the last 20 days: ${text}`);
+        expect(text.includes('Daily streak2 days longest 7 days'), `no daily streak of 2, longest 7: ${text}`);
+        expect(text.includes('Streak2 days longest 7 days'), `no goal streak of 2, longest 7: ${text}`);
+        expect(text.includes('Longest daily streak7 days'), `no best of 7 days: ${text}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
         await page.run(clearHistory, STEM);
       }
     },

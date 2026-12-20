@@ -261,10 +261,10 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter position** | Shows your page number in the chapter and the chapter's pages, or your location in the chapter and the chapter's locations |
 | **📖 Book time remaining** | Shows the estimated time to finish the book, based on your reading speed |
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
-| **⏱ Today** | Shows your minutes today against the daily goal, or your minutes this week against the weekly goal when there is no daily goal. Shown only while reading history is turned on and a daily or weekly goal is set. See [Reading History](reading-history.md#today-in-the-progress-indicator) |
+| **⏱ Today** | Shows your minutes today, against the daily goal if one is set. With only a weekly goal, it shows your minutes this week against it. Shown only while reading history is turned on. See [Reading History](reading-history.md#today-in-the-progress-indicator) |
 | **🏁 Finish by** | Shows the minutes a day to finish the book by its date, while it has one. Shown only while reading history is turned on. See [Reading History](reading-history.md#finish-by-in-the-progress-indicator) |
 
-The first six modes are enabled by default, and at least one of them must stay enabled. **⏱ Today** and **🏁 Finish by** show while their goals are set.
+The first six modes are enabled by default, and at least one of them must stay enabled. **⏱ Today** shows while reading history is on, and **🏁 Finish by** shows while the book has a finish-by date.
 
 ---
 
@@ -395,23 +395,24 @@ To add a sentence, select the word somewhere else in the book and select **Recal
 
 These settings are in **Settings → Orbis Reader → Reading history**. The first, **Enable reading history**, turns reading history on or off. It is off at first, and the other settings show only while it is on. See [Turn on reading history](reading-history.md#turn-on-reading-history).
 
-Every setting but **Idle cut-off** is shared with your other devices.
+Every setting but **Pause when idle** is shared with your other devices. A change to a goal or to one of its rules applies from today, so past days keep how they counted. See [A change applies from today](reading-history.md#a-change-applies-from-today).
 
 | Setting | What it does |
 |---|---|
-| **Enable reading history** | Records how long you read and listen each day. Turning it off keeps your history |
-| **Minutes a day** | Under **Goals**. The daily goal, from 5 to 120 minutes, or **No goal**, the default. It counts reading and listening together, across every book. A change applies from today. See [Goals](reading-history.md#goals) |
-| **Minutes a week**, **Minutes a month**, **Minutes a year** | Under **Goals**. Goals over a week, from 30 minutes to 14 hours, a calendar month, from 2 to 50 hours, and a calendar year, from 20 to 500 hours. **No goal** by default |
-| **Days read a week** | Under **Goals**. Days a week with at least 1 minute of reading or listening, from 1 to 7. **No goal** by default |
-| **Chapters a day** | Under **Goals**. Chapters read in a day, across every book, from 1 to 10. **No goal** by default. See [Chapters read](reading-history.md#chapters-read) |
-| **First day of the week** | Under **Goals**. Where a week starts, for the weekly goals and the missed day a week: **The default for your language** (the default), **Sunday**, **Monday** or **Saturday** |
-| **Notice when a goal is met** | Under **Goals**. Shows a notice once in each period for each goal, on the device that met it, and once for each milestone. On by default. See [Milestones](reading-history.md#milestones) |
-| **Listening a day**, **Listening a week**, **Listening a month**, **Listening a year** | Under **Listening goals**. Goals for listening with read-aloud alone, with the same choices as the minutes goals. **No goal** by default |
-| **Books a week**, **Books a month**, **Books a year** | Under **Books goals**. Books that you marked as finished, from 1 to 5 a week, 1 to 12 a month and 5 to 100 a year. **No goal** by default. See [Finished books](reading-history.md#finished-books) |
-| **One missed day a week** | Under **Daily streak**, shown once a daily goal is set. Missing a daily goal on one day a week does not break its streak. Off by default. See [Rest days and a missed day](reading-history.md#rest-days-and-a-missed-day) |
-| **Rest days** | Under **Daily streak**. A switch for each day of the week. A rest day that misses a daily goal does not break its streak. None by default |
+| **Enable reading history** | Track your reading and set goals. Turning it off keeps your history |
+| **Daily streak rest days** | Under **Streaks**. Shows the days that you chose. **Choose** opens a dialog with a checkbox for each day of the week. A rest day that you don't read is passed over, so it doesn't break the daily streak or a daily goal's streak. None by default. See [Rest days](reading-history.md#rest-days) |
+| **Weekly streak minimum active days** | Under **Streaks**. The days you need to read in a week to keep the weekly streak, from **1 day a week** to **7 days a week**, or **No weekly streak**. A marked rest day counts as a day read. 5 by default. See [The weekly streak](reading-history.md#the-weekly-streak) |
+| **Mark rest days** | Under **Streaks**. **Choose** opens the **Mark rest days** dialog, to mark or unmark days in the past or up to a year ahead. See [Mark rest days](reading-history.md#mark-rest-days) |
+| **Daily** | Under **Reading goals**. A goal for reading time each day, from 5 to 120 minutes, or **No goal**, the default. See [Reading goals](reading-history.md#reading-goals) |
+| **Weekly** | Under **Reading goals**. A goal for reading time each week, from 30 minutes to 14 hours. **No goal** by default |
+| **Monthly** | Under **Reading goals**. A goal for reading time each calendar month, from 2 to 50 hours. **No goal** by default |
+| **Finished chapters** | Under **Reading goals**. A number of chapters, from 1 to 10 a day, 1 to 30 a week or 5 to 100 a month, across every book. **No goal** by default. See [Chapters read](reading-history.md#chapters-read) |
+| **Finished books** | Under **Reading goals**. A number of books that you mark as finished, from 1 to 5 a week, 1 to 12 a month or 5 to 100 a year. A book finished twice counts twice. **No goal** by default. See [Finished books](reading-history.md#finished-books) |
+| **Notices for goals and milestones** | Under **Reading goals**. Shows a notice once in each period for each goal, on the device that met it. It also shows one for each milestone, a finish-by date reached and a reading list met. The ✓ in the progress indicator stays when it is off. On by default. See [Milestones](reading-history.md#milestones) |
+| **Count listening time** | Under **Tracking options**. Counts listening toward the streaks, the reading time goals and the **Today** mode. Chapters, books and the view's statistics count listening either way. Off by default. See [Listening](reading-history.md#listening) |
+| **First day of the week** | Under **Tracking options**. Where a week starts, for the weekly streak and the weekly goals. **Language default**, the default, shows the first day for Obsidian's language, such as **Language default (Sunday)**. You can select **Sunday**, **Monday** or **Saturday** instead. Changing it regroups your past weeks |
 | **Add reading time to the daily note** | Under **Tracking options**. Writes each book's reading to that day's daily note, under **Reading**, once the note exists. Needs the **Daily notes** core plugin. Off by default. See [In your daily note](reading-history.md#in-your-daily-note) |
-| **Idle cut-off** | Under **On this device**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [The idle cut-off](reading-history.md#the-idle-cut-off) |
+| **Pause when idle** | Under **Tracking options**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [Pause when idle](reading-history.md#pause-when-idle) |
 
 A book's finish-by date is set from the book, not here. See [Finish a book by a date](reading-history.md#finish-a-book-by-a-date).
 

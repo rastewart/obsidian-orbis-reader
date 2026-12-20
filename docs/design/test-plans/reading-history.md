@@ -2,7 +2,7 @@
 
 ← [Design Docs](../README.md)
 
-Reading history. It covers the switch and its settings page, what counts as reading, the daily goal with the **Today** mode and its notice, the reading history view, a finish-by date with the **Finish by** mode, reading lists, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading History](../../guide/reading-history.md), and the design is [Reading history](../reading-history.md).
+Reading history. It covers the switch and its settings page, what counts as reading, the streaks with their rest days, the reading goals with the **Today** mode and their notices, the reading history view, a finish-by date with the **Finish by** mode, reading lists, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading History](../../guide/reading-history.md), and the design is [Reading history](../reading-history.md).
 
 **Not here.** The progress indicator's other modes are on [Reading a book](reading-a-book.md). Read-aloud itself is on [Listening](listening.md), dashboards and widgets in general are on [Library dashboards](library-dashboards.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
 
@@ -34,7 +34,13 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Open **Setup**. **Reading history** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one.
 
-- [ ] `once` The **Reading history** page now shows **Goals**, with **Minutes a day** on **No goal** and **Notice when a goal is met** on. Under **On this device**, **Idle cut-off** reads **2 minutes (default)**.
+- [ ] `once` The **Reading history** page now shows **Streaks**, **Reading goals** and **Tracking options**, in that order. **Streaks** and **Reading goals** each open with a sentence that says what they're for.
+
+- [ ] `once` **Streaks** has **Daily streak rest days** reading **No rest days**, **Weekly streak minimum active days** on **5 days a week** and **Mark rest days**.
+
+- [ ] `once` **Reading goals** has **Daily**, **Weekly**, **Monthly**, **Finished chapters** and **Finished books**, each on **No goal**. **Notices for goals and milestones** is on.
+
+- [ ] `once` **Tracking options** has **Count listening time** off and **First day of the week** on **Language default**, with a day after it. **Add reading time to the daily note** is off. **Pause when idle** reads **2 minutes (default)**.
 
 - [ ] `once` In **Settings → Orbis Reader → Devices**, **Use this vault on more than one device** is on, on every device.
 
@@ -49,14 +55,46 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `desktop` Open the book and run **Open reading history**. Note **Reading** under **Today**. Select the book's tab, then switch to another app for 3 minutes. Come back and look at the view. **Reading** has gone up by less than a minute.
 
-- [ ] `mobile` Open the book and read one page. Put the device down, screen on, for 5 minutes. Then run **Open reading history**. **Reading** under **Today** has gone up by about 2 minutes, the idle cut-off, and no more.
+- [ ] `mobile` Open the book and read one page. Put the device down, screen on, for 5 minutes. Then run **Open reading history**. **Reading** under **Today** has gone up by about 2 minutes, the **Pause when idle** time, and no more.
 
-- [ ] `mobile` Open the book and start listening from the **Listen** button. Lock the screen for 3 minutes, unlock it and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more.
+- [ ] `mobile` Open the book and start listening from the **Listen** button. Lock the screen for 3 minutes, unlock it and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. **Read today** does not count it, since **Count listening time** is off.
+
+- [ ] `mobile` Turn on **Count listening time**. In the reading history view, **Read today** goes up by the listening. Turn it off. **Read today** goes back down.
+
+---
+## Today without a goal
+
+- [ ] `each` Open the book. Select the progress indicator until it starts with ⏱. It reads `⏱ N min today`, with N today's minutes on every device. With a screen reader, it is read as *N minutes read today*.
+
+---
+## Streaks and rest days
+
+- [ ] `once` Run **Open reading history**. **Streaks** shows **Daily streak** of at least **1 day**, with *longest* after it. **Weekly streak** shows *of 5 days this week*, with the days read so far. Below them is **Mark rest days**.
+
+- [ ] `once` Set **Weekly streak minimum active days** to **1 day a week**. **Weekly streak** shows **1 week**. Set it to **No weekly streak**. The view has no **Weekly streak**. Set it back to **5 days a week**.
+
+- [ ] `once` Select **Choose** on **Daily streak rest days**. The dialog lists the days from the week's first day. Check **Saturday** and **Sunday** and select **Save**. The row reads **Saturday and Sunday**.
+
+- [ ] `once` Set **First day of the week** to **Monday**. Select **Choose** on **Daily streak rest days**. The list starts at **Monday**. Select **Cancel**. Set **First day of the week** back to **Language default**.
+
+- [ ] `once` Select **Choose** on **Daily streak rest days**, uncheck both days and select **Save**. The row reads **No rest days**.
+
+- [ ] `once` Run **Mark today as a rest day**. The Notice **Today marked as a rest day.** shows. The command palette no longer offers the command.
+
+- [ ] `once` In the reading history view, today's bar in **Last 30 days** stands on a faint column. With a screen reader on, the chart's name ends with *1 rest day.*
+
+- [ ] `once` Run **Mark rest days**. The dialog lists today under **Marked rest days**. Set **First day** to 2 days from today and **Last day** to 4 days from today. Select **Mark**. The Notice **3 days marked as rest days.** shows, and the list has 4 days. The dialog stays open.
+
+- [ ] `once` Select **Unmark** beside today. The Notice **1 rest day unmarked.** shows, and the list has 3 days. Set **First day** to more than a year ago. **Mark** and **Unmark** can't be selected, and a line says why. Select **Done**.
+
+- [ ] `once` In the reading history view, the year calendar has a ring on each of the 3 days marked. Select **Mark rest days** under **Streaks**. The dialog opens with the 3 days listed. Select **Done**.
+
+- [ ] `desktop` In the year calendar, select the square of a day next week. The **Mark rest days** dialog opens with that date in both fields. Select **Done**.
 
 ---
 ## The daily goal and Today
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Minutes a day** to a goal a few minutes above today's total in the reading history view, such as **10 minutes** or **15 minutes**.
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Daily** to a goal a few minutes above today's total in the reading history view, such as **10 minutes** or **15 minutes**.
 
 - [ ] `each` Open the book. Select the progress indicator until it starts with ⏱. It reads `⏱ N of G min today`, with N today's minutes on every device and G the goal. With a screen reader, it is read as *N of G minutes read today*.
 
@@ -69,54 +107,50 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `once` In **Reading behavior → Reading progress indicator**, **⏱ Today** and **🏁 Finish by** follow the six modes, both checked. Uncheck **⏱ Today**. In the book, no mode starts with ⏱. Check it again.
 
 ---
-## More goals
+## Weekly and monthly goals
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Goals** has **Minutes a day**, **Minutes a week**, **Minutes a month**, **Minutes a year**, **Days read a week**, **Chapters a day**, **First day of the week** and **Notice when a goal is met**. **Listening goals** has **Listening a day** to **Listening a year**. **Minutes a week** offers **30 minutes** to **14 hours**, with **1 h 30 min** among them.
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Weekly** offers **30 minutes** to **14 hours**, with **1 h 30 min** among them. **Monthly** offers **2 hours** to **50 hours**.
 
-- [ ] `once` **Daily streak** shows only while **Minutes a day**, **Listening a day** or **Chapters a day** has a goal. It has **One missed day a week**, then **Rest days** with a switch for each day, starting at the week's first day. Set **First day of the week** to **Monday**. The rest days start at **Monday**. Set it back to **The default for your language**.
+- [ ] `once` Set **Daily** to **No goal** and **Weekly** to a goal a little above this week's total. In the book, the ⏱ mode reads `⏱ T of G this week`, with hours as `1 h 40` and minutes as `40 min`. Read until it is met. The Notice **Weekly reading goal met.** shows with the week's time, and the mode ends with ✓.
 
-- [ ] `once` Set **Minutes a day** to **No goal** and **Minutes a week** to a goal a little above this week's total. In the book, the ⏱ mode reads `⏱ T of G this week`, with hours as `1 h 40` and minutes as `40 min`. Read until it is met. The Notice **Weekly reading goal met.** shows with the week's time, and the mode ends with ✓.
+- [ ] `once` In the reading history view, **Reading goals** lists **Weekly goal** with **✓ met**, then a **Streak** row. No **Met** row shows until a week with the goal has ended.
 
-- [ ] `once` Set **Days read a week** to **1 day**. No Notice shows, since the week has a day read already. In the reading history view, **Goals** lists **Weekly goal** and **Days read this week**, each with **✓ met** and a **Streak** row.
-
-- [ ] `mobile` Set **Listening a day** to **5 minutes**. Listen with read-aloud for 5 minutes. The Notice **Daily listening goal met.** shows. **Minutes a week** has gone up by the same time.
-
-- [ ] `once` Set **Minutes a day** to **5 minutes** and check today's weekday under **Rest days**. The view's daily streak is the same as before. Uncheck it. Then set every goal back to **No goal** and turn **One missed day a week** off.
+- [ ] `once` Set **Weekly** to **No goal**.
 
 ---
 ## Chapters read
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Chapters a day** offers **1 chapter** to **10 chapters**. Set it to **1 chapter**.
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it to **1 chapter** and **a day**.
 
 - [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Read each page for 20 seconds and turn it, to the start of **A LETTER ARRIVES**. The Notice **Daily chapters goal met. 1 read today.** shows.
 
-- [ ] `once` Run **Open reading history**. **Goals** lists **Chapters today** with **1 of 1 chapters** and **✓ met**, then its **Streak**.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **1 of 1 chapters** and **✓ met**, then its **Streak**.
 
 - [ ] `once` Run **Show reading data for this book**. Under **Reading history**, **This book** shows **Chapters read** with **1**. The newest session ends with **1 chapter read**.
 
 - [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** is still **1**.
 
-- [ ] `once` Set **Chapters a day** to **No goal**.
+- [ ] `once` Set **Finished chapters** to **No goal**.
 
 ---
 ## The reading history view
 
-- [ ] `each` Run **Open reading history**. A tab named **Reading history** opens. **Today** shows **Read today**, then **Reading**. **Goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
+- [ ] `each` Run **Open reading history**. A tab named **Reading history** opens. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
 
 - [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Time in all**. **Recent books** lists **Annotation Workhorse** with its time and today's date. Select it. The book opens.
 
 - [ ] `desktop` Drag the **Reading history** tab into the right sidebar. Read for a minute in the book. The view's minutes go up without being opened again. Press Tab to move to the book in **Recent books**. Its focus ring shows.
 
-- [ ] `once` Set **Minutes a day** to **No goal**. The view shows **Days read in a row**, with **Current** and **Longest**, in place of **Goals**. In the book, no mode starts with ⏱. Set the goal back as it was.
+- [ ] `once` Set **Daily** to **No goal**. **Reading goals** goes from the view, and **Streaks** stays. In the book, the ⏱ mode reads `⏱ N min today`. Set the goal back as it was.
 
 ---
 ## Bests and the year
 
-- [ ] `each` In the reading history view, **Personal bests** shows **Most days read in a row** and **Best day**, with today's date if today is your best. **Best week** says *week of* and a date.
+- [ ] `each` In the reading history view, **Personal bests** shows **Longest daily streak** and **Best day**, with today's date if today is your best. **Best week** says *week of* and a date.
 
 - [ ] `each` **Year in review** shows a year list with this year first. Below it, the calendar has a row for each month. Today's square is shaded, and the days after today are outlines. Hover over today's square, or touch it. Its tooltip shows today's date and time.
 
-- [ ] `each` Below the calendar, **Time in all**, **Days read**, **Most days read in a row**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** with its time.
+- [ ] `each` Below the calendar, **Time in all**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** with its time.
 
 - [ ] `once` If the year list has an earlier year, select it. The calendar has no outlined squares and shows that year's days. Press Tab to move to the year list. Its focus ring shows, and the arrow keys choose a year.
 
@@ -161,13 +195,13 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Finished books
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Books goals** has **Books a week**, **Books a month** and **Books a year**. Set **Books a week** to **1 book**.
+- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Finished books** to **1 book** and **a week**. Its period list offers **a week**, **a month** and **a year**.
 
 - [ ] `desktop` Close the book and open it again. Go to the last page from the Navigator, read it for 30 seconds and turn back a page. The Notice **You reached the end.** shows with **Mark as finished**. Select it. The Notices **Marked as finished today.** and **Weekly books goal met.** show.
 
 - [ ] `desktop` Run **Mark this book finished**. The Notice **This book is marked as finished today already.** shows. Go to the last page again, read it and turn back a page. No offer shows.
 
-- [ ] `once` Run **Open reading history**. **Goals** lists **Books this week** with **1 of 1 books** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 books** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
 
 - [ ] `once` Run **Show reading data for this book**. Under **Reading history**, **Finished** lists today's date with **Remove**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
 
@@ -179,7 +213,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `mobile` On a phone, the reading history view lists the book under **Finished this year** once the vault has synced. Open the book there, go to the last page, read it and turn back a page. No offer shows, since it was marked today.
 
-- [ ] `once` Set **Books a week** to **No goal**. Remove today's date from **Finished**. Turn the Library back off and put the note's `reading_status` back to `read`.
+- [ ] `once` Set **Finished books** to **No goal**. Remove today's date from **Finished**. Turn the Library back off and put the note's `reading_status` back to `read`.
 
 ---
 ## Reading lists
@@ -229,7 +263,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Turn off **Enable reading history**. The **Reading history** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Reading history** section.
 
-- [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers neither reading history command. Read for a minute. The history file does not change.
+- [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers no reading history command. Read for a minute. The history file does not change.
 
 - [ ] `once` Turn reading history on again. The widget and the section are back. Run **Open reading history**. The history is all there.
 
@@ -240,7 +274,9 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 
 - [ ] `once` Read 2 minutes on the Mac and 2 minutes on Android. Once the vault has synced, the reading history view on each shows today's total from both.
 
-- [ ] `once` On the Mac, set **Idle cut-off** to **45 seconds**. On Android, it still reads **2 minutes (default)**. On Android, set **Minutes a day** to **20 minutes**. On the Mac, it reads the same once synced.
+- [ ] `once` On the Mac, set **Pause when idle** to **45 seconds**. On Android, it still reads **2 minutes (default)**. On Android, set **Daily** to **20 minutes**. On the Mac, it reads the same once synced.
+
+- [ ] `once` On the Mac, mark tomorrow as a rest day with **Mark rest days**. Once the vault has synced, the dialog on Android lists it. Unmark it on Android. Once synced, the Mac's dialog no longer lists it.
 
 - [ ] `once` On the Mac, read the first half of **MENDING THE NETS**, 20 seconds a page, and close the book. Once the vault has synced, open the book on Android and read the rest of the chapter. The reading data on Android shows **Chapters read** one higher.
 
@@ -249,7 +285,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 ---
 ## Clean up
 
-- [ ] `once` Close the book on every device. Set **Minutes a day** to **No goal** and **Idle cut-off** to **2 minutes (default)** on each device. Delete the copy of the **Library** dashboard. Turn off **Enable reading history**. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` in `!orbis-data/sync`. Remove `historyRemoved` from the book's `.orbis` file.
+- [ ] `once` Close the book on every device. Set **Daily** to **No goal** and **Pause when idle** to **2 minutes (default)** on each device. Delete the copy of the **Library** dashboard. Turn off **Enable reading history**. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` and `orbis-rest-days.*.json` in `!orbis-data/sync`. Remove `historyRemoved` from the book's `.orbis` file.
 
 ---
 ## Done

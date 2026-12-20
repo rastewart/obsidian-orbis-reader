@@ -324,9 +324,10 @@ in its [Open questions](reading-history.md#open-questions).
       phase 13, and each book's line in the daily note, with unit tests and two e2e tests
 - [x] **Reading lists** (2026-12-17). A collection's reading goal with its first day and date, counted from the title
       notes, in the view, the Library widget and the collection's widget, with its notice, unit tests and an e2e test
-- [ ] **Goals and streaks simplified**, before the first release. Reading time a day, a week and a month, one chapters
-      goal and one books goal, daily and weekly streaks apart from goals, hit rates, rest days marked ahead or after,
-      **Count listening time**, the Today mode without a goal and no reminder. The design is in review
+- [x] **Goals and streaks simplified** (2026-12-19), before the first release. Tracking first, then streaks, then
+      goals. Reading time a day, a week and a month, one chapters goal and one books goal, daily and weekly streaks
+      apart from goals, hit rates, rest days marked ahead or after, **Count listening time**, the Today mode without a
+      goal and no reminder, with unit tests and e2e tests
 
 ---
 
