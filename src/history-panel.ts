@@ -260,7 +260,7 @@ function renderChart(
   axis.createSpan({ text: shortDate(dates[0]) });
   axis.createSpan({ text: t('history.today') });
   row(el, t('history.days_read'), String(daysRead));
-  row(el, t('history.time_in_all'), formatDuration(total));
+  row(el, t('history.total_time'), formatDuration(total));
 }
 
 /** An image's name with the rest days among its days counted after it, e.g. `… 2 rest days.` Unchanged with none. */

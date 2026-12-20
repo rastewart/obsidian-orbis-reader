@@ -137,7 +137,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
 
-- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Time in all**. **Recent books** lists **Annotation Workhorse** with its time and today's date. Select it. The book opens.
+- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recent books** lists **Annotation Workhorse** with its time and today's date. Select it. The book opens.
 
 - [ ] `desktop` Drag the **Reading history** tab into the right sidebar. Read for a minute in the book. The view's minutes go up without being opened again. Press Tab to move to the book in **Recent books**. Its focus ring shows.
 
@@ -150,15 +150,15 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `each` **Year in review** shows a year list with this year first. Below it, the calendar has a row for each month. Today's square is shaded, and the days after today are outlines. Hover over today's square, or touch it. Its tooltip shows today's date and time.
 
-- [ ] `each` Below the calendar, **Time in all**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** with its time.
+- [ ] `each` Below the calendar, **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** with its time.
 
 - [ ] `once` If the year list has an earlier year, select it. The calendar has no outlined squares and shows that year's days. Press Tab to move to the year list. Its focus ring shows, and the arrow keys choose a year.
 
 - [ ] `desktop` Open the view in the right sidebar. The calendar fits, with 31 squares a row.
 
-- [ ] `once` With a screen reader on, move to the calendar. It reads *Minutes read each day of* the year, with the days read and the time in all.
+- [ ] `once` With a screen reader on, move to the calendar. It reads *Minutes read each day of* the year, then the days read and the total time, such as *12 days read, 3 h 20 min total.*
 
-- [ ] `once` Milestones can't be reached on demand. When one shows, such as **You’ve read for 10 hours in all.**, check it shows on one device only.
+- [ ] `once` Milestones can't be reached on demand. When one shows, such as **You’ve read for 10 hours.**, check it shows on one device only.
 
 ---
 ## The daily note

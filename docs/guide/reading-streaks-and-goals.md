@@ -220,7 +220,7 @@ A goal that was met another way, such as by reading on another device or by lowe
 
 ### Milestones
 
-A notice also shows once when your reading reaches a milestone, such as **You’ve read for 100 hours in all.**
+A notice also shows once when your reading reaches a milestone, such as **You’ve read for 100 hours.**
 
 | Milestone | When |
 |---|---|
@@ -271,7 +271,7 @@ It opens in a tab. You can move the tab to a sidebar.
 | **Today** | **Read today**, then your **Reading** and **Listening** today. **Read today** counts listening only while **Count listening time** is on |
 | **Streaks** | **Daily streak** and **Weekly streak**, each with the longest. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
 | **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
-| **Last 30 days** | A bar for each day, with reading and listening apart and a line at the daily goal if one is set. A rest day's bar stands on a faint column. Below it, **Days read** and **Time in all** |
+| **Last 30 days** | A bar for each day, with reading and listening apart and a line at the daily goal if one is set. A rest day's bar stands on a faint column. Below it, **Days read** and **Total time** |
 | **Recent books** | Up to 10 books, the most recently read first, each with its time and the date you last read it. A book with a finish-by date shows it too. Select a book to open it |
 | **Finished this year** | The books that you marked as finished this year, the latest first, each with its date. Select a book to open it |
 | **Reading lists** | With the Library on, each reading list with the books read and the date. See [Reading lists](#reading-lists) |
@@ -296,7 +296,7 @@ The year calendar has a row for each month and a square for each day. The more y
 
 A rest day's square has a ring. Up to today, that is any rest day. After today, it is the days that you marked. To mark or unmark a day, select its square. The **Mark rest days** dialog opens at that date.
 
-Below the calendar are the year's **Time in all**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read**. Then come the **Best week** and the **Most-read book**, each with its time.
+Below the calendar are the year's **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read**. Then come the **Best week** and the **Most-read book**, each with its time.
 
 ---
 
@@ -433,7 +433,7 @@ While Reading streaks and goals is on, a book's reading data shows two rows at t
 | Part | What it shows |
 |---|---|
 | **This book** | Your **Reading** and **Listening** in this book, the **Words read** and, once a chapter counts, the **Chapters read** |
-| **Devices** | Your time in this book on each device, in all and in the last 30 days. Shown when more than one device has read the book |
+| **Devices** | Your total time in this book on each device, and your time in the last 30 days. Shown when more than one device has read the book |
 | **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions, each with its time, length, device, locations and chapters read. Each has **Remove** |
 
 The book is not open here, so the words left are an estimate, from where you last read on any device. The progress indicator in the open book is exact.

@@ -67,7 +67,7 @@ export function renderYear(
   renderCalendar(el, year, review, { days, today: date, restOn }, select);
   const listening =
     review.listenSec > 0 ? t('history_section.listening_note', { time: formatDuration(review.listenSec) }) : undefined;
-  row(el, t('history.time_in_all'), formatDuration(review.sec), listening);
+  row(el, t('history.total_time'), formatDuration(review.sec), listening);
   row(el, t('history.days_read'), String(review.daysRead));
   row(el, t('history.most_days_row'), periodCount('day', review.longestRun));
   row(el, t('history.books_finished'), String(review.books));

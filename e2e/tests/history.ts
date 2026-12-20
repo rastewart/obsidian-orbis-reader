@@ -1925,7 +1925,7 @@ export const historyTests: E2eTest[] = [
         await dismissDialogs(page);
         expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
         expect(await page.run(windowFocused), NO_FOCUS);
-        expect(await page.run(noticeShown, 'read for 10 hours in all', 60_000), 'no notice at 10 hours');
+        expect(await page.run(noticeShown, 'read for 10 hours', 60_000), 'no notice at 10 hours');
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, 'Year in review', 5000);
