@@ -139,7 +139,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
 
-- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recent books** lists **Annotation Workhorse** with its time and today's date. Select it. The book opens.
+- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recent books** lists **Annotation Workhorse** in the link color, with no fill behind the row until you hover over it, and its time and today's date. Select it. The book opens in a new tab, and the view stays open.
 
 - [ ] `desktop` Drag the **Reading history** tab into the right sidebar. Read for a minute in the book. The view's minutes go up without being opened again. Press Tab to move to the book in **Recent books**. Its focus ring shows.
 
@@ -152,7 +152,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `each` **Year in review** shows a year list with this year first. Below it, the calendar has a row for each month. Today's square is shaded, and the days after today are outlines. Hover over today's square, or touch it. Its tooltip shows today's date and time.
 
-- [ ] `each` Below the calendar, **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** with its time.
+- [ ] `each` Below the calendar, **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** in the link color, with its time. Select it. The book opens in a new tab.
 
 - [ ] `once` If the year list has an earlier year, select it. The calendar has no outlined squares and shows that year's days. Press Tab to move to the year list. Its focus ring shows, and the arrow keys choose a year.
 

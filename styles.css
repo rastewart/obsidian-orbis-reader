@@ -2383,7 +2383,9 @@ body > .tooltip {
   padding: 0 6px;
 }
 
-.orbis-history-book {
+/* A book in one of the panel's lists, a button the width of the row. The title in the link color says it opens the
+   book. Weighted past Obsidian's `button:not(.clickable-icon)`, whose fill made every row look selected. */
+.orbis-history-books button.orbis-history-book {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -2396,8 +2398,30 @@ body > .tooltip {
   cursor: var(--cursor);
 }
 
-.orbis-history-book:hover {
+.orbis-history-books button.orbis-history-book:hover {
   background: var(--background-modifier-hover);
+}
+
+.orbis-history-book .orbis-history-book-title,
+.orbis-stats-value button.orbis-history-title-link {
+  color: var(--link-color);
+}
+
+.orbis-history-book:hover .orbis-history-book-title,
+.orbis-history-book:focus-visible .orbis-history-book-title,
+.orbis-stats-value button.orbis-history-title-link:hover {
+  color: var(--link-color-hover);
+  text-decoration: underline;
+}
+
+/* A book title as a row's value, Year in review's **Most-read book**: a link, with no button around it. */
+.orbis-stats-value button.orbis-history-title-link {
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  cursor: var(--cursor);
 }
 
 .orbis-history-book-title {

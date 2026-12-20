@@ -558,6 +558,41 @@ async function putNote(path: string, text: string): Promise<void> {
 }
 
 /**
+ * How the reading history view's first book row looks: its background, its title's color and the link color, worked
+ * out the same way. Then selects **Most-read book** and answers whether that book opened in a reader tab.
+ */
+async function bookLinks(bookPath: string): Promise<{ bg: string; title: string; link: string; opened: boolean }> {
+  const panel = [...document.querySelectorAll<HTMLElement>('.orbis-history-panel')].find(
+    (p) => !p.closest('.orbis-data-view')
+  );
+  const row = panel?.querySelector('.orbis-history-book');
+  const title = row?.querySelector('.orbis-history-book-title');
+  const probe = document.createElement('span');
+  probe.style.color = 'var(--link-color)';
+  panel?.appendChild(probe);
+  const link = getComputedStyle(probe).color;
+  probe.remove();
+  const look = {
+    bg: row ? getComputedStyle(row).backgroundColor : 'no book row',
+    title: title ? getComputedStyle(title).color : 'no title',
+    link,
+  };
+  panel?.querySelector<HTMLElement>('.orbis-history-title-link')?.click();
+  const app = (
+    window as unknown as {
+      app: { workspace: { getLeavesOfType(t: string): { view: { file?: { path: string } } }[] } };
+    }
+  ).app;
+  const started = Date.now();
+  let opened = false;
+  while (!opened && Date.now() - started < 10000) {
+    opened = app.workspace.getLeavesOfType('orbis-reader').some((l) => l.view.file?.path === bookPath);
+    if (!opened) await new Promise((r) => setTimeout(r, 250));
+  }
+  return { ...look, opened };
+}
+
+/**
  * Sets a book's finish-by date some days from today through the plugin, without opening the book, or clears it with
  * null. Answers the date.
  */
@@ -1526,6 +1561,11 @@ export const historyTests: E2eTest[] = [
         expect(text.includes('Daily streak2 days longest 7 days'), `no daily streak of 2, longest 7: ${text}`);
         expect(text.includes('Streak2 days longest 7 days'), `no goal streak of 2, longest 7: ${text}`);
         expect(text.includes('Longest daily streak7 days'), `no best of 7 days: ${text}`);
+        // The book rows have no fill until hovered, their titles are in the link color, and Most-read book opens.
+        const look = await page.run(bookLinks, 'fixtures/cafe-and-co.epub');
+        expect(look.bg === 'rgba(0, 0, 0, 0)', `a book row has the background ${look.bg}`);
+        expect(look.title === look.link, `a book title is ${look.title}, not the link color ${look.link}`);
+        expect(look.opened, 'Most-read book did not open the book');
       } finally {
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);

@@ -8,7 +8,7 @@ import { calendarLevel, personalBests, yearReview, yearsRead } from './history-b
 import { dateWithYear, formatDuration, monthName, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { isRestDay } from './history-periods';
-import { periodCount, row, section } from './history-rows';
+import { bookRow, periodCount, row, section } from './history-rows';
 import { t } from './i18n';
 import { formatWordCount } from './reader/stats-math';
 import type { DaySum } from './reading-history';
@@ -40,7 +40,7 @@ export function renderBests(el: HTMLElement, hub: HistoryHub, days: ReadonlyMap<
 
 /**
  * A year in review, with a year to choose, its calendar and what it came to. `select` opens the Mark rest days dialog
- * at a day selected in the calendar.
+ * at a day selected in the calendar, and `open` the most-read book.
  */
 export function renderYear(
   el: HTMLElement,
@@ -48,7 +48,8 @@ export function renderYear(
   days: ReadonlyMap<string, DaySum>,
   date: string,
   choice: YearChoice,
-  select?: (date: string) => void
+  select?: (date: string) => void,
+  open?: (path: string) => void
 ): void {
   const years = yearsRead(days, date);
   const year = years.includes(choice.year) ? choice.year : years[0];
@@ -78,7 +79,7 @@ export function renderYear(
     row(el, t('history.best_week'), formatDuration(review.bestWeek.amount), note);
   }
   const top = hub.mostReadIn(year);
-  if (top) row(el, t('history.most_read'), top.title, formatDuration(top.sec));
+  if (top) bookRow(el, t('history.most_read'), top, formatDuration(top.sec), open);
 }
 
 /** What a calendar square needs to know of its day: the reading, today, and which days are rest days. */

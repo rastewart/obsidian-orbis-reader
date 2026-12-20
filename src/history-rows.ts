@@ -1,5 +1,5 @@
 // The rows the reading history panel and the book's reading data are drawn from: a section's heading, a row with its
-// value and note, and a number of periods as a streak counts them.
+// value and note, a row whose value is a book to open, and a number of periods as a streak counts them.
 
 import type { Period } from './history-periods';
 import { t } from './i18n';
@@ -12,6 +12,27 @@ export function row(el: HTMLElement, label: string, value: string, note?: string
   r.createSpan({ cls: 'orbis-stats-label', text: label });
   const v = r.createSpan({ cls: 'orbis-stats-value', text: value });
   if (note) v.createEl('small', { text: ` ${note}` });
+}
+
+/**
+ * A row whose value is a book's title, in the link color, that opens the book: `Most-read book`. Without `open`, a
+ * plain row.
+ */
+export function bookRow(
+  el: HTMLElement,
+  label: string,
+  book: { path: string; title: string },
+  note: string,
+  open?: (path: string) => void
+): void {
+  if (!open) return row(el, label, book.title, note);
+  const r = el.createDiv({ cls: 'orbis-stats-row' });
+  r.createSpan({ cls: 'orbis-stats-label', text: label });
+  const v = r.createSpan({ cls: 'orbis-stats-value' });
+  const link = v.createEl('button', { cls: 'orbis-history-title-link', text: book.title });
+  link.dataset.orbisFocus = `book-row:${label}`;
+  link.addEventListener('click', () => open(book.path));
+  v.createEl('small', { text: ` ${note}` });
 }
 
 /** A number of periods, as a streak counts them: `1 day`, `3 weeks`. */

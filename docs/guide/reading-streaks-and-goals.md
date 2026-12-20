@@ -279,6 +279,8 @@ It opens in a tab. You can move the tab to a sidebar.
 | **Personal bests** | **Longest daily streak** and **Longest weekly streak**, your **Best day**, **Best week** and **Best month** in time, the **Most chapters in a day** and the **Most books in a year**, each with when it was. A tie keeps the earlier best |
 | **Year in review** | A year to choose, this year first. Below it, the year calendar and the year's totals. See [Year in review](#year-in-review) |
 
+Book titles are in the link color. Selecting a book opens it in a new tab, or goes to its tab if it is open already.
+
 The view updates as you read and when reading from another device syncs.
 
 Before you have read anything, the view shows only your reading goals, finish-by dates and reading lists. Each goal starts at 0.
@@ -299,7 +301,7 @@ The year calendar has a row for each month and a square for each day. The more y
 
 A rest day's square has a ring. Up to today, that is any rest day. After today, it is the days that you marked. To mark or unmark a day, select its square. The **Mark rest days** dialog opens at that date.
 
-Below the calendar are the year's **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read**. Then come the **Best week** and the **Most-read book**, each with its time.
+Below the calendar are the year's **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read**. Then come the **Best week** and the **Most-read book**, each with its time. Select the most-read book to open it.
 
 ---
 

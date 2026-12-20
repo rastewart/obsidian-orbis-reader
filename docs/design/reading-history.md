@@ -899,7 +899,11 @@ Reading is not a chore, and a goal missed is not a failure.
      be a good target. The click on the squares carries `lint:keyboard`'s opt-out comment with that reason. The last
      30 days aren't selectable.
    - A year in review for any year, with its time, days read, books finished, chapters, words, the longest streak,
-     the best week and the most-read book.
+     the best week and the most-read book, which opens it.
+   - **Every book title opens its book**, in a new tab since the view isn't one to navigate away from, or at its tab
+     if it's open. The titles are in the link color, Obsidian's sign of something that opens, and a book row has no
+     fill until hovered. Changed 2026-12-20: the rows had Obsidian's button fill, which read as selected, and their
+     titles were plain text, so nothing showed they could be selected.
 4. **The Library widget**, for people who use both. A widget kind, **Reading history**, showing the same panel as the
    history view. It's offered only while both switches are on, and draws nothing while reading history is off, so a
    dashboard keeps it through the switch going off and on. It draws from no collection, and follows the totals as

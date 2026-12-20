@@ -124,7 +124,7 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
   renderFinished(el, host, date);
   renderLists(el, host, date);
   renderBests(el, host.hub, days, date);
-  renderYear(el, host.hub, days, date, choice, host.markRestDays);
+  renderYear(el, host.hub, days, date, choice, host.markRestDays, (path) => host.openBook(path));
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
