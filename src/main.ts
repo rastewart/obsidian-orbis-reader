@@ -2005,7 +2005,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.startSync();
 
     // Reading history's totals, view and command, before any book opens and starts counting, and before the settings
-    // tab, whose Reading history page asks the hub which day starts the week.
+    // tab, whose Reading streaks and goals page asks the hub which day starts the week.
     this.history = registerHistory(
       this,
       (date) => this.readerViews().reduce((n, v) => n + v.historyPendingSec(date), 0),

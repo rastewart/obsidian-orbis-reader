@@ -417,10 +417,10 @@ const en = {
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
   'settings_pages.recall_desc': 'Choose the words, phrases and passages you want to remember and review them as cards.',
-  'settings_pages.history': 'Reading history',
+  'settings_pages.history': 'Reading streaks and goals',
   'settings_pages.history_desc': 'Track your reading and set goals.',
-  // The Reading history page. The switch is first, and the Setup task's answer. Off by default.
-  'history_page.enabled': 'Enable reading history',
+  // The Reading streaks and goals page. The switch is first, and the Setup task's answer. Off by default.
+  'history_page.enabled': 'Enable reading streaks and goals',
   'history_page.enabled_desc': 'Track your reading and set goals. Turning it off keeps your history.',
   'history_page.tracking_heading': 'Tracking options',
   'history_page.count_listening': 'Count listening time',
@@ -485,7 +485,9 @@ const en = {
   'history_page.daily_note': 'Add reading time to the daily note',
   'history_page.daily_note_desc': 'Adds how long you read or listened to each book.',
   'history_page.goal_notices': 'Notices for goals and milestones',
-  // The reading history view and its panel. See src/history-panel.ts.
+  // The reading history view and its panel. See src/history-panel.ts. The capability is named for what it is for,
+  // Reading streaks and goals, but the view, a book's reading data section and the Library widget all show what you
+  // read, so they keep this name.
   'history.view_title': 'Reading history',
   'history.goal_met_day': 'Daily reading goal met. {{n}} minutes today.',
   'history.goal_met_week': 'Weekly reading goal met. {{time}} this week.',
@@ -852,8 +854,8 @@ const en = {
   'setup.recall_name': 'Recall list',
   'setup.recall_desc':
     'Enable the recall list to choose the words, phrases and passages you want to remember and review them as cards.',
-  'setup.history_name': 'Reading history',
-  'setup.history_desc': 'Enable reading history to track your reading and set goals.',
+  'setup.history_name': 'Reading streaks and goals',
+  'setup.history_desc': 'Enable reading streaks and goals to track your reading and stay motivated.',
   'setup.records_name': 'Reading records',
   // "using", not "in": a base is a VIEW OVER notes, not a place notes live, and "browse them in Obsidian bases"
   // quietly misdescribes what a base is.
@@ -2473,7 +2475,7 @@ const en = {
   'library_page.widget_hint_summary':
     'Counts the collection by its grouping — one row per value, tapped to see what is in it. Set the grouping on the collection.',
   'library_page.widget_hint_history':
-    'Today against your daily goal, your streak, the last 30 days and the books you read recently. Shown while reading history is on.',
+    'Today against your daily goal, your streak, the last 30 days and the books you read recently. Shown while Reading streaks and goals is on.',
   'library_page.widget_history_nothing_here':
     'Reading history shows the same panel wherever it is, so there is nothing to set here.',
   'library_page.widget_collection_desc': 'Which titles this widget draws from.',
@@ -4363,9 +4365,9 @@ const en = {
   'book_data_readme.row_recall_device': 'Per-device changes to the recall list, combined into the .recall.json file',
   'book_data_readme.row_recall_index':
     'Per-device record of where recall list entries appear in the book (rebuilt automatically if deleted)',
-  // Each device's own, and only once reading history is on.
+  // Each device's own, and only once Reading streaks and goals is on.
   'book_data_readme.row_history':
-    'Per-device reading history, with the time spent and the locations read each day — only when you use reading history',
+    'Per-device reading history, with the time spent and the locations read each day — only when you use Reading streaks and goals',
   // The folder the recorded-voice feature fills. Says when it appears, because most folders will not have one.
   'book_data_readme.row_audio': 'Recorded audio, one folder per book — only when you record a book for listening',
   // Says the rule and the reason in one line, because the reason is the only thing that makes a name like

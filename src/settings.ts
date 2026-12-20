@@ -1256,7 +1256,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   lookupWebDestinations: BUILTIN_LOOKUP_DESTINATIONS.map((d) => ({ ...d })),
   recallEnabled: false, // turned on in Setup or on the Recall list page
   recallCards: [], // every kind on
-  historyEnabled: false, // turned on in Setup or on the Reading history page
+  historyEnabled: false, // turned on in Setup or on the Reading streaks and goals page
   historyGoals: [], // none
   historyGoalNotices: true,
   historyWeekStart: 'locale',

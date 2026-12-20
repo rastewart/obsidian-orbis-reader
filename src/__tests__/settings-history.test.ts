@@ -25,7 +25,7 @@ const control = (key: string) =>
     .flatMap((i) => i.items ?? [])
     .find((i) => i.control?.key === key)?.control;
 
-describe('the Reading history settings page', () => {
+describe('the Reading streaks and goals settings page', () => {
   it('starts with the switch, and shows the rest only while it is on', () => {
     expect(items(false)[0]?.control).toEqual({ type: 'toggle', key: 'historyEnabled' });
     expect(

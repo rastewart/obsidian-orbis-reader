@@ -175,7 +175,7 @@ function windowFocused(): boolean {
 
 const NO_FOCUS = 'the window does not have focus, so no reading counts';
 
-/** Opens Orbis's Reading history settings page, by its row on Orbis's tab. False if there was no row. */
+/** Opens Orbis's Reading streaks and goals settings page, by its row on Orbis's tab. False if there was no row. */
 async function openHistorySettings(): Promise<boolean> {
   const app = (
     window as unknown as {
@@ -187,7 +187,7 @@ async function openHistorySettings(): Promise<boolean> {
   await new Promise((r) => setTimeout(r, 500));
   const doc = app.setting.activeTab?.containerEl?.ownerDocument;
   const row = [...(doc?.querySelectorAll<HTMLElement>('.setting-item') ?? [])].find(
-    (el) => el.querySelector('.setting-item-name')?.textContent === 'Reading history'
+    (el) => el.querySelector('.setting-item-name')?.textContent === 'Reading streaks and goals'
   );
   if (!row) return false;
   row.click();
@@ -1176,7 +1176,7 @@ export const historyTests: E2eTest[] = [
       await page.run(resetHistoryGoals);
       await page.run(setHistoryEnabled, true);
       try {
-        expect(await page.run(openHistorySettings), 'there is no Reading history row on the settings tab');
+        expect(await page.run(openHistorySettings), 'there is no Reading streaks and goals row on the settings tab');
         const before = await page.run(rowDesc, 'Daily streak rest days');
         expect(before === 'No rest days', `the row started with "${before}"`);
         expect(await page.run(openRestDays), 'Choose opened no rest days dialog');
@@ -1301,7 +1301,7 @@ export const historyTests: E2eTest[] = [
       await page.run(resetHistoryGoals);
       await page.run(setHistoryEnabled, true);
       try {
-        expect(await page.run(openHistorySettings), 'there is no Reading history row on the settings tab');
+        expect(await page.run(openHistorySettings), 'there is no Reading streaks and goals row on the settings tab');
         expect((await page.run(chooseInList, 'Finished books, how often', 'year')) === 'year', 'no a year for books');
         expect((await page.run(chooseInList, 'Finished books, how many', '12')) === '12', 'no 12 books');
         let entry = await page.run(goalEntryToday);
@@ -1353,7 +1353,7 @@ export const historyTests: E2eTest[] = [
     async run({ page }) {
       await page.run(setHistoryEnabled, true);
       try {
-        expect(await page.run(openHistorySettings), 'there is no Reading history row on the settings tab');
+        expect(await page.run(openHistorySettings), 'there is no Reading streaks and goals row on the settings tab');
         // Each group opens with its sentence, drawn as a row of its own.
         const rows = await page.run(settingsRowsShown);
         for (const lead of ['Track the days and weeks when you read', 'Set reading targets to stay motivated']) {

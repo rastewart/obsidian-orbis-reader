@@ -2544,7 +2544,7 @@ export class OrbisSettings extends PluginSettingTab {
       case 'recall':
         void this.setControlValue('recallEnabled', true).then(done);
         return;
-      // The same: the switch goes on, as on the Reading history page.
+      // The same: the switch goes on, as on the Reading streaks and goals page.
       case 'history':
         void this.setControlValue('historyEnabled', true).then(done);
         return;

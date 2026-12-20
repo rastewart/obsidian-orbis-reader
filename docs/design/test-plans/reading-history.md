@@ -1,8 +1,8 @@
-# Test plan — Reading history
+# Test plan — Reading streaks and goals
 
 ← [Design Docs](../README.md)
 
-Reading history. It covers the switch and its settings page, what counts as reading, the streaks with their rest days, the reading goals with the **Today** mode and their notices, the reading history view, a finish-by date with the **Finish by** mode, reading lists, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading History](../../guide/reading-history.md), and the design is [Reading history](../reading-history.md).
+Reading streaks and goals. It covers the switch and its settings page, what counts as reading, the streaks with their rest days, the reading goals with the **Today** mode and their notices, the reading history view, a finish-by date with the **Finish by** mode, reading lists, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading Streaks and Goals](../../guide/reading-streaks-and-goals.md), and the design is [Reading history](../reading-history.md).
 
 **Not here.** The progress indicator's other modes are on [Reading a book](reading-a-book.md). Read-aloud itself is on [Listening](listening.md), dashboards and widgets in general are on [Library dashboards](library-dashboards.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
 
@@ -28,13 +28,13 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Close every book. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` in `!orbis-data/sync`. Open `fixtures/!orbis-data/annotation-workhorse.epub.orbis` as text and check that it has no `finishBy`, `finishAt`, `finishReached` or `historyRemoved`.
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, only **Enable reading history** shows, off. **Reading behavior → Reading progress indicator** has no **⏱ Today** or **🏁 Finish by** row.
+- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, only **Enable reading streaks and goals** shows, off. **Reading behavior → Reading progress indicator** has no **⏱ Today** or **🏁 Finish by** row.
 
 - [ ] `desktop` Open `annotation-workhorse.epub`. Select the progress indicator until it is blank, then once more. No mode starts with ⏱ or 🏁. The command palette offers neither **Open reading history** nor **Set a finish-by date for this book**. Close the book.
 
-- [ ] `once` Open **Setup**. **Reading history** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one.
+- [ ] `once` Open **Setup**. **Reading streaks and goals** shows **Enable**. Select it. It reads **Ready**, and the count goes up by one.
 
-- [ ] `once` The **Reading history** page now shows **Streaks**, **Reading goals** and **Tracking options**, in that order. **Streaks** and **Reading goals** each open with a sentence that says what they're for.
+- [ ] `once` The **Reading streaks and goals** page now shows **Streaks**, **Reading goals** and **Tracking options**, in that order. **Streaks** and **Reading goals** each open with a sentence that says what they're for.
 
 - [ ] `once` **Streaks** has **Daily streak rest days** reading **No rest days**, **Weekly streak minimum active days** on **5 days a week** and **Mark rest days**.
 
@@ -94,7 +94,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## The daily goal and Today
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Daily** to a goal a few minutes above today's total in the reading history view, such as **10 minutes** or **15 minutes**.
+- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, set **Daily** to a goal a few minutes above today's total in the reading history view, such as **10 minutes** or **15 minutes**.
 
 - [ ] `each` Open the book. Select the progress indicator until it starts with ⏱. It reads `⏱ N of G min today`, with N today's minutes on every device and G the goal. With a screen reader, it is read as *N of G minutes read today*.
 
@@ -109,7 +109,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Weekly and monthly goals
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Weekly** offers **30 minutes** to **14 hours**, with **1 h 30 min** among them. **Monthly** offers **2 hours** to **50 hours**.
+- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Weekly** offers **30 minutes** to **14 hours**, with **1 h 30 min** among them. **Monthly** offers **2 hours** to **50 hours**.
 
 - [ ] `once` Set **Daily** to **No goal** and **Weekly** to a goal a little above this week's total. In the book, the ⏱ mode reads `⏱ T of G this week`, with hours as `1 h 40` and minutes as `40 min`. Read until it is met. The Notice **Weekly reading goal met.** shows with the week's time, and the mode ends with ✓.
 
@@ -120,7 +120,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Chapters read
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it to **1 chapter** and **a day**.
+- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it to **1 chapter** and **a day**.
 
 - [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Read each page for 20 seconds and turn it, to the start of **A LETTER ARRIVES**. The Notice **Daily chapters goal met. 1 read today.** shows.
 
@@ -163,7 +163,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## The daily note
 
-- [ ] `once` If today's daily note exists, rename it, such as to `Today old`. In **Settings → Orbis Reader → Reading history**, turn on **Add reading time to the daily note**. Open the book, read for a minute and close it. No daily note is created.
+- [ ] `once` If today's daily note exists, rename it, such as to `Today old`. In **Settings → Orbis Reader → Reading streaks and goals**, turn on **Add reading time to the daily note**. Open the book, read for a minute and close it. No daily note is created.
 
 - [ ] `once` Run **Open today's daily note**. Open the book, read for a minute and close it. Today's daily note has `## Reading` at the end, with `- Read N min in` and a link to the book. Select the link. The book opens.
 
@@ -195,7 +195,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Finished books
 
-- [ ] `once` In **Settings → Orbis Reader → Reading history**, set **Finished books** to **1 book** and **a week**. Its period list offers **a week**, **a month** and **a year**.
+- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, set **Finished books** to **1 book** and **a week**. Its period list offers **a week**, **a month** and **a year**.
 
 - [ ] `desktop` Close the book and open it again. Go to the last page from the Navigator, read it for 30 seconds and turn back a page. The Notice **You reached the end.** shows with **Mark as finished**. Select it. The Notices **Marked as finished today.** and **Weekly books goal met.** show.
 
@@ -261,11 +261,11 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Turning it off
 
-- [ ] `once` Turn off **Enable reading history**. The **Reading history** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Reading history** section.
+- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Reading history** section.
 
-- [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers no reading history command. Read for a minute. The history file does not change.
+- [ ] `desktop` In the book, no mode starts with ⏱ or 🏁. The palette offers none of its commands. Read for a minute. The history file does not change.
 
-- [ ] `once` Turn reading history on again. The widget and the section are back. Run **Open reading history**. The history is all there.
+- [ ] `once` Turn **Enable reading streaks and goals** on again. The widget and the section are back. Run **Open reading history**. The history is all there.
 
 ---
 ## On a second device
@@ -285,7 +285,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 ---
 ## Clean up
 
-- [ ] `once` Close the book on every device. Set **Daily** to **No goal** and **Pause when idle** to **2 minutes (default)** on each device. Delete the copy of the **Library** dashboard. Turn off **Enable reading history**. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` and `orbis-rest-days.*.json` in `!orbis-data/sync`. Remove `historyRemoved` from the book's `.orbis` file.
+- [ ] `once` Close the book on every device. Set **Daily** to **No goal** and **Pause when idle** to **2 minutes (default)** on each device. Delete the copy of the **Library** dashboard. Turn off **Enable reading streaks and goals**. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` and `orbis-rest-days.*.json` in `!orbis-data/sync`. Remove `historyRemoved` from the book's `.orbis` file.
 
 ---
 ## Done

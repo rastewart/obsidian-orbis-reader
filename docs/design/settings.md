@@ -113,8 +113,8 @@ Recall list
    ── Card types ──          definition · fill in the blank · word from definition · multiple choice
                              passage recall · hidden words   (one stays on in each group)
 
-Reading history
-   enable reading history
+Reading streaks and goals
+   enable reading streaks and goals
    ── Goals ──               minutes a day · notice when a goal is met
    ── On this device ──      idle cut-off
 
@@ -160,9 +160,10 @@ settings (the card types, and later the review schedule and saved sets) would ha
 dictionary with reviewing. **Show recall entries** is on Reading behavior instead, beside the other things the page
 shows while you read, and stays on each device.
 
-**Reading history is a page of its own, after Recall list**, added 2026-12-15. It holds the switch, the goals and the
-idle cut-off. The cut-off is kept on each device, since how long a screen takes depends on how much it holds, so its
-group is headed **On this device**. See [Reading history](reading-history.md#the-idle-cut-off).
+**Reading streaks and goals is a page of its own, after Recall list**, added 2026-12-15 as Reading history and renamed
+2026-12-20. It holds the switch, the goals and the idle cut-off. The cut-off is kept on each device, since how long a
+screen takes depends on how much it holds, so its group is headed **On this device**. See
+[Reading history](reading-history.md#the-idle-cut-off).
 
 **The progress indicator's Today and Finish by modes have their rows after the six**, added 2026-12-15 and
 2026-12-16, shown only while reading history is on. Neither is ever the last mode left on, so neither locks, and a
@@ -489,7 +490,7 @@ Ordered by what a new reader needs in order to read a book, not by feature age.
 | Look-up | Dictionary download | Live: is it on disk — per device |
 | Library dashboards | Opens `LibrarySetupModal` | Stored: `librarySetupDone` — declining is a real answer |
 | Recall list | Turns `recallEnabled` on — nothing to ask first | Stored: `recallEnabled` itself, synced |
-| Reading history | Turns `historyEnabled` on — nothing to ask first | Stored: `historyEnabled` itself, synced |
+| Reading streaks and goals | Turns `historyEnabled` on — nothing to ask first | Stored: `historyEnabled` itself, synced |
 | Reading records | Opens `RecordsDestinationModal` | Stored: `recordsSetupDone` |
 | Listening | Pick a voice; Piper downloads on first use | Live, per device |
 | Save as PDF | Font download | Live, per device |

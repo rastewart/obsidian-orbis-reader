@@ -328,6 +328,8 @@ in its [Open questions](reading-history.md#open-questions).
       goals. Reading time a day, a week and a month, one chapters goal and one books goal, daily and weekly streaks
       apart from goals, hit rates, rest days marked ahead or after, **Count listening time**, the Today mode without a
       goal and no reminder, with unit tests and e2e tests
+- [x] **Named Reading streaks and goals** (2026-12-20). The Setup item, the settings page, its switch and the guide's
+      page and its file name. The view, its command, the Library widget and a book's reading data section keep Reading history
 
 ---
 

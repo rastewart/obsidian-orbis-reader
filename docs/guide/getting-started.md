@@ -122,7 +122,7 @@ The Setup page has one task for each optional feature:
 - **Look-up**: offline dictionaries
 - **Library dashboards**
 - **Recall list**: words and passages to review as cards
-- **Reading history**: your reading and listening, with goals
+- **Reading streaks and goals**: your reading and listening tracked each day
 - **Reading records**
 - **Listening**: a voice
 - **Expanded PDF character set**: the fonts for Save as PDF

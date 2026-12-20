@@ -24,8 +24,8 @@ The progress indicator shows one of these modes. When you select it, it moves to
 | **📑 Chapter position** | The page number in the current chapter and the chapter's pages, or the location in the chapter and the chapter's locations |
 | **📖 Book time remaining** | The estimated time to finish the book |
 | **📑 Chapter time remaining** | The estimated time to finish the current chapter |
-| **⏱ Today** | Your minutes today, such as `⏱ 12 min today`, or against the daily goal, such as `⏱ 12 of 30 min today`. In the cycle while reading history is on. See [Today in the progress indicator](reading-history.md#today-in-the-progress-indicator) |
-| **🏁 Finish by** | The minutes a day to finish the book by its finish-by date, such as `🏁 18 min a day to Jan 31`. In the cycle while reading history is on and the book has a finish-by date. See [Finish by in the progress indicator](reading-history.md#finish-by-in-the-progress-indicator) |
+| **⏱ Today** | Your minutes today, such as `⏱ 12 min today`, or against the daily goal, such as `⏱ 12 of 30 min today`. In the cycle while Reading streaks and goals is on. See [Today in the progress indicator](reading-streaks-and-goals.md#today-in-the-progress-indicator) |
+| **🏁 Finish by** | The minutes a day to finish the book by its finish-by date, such as `🏁 18 min a day to Jan 31`. In the cycle while Reading streaks and goals is on and the book has a finish-by date. See [Finish by in the progress indicator](reading-streaks-and-goals.md#finish-by-in-the-progress-indicator) |
 | Blank stop | Nothing. The progress indicator is hidden until you select it again |
 
 Until Orbis Reader has your reading speed for the book, a time-remaining mode shows an em dash (—). See [Reading speed](#reading-speed-wpm).
@@ -206,7 +206,7 @@ These settings are in **Settings → Orbis Reader → Reading behavior**, under 
 | **Show page breaks in the text** | Under **Page numbers**. Shows a small, muted page number where each page of the printed edition begins. Off by default. See [Show page breaks in the text](#show-page-breaks-in-the-text) |
 | **Show reading progress indicator** | Shows the progress indicator in the toolbar. When it is disabled, the mode switches are hidden. Enabled by default |
 | **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book position**, **📑 Chapter position**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
-| **⏱ Today**, **🏁 Finish by** | Adds each reading history mode to the cycle. **🏁 Finish by** shows only while the book has a finish-by date. Enabled by default. Shown only while reading history is turned on. See [Reading History](reading-history.md) |
+| **⏱ Today**, **🏁 Finish by** | Adds each mode to the cycle. **🏁 Finish by** shows only while the book has a finish-by date. Enabled by default. Shown only while Reading streaks and goals is turned on. See [Reading Streaks and Goals](reading-streaks-and-goals.md) |
 
 ---
 

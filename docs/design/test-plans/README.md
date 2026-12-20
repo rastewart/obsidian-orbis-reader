@@ -35,7 +35,7 @@ The desktop steps are run on a Mac. Testing was also performed on a Windows PC. 
 | [Marks and notes](marks-and-notes.md) | Marking passages, notes, bookmarks, the Annotations tab, the Marks manager and presets |
 | [Look-up](look-up.md) | The Look-up dialog, its dictionaries, the vault, web destinations |
 | [Recall list](recall-list.md) | Adding entries, the Recall list tab, the entry view and editor, entries shown in the book, a review, saved sets, the Recall list settings, a second device |
-| [Reading history](reading-history.md) | The switch, what counts, the daily goal and Today, the reading history view, a finish-by date, removing a session, the Library widget, a second device |
+| [Reading streaks and goals](reading-history.md) | The switch, what counts, the daily goal and Today, the reading history view, a finish-by date, removing a session, the Library widget, a second device |
 | [Listening](listening.md) | Voices, the listening bar and full-screen player, recordings, mixes, the pronunciation glossary, Pocket mode |
 | [Annotation exports](annotation-exports.md) | Generate notes, notes styles, Save annotations as PDF |
 | [Conversions](conversions.md) | Save as Markdown and Save as PDF of the book itself |

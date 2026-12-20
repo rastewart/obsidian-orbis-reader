@@ -1,4 +1,4 @@
-# Reading History
+# Reading Streaks and Goals
 
 ← [User Guide](README.md)
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-Reading history tracks how long you read and listen each day, in every book and on every device. It also tracks the books that you finish. From that tracking it shows your streaks, and you can set goals on it.
+Reading streaks and goals tracks how long you read and listen each day, in every book and on every device. It also tracks the books that you finish. From that tracking it shows your streaks, and you can set goals.
 
 - **Tracking.** Your time reading and listening, the pages and chapters that you read and the books that you finish. See [What counts as reading](#what-counts-as-reading).
 - **Streaks.** The days in a row that you read and the weeks in a row that you read on enough days. They need no goal, and rest days keep them going. See [Streaks](#streaks).
@@ -14,30 +14,30 @@ Reading history tracks how long you read and listen each day, in every book and 
 - **Finish by a date**, for one book, with the minutes a day that it needs. See [Finish a book by a date](#finish-a-book-by-a-date).
 - **Reading lists**, with the Library on. A reading list is the books in a collection, with the date by which you want to read them. See [Reading lists](#reading-lists).
 
-You can see your history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading history does not need the Library.
+You can see your reading history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading streaks and goals does not need the Library.
 
 Your history is stored in files in your vault, like the rest of your reading data. Nothing is sent anywhere. See [Where your history is stored](#where-your-history-is-stored).
 
 ---
 
-## Turn on reading history
+## Turn on reading streaks and goals
 
-Reading history is off until you turn it on. To turn it on, do one of these:
+Reading streaks and goals is off until you turn it on. To turn it on, do one of these:
 
-- In **Settings → Orbis Reader → Setup**, select **Enable** on **Reading history**.
-- In **Settings → Orbis Reader → Reading history**, turn on **Enable reading history**.
+- In **Settings → Orbis Reader → Setup**, select **Enable** on **Reading streaks and goals**.
+- In **Settings → Orbis Reader → Reading streaks and goals**, turn on **Enable reading streaks and goals**.
 
 The setting is shared with your other devices.
 
 History starts when you turn it on. Reading from before then is not counted.
 
-While it is off, nothing is recorded and nothing of reading history shows:
+While it is off, nothing is recorded and none of it shows:
 
 - The progress indicator has no **Today** or **Finish by** mode.
-- The reading history commands are not offered.
+- Its commands are not offered.
 - The reading data has no **Reading history** section.
 - A Library dashboard does not show its **Reading history** widget.
-- Settings shows only the switch on the **Reading history** page.
+- Settings shows only the switch on the **Reading streaks and goals** page.
 
 Turning it off does not delete your history. When you turn it on again, it is all there.
 
@@ -58,7 +58,7 @@ While read-aloud is playing, the time counts as listening, whether or not there 
 
 ### Listening
 
-Your history always shows reading and listening apart. **Count listening time** sets whether listening also counts toward your streaks and your reading time goals. It is off by default, and it is under **Tracking options** in **Settings → Orbis Reader → Reading history**.
+Your history always shows reading and listening apart. **Count listening time** sets whether listening also counts toward your streaks and your reading time goals. It is off by default, and it is under **Tracking options** in **Settings → Orbis Reader → Reading streaks and goals**.
 
 - **With it off**, only reading counts toward the reading time goals, the **Today** mode and a day read. So a day on which you only listened does not keep a streak going.
 - **With it on**, reading and listening count together.
@@ -104,7 +104,7 @@ The daily streak is the days in a row that are days read. See [Days](#days).
 
 ### The weekly streak
 
-The weekly streak is the weeks in a row in which you read on enough days. **Weekly streak minimum active days**, under **Streaks** in **Settings → Orbis Reader → Reading history**, sets how many. You can select 1 to 7 days a week. The default is 5. To turn the weekly streak off, select **No weekly streak**.
+The weekly streak is the weeks in a row in which you read on enough days. **Weekly streak minimum active days**, under **Streaks** in **Settings → Orbis Reader → Reading streaks and goals**, sets how many. You can select 1 to 7 days a week. The default is 5. To turn the weekly streak off, select **No weekly streak**.
 
 - **A marked rest day counts as a day read** toward the number. So a week with a sick day needs one day fewer. A marked day that you read counts once.
 - **Daily streak rest days do not count toward it.** If you never read at weekends and select 5 days a week, the 5 days are the weekdays.
@@ -128,7 +128,7 @@ Rest days never change a weekly, monthly or yearly goal. A 5-hour weekly goal st
 
 ### Choose your usual rest days
 
-1. Go to **Settings → Orbis Reader → Reading history**.
+1. Go to **Settings → Orbis Reader → Reading streaks and goals**.
 2. Under **Streaks**, select **Choose** on **Daily streak rest days**.
 3. Check the days that you usually don't read.
 4. Select **Save**.
@@ -152,7 +152,7 @@ You can also open the dialog in these ways:
 
 - In the reading history view, select **Mark rest days** under **Streaks**.
 - In the view's year calendar, select a day. The dialog opens at that date.
-- In **Settings → Orbis Reader → Reading history**, select **Choose** on **Mark rest days**.
+- In **Settings → Orbis Reader → Reading streaks and goals**, select **Choose** on **Mark rest days**.
 
 Some things to know:
 
@@ -167,7 +167,7 @@ Some things to know:
 
 ### Set a goal
 
-Go to **Settings → Orbis Reader → Reading history**. Under **Reading goals**, select a value for each goal that you want. **No goal** is the default for each.
+Go to **Settings → Orbis Reader → Reading streaks and goals**. Under **Reading goals**, select a value for each goal that you want. **No goal** is the default for each.
 
 | Goal | Choices | What it counts |
 |---|---|---|
@@ -230,13 +230,13 @@ A notice also shows once when your reading reaches a milestone, such as **You’
 
 Like a goal's notice, a milestone's notice shows on the device whose reading reached it.
 
-To stop the notices, turn off **Notices for goals and milestones** in **Settings → Orbis Reader → Reading history**. It also stops the notices for a finish-by date and a reading list. The progress indicator still shows ✓ when you meet a goal.
+To stop the notices, turn off **Notices for goals and milestones** in **Settings → Orbis Reader → Reading streaks and goals**. It also stops the notices for a finish-by date and a reading list. The progress indicator still shows ✓ when you meet a goal.
 
 ---
 
 ## Today in the progress indicator
 
-The **Today** mode shows your minutes today. With a daily goal, it shows them against the goal. With only a weekly goal, it shows the week. It is in the progress indicator's cycle while reading history is on.
+The **Today** mode shows your minutes today. With a daily goal, it shows them against the goal. With only a weekly goal, it shows the week. It is in the progress indicator's cycle while Reading streaks and goals is on.
 
 | Example | What it means |
 |---|---|
@@ -316,7 +316,7 @@ The finish-by date is stored with the book, so it is shared with your other devi
 
 ### Finish by in the progress indicator
 
-The **Finish by** mode is in the progress indicator's cycle while reading history is on and the book has a finish-by date.
+The **Finish by** mode is in the progress indicator's cycle while Reading streaks and goals is on and the book has a finish-by date.
 
 | Example | What it means |
 |---|---|
@@ -347,7 +347,7 @@ When you set a new date or a new end point, the goal starts again. If the date p
 
 ## Finished books
 
-Reading history records the dates that you finish each book. These count toward the **Finished books** goal and show under **Finished this year** in the reading history view.
+Orbis Reader records the dates that you finish each book. These count toward the **Finished books** goal and show under **Finished this year** in the reading history view.
 
 Reaching the last page does not mark a book finished, because most books end with back matter that you may not read. Mark it yourself in one of these ways:
 
@@ -393,7 +393,7 @@ With the Library on, a collection can be a reading list, a set of books to read 
 5. Optional: In **Count books read from**, enter the first day. If you leave it empty, it's the day you save.
 6. Select **Save**.
 
-The **Reading goal** tab shows while reading history is on. To remove the goal, select **Clear** on the tab, then **Save**.
+The **Reading goal** tab shows while Reading streaks and goals is on. To remove the goal, select **Clear** on the tab, then **Save**.
 
 ### What counts
 
@@ -413,7 +413,7 @@ Marking a book as finished sets **Date read** only if the note has none. If you 
 
 ## In the book's reading data
 
-A book's reading data has a **Reading history** section while reading history is on. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+A book's reading data has a **Reading history** section while Reading streaks and goals is on. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
 
 | Part | What it shows |
 |---|---|
@@ -442,16 +442,16 @@ The session's time comes out of your totals on every device. Another device's to
 
 A dashboard can show the same panel as the reading history view. Add a widget and set **Shows** to **Reading history**. See [Add a widget to a dashboard](library-dashboards.md#add-a-widget-to-a-dashboard).
 
-**Reading history** is offered only while reading history is on. The widget uses no collection, so its other tabs have nothing to set. While reading history is off, the widget shows nothing, and it comes back when you turn reading history on.
+**Reading history** is offered only while Reading streaks and goals is on. The widget uses no collection, so its other tabs have nothing to set. While Reading streaks and goals is off, the widget shows nothing, and it comes back when you turn Reading streaks and goals on again.
 
 ---
 
 ## In your daily note
 
-Reading history can write each day's reading to that day's daily note, with a line for each book. It is off by default.
+Orbis Reader can write each day's reading to that day's daily note, with a line for each book. It is off by default.
 
 1. Make sure the **Daily notes** core plugin is on, in **Settings → Core plugins**.
-2. Go to **Settings → Orbis Reader → Reading history**.
+2. Go to **Settings → Orbis Reader → Reading streaks and goals**.
 3. Under **Tracking options**, turn on **Add reading time to the daily note**.
 
 When you close a book, and at midnight while it is open, its line is written to the note for that day, such as:
@@ -474,7 +474,7 @@ When you close a book, and at midnight while it is open, its line is written to 
 
 ## Pause when idle
 
-**Pause when idle** is how long time counts after your last input. It is in **Settings → Orbis Reader → Reading history**, under **Tracking options**.
+**Pause when idle** is how long time counts after your last input. It is in **Settings → Orbis Reader → Reading streaks and goals**, under **Tracking options**.
 
 The choices go from 30 seconds to 3 minutes, in steps of 15 seconds. The default is 2 minutes.
 
@@ -493,7 +493,7 @@ The other devices count only while **Use this vault on more than one device** is
 
 ### Shared with your other devices
 
-- **Enable reading history**
+- **Enable reading streaks and goals**
 - Every goal, with the goals that you had before
 - **Daily streak rest days**, **Weekly streak minimum active days** and **Count listening time**
 - The rest days that you mark. If two devices change the same day, the later change counts
@@ -528,7 +528,7 @@ The finish-by date, the end point, the dates finished and the removed sessions a
 
 ---
 
-## Reading history limitations
+## Limitations
 
 - **It is not exact.** It counts time with the book in front of you and recent input. A pause of a minute counts. A long page read without input for longer than **Pause when idle** counts only up to that time.
 - **It does not count reading from before you turned it on.**
@@ -543,5 +543,5 @@ The finish-by date, the end point, the dates finished and the removed sessions a
 - [Reading Progress](reading-progress.md): describes the progress indicator and its modes, and your reading speed
 - [The .orbis File](orbis-file.md): describes a book's reading data
 - [Library Dashboards](library-dashboards.md): describes dashboards and widgets
-- [Settings Reference](settings-reference.md#reading-history): lists the reading history settings
-- [Command Reference](command-reference.md): lists the reading history commands
+- [Settings Reference](settings-reference.md#reading-streaks-and-goals): lists the Reading streaks and goals settings
+- [Command Reference](command-reference.md): lists the Reading streaks and goals commands

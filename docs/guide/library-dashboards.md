@@ -205,7 +205,7 @@ You do not have to catalog the book first. If the book has no title note, Orbis 
 
 If the book looks like a title that already has a title note, the catalog review opens first. See [Catalog one book](#catalog-one-book).
 
-With reading history turned on, setting a book's status to **read** marks the book as finished today. See [Finished books](reading-history.md#finished-books).
+With Reading streaks and goals turned on, setting a book's status to **read** marks the book as finished today. See [Finished books](reading-streaks-and-goals.md#finished-books).
 
 ---
 
@@ -314,7 +314,7 @@ A collection has two tabs:
 
 - **Filters**: conditions on the properties of your notes. Select **Match all of** or **Match any of**. To add another set of conditions, select **Add another filter**.
 - **Group by and sort**: how the matching titles show. You can group by author, series, rating, tag, folder, first letter of the title, or a date property.
-- **Reading goal**: a date to read the collection's titles by. Shown while reading history is on. See [Reading lists](reading-history.md#reading-lists).
+- **Reading goal**: a date to read the collection's titles by. Shown while Reading streaks and goals is on. See [Reading lists](reading-streaks-and-goals.md#reading-lists).
 
 You can group a date property by year, quarter, month, week, day, month of the year, decade or how long ago.
 
@@ -383,7 +383,7 @@ You manage dashboards in **Settings → Orbis Reader → Library dashboards → 
 | **Search** | Shows a search box for titles, authors and series in the collection |
 | **Summary** | Shows the number of titles in each group of the collection. Select a group to see its titles |
 | **Reading records** | Shows reading records. See [Reading records in the library](#reading-records-in-the-library) |
-| **Reading history** | Shows today, each goal with its streak, the last 30 days, the books you read recently, the books you finished this year, your personal bests and a year in review. Offered while reading history is turned on. It uses no collection. See [Reading History](reading-history.md#on-a-library-dashboard) |
+| **Reading history** | Shows today, each goal with its streak, the last 30 days, the books you read recently, the books you finished this year, your personal bests and a year in review. Offered while Reading streaks and goals is turned on. It uses no collection. See [Reading Streaks and Goals](reading-streaks-and-goals.md#on-a-library-dashboard) |
 
 In a widget's settings, you can set how many titles it shows and its view: **List**, **Covers** or **Table**. You can also select the properties shown with each title. **Expanded view** adds a **Show all** button that opens all the titles of the widget full screen.
 

@@ -79,20 +79,24 @@ the habit into streaks of its own.
 - **The settings page puts streaks first, then reading goals, then the tracking options.** The tracking options are
   defaults that most readers set once or never, so they go below what a reader comes to the page for. The streaks
   come first, as in the view, and take two rows, so they don't push the goals down.
-- **The name stays Reading history**, with "track" as its verb. The name covers the record, and it's already in the
-  commands, the view, the Library widget, the reading data and the guide. "Reading history tracking" would say the
-  same thing twice and lengthen every one of them. The word "tracking" goes where it explains something, in the
+- **The capability is named Reading streaks and goals**, changed 2026-12-20 from Reading history, which said what it
+  keeps but not why a reader would turn it on. It also sat beside **Reading records** in Setup, a near synonym. The
+  name is on the Setup item, the settings page, its switch and the guide's page, `reading-streaks-and-goals.md`. The
+  view, its command, the Library widget and a book's reading data section keep **Reading history**, since each shows
+  what was read, and a book has no streaks or goals of its own. Like **Library dashboards**, the guide gives the name
+  a singular verb: "Reading streaks and goals is off until you turn it on". "Track" stays the verb in the
   descriptions and the settings page's **Tracking options** group.
 - **Goals are called reading goals** on the settings page and in the view, to match "Track your reading and set
   goals".
 - **The descriptions say "Track your reading and set goals."** A streak is a report, so it isn't something a reader
-  keeps, and listening is left out now that it counts only when the reader turns it on.
+  keeps, and listening is left out now that it counts only when the reader turns it on. The Setup item says "stay
+  motivated" instead, since it starts with the name, which already says goals.
 
   | Where | Text |
   |---|---|
   | The settings page | Track your reading and set goals. |
   | The switch | Track your reading and set goals. Turning it off keeps your history. |
-  | The Setup item | Enable reading history to track your reading and set goals. |
+  | The Setup item | Enable reading streaks and goals to track your reading and stay motivated. |
 
 - **Reading time goals are a day, a week and a month.** A day is in minutes, a week in minutes or hours and a month
   in hours, since a goal of 1,800 minutes means nothing at a glance. Minutes a year are dropped.
@@ -132,7 +136,7 @@ the habit into streaks of its own.
 with the shared settings (`src/sync/shared-settings.ts`), as `recallEnabled` does, because whether a reader keeps a
 history describes the reader and not the device.
 
-- **It's turned on** on its own settings page, **Reading history**, or from an item in Setup.
+- **It's turned on** on its own settings page, **Reading streaks and goals**, or from an item in Setup.
 - **The page's groups**, below the switch and only while it's on, are these. Every setting is shared but the idle
   cut-off.
   - **Streaks.**
@@ -855,8 +859,8 @@ Reading is not a chore, and a goal missed is not a failure.
 
 ### Setting goals
 
-- **Goals in time, chapters and books**, the weekly streak and the listening switch, on the Reading history settings
-  page. Rest weekdays in the **Daily streak rest days** dialog from there.
+- **Goals in time, chapters and books**, the weekly streak and the listening switch, on the Reading streaks and
+  goals settings page. Rest weekdays in the **Daily streak rest days** dialog from there.
 - **A finish-by date** from the `.orbis` view, or the command **Set a finish-by date for this book**. It opens a date
   field and an end point chosen from the contents, with **Clear** beside them.
 - **A reading list's date** on the collection's settings.

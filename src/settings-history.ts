@@ -261,7 +261,9 @@ function markRestRow(open: (() => void) | undefined): SettingGroupItem {
   };
 }
 
-/** What the Reading history page needs besides the settings. Each has a default, so a test can leave it out. */
+/**
+ * What the Reading streaks and goals page needs besides the settings. Each has a default, so a test can leave it out.
+ */
 interface HistoryPageOptions {
   /** The week's first day, 0 for Sunday, which orders the rest days. */
   firstDay?: number;
@@ -286,8 +288,8 @@ export function cutoffLabel(sec: number): string {
 }
 
 /**
- * The Reading history page: first the switch for the whole capability, off until the reader turns it on, and below
- * it, only while it is on, the streaks, the reading goals and the tracking options. **Streaks** has the daily
+ * The Reading streaks and goals page: first the switch for the whole capability, off until the reader turns it on,
+ * and below it, only while it is on, the streaks, the reading goals and the tracking options. **Streaks** has the daily
  * streak's rest days and the weekly streak's active days. **Reading goals** has reading time a day, a week and a
  * month, the chapters and books goals and the notices. Each of those two groups opens with a row that says what it's
  * for. **Tracking options** has the listening switch, the week's first day, the daily-note line and this device's idle
