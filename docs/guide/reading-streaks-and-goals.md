@@ -11,7 +11,7 @@ Reading streaks and goals tracks how long you read and listen each day, in every
 - **Tracking.** Your time reading and listening, the pages and chapters that you read and the books that you finish. See [What counts as reading](#what-counts-as-reading).
 - **Streaks.** The days in a row that you read and the weeks in a row that you read on enough days. They need no goal, and rest days keep them going. See [Streaks](#streaks).
 - **Reading goals.** Reading time a day, a week or a month, a number of chapters and a number of books, each with its own streak. See [Reading goals](#reading-goals).
-- **Finish by a date**, for one book, with the minutes a day that needed to finish. See [Finish a book by a date](#finish-a-book-by-a-date).
+- **Finish by a date**, for one book, with the estimated minutes a day that you need to read. See [Finish a book by a date](#finish-a-book-by-a-date).
 - **Reading lists**, with the Library on. A reading list is the books in a collection, with the date by which you want to read them. See [Reading lists](#reading-lists).
 
 You can see your reading history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading streaks and goals does not need the Library.
@@ -296,7 +296,7 @@ Below the calendar are the year's **Time in all**, **Days read**, **Longest dail
 
 ## Finish a book by a date
 
-A finish-by goal is the date by which you want to finish one book. The progress indicator shows the estimated reading time each day needed to finish.
+A finish-by goal is the date by which you want to finish a book. The progress indicator shows the estimated minutes a day that you need to read to finish by that date, based on your reading speed for the book.
 
 ### Set a finish-by date
 
