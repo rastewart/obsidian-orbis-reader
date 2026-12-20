@@ -452,16 +452,17 @@ const TODAY_NEAR_SEC = 15 * 60;
 const TODAY_CHAPTER_MAX_MIN = 60;
 
 /**
- * The Today mode: `⏱ 12 of 30 min today`, with ✓ once the goal is met. Within 15 minutes of the goal, with the pace
- * known, the time to the end of the chapter takes the place of "today", as the chapter-time mode shows it:
- * `⏱ 22 of 30 min · 📑 ~6m`. A goal met near a chapter's end gives a natural place to stop. Short, since the toolbar
- * keeps room for the widest label in the cycle. `spoken` gives the words a screen reader says. The em dash while
- * there is nothing to show.
+ * The Today mode: `⏱ 12 of 30 min today`, with ✓ once the goal is met, or `⏱ 12 min today` with no goal. Within 15
+ * minutes of the goal, with the pace known, the time to the end of the chapter takes the place of "today", as the
+ * chapter-time mode shows it: `⏱ 22 of 30 min · 📑 ~6m`. A goal met near a chapter's end gives a natural place to
+ * stop. Short, since the toolbar keeps room for the widest label in the cycle. `spoken` gives the words a screen
+ * reader says. The em dash while there is nothing to show.
  */
 function todayLabel(s: LocLabelState, spoken = false): string {
   const today = s.today;
   if (!today) return NO_VALUE_YET;
   if (today.period === 'week') return weekLabel(today, spoken);
+  if (today.goalMin <= 0) return aloneLabel(today.sec, spoken);
   const vars = { read: count(Math.floor(today.sec / 60)), goal: count(today.goalMin) };
   const left = today.goalMin * 60 - today.sec;
   if (left <= 0) return t(spoken ? 'progress.spoken_today_met' : 'progress.today_met', vars);
@@ -471,6 +472,13 @@ function todayLabel(s: LocLabelState, spoken = false): string {
     return t(spoken ? 'progress.spoken_today_chapter' : 'progress.today_chapter', { ...vars, time });
   }
   return t(spoken ? 'progress.spoken_today' : 'progress.today', vars);
+}
+
+/** The Today mode with no goal: `⏱ 12 min today`. */
+function aloneLabel(sec: number, spoken: boolean): string {
+  const read = Math.floor(sec / 60);
+  if (!spoken) return t('progress.today_alone', { read: count(read) });
+  return read === 1 ? t('progress.spoken_today_alone_one') : t('progress.spoken_today_alone', { read: count(read) });
 }
 
 /**

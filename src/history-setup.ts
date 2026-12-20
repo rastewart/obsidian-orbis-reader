@@ -1,8 +1,8 @@
-// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view, its commands
-// and the reading lists' notice.
+// Reading history's place in the plugin: the hub that adds the rollups up, the reading history view, its commands,
+// rest days among them, and the reading lists' notice.
 // Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
 
-import type { App, Plugin, TFile } from 'obsidian';
+import { type App, Notice, type Plugin, type TFile } from 'obsidian';
 import { type EndPointChoice, FinishByModal } from './FinishByModal';
 import { finishGoalPatch } from './finish-by';
 import { HistoryView, openHistoryView } from './HistoryView';
@@ -11,7 +11,8 @@ import { listsMarkedRead } from './history-lists';
 import { t } from './i18n';
 import { onMarkedRead } from './library/status';
 import { markBookFinished, markedReadInLibrary } from './mark-finished';
-import type { GoalEntry } from './reading-history';
+import { openRestDays } from './RestDaysModal';
+import { type GoalEntry, localDate } from './reading-history';
 import type { LibraryCollection } from './settings';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
 
@@ -81,6 +82,28 @@ export function registerHistory(
       const book = plugin.settings.historyEnabled === true ? activeBook() : null;
       if (!book) return false;
       if (!checking) void markBookFinished(plugin, book.file, hub);
+      return true;
+    },
+  });
+  plugin.addCommand({
+    id: 'orbis-mark-rest-today',
+    name: t('command_palette.mark_rest_today'),
+    // Offered only while today isn't marked, so it never says it marked a day that already was.
+    checkCallback: (checking) => {
+      const today = localDate(Date.now());
+      if (plugin.settings.historyEnabled !== true || !hub.ready || hub.restDays().has(today)) return false;
+      if (!checking) {
+        void hub.markRestDays([today], true).then(() => new Notice(t('rest_days.today_marked')));
+      }
+      return true;
+    },
+  });
+  plugin.addCommand({
+    id: 'orbis-mark-rest-days',
+    name: t('command_palette.mark_rest_days'),
+    checkCallback: (checking) => {
+      if (plugin.settings.historyEnabled !== true) return false;
+      if (!checking) openRestDays(plugin.app, hub);
       return true;
     },
   });

@@ -5,6 +5,7 @@
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-history.md, Where it shows.
 
+import { actionButton, actionRow } from './controls';
 import { finishedInYear } from './finished-books';
 import { formatDuration, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
@@ -16,6 +17,7 @@ import {
   goalsSetOn,
   goalTarget,
   hitRate,
+  isRestDay,
   periodTotal,
   weeklyStreak,
 } from './history-periods';
@@ -38,6 +40,8 @@ interface PanelHost {
   openBook(path: string): void;
   /** The reading lists, with the Library on. */
   lists?(): ReadingListSum[];
+  /** Open the Mark rest days dialog, at a date selected in the year calendar or today. */
+  markRestDays?: (date?: string) => void;
 }
 
 /**
@@ -120,7 +124,7 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
   renderFinished(el, host, date);
   renderLists(el, host, date);
   renderBests(el, host.hub, days, date);
-  renderYear(el, host.hub, days, date, choice);
+  renderYear(el, host.hub, days, date, choice, host.markRestDays);
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
@@ -132,7 +136,10 @@ function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
   if (day.listenSec > 0) row(el, t('history.listening'), formatDuration(day.listenSec));
 }
 
-/** The daily streak, and the weekly streak with the week so far, each with its longest. Apart from any goal. */
+/**
+ * The daily streak, and the weekly streak with the week so far, each with its longest. Apart from any goal. Then
+ * **Mark rest days**, the keyboard's way to the dialog the year calendar's squares also open.
+ */
 function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>, date: string): void {
   const marked = host.hub.restDays();
   const daily = dailyStreak(days, host.goals, marked, date);
@@ -140,14 +147,15 @@ function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySu
   section(el, t('history.streaks'));
   const longest = (period: 'day' | 'week', n: number) => t('history.longest_note', { n: periodCount(period, n) });
   row(el, t('history.daily_streak'), periodCount('day', daily.current), longest('day', daily.longest));
-  if (!weekly) return;
-  const soFar = t('history.week_so_far', { n: String(weekly.thisWeek.days), need: String(weekly.thisWeek.need) });
-  row(
-    el,
-    t('history.weekly_streak'),
-    periodCount('week', weekly.current),
-    `${soFar} · ${longest('week', weekly.longest)}`
-  );
+  if (weekly) {
+    const soFar = t('history.week_so_far', { n: String(weekly.thisWeek.days), need: String(weekly.thisWeek.need) });
+    const note = `${soFar} · ${longest('week', weekly.longest)}`;
+    row(el, t('history.weekly_streak'), periodCount('week', weekly.current), note);
+  }
+  const open = host.markRestDays;
+  if (!open) return;
+  const buttons = actionRow(el, { placement: 'inline', wrap: true });
+  actionButton(buttons, { label: t('history.mark_rest_days'), key: 'rest-days', onClick: () => open() });
 }
 
 /**
@@ -217,6 +225,8 @@ function renderChart(
 ): void {
   const dates = Array.from({ length: CHART_DAYS }, (_, i) => shiftDate(date, i - CHART_DAYS + 1));
   const sums = dates.map((d) => days.get(d) ?? { readSec: 0, listenSec: 0 });
+  const marked = host.hub.restDays();
+  const rest = dates.map((d) => isRestDay(host.goals, marked, d));
   const total = sums.reduce((n, s) => n + s.readSec + s.listenSec, 0);
   const daysRead = sums.filter((s) => s.readSec + s.listenSec >= 60).length;
   const goalSec = host.hub.today().goalMin * 60;
@@ -224,7 +234,8 @@ function renderChart(
   section(el, t('history.last_30_days'));
   const chart = el.createDiv({ cls: 'orbis-history-chart' });
   chart.setAttribute('role', 'img');
-  chart.setAttribute('aria-label', t('history.chart_label', { days: String(daysRead), total: formatDuration(total) }));
+  const label = t('history.chart_label', { days: String(daysRead), total: formatDuration(total) });
+  chart.setAttribute('aria-label', withRestCount(label, rest.filter(Boolean).length));
   if (goalSec > 0) {
     const line = chart.createDiv({ cls: 'orbis-history-goal-line' });
     line.style.setProperty('--orbis-history-at', `${(goalSec / top) * 100}%`);
@@ -232,12 +243,14 @@ function renderChart(
   dates.forEach((d, i) => {
     const s = sums[i];
     const bar = chart.createDiv({ cls: 'orbis-history-bar' });
-    // a11y-audit-disable-next-line -- the chart is one image, named by its totals; each bar's tooltip is extra
-    bar.title = t('history.bar_tip', {
+    bar.toggleClass('is-rest', rest[i]);
+    const tip = t('history.bar_tip', {
       date: shortDate(d),
       reading: formatDuration(s.readSec),
       listening: formatDuration(s.listenSec),
     });
+    // a11y-audit-disable-next-line -- the chart is one image, named by its totals; each bar's tooltip is extra
+    bar.title = rest[i] ? `${tip} · ${t('history.rest_day')}` : tip;
     const listen = bar.createDiv({ cls: 'orbis-history-bar-listen' });
     listen.style.setProperty('--orbis-history-h', `${(s.listenSec / top) * 100}%`);
     const read = bar.createDiv({ cls: 'orbis-history-bar-read' });
@@ -248,6 +261,12 @@ function renderChart(
   axis.createSpan({ text: t('history.today') });
   row(el, t('history.days_read'), String(daysRead));
   row(el, t('history.time_in_all'), formatDuration(total));
+}
+
+/** An image's name with the rest days among its days counted after it, e.g. `… 2 rest days.` Unchanged with none. */
+function withRestCount(label: string, n: number): string {
+  if (n === 0) return label;
+  return `${label} ${n === 1 ? t('history.rest_days_one') : t('history.rest_days_n', { n: String(n) })}`;
 }
 
 /** A book's finish-by goal after its time, as ` · finish by Jan 31`, with ✓ once reached. Empty without one. */

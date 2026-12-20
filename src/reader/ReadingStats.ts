@@ -90,8 +90,8 @@ export class ReadingStats {
   }
 
   /**
-   * The modes in the cycle: the six that are on, then Today while reading history has a daily or weekly goal and
-   * Finish by while the book has a date, each unless it was turned off. A config from before them has no entry, which
+   * The modes in the cycle: the six that are on, then Today while reading history is on and Finish by while the book
+   * has a date, each unless it was turned off. A config from before them has no entry, which
    * means on.
    */
   private enabledRealIds(): ProgressMode[] {

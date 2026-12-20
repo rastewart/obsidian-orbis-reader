@@ -8,7 +8,7 @@ import {
   yearReview,
   yearsRead,
 } from '../history-bests';
-import { type DaySum, daysAcross, emptyRollup, type Rollup } from '../reading-history';
+import { type DaySum, daysAcross, emptyRollup, type Rollup, withEntry } from '../reading-history';
 
 const MONDAY = 1;
 const day = (readSec: number, over: Partial<DaySum> = {}): DaySum => ({ readSec, listenSec: 0, ...over });
@@ -36,6 +36,17 @@ describe('personal bests', () => {
     expect(bests.month).toEqual({ start: '2026-06-01', amount: 9000 });
     expect(bests.chapters).toEqual({ start: '2026-06-01', amount: 4 });
     expect(bests.books).toEqual({ start: '2026-01-01', amount: 2 });
+  });
+
+  it('finds the longest weekly streak, counting a marked rest day, and none with the weekly streak off', () => {
+    // March 2 to 6, a Monday to a Friday, is one week of 5 days read.
+    expect(personalBests(madeUpDays(), MONDAY, '2026-12-17').longestWeeks).toBe(1);
+    const four = madeUpDays();
+    four.delete('2026-03-06');
+    expect(personalBests(four, MONDAY, '2026-12-17').longestWeeks).toBe(0);
+    expect(personalBests(four, MONDAY, '2026-12-17', [], new Set(['2026-03-06'])).longestWeeks).toBe(1);
+    const off = withEntry([], '2025-01-01', (e) => (e.weekStreakDays = 0));
+    expect(personalBests(madeUpDays(), MONDAY, '2026-12-17', off).longestWeeks).toBeNull();
   });
 
   it('has none with nothing read, and leaves out days after today', () => {

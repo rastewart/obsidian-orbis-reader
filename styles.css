@@ -2288,6 +2288,12 @@ body > .tooltip {
   opacity: 0.7;
 }
 
+/* A rest day's bar stands on a faint column, so a day off shows as one, read or not. */
+.orbis-history-bar.is-rest {
+  background: color-mix(in srgb, var(--text-faint) 18%, transparent);
+  border-radius: 2px 2px 0 0;
+}
+
 .orbis-history-goal-line {
   position: absolute;
   left: 0;
@@ -2353,6 +2359,22 @@ body > .tooltip {
 
 .orbis-history-day[data-level="4"] {
   background: var(--interactive-accent);
+}
+
+/* A rest day has a ring, over its shade or on a day still to come. */
+.orbis-history-day.is-rest {
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+
+/* A day selected opens Mark rest days at its date. */
+.orbis-history-calendar.is-selectable .orbis-history-day[data-date] {
+  cursor: var(--cursor);
+}
+
+/* The Mark rest days dialog's list of days marked, scrolling once it's long. */
+.orbis-rest-days-list {
+  max-height: 40vh;
+  overflow-y: auto;
 }
 
 .orbis-history-books {

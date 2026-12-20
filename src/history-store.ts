@@ -1,5 +1,6 @@
-// Reading history's files: each device's `<book>.history.<deviceId>.json` beside the book's other data, and the
-// device's rollup of every book, `orbis-history.<deviceId>.json`, in the sync folder.
+// Reading history's files: each device's `<book>.history.<deviceId>.json` beside the book's other data, the device's
+// rollup of every book, `orbis-history.<deviceId>.json`, and its marked rest days, `orbis-rest-days.<deviceId>.json`,
+// both in the sync folder.
 //
 // The rules are `reading-history.ts`, and this is their file I/O. Each device writes only its own files, so a sync
 // never has two devices writing one. The history files move, are renamed and are deleted with the book through
@@ -26,6 +27,7 @@ import {
   withoutBook,
   withSessions,
 } from './reading-history';
+import { emptyRestFile, type RestFile, settleRestFile, withRestChange } from './rest-days';
 import { sidecarStem } from './sidecar-names';
 import { syncFolderOf } from './sync/paths';
 
@@ -50,6 +52,13 @@ const ROLLUP_NAME = /^orbis-history\.([a-z0-9]+)\.json$/;
 /** Whether a vault path is a device's reading history rollup. */
 export function isRollupPath(path: string): boolean {
   return ROLLUP_NAME.test(path.split('/').pop() ?? '');
+}
+
+const REST_NAME = /^orbis-rest-days\.([a-z0-9]+)\.json$/;
+
+/** Whether a vault path is a device's file of marked rest days. */
+export function isRestDaysPath(path: string): boolean {
+  return REST_NAME.test(path.split('/').pop() ?? '');
 }
 
 const deviceName = (app: App): string => (app.loadLocalStorage(LS_DEVICE_NAME) as string | null) ?? '';
@@ -300,4 +309,51 @@ export async function readRollups(app: App, others: boolean): Promise<Rollup[]> 
     if (r && r.built >= (byDevice.get(r.deviceId)?.built ?? -1)) byDevice.set(r.deviceId, r);
   }
   return [...byDevice.values()];
+}
+
+/**
+ * Where this device's file of rest days is: the file of that name wherever it is, or the sync folder when the vault
+ * doesn't list one. A file just written there is read from there before the vault lists it.
+ */
+function ownRestPath(app: App, place: RollupPlace): string {
+  const name = `orbis-rest-days.${getOrCreateDeviceId(app)}.json`;
+  const found = app.vault.getFiles().find((f) => f.name === name);
+  return normalizePath(found ? found.path : `${syncFolderOf(place.syncFolder)}/${name}`);
+}
+
+/**
+ * The files of marked rest days this device reads: its own, and with `others` every other device's found in the
+ * vault. One that can't be read is left out. Two from one device both count, since the newest change wins.
+ */
+export async function readRestFiles(app: App, others: boolean, place: RollupPlace): Promise<RestFile[]> {
+  const own = getOrCreateDeviceId(app);
+  const paths = new Set([ownRestPath(app, place)]);
+  for (const f of app.vault.getFiles()) {
+    const id = REST_NAME.exec(f.name)?.[1];
+    if (id !== undefined && (others || id === own)) paths.add(f.path);
+  }
+  const read = await Promise.all([...paths].map(async (path) => settleRestFile(await readJson(app, path))));
+  return read.filter((f): f is RestFile => f !== null);
+}
+
+/**
+ * Mark or unmark dates in this device's file of rest days, read and written as one step. The file is found by name
+ * wherever it is, or goes in the sync folder. Returns the file as it now stands.
+ */
+export function changeOwnRestDays(
+  app: App,
+  place: RollupPlace,
+  dates: readonly string[],
+  rest: boolean,
+  now: number
+): Promise<RestFile> {
+  const deviceId = getOrCreateDeviceId(app);
+  const path = ownRestPath(app, place);
+  return serialOrbisWrite(path, async () => {
+    const held = settleRestFile(await readJson(app, path)) ?? emptyRestFile(deviceId);
+    const next = withRestChange({ ...held, deviceId }, dates, rest, now);
+    await ensureFolderPath(app, path.split('/').slice(0, -1).join('/'));
+    await app.vault.adapter.write(path, JSON.stringify(next, null, 2));
+    return next;
+  });
 }

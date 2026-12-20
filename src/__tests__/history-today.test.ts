@@ -119,6 +119,23 @@ describe('the Today mode', () => {
     expect(label({ today: near, wpm: 200, wordsRemainingChapter: 12_000 })).toBe('⏱ 22 of 30 min today');
   });
 
+  it('shows the minutes today alone with no goal, and spells them out', () => {
+    expect(label({ today: { sec: 12 * 60 + 59, goalMin: 0 } })).toBe('⏱ 12 min today');
+    expect(label({ today: { sec: 0, goalMin: 0 } })).toBe('⏱ 0 min today');
+    const spoken = (sec: number) =>
+      spokenLocLabel(TODAY, {
+        fraction: null,
+        location: null,
+        chapterProgress: null,
+        wpm: 0,
+        wordsRemainingBook: 0,
+        wordsRemainingChapter: 0,
+        today: { sec, goalMin: 0 },
+      });
+    expect(spoken(12 * 60)).toBe('12 minutes read today');
+    expect(spoken(90)).toBe('1 minute read today');
+  });
+
   it('shows the week with only a weekly goal, in hours and minutes', () => {
     expect(label({ today: { sec: 100 * 60, goalMin: 180, period: 'week' } })).toBe('⏱ 1 h 40 of 3 h this week');
     expect(label({ today: { sec: 40 * 60, goalMin: 90, period: 'week' } })).toBe('⏱ 40 min of 1 h 30 this week');

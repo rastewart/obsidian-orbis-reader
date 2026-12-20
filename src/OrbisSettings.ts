@@ -66,6 +66,7 @@ import { downloadPdfFonts, FONT_DOWNLOAD_MB } from './pdf-fonts';
 import { pdfFontRow } from './pdf-text-font';
 import { LS_DEVICE_NAME, LS_IGNORE_OTHERS } from './progress';
 import { applyRecordsDestination, openRecordsDestinationDialog, recordsDestinationOf } from './RecordsDestinationModal';
+import { openRestDays } from './RestDaysModal';
 import { logToLibrary } from './reader/DebugLog';
 import type { DictionaryService } from './reader/lookup/DictionaryService';
 import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionaryService';
@@ -529,13 +530,13 @@ export class OrbisSettings extends PluginSettingTab {
         type: 'page',
         name: t('settings_pages.history'),
         desc: t('settings_pages.history_desc'),
-        items: historySettingsItems(
-          this.plugin.settings,
-          this.plugin.history.firstDay(),
-          (key, value) => this.setControlValue(key, value),
-          this.app,
-          this.plugin.history.languageFirstDay()
-        ),
+        items: historySettingsItems(this.plugin.settings, {
+          firstDay: this.plugin.history.firstDay(),
+          save: (key, value) => this.setControlValue(key, value),
+          app: this.app,
+          languageDay: this.plugin.history.languageFirstDay(),
+          markRestDays: () => openRestDays(this.app, this.plugin.history),
+        }),
       },
       // The other thing a selection can lead to: mark the passage, keep it, or look the word up.
       // Imperative, because both of its lists reorder — see `buildLookupPage`.

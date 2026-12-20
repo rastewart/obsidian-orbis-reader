@@ -7,6 +7,7 @@
 import { calendarLevel, personalBests, yearReview, yearsRead } from './history-bests';
 import { dateWithYear, formatDuration, monthName, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
+import { isRestDay } from './history-periods';
 import { periodCount, row, section } from './history-rows';
 import { t } from './i18n';
 import { formatWordCount } from './reader/stats-math';
@@ -24,6 +25,7 @@ export function renderBests(el: HTMLElement, hub: HistoryHub, days: ReadonlyMap<
   if (!bests.day) return;
   section(el, t('history.bests'));
   row(el, t('history.most_days_row'), periodCount('day', bests.longestRun));
+  if (bests.longestWeeks) row(el, t('history.most_weeks_row'), periodCount('week', bests.longestWeeks));
   row(el, t('history.best_day'), formatDuration(bests.day.amount), dateWithYear(bests.day.start));
   if (bests.week) {
     const note = t('history.week_of', { date: dateWithYear(bests.week.start) });
@@ -36,13 +38,17 @@ export function renderBests(el: HTMLElement, hub: HistoryHub, days: ReadonlyMap<
   if (bests.books) row(el, t('history.most_books'), String(bests.books.amount), bests.books.start.slice(0, 4));
 }
 
-/** A year in review, with a year to choose, its calendar and what it came to. */
+/**
+ * A year in review, with a year to choose, its calendar and what it came to. `select` opens the Mark rest days dialog
+ * at a day selected in the calendar.
+ */
 export function renderYear(
   el: HTMLElement,
   hub: HistoryHub,
   days: ReadonlyMap<string, DaySum>,
   date: string,
-  choice: YearChoice
+  choice: YearChoice,
+  select?: (date: string) => void
 ): void {
   const years = yearsRead(days, date);
   const year = years.includes(choice.year) ? choice.year : years[0];
@@ -54,7 +60,11 @@ export function renderYear(
   pick.value = year;
   pick.addEventListener('change', () => choice.choose(pick.value));
   const review = yearReview(days, year, hub.firstDay(), hub.goalEntries(), hub.restDays());
-  renderCalendar(el, days, year, date, review);
+  const marked = hub.restDays();
+  const goals = hub.goalEntries();
+  // Up to today any rest day, a rest weekday or a day marked. Ahead of today only the days marked, the ones planned.
+  const restOn = (d: string) => (d <= date ? isRestDay(goals, marked, d) : marked.has(d));
+  renderCalendar(el, year, review, { days, today: date, restOn }, select);
   const listening =
     review.listenSec > 0 ? t('history_section.listening_note', { time: formatDuration(review.listenSec) }) : undefined;
   row(el, t('history.time_in_all'), formatDuration(review.sec), listening);
@@ -71,38 +81,74 @@ export function renderYear(
   if (top) row(el, t('history.most_read'), top.title, formatDuration(top.sec));
 }
 
+/** What a calendar square needs to know of its day: the reading, today, and which days are rest days. */
+interface DayLook {
+  days: ReadonlyMap<string, DaySum>;
+  today: string;
+  restOn: (date: string) => boolean;
+}
+
 /**
- * The year as squares, a row for each month and a square for each day, darker for more reading. One image to a
- * screen reader, named by the year's totals, and each square's tooltip gives its day.
+ * The year as squares, a row for each month and a square for each day, darker for more reading, with a ring on each
+ * rest day. One image to a screen reader, named by the year's totals, and each square's tooltip gives its day.
+ * Selecting a square opens the Mark rest days dialog at its date, for a pointer. The streaks' **Mark rest days**
+ * button is the keyboard's way, since a square is too small a target and the calendar is one image.
  */
 function renderCalendar(
   el: HTMLElement,
-  days: ReadonlyMap<string, DaySum>,
   year: string,
-  today: string,
-  review: { daysRead: number; sec: number }
+  review: { daysRead: number; sec: number },
+  look: DayLook,
+  select?: (date: string) => void
 ): void {
   const cal = el.createDiv({ cls: 'orbis-history-calendar' });
   cal.setAttribute('role', 'img');
   const label = t('history.calendar_label', { year, days: String(review.daysRead), total: formatDuration(review.sec) });
   cal.setAttribute('aria-label', label);
+  if (select) selectDays(cal, select);
   for (let m = 1; m <= 12; m++) {
     const month = `${year}-${String(m).padStart(2, '0')}`;
     const name = new Date(Number(year), m - 1, 1).toLocaleDateString(undefined, { month: 'short' });
     cal.createSpan({ cls: 'orbis-history-calendar-month', text: name });
     const length = new Date(Number(year), m, 0).getDate();
-    for (let d = 1; d <= 31; d++) {
-      const cell = cal.createSpan({ cls: 'orbis-history-day' });
-      const date = `${month}-${String(d).padStart(2, '0')}`;
-      if (d > length || date > today) {
-        cell.dataset.level = d > length ? 'none' : 'later';
-        continue;
-      }
-      const day = days.get(date);
-      const sec = day ? day.readSec + day.listenSec : 0;
-      cell.dataset.level = String(calendarLevel(sec));
-      // a11y-audit-disable-next-line -- the calendar is one image, named by its totals; each square's tooltip is extra
-      cell.title = t('history.day_tip', { date: shortDate(date), time: formatDuration(sec) });
-    }
+    for (let d = 1; d <= 31; d++) drawDay(cal, d > length ? null : `${month}-${String(d).padStart(2, '0')}`, look);
   }
+}
+
+/** A selected square hands its date to `select`. */
+function selectDays(cal: HTMLElement, select: (date: string) => void): void {
+  cal.addClass('is-selectable');
+  // keyboard-audit-disable-next-line -- the streaks' Mark rest days button is the keyboard path to the same dialog
+  cal.addEventListener('click', (ev) => {
+    const target = ev.target as Node | null;
+    const day = target?.instanceOf(HTMLElement) ? target.closest<HTMLElement>('[data-date]') : null;
+    if (day?.dataset.date) select(day.dataset.date);
+  });
+}
+
+/**
+ * One square: blank past a month's end, shaded by its reading up to today, outlined after it, and ringed on a rest
+ * day. Its tooltip gives the day, its time and whether it's a rest day.
+ */
+function drawDay(cal: HTMLElement, date: string | null, look: DayLook): void {
+  const cell = cal.createSpan({ cls: 'orbis-history-day' });
+  if (!date) {
+    cell.dataset.level = 'none';
+    return;
+  }
+  cell.dataset.date = date;
+  const rest = look.restOn(date);
+  cell.toggleClass('is-rest', rest);
+  const restNote = rest ? ` · ${t('history.rest_day')}` : '';
+  if (date > look.today) {
+    cell.dataset.level = 'later';
+    // a11y-audit-disable-next-line -- the calendar is one image, named by its totals; each square's tooltip is extra
+    if (rest) cell.title = shortDate(date) + restNote;
+    return;
+  }
+  const day = look.days.get(date);
+  const sec = day ? day.readSec + day.listenSec : 0;
+  cell.dataset.level = String(calendarLevel(sec));
+  // a11y-audit-disable-next-line -- the calendar is one image, named by its totals; each square's tooltip is extra
+  cell.title = t('history.day_tip', { date: shortDate(date), time: formatDuration(sec) }) + restNote;
 }

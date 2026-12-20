@@ -1,5 +1,5 @@
 // Reading history across every book and device: the rollups added up, kept current as they change, the books
-// finished, and each goal's notice.
+// finished, the rest days marked, and each goal's notice.
 //
 // One per plugin. It reads each device's rollup once, then again only when one changes in the vault, and adds the open
 // books' time not yet written, so Today never waits for a write. The progress indicator's Today mode and the reading
@@ -20,7 +20,14 @@ import {
   periodStart,
   periodTotal,
 } from './history-periods';
-import { isRollupPath, readRollups, refreshBookInRollup } from './history-store';
+import {
+  changeOwnRestDays,
+  isRestDaysPath,
+  isRollupPath,
+  readRestFiles,
+  readRollups,
+  refreshBookInRollup,
+} from './history-store';
 import { t } from './i18n';
 import { multiDeviceEnabled, onMultiDeviceChange } from './multi-device';
 import { changeHistoryOrbis, progressFilePathFor, readHistoryOrbis } from './progress';
@@ -36,6 +43,7 @@ import {
   localDate,
   type Rollup,
 } from './reading-history';
+import { mergeRestDays, type RestFile } from './rest-days';
 import { bookPathForOrbisFile } from './sidecar-names';
 
 /** What the hub needs from the plugin. */
@@ -81,8 +89,11 @@ const ORBIS_WAIT_MS = 1_000;
 
 export class HistoryHub {
   private rollups = new Map<string, Rollup>();
-  /** The rest days marked across every device. */
+  /** The rest days marked across every device, from the files of marked rest days read. */
   private marked: ReadonlySet<string> = new Set();
+  private restFiles: RestFile[] = [];
+  /** How many rest-day changes this device has made, so a read begun before one doesn't put the old days back. */
+  private restChanges = 0;
   private loaded = false;
   private reloadTimer: number | null = null;
   private readonly listeners = new Set<() => void>();
@@ -94,13 +105,14 @@ export class HistoryHub {
   constructor(private readonly host: HistoryHubHost) {}
 
   /**
-   * Watch the vault for rollups changing, synced in from another device or written here, and for a book's `.orbis`
-   * changing, which may set a goal or remove a session. Read the rollups again when this device starts or stops using
-   * the vault with others.
+   * Watch the vault for rollups and files of marked rest days changing, synced in from another device or written here,
+   * and for a book's `.orbis` changing, which may set a goal or remove a session. Read them again when this device
+   * starts or stops using the vault with others.
    */
   start(): void {
+    const shared = (path: string) => isRollupPath(path) || isRestDaysPath(path);
     const changed = (file: TAbstractFile, oldPath?: string) => {
-      if (isRollupPath(file.path) || (oldPath && isRollupPath(oldPath))) this.reloadSoon();
+      if (shared(file.path) || (oldPath && shared(oldPath))) this.reloadSoon();
       else if (file.path.endsWith('.orbis')) this.orbisChangedSoon(file.path);
     };
     for (const name of ['create', 'modify', 'delete', 'rename'] as const) this.host.onVault(name, changed);
@@ -195,6 +207,7 @@ export class HistoryHub {
     else {
       this.rollups.clear();
       this.goals.clear();
+      this.setRestFiles([]);
       this.loaded = false;
       this.emit();
     }
@@ -298,6 +311,18 @@ export class HistoryHub {
     return this.marked;
   }
 
+  /**
+   * Mark or unmark dates as rest days, in this device's file. The newest change for a date wins across devices, so
+   * this one does until another device changes the same date.
+   */
+  async markRestDays(dates: readonly string[], rest: boolean): Promise<void> {
+    if (!dates.length) return;
+    this.restChanges++;
+    const file = await changeOwnRestDays(this.host.app, this.place(), dates, rest, Date.now());
+    this.setRestFiles([...this.restFiles.filter((f) => f.deviceId !== file.deviceId), file]);
+    this.emit();
+  }
+
   /** Every book across every device, the most recently read first. */
   books(): BookSum[] {
     return booksAcross([...this.rollups.values()]);
@@ -356,11 +381,19 @@ export class HistoryHub {
     }, RELOAD_WAIT_MS);
   }
 
-  /** Read every rollup this device adds up: its own, and the others' while multi-device use is on. */
+  /**
+   * Read every rollup this device adds up, and every file of marked rest days: its own, and the others' while
+   * multi-device use is on.
+   */
   private async reload(): Promise<void> {
-    const read = await readRollups(this.host.app, multiDeviceEnabled()).catch(() => null);
+    const others = multiDeviceEnabled();
+    const changes = this.restChanges;
+    const read = await readRollups(this.host.app, others).catch(() => null);
+    const rest = await readRestFiles(this.host.app, others, this.place()).catch(() => null);
     if (!read || !this.host.settings.historyEnabled) return;
     this.rollups = new Map(read.map((r) => [r.deviceId, r]));
+    // A change made while reading is newer than what was read. Its own write brings a read of its own.
+    if (rest && changes === this.restChanges) this.setRestFiles(rest);
     if (!this.loaded) void this.refreshCopies();
     this.loaded = true;
     // Silent: a goal met by another device's reading, or before this device last looked, is not this device's news.
@@ -417,6 +450,11 @@ export class HistoryHub {
         new Notice(milestoneText(kind, reached));
       }
     }
+  }
+
+  private setRestFiles(files: RestFile[]): void {
+    this.restFiles = files;
+    this.marked = mergeRestDays(files);
   }
 
   private emit(): void {

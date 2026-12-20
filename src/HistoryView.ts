@@ -9,6 +9,7 @@ import { readingListSums } from './history-lists';
 import { livePanel } from './history-panel';
 import { t } from './i18n';
 import { openBookForReading } from './OrbisReaderView';
+import { openRestDays } from './RestDaysModal';
 import type { GoalEntry } from './reading-history';
 import type { LibraryCollection } from './settings';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
@@ -57,6 +58,7 @@ export class HistoryView extends ItemView {
       },
       openBook: (path: string) => void openHistoryBook(this.app, path),
       lists: () => readingListSums(this.app, plugin.settings),
+      markRestDays: (date?: string) => openRestDays(this.app, plugin.history, date),
     });
     this.register(plugin.history.onChange(() => this.refresh()));
     // A reading list moves when a title note's status changes. Only once the changes stop, since a key that counts

@@ -1,11 +1,13 @@
 // Reading history: nothing is written with its switch off, and with it on a page read counts and pages flicked past
 // do not. See docs/design/reading-history.md.
 
+import type { Page } from '../cdp';
 import {
   closeEveryTab,
   goToLocation,
   locationIndexReady,
   openBook,
+  orbisCommands,
   readerShows,
   runCommand,
   setPluginSetting,
@@ -925,6 +927,100 @@ function dayFromToday(days: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Where this device's file of marked rest days is, found by name, or null when there is none. */
+function restFilePath(): string | null {
+  const app = (
+    window as unknown as {
+      app: { loadLocalStorage(key: string): string | null; vault: { getFiles(): { name: string; path: string }[] } };
+    }
+  ).app;
+  const name = `orbis-rest-days.${app.loadLocalStorage('orbis-device-id') ?? 'e2edevice'}.json`;
+  return app.vault.getFiles().find((f) => f.name === name)?.path ?? null;
+}
+
+/** The Mark rest days dialog, found by its title, or null while it isn't open. */
+function restDialog(): HTMLElement | null {
+  return (
+    [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
+      m.querySelector('.orbis-dialog-title')?.textContent?.includes('Mark rest days')
+    ) ?? null
+  );
+}
+
+/** Types the first and last dates into the Mark rest days dialog. Answers whether Mark can be selected then. */
+function fillRestRange(first: string, last: string): boolean {
+  const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
+    m.querySelector('.orbis-dialog-title')?.textContent?.includes('Mark rest days')
+  );
+  const fields = [...(modal?.querySelectorAll<HTMLInputElement>('input[type=date]') ?? [])];
+  [first, last].forEach((value, i) => {
+    const field = fields[i];
+    if (!field) return;
+    field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const mark = [...(modal?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent === 'Mark');
+  return fields.length === 2 && !!mark && !mark.disabled;
+}
+
+/** Selects a button in the Mark rest days dialog by its text, or by its accessible name. Answers whether it was there. */
+function selectInRestDialog(label: string): boolean {
+  const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
+    m.querySelector('.orbis-dialog-title')?.textContent?.includes('Mark rest days')
+  );
+  const button = [...(modal?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+    (b) => b.textContent === label || b.getAttribute('aria-label') === label
+  );
+  button?.click();
+  return !!button;
+}
+
+/** The days the Mark rest days dialog lists as marked, as it names them. */
+function restDialogList(): string[] {
+  const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
+    m.querySelector('.orbis-dialog-title')?.textContent?.includes('Mark rest days')
+  );
+  return [...(modal?.querySelectorAll('.orbis-rest-days-list .setting-item-name') ?? [])].map(
+    (n) => n.textContent ?? ''
+  );
+}
+
+/** Selects a button in the reading history view by its text. Answers whether there was one. */
+function selectInHistoryView(label: string): boolean {
+  const button = [...document.querySelectorAll<HTMLButtonElement>('.orbis-history-panel button')].find(
+    (b) => b.textContent === label
+  );
+  button?.click();
+  return !!button;
+}
+
+/** Opens the book with its location index up, and answers what the progress chip shows. */
+async function openBookChip(page: Page): Promise<string> {
+  await page.run(openBook, BOOK, 20000);
+  await dismissDialogs(page);
+  expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+  return (await page.run(readerShows)).chip;
+}
+
+/** Steps the progress chip on to the Today mode, and answers what it shows there. */
+async function chipToToday(page: Page, from: string): Promise<string> {
+  let chip = from;
+  for (let i = 0; i < 12 && !chip.startsWith('⏱'); i++) {
+    await page.run(tapProgressChip);
+    chip = (await page.run(readerShows)).chip;
+  }
+  return chip;
+}
+
+/** Steps the progress chip back to what it showed, through the chip, so this device's cached settings follow. */
+async function chipBack(page: Page, was: string): Promise<void> {
+  for (let i = 0; i < 12 && was; i++) {
+    const now = await page.run(readerShows).catch(() => null);
+    if (!now || now.chip === was) break;
+    await page.run(tapProgressChip);
+  }
+}
+
 const STEM = 'annotation-workhorse.epub';
 const ORBIS = 'fixtures/!orbis-data/annotation-workhorse.epub.orbis';
 const NOTE = 'fixtures/library/Annotation Workhorse.md';
@@ -1029,6 +1125,99 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
+    name: 'with no goal the Today mode shows the minutes read today',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      await page.run(setGoals, {});
+      // 4 min 10 s read earlier today in another book.
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 250);
+      await page.run(setHistoryEnabled, true);
+      let chipWas = '';
+      try {
+        chipWas = await openBookChip(page);
+        const chip = await chipToToday(page, chipWas);
+        expect(/^⏱ \d+ min today$/.test(chip), `with no goal the Today mode shows "${chip}"`);
+      } finally {
+        await chipBack(page, chipWas);
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'Mark today as a rest day marks today once, and Mark rest days marks a range, lists it and unmarks a day',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const pathWas = await page.run(restFilePath);
+      const textWas = pathWas ? await page.run(fileText, pathWas) : null;
+      if (pathWas) await page.run(restoreFile, pathWas, null);
+      // Some time today, so the view shows its streaks and their button.
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 250);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await dismissDialogs(page);
+        await sleep(1500);
+        const today = await page.run(todayKey);
+        expect(
+          await page.run(runCommand, 'orbis-reader:orbis-mark-rest-today'),
+          'Mark today as a rest day did not run'
+        );
+        expect(await page.run(noticeShown, 'Today marked as a rest day.', 5000), 'no notice for today');
+        const offered = async () =>
+          (await page.run(orbisCommands)).some((c) => c.id === 'orbis-reader:orbis-mark-rest-today');
+        expect(!(await offered()), 'Mark today as a rest day is offered with today marked');
+        const path = await page.run(restFilePath);
+        expect(path !== null, 'no file of rest days was written');
+        expect(await page.run(fileContains, path ?? '', `"${today}"`, 5000), 'today is not in the file');
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-mark-rest-days'), 'Mark rest days did not run');
+        await sleep(300);
+        expect((await page.run(restDialog)) !== null, 'the Mark rest days dialog did not open');
+        expect((await page.run(restDialogList)).length === 1, 'the dialog does not list today');
+        expect(
+          !(await page.run(fillRestRange, await page.run(dayFromToday, -400), today)),
+          'Mark could be selected for more than a year of days'
+        );
+        expect(
+          await page.run(fillRestRange, await page.run(dayFromToday, 2), await page.run(dayFromToday, 4)),
+          'Mark could not be selected for three days'
+        );
+        expect(await page.run(selectInRestDialog, 'Mark'), 'no Mark');
+        expect(await page.run(noticeShown, '3 days marked as rest days.', 5000), 'no notice for three days');
+        await sleep(300);
+        const listed = await page.run(restDialogList);
+        expect(listed.length === 4, `the dialog lists ${listed.length} days, not 4: ${listed.join(', ')}`);
+        expect(await page.run(selectInRestDialog, `Unmark ${listed[0]}`), `no Unmark for ${listed[0]}`);
+        expect(await page.run(noticeShown, '1 rest day unmarked.', 5000), 'no notice for one day unmarked');
+        await sleep(300);
+        expect((await page.run(restDialogList)).length === 3, 'the day unmarked is still listed');
+        expect(await page.run(selectInRestDialog, 'Done'), 'no Done');
+        await sleep(300);
+        expect(await offered(), 'Mark today as a rest day is not offered with today unmarked');
+        await page.run(runCommand, 'orbis-reader:orbis-mark-rest-today');
+        await page.run(noticeShown, 'Today marked as a rest day.', 5000);
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const text = await page.run(historyViewText, 'Mark rest days', 5000);
+        expect(text.includes('Mark rest days'), `the view has no Mark rest days: ${text}`);
+        expect(await page.run(selectInHistoryView, 'Mark rest days'), 'no Mark rest days button');
+        await sleep(300);
+        expect((await page.run(restDialogList)).length === 4, 'the view’s button did not open the dialog with 4 days');
+        await page.run(selectInRestDialog, 'Done');
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        const pathNow = await page.run(restFilePath);
+        if (pathNow) await page.run(restoreFile, pathNow, null);
+        if (pathWas) await page.run(restoreFile, pathWas, textWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
     name: 'reading history settings set the daily goal from today and the idle cut-off on this device',
     async run({ page }) {
       await page.run(setHistoryEnabled, true);
@@ -1072,15 +1261,8 @@ export const historyTests: E2eTest[] = [
       await page.run(setHistoryEnabled, true);
       let chipWas = '';
       try {
-        await page.run(openBook, BOOK, 20000);
-        await dismissDialogs(page);
-        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
-        chipWas = (await page.run(readerShows)).chip;
-        let chip = chipWas;
-        for (let i = 0; i < 12 && !chip.startsWith('⏱'); i++) {
-          await page.run(tapProgressChip);
-          chip = (await page.run(readerShows)).chip;
-        }
+        chipWas = await openBookChip(page);
+        let chip = await chipToToday(page, chipWas);
         expect(/^⏱ 4 of 5 min today$/.test(chip), `the Today mode shows "${chip}"`);
 
         expect(await page.run(windowFocused), NO_FOCUS);
@@ -1094,12 +1276,7 @@ export const historyTests: E2eTest[] = [
         expect(text.includes('Café sample'), `the view does not list the book read earlier: ${text}`);
         expect(text.includes('Streak'), `no streak: ${text}`);
       } finally {
-        // The indicator back where it was, through the chip, so this device's cached settings follow.
-        for (let i = 0; i < 12 && chipWas; i++) {
-          const now = await page.run(readerShows).catch(() => null);
-          if (!now || now.chip === chipWas) break;
-          await page.run(tapProgressChip);
-        }
+        await chipBack(page, chipWas);
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setDailyGoal, 0);
@@ -1121,10 +1298,7 @@ export const historyTests: E2eTest[] = [
       await page.run(setHistoryEnabled, true);
       let chipWas = '';
       try {
-        await page.run(openBook, BOOK, 20000);
-        await dismissDialogs(page);
-        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
-        chipWas = (await page.run(readerShows)).chip;
+        chipWas = await openBookChip(page);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-set-finish-by'), 'the command did not run');
         const date = await page.run(fillFinishBy, 10);
@@ -1241,15 +1415,8 @@ export const historyTests: E2eTest[] = [
       await page.run(setHistoryEnabled, true);
       let chipWas = '';
       try {
-        await page.run(openBook, BOOK, 20000);
-        await dismissDialogs(page);
-        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
-        chipWas = (await page.run(readerShows)).chip;
-        let chip = chipWas;
-        for (let i = 0; i < 12 && !chip.startsWith('⏱'); i++) {
-          await page.run(tapProgressChip);
-          chip = (await page.run(readerShows)).chip;
-        }
+        chipWas = await openBookChip(page);
+        let chip = await chipToToday(page, chipWas);
         expect(/^⏱ 29 min of 30 min this week$/.test(chip), `the Today mode shows "${chip}"`);
 
         expect(await page.run(windowFocused), NO_FOCUS);
@@ -1265,11 +1432,7 @@ export const historyTests: E2eTest[] = [
         expect(text.includes('Daily streak') && text.includes('1 day'), `no daily streak: ${text}`);
         expect(text.includes('Weekly streak') && text.includes('1 of 5 days this week'), `no weekly streak: ${text}`);
       } finally {
-        for (let i = 0; i < 12 && chipWas; i++) {
-          const now = await page.run(readerShows).catch(() => null);
-          if (!now || now.chip === chipWas) break;
-          await page.run(tapProgressChip);
-        }
+        await chipBack(page, chipWas);
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setGoals, {});

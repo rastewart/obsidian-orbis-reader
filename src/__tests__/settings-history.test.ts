@@ -50,13 +50,7 @@ describe('the Reading history settings page', () => {
       'historyIdleCutoffSec',
     ]);
     expect(readGoalControl([], 'historyGoal.countListening')).toBe(false);
-    const monday = historySettingsItems(
-      { ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true },
-      0,
-      undefined,
-      undefined,
-      1
-    );
+    const monday = historySettingsItems({ ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true }, { languageDay: 1 });
     const weekStart = (monday as unknown as Item[])
       .flatMap((g) => g.items ?? [])
       .find((i) => i.control?.key === 'historyWeekStart');
@@ -81,8 +75,12 @@ describe('the Reading history settings page', () => {
     expect(DEFAULT_PLUGIN_SETTINGS.historyDailyNote).toBe(false);
   });
 
-  it('says what streaks are, then offers the daily streak’s rest days and the weekly streak’s days, 5 by default', () => {
-    const page = historySettingsItems({ ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true }, 1);
+  it('says what streaks are, offers the rest days, the weekly streak’s days, 5 by default, and marking days', () => {
+    let opened = 0;
+    const page = historySettingsItems(
+      { ...DEFAULT_PLUGIN_SETTINGS, historyEnabled: true },
+      { firstDay: 1, markRestDays: () => opened++ }
+    );
     const streak = (page as unknown as Item[]).find((g) => g.heading === 'Streaks');
     expect(streak?.visible?.()).toBe(true);
     const week = (streak?.items ?? []).find((i) => i.control?.key === 'historyGoal.weekStreakDays')?.control;
@@ -94,8 +92,22 @@ describe('the Reading history settings page', () => {
       '',
       'Daily streak rest days',
       'Weekly streak minimum active days',
+      'Mark rest days',
     ]);
     expect(typeof streak?.items?.[1]?.render).toBe('function');
+    // The row draws a button that opens the Mark rest days dialog.
+    let clicked: (() => void) | undefined;
+    const setting = {
+      addButton: (fn: (b: unknown) => void) => {
+        const button = { setButtonText: () => button, onClick: (f: () => void) => ((clicked = f), button) };
+        fn(button);
+        return setting;
+      },
+    };
+    const draw = streak?.items?.[3]?.render as ((s: unknown) => void) | undefined;
+    draw?.(setting);
+    clicked?.();
+    expect(opened).toBe(1);
   });
 
   it('names the rest days in the week’s order, without a comma before and', () => {

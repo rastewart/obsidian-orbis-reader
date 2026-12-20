@@ -4,7 +4,7 @@
 // Pure, so every rule can be tested with a made-up year of days. Worked out from the days the hub adds up from every
 // device's rollup, so none of it needs a field of its own. See docs/design/reading-history.md, Bests and milestones.
 
-import { dailyStreak, goalDays, longestDailyRun, periodStart } from './history-periods';
+import { dailyStreak, goalDays, longestDailyRun, periodStart, weeklyStreak } from './history-periods';
 import { type DaySum, type GoalEntry, type Rollup, shiftDate } from './reading-history';
 
 /** A day read: at least a minute counted, reading and listening together. */
@@ -22,6 +22,8 @@ interface Best {
 interface PersonalBests {
   /** The longest daily streak, with its rest days and rules, whatever the goals. */
   longestRun: number;
+  /** The longest weekly streak, with its rules, or null while there is no weekly streak. */
+  longestWeeks: number | null;
   /** The most minutes in a day, a week and a month, as seconds. */
   day: Best | null;
   week: Best | null;
@@ -47,7 +49,7 @@ function highest(map: ReadonlyMap<string, number>): Best | null {
 
 /**
  * The reader's personal bests, from every day to `today`. **A tie keeps the earlier best**, so a best moves only when
- * it's beaten. The minutes count reading and listening together, as statistics do. The longest streak follows the
+ * it's beaten. The minutes count reading and listening together, as statistics do. The longest streaks follow the
  * streak rules, with `goals` and the rest days `marked`.
  */
 export function personalBests(
@@ -71,8 +73,10 @@ export function personalBests(
     addTo(chapters, date, day.chapters ?? 0);
     addTo(books, periodStart(date, 'year', firstDay), day.books ?? 0);
   }
+  const counted = goalDays(days, goals);
   return {
-    longestRun: dailyStreak(goalDays(days, goals), goals, marked, today).longest,
+    longestRun: dailyStreak(counted, goals, marked, today).longest,
+    longestWeeks: weeklyStreak(counted, goals, marked, today, firstDay)?.longest ?? null,
     day: highest(byDay),
     week: highest(byWeek),
     month: highest(byMonth),

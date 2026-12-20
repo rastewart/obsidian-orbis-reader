@@ -76,6 +76,7 @@ import { shouldAlert, uncatalogedSignature } from './library/uncataloged';
 import { widgetHeading } from './library/widget-heading';
 import { openBookAt, openBookForReading, startListeningTo } from './OrbisReaderView';
 import { openNoteBeside } from './panes';
+import { openRestDays } from './RestDaysModal';
 import { DebugLog } from './reader/DebugLog';
 import type {
   DashboardWidget,
@@ -586,6 +587,7 @@ export class LibraryView extends ItemView {
       },
       openBook: (path: string) => void openHistoryBook(this.app, path),
       lists: () => readingListSums(this.app, plugin.settings),
+      markRestDays: (date?: string) => openRestDays(this.app, plugin.history, date),
     });
     refresh(true);
     this.historyPanels.push(refresh);

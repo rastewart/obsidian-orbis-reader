@@ -13,7 +13,7 @@ interface RestChange {
 }
 
 /** A device's file of marked rest days: the last change it made to each date. */
-interface RestFile {
+export interface RestFile {
   version: 1;
   deviceId: string;
   days: Record<string, RestChange>;

@@ -250,6 +250,31 @@ function weeklyRestRow(
   };
 }
 
+/** The row that opens the Mark rest days dialog, for days off past or ahead. With no way to open it, nothing. */
+function markRestRow(open: (() => void) | undefined): SettingGroupItem {
+  return {
+    name: t('history_page.mark_rest_days'),
+    desc: t('history_page.mark_rest_days_desc'),
+    render: (setting: Setting) => {
+      setting.addButton((button) => button.setButtonText(t('history_page.choose')).onClick(() => open?.()));
+    },
+  };
+}
+
+/** What the Reading history page needs besides the settings. Each has a default, so a test can leave it out. */
+interface HistoryPageOptions {
+  /** The week's first day, 0 for Sunday, which orders the rest days. */
+  firstDay?: number;
+  /** The settings tab's save point, for the rows that draw their own controls. */
+  save?: SaveControl;
+  /** Opens the Daily streak rest days dialog. With none, as in a test, it opens nothing. */
+  app?: App;
+  /** The first day of the week for Obsidian's language, named in the week-start option so a reader sees which. */
+  languageDay?: number;
+  /** Opens the Mark rest days dialog. */
+  markRestDays?: () => void;
+}
+
 /** A number of seconds as the cut-off's dropdown shows it: `30 seconds`, `1 minute`, `1 min 15 s`. */
 export function cutoffLabel(sec: number): string {
   const min = Math.floor(sec / 60);
@@ -268,17 +293,13 @@ export function cutoffLabel(sec: number): string {
  * for. **Tracking options** has the listening switch, the week's first day, the daily-note line and this device's idle
  * cut-off, settings most readers set once or never.
  * The cut-off is last, as the one kept on each device, since how long a screen takes depends on how much it holds.
- * `firstDay` orders the rest days from the week's first day. `save` is the settings tab's save point, for the rows
- * that draw their own controls, and `app` opens the rest days dialog. `languageDay` is the first day of the week for
- * Obsidian's language, named in the week-start option that follows it, so a reader can see which day that is.
+ * See `HistoryPageOptions` for what else it needs.
  */
 export function historySettingsItems(
   settings: OrbisPluginSettings,
-  firstDay = 0,
-  save: SaveControl = async () => {},
-  app?: App,
-  languageDay = 0
+  opts: HistoryPageOptions = {}
 ): SettingDefinitionItem[] {
+  const { firstDay = 0, save = async () => {}, app, languageDay = 0, markRestDays } = opts;
   const on = () => settings.historyEnabled === true;
   const weekDays: Record<string, string> = { '0': t('history_page.no_week_streak') };
   for (let n = 1; n <= 7; n++)
@@ -313,6 +334,7 @@ export function historySettingsItems(
           desc: t('history_page.week_streak_desc'),
           control: { type: 'dropdown', key: WEEK_STREAK_KEY, options: weekDays },
         },
+        markRestRow(markRestDays),
       ],
     },
     {

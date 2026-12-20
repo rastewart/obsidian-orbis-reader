@@ -142,7 +142,7 @@ history describes the reader and not the device.
       **Choose**. It opens the **Daily streak rest days** dialog. See [Marking rest days](#marking-rest-days). First,
       since the daily streak comes first.
     - **Weekly streak minimum active days**, from **No weekly streak** to **7 days a week**, 5 by default.
-    - **Mark rest days**, with a button that opens the **Mark rest days** dialog.
+    - **Mark rest days**, with **Choose**, which opens the **Mark rest days** dialog.
   - **Reading goals.**
     - A sentence that says what the goals are for, in a row of its own as for Streaks.
     - **Daily**, **Weekly** and **Monthly** reading time.
@@ -704,7 +704,8 @@ June.
 
 - **Personal bests**, shown in the reading history view, are the longest daily and weekly streaks, the best day,
   week and month in minutes, the most chapters in a day and the most books in a year. The minutes count reading and
-  listening together, as statistics do.
+  listening together, as statistics do. The longest weekly streak shows once there is one, and not while the weekly
+  streak is off.
 - **Milestones**, each shown once as a notice, are total hours (10, 50, 100, 250, 500, 1,000), words
   (100,000, 1 million, then each million) and books finished (10, 25, 50, 100). Words are shown here as a statistic,
   never as a goal.
@@ -838,8 +839,10 @@ Reading is not a chore, and a goal missed is not a failure.
    - Books read recently, with their time and finish-by state. Selecting one opens it.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
-   - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with rest days shown,
-     those ahead of today too. Selecting a day opens **Mark rest days** with that date. That's for pointer users. The
+   - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with a ring on each rest
+     day. Up to today that's any rest day, a rest weekday or a day marked. Ahead of today it's only the days marked,
+     the ones planned, since a rest weekday ahead is only the setting repeated. Selecting a day opens **Mark rest
+     days** with that date. That's for pointer users. The
      button is the keyboard route, since the calendar is one image to a screen reader, and a square is too small to
      be a good target. The click on the squares carries `lint:keyboard`'s opt-out comment with that reason. The last
      30 days aren't selectable.
@@ -869,8 +872,17 @@ Reading is not a chore, and a goal missed is not a failure.
 - **Mark rest days**, a command and a button in the view and on the settings page, opens a dialog with a first and a
   last date, both today at first. **Mark** marks each day from the first to the last, and **Unmark** takes their
   marks off. Below, it lists the days marked from 30 days ago to a year ahead, each with a button to unmark it.
+  - **It stays open after a change**, so several ranges can be marked in a row, and the list shows each change. It
+    closes with **Done**.
+  - **At most a year of days at a time, ending no more than a year ahead.** Outside that, **Mark** and **Unmark** can't
+    be selected, and a line says why. A year typed wrong can't mark centuries.
+  - **Unmark changes only the days marked.** With none in the range, a notice says so, and nothing is written.
+  - **The days listed follow changes made on another device** while it's open.
+  - **A day unmarked from the list hands the keyboard to the next day**, or to **Mark** when it was the last.
 - **A notice is displayed after each change**, e.g. **3 days marked as rest days.**
 - **Both follow the switch**, as the other commands do.
+- **A change is in this device's file before the notice shows.** A read of the files that began before it can't
+  put the old days back, and this device's own file is read where it was written, before the vault lists it.
 
 ---
 

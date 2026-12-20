@@ -754,11 +754,13 @@ export class OrbisReaderView
     return deviceSetting('progressModes');
   }
 
-  /** Today against the daily goal, or this week against the weekly one, while reading history has either. */
+  /**
+   * Today against the daily goal, or this week against the weekly one, or today alone with neither, while reading
+   * history is on.
+   */
   todayReading(): TodayTotal | null {
     if (this.plugin.settings.historyEnabled !== true) return null;
-    const today = this.plugin.history.indicatorTotal();
-    return today.goalMin > 0 ? today : null;
+    return this.plugin.history.indicatorTotal();
   }
 
   /** The book's finish-by goal, while reading history is on and the book has a date. */
