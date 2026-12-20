@@ -1345,7 +1345,6 @@ export class RecordingsModal {
         'data-orbis-focus': `pick:${key ?? '__none__'}`,
       },
     });
-    pick.title = t('recordings_modal.use_for_listening');
     // A character, not an icon, so an unticked row is exactly as tall as a ticked one — the same reason the
     // rating dialog's pick list uses one.
     pick.createSpan({ cls: 'orbis-recording-lib-tick', text: current ? '✓' : '' });

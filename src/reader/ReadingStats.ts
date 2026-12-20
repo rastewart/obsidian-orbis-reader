@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { saveReadingStats } from '../progress';
 import { localDate } from '../reading-history';
 import { HISTORY_PROGRESS_MODES, PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
+import { hintTooltip } from '../tooltip-gap';
 import { onActivate } from '../ui-utils';
 import { chapterPage } from './page-index';
 import type { ReaderContext } from './ReaderContext';
@@ -67,7 +68,9 @@ export class ReadingStats {
   /** Build the centered progress chip into the toolbar. */
   buildChip(toolbar: HTMLElement): void {
     this.locLabel = toolbar.createSpan({ cls: 'orbis-location orbis-loc-label', text: t('toolbar.loading') });
-    this.locLabel.title = t('toolbar.select_to_cycle_progress_mode');
+    // Named by what it shows; its tooltip says what selecting it does (`hintTooltip`).
+    this.locLabel.setAttribute('aria-label', t('toolbar.loading'));
+    hintTooltip(this.locLabel, t('toolbar.select_to_cycle_progress_mode'));
     this.locLabel.setAttribute('aria-live', 'polite');
     // Tapping it cycles between pages, locations and percentage, which makes it a control rather than a readout.
     onActivate(this.locLabel, () => this.cycleProgressMode());
@@ -75,7 +78,9 @@ export class ReadingStats {
 
   /** Overwrite the chip text (loading states). */
   setChipText(text: string): void {
-    if (this.locLabel) this.locLabel.textContent = text;
+    if (!this.locLabel) return;
+    this.locLabel.textContent = text;
+    this.locLabel.setAttribute('aria-label', text);
   }
 
   /** Toggle the chip's hidden (visibility:hidden) state without losing its grid column. */
@@ -453,10 +458,9 @@ export class ReadingStats {
     const text = computeLocLabel(mode, state);
     if (this.locLabel) {
       this.locLabel.textContent = text;
-      // The words spelled out where the chip abbreviates them (`spokenLocLabel`); the text itself otherwise.
-      const spoken = spokenLocLabel(mode, state);
-      if (spoken) this.locLabel.setAttribute('aria-label', spoken);
-      else this.locLabel.removeAttribute('aria-label');
+      // The words spelled out where the chip abbreviates them (`spokenLocLabel`); the text itself otherwise. Always
+      // set, since its tooltip is a hint and Obsidian hides a tooltip only on a labeled element (`hintTooltip`).
+      this.locLabel.setAttribute('aria-label', spokenLocLabel(mode, state) || text);
     }
     this.host.setFocusProgressText(text);
     if (this.host.isStatsPaneOpen()) this.renderStatsPane();

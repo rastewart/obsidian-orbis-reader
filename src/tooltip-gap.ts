@@ -7,17 +7,22 @@
 // pointer has reached the chosen gap; no control sets its own.
 //
 // Orbis's controls only: Obsidian's own tooltips — the ribbon, the tab header, menus — keep Obsidian's spacing.
+//
+// **No `title` attribute anywhere in Orbis.** The browser draws a `title` itself, at the pointer, where no setting can
+// move it, and in a style unlike Obsidian's. A control named by what it does takes an `aria-label`; a readout named by
+// what it shows, whose tooltip says something else, takes `hintTooltip`.
 
-import type { App, Component } from 'obsidian';
+import { type App, type Component, displayTooltip } from 'obsidian';
 import { deviceSetting } from './device-settings';
-import { VIEW_TYPE_ORBIS, VIEW_TYPE_ORBIS_DATA, VIEW_TYPE_ORBIS_LIBRARY } from './view-types';
+import { VIEW_TYPE_ORBIS, VIEW_TYPE_ORBIS_DATA, VIEW_TYPE_ORBIS_HISTORY, VIEW_TYPE_ORBIS_LIBRARY } from './view-types';
 
 /** Obsidian's own gap. At this value Orbis adds nothing, so its tooltips sit exactly where Obsidian's do. */
 export const OBSIDIAN_TOOLTIP_GAP = 8;
 export const TOOLTIP_GAP_MAX = 64;
 
 /**
- * What belongs to Orbis: its three views, its settings, its popups and modals, and the marks bar.
+ * What belongs to Orbis: its four views, its settings, its popups and modals, and the marks bar. **A new view goes on
+ * this list**, or its tooltips keep Obsidian's gap: the reading history view was missing until 2026-12-20.
  *
  * The view types come from `view-types.ts`, not the views: `OrbisModal` imports this module, and importing a view
  * from here closed a cycle back to `OrbisModal`.
@@ -26,6 +31,7 @@ const ORBIS_SURFACES = [
   `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS}"]`,
   `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_LIBRARY}"]`,
   `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_DATA}"]`,
+  `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_HISTORY}"]`,
   '.orbis-settings',
   '.orbis-popup',
   '.orbis-modal',
@@ -119,6 +125,28 @@ function placeDisabledTooltips(surface: Element): void {
       el.removeAttribute(AUTO_PLACED);
     }
   }
+}
+
+/** Obsidian's delay before a tooltip shows, which `hintTooltip` keeps so its tooltip arrives like any other. */
+const HOVER_DELAY_MS = 1000;
+
+/**
+ * A tooltip whose words differ from the control's name, at the reader's gap.
+ *
+ * Obsidian's tooltip IS a control's `aria-label`. That's right for a button named by what it does, and wrong for a
+ * readout named by what it shows: the progress chip's name is `12%`, and its tooltip says that selecting it changes
+ * what it shows. So the control keeps its name in `aria-label`, for screen readers, with Obsidian's own tooltip turned
+ * off (`.orbis-hint-tooltip` sets `--no-tooltip`, which Obsidian reads as the pointer arrives), and the hint is shown
+ * with `displayTooltip`. **The `aria-label` has to stay:** Obsidian hides a tooltip as the pointer leaves only an
+ * element that has one. Not on touch, where there is no hover.
+ */
+export function hintTooltip(el: HTMLElement, hint: string): void {
+  el.classList.add('orbis-hint-tooltip');
+  el.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'touch') return;
+    const gap = Math.max(OBSIDIAN_TOOLTIP_GAP, deviceSetting('tooltipGap'));
+    displayTooltip(el, hint, { gap, delay: HOVER_DELAY_MS });
+  });
 }
 
 let owner: (Component & { app: App }) | null = null;

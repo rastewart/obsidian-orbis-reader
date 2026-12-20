@@ -249,8 +249,8 @@ function renderChart(
       reading: formatDuration(s.readSec),
       listening: formatDuration(s.listenSec),
     });
-    // a11y-audit-disable-next-line -- the chart is one image, named by its totals; each bar's tooltip is extra
-    bar.title = rest[i] ? `${tip} · ${t('history.rest_day')}` : tip;
+    // Obsidian's tooltip, at the reader's gap. Read by no screen reader: the chart is one image, named by its totals.
+    bar.setAttribute('aria-label', rest[i] ? `${tip} · ${t('history.rest_day')}` : tip);
     const listen = bar.createDiv({ cls: 'orbis-history-bar-listen' });
     listen.style.setProperty('--orbis-history-h', `${(s.listenSec / top) * 100}%`);
     const read = bar.createDiv({ cls: 'orbis-history-bar-read' });

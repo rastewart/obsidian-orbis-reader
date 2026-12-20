@@ -142,13 +142,15 @@ function drawDay(cal: HTMLElement, date: string | null, look: DayLook): void {
   const restNote = rest ? ` · ${t('history.rest_day')}` : '';
   if (date > look.today) {
     cell.dataset.level = 'later';
-    // a11y-audit-disable-next-line -- the calendar is one image, named by its totals; each square's tooltip is extra
-    if (rest) cell.title = shortDate(date) + restNote;
+    // Obsidian's tooltip, at the reader's gap. Read by no screen reader: the calendar is one image, named by its totals.
+    if (rest) cell.setAttribute('aria-label', shortDate(date) + restNote);
     return;
   }
   const day = look.days.get(date);
   const sec = day ? day.readSec + day.listenSec : 0;
   cell.dataset.level = String(calendarLevel(sec));
-  // a11y-audit-disable-next-line -- the calendar is one image, named by its totals; each square's tooltip is extra
-  cell.title = t('history.day_tip', { date: shortDate(date), time: formatDuration(sec) }) + restNote;
+  cell.setAttribute(
+    'aria-label',
+    t('history.day_tip', { date: shortDate(date), time: formatDuration(sec) }) + restNote
+  );
 }

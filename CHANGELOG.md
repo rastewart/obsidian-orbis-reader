@@ -32,6 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Fixed
 
+- **Tooltip distance** now moves the hints on the progress indicator and on linked vault notes. Before, they showed at the pointer. A recording's **Use for listening** button and the display menu's tabs show one tooltip, not two.
 - On a phone or tablet in **Scrolled mode**, you can scroll while selecting text to select more than one screen. Before, the page stayed where the selection began. A selection still stays within one chapter, and in **Paged mode**, on one page.
 - On an iPhone in landscape, **Focus mode** keeps the page clear of both side edges. Before, in **Scrolled mode** a black strip covered the text on the left. In **Paged mode** the Dynamic Island could hide the **‹** arrow.
 

@@ -53,6 +53,9 @@ export function setIcon(el: HTMLElement, icon: string): void {
   el.setAttribute('data-icon', icon);
 }
 
+/** Obsidian draws a tooltip over the element; a test has no pointer to show it to. */
+export function displayTooltip(): void {}
+
 /**
  * **The three form components, real enough to be driven.**
  *

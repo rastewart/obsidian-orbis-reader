@@ -187,12 +187,11 @@ export function buildDisplayMenu(view: DisplayMenuView, toolbar: HTMLElement): v
   view.level2Toolbar.hide();
 
   const addTab = (id: string, title: string, svg: string) => {
-    const btn = view.level2Toolbar!.createEl('button', { cls: 'orbis-ctrl-btn orbis-display-tab-btn', title });
+    const btn = view.level2Toolbar!.createEl('button', { cls: 'orbis-ctrl-btn orbis-display-tab-btn' });
     btn.id = `orbis-drawer-tab-${id}`;
-    // Obsidian's own hover-tooltip UI reads the nearest ancestor's aria-label,
-    // not the native title attribute — without this, hovering a tab bubbles up
-    // to level2Toolbar's aria-label ("Display style options") instead of showing
-    // this tab's own name.
+    // Obsidian's own hover-tooltip UI reads the nearest ancestor's aria-label — without this, hovering a tab bubbles up
+    // to level2Toolbar's aria-label ("Display style options") instead of showing this tab's own name. No `title`: the
+    // browser drew that as a second tooltip, at the pointer, where the Tooltip distance setting can't move it.
     btn.setAttribute('aria-label', title);
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', 'false');

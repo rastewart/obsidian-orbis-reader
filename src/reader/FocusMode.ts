@@ -1,6 +1,7 @@
 import { Platform } from 'obsidian';
 import { t } from '../i18n';
 import type { DebugCategory } from '../settings';
+import { hintTooltip } from '../tooltip-gap';
 import { onActivate, setSvgIcon } from '../ui-utils';
 import { FOCUS_PAGE_MARGIN, setReaderBottomSpace } from './top-space';
 import { bottomClearance, rememberedSystemBar, sampleViewport } from './viewport-insets';
@@ -144,7 +145,9 @@ export class FocusMode {
 
   /** Update the floating progress chip text — the view calls this on each relocate. */
   setProgressText(text: string): void {
-    if (this.progressEl) this.progressEl.textContent = text;
+    if (!this.progressEl) return;
+    this.progressEl.textContent = text;
+    this.progressEl.setAttribute('aria-label', text);
   }
 
   /**
@@ -418,7 +421,9 @@ export class FocusMode {
     if (this.host.showProgressIndicator) {
       const prog = overlay.createSpan({ cls: 'orbis-focus-progress' });
       prog.textContent = this.host.formatLocLabel();
-      prog.title = t('toolbar.select_to_cycle_progress_mode');
+      // As the toolbar's chip: named by what it shows, with a tooltip that says what selecting it does.
+      prog.setAttribute('aria-label', prog.textContent);
+      hintTooltip(prog, t('toolbar.select_to_cycle_progress_mode'));
       prog.setAttribute('aria-live', 'polite');
       // The readout cycles what it shows, so it is a control, and a keyboard has to be able to reach it.
       onActivate(prog, () => this.host.cycleProgressMode());

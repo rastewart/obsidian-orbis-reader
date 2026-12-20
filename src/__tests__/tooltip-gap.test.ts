@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { applyTooltipGap, disabledTooltipPlacement } from '../tooltip-gap';
+import { displayTooltip } from 'obsidian';
+import { describe, expect, it, vi } from 'vitest';
+import { applyTooltipGap, disabledTooltipPlacement, hintTooltip } from '../tooltip-gap';
+
+vi.mock('obsidian', async (real) => ({ ...(await real<typeof import('obsidian')>()), displayTooltip: vi.fn() }));
+vi.mock('../device-settings', () => ({ deviceSetting: () => 30 }));
 
 const reader = () => {
   const view = document.createElement('div');
@@ -114,5 +118,39 @@ describe('a disabled control’s tooltip', () => {
     btn.parentElement!.classList.add('is-disabled');
     applyTooltipGap(btn, 30);
     expect(btn.getAttribute('data-tooltip-position')).toBe('top');
+  });
+});
+
+// Added after its tooltips kept Obsidian's gap: every Orbis view is a surface, the reading history view included.
+describe('the reading history view', () => {
+  it('gives its controls the gap, as the other Orbis views do', () => {
+    const view = document.createElement('div');
+    view.className = 'workspace-leaf-content';
+    view.dataset.type = 'orbis-history';
+    const bar = view.appendChild(document.createElement('div'));
+    bar.setAttribute('aria-label', 'Dec 20 · reading 4 min · listening 0 min');
+    applyTooltipGap(bar, 30);
+    expect(bar.getAttribute('data-tooltip-gap')).toBe('30');
+  });
+});
+
+// A readout named by what it shows, whose tooltip says something else: Obsidian's own tooltip would show the name.
+describe('hintTooltip', () => {
+  it('turns Obsidian’s tooltip off and shows the hint at the reader’s gap, after Obsidian’s delay', () => {
+    const chip = document.createElement('span');
+    chip.setAttribute('aria-label', '12%');
+    hintTooltip(chip, 'Select to cycle progress mode');
+    expect(chip.classList.contains('orbis-hint-tooltip')).toBe(true);
+    expect(chip.hasAttribute('title')).toBe(false);
+    chip.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'mouse' }));
+    expect(displayTooltip).toHaveBeenCalledWith(chip, 'Select to cycle progress mode', { gap: 30, delay: 1000 });
+  });
+
+  it('shows nothing on touch, which has no hover', () => {
+    vi.mocked(displayTooltip).mockClear();
+    const chip = document.createElement('span');
+    hintTooltip(chip, 'Select to cycle progress mode');
+    chip.dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType: 'touch' }));
+    expect(displayTooltip).not.toHaveBeenCalled();
   });
 });

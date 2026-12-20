@@ -326,16 +326,29 @@ No interactive element has `.title` as its only accessible name: each carries an
 
 Three cases need more than a label:
 
-- **Display Style tabs** (`display-menu.ts`, via `addTab` — Theme, Layout, Spacing, Font) have visible text, which already names them for a screen reader. They carry an `aria-label` anyway, because Obsidian's hover-tooltip UI reads the nearest ancestor's `aria-label` rather than the native `title`: without one on the tab, hovering it shows the tab bar's tooltip ("Display style options") instead of the tab's own name.
+- **Display Style tabs** (`display-menu.ts`, via `addTab` — Theme, Layout, Spacing, Font) have visible text, which already names them for a screen reader. They carry an `aria-label` anyway, because Obsidian's hover-tooltip UI reads the nearest ancestor's `aria-label`: without one on the tab, hovering it shows the tab bar's tooltip ("Display style options") instead of the tab's own name. They no longer carry a `title`, which drew a second tooltip.
 - **Switches** in the drawers (**Two-column layout**, **Bold text**) are named for the setting on their checkbox, and the checkbox's own checked state carries on or off, rather than Active/Inactive in the name.
 - **The panel close button** is labeled `Close panel`, and its × character is hidden from screen readers with `aria-hidden="true"`.
 
 **A tooltip is a label, not a `title`.** A `title` is drawn by Chromium, as macOS draws it, beside the pointer, and a
 large pointer covers it; nothing in a page can move it. An element carrying both shows two tooltips at once. So a
 control's tooltip comes from its `aria-label` — Obsidian's tooltip, which Orbis can place (`tooltip-gap.ts`, below).
-A `title` stays only where a label would take something from a screen reader: the two progress readouts, whose
-changing text is announced; a linked-note row, whose tooltip is its path; and Recordings' *Use for listening* rows,
-whose tooltip would replace the recording's name.
+**There is no `title` anywhere in Orbis**, decided 2026-12-20. Until then a `title` stayed where a label would take
+something from a screen reader, and those tooltips ignored the Tooltip distance setting. Now a control whose tooltip
+differs from its name uses `hintTooltip`: its name stays in `aria-label`, Obsidian's own tooltip is turned off for it
+(`--no-tooltip`), and the hint is shown with `displayTooltip` at the reader's gap, after Obsidian's usual delay. The
+`aria-label` has to stay, since Obsidian hides a tooltip as the pointer leaves only a labeled element.
+- **The two progress readouts**, on the toolbar and in focus mode: named by what they show, the words spelled out
+  where the readout abbreviates them, with the hint *Select to cycle progress mode*. Their changing text is still what
+  is announced.
+- **A linked-note row**: named by the note's title, with its path as the tooltip.
+- **Recordings' *Use for listening* rows** already had a label naming the recording, so their `title` only drew a
+  second tooltip, and it's gone.
+- **The reading history view's bars and calendar squares** take an `aria-label` each. Inside a chart that is one image
+  to a screen reader (`role="img"`, named by its totals), a child's label is never read, so it serves only as the
+  tooltip.
+
+An e2e check fails on any element with a `title` in an Orbis view.
 
 ### Tooltip distance
 
@@ -343,9 +356,11 @@ Obsidian draws a tooltip 8px below its control and reads the gap from the contro
 arrives. A page cannot learn the pointer's size, so the distance is the reader's to set: **Settings → Appearance →
 Tooltip distance**, a per-device slider from 8 to 64px, with a **Sample** to hover beside it. One capture-phase
 `pointerover` listener, ahead of Obsidian's on the body, gives whichever Orbis control the pointer reaches the gap,
-and removes it at 8, so a reader who leaves the setting alone sees Obsidian's spacing exactly. Orbis's surfaces only;
-desktop only. Dialogs register their own window as they open: Settings can sit in a window of its own, and a dialog
-opened from it lands in that window's body, outside the settings page the listener was on.
+and removes it at 8, so a reader who leaves the setting alone sees Obsidian's spacing exactly. Orbis's surfaces only:
+its four views, its settings, its dialogs and popups. **A new view goes on that list** (`ORBIS_SURFACES`): the reading
+history view was missing from it until 2026-12-20. Desktop only. Dialogs register their own window as they open:
+Settings can sit in a window of its own, and a dialog opened from it lands in that window's body, outside the settings
+page the listener was on.
 
 **Only a tooltip the pointer can reach gets the gap.** A pointer hangs down and to the right of where it points, so
 a tooltip placed below or to the right can be under it, and one placed above or to the left cannot.

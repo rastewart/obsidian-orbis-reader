@@ -218,7 +218,9 @@ Each command changes the selected display style; with the display style bar open
 
 - [ ] `desktop` Drag the slider most of the way up and hover **Sample** again: the tooltip is farther below. Hover a button on the reader's toolbar: its tooltip is as far. Hover the ribbon on Obsidian's left: its tooltips are where they always are.
 
-- [ ] `desktop` Hover the toolbar's **←** and the marks bar's buttons: each shows one tooltip, never two. Set the slider back to its lowest.
+- [ ] `desktop` Run **Open reading history**. Hover a bar in **Last 30 days** and a square in **Year in review**: each tooltip is as far below as the toolbar's. Open a book and hover the progress indicator: one tooltip, **Select to cycle progress mode**, as far below. Open the Linked vault notes panel and hover a note: its path shows as far below.
+
+- [ ] `desktop` Hover the toolbar's **←**, the marks bar's buttons, the display menu's **Theme** tab and a recording's *Use for listening* button: each shows one tooltip, never two. Set the slider back to its lowest.
 
 - [ ] `desktop` Hover a grayed-out control with a tooltip — the ↑ on the first row of any reorderable list, or a recording's trash while a recording runs: its tooltip sits above the control, clear of the "not allowed" pointer. Near the top of a window, it sits to the left instead. Hover an enabled control: its tooltip is below, as before.
 

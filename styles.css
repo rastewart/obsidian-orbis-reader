@@ -5658,6 +5658,12 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   color: #fff;
   font-weight: 600;
 }
+/* A control whose tooltip differs from its name (src/tooltip-gap.ts, `hintTooltip`): Obsidian's own tooltip, which
+   would show the name, is off, and the hint is shown in its place. Obsidian reads this as the pointer arrives. */
+.orbis-hint-tooltip {
+  --no-tooltip: true;
+}
+
 .orbis-loc-label {
   cursor: var(--cursor);
 }

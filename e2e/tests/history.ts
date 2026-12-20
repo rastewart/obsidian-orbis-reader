@@ -1112,6 +1112,16 @@ function historyRibbon(select: boolean): boolean {
   return !!icon;
 }
 
+/**
+ * What in Orbis's views has a `title`, which the browser draws as its own tooltip, at the pointer, where the Tooltip
+ * distance setting can't move it. Orbis uses Obsidian's tooltip instead (`tooltip-gap.ts`), so this should be empty.
+ */
+function orbisTitles(): string[] {
+  return [...document.querySelectorAll<HTMLElement>('.workspace-leaf-content[data-type^="orbis"] [title]')].map(
+    (el) => `${el.className}: ${el.getAttribute('title')}`
+  );
+}
+
 /** Whether the reading history view is open, once it is or when the time is up. */
 async function historyViewOpen(timeoutMs: number): Promise<boolean> {
   const app = (window as unknown as { app: { workspace: { getLeavesOfType(type: string): unknown[] } } }).app;
@@ -1227,6 +1237,8 @@ export const historyTests: E2eTest[] = [
       try {
         expect(await page.run(historyRibbon, true), 'there is no reading history icon on the ribbon');
         expect(await page.run(historyViewOpen, 5000), 'the ribbon icon did not open the view');
+        const inView = await page.run(orbisTitles);
+        expect(inView.length === 0, `browser tooltips in the reading history view: ${JSON.stringify(inView)}`);
         await page.run(closeEveryTab);
 
         await page.run(setPluginSetting, 'libraryEnabled', false);
@@ -1257,6 +1269,9 @@ export const historyTests: E2eTest[] = [
         expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
         const data = await page.run(readingDataText, 'Reading sessions', 10000);
         expect(data.includes('Reading sessions'), `no Reading sessions section: ${data}`);
+        // The reader, with its progress chip, and the reading data, both open now.
+        const inBook = await page.run(orbisTitles);
+        expect(inBook.length === 0, `browser tooltips in the reader or the reading data: ${JSON.stringify(inBook)}`);
         expect(await page.run(selectInHistoryView, 'Open reading history'), 'no Open reading history in the section');
         expect(await page.run(historyViewOpen, 5000), 'Open reading history did not open the view');
       } finally {

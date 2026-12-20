@@ -3,6 +3,7 @@ import { t } from '../i18n';
 import { positionLabel } from '../position-label';
 import { scanBacklinks } from '../progress';
 import type { TocItemLike } from '../toc-utils';
+import { hintTooltip } from '../tooltip-gap';
 import { applyMarkPreview, claimFocusSoon, onActivate, setSvgIcon, trapTab } from '../ui-utils';
 import type { AnnotationController } from './AnnotationController';
 import type { BookmarkController } from './BookmarkController';
@@ -742,7 +743,9 @@ export class ReaderPanels {
         '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg>'
       );
       row.createSpan({ text: link.noteTitle, cls: 'orbis-panel-label' });
-      row.title = link.notePath;
+      // Named by the note's title, as it reads; the tooltip gives its path, which tells two notes of one name apart.
+      row.setAttribute('aria-label', link.noteTitle);
+      hintTooltip(row, link.notePath);
       onActivate(row, () => {
         const tfile = this.ctx.app.vault.getAbstractFileByPath(normalizePath(link.notePath));
         if (tfile instanceof TFile) void this.ctx.app.workspace.getLeaf(false).openFile(tfile);
