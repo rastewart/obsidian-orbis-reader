@@ -139,9 +139,9 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
 
-- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recent books** lists **Annotation Workhorse** in the link color, with no fill behind the row until you hover over it, and its time and today's date. Select it. The book opens in a new tab, and the view stays open.
+- [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recently read** lists **Annotation Workhorse** in the link color, with no fill behind the row until you hover over it, and its time and today's date. Select it. The book opens in a new tab, and the view stays open.
 
-- [ ] `desktop` Drag the **Reading history** tab into the right sidebar. Read for a minute in the book. The view's minutes go up without being opened again. Press Tab to move to the book in **Recent books**. Its focus ring shows.
+- [ ] `desktop` Drag the **Reading history** tab into the right sidebar. Read for a minute in the book. The view's minutes go up without being opened again. Press Tab to move to the book in **Recently read**. Its focus ring shows.
 
 - [ ] `once` Set **Daily** to **No goal**. **Reading goals** goes from the view, and **Streaks** stays. In the book, the ⏱ mode reads `⏱ N min today`. Set the goal back as it was.
 

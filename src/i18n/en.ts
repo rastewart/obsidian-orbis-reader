@@ -574,7 +574,8 @@ const en = {
   'history.note_both': '- Read {{read}} and listened {{listen}} in {{book}}',
   'history.days_read': 'Days read',
   'history.total_time': 'Total time',
-  'history.recent_books': 'Recent books',
+  // Read, not opened: a book is here once time on it is counted, which opening alone doesn't do.
+  'history.recently_read': 'Recently read',
   'history.book_meta': '{{time}} · last read {{date}}',
   // The reading history view's Finish by section, a line under each book's title. As the 🏁 progress mode says it.
   'history.finish_by_date': 'Finish by {{date}}',

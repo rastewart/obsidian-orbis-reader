@@ -884,7 +884,7 @@ Reading is not a chore, and a goal missed is not a failure.
      says it, plus on track or behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it, and
      **Change** beside it opens the finish-by dialog (`openFinishByFor`), with the end points from the contents the
      `.orbis` keeps. Its name for a screen reader says which book. Added
-     2026-12-20: the state was a note on the book in Recent books, which lists only the 10 latest, so a book set
+     2026-12-20: the state was a note on the book in Recently read, which lists only the 10 latest, so a book set
      aside fell off it, and a book with a date and no reading time was never there.
      - A goal passed and not reached stays until the reader sets a new date or clears it. A goal reached stays until
        its date passes.
@@ -896,7 +896,9 @@ Reading is not a chore, and a goal missed is not a failure.
        finished does (`keepsEntry`), so the section has it before any reading.
    - Minutes for each of the last 30 days, reading and listening apart, with rest days shown as rest days. The
      image's name counts them, e.g. *2 rest days*.
-   - Books read recently, with their time and the date last read. Selecting one opens it.
+   - **Recently read**, the 10 books read most recently, with their time and the date last read. Selecting one opens
+     it. Renamed 2026-12-20 from Recent books, which didn't say recent in what way, and Obsidian's Recent files means
+     opened. A book is here once time on it counts, which opening alone doesn't do.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
    - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with a ring on each rest

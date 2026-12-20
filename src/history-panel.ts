@@ -31,7 +31,7 @@ import type { ReadingListSum } from './reading-lists';
 
 /** How many days the chart shows. */
 const CHART_DAYS = 30;
-/** How many recent books the panel lists. */
+/** How many books **Recently read** lists. */
 const RECENT_BOOKS = 10;
 
 /** What the panel needs besides the totals. */
@@ -329,7 +329,7 @@ function renderFinishBy(el: HTMLElement, host: PanelHost, date: string): void {
 function renderBooks(el: HTMLElement, host: PanelHost): void {
   const books = recentBooks(host.hub.books());
   if (!books.length) return;
-  section(el, t('history.recent_books'));
+  section(el, t('history.recently_read'));
   const list = el.createDiv({ cls: 'orbis-history-books' });
   for (const book of books) {
     const btn = list.createEl('button', { cls: 'orbis-history-book' });
