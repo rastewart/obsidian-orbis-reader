@@ -11,7 +11,7 @@ Reading streaks and goals tracks how long you read and listen each day, in every
 - **Tracking.** Your time reading and listening, the pages and chapters that you read and the books that you finish. See [What counts as reading](#what-counts-as-reading).
 - **Streaks.** The days in a row that you read and the weeks in a row that you read on enough days. They need no goal, and rest days keep them going. See [Streaks](#streaks).
 - **Reading goals.** Reading time a day, a week or a month, a number of chapters and a number of books, each with its own streak. See [Reading goals](#reading-goals).
-- **Finish by a date**, for one book, with the minutes a day that it needs. See [Finish a book by a date](#finish-a-book-by-a-date).
+- **Finish by a date**, for one book, with the minutes a day that needed to finish. See [Finish a book by a date](#finish-a-book-by-a-date).
 - **Reading lists**, with the Library on. A reading list is the books in a collection, with the date by which you want to read them. See [Reading lists](#reading-lists).
 
 You can see your reading history in the progress indicator, in the reading history view, in a book's reading data and on a Library dashboard. The reading history view also shows your personal bests and a year in review for each year. Reading streaks and goals does not need the Library.
@@ -47,14 +47,14 @@ Turning it off does not delete your history. When you turn it on again, it is al
 
 ### Time
 
-Time counts while the book is in front of you and you are using it:
+Reading time counts while the book is in front of you and you are using it:
 
 - The book's tab is the active tab, and Obsidian is not hidden. On a computer, the Obsidian window also has focus.
-- There was input in the last 2 minutes. A page turn, a scroll, a touch, a key press or a pointer move is input.
+- There was input within the **Pause when idle** time, 2 minutes by default. A page turn, a scroll, a touch, a key press or a pointer move is input.
 
-After 2 minutes with no input, time stops counting until the next input. So a phone left on the table does not add to your history. You can change the 2 minutes with **Pause when idle**. See [Pause when idle](#pause-when-idle).
+While you read, time stops counting when that time passes with no input. It starts again with the next input. So a phone left on the table does not add reading time. **Pause when idle** is set on each device, since a page on a large screen takes longer to read. See [Pause when idle](#pause-when-idle).
 
-While read-aloud is playing, the time counts as listening, whether or not there is input. Listening also counts with the screen locked. Time is never counted as reading and listening at once.
+While you listen with text-to-speech, the time counts as listening, whether or not there is input. It also counts with the screen locked. Time never counts as both reading and listening.
 
 ### Listening
 
@@ -62,7 +62,7 @@ Your history always shows reading and listening apart. **Count listening time** 
 
 - **With it off**, only reading counts toward the reading time goals, the **Today** mode and a day read. So a day on which you only listened does not keep a streak going.
 - **With it on**, reading and listening count together.
-- **Chapters count either way.** A chapter that read-aloud reads to its end counts, whatever the setting.
+- **Chapters count either way.** A chapter that you listen to counts by the same rules as one you read, whatever the setting.
 - **Books count when you mark them as finished**, however you read them.
 - **The view's statistics count both**, whatever the setting. These are the last 30 days, your best day, week and month, the milestones and the year's totals. The longest streaks follow the setting, as the streaks do.
 
@@ -296,7 +296,7 @@ Below the calendar are the year's **Time in all**, **Days read**, **Longest dail
 
 ## Finish a book by a date
 
-A finish-by goal is the date by which you want to finish one book. The progress indicator shows the minutes a day that it needs.
+A finish-by goal is the date by which you want to finish one book. The progress indicator shows the estimated reading time each day needed to finish.
 
 ### Set a finish-by date
 
@@ -426,7 +426,7 @@ A book's reading data has a **Reading history** section while Reading streaks an
 
 The book is not open here, so **Words left** is an estimate, from where you last read on any device. The progress indicator in the open book is exact.
 
-A session that listened for 30 minutes or more after the last input is marked, for example *Listening, no input for 3 h*. This helps you find read-aloud that played on after you stopped.
+A session is marked when playback ran for 30 minutes or more after your last input, such as *Listening, no input for 3 h*. It may have kept playing after you stopped listening. You can remove it, see [Remove a session](#remove-a-session).
 
 ### Remove a session
 

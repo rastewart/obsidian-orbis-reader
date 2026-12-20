@@ -17,6 +17,7 @@ From `scripts/check-vocabulary.ts`, which checks the guide and the interface str
 - **annotation export style** → notes style
 - **Notes & Export** → Conversions
 - **audiobook** → "recorded book", or "read aloud with text-to-speech". Allowed in format-support.md, where it names a file format Orbis cannot open.
+- **read-aloud** → listening, or "listen with text-to-speech". The verb phrase stays, as in "a book read aloud with text-to-speech".
 - **tap** and **click** → select, and **tapping** and **clicking** → selecting. Each is allowed beside the other device's gesture: tap with click or right-click; click with tap, touch, long-press or press and hold.
 - **Safe mode** → Restricted mode
 - **colour** → color, **colours** → colors, **labelled** → labeled
@@ -1328,7 +1329,7 @@ Patterns that apply across many terms, reported once here rather than in each en
 - **Files:** README.md, annotations-and-presets.md, command-reference.md, format-support.md, getting-started.md, listening.md, look-up.md, marks-and-notes.md, notes-to-epub.md, orbis-file.md, read-in-orbis-reader.md, reading-a-book.md, settings-reference.md, sync-and-devices.md
 - **Issues:** The guide page is "Listening (Read Aloud)"; the toolbar setting is **Read aloud** and the button **Listen**; look-up.md says "narration".
 - **Approved term:** Listening
-- **Notes:**
+- **Notes:** Not "read-aloud" as a noun, retired 2026-12-20 and checked by `pnpm lint:vocab`. Say "listen with text-to-speech" for what the reader does. "Read aloud" stays as a verb phrase, as in "a book read aloud with text-to-speech".
 
 ### Look up
 

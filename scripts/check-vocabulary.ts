@@ -137,6 +137,10 @@ const RETIRED: readonly Retired[] = [
       },
     ],
   },
+  // "Read-aloud" as a noun names the feature by a word the product does not use. The feature is Listening, and what a
+  // reader does is listen with text-to-speech. The verb phrase stays, as in "a book read aloud with text-to-speech", so
+  // only the hyphenated form is checked. "Read aloud" used as a noun without the hyphen cannot be told from the verb.
+  { term: 'read-aloud', use: 'listening, or "listen with text-to-speech"' },
   // A gesture named for one device tells the other half of the readers nothing.
   // Each is allowed when the OTHER device's gesture is named alongside it, which is the rule being kept.
   { term: 'tap', use: 'select', okWhen: /\b(click|right-click)\b/i },

@@ -114,7 +114,7 @@ Orbis Reader can show a small, muted page number, such as `| p. 13 ›`, in the 
 1. Go to **Settings → Orbis Reader → Reading behavior → Page numbers**.
 2. Enable **Show page breaks in the text**.
 
-The page number shows in the line, at the place where the page begins, often partway through a paragraph. It is not part of the book's text. Search, read aloud, passage selections and notes do not include it.
+The page number shows in the line, at the place where the page begins, often partway through a paragraph. It is not part of the book's text. Search, listening, passage selections and notes do not include it.
 
 **Show page breaks in the text** shows when **Page numbers or locations** is set to **Page numbers** or **Both**. With **Locations**, no page breaks show. A book that already shows its page numbers in the text keeps its own, and Orbis Reader does not add a second one.
 
