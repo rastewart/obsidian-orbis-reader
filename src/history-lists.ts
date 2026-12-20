@@ -1,6 +1,6 @@
 // Reading lists in the vault: each title collection with a reading goal, counted over the title notes, the line the
 // panel and the collection's widget show for one, and the notice when marking a book read meets one. Needs both
-// reading history and the Library. See docs/design/reading-history.md, Reading lists.
+// reading history and the Library. See docs/design/reading-streaks-and-goals.md, Reading lists.
 
 import { type App, Notice, TFile } from 'obsidian';
 import { readDeviceValue, writeDeviceValue } from './device-store';

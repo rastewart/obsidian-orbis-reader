@@ -2,7 +2,7 @@
 // or any earlier one.
 //
 // Drawn by `history-panel.ts` from the days `HistoryHub` adds up, with the numbers from `history-bests.ts`. See
-// docs/design/reading-history.md, Bests and milestones, and Where it shows.
+// docs/design/reading-streaks-and-goals.md, Bests and milestones, and Where it shows.
 
 import { calendarLevel, personalBests, yearReview, yearsRead } from './history-bests';
 import { dateWithYear, formatDuration, monthName, shortDate } from './history-format';

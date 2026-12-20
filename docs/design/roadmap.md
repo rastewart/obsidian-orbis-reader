@@ -291,9 +291,9 @@ each is in and its definitions, and review them as cards. What is still undecide
 
 ### 8.19 Reading history
 
-See [Reading history](reading-history.md). When and how much a reader reads, with goals in time, chapters and books,
-streaks of days and weeks read, and a date by which to finish a book or a reading list. What is still undecided is
-in its [Open questions](reading-history.md#open-questions).
+See [Reading streaks and goals](reading-streaks-and-goals.md). When and how much a reader reads, with goals in
+time, chapters and books, streaks of days and weeks read, and a date by which to finish a book or a reading list.
+What is still undecided is in its [Open questions](reading-streaks-and-goals.md#open-questions).
 
 **First version**
 

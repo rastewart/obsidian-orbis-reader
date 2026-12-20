@@ -2,7 +2,7 @@
 //
 // The counting is `HistoryRecorder`, which has no clock or DOM of its own; this feeds it from the view and writes what
 // it hands back through `history-store.ts`. Chapters read are counted here, by `chapters-read.ts`'s rule, from every
-// device's history of the book. Nothing runs while the switch is off. See docs/design/reading-history.md.
+// device's history of the book. Nothing runs while the switch is off. See docs/design/reading-streaks-and-goals.md.
 
 import { collapse } from 'foliate-js/epubcfi.js';
 import { Platform, type TFile } from 'obsidian';

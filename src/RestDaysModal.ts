@@ -1,6 +1,7 @@
 // The Mark rest days dialog: a first and a last date, **Mark** and **Unmark** for every day from one to the other, and
 // the days marked from 30 days ago to a year ahead, each with **Unmark**. Opened by the command Mark rest days, the
-// reading history view, its year calendar and the settings page. See docs/design/reading-history.md, Marking rest days.
+// reading history view, its year calendar and the settings page. See docs/design/reading-streaks-and-goals.md, Marking
+// rest days.
 
 import { type App, Notice, Setting } from 'obsidian';
 import { actionButton, actionRow } from './controls';

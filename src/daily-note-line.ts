@@ -2,7 +2,7 @@
 // when it is left alone.
 //
 // Pure, so every rule can be tested on a note's text. `history-daily-note.ts` reads and writes the note. See
-// docs/design/reading-history.md, The daily-note line.
+// docs/design/reading-streaks-and-goals.md, The daily-note line.
 
 import { formatDuration } from './history-format';
 import { t } from './i18n';

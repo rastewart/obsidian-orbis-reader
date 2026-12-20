@@ -736,7 +736,7 @@ export interface LibraryCollection {
   /**
    * A reading list's goal: the books in it read from `from` to `by`, ISO days. Title collections only, and used
    * only while reading history is on. On the collection, since the goal is about the list and not any one book. See
-   * docs/design/reading-history.md, Reading lists.
+   * docs/design/reading-streaks-and-goals.md, Reading lists.
    */
   readingGoal?: { from: string; by: string };
   /**
@@ -931,12 +931,13 @@ export interface OrbisPluginSettings {
   /**
    * Reading history at all: the clock in every open book, its files and everything that shows them. Off until the
    * reader turns it on, in Setup or on its settings page. Turned off, nothing is counted and every file is kept.
-   * Synced. See docs/design/reading-history.md, The switch and the settings.
+   * Synced. See docs/design/reading-streaks-and-goals.md, The switch and the settings.
    */
   historyEnabled: boolean;
   /**
    * The reader's goals, each entry holding every goal from its date until the next, so a past day is judged by the
-   * goal it had. Read through `settleGoals`. Synced. See docs/design/reading-history.md, Goals and the other settings.
+   * goal it had. Read through `settleGoals`. Synced. See docs/design/reading-streaks-and-goals.md, Goals and the other
+   * settings.
    */
   historyGoals: GoalEntry[];
   /** A notice when a goal is met, once per goal per period, on the device that met it. The ✓ in the readout stays. */

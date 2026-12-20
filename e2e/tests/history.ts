@@ -1,5 +1,5 @@
 // Reading history: nothing is written with its switch off, and with it on a page read counts and pages flicked past
-// do not. See docs/design/reading-history.md.
+// do not. See docs/design/reading-streaks-and-goals.md.
 
 import type { Page } from '../cdp';
 import {

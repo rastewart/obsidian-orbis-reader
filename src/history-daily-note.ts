@@ -3,7 +3,7 @@
 //
 // Follows the Daily notes core plugin's folder and date format, and does nothing while that plugin is off.
 // The time is the book's across every device, from the hub. The rules for the line are in `daily-note-line.ts`. See
-// docs/design/reading-history.md, The daily-note line.
+// docs/design/reading-streaks-and-goals.md, The daily-note line.
 
 import { type App, moment, normalizePath, TFile } from 'obsidian';
 import { readingLine, withReadingLine } from './daily-note-line';

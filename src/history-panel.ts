@@ -4,7 +4,7 @@
 // then the goals set on it.
 //
 // Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
-// docs/design/reading-history.md, Where it shows.
+// docs/design/reading-streaks-and-goals.md, Where it shows.
 
 import { actionButton, actionRow } from './controls';
 import { type FinishState, finishDateLabel, onTrack } from './finish-by';

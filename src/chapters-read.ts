@@ -2,8 +2,8 @@
 // counts as read for the chapters-a-day goal.
 //
 // Pure, so the rule can be tested with a made-up book. `reader/ReadingHistory.ts` reads every device's history of the
-// book when it opens and asks this when a chapter's last location is read. See docs/design/reading-history.md,
-// Chapters read.
+// book when it opens and asks this when a chapter's last location is read. See
+// docs/design/reading-streaks-and-goals.md, Chapters read.
 
 import { type HistoryFile, type HistorySession, sessionKey, shiftDate } from './reading-history';
 

@@ -2,7 +2,8 @@
 // page that stayed on screen long enough to read. Hands back sessions to write.
 //
 // No Obsidian and no clock of its own: every call says what time it is, so tests can run a day in a few lines.
-// `reader/ReadingHistory.ts` feeds it from the view. See docs/design/reading-history.md, What counts as reading.
+// `reader/ReadingHistory.ts` feeds it from the view. See docs/design/reading-streaks-and-goals.md, What counts as
+// reading.
 
 import {
   countedListeningMs,

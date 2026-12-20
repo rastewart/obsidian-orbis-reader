@@ -167,12 +167,12 @@ shows while you read, and stays on each device.
 2026-12-20. It holds the switch, and below it, only while it's on, **Streaks**, **Reading goals** and **Tracking
 options**, from phase 13. **Streaks** and **Reading goals** each open with a row that says what they're for.
 **Pause when idle** is last, as the one setting kept on each device, since how long a screen takes depends on how
-much it holds. See [Reading history](reading-history.md#the-idle-cut-off).
+much it holds. See [Reading streaks and goals](reading-streaks-and-goals.md#the-idle-cut-off).
 
 **The progress indicator's Today and Finish by modes have their rows after the six**, added 2026-12-15 and
 2026-12-16, shown only while reading history is on. Neither is ever the last mode left on, so neither locks, and a
 config from before them has no entry for them, which reads as on. See
-[Reading history](reading-history.md#where-it-shows).
+[Reading streaks and goals](reading-streaks-and-goals.md#where-it-shows).
 
 **Reading behavior's rows are in families**, decided 2026-12-05: turning the page (the keys, the arrows), going
 somewhere in the book (a link's preview, the flash where you land), what is drawn over the text (the note icons, the
@@ -509,7 +509,7 @@ is where a new reader finds it. Nothing is asked first, so its button is **Enabl
 done while the switch is on. See [Recall list](look-up-recall-list.md#one-switch-for-the-whole-recall-list).
 
 **The reading history item is the switch too**, added 2026-12-15, for the same reasons. See
-[Reading history](reading-history.md#the-switch-and-the-settings).
+[Reading streaks and goals](reading-streaks-and-goals.md#the-switch-and-the-settings).
 
 **The library item is a question, not a task**: "would you like a library — a catalog of everything you have, in
 notes you own?", yes or no. It belongs here because it is the one item whose honest answer for many readers is

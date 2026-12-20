@@ -3,7 +3,7 @@
 //
 // One per plugin. It reads each device's rollup once, then again only when one changes in the vault, and adds the open
 // books' time not yet written, so Today never waits for a write. The progress indicator's Today mode and the reading
-// history view read it. See docs/design/reading-history.md, What's worked out.
+// history view read it. See docs/design/reading-streaks-and-goals.md, What's worked out.
 
 import { type App, moment, Notice, type TAbstractFile, TFile } from 'obsidian';
 import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';

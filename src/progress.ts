@@ -703,7 +703,7 @@ export async function saveBookPreset(app: App, bookFile: TFile, preset: BookPres
 // ── Reading history's fields (per book) ───────────────────────────────────────
 //
 // The finish-by goal and the sessions removed from the book's history: about the book, not a device, so in the
-// `.orbis` file, where they work with no Library record. See docs/design/reading-history.md, The files.
+// `.orbis` file, where they work with no Library record. See docs/design/reading-streaks-and-goals.md, The files.
 
 /** The book's finish-by goal and removed sessions, each missing until set. */
 export async function readHistoryOrbis(app: App, bookPath: string): Promise<HistoryOrbis> {

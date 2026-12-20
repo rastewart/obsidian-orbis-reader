@@ -51,7 +51,7 @@ You can run these commands when no book is open, except where the table gives a 
 | Manage annotation presets… | Opens the **Marks manager** on the **Presets** tab |
 | Show pronunciation glossary… | Opens the **Pronunciation glossary** dialog |
 | Browse book sources | Opens the list of your OPDS feeds. Available when Book sources is enabled on this device |
-| Open reading history | Opens the reading history view, with today, your streaks, your reading goals, the last 30 days and the books you read recently. See [The reading history view](reading-streaks-and-goals.md#the-reading-history-view) |
+| Open reading history | Opens the reading history view, with today, your streaks, your reading goals, your finish-by dates, the last 30 days, the books you read recently and finished this year, your reading lists, your personal bests and a year in review. See [The reading history view](reading-streaks-and-goals.md#the-reading-history-view) |
 | Mark today as a rest day | Marks today as a rest day, so it doesn't break your streaks. Shown while Reading streaks and goals is turned on and today is not marked. See [Mark rest days](reading-streaks-and-goals.md#mark-rest-days) |
 | Mark rest days | Opens the **Mark rest days** dialog, where you mark or unmark days in the past or up to a year ahead. Shown while Reading streaks and goals is turned on. See [Mark rest days](reading-streaks-and-goals.md#mark-rest-days) |
 | About Orbis Reader | Opens the **About Orbis Reader** dialog, which shows the version and the build |

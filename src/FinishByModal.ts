@@ -1,6 +1,6 @@
 // The finish-by dialog: a date, an end point chosen from the book's contents and **Clear** beside them. Opened by the
 // command Set a finish-by date for this book, from the book's ⋯ menu and from its `.orbis` view. See
-// docs/design/reading-history.md, Setting goals.
+// docs/design/reading-streaks-and-goals.md, Setting goals.
 //
 // `openFinishBy` is here, with the dialog, and not in `history-setup.ts`, so the book's ⋯ menu (`book-menu.ts`) can
 // open it without importing the reading history view into the reader.

@@ -8,7 +8,7 @@
 //
 // Read from every device's history file of the book, less the sessions removed, so it needs no rollup and no Library.
 // The book isn't open, so words left come from the book's location cache and its latest position. See
-// docs/design/reading-history.md, Where it shows and Removing a session.
+// docs/design/reading-streaks-and-goals.md, Where it shows and Removing a session.
 
 import { type App, setIcon, type TFile } from 'obsidian';
 import { confirmThen } from './ConfirmModal';

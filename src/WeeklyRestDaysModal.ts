@@ -1,6 +1,6 @@
 // The Weekly rest days dialog: a checkbox for each day of the week, from the week's first day, saved as one change
-// dated today. Opened from the Reading streaks and goals settings page. See docs/design/reading-history.md, Marking
-// rest days.
+// dated today. Opened from the Reading streaks and goals settings page. See docs/design/reading-streaks-and-goals.md,
+// Marking rest days.
 
 import type { App } from 'obsidian';
 import { actionButton, actionRow, pickList, pickRow } from './controls';

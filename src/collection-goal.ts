@@ -1,6 +1,6 @@
 // The collection dialog's Reading goal tab: a date to finish the collection's books by, the first day books read
 // count from, and Clear. Shown for title collections while reading history is on. Kept apart from the dialog, which
-// is about filters and arrangement. See docs/design/reading-history.md, Reading lists.
+// is about filters and arrangement. See docs/design/reading-streaks-and-goals.md, Reading lists.
 
 import { Setting } from 'obsidian';
 import { actionButton, actionRow } from './controls';

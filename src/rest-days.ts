@@ -2,7 +2,7 @@
 // for a date wins, and which dates can be marked.
 //
 // Pure, so every rule can be tested with made-up files. `history-store.ts` reads and writes the files. See
-// docs/design/reading-history.md, Rest days marked, per device.
+// docs/design/reading-streaks-and-goals.md, Rest days marked, per device.
 
 import { shiftDate } from './reading-history';
 

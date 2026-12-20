@@ -1,4 +1,4 @@
-# Reading history
+# Reading streaks and goals
 
 ← [Design Docs](README.md) · [Reading Progress & Sync](reading-progress-system.md)
 

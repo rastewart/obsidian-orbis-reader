@@ -2,7 +2,8 @@
 // how dark a day's square is in the year calendar.
 //
 // Pure, so every rule can be tested with a made-up year of days. Worked out from the days the hub adds up from every
-// device's rollup, so none of it needs a field of its own. See docs/design/reading-history.md, Bests and milestones.
+// device's rollup, so none of it needs a field of its own. See docs/design/reading-streaks-and-goals.md, Bests and
+// milestones.
 
 import { dailyStreak, goalDays, longestDailyRun, periodStart, weeklyStreak } from './history-periods';
 import { type DaySum, type GoalEntry, type Rollup, shiftDate } from './reading-history';

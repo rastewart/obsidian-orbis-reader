@@ -1,6 +1,6 @@
 // Marking a book finished: from the command, the reading data and the offer at the end point, with the Library's
 // reading status kept in step both ways. Kept apart from `history-setup.ts`, so the reader can offer it without
-// importing the history view. See docs/design/reading-history.md, Finished books.
+// importing the history view. See docs/design/reading-streaks-and-goals.md, Finished books.
 
 import { type App, Notice, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';

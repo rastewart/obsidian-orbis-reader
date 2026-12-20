@@ -525,7 +525,7 @@ export class OrbisSettings extends PluginSettingTab {
           })
         ),
       },
-      // After the recall list: what you read, kept over time. See docs/design/reading-history.md.
+      // After the recall list: what you read, kept over time. See docs/design/reading-streaks-and-goals.md.
       {
         type: 'page',
         name: t('settings_pages.history'),

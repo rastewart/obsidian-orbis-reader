@@ -2,7 +2,7 @@
 // of the per-book history file and the rollup, and goals with their history.
 //
 // Pure, so every rule can be tested with a made-up clock. `history-store.ts` reads and writes the files, and
-// `reader/ReadingHistory.ts` feeds the recorder from a book that is open. See docs/design/reading-history.md.
+// `reader/ReadingHistory.ts` feeds the recorder from a book that is open. See docs/design/reading-streaks-and-goals.md.
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -432,7 +432,7 @@ export const WEEKDAYS: readonly Weekday[] = [
 /**
  * Every goal and the rules streaks and goals are judged by, from a date until the next entry. 0 means no goal. At most
  * one chapters goal and one books goal are set, which the settings page keeps so; the shape is one number per period,
- * so a goal's path names its streak and its notice. See docs/design/reading-history.md, Phase 13.
+ * so a goal's path names its streak and its notice. See docs/design/reading-streaks-and-goals.md, Phase 13.
  */
 export interface GoalEntry {
   from: string;

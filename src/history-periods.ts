@@ -3,7 +3,8 @@
 // and when a goal's notice is due.
 //
 // Pure, so every rule can be tested with made-up days. Goals and streaks count the days `goalDays` gives, with
-// listening only where the reader counts it. See docs/design/reading-history.md, Weeks, months and years, and Streaks.
+// listening only where the reader counts it. See docs/design/reading-streaks-and-goals.md, Weeks, months and years, and
+// Streaks.
 
 import {
   type DaySum,

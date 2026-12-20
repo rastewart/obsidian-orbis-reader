@@ -812,7 +812,7 @@ days and the books read recently, the same panel as the reading history view. It
 editor hides the collection row and has nothing to set on its other two tabs, and its heading is never scoped to a
 collection. It's offered only while reading history is on, and draws nothing while it's off, so turning the switch
 off leaves no empty heading. It follows the totals as they move without the rest of the page being drawn again. See
-[Reading history](reading-history.md#where-it-shows).
+[Reading streaks and goals](reading-streaks-and-goals.md#where-it-shows).
 
 #### What a pick suggests
 

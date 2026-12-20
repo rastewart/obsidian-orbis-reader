@@ -170,7 +170,7 @@ export interface DeviceSettings {
    * steps of 15, read through `settleCutoff`.
    *
    * **Per device, because how long a screen takes depends on how much it holds.** A phone page is a fraction of a
-   * desktop spread. See docs/design/reading-history.md, The idle cut-off.
+   * desktop spread. See docs/design/reading-streaks-and-goals.md, The idle cut-off.
    */
   historyIdleCutoffSec: number;
 }

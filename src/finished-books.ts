@@ -2,7 +2,8 @@
 // across every book, and the ones finished in a year.
 //
 // Pure, so the rules can be tested with made-up dates. The dates live in the book's `.orbis` as `finished`, and the
-// rollup keeps a copy, so a view across books reads no `.orbis`. See docs/design/reading-history.md, Finished books.
+// rollup keeps a copy, so a view across books reads no `.orbis`. See docs/design/reading-streaks-and-goals.md, Finished
+// books.
 
 import type { HistoryOrbis } from './finish-by';
 import type { BookSum, DaySum } from './reading-history';

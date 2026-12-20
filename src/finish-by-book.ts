@@ -1,7 +1,8 @@
 // A book's finish-by goal worked out from its files while the book is closed: the words left from its location cache
 // and the latest position on any device, the pace from its `.orbis` samples and the last 7 days from every device's
 // history of it. The `.orbis` view's **Finish by** row and the reading history view's **Finish by** section both use
-// it, so they agree with each other and with the progress indicator. See docs/design/reading-history.md, Finish by.
+// it, so they agree with each other and with the progress indicator. See docs/design/reading-streaks-and-goals.md,
+// Finish by.
 
 import { type App, TFile } from 'obsidian';
 import {

@@ -1,5 +1,5 @@
 // Reading lists: a Library collection with a date to finish it by, such as five books by June. Pure, so the rules can
-// be pinned by tests. See docs/design/reading-history.md, Reading lists.
+// be pinned by tests. See docs/design/reading-streaks-and-goals.md, Reading lists.
 //
 // A book counts as read when its title note says `reading_status: read` with a `date_read` from the goal's first day
 // to its last. So a print book with no file counts too, once it's marked read. The members are the collection's now,

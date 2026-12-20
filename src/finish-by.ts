@@ -3,7 +3,7 @@
 //
 // Pure, so the numbers can be tested with made-up dates. `history-hub.ts` keeps each book's fields as read, and the
 // progress indicator, the `.orbis` view and the finish-by dialog use what this works out. See
-// docs/design/reading-history.md, Finish by and Removing a session.
+// docs/design/reading-streaks-and-goals.md, Finish by and Removing a session.
 
 import { t } from './i18n';
 import { formatWordCount } from './reader/stats-math';
@@ -165,8 +165,8 @@ const RECENT_DAYS = 7;
 
 /**
  * The days the recent average covers: the last 7, today included, or only those since `since` when that is fewer.
- * `since` is the day the goal was saved, so the days before it don't count against it. See docs/design/reading-
- * history.md, Finish by.
+ * `since` is the day the goal was saved, so the days before it don't count against it. See
+ * docs/design/reading-streaks-and-goals.md, Finish by.
  */
 export function recentDays(today: string, since: string | null | undefined): number {
   if (!since) return RECENT_DAYS;

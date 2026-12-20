@@ -4,7 +4,7 @@
 //
 // The rules are `reading-history.ts`, and this is their file I/O. Each device writes only its own files, so a sync
 // never has two devices writing one. The history files move, are renamed and are deleted with the book through
-// `SIDECAR_SUFFIX`. See docs/design/reading-history.md, The files.
+// `SIDECAR_SUFFIX`. See docs/design/reading-streaks-and-goals.md, The files.
 
 import { type App, normalizePath, TFile } from 'obsidian';
 import { getOrCreateDeviceId } from './device-store';

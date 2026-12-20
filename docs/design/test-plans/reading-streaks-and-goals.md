@@ -2,9 +2,9 @@
 
 ← [Design Docs](../README.md)
 
-Reading streaks and goals. It covers the switch and its settings page, what counts as reading, the streaks with their rest days, the reading goals with the **Today** mode and their notices, the reading history view, a finish-by date with the **Finish by** mode, reading lists, the **Reading history** section of the reading data with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading Streaks and Goals](../../guide/reading-streaks-and-goals.md), and the design is [Reading history](../reading-history.md).
+Reading streaks and goals. It covers the switch and its settings page, what counts as reading, the streaks with their rest days, the reading goals with the **Today** mode and their notices, the reading history view with its bests and year in review, the daily note, a finish-by date with the **Finish by** mode, finished books, reading lists, the reading data's **Finish by** and **Finished** rows and its **Reading sessions** section with session removal, the Library's **Reading history** widget, turning it off and two devices. What a user sees is in the guide, [Reading Streaks and Goals](../../guide/reading-streaks-and-goals.md), and the design is [Reading streaks and goals](../reading-streaks-and-goals.md).
 
-**Not here.** The progress indicator's other modes are on [Reading a book](reading-a-book.md). Read-aloud itself is on [Listening](listening.md), dashboards and widgets in general are on [Library dashboards](library-dashboards.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
+**Not here.** The progress indicator's other modes are on [Reading a book](reading-a-book.md). Listening itself is on [Listening](listening.md), dashboards and widgets in general are on [Library dashboards](library-dashboards.md), and how a book's files reach another device is on [Sync](sync.md). Each belongs to its own page.
 
 ---
 ## Where each step runs
@@ -26,7 +26,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Setup
 
-- [ ] `once` Close every book. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` in `!orbis-data/sync`. Open `fixtures/!orbis-data/annotation-workhorse.epub.orbis` as text and check that it has no `finishBy`, `finishAt`, `finishReached` or `historyRemoved`.
+- [ ] `once` Close every book. Delete every file in `fixtures/!orbis-data` whose name starts with `annotation-workhorse.epub.history.`, and every `orbis-history.*.json` in `!orbis-data/sync`. Open `fixtures/!orbis-data/annotation-workhorse.epub.orbis` as text and check that it has no `finishBy`, `finishAt`, `finishReached`, `finishSet`, `finished` or `historyRemoved`.
 
 - [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, only **Enable reading streaks and goals** shows, off. **Reading behavior → Reading progress indicator** has no **⏱ Today** or **🏁 Finish by** row.
 
@@ -184,7 +184,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Choose a date 10 days from today. Under **End point**, select **THE NIGHT FERRY**. Select **Save**. Select the progress indicator until it starts with 🏁. It reads `🏁 N min a day to <date>`, or `🏁 <date> · Gathering data…` before the pace is known.
 
-- [ ] `once` Run **Show reading data for this book**. Below the title, **Finish by** shows the date and **Gathering data…** or the minutes a day, with **Change**. Under them, **To THE NIGHT FERRY** and the words left show. With the pace known, **On track** or **Behind** follows the minutes a day, and the average since the date was set shows under them, such as `8 min today`.
+- [ ] `once` Run **Show reading data for this book**. At the top, below the reading speed, **Finish by** shows the date and **Gathering data…** or the minutes a day, with **Change**. Under them, **To THE NIGHT FERRY** and the words left show. With the pace known, **On track** or **Behind** follows the minutes a day, and the average since the date was set shows under them, such as `8 min today`.
 
 - [ ] `once` Run **Open reading history**. **Finish by** follows **Reading goals** and lists **Annotation Workhorse** with the same minutes a day as the indicator, such as `18 min a day to <date>`, or **Gathering data…**. With the pace known, **On track** or **Behind** follows. With the minutes a day read today, it is **On track**. Select the book. It opens.
 
@@ -195,6 +195,8 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `once` Run **Set a finish-by date for this book** again. The dialog shows the date and **THE NIGHT FERRY**, with **Clear**. Choose a date one day later and select **Save**. The ✓ is gone. The goal starts again.
 
 - [ ] `once` On a second device with the book open, the 🏁 mode shows the new date once the vault has synced. The reading history view's **Finish by** section shows the new date.
+
+- [ ] `once` Run **Set a finish-by date for this book**. Choose yesterday's date and select **Save**. The indicator reads `🏁 <date> passed`. The reading data's **Finish by** says **The date has passed**. In the reading history view, the book reads `Finish by <date> · The date has passed` and stays listed.
 
 - [ ] `once` In the reading data, select **Change** on **Finish by**, then **Clear** in the dialog. The row shows **Not set** and **Set a date**. In the book, no mode starts with 🏁. The reading history view has no **Finish by** section.
 
@@ -209,7 +211,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 books** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
 
-- [ ] `once` Run **Show reading data for this book**. Below the title, **Finished** lists today's date with **×**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
+- [ ] `once` Run **Show reading data for this book**. At the top, below the reading speed, **Finished** lists today's date with **×**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
 
 - [ ] `once` Select **×** beside the date. The **Remove this date?** dialog shows. Select **Remove**. **Finished** reads **Not yet** with **Mark as finished**. The reading history view no longer lists the book under **Finished this year**.
 

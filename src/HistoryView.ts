@@ -1,7 +1,7 @@
 // The reading history view: the panel in a tab of its own, which can be moved to a sidebar. Needs no Library.
 //
 // Opened by the command Open reading history, offered while the switch is on, and closed when it goes off. Repaints
-// when the totals move, and only when what it shows would change. See docs/design/reading-history.md.
+// when the totals move, and only when what it shows would change. See docs/design/reading-streaks-and-goals.md.
 
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import { openFinishByFor } from './FinishByModal';

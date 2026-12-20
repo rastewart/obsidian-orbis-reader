@@ -1,6 +1,7 @@
 // Reading history's place in the plugin: the hub that adds the rollups up, the reading history view, its commands,
 // rest days among them, and the reading lists' notice.
-// Kept here so the plugin's own file only creates it and passes the switch on. See docs/design/reading-history.md.
+// Kept here so the plugin's own file only creates it and passes the switch on. See
+// docs/design/reading-streaks-and-goals.md.
 
 import { Notice, type Plugin, type TFile } from 'obsidian';
 import { type EndPointChoice, openFinishBy } from './FinishByModal';
