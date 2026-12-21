@@ -74,6 +74,8 @@ export interface DisplayStylesPageHost {
   toolbarItems(): SettingDefinitionItem[];
   /** The Theme manager's entry — see `settings-themes.ts`. */
   themeManagerPage(): SettingDefinitionItem;
+  /** The Fonts page's entry — see `settings-fonts.ts`. */
+  fontsPage(): SettingDefinitionItem;
   styleLabel(s: DisplayStyle): string;
 }
 
@@ -152,11 +154,17 @@ export class DisplayStylesPage {
         items: this.host.toolbarItems(),
       },
       /**
-       * **The Theme manager, the other sub-page**, with the Toolbar for the reason the Toolbar is first: sub-page links
-       * lead a page. Its line names what it is for, so a reader looking at the Theme row below knows where the extras
-       * are switched on.
+       * **The Theme manager, the second sub-page**, with the Toolbar for the reason the Toolbar is first: sub-page
+       * links lead a page. Its line names what it is for, so a reader looking at the Theme row below knows where the
+       * extras are switched on.
        */
       this.host.themeManagerPage(),
+      /**
+       * **Fonts, the last sub-page.** It is where the Font list below gets its choices: the fonts it offers and the
+       * ones the vault keeps. A top-level page until 2026-12-21, which gave a page of its own to something set up
+       * once and then left alone.
+       */
+      this.host.fontsPage(),
       /**
        * **How far a tooltip sits below its control** — for a large pointer, which covers a tooltip drawn at Obsidian's
        * own 8px. Outside the display style, since it belongs to the device's pointer rather than to how a book looks;

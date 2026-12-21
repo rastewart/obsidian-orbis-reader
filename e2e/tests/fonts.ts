@@ -45,6 +45,38 @@ export function katexFonts(): string {
   return join(store, pkg, 'node_modules', 'katex', 'dist', 'fonts');
 }
 
+/**
+ * Opens Orbis's settings tab, then the pages named in `path` in turn, by their rows. Answers the names of the rows
+ * shown at the end, in order, or null if a row on the way was not there. Self-contained: it runs in the page.
+ */
+async function settingsRowNamesAt(path: string[]): Promise<string[] | null> {
+  const app = (
+    window as unknown as {
+      app: { setting: { open(): void; openTabById(id: string): void; activeTab?: { containerEl?: HTMLElement } } };
+    }
+  ).app;
+  app.setting.open();
+  app.setting.openTabById('orbis-reader');
+  await new Promise((r) => setTimeout(r, 500));
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
+  const shown = () =>
+    [...(doc?.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item') ?? [])].filter(
+      (el) => el.offsetParent !== null
+    );
+  for (const name of path) {
+    const row = shown().find((el) => el.querySelector('.setting-item-name')?.textContent === name);
+    if (!row) return null;
+    row.click();
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return shown().map((el) => el.querySelector('.setting-item-name')?.textContent ?? '');
+}
+
+/** Closes the settings window. */
+function closeSettings(): void {
+  (window as unknown as { app: { setting: { close(): void } } }).app.setting.close();
+}
+
 export const fontTests: E2eTest[] = [
   {
     name: 'a font put in the fonts folder is offered in the Font list and draws the book',
@@ -196,6 +228,31 @@ export const fontTests: E2eTest[] = [
         await page.run(setDisplay, 'orbis-font-family', before ?? 'default');
         await page.run(deleteVaultFolder, FOLDER);
         await dismissDialogs(page);
+      }
+    },
+  },
+  {
+    name: 'Fonts is the last sub-page on Appearance, not a page of its own, and Look-up comes before the recall list',
+    timeoutMs: 30_000,
+    async run({ page }) {
+      try {
+        const top = (await page.run(settingsRowNamesAt, [])) ?? [];
+        expect(!top.includes('Fonts'), `Fonts is on the first page: ${JSON.stringify(top)}`);
+        const order = ['Setup', 'Appearance', 'Reading behavior', 'Listening', 'Annotations', 'Look-up'];
+        const rest = ['Recall list', 'Reading streaks and goals', 'Library dashboards', 'Book sources'];
+        const pages = [...order, ...rest, 'Conversions', 'Devices'];
+        const seen = top.filter((name) => pages.includes(name));
+        expect(JSON.stringify(seen) === JSON.stringify(pages), `the pages, in order: ${JSON.stringify(top)}`);
+
+        const appearance = (await page.run(settingsRowNamesAt, ['Appearance'])) ?? [];
+        expect(
+          JSON.stringify(appearance.slice(0, 3)) === JSON.stringify(['Toolbar', 'Reader theme manager', 'Fonts']),
+          `Appearance starts with: ${JSON.stringify(appearance.slice(0, 4))}`
+        );
+        const fonts = (await page.run(settingsRowNamesAt, ['Appearance', 'Fonts'])) ?? [];
+        expect(fonts[0] === 'Vault folder for fonts', `the Fonts page: ${JSON.stringify(fonts.slice(0, 3))}`);
+      } finally {
+        await page.run(closeSettings);
       }
     },
   },

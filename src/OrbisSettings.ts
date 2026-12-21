@@ -443,15 +443,17 @@ export class OrbisSettings extends PluginSettingTab {
        * once and then largely left alone, which belongs below.
        *
        * Three stretches, without headings to announce them: the book in front of you (appearance, reading behavior,
-       * listening, annotations, look-up), then what you have (library, sources), then what leaves and where it goes
-       * (conversions, devices). Flat deliberately — group headings would read as one more layer of abstraction over
-       * ten rows that already say what they are.
+       * listening, annotations, look-up, the recall list), then your reading and what you have (reading streaks and
+       * goals, library, sources), then what leaves and where it goes (conversions, devices). Flat deliberately — group
+       * headings would read as one more layer of abstraction over twelve rows that already say what they are.
        *
        * **Reading behavior and Listening are adjacent on purpose**, being the two modes of consuming a book rather
        * than a main one and an extra; Annotations follows them because annotating is what you do while doing either.
+       * Look-up and the recall list follow Annotations: a selection is marked, looked up or kept, and a recall entry
+       * comes from a mark, a note or Look-up. Fonts is on Appearance, not here, being set up once and left alone.
        */
       /**
-       * **First, permanently.** It doubles as an index of what the plugin can do, which a flat eight-page tree
+       * **First, permanently.** It doubles as an index of what the plugin can do, which a flat list of pages
        * otherwise lacks — and the count on the entry is where a reader is told there is anything left to turn on.
        * `displayValue` is read as a function so `update()` refreshes it without rebuilding the page underneath.
        *
@@ -479,17 +481,6 @@ export class OrbisSettings extends PluginSettingTab {
         desc: t('settings_pages.display_styles_desc'),
         items: this.displayStyles.displayStyleItems(),
       },
-      // Beside Appearance, being where the Font list's choices come from: which fonts it offers, and the ones the
-      // vault keeps. Imperative, because its list changes with the folder — see `buildFontsPage`.
-      this.subPage(t('settings_pages.fonts'), t('settings_pages.fonts_desc'), (el) =>
-        buildFontsPage(el, {
-          app: this.app,
-          settings: this.plugin.settings,
-          save: () => this.plugin.saveSettings(),
-          redraw: () => this.renderSettings(),
-          refreshViews: () => this.plugin.refreshViews(),
-        })
-      ),
       {
         type: 'page',
         name: t('settings_pages.reading'),
@@ -508,7 +499,10 @@ export class OrbisSettings extends PluginSettingTab {
         desc: t('settings_pages.annotations_desc'),
         items: this.annotationItems(),
       },
-      // After Annotations: a recall entry is kept from the book as a mark or a note is. Above Look-up since 2026-12-07.
+      // The other thing a selection can lead to: mark the passage, look the word up, or keep it in the recall list.
+      // Imperative, because both of its lists reorder — see `buildLookupPage`.
+      this.subPage(t(PAGE_I18N_KEYS.Lookup), t('settings_pages.lookup_desc'), (el) => this.buildLookupPage(el)),
+      // After Annotations and Look-up, the two places a recall entry comes from.
       {
         type: 'page',
         name: t('settings_pages.recall'),
@@ -525,7 +519,8 @@ export class OrbisSettings extends PluginSettingTab {
           })
         ),
       },
-      // After the recall list: what you read, kept over time. See docs/design/reading-streaks-and-goals.md.
+      // After the recall list and before the Library: what you read across every book, kept over time. Its reading
+      // lists are set on Library collections. See docs/design/reading-streaks-and-goals.md.
       {
         type: 'page',
         name: t('settings_pages.history'),
@@ -538,9 +533,6 @@ export class OrbisSettings extends PluginSettingTab {
           markRestDays: () => openRestDays(this.app, this.plugin.history),
         }),
       },
-      // The other thing a selection can lead to: mark the passage, keep it, or look the word up.
-      // Imperative, because both of its lists reorder — see `buildLookupPage`.
-      this.subPage(t(PAGE_I18N_KEYS.Lookup), t('settings_pages.lookup_desc'), (el) => this.buildLookupPage(el)),
       {
         type: 'page',
         name: t('settings_pages.library'),
@@ -3785,6 +3777,19 @@ export class OrbisSettings extends PluginSettingTab {
   /** The Theme manager, on Appearance — see `settings-themes.ts`. */
   themeManagerPage(): SettingDefinitionItem {
     return this.subPage(t('themes.page'), t('themes.choose_make_desc'), (el) => buildThemeManagerPage(el, this));
+  }
+
+  /** Fonts, on Appearance. Imperative, because its list changes with the folder — see `buildFontsPage`. */
+  fontsPage(): SettingDefinitionItem {
+    return this.subPage(t('settings_pages.fonts'), t('settings_pages.fonts_desc'), (el) =>
+      buildFontsPage(el, {
+        app: this.app,
+        settings: this.plugin.settings,
+        save: () => this.plugin.saveSettings(),
+        redraw: () => this.renderSettings(),
+        refreshViews: () => this.plugin.refreshViews(),
+      })
+    );
   }
 
   toolbarItems(): SettingDefinitionItem[] {

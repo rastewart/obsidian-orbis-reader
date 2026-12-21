@@ -30,6 +30,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
   - A Library dashboard can show the reading history view's panel, with a new **Reading history** widget.
   - **A line in your daily note**, off by default. When you close a book, a line such as `- Read 34 min in [[Book]]` goes under **Reading** in that day's daily note, updated in place. Orbis does not create the note, so make it first.
 
+### Changed
+
+- **Fonts** is now on the **Appearance** settings page, below **Toolbar** and **Reader theme manager**, and no longer a page of its own. **Look-up** now comes before **Recall list** in the list of settings pages.
+
 ### Fixed
 
 - **Tooltip distance** now moves the hints on the progress indicator and on linked vault notes. Before, they showed at the pointer. A recording's **Use for listening** button and the display menu's tabs show one tooltip, not two.

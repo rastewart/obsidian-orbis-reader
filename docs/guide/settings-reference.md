@@ -35,14 +35,13 @@ The Orbis Reader settings open on a list of thirteen pages. Each row describes w
 | Page | What it contains |
 |---|---|
 | [Setup](#setup) | The tasks that enable each feature, with a count of the tasks that are done |
-| [Appearance](#appearance) | How books look, and the buttons on the reader's toolbar |
-| [Fonts](#fonts) | The fonts folder, importing fonts, and which fonts the **Font** list offers |
+| [Appearance](#appearance) | How books look, the buttons on the reader's toolbar and the fonts that the **Font** list offers |
 | [Reading behavior](#reading-behavior) | How the reader behaves while you read, and the progress indicator |
 | [Listening](#listening) | Voices, playback, the full-screen audio player and the pronunciation glossary |
 | [Annotations](#annotations) | Marks, reading records, and saving annotations as Markdown or PDF |
+| [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
 | [Recall list](#recall-list) | Which cards a review shows, the sentences Fill in the blank uses and the export for Spaced Repetition |
 | [Reading streaks and goals](#reading-streaks-and-goals) | Tracking your reading each day, streaks, reading goals and pausing when idle |
-| [Look-up](#look-up) | Offline dictionaries, the sections of the Look-up dialog, and search destinations |
 | [Library dashboards](#library-dashboards) | Title notes, covers, dashboards, collections and properties |
 | [Book sources](#book-sources) | OPDS feeds and the folder for downloaded books |
 | [Conversions](#conversions) | Converting books and Obsidian notes to Markdown, PDF and EPUB |
@@ -88,7 +87,7 @@ If Orbis Reader configuration sharing is enabled, the **Library dashboards**, **
 
 ## Appearance
 
-These settings are in **Settings → Orbis Reader → Appearance**. They change how books look, and the buttons on the reader's toolbar.
+These settings are in **Settings → Orbis Reader → Appearance**. They change how books look, the buttons on the reader's toolbar and the fonts that you can read in.
 
 Most settings on this page change the display style that is selected in **Display style**. For example, if the display style *Night* is selected and you change the font, you change *Night*. See [Display Settings](display-settings.md).
 
@@ -96,6 +95,7 @@ Most settings on this page change the display style that is selected in **Displa
 |---|---|
 | **Toolbar** | Opens the [Toolbar](#toolbar) page |
 | **Reader theme manager** | Opens a page where you select which reader themes the **Reader theme** dropdown lists, set their order, and make your own. See [Display Settings](display-settings.md) |
+| **Fonts** | Opens the [Fonts](#fonts) page |
 | **Tooltip distance** | Sets how far Orbis Reader's tooltips show below a control. The minimum is Obsidian's own distance. Increase it if a large pointer covers the text of a tooltip. To check the distance, hover over **Sample**. Obsidian's own tooltips do not change. Shown on desktop only |
 | **Display style** | Selects the display style that you edit. Also creates, renames and deletes display styles |
 | **Reader theme** | Sets the colors of books. The options are **Match light or dark mode**, **Match Obsidian's theme**, and the reader themes that are enabled in the **Reader theme manager** |
@@ -119,7 +119,7 @@ Most settings on this page change the display style that is selected in **Displa
 
 The display style bar in the reader has the same controls. A change in one place also changes the other.
 
-**Toolbar**, **Reader theme manager** and **Tooltip distance** are not part of the display style.
+**Toolbar**, **Reader theme manager**, **Fonts** and **Tooltip distance** are not part of the display style.
 
 ### Toolbar
 
@@ -138,11 +138,9 @@ These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. 
 
 If you hide a button, it is in the reader's **More options** menu, and you can still run its command from the command palette. A button that does not fit on a narrow screen is in the **More options** menu too. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
 
----
+### Fonts
 
-## Fonts
-
-These settings are in **Settings → Orbis Reader → Fonts**. They set where fonts are kept, add fonts from your device, and set which fonts the **Font** list for reading offers.
+These settings are in **Settings → Orbis Reader → Appearance → Fonts**. They set where fonts are kept, add fonts from your device, and set which fonts the **Font** list for reading offers.
 
 | Setting | What it does |
 |---|---|
@@ -154,7 +152,7 @@ These settings are in **Settings → Orbis Reader → Fonts**. They set where fo
 
 All fonts are shown in the **Font** list by default. A font that is in use stays in the list when you hide it.
 
-### Importing a font
+#### Importing a font
 
 A font usually has four files, one for each face. The faces are Regular, Italic, Bold and Bold Italic. Select all four at once in the file picker, or select the zip file that the font came in. Before it copies the files, Orbis Reader shows each font with the faces that it found:
 
@@ -166,7 +164,7 @@ A font usually has four files, one for each face. The faces are Regular, Italic,
 
 Orbis Reader copies each font to its own folder in the fonts folder, named for the font, with its license file if there is one. The font's name and faces come from the font files, not from their file names. You can also copy font files into the fonts folder yourself.
 
-### Downloading a font
+#### Downloading a font
 
 | Font | What it is for |
 |---|---|
@@ -184,7 +182,7 @@ Every font in this list is free to use, including in a PDF or EPUB that you shar
 
 DejaVu is three fonts: DejaVu Serif, DejaVu Sans and DejaVu Sans Mono. Under **Vault fonts**, their rows show that they are for PDF exports. You can also read in them. If you delete any of the three, PDF exports use the built-in fonts, which have fewer characters, until you download DejaVu again. The delete confirmation includes this warning.
 
-### Fonts on other devices
+#### Fonts on other devices
 
 The fonts folder is part of your vault, so your sync tool copies the fonts to your other devices. The **Vault folder for fonts** setting and which fonts are shown are shared too. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
@@ -353,6 +351,23 @@ These settings are in **Settings → Orbis Reader → Annotations → Save annot
 
 ---
 
+## Look-up
+
+These settings are in **Settings → Orbis Reader → Look-up**. They change the offline dictionaries, the sections of the Look-up dialog, and the search destinations. See [Look-up](look-up.md).
+
+| Setting | What it does |
+|---|---|
+| **Webster’s 1913** | Downloads or removes Webster's 1913, a historical English dictionary. About 21 MB |
+| **WordNet 2025** | Downloads or removes Open English WordNet, a modern English dictionary. About 21 MB |
+| **Look-up sections** | Lists the sections of the Look-up dialog: **Definition**, **In your vault** and **Search the web**. You can reorder them and hide them. At least one must stay visible |
+| **Search destinations** | Lists the websites in the **Search the web** section. You can add, edit, reorder and disable them. At least one must stay active |
+
+The dictionaries are under **Offline dictionaries**. Each has a **Download** button, which changes to **Remove** after the download.
+
+Look-up shows definitions from each dictionary that is downloaded. To stop showing the definitions from a dictionary, select **Remove**.
+
+---
+
 ## Recall list
 
 These settings are in **Settings → Orbis Reader → Recall list**. The first, **Enable the recall list**, turns the whole recall list on or off. It is off at first, and the other settings show only while it is on. See [Turn on the recall list](recall-list.md#turn-on-the-recall-list).
@@ -415,23 +430,6 @@ Every setting but **Pause when idle** is shared with your other devices. A chang
 | **Pause when idle** | Under **Tracking options**. How long time counts after your last input, from 30 seconds to 3 minutes. 2 minutes by default. Set on each device. See [Pause when idle](reading-streaks-and-goals.md#pause-when-idle) |
 
 A book's finish-by date is set from the book, not here. See [Finish a book by a date](reading-streaks-and-goals.md#finish-a-book-by-a-date).
-
----
-
-## Look-up
-
-These settings are in **Settings → Orbis Reader → Look-up**. They change the offline dictionaries, the sections of the Look-up dialog, and the search destinations. See [Look-up](look-up.md).
-
-| Setting | What it does |
-|---|---|
-| **Webster’s 1913** | Downloads or removes Webster's 1913, a historical English dictionary. About 21 MB |
-| **WordNet 2025** | Downloads or removes Open English WordNet, a modern English dictionary. About 21 MB |
-| **Look-up sections** | Lists the sections of the Look-up dialog: **Definition**, **In your vault** and **Search the web**. You can reorder them and hide them. At least one must stay visible |
-| **Search destinations** | Lists the websites in the **Search the web** section. You can add, edit, reorder and disable them. At least one must stay active |
-
-The dictionaries are under **Offline dictionaries**. Each has a **Download** button, which changes to **Remove** after the download.
-
-Look-up shows definitions from each dictionary that is downloaded. To stop showing the definitions from a dictionary, select **Remove**.
 
 ---
 

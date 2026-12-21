@@ -406,7 +406,7 @@ const en = {
   // signpost read once: that is a nuance you want after the feature is on and a title with no file still appears,
   // so it belongs in the guide.
   'settings_pages.library_desc': 'Build dashboards to browse, group and summarize your books.',
-  'settings_pages.display_styles_desc': 'Change how books look and adjust the reader toolbar.',
+  'settings_pages.display_styles_desc': 'Change how books look, choose fonts and adjust the reader toolbar.',
   'settings_pages.fonts': 'Fonts',
   'settings_pages.fonts_desc': 'Import and manage fonts.',
   // No mention of annotation presets: the marks manager lives under Annotations, and a signpost naming a row that

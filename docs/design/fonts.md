@@ -103,6 +103,10 @@ body, and `fonts.ready`).
 
 ## The Fonts page
 
+**A sub-page of Appearance**, after the Toolbar and the Reader theme manager, since 2026-12-21. It was a top-level
+page, beside Appearance, which gave a row of its own to something set up once and then left alone. It sits with the
+**Font** list that it fills.
+
 Three sections, **Vault fonts**, **System fonts** and **Downloadable fonts**, because their rows differ: only a
 vault font can be deleted, and a download has a button rather than a switch. The system fonts are in alphabetical
 order, as the vault's are. The downloads come last: they are mostly used once, when setting up, and the two lists a
