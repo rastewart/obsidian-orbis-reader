@@ -32,7 +32,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Changed
 
-- **Fonts** is now on the **Appearance** settings page, below **Toolbar** and **Reader theme manager**, and no longer a page of its own. **Look-up** now comes before **Recall list** in the list of settings pages.
+- **Fonts** is now on the **Appearance** settings page, below **Toolbar** and **Reader theme manager**. The list of settings pages has been reordered; **Look-up** now comes before **Recall list**.
 
 ### Fixed
 
