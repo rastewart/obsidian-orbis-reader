@@ -1668,7 +1668,7 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
-    name: 'a finish-by date shows in the indicator and the reading data, and a session removed leaves the totals',
+    name: 'a finish-by date shows in the reading data, and a session removed leaves the totals',
     timeoutMs: 120_000,
     async run({ page }) {
       await page.run(clearHistory, STEM);
@@ -1689,13 +1689,6 @@ export const historyTests: E2eTest[] = [
           finishBy?: string;
         } | null;
         expect(orbis?.finishBy === date, `the .orbis file has finishBy ${JSON.stringify(orbis?.finishBy)}`);
-
-        let chip = chipWas;
-        for (let i = 0; i < 14 && !chip.startsWith('🏁'); i++) {
-          await page.run(tapProgressChip);
-          chip = (await page.run(readerShows)).chip;
-        }
-        expect(/^🏁 (\d+ min a day to .+|.+ · Gathering data…)$/.test(chip), `the Finish by mode shows "${chip}"`);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
         const text = await page.run(readingDataText, 'Sessions by day', 10000);

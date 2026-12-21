@@ -339,8 +339,12 @@ export function writeDeviceSettingKey(key: string, value: unknown): boolean {
   return true;
 }
 
+/** The Finish by mode's id, removed before release. A device that had it keeps it until the next load. */
+const RETIRED_PROGRESS_MODE = 'finish';
+
 /**
- * Rename the stored progress-mode ids `book-pages` and `chapter-pages` to their `-locs` equivalents.
+ * Rename the stored progress-mode ids `book-pages` and `chapter-pages` to their `-locs` equivalents, and drop
+ * `finish`, the Finish by mode removed before release, going back to Book % complete if it was the one shown.
  *
  * The readouts count locations, not pages, and a stored id nothing recognizes is a chip that shows nothing, so the
  * rename is applied on every load. It runs here rather than over `data.json`, and after the migration, so a value
@@ -349,10 +353,19 @@ export function writeDeviceSettingKey(key: string, value: unknown): boolean {
 export function renameLegacyProgressModes(): void {
   const held = deviceSettings();
   const renamed = (id: string): string =>
-    id === 'book-pages' ? 'book-locs' : id === 'chapter-pages' ? 'chapter-locs' : id;
+    id === 'book-pages'
+      ? 'book-locs'
+      : id === 'chapter-pages'
+        ? 'chapter-locs'
+        : id === RETIRED_PROGRESS_MODE
+          ? 'book-percent'
+          : id;
   const mode = renamed(held.progressMode);
-  const modes = held.progressModes.map((entry) => ({ ...entry, id: renamed(entry.id) as ProgressMode }));
-  if (mode === held.progressMode && modes.every((entry, at) => entry.id === held.progressModes[at]?.id)) return;
+  const modes = held.progressModes
+    .filter((entry) => (entry.id as string) !== RETIRED_PROGRESS_MODE)
+    .map((entry) => ({ ...entry, id: renamed(entry.id) as ProgressMode }));
+  const same = modes.length === held.progressModes.length;
+  if (mode === held.progressMode && same && modes.every((entry, at) => entry.id === held.progressModes[at]?.id)) return;
   const next: DeviceSettings = { ...held, progressMode: mode as ProgressStop, progressModes: modes };
   cache = next;
   writeDeviceValue(KEY, JSON.stringify(next));

@@ -643,7 +643,7 @@ minutes a day = words left ÷ effective words a minute ÷ days left
 **Before the pace is known**, there is no number to show, and a guess would mislead. So the goal shows the date and
 the state the Stats tab already uses for speed.
 
-- The **Finish by** mode reads `🏁 Jan 31 · Gathering data…`.
+- The reading history view's **Finish by** section reads `Finish by Jan 31 · Gathering data…`.
 - The `.orbis` view's **Finish by** row shows the date and **Gathering data…** with the samples so far, e.g.
   `3 / 8`, and the words left under them.
 - **The `.orbis` view works without the book open**, so its words left are an estimate from the book's location cache.
@@ -826,10 +826,9 @@ Reading is not a chore, and a goal missed is not a failure.
 
 ## Where it shows
 
-1. **The progress indicator.** Two new modes, added after the page stops so existing indexes keep their places
+1. **The progress indicator.** A new mode, added after the page stops so existing indexes keep their places
    (`LOC_MODE_MAP` in `src/reader/stats-math.ts`, `ProgressMode` in `src/settings.ts`). Today is in the cycle while
-   the switch is on, from phase 13 with or without a goal. Finish by is in it while the switch is on and the book has
-   its goal.
+   the switch is on, from phase 13 with or without a goal.
    - **Today**, e.g. `⏱ 12 of 30 min today`.
      - With no reading time goal, the minutes today alone, e.g. `⏱ 12 min today`. No streak, since the chip is
        short on purpose. The streaks are in the view.
@@ -847,12 +846,10 @@ Reading is not a chore, and a goal missed is not a failure.
      - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`. With a monthly goal
        and neither of the others, the month, e.g. `⏱ 6 h 20 of 20 h this month`. The shortest period with a goal,
        since it is the one a session moves most (`indicatorTotal` in `src/history-hub.ts`).
-   - **Finish by**, e.g. `🏁 18 min a day to Jan 31`.
-     - Before the pace is known, `🏁 Jan 31 · Gathering data…`.
-     - Once the end point is reached, `🏁 Jan 31 ✓`. Past the date, `🏁 Jan 31 passed`. A year is shown only when the
-       date isn't this year.
-     - On track and behind are left to the `.orbis` view, to keep the chip short.
-     - It has a row after Today there, shown while the switch is on, and is shown unless turned off there.
+   - **No Finish by mode.** One showed the minutes a day, e.g. `🏁 18 min a day to Jan 31`, and was removed before
+     release on 2026-12-21. The figure barely moves while you read, and it didn't say whether today's share was done.
+     The `.orbis` view and the reading history view show it, with on track or behind. A device that had it shown
+     goes back to Book % complete (`renameLegacyProgressModes` in `src/device-settings.ts`).
 2. **The book's `.orbis` view** (`src/OrbisDataView.ts`). Two rows in the header, below the reading speed, and a
    **Reading sessions** section after the recall list. Changed 2026-12-20: the goal and the finished dates were in
    the section, then named Reading history, a fold named for the record, where a reader looking for **Mark as
@@ -882,11 +879,10 @@ Reading is not a chore, and a goal missed is not a failure.
      **Mark rest days** button.
    - **Reading goals**, each goal set with its period's total against it, ✓ once met, its streak, its longest streak
      and its hit rate.
-   - **Finish by**, each book with a finish-by date, the soonest first, with where it stands as the **Finish by** mode
-     says it, plus on track or behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it, and
-     **Change** beside it opens the finish-by dialog (`openFinishByFor`), with the end points from the contents the
-     `.orbis` keeps. Its name for a screen reader says which book. Added
-     2026-12-20: the state was a note on the book in Recently read, which lists only the 10 latest, so a book set
+   - **Finish by**, each book with a finish-by date, the soonest first, with where it stands, plus on track or
+     behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it, and **Change** beside it opens the
+     finish-by dialog (`openFinishByFor`), with the end points from the contents the `.orbis` keeps. Its name for a
+     screen reader says which book. Added 2026-12-20: the state was a note on the book in Recently read, which lists only the 10 latest, so a book set
      aside fell off it, and a book with a date and no reading time was never there.
      - A goal passed and not reached stays until the reader sets a new date or clears it. A goal reached stays until
        its date passes.
@@ -981,7 +977,7 @@ its own guide, test plan and CHANGELOG changes.
 3. **Today.** The progress indicator's **Today** mode with the chapter's end, the reading history view with the daily
    goal and its streaks, and the goal notice.
 4. **Finish by.** The `.orbis` section with session removal, the finish-by date and end point with their command and
-   the **Finish by** mode.
+   a **Finish by** mode, removed before release.
 5. **The Library widget.**
 6. **The guide**, a test plan and the CHANGELOG. The first version is released.
 7. **More goals in time and days.** Minutes a week, a month and a year, minutes of listening, days read a week, the

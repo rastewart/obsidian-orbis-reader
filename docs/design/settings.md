@@ -169,9 +169,9 @@ options**, from phase 13. **Streaks** and **Reading goals** each open with a row
 **Pause when idle** is last, as the one setting kept on each device, since how long a screen takes depends on how
 much it holds. See [Reading streaks and goals](reading-streaks-and-goals.md#the-idle-cut-off).
 
-**The progress indicator's Today and Finish by modes have their rows after the six**, added 2026-12-15 and
-2026-12-16, shown only while reading history is on. Neither is ever the last mode left on, so neither locks, and a
-config from before them has no entry for them, which reads as on. See
+**The progress indicator's Today mode has its row after the six**, added 2026-12-15, shown only while reading
+history is on. It is never the last mode left on, so it never locks, and a config from before it has no entry for it,
+which reads as on. A Finish by mode beside it, added 2026-12-16, was removed before release on 2026-12-21. See
 [Reading streaks and goals](reading-streaks-and-goals.md#where-it-shows).
 
 **Reading behavior's rows are in families**, decided 2026-12-05: turning the page (the keys, the arrows), going

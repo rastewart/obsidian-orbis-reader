@@ -12,13 +12,6 @@ import {
 } from '../finish-by';
 import { bookDaysFrom, finishFrom } from '../finish-by-book';
 import {
-  formatLocLabel,
-  LOC_MODE_MAP,
-  type LocLabelState,
-  spokenLocLabel,
-  widestLocLabels,
-} from '../reader/stats-math';
-import {
   booksAcross,
   emptyHistoryFile,
   emptyRollup,
@@ -140,51 +133,6 @@ describe('finish-by minutes a day', () => {
     };
     expect(note(1)).toContain('8 min today');
     expect(note(3)).toContain('8 min a day over the last 3 days');
-  });
-});
-
-describe('the Finish by mode', () => {
-  const FINISH = LOC_MODE_MAP.indexOf('finish');
-  const base: LocLabelState = {
-    fraction: null,
-    location: null,
-    chapterProgress: null,
-    wpm: 0,
-    wordsRemainingBook: 0,
-    wordsRemainingChapter: 0,
-  };
-  const pace = {
-    kind: 'pace',
-    finishBy: '',
-    wordsLeft: 1,
-    minPerDay: 18,
-    daysLeft: 3,
-    recentMin: null,
-    recentDays: 7,
-  } as const;
-
-  it('shows the minutes a day to the date, and each other state', () => {
-    const label = (state: NonNullable<LocLabelState['finish']>['state']) =>
-      formatLocLabel(FINISH, { ...base, finish: { state, date: 'Jan 31' } });
-    expect(label(pace)).toBe('🏁 18 min a day to Jan 31');
-    expect(label({ kind: 'gathering', finishBy: '', wordsLeft: 1 })).toBe('🏁 Jan 31 · Gathering data…');
-    expect(label({ kind: 'reached', finishBy: '', on: '' })).toBe('🏁 Jan 31 ✓');
-    expect(label({ kind: 'past', finishBy: '', wordsLeft: 1 })).toBe('🏁 Jan 31 passed');
-    expect(formatLocLabel(FINISH, base)).toBe('—');
-  });
-
-  it('spells it out for a screen reader', () => {
-    expect(spokenLocLabel(FINISH, { ...base, finish: { state: pace, date: 'Jan 31' } })).toBe(
-      '18 minutes a day to finish by Jan 31'
-    );
-  });
-
-  it('keeps room on the toolbar for its longer forms, only while the book has a date', () => {
-    const book = { locTotal: 100, pageTotal: null, longestPageLabel: null, pageDisplay: 'locations' as const };
-    const labels = widestLocLabels(['book-percent', 'finish'], { ...book, finishDate: 'Jan 31' });
-    expect(labels).toContain('🏁 999 min a day to Jan 31');
-    expect(labels).toContain('🏁 Jan 31 · Gathering data…');
-    expect(widestLocLabels(['book-percent', 'finish'], book).some((l) => l.startsWith('🏁'))).toBe(false);
   });
 });
 

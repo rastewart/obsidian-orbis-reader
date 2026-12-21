@@ -221,6 +221,20 @@ describe('renameLegacyProgressModes', () => {
     expect(deviceSetting('progressModes').map((m) => m.id)).toEqual(['book-locs', 'chapter-locs']);
   });
 
+  it('drops the Finish by mode, removed before release, and leaves the chip on Book % complete', () => {
+    migrateDeviceSettings({
+      progressMode: 'finish',
+      progressModes: [
+        { id: 'book-percent', visible: true },
+        { id: 'today', visible: true },
+        { id: 'finish', visible: true },
+      ],
+    });
+    renameLegacyProgressModes();
+    expect(deviceSetting('progressMode')).toBe('book-percent');
+    expect(deviceSetting('progressModes').map((m) => m.id)).toEqual(['book-percent', 'today']);
+  });
+
   it('writes nothing when there is nothing to rename', () => {
     const before = JSON.stringify(deviceSettings());
     renameLegacyProgressModes();

@@ -33,7 +33,7 @@ History starts when you turn it on. Reading from before then is not counted.
 
 While it is off, nothing is recorded and none of it shows:
 
-- The progress indicator has no **Today** or **Finish by** mode.
+- The progress indicator has no **Today** mode.
 - Its commands are not offered, and the ribbon has no **Open reading history** icon.
 - The reading data has no **Finish by** or **Finished** row and no **Reading sessions** section.
 - A Library dashboard does not show its **Reading history** widget.
@@ -272,7 +272,7 @@ It opens in a tab. You can move the tab to a sidebar.
 | **Today** | **Read today**, then your **Reading** and **Listening** today. **Read today** counts listening only while **Count listening time** is on |
 | **Streaks** | **Daily streak** and **Weekly streak**, each with the longest. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
 | **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
-| **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, as the progress indicator's **Finish by** mode does, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. Select **Change** to change its date or end point, or to clear it. See [Finish a book by a date](#finish-a-book-by-a-date) |
+| **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. Select **Change** to change its date or end point, or to clear it. See [Finish a book by a date](#finish-a-book-by-a-date) |
 | **Last 30 days** | A bar for each day, with reading and listening apart and a line at the daily goal if one is set. A rest day's bar stands on a faint column. Below it, **Days read** and **Total time** |
 | **Recently read** | Up to 10 books, the most recently read first, each with its time and the date you last read it. Select a book to open it |
 | **Finished this year** | The books that you marked as finished this year, the latest first, each with its date. Select a book to open it |
@@ -308,7 +308,7 @@ Below the calendar are the year's **Total time**, **Days read**, **Longest daily
 
 ## Finish a book by a date
 
-A finish-by goal is the date by which you want to finish a book. The progress indicator shows the estimated minutes a day that you need to read to finish by that date, based on your reading speed for the book.
+A finish-by goal is the date by which you want to finish a book. The book's reading data and the reading history view show the estimated minutes a day that you need to read to finish by that date, based on your reading speed for the book.
 
 ### Set a finish-by date
 
@@ -326,24 +326,13 @@ To change the date or the end point, do the same steps. Or select **Change** bes
 
 The finish-by date is stored with the book, so it is shared with your other devices. Each book can have one finish-by date.
 
-### Finish by in the progress indicator
+### The minutes a day
 
-The **Finish by** mode is in the progress indicator's cycle while Reading streaks and goals is on and the book has a finish-by date.
+The minutes a day, such as `18 min a day to Jan 31`, are the words left to the end point, at your reading speed for the book, spread over the days left. The days left include today and the finish-by day. The minutes are rounded up, so if you read them each day you finish on time.
 
-| Example | What it means |
-|---|---|
-| `🏁 18 min a day to Jan 31` | Read for 18 minutes a day to reach the end point by January 31 |
-| `🏁 Jan 31 · Gathering data…` | Your reading speed for this book is not known yet |
-| `🏁 Jan 31 ✓` | You reached the end point |
-| `🏁 Jan 31 passed` | The date has passed |
-
-The minutes a day are the words left to the end point, at your reading speed for the book, spread over the days left. The days left include today and the finish-by day. The minutes are rounded up, so if you read them each day you finish on time.
-
-Your reading speed for each book takes a few minutes of reading to learn, 8 pages. Until then, the mode shows **Gathering data…**. See [Reading speed](reading-progress.md#reading-speed-wpm).
+Your reading speed for each book takes a few minutes of reading to learn, 8 pages. Until then, the reading data and the reading history view show **Gathering data…**. See [Reading speed](reading-progress.md#reading-speed-wpm).
 
 The year shows only when the date is not this year.
-
-To remove **Finish by** from the cycle, uncheck **🏁 Finish by** in **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
 
 ### On track or behind
 
@@ -536,7 +525,7 @@ The other devices count only while **Use this vault on more than one device** is
 ### Set on each device
 
 - **Pause when idle**
-- Which progress mode the indicator shows, and the **⏱ Today** and **🏁 Finish by** switches
+- Which progress mode the indicator shows, and the **⏱ Today** switch
 
 See [Sync and Devices](sync-and-devices.md).
 

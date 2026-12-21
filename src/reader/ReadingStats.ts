@@ -1,8 +1,6 @@
-import { finishDateLabel, finishState } from '../finish-by';
 import { t } from '../i18n';
 import { saveReadingStats } from '../progress';
-import { localDate } from '../reading-history';
-import { HISTORY_PROGRESS_MODES, PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
+import { PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
 import { hintTooltip } from '../tooltip-gap';
 import { onActivate } from '../ui-utils';
 import { chapterPage } from './page-index';
@@ -95,23 +93,21 @@ export class ReadingStats {
   }
 
   /**
-   * The modes in the cycle: the six that are on, then Today while reading history is on and Finish by while the book
-   * has a date, each unless it was turned off. A config from before them has no entry, which
-   * means on.
+   * The modes in the cycle: the six that are on, then Today while reading history is on, unless it was turned off. A
+   * config from before it has no entry, which means on. An id no mode has now, such as the Finish by mode's, is left
+   * out.
    */
   private enabledRealIds(): ProgressMode[] {
     const config = this.host.progressModesConfig() ?? PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({ id, visible: true }));
-    const ids = config.filter((m) => m.visible && !HISTORY_PROGRESS_MODES.includes(m.id)).map((m) => m.id);
+    const ids = config.filter((m) => m.visible && PROGRESS_MODE_DISPLAY_ORDER.includes(m.id)).map((m) => m.id);
     const shown = (id: ProgressMode) => config.find((m) => m.id === id)?.visible !== false;
     if (this.host.todayReading() && shown('today')) ids.push('today');
-    if (this.host.finishGoal() && shown('finish')) ids.push('finish');
     return ids;
   }
 
-  /** Reading history's totals or the book's goal moved: the Today and Finish by modes show the new figures. */
+  /** Reading history's totals moved: the Today mode shows the new figures. */
   historyChanged(): void {
-    const stop = LOC_MODE_MAP[this.locMode];
-    if (stop === 'today' || stop === 'finish') this.updateLocLabel();
+    if (LOC_MODE_MAP[this.locMode] === 'today') this.updateLocLabel();
   }
 
   /** Initialize locMode from the persisted progressMode setting. */
@@ -135,15 +131,8 @@ export class ReadingStats {
       pageTotal: this.host.pageTotal(),
       longestPageLabel: this.host.longestPageLabel(),
       pageDisplay: this.host.pageDisplay,
-      finishDate: this.finishDate(),
       todayPeriod: period === 'week' || period === 'month' ? period : null,
     });
-  }
-
-  /** The finish-by date as the Finish by mode shows it, or null while the book has none. */
-  private finishDate(): string | null {
-    const by = this.host.finishGoal()?.finishBy;
-    return by ? finishDateLabel(by, localDate(Date.now())) : null;
   }
 
   /** The chip, for the toolbar to measure against. */
@@ -359,14 +348,6 @@ export class ReadingStats {
     return this.chapterFlatHrefs.indexOf(href);
   }
 
-  /** Words from the current position to the end of a contents entry, or to the end of the book without one. */
-  private wordsToEndPoint(href: string | undefined): number {
-    if (this.lastFraction == null) return 0;
-    const idx = href ? this.boundaryIndex(href) : -1;
-    if (idx < 0) return this.wordsRemainingInBook();
-    return this.wordsInFractionRange(this.lastFraction, this.chapterBoundaryCache[idx].endFraction);
-  }
-
   /**
    * The last location of a finish-by goal's end point: the one before the next contents entry starts, or the book's
    * last. Null until the index is up.
@@ -378,21 +359,6 @@ export class ReadingStats {
     if (next === undefined) return total > 0 ? total : null;
     const start = this.host.chapterStartLoc(next);
     return start === null ? null : Math.max(1, start - 1);
-  }
-
-  /** Where the book's finish-by goal stands, with its date as shown, or null while it has none. */
-  private finishLabelState(wpm: number): LocLabelState['finish'] {
-    const goal = this.host.finishGoal();
-    if (!goal?.finishBy) return null;
-    const today = localDate(Date.now());
-    const state = finishState({
-      goal,
-      today,
-      wordsLeft: this.wordsToEndPoint(goal.finishAt?.href),
-      wpm,
-      recentMin: this.host.recentBookMin(),
-    });
-    return state ? { state, date: finishDateLabel(goal.finishBy, today) } : null;
   }
 
   private wordsRemainingInBook(): number {
@@ -436,7 +402,6 @@ export class ReadingStats {
       page: pages?.page ?? null,
       chapterPage: pages?.chapterPage ?? null,
       today: this.host.todayReading(),
-      finish: LOC_MODE_MAP[this.locMode] === 'finish' ? this.finishLabelState(wpm) : null,
     };
   }
 

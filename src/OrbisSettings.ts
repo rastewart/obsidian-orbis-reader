@@ -3761,8 +3761,7 @@ export class OrbisSettings extends PluginSettingTab {
               visible: () => deviceSetting('showProgressIndicator'),
             };
           }),
-          // Reading history's Today and Finish by, after the six: shown only while history is on, the one time they
-          // can appear.
+          // Reading history's Today, after the six: shown only while history is on, the one time it can appear.
           ...HISTORY_PROGRESS_MODES.map((id) => ({
             name: t(PROGRESS_MODE_GRID_LABELS[id].main),
             desc: t(PROGRESS_MODE_GRID_LABELS[id].sub),

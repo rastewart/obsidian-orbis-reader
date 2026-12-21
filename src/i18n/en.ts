@@ -577,7 +577,7 @@ const en = {
   // Read, not opened: a book is here once time on it is counted, which opening alone doesn't do.
   'history.recently_read': 'Recently read',
   'history.book_meta': '{{time}} · last read {{date}}',
-  // The reading history view's Finish by section, a line under each book's title. As the 🏁 progress mode says it.
+  // The reading history view's Finish by section, a line under each book's title.
   'history.finish_by_date': 'Finish by {{date}}',
   'history.finish_by_reached': 'Finish by {{date}} ✓',
   'history.finish_pace': '{{n}} min a day to {{date}}',
@@ -3065,8 +3065,6 @@ const en = {
   // Reading history's mode, shown while it's on, with a goal or without.
   'progress_modes.today': '⏱ Today',
   'progress_modes.today_desc': 'your reading time today, this week or this month, compared to your goal if set',
-  'progress_modes.finish': '🏁 Finish by',
-  'progress_modes.finish_desc': 'minutes a day to finish the book by its date, while it has one',
   // One heading over the switch and the modes together, because they are one decision. “Options” is not in it:
   // every heading in settings is options.
   'toolbar_page.progress_heading': 'Reading progress indicator',
@@ -3121,16 +3119,6 @@ const en = {
   'progress.short_minutes': '{{m}} min',
   'progress.short_hours': '{{h}} h',
   'progress.short_hours_minutes': '{{h}} h {{m}}',
-  'progress.finish_pace': '🏁 {{n}} min a day to {{date}}',
-  'progress.finish_plain': '🏁 {{date}}',
-  'progress.finish_gathering': '🏁 {{date}} · Gathering data…',
-  'progress.finish_reached': '🏁 {{date}} ✓',
-  'progress.finish_past': '🏁 {{date}} passed',
-  'progress.spoken_finish_pace': '{{n}} minutes a day to finish by {{date}}',
-  'progress.spoken_finish_plain': 'finish by {{date}}',
-  'progress.spoken_finish_gathering': 'finish by {{date}}, gathering data',
-  'progress.spoken_finish_reached': 'finish by {{date}}, reached',
-  'progress.spoken_finish_past': 'finish by {{date}}, the date has passed',
   // The lead line for the whole group, so it carries the rule the modes obey. “Modes” rather than “readouts”:
   // the other places that name this say modes, and one word for one thing.
   'toolbar_page.progress_cycle_desc':

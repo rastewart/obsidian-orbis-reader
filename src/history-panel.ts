@@ -282,9 +282,9 @@ function finishBooks(books: readonly BookSum[], date: string): BookSum[] {
 }
 
 /**
- * Where a book's goal stands, as the progress indicator's **🏁 Finish by** mode says it: `18 min a day to Jan 31 · On
- * track`, `Finish by Jan 31 ✓` once reached, or with the date passed or the pace still gathering. Only the date until
- * the book's files have been read, or where they can't tell the words left.
+ * Where a book's goal stands: `18 min a day to Jan 31 · On track`, `Finish by Jan 31 ✓` once reached, or with the
+ * date passed or the pace still gathering. Only the date until the book's files have been read, or where they can't
+ * tell the words left.
  */
 function finishLine(book: BookSum, state: FinishState | null | undefined, today: string): string {
   const date = finishDateLabel(book.finishBy ?? '', today);

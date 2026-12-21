@@ -56,8 +56,7 @@ export type ProgressMode =
   | 'chapter-locs'
   | 'book-time'
   | 'chapter-time'
-  | 'today'
-  | 'finish';
+  | 'today';
 
 /**
  * Where the progress indicator is in its cycle: a mode, a page stop, or blank. The page stops are the book's and the
@@ -331,7 +330,6 @@ export const PROGRESS_MODE_GRID_LABELS: Record<ProgressMode, { main: Translation
   'chapter-locs': { main: 'progress_modes.chapter_position', sub: 'progress_modes.chapter_position_desc' },
   'chapter-time': { main: 'progress_modes.chapter_time', sub: 'progress_modes.chapter_time_desc' },
   today: { main: 'progress_modes.today', sub: 'progress_modes.today_desc' },
-  finish: { main: 'progress_modes.finish', sub: 'progress_modes.finish_desc' },
 };
 
 // Display order for settings UI: alternates so book modes fill the left column
@@ -346,10 +344,11 @@ export const PROGRESS_MODE_DISPLAY_ORDER: ProgressMode[] = [
 ];
 
 /**
- * The modes reading history adds, after the six. Each is in the cycle only while the switch is on and its goal is
- * set, and is shown unless hidden: an older config has no entry for it. Never the last mode left, so it never locks.
+ * The mode reading history adds, after the six. In the cycle only while the switch is on, and shown unless hidden: an
+ * older config has no entry for it. Never the last mode left, so it never locks. It had a Finish by mode beside it,
+ * removed before release: a minutes-a-day figure that barely moves while you read, shown in the reading data too.
  */
-export const HISTORY_PROGRESS_MODES: readonly ProgressMode[] = ['today', 'finish'];
+export const HISTORY_PROGRESS_MODES: readonly ProgressMode[] = ['today'];
 
 export const DEFAULT_PROGRESS_MODES: ProgressModeConfig[] = PROGRESS_MODE_DISPLAY_ORDER.map((id) => ({
   id,

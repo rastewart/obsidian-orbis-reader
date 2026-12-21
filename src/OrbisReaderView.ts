@@ -44,7 +44,6 @@ import { actionRow } from './controls';
 import { DeviceLocationsModal } from './DeviceLocationsModal';
 import { deviceSetting, deviceSettings, setDeviceSetting } from './device-settings';
 import { getOrCreateDeviceId } from './device-store';
-import { type HistoryOrbis, recentMinPerDay } from './finish-by';
 import {
   installFoliateSrcdocPatch,
   installNoScriptSandboxPatch,
@@ -758,28 +757,6 @@ export class OrbisReaderView
   todayReading(): TodayTotal | null {
     if (this.plugin.settings.historyEnabled !== true) return null;
     return this.plugin.history.indicatorTotal();
-  }
-
-  /** The book's finish-by goal, while reading history is on and the book has a date. */
-  finishGoal(): HistoryOrbis | null {
-    const file = this.currentFile;
-    if (this.plugin.settings.historyEnabled !== true || !file) return null;
-    const goal = this.plugin.history.goalOf(file.path);
-    return goal.finishBy ? goal : null;
-  }
-
-  /**
-   * The average minutes a day on this book with the time not yet written, over the days since its goal was saved, up
-   * to 7, as the reading data and the reading history view judge on track.
-   */
-  recentBookMin(): number | null {
-    const file = this.currentFile;
-    const hub = this.plugin.history;
-    if (!file || !hub.ready) return null;
-    const today = localDate(Date.now());
-    const since = hub.goalOf(file.path).finishSet ?? hub.bookFirstDay(file.path) ?? today;
-    const secOn = (d: string) => hub.bookSecOn(file.path, d) + (d === today ? this.history.pendingSec(d) : 0);
-    return recentMinPerDay(secOn, today, since);
   }
 
   /** A page was read. On the end point's last location, a finish-by goal is reached and **Mark as finished** offered. */
