@@ -1470,7 +1470,7 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
-    name: 'Mark today as a rest day marks today once, and Mark rest days marks a range, lists it and unmarks a day',
+    name: 'Toggle today as a rest day marks and unmarks today, and Mark rest days marks a range, lists it and unmarks a day',
     timeoutMs: 90_000,
     async run({ page }) {
       await page.run(clearHistory, STEM);
@@ -1486,15 +1486,27 @@ export const historyTests: E2eTest[] = [
         const today = await page.run(todayKey);
         expect(
           await page.run(runCommand, 'orbis-reader:orbis-mark-rest-today'),
-          'Mark today as a rest day did not run'
+          'Toggle today as a rest day did not run'
         );
         expect(await page.run(noticeShown, 'Today marked as a rest day.', 5000), 'no notice for today');
         const offered = async () =>
           (await page.run(orbisCommands)).some((c) => c.id === 'orbis-reader:orbis-mark-rest-today');
-        expect(!(await offered()), 'Mark today as a rest day is offered with today marked');
+        expect(await offered(), 'Toggle today as a rest day is not offered with today marked');
         const path = await page.run(restFilePath);
         expect(path !== null, 'no file of rest days was written');
         expect(await page.run(fileContains, path ?? '', `"${today}"`, 5000), 'today is not in the file');
+        // Again takes the mark off, and once more puts it back for the dialog below.
+        await page.run(runCommand, 'orbis-reader:orbis-mark-rest-today');
+        expect(
+          await page.run(noticeShown, 'Today is no longer marked as a rest day.', 5000),
+          'no notice for today unmarked'
+        );
+        await page.run(runCommand, 'orbis-reader:orbis-mark-rest-days');
+        await sleep(300);
+        expect((await page.run(restDialogList)).length === 0, 'today is still listed after it was unmarked');
+        await page.run(selectInRestDialog, 'Done');
+        await page.run(runCommand, 'orbis-reader:orbis-mark-rest-today');
+        await sleep(1000);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-mark-rest-days'), 'Mark rest days did not run');
         await sleep(300);
@@ -1519,7 +1531,6 @@ export const historyTests: E2eTest[] = [
         expect((await page.run(restDialogList)).length === 3, 'the day unmarked is still listed');
         expect(await page.run(selectInRestDialog, 'Done'), 'no Done');
         await sleep(300);
-        expect(await offered(), 'Mark today as a rest day is not offered with today unmarked');
         await page.run(runCommand, 'orbis-reader:orbis-mark-rest-today');
         await page.run(noticeShown, 'Today marked as a rest day.', 5000);
 

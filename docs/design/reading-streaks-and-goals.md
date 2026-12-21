@@ -934,8 +934,9 @@ Reading is not a chore, and a goal missed is not a failure.
   the week from the week's first day, with **Save** and **Cancel**. Saving makes one change dated today, however many
   days changed. Its one line asks for the days the reader usually doesn't read. What a rest day does, and that a
   change applies from today, are in the guide.
-- **Mark today as a rest day**, a command, marks today in one step, and a notice is displayed. It's offered only
-  while today isn't marked.
+- **Toggle today as a rest day**, a command, marks today in one step or takes the mark off, and a notice says which.
+  Until 2026-12-21 it only marked, and was hidden once today was marked. That left no quick way back, and a hotkey
+  that did nothing. Only the mark changes, so a rest weekday stays a rest day.
 - **Mark rest days**, a command and a button in the view and on the settings page, opens a dialog with a first and a
   last date, both today at first. **Mark** marks each day from the first to the last, and **Unmark** takes their
   marks off. Below, it lists the days marked from 30 days ago to a year ahead, each with a button to unmark it.

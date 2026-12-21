@@ -81,7 +81,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Select **Choose** on **Daily streak rest days**, uncheck both days and select **Save**. The row reads **No rest days**.
 
-- [ ] `once` Run **Mark today as a rest day**. The Notice **Today marked as a rest day.** shows. The command palette no longer offers the command.
+- [ ] `once` Run **Toggle today as a rest day**. The Notice **Today marked as a rest day.** shows. Run it again. The Notice **Today is no longer marked as a rest day.** shows. Run it once more, so that today is marked.
 
 - [ ] `once` In the reading history view, today's bar in **Last 30 days** stands on a faint column. With a screen reader on, the chart's name ends with *1 rest day.*
 

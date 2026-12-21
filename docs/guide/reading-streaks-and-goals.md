@@ -137,7 +137,7 @@ The row shows the days that you chose, such as **Saturday and Sunday**. A change
 
 ### Mark rest days
 
-To mark today, run **Mark today as a rest day** from the command palette. It is offered while today is not marked.
+To mark today, run **Toggle today as a rest day** from the command palette. To unmark today, run it again.
 
 To mark other days, or to unmark them:
 

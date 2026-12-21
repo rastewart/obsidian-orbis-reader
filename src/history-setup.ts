@@ -87,13 +87,16 @@ export function registerHistory(
   });
   plugin.addCommand({
     id: 'orbis-mark-rest-today',
-    name: t('command_palette.mark_rest_today'),
-    // Offered only while today isn't marked, so it never says it marked a day that already was.
+    name: t('command_palette.toggle_rest_today'),
+    // Changes only the mark: a weekday chosen under Daily streak rest days stays a rest day with the mark gone. The id
+    // is from when it only marked, kept for the hotkeys set on it.
     checkCallback: (checking) => {
-      const today = localDate(Date.now());
-      if (plugin.settings.historyEnabled !== true || !hub.ready || hub.restDays().has(today)) return false;
+      if (plugin.settings.historyEnabled !== true || !hub.ready) return false;
       if (!checking) {
-        void hub.markRestDays([today], true).then(() => new Notice(t('rest_days.today_marked')));
+        const today = localDate(Date.now());
+        const mark = !hub.restDays().has(today);
+        const said = mark ? 'rest_days.today_marked' : 'rest_days.today_unmarked';
+        void hub.markRestDays([today], mark).then(() => new Notice(t(said)));
       }
       return true;
     },
