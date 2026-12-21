@@ -102,7 +102,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` The Stats tab shows **Estimated reading speed**, not **Gathering data…**. With the goal 15 minutes or less away, the indicator reads `⏱ N of G min · 📑 ~Xm`, with the time to the end of the chapter. If the chapter end is an hour or more away, it reads as before.
 
-- [ ] `each` Read until the goal is met. The Notice **Daily reading goal met.** shows, with the minutes today. The indicator reads `⏱ N of G min today ✓`. Read 2 more minutes. No second Notice shows.
+- [ ] `each` Read until the goal is met, and watch the top right of the window. The Notice **Daily reading goal met.** shows within 15 seconds of the goal, with the minutes today, and stays for 10 seconds. The indicator reads `⏱ N of G min today ✓`. Read 2 more minutes. No second Notice shows. It shows once a day on each device, so removing a session or changing the goal does not bring it back. To see it again the same day, run `app.saveLocalStorage('orbis-history-noticed-day', null)` in the developer console and keep reading.
 
 - [ ] `once` On a second device with the book open, the indicator shows ✓ once the vault has synced. No Notice shows on that device.
 

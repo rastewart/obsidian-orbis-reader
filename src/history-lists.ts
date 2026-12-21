@@ -4,7 +4,7 @@
 
 import { type App, Notice, TFile } from 'obsidian';
 import { readDeviceValue, writeDeviceValue } from './device-store';
-import { dateWithYear, shortDate } from './history-format';
+import { dateWithYear, GOAL_NOTICE_MS, shortDate } from './history-format';
 import { t } from './i18n';
 import { candidatesOfSpecies } from './library/candidates';
 import { parseRecord } from './library/record';
@@ -89,6 +89,6 @@ export function listsMarkedRead(app: App, settings: ListSettings, notePath: stri
     if (readDeviceValue(noticedKey(sum.id)) === goal) continue;
     writeDeviceValue(noticedKey(sum.id), goal);
     if (settings.historyGoalNotices === false) continue;
-    new Notice(t('history.list_met_notice', { name: sum.name, n: String(sum.read) }));
+    new Notice(t('history.list_met_notice', { name: sum.name, n: String(sum.read) }), GOAL_NOTICE_MS);
   }
 }

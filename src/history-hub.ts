@@ -11,7 +11,7 @@ import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
 import { FinishStates } from './finish-by-book';
 import { finishedPatch, unfinishedPatch, withFinished } from './finished-books';
 import { bookTimesIn, historyTotals, MILESTONE_KINDS, type MilestoneKind, milestoneReached } from './history-bests';
-import { formatDuration } from './history-format';
+import { formatDuration, GOAL_NOTICE_MS } from './history-format';
 import {
   firstDayOf,
   GOAL_PATHS,
@@ -452,7 +452,7 @@ export class HistoryHub {
       if (!goalNoticeDue(days, goals, path, date, firstDay, readDeviceValue(noticedKey(path)))) continue;
       writeDeviceValue(noticedKey(path), periodStart(date, goalShape(path).period, firstDay));
       if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
-        new Notice(goalMetText(path, periodTotal(days, path, date, firstDay), date));
+        new Notice(goalMetText(path, periodTotal(days, path, date, firstDay), date), GOAL_NOTICE_MS);
       }
     }
     this.checkMilestones(own, this.days(now));
@@ -469,7 +469,7 @@ export class HistoryHub {
       if (reached <= Number(readDeviceValue(milestoneKey(kind)) ?? 0)) continue;
       writeDeviceValue(milestoneKey(kind), String(reached));
       if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
-        new Notice(milestoneText(kind, reached));
+        new Notice(milestoneText(kind, reached), GOAL_NOTICE_MS);
       }
     }
   }

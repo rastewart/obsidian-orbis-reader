@@ -753,6 +753,8 @@ June.
   **Books goal for 2027 met. 12 books.**
 - **Only on the device whose counting crossed the goal**, so opening a second device later doesn't show it again. Two
   devices reading at once, before the rollups sync, could both show it.
+- **It stays for 10 seconds** (`GOAL_NOTICE_MS`), as a milestone's and a reading list's do. Obsidian's 4 seconds were
+  missed in testing, by someone looking at the page.
 - **Each device keeps the last period for which it showed each goal's notice**, in its own storage, as the period's
   first day. The keys are `orbis-history-noticed.<goal>`, and `orbis-history-noticed-day` for the daily goal, as it
   was. A goal found met in any other way, by another device's rollup arriving or by a goal set below today's time, is

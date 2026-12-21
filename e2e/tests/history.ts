@@ -1660,6 +1660,9 @@ export const historyTests: E2eTest[] = [
 
         expect(await page.run(windowFocused), NO_FOCUS);
         expect(await page.run(noticeShown, 'Daily reading goal met', 90_000), 'no notice when the goal was met');
+        // It stays longer than Obsidian's own 4 seconds, which are easily missed while reading.
+        await sleep(6000);
+        expect(await page.run(noticeShown, 'Daily reading goal met', 100), 'the notice was gone within 6 seconds');
         chip = (await page.run(readerShows)).chip;
         expect(/^⏱ 5 of 5 min today ✓$/.test(chip), `after the goal the Today mode shows "${chip}"`);
 

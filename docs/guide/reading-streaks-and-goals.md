@@ -214,9 +214,9 @@ In the reading history view, each goal shows its **Streak** and its hit rate, **
 
 ### Goal notices
 
-When you meet a goal, a notice is displayed, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal. A books goal's notice shows on the device where you marked the book as finished.
+When you meet a goal, a notice is displayed, such as **Daily reading goal met.** with your minutes today or **Weekly reading goal met.** with your time this week. Each goal's notice shows once in each period, on the device whose reading met the goal. It stays for 10 seconds. A books goal's notice shows on the device where you marked the book as finished.
 
-A goal that was met another way, such as by reading on another device or by lowering the goal, shows no notice.
+A goal that was met another way, such as by reading on another device or by lowering the goal, shows no notice. If you remove a session or change the goal and then meet it again in the same period, the notice does not show again.
 
 ### Milestones
 

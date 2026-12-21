@@ -2,6 +2,9 @@
 
 import { t } from './i18n';
 
+/** How long a goal's or a milestone's notice stays: Obsidian's 4 seconds are easily missed while reading. */
+export const GOAL_NOTICE_MS = 10_000;
+
 /** A time as the panel shows it: `12 min`, `1 h 5 min` or `2 h`. Under a minute is `0 min`. */
 export function formatDuration(sec: number): string {
   const mins = Math.floor(Math.max(0, sec) / 60);
