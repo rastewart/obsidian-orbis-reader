@@ -461,7 +461,7 @@ const TODAY_CHAPTER_MAX_MIN = 60;
 function todayLabel(s: LocLabelState, spoken = false): string {
   const today = s.today;
   if (!today) return NO_VALUE_YET;
-  if (today.period === 'week') return weekLabel(today, spoken);
+  if (today.period === 'week' || today.period === 'month') return periodLabel(today, today.period, spoken);
   if (today.goalMin <= 0) return aloneLabel(today.sec, spoken);
   const vars = { read: count(Math.floor(today.sec / 60)), goal: count(today.goalMin) };
   const left = today.goalMin * 60 - today.sec;
@@ -500,7 +500,7 @@ function finishLabel(s: LocLabelState, spoken = false): string {
   return t(spoken ? 'progress.spoken_finish_pace' : 'progress.finish_pace', { date, n: count(state.minPerDay) });
 }
 
-/** Minutes as the Today mode's week form writes them: `40 min`, `1 h 40` or `3 h`. */
+/** Minutes as the Today mode's week and month forms write them: `40 min`, `1 h 40` or `3 h`. */
 function shortTime(min: number): string {
   const m = Math.floor(min);
   if (m < 60) return t('progress.short_minutes', { m: count(m) });
@@ -509,10 +509,18 @@ function shortTime(min: number): string {
   return rest ? t('progress.short_hours_minutes', { h, m: String(rest) }) : t('progress.short_hours', { h });
 }
 
-/** The Today mode with only a weekly goal: `⏱ 1 h 40 of 3 h this week`, with ✓ once met. */
-function weekLabel(today: TodayTotal, spoken: boolean): string {
+/**
+ * The Today mode with no daily goal: `⏱ 1 h 40 of 3 h this week` against a weekly goal, or `⏱ 6 h 20 of 20 h this
+ * month` against a monthly one with no weekly goal either. ✓ once met.
+ */
+function periodLabel(today: TodayTotal, period: 'week' | 'month', spoken: boolean): string {
   const vars = { read: shortTime(today.sec / 60), goal: shortTime(today.goalMin) };
-  if (today.sec >= today.goalMin * 60) return t(spoken ? 'progress.spoken_week_met' : 'progress.week_met', vars);
+  const met = today.sec >= today.goalMin * 60;
+  if (period === 'month') {
+    if (met) return t(spoken ? 'progress.spoken_month_met' : 'progress.month_met', vars);
+    return t(spoken ? 'progress.spoken_month' : 'progress.month', vars);
+  }
+  if (met) return t(spoken ? 'progress.spoken_week_met' : 'progress.week_met', vars);
   return t(spoken ? 'progress.spoken_week' : 'progress.week', vars);
 }
 
@@ -563,8 +571,8 @@ export interface WidestLabelBook {
   pageDisplay: PageDisplay;
   /** The finish-by date as the Finish by mode shows it, while the book has one. */
   finishDate?: string | null;
-  /** Whether the Today mode shows this week, with only a weekly goal set. */
-  todayWeek?: boolean;
+  /** The period the Today mode shows when it isn't today: this week or this month, with no daily goal set. */
+  todayPeriod?: 'week' | 'month' | null;
 }
 
 /**
@@ -600,7 +608,7 @@ export function widestLocLabels(enabledRealIds: readonly ProgressMode[], book: W
 
 /**
  * The reading history modes' longer forms, beyond what the cycle's own labels show: Today near the goal with the
- * chapter's end, Today's week, and Finish by's minutes a day and Gathering data….
+ * chapter's end, Today's week or month, and Finish by's minutes a day and Gathering data….
  */
 function historyWidest(enabledRealIds: readonly ProgressMode[], book: WidestLabelBook, state: LocLabelState): string[] {
   const out: string[] = [];
@@ -608,9 +616,11 @@ function historyWidest(enabledRealIds: readonly ProgressMode[], book: WidestLabe
   if (enabledRealIds.includes('today')) {
     // As wide as it gets, a minute short with 59 to go.
     out.push(formatLocLabel(today, { ...state, today: { sec: 998 * 60, goalMin: 999 }, wordsRemainingChapter: 59 }));
-    // 99 hours and 59 minutes read of 99 hours, while the week is what it shows.
-    const week = { sec: 99 * 3600 + 59 * 60, goalMin: 99 * 60, period: 'week' } as const;
-    if (book.todayWeek) out.push(formatLocLabel(today, { ...state, today: week }));
+    // 99 hours and 59 minutes read of 99 hours while the week is what it shows, and 999 hours for a month.
+    const hours = book.todayPeriod === 'month' ? 999 : 99;
+    const period = book.todayPeriod;
+    if (period)
+      out.push(formatLocLabel(today, { ...state, today: { sec: hours * 3600 + 59 * 60, goalMin: 99 * 60, period } }));
   }
   if (enabledRealIds.includes('finish') && book.finishDate) {
     const date = book.finishDate;

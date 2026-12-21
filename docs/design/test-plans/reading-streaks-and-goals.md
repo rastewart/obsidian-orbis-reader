@@ -115,6 +115,8 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Set **Daily** to **No goal** and **Weekly** to a goal a little above this week's total. In the book, the ⏱ mode reads `⏱ T of G this week`, with hours as `1 h 40` and minutes as `40 min`. Read until it is met. The Notice **Weekly reading goal met.** shows with the week's time, and the mode ends with ✓.
 
+- [ ] `once` Set **Weekly** to **No goal** and **Monthly** to a goal above this month's total. The ⏱ mode reads `⏱ T of G this month`. Set **Weekly** to a goal again: the mode shows the week.
+
 - [ ] `once` In the reading history view, **Reading goals** lists **Weekly goal** with **✓ met**, then a **Streak** row. No **Met** row shows until a week with the goal has ended.
 
 - [ ] `once` Set **Weekly** to **No goal**.

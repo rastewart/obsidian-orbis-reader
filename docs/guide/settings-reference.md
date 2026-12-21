@@ -259,7 +259,7 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter position** | Shows your page number in the chapter and the chapter's pages, or your location in the chapter and the chapter's locations |
 | **📖 Book time remaining** | Shows the estimated time to finish the book, based on your reading speed |
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
-| **⏱ Today** | Shows your minutes today, against the daily goal if one is set. With only a weekly goal, it shows your minutes this week against it. Shown only while Reading streaks and goals is turned on. See [Reading Streaks and Goals](reading-streaks-and-goals.md#today-in-the-progress-indicator) |
+| **⏱ Today** | Shows your minutes today, against the daily goal if one is set. With no daily goal, it shows your time this week against the weekly goal, or this month against the monthly goal. Shown only while Reading streaks and goals is turned on. See [Reading Streaks and Goals](reading-streaks-and-goals.md#today-in-the-progress-indicator) |
 | **🏁 Finish by** | Shows the minutes a day to finish the book by its date, while it has one. Shown only while Reading streaks and goals is turned on. See [Reading Streaks and Goals](reading-streaks-and-goals.md#finish-by-in-the-progress-indicator) |
 
 The first six modes are enabled by default, and at least one of them must stay enabled. **⏱ Today** shows while Reading streaks and goals is on, and **🏁 Finish by** shows while the book has a finish-by date.

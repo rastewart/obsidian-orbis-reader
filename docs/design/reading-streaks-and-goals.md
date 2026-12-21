@@ -831,7 +831,7 @@ Reading is not a chore, and a goal missed is not a failure.
    the switch is on, from phase 13 with or without a goal. Finish by is in it while the switch is on and the book has
    its goal.
    - **Today**, e.g. `⏱ 12 of 30 min today`.
-     - With no daily or weekly goal, the minutes today alone, e.g. `⏱ 12 min today`. No streak, since the chip is
+     - With no reading time goal, the minutes today alone, e.g. `⏱ 12 min today`. No streak, since the chip is
        short on purpose. The streaks are in the view.
      - Listening counts only while `countListening` is on, with a goal or without, so the number doesn't change
        when a goal is set. A reader who only listened today, with it off, sees `⏱ 0 min today`.
@@ -844,7 +844,9 @@ Reading is not a chore, and a goal missed is not a failure.
      - Short on purpose, since the toolbar keeps room for the widest label in the cycle.
      - It has a row after the six modes under **Reading behavior → Reading progress indicator**, shown while the
        switch is on, and is shown unless turned off there.
-     - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`.
+     - With no daily goal and a weekly one, it shows the week, e.g. `⏱ 1 h 40 of 3 h this week`. With a monthly goal
+       and neither of the others, the month, e.g. `⏱ 6 h 20 of 20 h this month`. The shortest period with a goal,
+       since it is the one a session moves most (`indicatorTotal` in `src/history-hub.ts`).
    - **Finish by**, e.g. `🏁 18 min a day to Jan 31`.
      - Before the pace is known, `🏁 Jan 31 · Gathering data…`.
      - Once the end point is reached, `🏁 Jan 31 ✓`. Past the date, `🏁 Jan 31 passed`. A year is shown only when the

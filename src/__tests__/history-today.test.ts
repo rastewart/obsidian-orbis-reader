@@ -142,6 +142,19 @@ describe('the Today mode', () => {
     expect(label({ today: { sec: 200 * 60, goalMin: 180, period: 'week' } })).toBe('⏱ 3 h 20 of 3 h this week ✓');
   });
 
+  it('shows the month with only a monthly goal, in hours and minutes', () => {
+    expect(label({ today: { sec: 380 * 60, goalMin: 1200, period: 'month' } })).toBe('⏱ 6 h 20 of 20 h this month');
+    expect(label({ today: { sec: 45 * 60, goalMin: 120, period: 'month' } })).toBe('⏱ 45 min of 2 h this month');
+    expect(label({ today: { sec: 1260 * 60, goalMin: 1200, period: 'month' } })).toBe('⏱ 21 h of 20 h this month ✓');
+    const month = { fraction: null, location: null, chapterProgress: null, wpm: 0, wordsRemainingBook: 0 };
+    const said = spokenLocLabel(TODAY, {
+      ...month,
+      wordsRemainingChapter: 0,
+      today: { sec: 380 * 60, goalMin: 1200, period: 'month' },
+    });
+    expect(said).toBe('6 h 20 of 20 h read this month');
+  });
+
   it('spells it out for a screen reader', () => {
     const s: LocLabelState = {
       fraction: null,
@@ -168,8 +181,11 @@ describe('the Today mode', () => {
     expect(labels.some((l) => l.includes('📑 ~59m'))).toBe(true);
     expect(widestLocLabels(['book-percent'], book).some((l) => l.startsWith('⏱'))).toBe(false);
     // The week form only while it is the one shown.
-    expect(widestLocLabels(['today'], { ...book, todayWeek: true })).toContain('⏱ 99 h 59 of 99 h this week ✓');
+    expect(widestLocLabels(['today'], { ...book, todayPeriod: 'week' })).toContain('⏱ 99 h 59 of 99 h this week ✓');
     expect(widestLocLabels(['today'], book).some((l) => l.includes('this week'))).toBe(false);
+    // The month form likewise, with room for hours in three figures.
+    expect(widestLocLabels(['today'], { ...book, todayPeriod: 'month' })).toContain('⏱ 999 h 59 of 99 h this month ✓');
+    expect(widestLocLabels(['today'], book).some((l) => l.includes('this month'))).toBe(false);
   });
 });
 

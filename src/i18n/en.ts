@@ -3064,7 +3064,7 @@ const en = {
   'progress_modes.chapter_time_desc': 'estimated from reading speed',
   // Reading history's mode, shown while it's on, with a goal or without.
   'progress_modes.today': '⏱ Today',
-  'progress_modes.today_desc': 'minutes read today, against a daily or weekly goal if set',
+  'progress_modes.today_desc': 'your reading time today, this week or this month, compared to your goal if set',
   'progress_modes.finish': '🏁 Finish by',
   'progress_modes.finish_desc': 'minutes a day to finish the book by its date, while it has one',
   // One heading over the switch and the modes together, because they are one decision. “Options” is not in it:
@@ -3114,6 +3114,10 @@ const en = {
   'progress.week_met': '⏱ {{read}} of {{goal}} this week ✓',
   'progress.spoken_week': '{{read}} of {{goal}} read this week',
   'progress.spoken_week_met': '{{read}} of {{goal}} read this week, goal met',
+  'progress.month': '⏱ {{read}} of {{goal}} this month',
+  'progress.month_met': '⏱ {{read}} of {{goal}} this month ✓',
+  'progress.spoken_month': '{{read}} of {{goal}} read this month',
+  'progress.spoken_month_met': '{{read}} of {{goal}} read this month, goal met',
   'progress.short_minutes': '{{m}} min',
   'progress.short_hours': '{{h}} h',
   'progress.short_hours_minutes': '{{h}} h {{m}}',

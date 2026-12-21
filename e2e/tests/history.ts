@@ -1895,6 +1895,32 @@ export const historyTests: E2eTest[] = [
     },
   },
   {
+    name: 'with only a monthly goal the Today mode shows the month, and a weekly goal takes its place',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      await page.run(setGoals, { 'minutes.month': 120 });
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 29 * 60 + 40);
+      await page.run(setHistoryEnabled, true);
+      let chipWas = '';
+      try {
+        chipWas = await openBookChip(page);
+        const chip = await chipToToday(page, chipWas);
+        expect(/^⏱ 29 min of 2 h this month$/.test(chip), `with a monthly goal the Today mode shows "${chip}"`);
+        await page.run(setGoals, { 'minutes.month': 120, 'minutes.week': 60 });
+        await sleep(1500);
+        const week = (await page.run(readerShows)).chip;
+        expect(/^⏱ (29|30) min of 1 h this week$/.test(week), `with a weekly goal too it shows "${week}"`);
+      } finally {
+        await chipBack(page, chipWas);
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
     name: 'marking a book finished adds the date, meets a books goal, lists it, and follows the Library both ways',
     timeoutMs: 150_000,
     async run({ page }) {

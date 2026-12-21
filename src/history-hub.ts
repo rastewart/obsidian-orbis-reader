@@ -68,8 +68,11 @@ export interface TodayTotal {
   sec: number;
   /** The daily goal in minutes, 0 for none. */
   goalMin: number;
-  /** What the total covers: today, or this week for the indicator with only a weekly goal. Today when absent. */
-  period?: 'day' | 'week';
+  /**
+   * What the total covers: today, or for the indicator with no daily goal, this week against a weekly goal or this
+   * month against a monthly one. Today when absent.
+   */
+  period?: 'day' | 'week' | 'month';
 }
 
 /**
@@ -270,20 +273,20 @@ export class HistoryHub {
   }
 
   /**
-   * What the progress indicator's Today mode shows: today against the daily goal, or this week against the weekly one
-   * when there is no daily goal. With no goal at all, today alone, its goal 0.
+   * What the progress indicator's Today mode shows: today against the daily goal, or with no daily goal, this week
+   * against the weekly one, or with neither, this month against the monthly one. The shortest period with a goal,
+   * since it is the one a reading session moves most. With no goal at all, today alone, its goal 0.
    */
   indicatorTotal(now = Date.now()): TodayTotal {
     const today = this.today(now);
     if (today.goalMin > 0) return today;
     const date = localDate(now);
-    const weekGoal = goalOn(this.host.settings.historyGoals, date, 'minutes.week');
-    if (weekGoal <= 0) return today;
-    return {
-      sec: periodTotal(this.goalDays(now), 'minutes.week', date, this.firstDay()),
-      goalMin: weekGoal,
-      period: 'week',
-    };
+    for (const period of ['week', 'month'] as const) {
+      const path = period === 'week' ? 'minutes.week' : 'minutes.month';
+      const goalMin = goalOn(this.host.settings.historyGoals, date, path);
+      if (goalMin > 0) return { sec: periodTotal(this.goalDays(now), path, date, this.firstDay()), goalMin, period };
+    }
+    return today;
   }
 
   /** The week's first day, 0 for Sunday: the setting, or the first day for Obsidian's language. */

@@ -129,13 +129,14 @@ export class ReadingStats {
 
   /** The longest label each stop in the cycle can show in this book: what the toolbar keeps room for. */
   widestLabels(): string[] {
+    const period = this.host.todayReading()?.period;
     return widestLocLabels(this.enabledRealIds(), {
       locTotal: this.ctx.lastLocation?.total ?? null,
       pageTotal: this.host.pageTotal(),
       longestPageLabel: this.host.longestPageLabel(),
       pageDisplay: this.host.pageDisplay,
       finishDate: this.finishDate(),
-      todayWeek: this.host.todayReading()?.period === 'week',
+      todayPeriod: period === 'week' || period === 'month' ? period : null,
     });
   }
 

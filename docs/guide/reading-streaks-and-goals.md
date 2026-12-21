@@ -236,15 +236,16 @@ To stop the notices, turn off **Notices for goals and milestones** in **Settings
 
 ## Today in the progress indicator
 
-The **Today** mode shows your minutes today. With a daily goal, it shows them against the goal. With only a weekly goal, it shows the week. It is in the progress indicator's cycle while Reading streaks and goals is on.
+The **Today** mode shows your minutes today. With a daily goal, it shows them against the goal. With no daily goal, it shows the week against a weekly goal, or the month against a monthly goal. It is in the progress indicator's cycle while Reading streaks and goals is on.
 
 | Example | What it means |
 |---|---|
-| `⏱ 12 min today` | You read for 12 minutes today, with no daily or weekly goal set |
+| `⏱ 12 min today` | You read for 12 minutes today, with no reading time goal set |
 | `⏱ 12 of 30 min today` | You read for 12 minutes today, and the daily goal is 30 |
 | `⏱ 34 of 30 min today ✓` | You met the goal |
 | `⏱ 22 of 30 min · 📑 ~6m` | You are within 15 minutes of the goal, and the chapter ends in about 6 minutes. A chapter end near the goal is a good place to stop |
-| `⏱ 1 h 40 of 3 h this week` | With only a weekly goal, your time this week against it, with ✓ once you meet it |
+| `⏱ 1 h 40 of 3 h this week` | With no daily goal, your time this week against the weekly goal, with ✓ once you meet it |
+| `⏱ 6 h 20 of 20 h this month` | With only a monthly goal, your time this month against it, with ✓ once you meet it |
 
 Listening counts only while **Count listening time** is on. So with it off, a day on which you only listened shows `⏱ 0 min today`.
 
