@@ -207,10 +207,10 @@ A phone that suspends the plugin produces one long gap between ticks, and the sa
 comes after the cut-off has lapsed ticks first**, so a phone woken and touched before its next tick doesn't count the
 whole gap as one stretch with input in it.
 
-**While read-aloud is playing, the time is listening, not reading**, whether or not there is input. The two never
+**While text-to-speech is playing, the time is listening, not reading**, whether or not there is input. The two never
 overlap. Listening goes on with the screen locked, when ticks may be slowed or held back, so a listening gap counts in
-full up to 5 minutes while the player was playing at both ends of it. Listening has no input cut-off, so read-aloud
-left playing keeps counting. [Removing a session](#removing-a-session) is the remedy.
+full up to 5 minutes while the player was playing at both ends of it. Listening has no input cut-off, so
+text-to-speech left playing keeps counting. [Removing a session](#removing-a-session) is the remedy.
 
 ### The idle cut-off
 
@@ -274,7 +274,7 @@ counting the moment it appears.
 - **Flicking through pages to find a place** counts nothing, because no page stayed long enough.
 - **The contents, Go to location, a mark, search and the slider** are the same as a link.
 - **In Scrolled mode** the page is whatever is in view. A location counts once it has been in view long enough.
-- **Read-aloud with page-follow** moves the pages at speaking pace, so they count.
+- **Listening with page-follow** moves the pages at speaking pace, so they count.
 
 A location partly on screen counts with the page where it starts. The next page does not count it again, because of
 the once-a-day rule. The words on a page come from the location index (`locWordCounts` in
@@ -556,8 +556,8 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
   vault (`src/history-hub.ts`). The time not yet written, a minute at most, comes from each open book's recorder, and
   is shown as reading until it's written.
 - **A period meets its goal** when its total reaches the goal in force on its last day.
-- **Chapters in a period** are the chapters finished in it, across every book and device. The pages that read-aloud
-  turns count, whatever `countListening` is.
+- **Chapters in a period** are the chapters finished in it, across every book and device. The pages that
+  text-to-speech turns count, whatever `countListening` is.
 - **Books finished in a period** are the books with a `finished` date in it. A book finished twice in a year counts
   twice.
 
@@ -926,7 +926,7 @@ Reading is not a chore, and a goal missed is not a failure.
 - **A finish-by date** from the `.orbis` view, the book's ⋯ menu or the command **Set a finish-by date for this
   book**. It opens a date field and an end point chosen from the contents, with **Clear** beside them.
 - **The book's ⋯ menu** has a group of its own under **Show reading data** while the switch is on: **Set a
-  finish-by date…** and, while the Library is off, **Mark as finished**. Both wear `calendar-clock`, since the
+  finish-by date…** and, while the Library is off, **Mark as finished**. Both use `calendar-clock`, since the
   menu's icons name the system. The whole menu is in `src/book-menu.ts`, so its order is seen in one place.
 - **A reading list's date** on the collection's settings.
 
@@ -1090,7 +1090,7 @@ its own guide, test plan and CHANGELOG changes.
   - With the Library off, the history view and the Today mode work.
   - Marking yesterday as a rest day keeps the daily streak, and the view shows the rest day.
 - **On devices.** Read for a few minutes on a phone and on a desktop. Today shows the sum. A phone left alone stops
-  counting. Read-aloud adds listening minutes, with the screen locked too.
+  counting. Listening with text-to-speech adds listening minutes, with the screen locked too.
 
 ---
 

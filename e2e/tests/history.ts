@@ -1316,6 +1316,8 @@ export const historyTests: E2eTest[] = [
     name: 'the ribbon opens reading history, the book menu sets a finish-by date, and Reading sessions opens the view',
     timeoutMs: 90_000,
     async run({ page }) {
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      const setupWas = await page.run(pluginSettingNow, 'librarySetupDone');
       await page.run(setHistoryEnabled, true);
       try {
         expect(await page.run(historyRibbon, true), 'there is no reading history icon on the ribbon');
@@ -1360,6 +1362,9 @@ export const historyTests: E2eTest[] = [
       } finally {
         await page.run(closeEveryTab);
         await page.run(setHistoryEnabled, false);
+        // The Library as it was. Left on, with its setup done, the tests after this one found the settings changed.
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(setPluginSetting, 'librarySetupDone', setupWas);
       }
       expect(!(await page.run(historyRibbon, false)), 'the ribbon icon is still there with reading history off');
       await page.run(openBook, BOOK, 20000);
