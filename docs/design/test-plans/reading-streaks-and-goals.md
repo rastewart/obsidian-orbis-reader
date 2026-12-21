@@ -83,7 +83,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Toggle today as a rest day**. The Notice **Today marked as a rest day.** shows. Run it again. The Notice **Today is no longer marked as a rest day.** shows. Run it once more, so that today is marked.
 
-- [ ] `once` In the reading history view, today's bar in **Last 30 days** stands on a faint column. With a screen reader on, the chart's name ends with *1 rest day.*
+- [ ] `once` In the reading history view, hover over today's bar in **Last 30 days**. The tooltip ends with *rest day*. The bar stands on a faint column, which is hidden while today's bar is the full height of the chart. With a screen reader on, the chart's name ends with the number of rest days in the 30 days, such as *1 rest day.* or *3 rest days.* A Saturday or Sunday from when it was a daily streak rest day counts too.
 
 - [ ] `once` Run **Mark rest days**. The dialog lists today under **Marked rest days**. Set **First day** to 2 days from today and **Last day** to 4 days from today. Select **Mark**. The Notice **3 days marked as rest days.** shows, and the list has 4 days. The dialog stays open.
 
