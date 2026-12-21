@@ -420,7 +420,7 @@ const en = {
   'settings_pages.listening_desc': 'Listen to books read aloud by text-to-speech.',
   'settings_pages.lookup_desc': 'Look words up without leaving the book.',
   'settings_pages.recall': 'Recall list',
-  'settings_pages.recall_desc': 'Choose the words, phrases and passages you want to remember and review them as cards.',
+  'settings_pages.recall_desc': 'Save what you want to remember from your books, and review it so it sticks.',
   'settings_pages.history': 'Reading streaks and goals',
   'settings_pages.history_desc': 'Track your reading and set goals.',
   // The Reading streaks and goals page. The switch is first, and the Setup task's answer. Off by default.
@@ -660,7 +660,7 @@ const en = {
   // The switch for the whole recall list, first on its page and the Setup task's answer. Off by default.
   'recall_page.enabled': 'Enable the recall list',
   'recall_page.enabled_desc':
-    'Choose the words, phrases and passages you want to remember and review them as cards. Turning it off keeps your entries.',
+    'Save what you want to remember from your books, and review it so it sticks. Turning it off keeps your entries.',
   'recall_page.blank_heading': 'Fill in the blank',
   'recall_page.blank_from_desc':
     'Chooses which sentences a Fill in the blank card uses. An entry can change this in its editor.',
@@ -873,7 +873,7 @@ const en = {
   'setup.library_desc': 'Enable library dashboards to browse, group and summarize your books.',
   'setup.recall_name': 'Recall list',
   'setup.recall_desc':
-    'Enable the recall list to choose the words, phrases and passages you want to remember and review them as cards.',
+    'Enable the recall list to save what you want to remember from your books and review it so it sticks.',
   'setup.history_name': 'Reading streaks and goals',
   'setup.history_desc': 'Enable reading streaks and goals to track your reading and stay motivated.',
   'setup.records_name': 'Reading records',

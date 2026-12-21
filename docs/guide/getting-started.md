@@ -121,7 +121,7 @@ The Setup page has one task for each optional feature:
 - **Book sources**
 - **Look-up**: offline dictionaries
 - **Library dashboards**
-- **Recall list**: words and passages to review as cards
+- **Recall list**: save what you want to remember and review it
 - **Reading streaks and goals**: your reading and listening tracked each day
 - **Reading records**
 - **Listening**: a voice
