@@ -71,6 +71,15 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 
 **Learn more:** [Recall List](https://guide.orbisreader.com/recall-list)
 
+### Track: build a reading habit
+
+- Turn on reading streaks and goals to see how long you read and listen each day, in every book and on every device.
+- Keep a daily and a weekly streak, with rest days for the days you don't plan to read.
+- Set goals for reading time, chapters or books, and choose a date to finish a book by.
+- Look back at your reading history, your personal bests and each year in review.
+
+**Learn more:** [Reading Streaks and Goals](https://guide.orbisreader.com/reading-streaks-and-goals)
+
 ### Connect: make your reading part of your knowledge base
 
 - Turn on reading records to get a vault note for every annotation, kept up to date as you read, plus generated Obsidian Bases to sort and filter them.
@@ -168,7 +177,7 @@ BRAT installs each new version when Obsidian starts, betas included. See [Gettin
 
 ### Manual install
 
-1. From the [releases](https://github.com/rastewart/obsidian-orbis-reader/releases), download `main.js`, `manifest.json`, and `styles.css` from the newest Orbis Reader release (the **Dictionaries** release contains Look-up's dictionaries, not the plugin)
+1. From the [releases](https://github.com/rastewart/obsidian-orbis-reader/releases), download `main.js`, `manifest.json` and `styles.css` from the newest Orbis Reader release (the **Dictionaries** release contains Look-up's dictionaries, not the plugin)
 2. Copy them to `<your-vault>/.obsidian/plugins/orbis-reader/`
 3. In Obsidian: **Settings → Community plugins** — enable Orbis Reader
 
@@ -179,7 +188,7 @@ BRAT installs each new version when Obsidian starts, betas included. See [Gettin
 1. Place ebook files (`.epub`, `.mobi`, `.azw3`, `.fb2`, `.cbz`) anywhere in your vault
 2. Select any ebook file in the file explorer to open it in the reader
 3. Use the toolbar at the top of the reader to open the Navigator (contents, search, annotations, your recall list, linked vault notes and stats), bookmark a page, listen, and change the display style
-4. To turn on optional features, such as book sources, look-up dictionaries, the library, the recall list, reading records and listening voices, go to **Settings → Orbis Reader → Setup**. The **Welcome to Orbis Reader** dialog takes you there the first time Orbis runs on a device
+4. To turn on optional features, such as book sources, look-up dictionaries, the library, the recall list, reading streaks and goals, reading records and listening voices, go to **Settings → Orbis Reader → Setup**. The **Welcome to Orbis Reader** dialog takes you there the first time Orbis runs on a device
 
 See [Getting Started](https://guide.orbisreader.com/getting-started) for a full walkthrough.
 
@@ -191,10 +200,12 @@ Orbis never changes your book files. It keeps each book's data in a `!orbis-data
 
 - A `.orbis` file with your passage selections, notes, bookmarks, reading stats and the book's details
 - A reading-location file for each device, so each device keeps its own place
+- A file for each device with the changes it made to the book's annotations, so devices that were apart keep each other's changes
 - Your recall list, in files of its own beside the `.orbis` file, once you add an entry
+- Your reading history, in a file for each device, once you turn on reading streaks and goals
 - Recordings, in an `audio/` folder, if you record the book
 
-The `.orbis` and location files are plain JSON that you can inspect, back up or sync. Selecting a `.orbis` file opens the book's reading data: its cover, reading activity on each device, contents, annotations, your recall list and the notes that link to the book. See [The .orbis File](https://guide.orbisreader.com/orbis-file).
+These files, apart from the recordings, are plain JSON that you can inspect, back up or sync. Selecting a `.orbis` file opens the book's reading data: its cover, reading activity on each device, finish dates, chapters read and reading sessions (with reading streaks and goals on), contents, annotations, your recall list and the notes that link to the book. See [The .orbis File](https://guide.orbisreader.com/orbis-file).
 
 ---
 
@@ -221,7 +232,7 @@ The Community plugins directory reviews each release of Orbis Reader and lists w
 
 ### Vault Read and Vault Write
 
-Orbis Reader reads and writes your books' data, its notes and its shared settings as ordinary files in your vault, through Obsidian. See [Reading data](#reading-data).
+Orbis Reader reads and writes your books' data, its notes and its shared settings as ordinary files in your vault, through Obsidian. If you turn on **Add reading time to the daily note**, it also adds a line for each book you read to that day's daily note. It is off by default, and Orbis Reader never creates the daily note. See [Reading data](#reading-data).
 
 ### Direct Filesystem Access
 
@@ -249,13 +260,13 @@ See [Network use](#network-use). Nothing is downloaded until you ask for it, and
 
 ### Code uses runtime base64 encode or decode calls
 
-Orbis Reader decodes base64 data to read the images inside FB2 books, the images a book embeds in its text, and the cover in a `.orbis` file. It encodes base64 data to sign in to an OPDS feed that uses a username and password, and to make the short silent sound that keeps the listening controls active on a phone.
+Orbis Reader decodes base64 data to read the images inside FB2 books, the images a book embeds in its text, the cover in a `.orbis` file and a cover that an OPDS catalog sends in its list of books. It encodes base64 data to sign in to an OPDS feed that uses a username and password, and to make the short silent sound that keeps the listening controls active on a phone.
 
 ---
 
 ## Accessibility
 
-Orbis Reader implements ARIA roles, keyboard navigation, and semantic focus management for its interface components (menus, sidebars, toolbars).
+Orbis Reader implements ARIA roles, keyboard navigation and semantic focus management for its interface components (menus, sidebars, toolbars).
 
 **Screen readers**: Orbis Reader hasn't been tested with screen readers or other assistive technology, and some of them may have trouble reading a book's text. However, the plugin can read books aloud; see [Listening](https://guide.orbisreader.com/listening).
 

@@ -21,11 +21,12 @@ Orbis Reader stores your reading data in the vault, in files that you can see. Y
 | Books | Where you put them. Orbis Reader never changes a book file |
 | A book's reading data | In the `!orbis-data` folder beside the book. This folder contains the `.orbis` file, a file of annotations for each device, a reading location file for each device, a file of the book's page locations (`.pages.json`), the recall list's files and a reading history file for each device if you use them, and recordings in an `audio` folder. For a book made with **Read in Orbis Reader**, it also contains a file that names the note the book was made from (`.origin.json`). A `!readme.md` file in the folder says what each file is |
 | Configuration shared between devices, and each device's reading history totals and rest days | In `!orbis-data/sync`, unless you change **Vault folder for configuration files** |
-| Notes and files that you make with Orbis Reader, such as title notes, covers, reading records, generated notes, Markdown and PDF files, and EPUB books made from notes | In the folders that you select in settings |
+| Notes and files that you make with Orbis Reader, such as title notes, covers, reading records, generated notes, exported recall lists, Markdown and PDF files, and EPUB books made from notes | In the folders that you select in settings or in the dialog |
+| Your reading time in your daily note | In that day's daily note, with a line for each book you read. Only if you turn on **Add reading time to the daily note**. Orbis Reader never creates the daily note. See [In your daily note](reading-streaks-and-goals.md#in-your-daily-note) |
 | Books from book sources | In the **Downloads folder** that you select for book sources |
 | Fonts that you import or download | In `!orbis-data/fonts`, unless you change **Vault folder for fonts** |
 
-The `.orbis`, annotation, location and configuration files are plain JSON. For the contents of the `.orbis` file, see [The .orbis File](orbis-file.md). For the files that your sync tool must copy, see [Sync and Devices](sync-and-devices.md#files-that-your-sync-tool-must-copy).
+The `.orbis`, annotation, location, recall list, reading history and configuration files are plain JSON. For the contents of the `.orbis` file, see [The .orbis File](orbis-file.md). For the files that your sync tool must copy, see [Sync and Devices](sync-and-devices.md#files-that-your-sync-tool-must-copy).
 
 ---
 
@@ -37,6 +38,7 @@ The plugin folder is `.obsidian/plugins/orbis-reader` in your vault. If you chan
 |---|---|
 | `data.json` | The Orbis Reader settings that are the same on all your devices |
 | `data.backup.json` | A copy of `data.json`. If `data.json` cannot be read, Orbis Reader restores the settings from this copy |
+| `data.unreadable-<date>.json` | A `data.json` that could not be read. Orbis Reader keeps it so that you can repair it by hand. You can delete it once your settings are right |
 | `dictionary` | The offline dictionaries that you downloaded for **Look-up** |
 | `font-cache` | In versions before 0.1.9, the fonts of the **Expanded character set** for PDF files. Orbis Reader deletes this folder once those fonts are in your vault's fonts folder |
 | `piper-cache` | The speech engine and the Orbis voices that you downloaded |
@@ -68,9 +70,10 @@ Orbis Reader reads and writes vault files through Obsidian. It gets the list of 
 
 | Feature | Why Orbis Reader gets the list of files |
 |---|---|
-| Library | Finds your books, title notes and covers, and the notes that link to a book |
+| Library | Finds your books, title notes and covers, and the notes that link to a book. When you delete a title note, finds your canvas files, so that a cover that one of them uses is not deleted |
 | Reading records | Finds the records that it keeps up to date |
 | Sync and devices | Finds the reading locations and configuration files of your other devices, and the names of your other devices |
+| Reading streaks and goals | Finds the reading history, totals and rest days of each device |
 | Look-up | Finds the vault notes that match the selected text |
 | Book sources | Finds a free file name for a book that you download |
 | Read in Orbis Reader | Finds the book that was made from a note |
