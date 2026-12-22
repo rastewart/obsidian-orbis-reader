@@ -46,14 +46,20 @@ interface Page {
   counted?: { date: string; seenMs: number };
 }
 
-/** A page left, or put away with the pane, as `onLeft` is told of it. */
-export interface PageSeen {
-  locs: number[];
-  words: number;
+/** How long a page has been seen. See `seenOf`. */
+interface SeenFor {
   /** How long its words were seen, with the time carried from the view before. */
   seenMs: number;
   /** How long the page itself was on screen. */
   shownMs: number;
+  /** `seenMs` with the time that counted the page on an earlier day. */
+  wholeMs: number;
+}
+
+/** A page left, or put away with the pane, as `onLeft` is told of it. */
+export interface PageSeen extends SeenFor {
+  locs: number[];
+  words: number;
   /** The pane was put away with the page still on screen, so it may be seen again. */
   putAway: boolean;
 }
@@ -194,19 +200,20 @@ export class HistoryRecorder {
 
   /**
    * How long a page has been seen, and how much of that it was on screen itself. **The time that counted it on an
-   * earlier day is left out**, or a glance at a page left open overnight would count its words again.
+   * earlier day is left out**, or a glance at a page left open overnight would count its words again. `wholeMs` keeps
+   * it, for what is told only as the page is left.
    */
-  private seenOf(now: number, page: Page): { seenMs: number; shownMs: number } {
+  private seenOf(now: number, page: Page): SeenFor {
     const total = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
     if (!page.counted || page.counted.date === localDate(now)) {
-      return { seenMs: total, shownMs: total - page.carriedMs };
+      return { seenMs: total, shownMs: total - page.carriedMs, wholeMs: total };
     }
     const since = total - page.counted.seenMs;
-    return { seenMs: since, shownMs: since };
+    return { seenMs: since, shownMs: since, wholeMs: total };
   }
 
   /** Count a page if it was seen for long enough, and say it was left. Returns whether any location was new today. */
-  private evaluate(now: number, page: Page, seen: { seenMs: number; shownMs: number }, putAway: boolean): boolean {
+  private evaluate(now: number, page: Page, seen: SeenFor, putAway: boolean): boolean {
     const locs = page.locs.map((l) => l.loc);
     let fresh = false;
     if (seen.seenMs >= pageReadMs(page.words)) {

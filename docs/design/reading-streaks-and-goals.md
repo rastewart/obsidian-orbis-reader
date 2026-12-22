@@ -275,7 +275,8 @@ two a page. The 2 seconds stops a page with only a heading on it from counting t
 - **A page put away counts then**, when the app goes into the background or another pane comes in front, if it was
   seen for long enough. It's written at once, since a phone may close the app without another word. It stays the page
   on screen, so its time goes on when it's seen again. Nothing is counted twice in a day, and on a later day the page
-  needs its time again, so a glance at a page left open overnight counts nothing.
+  needs its time again, so a glance at a page left open overnight counts nothing. The end of the book and the
+  finish-by end point go by the page's whole time, as they wait for the page to be left.
 - **The page on screen when the location index comes up** is given its locations and keeps its time. Pages turned
   before that, as a new book is indexed, don't count.
 
@@ -825,7 +826,8 @@ June.
   missed in testing, by someone looking at the page.
 - **With the window hidden it waits**, as a milestone's does, until the window shows and the totals are next checked.
   The hub keeps what it owes (`owed` in `src/history-hub.ts`), since reading the totals again after its own write would
-  otherwise mark the goal without a notice.
+  otherwise mark the goal without a notice. One still waiting when its period ends or Obsidian closes is not shown.
+  The goal counts all the same.
 - **Each device keeps the last period for which it showed each goal's notice**, in its own storage, as the period's
   first day. The keys are `orbis-history-noticed.<goal>`, and `orbis-history-noticed-day` for the daily goal, as it
   was. A goal found met in any other way, by another device's rollup arriving or by a goal set below today's time, is

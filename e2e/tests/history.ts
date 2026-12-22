@@ -13,6 +13,7 @@ import {
   runCommand,
   setDisplay,
   setPluginSetting,
+  showBook,
   tapProgressChip,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
@@ -173,6 +174,14 @@ async function noticeButton(label: string, timeoutMs: number): Promise<boolean> 
  */
 function windowFocused(): boolean {
   return document.hasFocus();
+}
+
+/** Moves the window's clock on by a day, or puts it back. */
+function clockOnADay(on: boolean): void {
+  const w = window as unknown as { e2eNow?: () => number };
+  const real = w.e2eNow ?? Date.now;
+  w.e2eNow = on ? real : undefined;
+  Date.now = on ? () => real.call(Date) + 86_400_000 : real;
 }
 
 const NO_FOCUS = 'the window does not have focus, so no reading counts';
@@ -2151,6 +2160,40 @@ export const historyTests: E2eTest[] = [
       } finally {
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'the last page of a book read one day and left the next offers Mark as finished',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        await page.run(goToLocation, String(await page.run(lastLocOf)));
+        await page.run(nextPage);
+        expect(await page.run(windowFocused), NO_FOCUS);
+        await sleep(15_000);
+        // Put away with the last page read, which counts it but offers nothing yet.
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        expect(!(await page.run(noticeShown, 'You reached the end', 1500)), 'the offer came with the book put away');
+        await page.run(clockOnADay, true);
+        await page.run(showBook);
+        await page.run(prevPage);
+        expect(await page.run(noticeShown, 'You reached the end', 5000), 'no offer the next day');
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(clockOnADay, false);
         await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);

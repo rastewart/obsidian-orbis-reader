@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HistoryRecorder } from '../history-recorder';
+import { HistoryRecorder, type PageSeen } from '../history-recorder';
 import {
   countedListeningMs,
   countedReadingMs,
@@ -257,6 +257,17 @@ describe('the recorder', () => {
       { seenMs: 10 * SEC, shownMs: 10 * SEC, putAway: false },
       { seenMs: 10 * SEC, shownMs: SEC, putAway: true },
     ]);
+  });
+
+  it('tells a page left the next day its whole time apart from the time since it counted', () => {
+    const r = reading();
+    const left: PageSeen[] = [];
+    r.onLeft = (page) => left.push(page);
+    r.pageShown(at(21), page(5), 300);
+    r.setActive(at(21, 1), false, false);
+    r.setActive(at(9, 0, 0, 14), true, false);
+    r.pageLeft(at(9, 0, 1, 14));
+    expect(left.at(-1)).toMatchObject({ seenMs: SEC, shownMs: SEC, wholeMs: 61 * SEC, putAway: false });
   });
 
   it('keeps a chapter end in its session, and reads it and a mark back from a file', () => {

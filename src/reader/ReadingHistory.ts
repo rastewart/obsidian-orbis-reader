@@ -207,7 +207,8 @@ export class ReadingHistory {
    * now counts does.
    *
    * The finish-by goal's end, or the book's, needs the page read up to there, since nothing else says it was. It waits
-   * for the page to be left, as its notice would go unseen with the pane put away.
+   * for the page to be left, as its notice would go unseen with the pane put away. So the page's whole time counts
+   * here, or a last page read in the evening and left the next morning would never be told.
    */
   private pageLeft(page: PageSeen): void {
     const recorder = this.recorder;
@@ -227,7 +228,7 @@ export class ReadingHistory {
     this.endShownMs = shown;
     const end = this.host.finishEnd();
     const share = end && shareTo(end);
-    if (share !== null && page.seenMs >= pageReadMs(page.words * share)) this.host.endRead();
+    if (share !== null && page.wholeMs >= pageReadMs(page.words * share)) this.host.endRead();
   }
 
   /** The characters in a location, 0 until the location index is up. */
