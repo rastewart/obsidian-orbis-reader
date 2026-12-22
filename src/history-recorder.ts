@@ -42,6 +42,8 @@ interface Page {
   seenMs: number;
   /** The part of `seenMs` that was carried. */
   carriedMs: number;
+  /** When it last counted as it was put away: the date, and its `seenMs` then. */
+  counted?: { date: string; seenMs: number };
 }
 
 /** A page left, or put away with the pane, as `onLeft` is told of it. */
@@ -140,14 +142,16 @@ export class HistoryRecorder {
   /**
    * The pane came into view or was put away: the time before counts by the old state. **A page put away counts then if
    * it was seen for long enough**, since a phone can close the app without another word. It stays the page on screen.
+   * On a later day it needs its time again (`seenOf`).
    */
   setActive(now: number, active: boolean, playingNow: boolean): void {
     this.tick(now, playingNow);
     if (active === this.active) return;
     if (this.page) {
       if (this.active) {
+        const seen = this.seenOf(now, this.page);
         this.page.seenMs += Math.max(0, now - this.page.shownAt);
-        if (this.evaluate(now, this.page, this.page.seenMs, true)) this.urgent = true;
+        if (this.evaluate(now, this.page, seen, true)) this.urgent = true;
       } else this.page.shownAt = now;
     }
     this.active = active;
@@ -183,20 +187,34 @@ export class HistoryRecorder {
     const page = this.page;
     this.page = null;
     if (!page) return 0;
-    const seen = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
+    const seen = this.seenOf(now, page);
     this.evaluate(now, page, seen, false);
-    return seen;
+    return seen.seenMs;
+  }
+
+  /**
+   * How long a page has been seen, and how much of that it was on screen itself. **The time that counted it on an
+   * earlier day is left out**, or a glance at a page left open overnight would count its words again.
+   */
+  private seenOf(now: number, page: Page): { seenMs: number; shownMs: number } {
+    const total = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
+    if (!page.counted || page.counted.date === localDate(now)) {
+      return { seenMs: total, shownMs: total - page.carriedMs };
+    }
+    const since = total - page.counted.seenMs;
+    return { seenMs: since, shownMs: since };
   }
 
   /** Count a page if it was seen for long enough, and say it was left. Returns whether any location was new today. */
-  private evaluate(now: number, page: Page, seenMs: number, putAway: boolean): boolean {
+  private evaluate(now: number, page: Page, seen: { seenMs: number; shownMs: number }, putAway: boolean): boolean {
     const locs = page.locs.map((l) => l.loc);
     let fresh = false;
-    if (seenMs >= pageReadMs(page.words)) {
+    if (seen.seenMs >= pageReadMs(page.words)) {
       this.onRead?.(locs);
       fresh = this.countLocs(now, page);
+      if (putAway) page.counted = { date: localDate(now), seenMs: page.seenMs };
     }
-    this.onLeft?.({ locs, words: page.words, seenMs, shownMs: seenMs - page.carriedMs, putAway });
+    this.onLeft?.({ locs, words: page.words, ...seen, putAway });
     return fresh;
   }
 

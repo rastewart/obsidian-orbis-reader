@@ -2156,6 +2156,11 @@ export async function closeEveryTab(): Promise<void> {
   await new Promise((r) => setTimeout(r, 300));
 }
 
+/** Takes away every notice still showing. */
+export function clearNotices(): void {
+  for (const notice of document.querySelectorAll('.notice')) notice.remove();
+}
+
 /**
  * Marks paragraph `n` of the shown section by the paragraph element itself, `(p, 0)` to `(p, n)`, as the listening
  * player's paragraph mark does while a recording plays. Returns the paragraph's text.

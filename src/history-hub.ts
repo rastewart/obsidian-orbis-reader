@@ -105,6 +105,8 @@ export class HistoryHub {
   private goals = new Map<string, HistoryOrbis>();
   private orbisTimers = new Map<string, number>();
   private stopMultiDevice: (() => void) | null = null;
+  /** The notices this device's counting earned while the window was hidden, by where each is kept once shown. */
+  private readonly owed = new Set<string>();
   /** Each finish-by goal worked out for the reading history view, in the background. */
   readonly finish: FinishStates;
 
@@ -229,6 +231,7 @@ export class HistoryHub {
       this.rollups.clear();
       this.goals.clear();
       this.setRestFiles([]);
+      this.owed.clear();
       this.loaded = false;
       this.emit();
     }
@@ -440,22 +443,26 @@ export class HistoryHub {
   /**
    * Show each goal's notice once a period, on the device whose counting met it. `own` says whether this device's
    * counting moved the totals. A goal found met any other way is marked as noticed without a notice.
+   *
+   * **With the window hidden, a notice earned is owed** until a check finds it visible, since it would come and go
+   * unseen. It can't only wait to be found again: this device's own write has the totals read again, and that check,
+   * which isn't its counting, would mark the goal without a notice.
    */
   private checkGoal(own: boolean): void {
     if (!this.host.settings.historyEnabled) return;
-    // Out of sight, a notice would come and go unseen. The open book's clock asks again once it's back.
-    if (own && activeDocument.visibilityState === 'hidden') return;
     const now = Date.now();
     const date = localDate(now);
     const days = this.goalDays(now);
     const firstDay = this.firstDay();
     const goals = this.host.settings.historyGoals;
     for (const path of GOAL_PATHS) {
-      if (!goalNoticeDue(days, goals, path, date, firstDay, readDeviceValue(noticedKey(path)))) continue;
-      writeDeviceValue(noticedKey(path), periodStart(date, goalShape(path).period, firstDay));
-      if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
-        new Notice(goalMetText(path, periodTotal(days, path, date, firstDay), date), GOAL_NOTICE_MS);
+      const key = noticedKey(path);
+      if (!goalNoticeDue(days, goals, path, date, firstDay, readDeviceValue(key))) {
+        this.owed.delete(key);
+        continue;
       }
+      const text = () => goalMetText(path, periodTotal(days, path, date, firstDay), date);
+      this.notice(key, periodStart(date, goalShape(path).period, firstDay), own, text);
     }
     this.checkMilestones(own, this.days(now));
   }
@@ -468,12 +475,27 @@ export class HistoryHub {
     const totals = historyTotals(days);
     for (const kind of MILESTONE_KINDS) {
       const reached = milestoneReached(kind, totals);
-      if (reached <= Number(readDeviceValue(milestoneKey(kind)) ?? 0)) continue;
-      writeDeviceValue(milestoneKey(kind), String(reached));
-      if (own && this.loaded && this.host.settings.historyGoalNotices !== false) {
-        new Notice(milestoneText(kind, reached), GOAL_NOTICE_MS);
+      if (reached <= Number(readDeviceValue(milestoneKey(kind)) ?? 0)) {
+        this.owed.delete(milestoneKey(kind));
+        continue;
       }
+      this.notice(milestoneKey(kind), String(reached), own, () => milestoneText(kind, reached));
     }
+  }
+
+  /**
+   * A notice is due. Mark it as shown, with `value` under `key`, and show it if this device's counting earned it, now
+   * or while the window was hidden. Still hidden, it's owed and nothing is marked.
+   */
+  private notice(key: string, value: string, own: boolean, text: () => string): void {
+    const earned = own || this.owed.has(key);
+    if (earned && activeDocument.visibilityState === 'hidden') {
+      this.owed.add(key);
+      return;
+    }
+    this.owed.delete(key);
+    writeDeviceValue(key, value);
+    if (earned && this.loaded && this.host.settings.historyGoalNotices !== false) new Notice(text(), GOAL_NOTICE_MS);
   }
 
   private setRestFiles(files: RestFile[]): void {

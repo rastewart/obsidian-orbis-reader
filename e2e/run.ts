@@ -13,7 +13,7 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { within } from './cdp';
-import { closeEveryTab, restoreSettings, settingsSnapshot } from './in-page';
+import { clearNotices, closeEveryTab, restoreSettings, settingsSnapshot } from './in-page';
 import { launchObsidian, ROOT } from './launch';
 import { dismissDialogs, type E2eTest, goldenCheck, TestFailure } from './runner';
 import { bookTests } from './tests/books';
@@ -119,6 +119,8 @@ async function main(): Promise<number> {
       const started = Date.now();
       await dismissDialogs(obsidian.page);
       await obsidian.page.run(closeEveryTab);
+      // A goal's notice stays for 10 seconds, long enough for the next test to take it for its own.
+      await obsidian.page.run(clearNotices);
       obsidian.page.takeErrors();
       const settings = await obsidian.page.run(settingsSnapshot);
       let problem: string | null = null;

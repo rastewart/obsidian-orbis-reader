@@ -208,6 +208,21 @@ describe('the recorder', () => {
     expect(r.takeWrites()[0]?.session.locs).toEqual([5]);
   });
 
+  it('counts a page left open overnight again only once it is read again', () => {
+    const r = reading();
+    r.pageShown(at(21), page(5), 300);
+    r.setActive(at(21, 1), false, false);
+    r.takeWrites();
+    // A glance the next morning, then a proper read.
+    r.setActive(at(9, 0, 0, 14), true, false);
+    r.setActive(at(9, 0, 1, 14), false, false);
+    const next = () => r.takeWrites().filter((w) => w.date === '2026-12-14');
+    expect(next()).toHaveLength(0);
+    r.setActive(at(9, 1, 0, 14), true, false);
+    r.setActive(at(9, 1, 20, 14), false, false);
+    expect(next()[0]?.session).toMatchObject({ locs: [5], words: 150 });
+  });
+
   it('counts a page shown before its locations were known, with the time it had already', () => {
     const r = reading();
     r.pageShown(at(9), [], 0);
@@ -383,6 +398,18 @@ describe('the rollup', () => {
       words: 4000,
       lastRead: '2026-12-13',
     });
+  });
+
+  it('counts a chapter marked as read without making its day one the book was read', () => {
+    const mark = session({ start: at(9, 0, 0, 14), readSec: 0, words: 0, locs: [], chapters: ['c1'], marked: true });
+    const marked = withSessions(file, [{ date: '2026-12-14', session: mark }]);
+    const r = withBook(emptyRollup('dev1', 'Phone'), 'Books/a.epub', 'A', marked);
+    expect(r.days['2026-12-14']?.chapters).toBe(1);
+    expect(r.books['Books/a.epub']?.lastRead).toBe('2026-12-13');
+    // A book with only a mark keeps its entry, and was never read.
+    const only = withSessions(emptyHistoryFile('dev1', 'Phone'), [{ date: '2026-12-14', session: mark }]);
+    const alone = withBook(emptyRollup('dev1', 'Phone'), 'Books/a.epub', 'A', only);
+    expect(alone.books['Books/a.epub']).toMatchObject({ title: 'A', lastRead: '' });
   });
 
   it("puts a book's entry in again from its file, never twice", () => {

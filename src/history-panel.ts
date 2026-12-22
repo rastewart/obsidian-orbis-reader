@@ -79,7 +79,7 @@ function panelKey(host: PanelHost, year: string, now = Date.now()): string {
   ]);
 }
 
-/** The books read recently, the latest first. A book only marked finished, with no time, isn't one. */
+/** The books read recently, the latest first. A book only marked finished, or with only chapters marked, isn't one. */
 const recentBooks = (books: BookSum[]): BookSum[] => books.filter((b) => b.lastRead).slice(0, RECENT_BOOKS);
 
 /**

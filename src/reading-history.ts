@@ -383,7 +383,8 @@ export const keepsEntry = (orbis: RollupOrbis | undefined): boolean => !!(orbis?
 /**
  * The rollup with one book's entry worked out again from its history file: what was there for the book goes, and
  * every day of the file goes in, less the sessions the reader removed (`orbis.removed`). A per-book file always wins.
- * A book with no file here, or no time left in it, keeps an entry only while `keepsEntry` says so.
+ * A book with no file here, or nothing left in it, keeps an entry only while `keepsEntry` says so. **A day with only a
+ * chapter marked as read isn't a day the book was read**, so it leaves `lastRead` as it was.
  */
 export function withBook(
   rollup: Rollup,
@@ -398,16 +399,18 @@ export function withBook(
   const book: RollupBook = { title, readSec: 0, listenSec: 0, words: 0, lastRead: '' };
   if (orbis) book.orbis = orbis;
   const source = file ?? emptyHistoryFile('', '');
+  let counted = false;
   for (const date of Object.keys(source.days).sort()) {
     const t = dayTotals(source, date, removed);
     if (isEmpty(t)) continue;
     book.readSec += t.readSec;
     book.listenSec += t.listenSec;
     book.words += t.words;
-    book.lastRead = date;
+    counted = true;
+    if (t.readSec + t.listenSec + t.words > 0) book.lastRead = date;
     out.days[date] = summed({ ...(out.days[date]?.books ?? {}), [path]: t });
   }
-  if (book.lastRead || keepsEntry(orbis)) out.books[path] = book;
+  if (counted || keepsEntry(orbis)) out.books[path] = book;
   return out;
 }
 

@@ -63,7 +63,10 @@ export interface StatsHost {
   progressModesConfig(): Array<{ id: ProgressMode; visible: boolean }> | undefined;
   /** Persist the active progress mode and save plugin settings. */
   persistProgressMode(mode: ProgressStop): void;
-  /** Today against the daily goal, or this week against the weekly one, or null while there is neither. */
+  /**
+   * Today against the daily goal, or with none, this week or this month against its goal, or today alone. Null while
+   * reading history is off.
+   */
   todayReading(): TodayTotal | null;
 
   // ── Callbacks ──

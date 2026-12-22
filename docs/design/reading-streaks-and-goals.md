@@ -274,7 +274,8 @@ two a page. The 2 seconds stops a page with only a heading on it from counting t
   finds pages missed, the setting to add is the fastest reading speed to count, shared by every device.
 - **A page put away counts then**, when the app goes into the background or another pane comes in front, if it was
   seen for long enough. It's written at once, since a phone may close the app without another word. It stays the page
-  on screen, so its time goes on when it's seen again. Nothing is counted twice.
+  on screen, so its time goes on when it's seen again. Nothing is counted twice in a day, and on a later day the page
+  needs its time again, so a glance at a page left open overnight counts nothing.
 - **The page on screen when the location index comes up** is given its locations and keeps its time. Pages turned
   before that, as a new book is indexed, don't count.
 
@@ -311,8 +312,8 @@ Pages don't turn behind the full-screen audio player, with another pane in front
   listening speed. Voices speak about 15. Time paused is left out, so a sentence skipped or passed while scrubbing
   doesn't count. It's judged as the next one starts, and as playback stops.
 - **A location counts once half of its text is heard**, at most once a day, as for a page. So one sentence heard
-  between skips counts nothing. Half allows for text the voice leaves out. Where chapters meet inside a location, half of one
-  chapter's part is enough, or a chapter's first and last lines could never count.
+  between skips counts nothing. Half allows for text the voice leaves out. Where chapters meet inside a location, half
+  of one chapter's part is enough, or a chapter's first and last lines could never count.
 - **A chapter's end is reached when its last sentence is heard**, and so are the finish-by end point and the end of
   the book. With the window hidden, those last two wait until it shows, since their notice would go unseen.
 - **Pages on screen count too, by their own rule.** Nothing counts twice, as a location counts once a day.
@@ -822,6 +823,9 @@ June.
   devices reading at once, before the rollups sync, could both show it.
 - **It stays for 10 seconds** (`GOAL_NOTICE_MS`), as a milestone's and a reading list's do. Obsidian's 4 seconds were
   missed in testing, by someone looking at the page.
+- **With the window hidden it waits**, as a milestone's does, until the window shows and the totals are next checked.
+  The hub keeps what it owes (`owed` in `src/history-hub.ts`), since reading the totals again after its own write would
+  otherwise mark the goal without a notice.
 - **Each device keeps the last period for which it showed each goal's notice**, in its own storage, as the period's
   first day. The keys are `orbis-history-noticed.<goal>`, and `orbis-history-noticed-day` for the daily goal, as it
   was. A goal found met in any other way, by another device's rollup arriving or by a goal set below today's time, is
@@ -951,8 +955,9 @@ Reading is not a chore, and a goal missed is not a failure.
    - **Finish by**, each book with a finish-by date, the soonest first, with where it stands, plus on track or
      behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it, and **Change** beside it opens the
      finish-by dialog (`openFinishByFor`), with the end points from the contents the `.orbis` keeps. Its name for a
-     screen reader says which book. Added 2026-12-20: the state was a note on the book in Recently read, which lists only the 10 latest, so a book set
-     aside fell off it, and a book with a date and no reading time was never there.
+     screen reader says which book. Added 2026-12-20. Before, the state was a note on the book in Recently read, which
+     lists only the 10 latest, so a book set aside fell off it, and a book with a date and no reading time was never
+     there.
      - A goal passed and not reached stays until the reader sets a new date or clears it. A goal reached stays until
        its date passes.
      - The words left come from the book's files, as in the `.orbis` view (`src/finish-by-book.ts`, shared by both).
@@ -965,7 +970,7 @@ Reading is not a chore, and a goal missed is not a failure.
      image's name counts them, e.g. *2 rest days*.
    - **Recently read**, the 10 books read most recently, with their time and the date last read. Selecting one opens
      it. Renamed 2026-12-20 from Recent books, which didn't say recent in what way, and Obsidian's Recent files means
-     opened. A book is here once time on it counts, which opening alone doesn't do.
+     opened. A book is here once time on it counts, which opening alone doesn't do, nor marking a chapter as read.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
    - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with a ring on each rest
