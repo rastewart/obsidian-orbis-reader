@@ -520,7 +520,7 @@ These settings are in **Settings → Orbis Reader → Devices**. They change how
 | Setting | What it does |
 |---|---|
 | **Use this vault on more than one device** | Enables multi-device use on this device. The first time, it opens the setup dialog. When it is disabled, the other settings on this page are hidden and have no effect. Disabled by default |
-| **Device name** | Sets the name that Orbis Reader shows for this device. If it is blank, Orbis Reader shows the device ID |
+| **Device name** | Sets the name that Orbis Reader shows for this device. If it is blank, a book's reading data shows **This device** here and the device ID on your other devices |
 | **Device ID** | Shows the identifier of this device in the files that Orbis Reader writes. You can select and copy it, but you cannot change it |
 | **Share reading location with other devices** | Reads the reading locations from your other devices, and shows them in the **Device locations** dialog when you open a book. Enabled by default |
 | **Share Orbis Reader configuration in the vault** | Writes this device's configuration to files in the vault, and reads the files from your other devices. Disabled by default |

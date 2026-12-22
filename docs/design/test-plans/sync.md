@@ -64,7 +64,7 @@ In `test-vault`, on the Mac. A copy of one of the Mac's own location files, unde
 
 In your synced vault.
 
-- [ ] `each` **Settings → Orbis Reader → Devices** shows this device's name and its own **Device ID**, different on every device. Under **Device name** it says *Provide a name you recognize, e.g. "my iPhone" or "work laptop". Orbis Reader uses this name when showing you information that is specific to this device. Leave it blank and Orbis Reader shows the randomly generated device ID instead.* Select the ID field: the whole ID is selected, ready to copy, and typing changes nothing.
+- [ ] `each` **Settings → Orbis Reader → Devices** shows this device's name and its own **Device ID**, different on every device. Under **Device name** it says *Provide a name you recognize, e.g. "my iPhone" or "work laptop". Orbis Reader uses this name when showing you information that is specific to this device. Leave it blank and your other devices show its randomly generated device ID instead. On this device, a book’s reading data shows “This device”.* Select the ID field: the whole ID is selected, ready to copy, and typing changes nothing.
 
 - [ ] `once` On Android, change **Device name** to **Android test**. On the Mac, once it has synced, **Show reading locations on all devices** in a book Android has opened lists it as **Android test**. Put the name back.
 

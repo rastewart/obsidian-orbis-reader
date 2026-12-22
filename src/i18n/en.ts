@@ -3349,7 +3349,7 @@ const en = {
     'This vault already has files in {{folder}}. Keep them together unless you have a reason not to.',
   'devices_page.device_name': 'Device name',
   'devices_page.device_name_desc':
-    'Provide a name you recognize, e.g. "my iPhone" or "work laptop". Orbis Reader uses this name when showing you information that is specific to this device. Leave it blank and Orbis Reader shows the randomly generated device ID instead.',
+    'Provide a name you recognize, e.g. "my iPhone" or "work laptop". Orbis Reader uses this name when showing you information that is specific to this device. Leave it blank and your other devices show its randomly generated device ID instead. On this device, a book’s reading data shows “This device”.',
   'devices_page.enter_device_name': 'Enter device name…',
   'devices_page.device_id': 'Device ID',
   'devices_page.device_id_desc':

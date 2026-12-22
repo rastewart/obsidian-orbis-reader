@@ -378,7 +378,7 @@ Patterns that apply across many terms, reported once here rather than in each en
 
 - **Status:** Consistent
 - **Variants:** None
-- **Definition:** A label you give a device, shown wherever Orbis tells you about another device; blank shows the device ID.
+- **Definition:** A label you give a device, shown wherever Orbis tells you about another device; blank shows the device ID there, and **This device** in the reading data of the device itself.
 - **Files:** settings-reference.md, sync-and-devices.md, troubleshooting.md
 - **Issues:** None
 - **Approved term:**
