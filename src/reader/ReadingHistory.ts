@@ -19,7 +19,7 @@ import {
   emptyChapterLog,
   mergeLog,
 } from '../chapters-read';
-import { getOrCreateDeviceId } from '../device-store';
+import type { MarkedChapter } from '../history-hub';
 import { HistoryRecorder, type PageSeen } from '../history-recorder';
 import { readBookHistories, readOwnHistory, saveHistorySessions } from '../history-store';
 import { type HeardSentence, ListenedText } from '../listened-text';
@@ -31,7 +31,6 @@ import {
   type PageLoc,
   pageReadMs,
   type Rollup,
-  sessionKey,
   TICK_MS,
 } from '../reading-history';
 import type { ReaderContext } from './ReaderContext';
@@ -71,6 +70,10 @@ interface ReadingHistoryHost {
   removedSessions(): readonly string[];
   /** Remove a session from the book's history on every device, by its key. */
   removeSession(file: TFile, key: string): Promise<void>;
+  /** Mark a contents entry as read on a date. Returns whether it was saved. */
+  markChapter(file: TFile, href: string, date: string): Promise<boolean>;
+  /** Call `fn` whenever chapters are marked in any book. Returns the way to stop. */
+  onChaptersMarked(fn: (bookPath: string, marks: readonly MarkedChapter[]) => void): () => void;
   /** Time was counted: the totals across books have moved. */
   counted(): void;
   /** A write finished, with this device's rollup as it now stands. */
@@ -171,6 +174,7 @@ export class ReadingHistory {
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());
     this.listen();
+    this.unlisten.push(this.host.onChaptersMarked((path, marks) => path === file.path && this.marked(marks)));
     for (const doc of this.host.loadedDocs()) this.sectionLoaded(doc);
     const win = this.host.rootEl().ownerDocument.defaultView ?? window;
     this.timer = win.setInterval(() => this.tick(), TICK_MS);
@@ -311,6 +315,7 @@ export class ReadingHistory {
   private countChapters(): void {
     const recorder = this.recorder;
     if (!recorder || !this.seeded) return;
+    this.dropRemovedMarks();
     const now = Date.now();
     const today = localDate(now);
     let counted = 0;
@@ -326,6 +331,19 @@ export class ReadingHistory {
     }
   }
 
+  /** Chapters of this book were marked, here or in its reading data, so none of them counts again by itself. */
+  private marked(marks: readonly MarkedChapter[]): void {
+    for (const { href, date, key } of marks) {
+      if ((this.log.marks.get(href)?.date ?? '') <= date) this.log.marks.set(href, { date, key });
+    }
+  }
+
+  /** Forget the marks the reader has taken off, wherever that was done, so those chapters can count by themselves. */
+  private dropRemovedMarks(): void {
+    const removed = this.host.removedSessions();
+    for (const [href, { key }] of this.log.marks) if (removed.includes(key)) this.log.marks.delete(href);
+  }
+
   /**
    * Mark a contents entry as read today, whatever was read of it, or take the mark off one marked in the last 7 days.
    * One that counted by itself in them is left as it is. **A mark is an entry of its own in the history file**, with
@@ -337,10 +355,8 @@ export class ReadingHistory {
     if (!recorder || !file || !href) return null;
     await this.seeding;
     if (this.recorder !== recorder) return null;
-    const held = this.log.marks.get(href);
-    if (held && this.host.removedSessions().includes(held.key)) this.log.marks.delete(href);
-    const now = Date.now();
-    const today = localDate(now);
+    this.dropRemovedMarks();
+    const today = localDate(Date.now());
     const lately = countedLately(this.log, href, today);
     const mark = this.log.marks.get(href);
     if (lately && !mark) return 'counted';
@@ -350,9 +366,7 @@ export class ReadingHistory {
       await this.host.removeSession(file, mark.key);
       return 'unmarked';
     }
-    this.log.marks.set(href, { date: today, key: sessionKey(getOrCreateDeviceId(this.ctx.app), now) });
-    await this.save(file, [{ date: today, session: markSession(now, href, this.host.cutoffSec()) }]);
-    return 'marked';
+    return (await this.host.markChapter(file, href, today)) ? 'marked' : null;
   }
 
   /** Stop counting and write what is left, as the book closes or the switch goes off. */
@@ -570,17 +584,3 @@ export class ReadingHistory {
     this.unlisten = [];
   }
 }
-
-/** The entry a chapter marked as read is kept as. */
-const markSession = (now: number, href: string, cutoffSec: number): HistorySession => ({
-  start: now,
-  end: now,
-  lastInput: now,
-  cutoffSec,
-  readSec: 0,
-  listenSec: 0,
-  words: 0,
-  locs: [],
-  chapters: [href],
-  marked: true,
-});

@@ -134,8 +134,8 @@ export function registerHistory(
     },
   });
   plugin.register(
-    onMarkedRead((notePath) => {
-      markedReadInLibrary(plugin, hub, notePath);
+    onMarkedRead((notePath, date) => {
+      markedReadInLibrary(plugin, hub, notePath, date);
       listsMarkedRead(plugin.app, plugin.settings, notePath);
     })
   );

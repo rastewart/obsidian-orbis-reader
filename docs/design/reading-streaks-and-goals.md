@@ -361,6 +361,8 @@ For the chapters-a-day goal.
     notice says so, since that count is part of a session with time in it.
   - **A chapter marked and then read doesn't count twice.** With the mark taken off, it counts by itself if it was
     read.
+  - **From the reading data, several at once and for any day up to today**, in the Mark as finished dialog. See
+    [Marking from the reading data](#marking-from-the-reading-data).
 - **A book with no contents has no chapters**, so it adds nothing to the goal. Its time still counts.
 - **A chapter runs from the location its entry starts in to the one before the next entry starts**, or to the end
   of the book, by `chapterStartLoc`, as the finish-by end point does. The next entry is the next in reading order
@@ -434,7 +436,7 @@ so a sync never has two devices writing one file. That's the same rule as the lo
 | `locs` | The locations the session counted, sorted. A location is in one session a day at most |
 | `chapters` | The chapters the session finished, by their contents entry's `href` |
 | `ends` | The chapters whose end was reached in the session, whether or not they counted. Left out when there are none |
-| `marked` | `true` on an entry made by **Mark chapter as read**, which has one chapter and no time. Left out otherwise |
+| `marked` | `true` on an entry made by marking a chapter as read, which has one chapter and no time. Left out otherwise |
 
 - **A day's totals are the sums of its sessions**, and its locations are theirs together. Nothing is stored twice,
   so removing a session can't leave a total wrong.
@@ -735,11 +737,11 @@ end is not finishing.
   stays 20 seconds, longer than a plain notice, since it asks something. It shows whether or not goal notices are on,
   because it's an offer, not news of a goal. The finish-by line in it follows the goal notices.
 - **The command Mark this book finished** does the same at any time, for a reader who stops before the back matter.
-  So does **Mark as finished** in the `.orbis` view, and in the book's ⋯ menu while the Library is off. With the
-  Library on, the menu leaves it to **Set reading status… → Read**, which does the same, so it has one item for
+  So does **Mark as finished** in the book's ⋯ menu while the Library is off, and in the `.orbis` view with a date.
+  With the Library on, the menu leaves it to **Set reading status… → Read**, which does the same, so it has one item for
   one thing. The command and the `.orbis` view keep it either way, since the Library may be off on another device.
-- **Each mark adds today's date to `finished`.** Reading a book again and finishing it adds another date. A date is
-  added once, so marking a book twice in a day does nothing the second time.
+- **Each mark adds a date to `finished`**, today's unless another was chosen. Reading a book again and finishing it
+  adds another date. A date is added once, so marking a book twice in a day does nothing the second time.
 - **Marking a book finished reaches its finish-by goal** when the goal isn't reached yet.
 - **The `.orbis` view's Finished row lists the dates**, each with an × that removes it after asking. Removing a date
   doesn't change the Library.
@@ -756,6 +758,30 @@ end is not finishing.
   explains the difference instead.
 - **A book finished with no time on this device** still goes in this device's rollup, with its copy of `finished` and
   no days, so it counts toward the books goals. A rebuild keeps it while its `.orbis` has a date.
+
+### Marking from the reading data
+
+Added 2026-12-22. **Mark as finished** on the `.orbis` view's **Finished** row opens a dialog
+(`src/MarkFinishedModal.ts`) with a date and a choice of **Whole book** or **Chapters**. It's one dialog for both, since
+both say what was read and when. The row is drawn only while the switch is on.
+
+- **Any date up to today**, the same for every chapter selected. The other ways of marking stay one step, for today.
+- **The book and its chapters are separate records.** Finishing the book marks no chapter, or one click could add 40 to
+  a day's goal. Marking every chapter doesn't finish the book.
+- **Every contents entry with none under it is offered**, however short, as the command marks a short one too.
+- **A chapter that counted within 7 days of the date can't be selected**, before it or after (`countedNear`). It says
+  how and when it counted, **Read** by itself or **Marked as read** by hand. The rule for today only has to look back.
+- **Every date on the page and in the dialog has its year** (`fullDateLabel`), since a book's record spans years. The
+  reading history leaves out the current year (`finishDateLabel`).
+- **Each mark is an entry of its own**, as the command's is, a millisecond apart, since an entry is known by its start.
+  The start is when it was marked, so a mark for another day shows no time in the list of sessions.
+- **The hub writes them** (`HistoryHub.markChapters`), the command's too, whether or not the book is open. It tells an
+  open book before it writes, so the chapter can't also count by itself, and the `.orbis` view after, to draw again.
+- **A finished date before the finish-by goal was set doesn't reach the goal**, since it's an earlier time through.
+- **With the Library on, the date goes with the status**, through `setReadingStatus` and the listeners it tells.
+  Otherwise a book finished in June would be finished today as well. `date_read` is written only when it's empty.
+- **A chapter is known by its `href`**, so the contents a `.orbis` keeps must have it (`src/toc-entries.ts`). Contents
+  kept without are read again.
 
 ### Reading lists
 
@@ -872,6 +898,9 @@ June.
   `30 of 30` only once it's met, and a day shown as *1 min* is a day read. Sessions then add up to a little under
   a day's total, never over. The finish-by minutes a day are the one exception, rounded up so following them
   finishes on time.
+- **A session names the chapters it finished**, and a mark the chapter it's for. The device shows only when more than
+  one has read the book. A device with no name is **This device** when it's the one in use (`shownDeviceName`), and its
+  id otherwise.
 - **The fold and the day stay open after a Remove**, with focus on the next session, or on the next day when the
   day goes with it. The `.orbis` view redraws whole when its file changes, so it remembers the open folds by their
   `data-orbis-fold` names and the control to focus by its `data-orbis-focus` key (`OrbisDataView.redrawKeeping`).
@@ -934,7 +963,15 @@ Reading is not a chore, and a goal missed is not a failure.
      average, e.g. `8 min today` or `12 min a day over the last 3 days`. **Change** opens the dialog, which has
      **Clear**. With no goal, **Not set** and **Set a date**.
    - **Finished**, in the header. The dates the book was finished, each with an × named for screen readers, and
-     **Mark as finished** unless today is marked. With none, **Not yet**.
+     **Mark as finished**, which opens the dialog. With none, **Not yet**.
+   - **Chapters read**, a fold under **Reading activity**, above the line before **Contents**, e.g. `3 of 24`. It's
+     drawn like the contents, but it's part of what was read, not of what's in the book. It was a row in the header at
+     first, where the names had half the width and the count was apart from the others. It opens to each chapter's
+     name and the date it last counted, in the book's order. Selecting one opens the book there, as in the contents.
+     One marked by hand has an ×. One that counted by itself goes with its session. Each counts once here, however
+     often it was read, so **This book** no longer has a line that counts rereads. The total is the chapters the open
+     book would count, worked out from the location cache (`src/closed-chapters.ts`), and any other one marked. Added
+     2026-12-22: the page said how many chapters were read, two folds down, and never which.
    - The section starts with **Open reading history**, the way from one book's sessions to all your reading. It
      shows with no sessions too, since the view has every other book.
    - In the section, total time on the book, reading and listening apart, and words read.
@@ -1130,7 +1167,11 @@ its own guide, test plan and CHANGELOG changes.
   the history view.
 - `src/book-menu.ts`. The open book's whole ⋯ menu, this group among the others, arranged in one place. The book's
   view does the work and passes what the menu needs.
-- `src/history-section.ts`. The `.orbis` view's **Finish by** and **Finished** rows and its Reading sessions section.
+- `src/history-section.ts`. The `.orbis` view's **Finish by** and **Finished** rows and its Chapters read and
+  Reading sessions sections.
+- `src/MarkFinishedModal.ts`. The **Mark as finished** dialog.
+- `src/closed-chapters.ts`. Pure. The chapters of a book that isn't open, and which were read and when.
+- `src/toc-entries.ts`. Pure. The contents a `.orbis` keeps, each entry with its `href`.
 
 ---
 
@@ -1145,6 +1186,9 @@ its own guide, test plan and CHANGELOG changes.
   - A sentence skipped or paused isn't heard, and a location counts once half of it is.
   - A chapter read over two days counts on the second. A jump to its last page counts nothing, and a short entry is
     not a chapter.
+  - A chapter can't be marked within 7 days of a time it counted, before or after, and chapters marked together each
+    have a key of their own.
+  - A closed book's chapters are the open book's, and are listed in its order, each once.
   - Rollups merge across devices, rebuild from the per-book files and leave out removed sessions.
   - A goal changed today judges today by the new value and yesterday by the old.
   - Weeks follow the first day set, and months and years the calendar.

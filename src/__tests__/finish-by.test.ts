@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   daysBetween,
+  finishDateLabel,
   finishGoalPatch,
   finishState,
   finishSummary,
+  fullDateLabel,
   historyOrbisOf,
   onTrack,
   recentDays,
@@ -60,6 +62,14 @@ describe('finish-by fields in the .orbis file', () => {
   it('compares the removed sessions in any order', () => {
     expect(sameHistoryOrbis({ historyRemoved: ['a@1', 'b@2'] }, { historyRemoved: ['b@2', 'a@1'] })).toBe(true);
     expect(sameHistoryOrbis({ finishBy: '2027-01-31' }, {})).toBe(false);
+  });
+});
+
+describe('a date label', () => {
+  it('leaves out the current year in the history, and always has it in the reading data', () => {
+    expect(finishDateLabel('2026-12-21', '2026-12-22')).not.toContain('2026');
+    expect(finishDateLabel('2025-12-21', '2026-12-22')).toContain('2025');
+    expect(fullDateLabel('2026-12-21')).toContain('2026');
   });
 });
 

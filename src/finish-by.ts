@@ -184,12 +184,19 @@ export function recentMinPerDay(secOn: (date: string) => number, today: string, 
   return sec / 60 / days;
 }
 
-/** A date as the goal shows it: `Jan 31`, with the year when it isn't this year. */
+/** A date as the reading history shows it: `Jan 31`, with the year when it isn't this year. */
 export function finishDateLabel(date: string, today: string): string {
+  return date.slice(0, 4) === today.slice(0, 4) ? dateLabel(date, {}) : fullDateLabel(date);
+}
+
+/** A date with its year, `Jan 31, 2026`, as a book's reading data shows every one, since it keeps them for years. */
+export function fullDateLabel(date: string): string {
+  return dateLabel(date, { year: 'numeric' });
+}
+
+function dateLabel(date: string, year: Intl.DateTimeFormatOptions): string {
   const [y, m, d] = date.split('-').map(Number);
-  const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  if (String(y) !== today.slice(0, 4)) opts.year = 'numeric';
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...year });
 }
 
 /** What the reading data's **Finish by** row shows for a goal: a line for where it stands and a note under it. */

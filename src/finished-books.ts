@@ -10,13 +10,13 @@ import type { BookSum, DaySum } from './reading-history';
 
 /**
  * The patch that marks a book finished on a date, or null when it already has that date. A finish-by goal not yet
- * reached is reached by it.
+ * reached is reached by it, unless the date is before the goal was set: an earlier time through the book isn't this one.
  */
 export function finishedPatch(held: HistoryOrbis, date: string): Record<string, unknown> | null {
   const dates = held.finished ?? [];
   if (dates.includes(date)) return null;
   const patch: Record<string, unknown> = { finished: [...dates, date].sort() };
-  if (held.finishBy && !held.finishReached) patch.finishReached = date;
+  if (held.finishBy && !held.finishReached && date >= (held.finishSet ?? '')) patch.finishReached = date;
   return patch;
 }
 

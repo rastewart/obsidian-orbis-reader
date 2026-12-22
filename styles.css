@@ -2516,6 +2516,49 @@ body > .tooltip {
   border-bottom: none;
 }
 
+/* The names of a session's chapters can be long, so its second line wraps. */
+.orbis-history-session-meta {
+  flex-shrink: 1;
+  overflow-wrap: anywhere;
+}
+
+/* A chapter in the Chapters read fold: a row of the contents list, with the date it counted, and × when it was marked
+   by hand. The rows share the list's columns, so the dates line up whether or not a row has an ×. */
+.orbis-chapters-read {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 8px;
+}
+
+.orbis-chapters-read > .orbis-chapter-read {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.orbis-chapter-read > .orbis-history-book-meta {
+  text-align: end;
+}
+
+/* Selecting anywhere on the row opens the chapter, except on its ×, which is above. */
+.orbis-chapter-read-name[role="button"]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* No taller for its ×, so every row is the height of a contents row. */
+.orbis-chapter-read > .clickable-icon {
+  position: relative;
+  z-index: 1;
+  margin-block: -4px;
+}
+
+.orbis-chapter-read-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ── Orbis Data View (.orbis file viewer) ─────────────────────────────────── */
 
 .orbis-data-view {
@@ -2626,6 +2669,10 @@ body > .tooltip {
 }
 
 .orbis-data-devices {
+  margin-top: 14px;
+}
+
+.orbis-data-chapters {
   margin-top: 14px;
 }
 
@@ -4939,6 +4986,11 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 }
 /* Bounded: a forty-section note must not push the buttons off the screen — being able to SEE that it is forty
    sections is the point of the list, and scrolling is how it stays visible without taking over. */
+/* A row that can't be selected, such as a chapter that counted already. */
+.orbis-checklist-check:disabled ~ .orbis-checklist-main {
+  opacity: 0.55;
+}
+
 .orbis-checklist {
   max-height: 200px;
   overflow-y: auto;

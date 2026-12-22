@@ -78,7 +78,7 @@ The reading speed shows only after Orbis Reader has eight samples of your readin
 While Reading streaks and goals is on, two rows follow:
 
 - **Finish by** shows the book's finish-by date and where it stands, with **Set a date** or **Change**.
-- **Finished** shows the dates that you finished the book, each with **×** to remove it. **Mark as finished** adds today.
+- **Finished** shows the dates that you finished the book, each with **×** to remove it. **Mark as finished** marks the book or some of its chapters, today or on an earlier day.
 
 See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
 
@@ -89,6 +89,10 @@ See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-readi
 To open the book at a device's last location, select the location. Use this to continue on this device from where another device stopped.
 
 The table shows the data from the reading-location files. A device shows after it opens the book and its file syncs to this device.
+
+### Chapters read
+
+**Chapters read** shows how many of the book's chapters you have read, such as `3 of 24`, and you can expand it. It shows only while Reading streaks and goals is turned on. Each chapter has the date it last counted. To open the book at a chapter, select the chapter. A chapter that you marked yourself has **×** to remove the mark. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
 
 ### Contents
 

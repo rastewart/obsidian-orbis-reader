@@ -91,21 +91,29 @@ export const emptyChapterLog = (): ChapterLog => ({
   marks: new Map(),
 });
 
+/** Every session in the files, less the ones the reader removed, with its date and its key. */
+function* sessionsIn(
+  files: readonly HistoryFile[],
+  removed: ReadonlySet<string>
+): Generator<{ date: string; key: string; session: HistorySession }> {
+  for (const file of files) {
+    for (const [date, day] of Object.entries(file.days)) {
+      for (const session of day.sessions) {
+        const key = sessionKey(file.deviceId, session.start);
+        if (!removed.has(key)) yield { date, key, session };
+      }
+    }
+  }
+}
+
 /**
  * The chapter rule's view of every device's history of a book, from `since` on. Sessions the reader removed are left
  * out, so a removed session's chapters can count again.
  */
 export function chapterLog(files: readonly HistoryFile[], removed: Iterable<string>, since: string): ChapterLog {
-  const gone = new Set(removed);
   const log = emptyChapterLog();
-  for (const file of files) {
-    const days = Object.entries(file.days).filter(([date]) => date >= since);
-    for (const [date, day] of days) {
-      for (const s of day.sessions) {
-        const key = sessionKey(file.deviceId, s.start);
-        if (!gone.has(key)) addSession(log, date, s, key);
-      }
-    }
+  for (const { date, key, session } of sessionsIn(files, new Set(removed))) {
+    if (date >= since) addSession(log, date, session, key);
   }
   return log;
 }
@@ -160,6 +168,35 @@ const tooSoon = (date: string, today: string): boolean => date >= shiftDate(toda
 export function countedLately(log: ChapterLog, href: string, today: string): boolean {
   const date = lastCounted(log, href);
   return date !== null && tooSoon(date, today);
+}
+
+/** One time a chapter counted: the date, the session's key and whether it was marked by hand. */
+export interface ChapterCount {
+  date: string;
+  key: string;
+  marked: boolean;
+}
+
+/** Every time each chapter counted on any device, by its `href`, the latest first, less the sessions removed. */
+export function chapterCounts(
+  files: readonly HistoryFile[],
+  removed: ReadonlySet<string>
+): Map<string, ChapterCount[]> {
+  const out = new Map<string, ChapterCount[]>();
+  for (const { date, key, session } of sessionsIn(files, removed)) {
+    const count = { date, key, marked: session.marked === true };
+    for (const href of session.chapters) out.set(href, [...(out.get(href) ?? []), count]);
+  }
+  for (const counts of out.values()) counts.sort((a, b) => b.date.localeCompare(a.date));
+  return out;
+}
+
+/**
+ * The time a chapter counted that is too close to `date` for it to count then too: within 7 days, **before or after**,
+ * since a date can be chosen that is before a time it counted already. Null when it can count.
+ */
+export function countedNear(counts: readonly ChapterCount[] | undefined, date: string): ChapterCount | null {
+  return counts?.find((c) => tooSoon(c.date, date) && tooSoon(date, c.date)) ?? null;
 }
 
 /** The chapter's locations counted on the dates `inTime` allows, and the latest of those dates, empty for none. */

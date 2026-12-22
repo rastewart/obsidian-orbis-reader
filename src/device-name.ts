@@ -10,6 +10,7 @@
 // suggestion is numbered rather than refused.
 
 import { type App, Platform, TFile } from 'obsidian';
+import { t } from './i18n';
 
 /** What kind of machine this is, in the words a reader would use for it. */
 export function deviceKind(): string {
@@ -19,6 +20,11 @@ export function deviceKind(): string {
   if (Platform.isWin) return 'Windows PC';
   if (Platform.isLinux) return 'Linux';
   return 'This device';
+}
+
+/** What to call a device: its name, or with none, **This device** for the one in use and the id for another. */
+export function shownDeviceName(name: string | undefined, id: string, ownId: string): string {
+  return name || (id === ownId ? t('orbis_data_view.this_device') : id);
 }
 
 /**

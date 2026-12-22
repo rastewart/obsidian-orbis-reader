@@ -4,6 +4,7 @@
 
 import { type App, Notice, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';
+import { fullDateLabel } from './finish-by';
 import type { HistoryHub } from './history-hub';
 import { t } from './i18n';
 import { parseRecord } from './library/record';
@@ -19,38 +20,59 @@ interface FinishPlugin {
   settings: { historyEnabled?: boolean; historyGoalNotices?: boolean; libraryEnabled?: boolean };
 }
 
+/** A date as the notices name it. */
+
 /**
- * Mark a book finished today, and say so. With the Library on and a title note for the book, the note is marked read
- * too, which writes `date_read` the first time.
+ * Mark a book finished on a date, today unless another is given, and say so. With the Library on and a title note for
+ * the book, the note is marked read too, which writes the date as `date_read` the first time.
  */
-export async function markBookFinished(plugin: FinishPlugin, bookFile: TFile, hub = plugin.history): Promise<void> {
-  const added = await hub.markFinished(bookFile, localDate(Date.now()));
+export async function markBookFinished(
+  plugin: FinishPlugin,
+  bookFile: TFile,
+  hub = plugin.history,
+  date = localDate(Date.now())
+): Promise<void> {
+  const today = date === localDate(Date.now());
+  const added = await hub.markFinished(bookFile, date);
   if (!added) {
-    new Notice(t('history.finished_already'));
+    new Notice(today ? t('history.finished_already') : t('history.finished_already_on', { date: fullDateLabel(date) }));
     return;
   }
-  new Notice(t('history.finished_notice'));
+  new Notice(today ? t('history.finished_notice') : t('history.finished_notice_on', { date: fullDateLabel(date) }));
   if (plugin.settings.libraryEnabled !== true) return;
   const note = titleNoteFor(plugin.app, bookFile.path);
   if (!note) return;
   const record = parseRecord(note.path, plugin.app.metadataCache.getFileCache(note)?.frontmatter);
-  if (record?.status !== 'read') await setReadingStatus(plugin.app, note.path, 'read');
+  if (record?.status !== 'read') await setReadingStatus(plugin.app, note.path, 'read', date);
+}
+
+/** Mark chapters of a book as read on a date, and say so. */
+export async function markChaptersRead(
+  hub: HistoryHub,
+  bookFile: TFile,
+  title: string,
+  hrefs: readonly string[],
+  date: string
+): Promise<void> {
+  if (!(await hub.markChapters(bookFile, title, hrefs, date))) return;
+  const n = hrefs.length;
+  new Notice(n === 1 ? t('history.one_chapter_marked') : t('history.chapters_marked', { n: String(n) }));
 }
 
 /**
- * A title note was marked read in the Library: each of its books in the vault is marked finished today. A book marked
- * finished today already is left as it is, which is also what keeps `markBookFinished` from marking it twice.
+ * A title note was marked read: each of its books in the vault is marked finished on `date`, which is today from the
+ * Library. A book finished on that date already is left as it is, which is also what keeps `markBookFinished` from
+ * marking it twice.
  */
-export function markedReadInLibrary(plugin: FinishPlugin, hub: HistoryHub, notePath: string): void {
+export function markedReadInLibrary(plugin: FinishPlugin, hub: HistoryHub, notePath: string, date: string): void {
   if (plugin.settings.historyEnabled !== true) return;
   const app = plugin.app;
   const note = app.vault.getAbstractFileByPath(notePath);
   if (!(note instanceof TFile)) return;
   const record = parseRecord(note.path, app.metadataCache.getFileCache(note)?.frontmatter);
-  const today = localDate(Date.now());
   for (const link of record?.files ?? []) {
     const book = resolveRecordFile(app, link, notePath);
-    if (book && isBookExtension(book.extension)) void hub.markFinished(book, today).catch(() => false);
+    if (book && isBookExtension(book.extension)) void hub.markFinished(book, date).catch(() => false);
   }
 }
 

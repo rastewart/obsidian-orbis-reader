@@ -39,28 +39,34 @@ export function offeredStatuses(listed: readonly { value: string }[] | undefined
  * form of nothing, so the field is emptied rather than set to it.
  *
  * `date_read` follows `read` and nothing else. Finishing a book is the one transition with a date worth keeping,
- * and stamping one on any other move would put a date on a book nobody has read.
+ * and stamping one on any other move would put a date on a book nobody has read. `date` is the day it was finished,
+ * today unless the reader chose another.
  */
-export async function setReadingStatus(app: App, notePath: string, status: ReadingStatus | null): Promise<void> {
+export async function setReadingStatus(
+  app: App,
+  notePath: string,
+  status: ReadingStatus | null,
+  date = isoToday()
+): Promise<void> {
   const note = app.vault.getAbstractFileByPath(notePath);
   if (!(note instanceof TFile)) return;
   let before: unknown;
   await app.fileManager.processFrontMatter(note, (fm: Record<string, unknown>) => {
     before = fm.reading_status;
     fm.reading_status = status ?? '';
-    if (status === 'read' && !fm.date_read) fm.date_read = isoToday();
+    if (status === 'read' && !fm.date_read) fm.date_read = date;
   });
-  if (status === 'read' && before !== 'read') for (const fn of markedRead) fn(notePath);
+  if (status === 'read' && before !== 'read') for (const fn of markedRead) fn(notePath, date);
 }
 
 /** Who hears that a title was marked read. */
-const markedRead = new Set<(notePath: string) => void>();
+const markedRead = new Set<(notePath: string, date: string) => void>();
 
 /**
- * Hear each time a title note is marked read here, from a status it didn't have. Reading history adds the date to the
+ * Hear each time a title note is marked read here, from a status it didn't have, and the date it was read. Reading history adds the date to the
  * book's finished dates. A status typed into the note's properties isn't heard. Returns the way to stop.
  */
-export function onMarkedRead(fn: (notePath: string) => void): () => void {
+export function onMarkedRead(fn: (notePath: string, date: string) => void): () => void {
   markedRead.add(fn);
   return () => markedRead.delete(fn);
 }

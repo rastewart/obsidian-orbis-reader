@@ -214,10 +214,15 @@ export async function refreshBookInRollup(
   );
 }
 
-/** Every device's history of a book, each from its own file. One that can't be read is left out. */
+/**
+ * Every device's history of a book, each from its own file. One that can't be read is left out. This device's is read
+ * from where it goes, since the vault may not list one just written.
+ */
 export async function readBookHistories(app: App, bookPath: string): Promise<HistoryFile[]> {
-  const files = app.vault.getFiles().filter((f) => historyFileParts(f.path)?.bookPath === bookPath);
-  const read = await Promise.all(files.map(async (f) => parseHistoryFile(await readJson(app, f.path))));
+  const listed = app.vault.getFiles().filter((f) => historyFileParts(f.path)?.bookPath === bookPath);
+  const own = normalizePath(historyFilePath(bookPath, getOrCreateDeviceId(app)));
+  const paths = new Set([own, ...listed.map((f) => f.path)]);
+  const read = await Promise.all([...paths].map(async (path) => parseHistoryFile(await readJson(app, path))));
   return read.filter((f): f is HistoryFile => f !== null);
 }
 

@@ -218,6 +218,7 @@ import {
 import { bindRealTimeSliderInput } from './slider-input';
 import { annotationsSvg } from './system-glyphs';
 import { parseSpacing, spacingForKey, type TextSpacing, textSpacingKeys } from './text-spacing';
+import { tocEntriesOf, tocHasLinks } from './toc-entries';
 import {
   type FlatTocChapter,
   flattenTocWithDisambiguation,
@@ -603,6 +604,9 @@ export class OrbisReaderView
       chapterStartLoc: (href) => this.locIndex.chapterStartLoc(href),
       removedSessions: () => this.plugin.history.goalOf(this.currentFile?.path ?? '').historyRemoved ?? [],
       removeSession: (file, key) => this.plugin.history.removeSession(file, key),
+      markChapter: (file, href, date) =>
+        this.plugin.history.markChapters(file, this.bookMeta.title || file.basename, [href], date),
+      onChaptersMarked: (fn) => this.plugin.history.onChaptersMarked(fn),
       counted: () => this.plugin.history.counted(),
       written: (rollup) => this.plugin.history.written(rollup),
       chapterStartChar: (href) => this.locIndex.chapterStartChar(href),
@@ -4184,42 +4188,10 @@ export class OrbisReaderView
       // Save TOC — use this.tocItems (set by buildCombinedPanel, which runs
       // synchronously after this IIFE starts). By the time we reach this point
       // (after multiple awaits) it is guaranteed to be populated.
-      const existingToc = existing.toc as Array<Record<string, unknown>> | undefined;
-      const tocNeedsUpdate =
-        !existingToc || existingToc.length === 0 || (existingToc[0] && !('href' in existingToc[0]));
-      if (tocNeedsUpdate && toc.length > 0) {
+      const existingToc = (existing.toc ?? []) as TocEntry[];
+      if (!tocHasLinks(existingToc) && toc.length > 0) {
         try {
-          const sections = this.bookSections;
-          const isMobi = sections.length > 0 && typeof (sections[0] as { id?: unknown }).id === 'number';
-          const baseName = (h: string) => h.split('#')[0].split('/').pop() ?? h;
-          const sectionIdxForHref = (href: string | number | undefined): number => {
-            if (typeof href === 'number') return href;
-            if (typeof href !== 'string' || !href) return -1;
-            const bn = baseName(href);
-            const clean = href.split('#')[0];
-            return sections.findIndex((s) => {
-              const rawId = (s as { id?: unknown }).id;
-              const sId = typeof rawId === 'string' ? rawId : typeof rawId === 'number' ? String(rawId) : '';
-              return baseName(sId) === bn || sId === clean;
-            });
-          };
-          const mapItem = (item: TocItem): TocEntry => {
-            const rawHref = item.href ?? '';
-            let cfi: string;
-            if (isMobi) {
-              cfi = rawHref;
-            } else {
-              const idx = sectionIdxForHref(rawHref);
-              cfi = idx >= 0 ? `epubcfi(/6/${(idx + 1) * 2}!/4)` : '';
-            }
-            return {
-              label: item.label ?? '',
-              cfi,
-              href: rawHref || undefined,
-              subitems: item.subitems?.filter((s): s is TocItem => Boolean(s)).map(mapItem),
-            };
-          };
-          await saveBookInfo(this.app, file, { toc: toc.map(mapItem) });
+          await saveBookInfo(this.app, file, { toc: tocEntriesOf(toc, this.bookSections) });
         } catch {
           /* toc save non-critical */
         }

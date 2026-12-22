@@ -42,6 +42,12 @@ describe('the dates a book was finished', () => {
     expect(reached).not.toHaveProperty('finishReached');
   });
 
+  it('leaves a finish-by goal set after the date alone', () => {
+    const goal = { finishBy: '2027-01-31', finishSet: '2026-12-10' };
+    expect(finishedPatch(goal, '2026-06-01')).toEqual({ finished: ['2026-06-01'] });
+    expect(finishedPatch(goal, '2026-12-10')).toMatchObject({ finishReached: '2026-12-10' });
+  });
+
   it('takes a date out, and the field with the last one', () => {
     expect(unfinishedPatch({ finished: ['2026-03-02', '2026-12-16'] }, '2026-12-16')).toEqual({
       finished: ['2026-03-02'],

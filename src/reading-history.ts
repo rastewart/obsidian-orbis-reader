@@ -223,6 +223,23 @@ export function sessionKey(deviceId: string, start: number): string {
   return `${deviceId}@${start}`;
 }
 
+/**
+ * The entry a chapter marked as read is kept as, with no time or words. `made` is when it was marked, which is part of
+ * its key, whatever date it's for.
+ */
+export const markSession = (made: number, href: string, cutoffSec: number): HistorySession => ({
+  start: made,
+  end: made,
+  lastInput: made,
+  cutoffSec,
+  readSec: 0,
+  listenSec: 0,
+  words: 0,
+  locs: [],
+  chapters: [href],
+  marked: true,
+});
+
 /** What one day comes to: the sums of its sessions, less any the reader removed. */
 interface DayTotals {
   readSec: number;

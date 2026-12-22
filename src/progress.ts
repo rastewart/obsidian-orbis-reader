@@ -30,6 +30,7 @@ import type { PageStart } from './reader/page-index';
 import { type BookRecordConfig, parseBookRecordConfig } from './record-config';
 import { audioFolderName, sidecarStem, sidecarSuffix } from './sidecar-names';
 import { notesSetChanges, recordsChange } from './sync/book-marks';
+import { tocHasLinks } from './toc-entries';
 
 // Where a book's files are: defined in `orbis-io.ts`, and imported from here by most of the plugin.
 export { progressFilePath, progressFilePathFor, progressFolderPath, progressFolderPathFor } from './orbis-io';
@@ -589,7 +590,9 @@ export async function saveBookInfo(
   if (info.title && !existing.title) patch.title = info.title;
   if (info.author && !existing.author) patch.author = info.author;
   if (info.coverImage && !existing.coverImage) patch.coverImage = info.coverImage;
-  if (info.toc && !existing.toc) patch.toc = info.toc;
+  // Contents kept before entries had an `href` give way to ones that have it.
+  const held = listOf<TocEntry>(existing.toc);
+  if (info.toc && (!existing.toc || (tocHasLinks(info.toc) && !tocHasLinks(held)))) patch.toc = info.toc;
   if (Object.keys(patch).length) await writeOrbisFile(app, bookFile, patch);
 }
 

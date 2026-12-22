@@ -130,13 +130,13 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**. For a goal of 1 it reads **1 of 1 chapter**.
 
-- [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read**, one higher than before. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **1 chapter read**.
+- [ ] `once` Run **Show reading data for this book**. **Chapters read** is below **Reading activity**, with a line between it and **Contents** and the same arrow and type size as **Contents**. At its right is a number of a total, one higher than before unless you have read the chapter before. Select it. **THE LONG WINTER** is listed with today's date and no **×**. Select it. The book opens at the start of that chapter. Go back to the reading data. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **Chapter read: THE LONG WINTER**.
 
 - [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** has not changed.
 
 - [ ] `once` Now go to the start of **THE BELL TOWER** from the Navigator and read it, up to its last page. **Chapters read** is one higher before you turn past the end, or as you do, since you reached its end in the step above.
 
-- [ ] `each` Go to a chapter that has not counted this week. Run **Mark chapter as read**. The Notice **Marked as read:** shows with the chapter's name. **Chapters today** is one higher. In the reading data, today under **Sessions by day** has an entry **Chapter marked as read**, with no time.
+- [ ] `each` Go to a chapter that has not counted this week. Run **Mark chapter as read**. The Notice **Marked as read:** shows with the chapter's name. **Chapters today** is one higher. In the reading data, **Chapters read** lists the chapter with **×**, and today under **Sessions by day** has an entry **Marked as read:** with the chapter's name and no length.
 
 - [ ] `each` In the same chapter, run **Mark chapter as read** again. The Notice **No longer marked as read:** shows with the chapter's name. **Chapters today** is back to what it was, and the entry is gone.
 
@@ -153,6 +153,14 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `desktop` Go to the start of another chapter that has not counted this week and start listening. Select another tab until the chapter ends. **Chapters today** is one higher.
 
 - [ ] `once` Go to the start of a third such chapter and start listening. Open the full-screen audio player. Skip forward every few seconds until the next chapter starts. **Chapters today** does not change.
+
+- [ ] `each` Close the book. In its reading data, select **Mark as finished**. The dialog has **Date**, set to today, with **Whole book** selected. Select **Chapters**. A list of the chapters shows, and **Save** is off. Enter a date a month ago and select two chapters. Select **Save**. The Notice **2 chapters marked as read.** shows. **Chapters read** goes up by two and lists both with that date and **×**. **Chapters today** does not change.
+
+- [ ] `once` Select **Mark as finished** and **Chapters** again. Enter a date 3 days after that one. The two chapters are dimmed, show **Marked as read** with their date and year and can't be selected. Enter a date 10 days after it. They can be selected. Enter tomorrow's date. **Save** is off. Select **Cancel**.
+
+- [ ] `once` Under **Chapters read**, select **×** beside one of the two. The **Remove this mark?** dialog shows. Select **Remove**. The chapter goes from the section, which stays open, and from **Sessions by day**. Remove the other one the same way.
+
+- [ ] `mobile` On a phone, the **Mark as finished** dialog fits the screen, the list of chapters scrolls and the date field opens the system's date picker. **Chapters read** shows each name with its date.
 
 - [ ] `once` Set **Finished chapters** to **No goal**.
 
@@ -233,13 +241,15 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 book** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
 
-- [ ] `once` Run **Show reading data for this book**. At the top, below the reading speed, **Finished** lists today's date with **×**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
+- [ ] `once` Run **Show reading data for this book**. At the top, below the reading speed, **Finished** lists today's date with **×**, and **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
 
 - [ ] `once` Select **×** beside the date. The **Remove this date?** dialog shows. Select **Remove**. **Finished** reads **Not yet** with **Mark as finished**. The reading history view no longer lists the book under **Finished this year**.
 
 - [ ] `once` Turn on the Library. In **Annotation Workhorse**'s title note, set `reading_status` to `reading` in its properties. The book's finished dates don't change. The book's **More options** menu has **Set reading status…** and no **Mark as finished**. In the book, run **Mark this book finished**. The note's `reading_status` reads `read`, and its `date_read` is today.
 
 - [ ] `once` In the reading data, remove today's date again. In the Library, set **Annotation Workhorse**'s status to `reading`, then to `read`. The reading data lists today's date under **Finished** again. The note's `date_read` is unchanged, since it keeps the first finish.
+
+- [ ] `once` Set the note's `reading_status` to `reading` and empty its `date_read`. In the reading data, select **Mark as finished**, enter a date two months ago and select **Save**. The Notice **Marked as finished on** shows with the date. **Finished** has one new date, that one. The note's `reading_status` reads `read`, and its `date_read` is that date. Remove the date with **×**, and put `date_read` back to today.
 
 - [ ] `mobile` On a phone, the reading history view lists the book under **Finished this year** once the vault has synced. Open the book there, go to the last page, read it and turn back a page. No offer shows, since it was marked today.
 
@@ -269,7 +279,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Removing a session
 
-- [ ] `once` In the reading data's **Reading sessions**, note **Reading** under **This book**. The section starts with **Open reading history**. Select it. The reading history view opens. Go back to the reading data. **Reading sessions** shows the number of sessions beside its name. Under **Sessions by day**, each day shows its date and total, newest first. Select today. Each session shows its time, its length and the device, and its locations if it read any. A session shorter than a minute shows **under 1 min**, not **0 min**. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
+- [ ] `once` In the reading data's **Reading sessions**, note **Reading** under **This book**. The section starts with **Open reading history**. Select it. The reading history view opens. Go back to the reading data. **Reading sessions** shows the number of sessions beside its name. Under **Sessions by day**, each day shows its date and total, newest first. Select today. Each session shows its time and its length, its locations if it read any and the names of the chapters it finished. The device shows only if more than one device has read the book. A session shorter than a minute shows **under 1 min**, not **0 min**. Select **Remove** on the newest. The **Remove this session?** dialog says *Its time comes out of the totals on every device.* Select **Remove**.
 
 - [ ] `once` **Reading sessions** and today stay open, and the focus is on the next session's **Remove**. **This book** and today's total show less time, by the session's length, the session is gone from the list and the count is one lower. In the reading history view, **Today** has gone down by the same amount. The book's `.orbis` file has a `historyRemoved` list with one entry. The history file still has the session.
 
@@ -291,7 +301,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Turning it off
 
-- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Finish by** or **Finished** row and no **Reading sessions** section. The ribbon has no **Open reading history** icon.
+- [ ] `once` Turn off **Enable reading streaks and goals**. The **Reading streaks and goals** page shows only the switch. The reading history view closes. The library shows no **Reading history** widget and no empty heading. The reading data has no **Finish by** or **Finished** row and no **Chapters read** or **Reading sessions** section. The ribbon has no **Open reading history** icon.
 
 - [ ] `desktop` In the book, no mode starts with ⏱. The palette offers none of its commands. Read for a minute. The history file does not change.
 

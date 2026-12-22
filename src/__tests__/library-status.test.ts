@@ -80,4 +80,21 @@ describe('marking a title read', () => {
     expect(heard).toEqual(['library/A.md']);
     expect(fm.date_read).toBeTruthy();
   });
+
+  it('writes the date it was finished when that is another day, and says it', async () => {
+    const note = Object.assign(new TFile(), { path: 'library/A.md' });
+    const fm: Record<string, unknown> = {};
+    const app = {
+      vault: { getAbstractFileByPath: () => note },
+      fileManager: {
+        processFrontMatter: async (_note: TFile, change: (fm: Record<string, unknown>) => void) => change(fm),
+      },
+    } as unknown as App;
+    const heard: string[] = [];
+    const stop = onMarkedRead((_path, date) => heard.push(date));
+    await setReadingStatus(app, note.path, 'read', '2026-06-01');
+    stop();
+    expect(heard).toEqual(['2026-06-01']);
+    expect(fm.date_read).toBe('2026-06-01');
+  });
 });

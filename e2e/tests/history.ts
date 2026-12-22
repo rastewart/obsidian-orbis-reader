@@ -678,8 +678,24 @@ async function readingDataText(want: string, timeoutMs: number): Promise<string>
 
 /** The newest session's Remove in the reading data's Reading history fold. */
 const SESSION_REMOVE = '.orbis-data-view .orbis-history-session-remove';
+/** The first × on the reading data's Chapters read section. */
+const MARK_REMOVE = '.orbis-data-view .orbis-chapter-read button';
 /** The × beside the newest date on the reading data's Finished row. */
 const FINISHED_REMOVE = '.orbis-data-view .orbis-data-finished-date button';
+
+/** Selects the first chapter under Chapters read, by what is on screen at its date, once × is found to be on top. */
+function selectChapterRead(): boolean {
+  const row = document.querySelector<HTMLElement>('.orbis-data-view .orbis-chapter-read');
+  row?.scrollIntoView({ block: 'center' });
+  const at = (selector: string): Element | null => {
+    const box = row?.querySelector(selector)?.getBoundingClientRect();
+    return box ? document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) : null;
+  };
+  const name = at('.orbis-history-book-meta');
+  if (!at('button')?.closest('button') || !name?.matches('[role="button"]')) return false;
+  (name as HTMLElement).click();
+  return true;
+}
 
 /** Selects the first button in the reading data that `selector` finds, then Remove in the dialog that asks. */
 async function removeAfterAsking(selector: string): Promise<boolean> {
@@ -698,6 +714,55 @@ async function removeAfterAsking(selector: string): Promise<boolean> {
     await new Promise((r) => setTimeout(r, 100));
   }
   return false;
+}
+
+/**
+ * Opens the Mark as finished dialog from the reading data, enters a date some days ago and, with `chapters`, selects
+ * those by name. Answers the date and the notes beside chapters that can't be selected, once saved or canceled.
+ */
+async function markInDialog(
+  daysAgo: number,
+  chapters: string[] | null,
+  save: boolean
+): Promise<{ date: string; counted: string[] } | null> {
+  const wait = async <T>(find: () => T | null | undefined): Promise<T | null> => {
+    for (let i = 0; i < 50; i++) {
+      const found = find();
+      if (found) return found;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return null;
+  };
+  const open = await wait(() =>
+    document.querySelector<HTMLElement>('.orbis-data-view [data-orbis-focus="history:mark-finished"]')
+  );
+  open?.click();
+  const input = await wait(() => document.querySelector<HTMLInputElement>('.modal input[type="date"]'));
+  const modal = input?.closest('.modal');
+  if (!input || !modal) return null;
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  input.value = date;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  if (chapters) modal.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1]?.click();
+  const rows = [...modal.querySelectorAll<HTMLElement>('.orbis-checklist-row')];
+  const nameOf = (r: HTMLElement) => r.querySelector('.orbis-checklist-label')?.textContent ?? '';
+  const counted = rows
+    .filter((r) => r.querySelector<HTMLInputElement>('input')?.disabled)
+    .map((r) => `${nameOf(r)} ${r.querySelector('.orbis-checklist-note')?.textContent}`);
+  for (const row of rows) if (chapters?.includes(nameOf(row))) row.querySelector<HTMLInputElement>('input')?.click();
+  const buttons = [...modal.querySelectorAll<HTMLButtonElement>('button')];
+  buttons.find((b) => b.textContent === (save ? 'Save' : 'Cancel'))?.click();
+  return { date, counted };
+}
+
+/** Closes the book, leaving the reading data open. */
+function closeReader(): void {
+  (
+    window as unknown as { app: { workspace: { detachLeavesOfType(type: string): void } } }
+  ).app.workspace.detachLeavesOfType('orbis-reader');
 }
 
 /** Opens the reading data's folds that `names` names, as a reader would, and answers how many it found. */
@@ -992,8 +1057,8 @@ function listenSilently(): boolean {
   return tts.isPlaying();
 }
 
-/** Writes another device's history of `bookPath`, with one session yesterday that counted `locs`. */
-async function seedOtherDevice(bookPath: string, locs: number[]): Promise<void> {
+/** Writes another device's history of `bookPath`, with one session yesterday that counted `locs`, and `chapters`. */
+async function seedOtherDevice(bookPath: string, locs: number[], chapters: string[] = []): Promise<void> {
   const adapter = (
     window as unknown as {
       app: { vault: { adapter: { exists(p: string): Promise<boolean>; write(p: string, d: string): Promise<void> } } };
@@ -1012,7 +1077,7 @@ async function seedOtherDevice(bookPath: string, locs: number[]): Promise<void> 
     listenSec: 0,
     words: 0,
     locs,
-    chapters: [],
+    chapters,
   };
   const file = {
     version: 1,
@@ -2476,6 +2541,157 @@ export const historyTests: E2eTest[] = [
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
         await page.run(restoreFile, ORBIS, orbisWas);
+      }
+    },
+  },
+  {
+    name: 'Mark as finished marks chapters or the whole book for a past date, and Chapters read lists and removes them',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const noteWas = await page.run(fileText, NOTE);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      const setupWas = await page.run(pluginSettingNow, 'librarySetupDone');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        await page.run(closeReader);
+        const before = await page.run(readingDataText, 'Chapters readNone yet.', 10000);
+        expect(before.includes('Chapters readNone yet.'), `no Chapters read section: ${before}`);
+
+        // Two chapters, 40 days ago, with the book closed.
+        const two = ['A QUARREL AT MARKET', 'THE SURVEYOR'];
+        const marked = await page.run(markInDialog, 40, two, true);
+        expect(marked, 'the dialog did not open');
+        if (!marked) return;
+        expect(await page.run(noticeShown, '2 chapters marked as read.', 5000), 'no notice for two chapters');
+        const found = await page.run(historyFound, STEM, 1, 5000);
+        const kept = found.files[0]?.days[marked.date]?.sessions ?? [];
+        expect(kept.length === 2, `the history has ${JSON.stringify(found.files[0]?.days)}`);
+        const row = await page.run(readingDataText, '2 of ', 5000);
+        expect(/Chapters read2 of 2\d/.test(row), `the Chapters read section shows: ${row}`);
+        for (const name of two) expect(row.includes(`Marked as read: ${name}`), `no mark for ${name}: ${row}`);
+
+        // Within 7 days of that they can't be marked again, on either side of it.
+        for (const days of [43, 37]) {
+          const again = await page.run(markInDialog, days, [], false);
+          const said = again?.counted ?? [];
+          expect(said.length === 2, `${days} days ago can't be marked: ${JSON.stringify(said)}`);
+          const year = marked.date.slice(0, 4);
+          expect(
+            said.every((n) => n.includes('Marked as read') && n.includes(year)),
+            `the dialog doesn't say they were marked, with the year: ${JSON.stringify(said)}`
+          );
+        }
+        const clear = await page.run(markInDialog, 50, [], false);
+        expect(clear?.counted.length === 0, `50 days ago can't be marked: ${JSON.stringify(clear?.counted)}`);
+
+        // The second one is also read, yesterday on another device. × takes the first one off.
+        await page.run(seedOtherDevice, BOOK, [], kept[1]?.chapters ?? []);
+        await sleep(500);
+        expect(await page.run(removeAfterAsking, MARK_REMOVE), 'there was no mark to remove, or no dialog asked');
+        const after = await page.run(readingDataText, 'Chapters read1 of ', 8000);
+        expect(/Chapters read1 of 2\d/.test(after), `the Chapters read section still shows: ${after}`);
+        expect(!after.includes(`Marked as read: ${two[0]}`), `the mark removed still shows: ${after}`);
+
+        // The dialog says that one was read, not marked.
+        const readToo = await page.run(markInDialog, 0, [], false);
+        expect(
+          readToo?.counted.length === 1 && /^THE SURVEYOR Read .*\d{4}$/.test(readToo.counted[0]),
+          `the dialog doesn't say it was read: ${JSON.stringify(readToo?.counted)}`
+        );
+
+        // The whole book, for a past date, without and then with the Library.
+        const first = await page.run(markInDialog, 100, null, true);
+        await page.run(jsonWhen, ORBIS, `(j.finished ?? []).length === 1`, 5000);
+        await page.run(setPluginSetting, 'librarySetupDone', true);
+        await page.run(setPluginSetting, 'libraryEnabled', true);
+        await page.run(restoreFile, NOTE, (noteWas ?? '').replace(/^date_read:.*$/m, 'date_read:'));
+        await page.run(setNoteStatus, NOTE, 'reading');
+        await sleep(500);
+        const second = await page.run(markInDialog, 200, null, true);
+        expect(
+          await page.run(fileContains, NOTE, 'reading_status: read\n', 5000),
+          'the title note was not marked read'
+        );
+        expect(
+          await page.run(fileContains, NOTE, `date_read: ${second?.date}`, 5000),
+          `date_read is not ${second?.date}: ${await page.run(fileText, NOTE)}`
+        );
+        await sleep(1000);
+        const orbis = (await page.run(jsonWhen, ORBIS, 'true', 1000)) as { finished?: string[] } | null;
+        const want = [second?.date, first?.date].join();
+        expect(orbis?.finished?.join() === want, `finished is ${orbis?.finished}, not ${want}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(restoreFile, NOTE, noteWas);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(setPluginSetting, 'librarySetupDone', setupWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a chapter marked in the reading data is known to the open book, and one marked there shows in the reading data',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setHistoryEnabled, true);
+      const command = 'orbis-reader:orbis-mark-chapter-read';
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const span = (await page.run(chaptersNow)).find((c) => c.href.endsWith('text-0.xhtml#c2'));
+        expect(span, 'the book has no second chapter');
+        await page.run(goToLocation, String((span?.first ?? 0) + 2));
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        await page.run(readingDataText, 'Chapters readNone yet.', 10000);
+        expect(await page.run(markInDialog, 0, ['THE FIRST LANTERN'], true), 'the dialog did not open');
+        expect(await page.run(noticeShown, '1 chapter marked as read.', 5000), 'no notice for the chapter');
+
+        // The open book knows, so its command takes the mark off, and the reading data follows.
+        await page.run(showBook);
+        expect(await page.run(runCommand, command), 'the command did not run');
+        expect(
+          await page.run(noticeShown, 'No longer marked as read: ', 5000),
+          'the open book did not know of the mark'
+        );
+        const none = await page.run(readingDataText, 'Chapters readNone yet.', 5000);
+        expect(none.includes('Chapters readNone yet.'), `the mark is still in the reading data: ${none}`);
+
+        expect(await page.run(runCommand, command), 'the command did not run again');
+        const one = await page.run(readingDataText, 'Marked as read: THE FIRST LANTERN', 8000);
+        expect(/Chapters read1 of 2\d/.test(one), `the command's mark is not in the reading data: ${one}`);
+
+        // Selecting the chapter's row opens the book there: the command, run again, takes that chapter's mark off.
+        await page.run(goToLocation, String((span?.last ?? 0) + 30));
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        await page.run(openFolds, ['chapters-read']);
+        expect(await page.run(selectChapterRead), 'the row and its × are not both there to select');
+        await sleep(1500);
+        await page.run(() => document.querySelectorAll('.notice').forEach((n) => n.remove()));
+        expect(await page.run(runCommand, command), 'the command did not run at the chapter');
+        expect(
+          await page.run(noticeShown, 'No longer marked as read: THE FIRST LANTERN', 5000),
+          'selecting the chapter did not open the book there'
+        );
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
       }
     },
   },

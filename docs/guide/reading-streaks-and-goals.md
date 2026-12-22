@@ -35,7 +35,7 @@ While it is off, nothing is recorded and none of it shows:
 
 - The progress indicator has no **Today** mode.
 - Its commands are not offered, and the ribbon has no **Open reading history** icon.
-- The reading data has no **Finish by** or **Finished** row and no **Reading sessions** section.
+- The reading data has no **Finish by** or **Finished** row and no **Chapters read** or **Reading sessions** section.
 - A Library dashboard does not show its **Reading history** widget.
 - Settings shows only the switch on the **Reading streaks and goals** page.
 
@@ -98,10 +98,19 @@ Some chapters that you read do not count, such as a short one, one whose notes y
 
 To take the mark off, run the command again in the same chapter within 7 days.
 
-- **The chapter counts today**, toward your goals and **Chapters read**. It adds no reading time and no words.
-- **A chapter that already counted in the last 7 days is not marked.** The notice says so.
+To mark several chapters at once, or for an earlier day, use the book's reading data. The book does not need to be open:
+
+1. Run **Show reading data for this book**.
+2. On the **Finished** row, select **Mark as finished**.
+3. Enter the **Date** that you read the chapters.
+4. Select **Chapters**, then select each chapter.
+5. Select **Save**.
+
+- **The chapter counts on the date that you mark it for**, toward your goals and **Chapters read**. The command marks it for today. A mark adds no reading time and no words.
+- **A chapter that already counted in the last 7 days is not marked.** The notice says so. In the dialog, a chapter that counted within 7 days before or after the date shows **Read** or **Marked as read** with that date, and you cannot select it. **Read** means that it counted from your reading or listening.
+- **An earlier date can change past goals.** If the chapter meets a goal for that day, week or month, the goal's streak and hit rate change too.
 - **In a book whose contents list sections**, the command marks the section that you are in.
-- **The mark shows in the book's reading data**, under **Sessions by day**, as **Chapter marked as read**. You can also remove it there. See [Remove a session](#remove-a-session).
+- **The mark shows in the book's reading data**, under **Chapters read**. To remove it, expand the section and select **×** beside the chapter. It also shows under **Sessions by day**. See [Remove a session](#remove-a-session).
 
 ### Days
 
@@ -364,7 +373,7 @@ The average starts on the day that you set or change the date. On that day it co
 
 You reach the end point when you read the page that its text ends on and then leave it. A notice shows **Finish-by goal reached.** **Notices for goals and milestones** turns it off. The notice also has a **Mark as finished** button. See [Finished books](#finished-books).
 
-Marking the book as finished also reaches the goal.
+Marking the book as finished also reaches the goal, unless the date that you enter is before the day you set it.
 
 Going to the end of the book without reading it does not reach the end point.
 
@@ -381,12 +390,12 @@ Reaching the last page does not mark a book finished, because most books end wit
 - **At the end.** When you read the page that the book's text ends on and then leave it, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
 - **From the More options menu.** In the book's **More options** menu, select **Mark as finished**. It shows only while the Library is off. With the Library on, select **Set reading status** and then **read**.
 - **From the command palette.** Open the book and run **Mark this book finished**.
-- **From the reading data.** On the book's **Finished** row, select **Mark as finished**.
+- **From the reading data.** On the book's **Finished** row, select **Mark as finished**. Enter the **Date** that you finished the book, keep **Whole book** selected and select **Save**. This is the way to add an earlier date.
 - **From the Library.** Mark the book **read** in the Library. See [With the Library](#with-the-library).
 
 The notice at the end shows once each time you open the book. It does not show if you marked the book as finished today.
 
-Each time you mark a book as finished, today's date is added. If you read a book again and mark it as finished again, it has two dates, and counts twice. A book can have one date a day.
+Each time you mark a book as finished, a date is added. It is today's, unless you enter another in the reading data. Marking the whole book does not mark its chapters, and marking every chapter does not finish the book. If you read a book again and mark it as finished again, it has two dates, and counts twice. A book can have one date a day.
 
 ### Remove a date
 
@@ -400,7 +409,7 @@ The book no longer counts as finished on that date, on any device. The Library's
 
 With the Library on and a title note for the book, the two stay in step:
 
-- Marking the book as finished sets the note's reading status to **read**. The first time, it also sets **Date read**.
+- Marking the book as finished sets the note's reading status to **read**. If **Date read** is empty, it also sets that to the date that you finished the book.
 - Marking the note **read** in the Library adds today's date to the book's finished dates. This works from the Library's status menu and from **Set reading status**. A status that you type into the note's properties is not counted.
 
 Changing the status from **read** to another status does not remove a finished date. Removing a finished date does not change the status.
@@ -442,20 +451,24 @@ Marking a book as finished sets **Date read** only if the note has none. If you 
 
 ## In the book's reading data
 
-While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed, and a **Reading sessions** section further down. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed. Further down are the **Chapters read** and **Reading sessions** sections. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
 
 | Row | What it shows |
 |---|---|
 | **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book since you set the date, over the last 7 days at most. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
-| **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks it today. See [Finished books](#finished-books) |
+| **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks the book or some of its chapters, today or on an earlier day. See [Finished books](#finished-books) |
+
+**Chapters read** is below **Reading activity**. It shows how many of the book's chapters you have read, such as `3 of 24`. Expand it to see each chapter's name and the date it last counted. To open the book at a chapter, select it. A chapter that you marked yourself has **×** to remove the mark.
+
+The section counts each chapter once, however often you read it. The total leaves out entries with fewer than 500 words, such as a dedication, unless you marked them. If the book has not been indexed yet, only the number you have read shows.
 
 **Reading sessions** shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.
 
 | Part | What it shows |
 |---|---|
-| **This book** | Your **Reading** and **Listening** in this book, the **Words read** and, once a chapter counts, the **Chapters read** |
+| **This book** | Your **Reading** and **Listening** in this book and the **Words read** |
 | **Devices** | Your total time in this book on each device, and your time in the last 30 days. Shown when more than one device has read the book |
-| **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions, each with its time, length, device, locations and chapters read. Each has **Remove** |
+| **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions, each with its time, length, locations and the names of the chapters you finished. The device shows when more than one device has read the book. Each session has **Remove** |
 
 The book is not open here, so the words left are an estimate, from where you last read on any device. The progress indicator in the open book is exact.
 
@@ -470,6 +483,8 @@ A session is marked when playback ran for 30 minutes or more after your last inp
 3. In the **Remove this session?** dialog, select **Remove**.
 
 The day stays open, so you can remove another session.
+
+For a chapter that you marked as read, the dialog is **Remove this mark?** instead.
 
 The session's time comes out of your totals on every device. Another device's totals change once it has the book's synced reading data.
 

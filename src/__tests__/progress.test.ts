@@ -684,6 +684,18 @@ describe('saveBookInfo', () => {
     expect(written.title).toBe('Original Title');
   });
 
+  it('replaces contents kept without links by ones that have them, and not the other way', async () => {
+    const { app, files } = createMockApp();
+    const file = mockFile('Sample Book', 'Books');
+    const bare = [{ label: 'One', cfi: 'a' }];
+    const linked = [{ label: 'One', cfi: 'a', href: 'one.xhtml' }];
+    files.set(progressFilePath(file), JSON.stringify({ version: 1, toc: bare }));
+    await saveBookInfo(app, file, { toc: linked });
+    expect(readJsonFile(files, progressFilePath(file)).toc).toEqual(linked);
+    await saveBookInfo(app, file, { toc: bare });
+    expect(readJsonFile(files, progressFilePath(file)).toc).toEqual(linked);
+  });
+
   it('writes nothing when there is nothing new to add', async () => {
     const { app, files } = createMockApp();
     const file = mockFile('Sample Book', 'Books');

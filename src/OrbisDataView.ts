@@ -1,14 +1,15 @@
 import * as FoliateViewMod from 'foliate-js/view.js';
 import { FileView, Menu, Notice, normalizePath, TAbstractFile, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';
+import { shownDeviceName } from './device-name';
 import { deviceSetting } from './device-settings';
 import { getOrCreateDeviceId } from './device-store';
 import { openHistoryView } from './HistoryView';
-import { renderHistorySection } from './history-section';
+import { type HistoryPlaces, renderHistorySection } from './history-section';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { renderGeneratedCover } from './library/generated-cover';
-import { markBookFinished } from './mark-finished';
+import { markBookFinished, markChaptersRead } from './mark-finished';
 import { navigateWhenReady } from './OrbisReaderView';
 import { writeFolderReadme } from './orbis-readme';
 import { positionLabel } from './position-label';
@@ -39,17 +40,12 @@ import { statusOf } from './recall/schedule';
 import { IOrbisReaderPlugin } from './settings';
 import { bookPathForOrbisFile } from './sidecar-names';
 import type { RecallState } from './sync/recall';
+import { type BookTocItem, tocEntriesOf, tocHasLinks } from './toc-entries';
 import type { TocItemLike } from './toc-utils';
 import { claimFocusSoon, onActivate } from './ui-utils';
 import { VIEW_TYPE_ORBIS_DATA } from './view-types';
 
 export { VIEW_TYPE_ORBIS_DATA };
-
-interface RawTocItem {
-  label: string;
-  href?: string | number;
-  subitems?: RawTocItem[] | null;
-}
 
 interface OrbisData {
   highlights?: Highlight[];
@@ -161,6 +157,18 @@ export class OrbisDataView extends FileView {
       this.app.workspace.on(RECALL_CHANGED_EVENT, (bookPath: string) => {
         const file = this.file;
         if (file && bookPath === bookPathForOrbisFile(file.path)) this.redraw();
+      })
+    );
+  }
+
+  /** Chapters marked as read go in the history, not the .orbis file, so the page is drawn again once they're saved. */
+  async onOpen(): Promise<void> {
+    await super.onOpen();
+    this.register(
+      this.plugin.history.onChaptersMarked((bookPath, _marks, saved) => {
+        void saved.then(() => {
+          if (this.file && bookPath === bookPathForOrbisFile(this.file.path)) this.redraw();
+        });
       })
     );
   }
@@ -303,22 +311,9 @@ export class OrbisDataView extends FileView {
     const recall = bookFile && recallOn ? await readRecall(this.app, bookFile) : null;
     const container = this.contentEl.createDiv({ cls: 'orbis-data-view' });
 
-    const status = await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
+    const places = await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
 
-    // If TOC not yet cached, try the open reader first, then parse the book directly.
-    this.log(`data.toc: ${data.toc ? `array[${data.toc.length}]` : 'undefined'}`);
-    if ((!data.toc || data.toc.length === 0) && bookFile) {
-      this.log('TOC not cached — trying open reader…');
-      const fromReader = this.extractTocFromReader(bookFile);
-      this.log(`extractTocFromReader: ${fromReader ? `${fromReader.length} items` : 'null (reader not open)'}`);
-      if (fromReader) {
-        data.toc = fromReader;
-      } else {
-        this.log('Falling back to extractTocFromBook…');
-        data.toc = await this.extractTocFromBook(bookFile);
-        this.log(`extractTocFromBook: ${data.toc.length} items`);
-      }
-    }
+    if (bookFile) data.toc = await this.contentsOf(data.toc ?? [], bookFile);
     this.renderToc(container, data.toc ?? [], bookFile);
     this.renderSection(container, t('annotations_tab.bookmarks'), data.bookmarks ?? [], 'bookmark', bookFile);
     this.renderSection(
@@ -330,7 +325,7 @@ export class OrbisDataView extends FileView {
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
     if (recallOn) this.renderRecall(container, recall, data.toc ?? [], bookFile);
-    await this.renderHistory(container, status, data, bookFile);
+    if (places) await this.renderHistory({ ...places, container }, data, bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 
@@ -340,7 +335,7 @@ export class OrbisDataView extends FileView {
     file: TFile,
     bookFile: TFile | null,
     recallCount: number
-  ): Promise<HTMLElement | null> {
+  ): Promise<Omit<HistoryPlaces, 'container'> | null> {
     const header = container.createDiv({ cls: 'orbis-data-header' });
 
     // Top row: cover image (if available) + title/author block
@@ -405,9 +400,10 @@ export class OrbisDataView extends FileView {
         head.createEl('th', { text: t('orbis_data_view.last_opened') });
         head.createEl('th', { text: t('orbis_data_view.last_location') });
         const body = table.createEl('tbody');
+        const ownId = getOrCreateDeviceId(this.app);
         for (const locItem of locations) {
           const row = body.createEl('tr');
-          row.createEl('td', { text: locItem.deviceName || locItem.deviceId });
+          row.createEl('td', { text: shownDeviceName(locItem.deviceName, locItem.deviceId, ownId) });
           row.createEl('td', { text: formatDate(locItem.lastOpened) });
           const loc = locFromCfi(locItem.location, locsCache);
           // The page from the cached page list, as the location comes from the cached locations: no book need be open.
@@ -430,8 +426,10 @@ export class OrbisDataView extends FileView {
       }
     }
 
+    // Chapters read goes with the reading activity, above the line that starts what's in the book. Filled in later too.
+    const chapters = status ? header.createDiv({ cls: 'orbis-data-chapters' }) : null;
     header.createEl('hr', { cls: 'orbis-data-divider' });
-    return status;
+    return status && chapters ? { status, chapters } : null;
   }
 
   private findBookFile(orbisFile: TFile): TFile | null {
@@ -568,23 +566,18 @@ export class OrbisDataView extends FileView {
 
   /**
    * The book's reading history while Reading streaks and goals is on (`history-section.ts`): the Finish by and
-   * Finished rows into `status`, in the header, and the Reading sessions fold after the recall list, with the time on
-   * the book and its sessions. Words left are from the latest position on any device.
+   * Finished rows into `status`, in the header, the Chapters read fold into `chapters`, under the reading activity, and the
+   * Reading sessions fold after the recall list, with the time on the book and its sessions. Words left are from the latest position on any device.
    */
-  private async renderHistory(
-    container: HTMLElement,
-    status: HTMLElement | null,
-    data: OrbisData,
-    bookFile: TFile | null
-  ): Promise<void> {
-    // `status` is there only while Reading streaks and goals is on, for a book that was found (`renderHeader`).
-    if (!bookFile || !status) return;
+  private async renderHistory(into: HistoryPlaces, data: OrbisData, bookFile: TFile | null): Promise<void> {
+    // The places are there only while Reading streaks and goals is on, for a book that was found (`renderHeader`).
+    if (!bookFile) return;
     const [locsCache, devices] = await Promise.all([
       readLocsCache(this.app, bookFile),
       readAllDeviceLocations(this.app, bookFile),
     ]);
     const latest = [...devices].sort((a, b) => b.lastOpened - a.lastOpened)[0];
-    await renderHistorySection(status, container, {
+    await renderHistorySection(into, {
       app: this.app,
       hub: this.plugin.history,
       bookFile,
@@ -593,12 +586,29 @@ export class OrbisDataView extends FileView {
       locsCache,
       latestCfi: latest?.location ?? null,
       deviceId: getOrCreateDeviceId(this.app),
-      markFinished: () => void markBookFinished(this.plugin, bookFile),
+      markFinished: (date, chapters) => {
+        const { plugin } = this;
+        if (!chapters) void markBookFinished(plugin, bookFile, plugin.history, date);
+        else void markChaptersRead(plugin.history, bookFile, data.title || bookFile.basename, chapters, date);
+      },
+      openChapter: (href) => void this.doJumpTo(href, bookFile),
       openHistory: () => void openHistoryView(this.app),
       focusAfter: (key) => {
         this.focusAfter = key;
       },
     });
+  }
+
+  /**
+   * The book's contents: the ones kept, or read from the open reader, or from the book itself. Contents kept before
+   * entries had an `href` are read again, since a chapter is known by it.
+   */
+  private async contentsOf(kept: TocEntry[], bookFile: TFile): Promise<TocEntry[]> {
+    if (tocHasLinks(kept)) return kept;
+    this.log(`contents kept: ${kept.length} items, none with a link — reading them`);
+    const read = this.extractTocFromReader(bookFile) ?? (await this.extractTocFromBook(bookFile));
+    this.log(`contents read: ${read.length} items`);
+    return read.length ? read : kept;
   }
 
   // Gets TOC from the reader view if it is currently open for this book.
@@ -630,36 +640,7 @@ export class OrbisDataView extends FileView {
       return null;
     }
 
-    const isMobi = sections.length > 0 && typeof (sections[0] as { id?: unknown }).id === 'number';
-    this.log(`extractTocFromReader: isMobi=${isMobi}`);
-
-    const strBaseName = (h: string) => h.split('#')[0].split('/').pop() ?? h;
-    const idxForHref = (href: string | number | null | undefined): number => {
-      if (typeof href === 'number') return href;
-      if (typeof href !== 'string' || !href) return -1;
-      const bn = strBaseName(href);
-      const clean = href.split('#')[0];
-      return sections.findIndex((s) => {
-        const sId = String(s.id ?? '');
-        return strBaseName(sId) === bn || sId === clean;
-      });
-    };
-    type RawItem = { label?: string; href?: string | number | null; subitems?: Array<unknown> | null };
-    const mapItem = (item: RawItem): TocEntry => {
-      let cfi: string;
-      if (isMobi) {
-        cfi = typeof item.href === 'string' ? item.href : '';
-      } else {
-        const idx = idxForHref(item.href);
-        cfi = idx >= 0 ? `epubcfi(/6/${(idx + 1) * 2}!/4)` : '';
-      }
-      return {
-        label: item.label ?? '',
-        cfi,
-        subitems: (item.subitems as RawItem[])?.filter(Boolean).map(mapItem),
-      };
-    };
-    const entries = rawToc.map(mapItem);
+    const entries = tocEntriesOf(rawToc, sections);
     this.log(`extractTocFromReader: mapped ${entries.length} entries; first="${entries[0]?.label ?? ''}"`);
     void saveBookInfo(this.app, bookFile, { toc: entries });
     return entries;
@@ -674,7 +655,7 @@ export class OrbisDataView extends FileView {
       const foliateModule = FoliateViewMod as unknown as { makeBook(f: File): Promise<unknown> };
       const book = await foliateModule.makeBook(blob);
       this.log(`extractTocFromBook: makeBook returned — type=${typeof book}`);
-      const bookObj = book as { toc?: RawTocItem[]; sections?: Array<{ id?: string }> };
+      const bookObj = book as { toc?: BookTocItem[]; sections?: Array<{ id?: string }> };
       const toc = bookObj.toc ?? [];
       const sections = bookObj.sections ?? [];
       this.log(`extractTocFromBook: toc.length=${toc.length}, sections.length=${sections.length}`);
@@ -683,38 +664,7 @@ export class OrbisDataView extends FileView {
         return [];
       }
 
-      // MOBI sections have numeric IDs; EPUB sections have string IDs.
-      // For MOBI, the TOC href is a kindle:pos:... URL — pass it through directly
-      // to foliateView.goTo() rather than trying to convert to an epubcfi.
-      const isMobi = sections.length > 0 && typeof (sections[0] as unknown as { id: unknown }).id === 'number';
-      this.log(`extractTocFromBook: isMobi=${isMobi}`);
-
-      const strBaseName = (h: string) => h.split('#')[0].split('/').pop() ?? h;
-      const sectionIdxForHref = (href: string | number | undefined): number => {
-        if (typeof href === 'number') return href;
-        if (typeof href !== 'string' || !href) return -1;
-        const bn = strBaseName(href);
-        const clean = href.split('#')[0];
-        return sections.findIndex((s) => {
-          const sId = String(s.id ?? '');
-          return strBaseName(sId) === bn || sId === clean;
-        });
-      };
-      const mapItem = (item: RawTocItem): TocEntry => {
-        let cfi: string;
-        if (isMobi) {
-          cfi = typeof item.href === 'string' ? item.href : '';
-        } else {
-          const idx = sectionIdxForHref(item.href);
-          cfi = idx >= 0 ? `epubcfi(/6/${(idx + 1) * 2}!/4)` : '';
-        }
-        return {
-          label: item.label,
-          cfi,
-          subitems: item.subitems?.filter((s): s is RawTocItem => Boolean(s)).map(mapItem),
-        };
-      };
-      const entries = toc.map(mapItem);
+      const entries = tocEntriesOf(toc, sections);
       this.log(`extractTocFromBook: mapped ${entries.length} entries; first="${entries[0]?.label ?? ''}"`);
       // Cache for future opens (non-blocking).
       void saveBookInfo(this.app, bookFile, { toc: entries });

@@ -1,12 +1,13 @@
-import type { App, TAbstractFile } from 'obsidian';
+import type { App, TAbstractFile, TFile } from 'obsidian';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HistoryHub } from '../history-hub';
-import { emptyRollup, type GoalEntry, localDate, type Rollup } from '../reading-history';
+import { emptyRollup, type GoalEntry, type HistorySession, localDate, type Rollup } from '../reading-history';
 
 const held = vi.hoisted(() => ({
   device: new Map<string, string>(),
   notices: [] as string[],
   rollups: [] as unknown[],
+  saved: [] as { date: string; session: HistorySession }[],
 }));
 
 vi.mock('obsidian', async (original) => ({
@@ -27,6 +28,10 @@ vi.mock('../device-store', async (original) => ({
 vi.mock('../history-store', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   readRollups: () => Promise.resolve(held.rollups),
+  saveHistorySessions: (_app: unknown, _file: unknown, _title: string, added: typeof held.saved) => {
+    held.saved.push(...added);
+    return Promise.resolve(held.rollups[0]);
+  },
 }));
 
 const GOAL: GoalEntry = {
@@ -115,5 +120,23 @@ describe('a notice for a goal or a milestone', () => {
     visibility = 'visible';
     hub.counted();
     expect(held.notices).toHaveLength(0);
+  });
+
+  it('marks chapters for a date, each with a key of its own, and tells listeners before they are saved', async () => {
+    held.saved.length = 0;
+    const told: { path: string; keys: string[]; saved: number }[] = [];
+    hub.onChaptersMarked((path, marks) => {
+      told.push({ path, keys: marks.map((m) => m.key), saved: held.saved.length });
+    });
+    const book = { path: 'a.epub' } as TFile;
+    expect(await hub.markChapters(book, 'A', ['c1', 'c2'], '2026-06-01')).toBe(true);
+    expect(held.saved.map((s) => [s.date, s.session.chapters, s.session.marked])).toEqual([
+      ['2026-06-01', ['c1'], true],
+      ['2026-06-01', ['c2'], true],
+    ]);
+    expect(told[0]?.path).toBe('a.epub');
+    expect(told[0]?.keys).toEqual(held.saved.map((s) => `mac@${s.session.start}`));
+    expect(new Set(told[0]?.keys).size).toBe(2);
+    expect(await hub.markChapters(book, 'A', [], '2026-06-01')).toBe(false);
   });
 });

@@ -6,6 +6,7 @@
 // history view read it. See docs/design/reading-streaks-and-goals.md, What's worked out.
 
 import { type App, moment, Notice, type TAbstractFile, TFile } from 'obsidian';
+import { deviceSetting } from './device-settings';
 import { getOrCreateDeviceId, readDeviceValue, writeDeviceValue } from './device-store';
 import { type HistoryOrbis, sameHistoryOrbis } from './finish-by';
 import { FinishStates } from './finish-by-book';
@@ -28,6 +29,7 @@ import {
   readRestFiles,
   readRollups,
   refreshBookInRollup,
+  saveHistorySessions,
 } from './history-store';
 import { t } from './i18n';
 import { multiDeviceEnabled, onMultiDeviceChange } from './multi-device';
@@ -42,7 +44,10 @@ import {
   type GoalPath,
   goalOn,
   localDate,
+  markSession,
   type Rollup,
+  sessionKey,
+  settleCutoff,
 } from './reading-history';
 import { mergeRestDays, type RestFile } from './rest-days';
 import { bookPathForOrbisFile } from './sidecar-names';
@@ -91,6 +96,16 @@ const RELOAD_WAIT_MS = 500;
 /** How long a book's `.orbis` waits after a change before its goal is read again: a burst of saves reads it once. */
 const ORBIS_WAIT_MS = 1_000;
 
+/** A chapter marked as read: its `href`, the date it's for and its entry's key, which takes it off. */
+export interface MarkedChapter {
+  href: string;
+  date: string;
+  key: string;
+}
+
+/** Told of chapters being marked in a book. `saved` settles once they're in its history. */
+type MarkedListener = (bookPath: string, marks: readonly MarkedChapter[], saved: Promise<boolean>) => void;
+
 export class HistoryHub {
   private rollups = new Map<string, Rollup>();
   /** The rest days marked across every device, from the files of marked rest days read. */
@@ -101,6 +116,7 @@ export class HistoryHub {
   private loaded = false;
   private reloadTimer: number | null = null;
   private readonly listeners = new Set<() => void>();
+  private readonly markedListeners = new Set<MarkedListener>();
   /** Each book's finish-by goal and removed sessions, as last read from its `.orbis`, for the books asked about. */
   private goals = new Map<string, HistoryOrbis>();
   private orbisTimers = new Map<string, number>();
@@ -192,6 +208,35 @@ export class HistoryHub {
       const removed = held.historyRemoved ?? [];
       return removed.includes(key) ? null : { historyRemoved: [...removed, key] };
     });
+  }
+
+  /**
+   * Mark chapters of a book as read on a date, whether or not it's open. **Each is an entry of its own in this device's
+   * history of the book**, a millisecond apart, since an entry is known by its start. Listeners are told before the
+   * write, so an open book can't count one of them by itself meanwhile. Returns whether they were saved.
+   */
+  async markChapters(bookFile: TFile, title: string, hrefs: readonly string[], date: string): Promise<boolean> {
+    if (!hrefs.length) return false;
+    const device = getOrCreateDeviceId(this.host.app);
+    const cutoff = settleCutoff(deviceSetting('historyIdleCutoffSec'));
+    const now = Date.now();
+    const added = hrefs.map((href, i) => ({ date, session: markSession(now + i, href, cutoff) }));
+    const marks = hrefs.map((href, i) => ({ href, date, key: sessionKey(device, now + i) }));
+    const saved = saveHistorySessions(this.host.app, bookFile, title, added, this.place()).then(
+      (rollup) => {
+        this.written(rollup);
+        return rollup !== null;
+      },
+      () => false
+    );
+    for (const fn of this.markedListeners) fn(bookFile.path, marks, saved);
+    return saved;
+  }
+
+  /** Call `fn` whenever chapters are marked in a book. Returns the way to stop. */
+  onChaptersMarked(fn: MarkedListener): () => void {
+    this.markedListeners.add(fn);
+    return () => this.markedListeners.delete(fn);
   }
 
   /** A book's seconds on a date across every device, reading and listening together, from the rollups. */
@@ -370,6 +415,7 @@ export class HistoryHub {
     for (const timer of this.orbisTimers.values()) window.clearTimeout(timer);
     this.stopMultiDevice?.();
     this.listeners.clear();
+    this.markedListeners.clear();
   }
 
   private place(): { syncFolder: string } {

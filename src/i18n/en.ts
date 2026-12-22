@@ -594,7 +594,11 @@ const en = {
   'history.end_reached_notice': 'You reached the end.',
   'history.mark_finished': 'Mark as finished',
   'history.finished_notice': 'Marked as finished today.',
+  'history.finished_notice_on': 'Marked as finished on {{date}}.',
   'history.finished_already': 'This book is marked as finished today already.',
+  'history.finished_already_on': 'This book is marked as finished on {{date}} already.',
+  'history.one_chapter_marked': '1 chapter marked as read.',
+  'history.chapters_marked': '{{n}} chapters marked as read.',
   'history.chapter_marked': 'Marked as read: {{chapter}}',
   'history.chapter_unmarked': 'No longer marked as read: {{chapter}}',
   'history.chapter_counted': 'Already counted as read in the last 7 days: {{chapter}}',
@@ -643,17 +647,37 @@ const en = {
   'history_section.loc_range': 'loc. {{from}}–{{to}}',
   'history_section.one_chapter': '1 chapter read',
   'history_section.n_chapters': '{{n}} chapters read',
-  // An entry made by Mark chapter as read, which has no time.
+  // A chapter marked as read by hand, whose name is no longer known.
   'history_section.marked_read': 'Chapter marked as read',
   'history_section.long_listen': 'Listening, no input for {{time}}',
   'history_section.finished': 'Finished',
   'history_section.not_yet': 'Not yet',
+  // Beside Chapters read: the ones read of the ones there are.
+  'history_section.n_of_total': '{{n}} of {{total}}',
+  // A chapter read before the book's file changed, whose name is no longer known.
+  'history_section.chapter_gone': 'A chapter no longer in the contents',
+  // The chapters a session finished, by name.
+  'history_section.chapter_named': 'Chapter read: {{chapters}}',
+  'history_section.chapters_named': 'Chapters read: {{chapters}}',
   // The button beside each date the book was finished. Named for screen readers, since it shows only an ×.
   'history_section.remove_date': 'Remove {{date}}',
   'history_section.remove_finished_title': 'Remove this date?',
   'history_section.remove_finished_message': 'The book no longer counts as finished on this date, on any device.',
   'history_section.remove_title': 'Remove this session?',
   'history_section.remove_message': 'Its time comes out of the totals on every device.',
+  'history_section.remove_mark_title': 'Remove this mark?',
+  'history_section.remove_mark_message': 'The chapter no longer counts as read on this date, on any device.',
+  // The Mark as finished dialog, from a book's reading data. See src/MarkFinishedModal.ts.
+  'mark_finished.date': 'Date',
+  'mark_finished.date_desc': 'Today or an earlier day.',
+  'mark_finished.whole_book': 'Whole book',
+  'mark_finished.whole_book_desc': 'Adds the date to the dates you finished the book.',
+  'mark_finished.chapters': 'Chapters',
+  'mark_finished.chapters_desc': 'Counts each chapter you select as read on the date.',
+  // Beside a chapter that can't be selected, since it counted within 7 days of the date.
+  'mark_finished.read_on': 'Read {{date}}',
+  'mark_finished.marked_on': 'Marked as read {{date}}',
+  'mark_finished.no_chapters': 'This book has no contents, so it has no chapters to mark.',
   'finish_by.title': 'Finish by',
   'finish_by.date': 'Date',
   'finish_by.date_desc': 'The day to finish the book by.',
@@ -4348,6 +4372,7 @@ const en = {
   // than opening with a stray middle dot.
   'orbis_data_view.last_read_date': 'Last read: {{date}}',
   'orbis_data_view.reading_activity': 'Reading activity',
+  'orbis_data_view.this_device': 'This device',
   'orbis_data_view.device': 'Device',
   'orbis_data_view.last_opened': 'Last opened',
   'orbis_data_view.last_location': 'Last location',
