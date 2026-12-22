@@ -182,6 +182,41 @@ describe('the recorder', () => {
     expect(r.takeWrites()[0]?.session.locs ?? []).not.toContain(5);
   });
 
+  describe('scrolled a little at a time', () => {
+    /** Scrolls 1,000 words, in 4 locations of 250, `step` words at a time. Answers the locations read. */
+    const scrolled = (inView: number, step: number, wpm: number, pauseSec = 0): number[] => {
+      const r = reading();
+      const read = new Set<number>();
+      r.onRead = (locs) => {
+        for (const l of locs) read.add(l);
+      };
+      let now = at(9);
+      for (let top = 0; top <= 1000; top += step) {
+        const first = Math.floor(top / 250) + 1;
+        const last = Math.floor((top + inView - 1) / 250) + 1;
+        const locs = Array.from({ length: last - first + 1 }, (_, i) => ({ loc: first + i, words: 250 }));
+        r.pageShown(now, locs, inView, top ? Math.max(0, inView - step) : 0);
+        now += (step / wpm) * 60 * SEC + (top ? 0 : pauseSec * SEC);
+      }
+      return [...read].filter((l) => l <= 4).sort((a, b) => a - b);
+    };
+
+    it('counts text read at a reading pace, however short each scroll', () => {
+      for (const inView of [150, 400]) {
+        for (const step of [5, 15, 50, 150]) expect(scrolled(inView, step, 200)).toEqual([1, 2, 3, 4]);
+      }
+    });
+
+    it('counts nothing scrolled past faster than reading', () => {
+      for (const step of [5, 15, 50, 150]) expect(scrolled(400, step, 1500)).toEqual([]);
+    });
+
+    it('does not let a long pause pay for text skimmed after it', () => {
+      // The view paused on shows locations 1 and 2. The rest was never read.
+      expect(scrolled(400, 15, 1500, 120)).toEqual([1, 2]);
+    });
+  });
+
   it('splits reading across midnight into a session for each day', () => {
     const r = new HistoryRecorder(120);
     r.start(at(23, 59), true, false);

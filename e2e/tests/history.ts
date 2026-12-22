@@ -4,12 +4,14 @@
 import type { Page } from '../cdp';
 import {
   closeEveryTab,
+  getDisplay,
   goToLocation,
   locationIndexReady,
   openBook,
   orbisCommands,
   readerShows,
   runCommand,
+  setDisplay,
   setPluginSetting,
   tapProgressChip,
 } from '../in-page';
@@ -873,6 +875,40 @@ function chaptersNow(): { href: string; first: number; last: number }[] {
     | { history: { chapters(): { href: string; first: number; last: number }[] } }
     | undefined;
   return view?.history.chapters() ?? [];
+}
+
+/**
+ * Scrolls the open book a few words each second, as someone reading in Scrolled mode does, until a notice with `text`
+ * shows. Answers the seconds it took, or null when none showed, and how far the book moved in pixels.
+ */
+async function scrollReading(
+  text: string,
+  wordsEach: number,
+  most: number
+): Promise<{ took: number | null; px: number }> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as {
+    currentSectionIndex: number;
+    stats: { wordsBetween(from: number, to: number): number };
+    foliateView: {
+      getSectionFractions(): number[];
+      renderer: { scrollBy(x: number, y: number): void; start: number; viewSize: number };
+    };
+  };
+  const { renderer } = view.foliateView;
+  const ends = view.foliateView.getSectionFractions();
+  const words = view.stats.wordsBetween(ends[view.currentSectionIndex], ends[view.currentSectionIndex + 1]);
+  const step = (renderer.viewSize * wordsEach) / words;
+  const from = renderer.start;
+  // A notice left from the test before says nothing about this one.
+  const old = new Set(document.querySelectorAll('.notice'));
+  const up = () => [...document.querySelectorAll('.notice')].some((n) => !old.has(n) && n.textContent?.includes(text));
+  for (let i = 0; i < most; i++) {
+    if (up()) return { took: i, px: renderer.start - from };
+    renderer.scrollBy(step, step);
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return { took: up() ? most : null, px: renderer.start - from };
 }
 
 /** Writes another device's history of `bookPath`, with one session yesterday that counted `locs`. */
@@ -2100,6 +2136,45 @@ export const historyTests: E2eTest[] = [
         await page.run(closeEveryTab);
         await page.run(setGoals, {});
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a chapter counts in Scrolled mode, read by scrolling a few words at a time',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const flowWas = await page.run(getDisplay, 'orbis-flow');
+      await page.run(setGoals, { 'chapters.day': 1 });
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const span = (await page.run(chaptersNow)).find((c) => c.href.endsWith('text-0.xhtml#c2'));
+        expect(span, 'the book has no second chapter');
+        if (!span) return;
+        // Another device read all but the chapter's last location, so only that is left to scroll through.
+        await page.run(closeEveryTab);
+        const locs = Array.from({ length: span.last - span.first }, (_, i) => span.first + i);
+        await page.run(seedOtherDevice, BOOK, locs);
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
+        expect(await page.run(windowFocused), NO_FOCUS);
+        await page.run(goToLocation, String(span.last));
+        const read = await page.run(scrollReading, 'Daily chapters goal met', 6, 45);
+        expect(read.px > 0, 'the book did not scroll');
+        expect(read.took !== null, `scrolling ${Math.round(read.px)}px in small steps counted no chapter`);
+        // 6 words a second is under the limit, but a chapter mustn't count the moment its end is in view.
+        expect((read.took ?? 0) >= 3, `the chapter counted after ${read.took} s`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setDisplay, 'orbis-flow', flowWas ?? 'paginated');
+        await page.run(setGoals, {});
         await page.run(clearHistory, STEM);
       }
     },

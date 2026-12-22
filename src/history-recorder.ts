@@ -37,7 +37,7 @@ interface Page {
   words: number;
   /** When it was shown, or last seen again after the pane was put away. */
   shownAt: number;
-  /** Time seen before the pane was last put away. */
+  /** Time seen before the pane was last put away, with what was carried from the view before. See `pageShown`. */
   seenMs: number;
 }
 
@@ -129,34 +129,45 @@ export class HistoryRecorder {
     this.active = active;
   }
 
-  /** A new page is on screen: the one before counts if it stayed long enough. A page turn is input. */
-  pageShown(now: number, locs: PageLoc[], words: number): void {
+  /**
+   * A new page is on screen: the one before counts if it stayed long enough. A page turn is input.
+   *
+   * **`shared` is how many of the page's words were in view before it**, as after a short scroll in Scrolled mode. The
+   * time spent on them comes along, or a book scrolled a few lines at a time would never keep a view long enough to
+   * count. No more comes along than the page before needed, so a long pause doesn't pay for text skimmed after it.
+   * Scrolling steadily then counts below the same words a minute as turning pages, however short each scroll is.
+   */
+  pageShown(now: number, locs: PageLoc[], words: number, shared = 0): void {
     this.input(now);
-    this.pageLeft(now);
-    this.page = { locs, words, shownAt: now, seenMs: 0 };
+    const before = this.page;
+    const seenMs = this.pageLeft(now);
+    const part = before && before.words > 0 ? Math.min(1, Math.max(0, shared) / before.words) : 0;
+    const carried = before ? Math.min(seenMs, pageReadMs(before.words)) * part : 0;
+    this.page = { locs, words, shownAt: now, seenMs: carried };
   }
 
   /**
    * The page on screen is left. Its locations count if it was in view for long enough to read its words, each at
-   * most once a day. A page that was never in view, or flicked past, counts nothing.
+   * most once a day. A page that was never in view, or flicked past, counts nothing. Returns how long it was seen.
    */
-  pageLeft(now: number): void {
+  pageLeft(now: number): number {
     const page = this.page;
     this.page = null;
-    if (!page) return;
+    if (!page) return 0;
     const seen = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
-    if (seen < pageReadMs(page.words)) return;
+    if (seen < pageReadMs(page.words)) return seen;
     this.onRead?.(page.locs.map((l) => l.loc));
     const date = localDate(now);
     const known = this.countedOn(date);
     const fresh = page.locs.filter((l) => !known.has(l.loc));
-    if (!fresh.length) return;
+    if (!fresh.length) return seen;
     const session = this.sessionAt(date, now);
     for (const l of fresh) {
       known.add(l.loc);
       session.locs.add(l.loc);
       session.words += l.words;
     }
+    return seen;
   }
 
   /** A chapter counted as read: it goes in the session at `now`, starting one if there is none. */

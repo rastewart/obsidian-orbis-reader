@@ -77,6 +77,8 @@ export class ReadingHistory {
   private spans: ChapterSpan[] = [];
   /** The dates this book has counted time on since it opened, for the daily-note line. */
   private dates = new Set<string>();
+  /** The top and end of the page on screen, as positions in the book, or null where they are not known. */
+  private view: { from: number; to: number } | null = null;
   /** The date at the last tick, so midnight is seen. */
   private tickDate = '';
   /** Undo every listener this book added. */
@@ -102,6 +104,7 @@ export class ReadingHistory {
     this.log = { locs: new Map(), counted: new Map() };
     this.spans = [];
     this.dates = new Set();
+    this.view = null;
     this.tickDate = localDate(Date.now());
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());
@@ -192,13 +195,29 @@ export class ReadingHistory {
   /**
    * A new page is on screen: `cfi` is its range, `top` the location at its top, and `from` and `to` its top and end as
    * positions in the book. The page before counts if it stayed long enough. The page's words are the ones between
-   * its two positions, or its whole locations' words where those are not known.
+   * its two positions, or its whole locations' words where those are not known. The words it shares with the page
+   * before are told too: after a short scroll most of the text was in view already.
    */
   relocated(cfi: string, top: number, from: number | undefined, to: number | undefined): void {
     if (!this.recorder) return;
     const locs = this.pageLocs(cfi, top);
     const shown = from != null && to != null ? this.host.wordsBetween(from, to) : 0;
-    this.recorder.pageShown(Date.now(), locs, shown || locs.reduce((n, l) => n + l.words, 0));
+    const before = this.view;
+    this.view = shown && from != null && to != null ? { from, to } : null;
+    this.recorder.pageShown(
+      Date.now(),
+      locs,
+      shown || locs.reduce((n, l) => n + l.words, 0),
+      this.sharedWords(before, this.view)
+    );
+  }
+
+  /** The words in both of two views, or 0 where they don't overlap or either isn't known. */
+  private sharedWords(a: { from: number; to: number } | null, b: { from: number; to: number } | null): number {
+    if (!a || !b) return 0;
+    const from = Math.max(a.from, b.from);
+    const to = Math.min(a.to, b.to);
+    return to > from ? this.host.wordsBetween(from, to) : 0;
   }
 
   /**

@@ -2,6 +2,8 @@
 // OrbisReaderView and the reader collaborators (via ReaderContext) so they don't
 // each redeclare the shape. These describe only the members Orbis actually uses.
 
+import type { ScrolledRenderer } from './scrolled-end';
+
 export interface FoliateHistory extends EventTarget {
   canGoBack: boolean;
   canGoForward: boolean;
@@ -16,11 +18,13 @@ export interface FoliateViewEl extends HTMLElement {
   /** A CFI or an href, or a spine index: the start of that file. */
   goTo(target: string | number): Promise<void>;
   goToFraction(frac: number): Promise<void>;
+  /** Where each section starts in the book, 0 to 1, with the book's end last. */
+  getSectionFractions(): number[];
   close(): void;
   next(): Promise<void>;
   prev(): Promise<void>;
   history: FoliateHistory;
-  renderer: HTMLElement;
+  renderer: HTMLElement & ScrolledRenderer;
   addAnnotation(annotation: { value: string; [key: string]: unknown }): Promise<void>;
   deleteAnnotation(annotation: { value: string }): Promise<void>;
   /** Resolve a CFI (or href) to its section index + an `anchor(doc)` that yields the

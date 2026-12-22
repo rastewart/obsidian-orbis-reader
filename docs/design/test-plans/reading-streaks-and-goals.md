@@ -124,15 +124,19 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Chapters read
 
-- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it to **1 chapter** and **a day**.
+- [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it back to **No goal**. Run **Show reading data for this book**. Under **Sessions by day**, note how many chapters today shows, or 0 if it shows none. Set **Finished chapters** to one more than that, and **a day**. In the steps below, N is that goal. A goal already met when you set it shows no Notice that day.
 
-- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Read each page for 20 seconds and turn it, to the start of **A LETTER ARRIVES**. The Notice **Daily chapters goal met. 1 read today.** shows.
+- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Turn each page once it has been on screen long enough, to the start of **A LETTER ARRIVES**. A page is one screen of text. It needs 10 seconds on a phone, 20 seconds in a narrow window and 40 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today.
 
-- [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **1 of 1 chapters** and **✓ met**, then its **Streak**.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**.
 
-- [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read** with **1**. Under **Sessions by day**, today shows **1 chapter read**. Select today. The newest session ends with **1 chapter read**.
+- [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read**, one higher than before. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **1 chapter read**.
 
-- [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** is still **1**.
+- [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 40 seconds and turn the page. **Chapters read** has not changed.
+
+- [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read to the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher.
+
+- [ ] `each` Still in **Scrolled mode**, go to **THE HARBOR WALL**. Scroll through it without stopping, in less than 20 seconds. **Chapters read** has not changed. Set the display style back to **Paged mode**.
 
 - [ ] `once` Set **Finished chapters** to **No goal**.
 
@@ -288,7 +292,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 
 - [ ] `once` On the Mac, mark tomorrow as a rest day with **Mark rest days**. Once the vault has synced, the dialog on Android lists it. Unmark it on Android. Once synced, the Mac's dialog no longer lists it.
 
-- [ ] `once` On the Mac, read the first half of **MENDING THE NETS**, 20 seconds a page, and close the book. Once the vault has synced, open the book on Android and read the rest of the chapter. The reading data on Android shows **Chapters read** one higher.
+- [ ] `once` On the Mac, read the first half of **MENDING THE NETS**, 40 seconds a page, and close the book. Once the vault has synced, open the book on Android and read the rest of the chapter. The reading data on Android shows **Chapters read** one higher.
 
 - [ ] `once` On Android, with the reading history view open, turn off **Use this vault on more than one device**. Within a second, the view shows only Android's reading. Turn it back on. The Mac's reading is back.
 

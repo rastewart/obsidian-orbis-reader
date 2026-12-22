@@ -1,0 +1,28 @@
+// Where the text in view ends in Scrolled mode. Foliate gives a page's size with its position only in Paged mode, so
+// in Scrolled mode the end it reports is the top again, and the words in view can't be told from it.
+
+/** What is read of Foliate's paginator. A fixed-layout book's renderer has none of these. */
+export interface ScrolledRenderer {
+  scrolled?: boolean;
+  /** The height of the view, and of the whole section in it, in pixels. */
+  size?: number;
+  viewSize?: number;
+}
+
+/**
+ * The end of the view as a position in the book, 0 to 1, or `reported` when the book isn't scrolled. `ends` are the
+ * positions the sections start at, with 1 after the last, and `index` is the section on screen.
+ */
+export function endOfView(
+  renderer: ScrolledRenderer | undefined,
+  ends: readonly number[],
+  index: number,
+  from: number | undefined,
+  reported: number | undefined
+): number | undefined {
+  const start = ends[index];
+  const end = ends[index + 1];
+  if (!renderer?.scrolled || !renderer.size || !renderer.viewSize) return reported;
+  if (from === undefined || start === undefined || end === undefined) return reported;
+  return Math.min(end, from + (renderer.size / renderer.viewSize) * (end - start));
+}

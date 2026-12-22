@@ -133,6 +133,7 @@ import { SearchController } from './reader/SearchController';
 import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
 import { SentenceSelection } from './reader/SentenceSelection';
 import type { StatsHost } from './reader/StatsHost';
+import { endOfView } from './reader/scrolled-end';
 import type { SentenceMove } from './reader/sentence-cursor';
 import { ToolbarOverflow } from './reader/ToolbarOverflow';
 import { TtsController } from './reader/TtsController';
@@ -412,6 +413,8 @@ export class OrbisReaderView
   private stats!: ReadingStats;
   /** The open book's reading history, while its switch is on. See docs/design/reading-streaks-and-goals.md. */
   private history!: ReadingHistory;
+  /** A finish-by goal just reached is being saved. */
+  private finishSaving = false;
   /** Whether **Mark as finished** was offered since the book opened, unless marked finished today: offered once. */
   private finishOffered = false;
   private panels!: ReaderPanels;
@@ -767,8 +770,14 @@ export class OrbisReaderView
     const end = this.stats.finishEndLoc(goal.finishBy ? goal.finishAt?.href : undefined);
     if (end === null || !locs.includes(end)) return;
     const today = localDate(Date.now());
-    const reached = !!goal.finishBy && !goal.finishReached;
-    if (reached) void this.plugin.history.saveGoal(file, { finishReached: today });
+    // Scrolling can read the end again before the date is saved, and the notice shows once.
+    const reached = !!goal.finishBy && !goal.finishReached && !this.finishSaving;
+    if (reached) {
+      this.finishSaving = true;
+      void this.plugin.history.saveGoal(file, { finishReached: today }).finally(() => {
+        this.finishSaving = false;
+      });
+    }
     const offer = !this.finishOffered && !goal.finished?.includes(today);
     if (offer) this.finishOffered = true;
     offerFinished(this.plugin, file, { reached, offer });
@@ -4353,7 +4362,9 @@ export class OrbisReaderView
         // a new location event — foliate sometimes fires relocate with cfi but no location).
         this.lastLocationCfi = cfi;
         this.stats.recordWpmSample(current);
-        this.history.relocated(cfi, current, fraction, detail.fraction);
+        const ends = this.foliateView?.getSectionFractions() ?? [];
+        const to = endOfView(this.foliateView?.renderer, ends, this.currentSectionIndex, fraction, detail.fraction);
+        this.history.relocated(cfi, current, fraction, to);
       }
       // If navigating to a bookmark via the saved panel, calibrate bm.loc and bm.exactCfi
       // now that foliate has reported its actual position for that CFI.

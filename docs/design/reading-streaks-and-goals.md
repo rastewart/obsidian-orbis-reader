@@ -273,7 +273,12 @@ counting the moment it appears.
 - **Going back to loc. 12** counts nothing new, because loc. 12 was counted already today.
 - **Flicking through pages to find a place** counts nothing, because no page stayed long enough.
 - **The contents, Go to location, a mark, search and the slider** are the same as a link.
-- **In Scrolled mode** the page is whatever is in view. A location counts once it has been in view long enough.
+- **In Scrolled mode** the page is whatever is in view, and each pause in scrolling shows a new one. The time spent
+  on the words still in view comes along to it, up to what the view before needed (`pageShown` in
+  `src/history-recorder.ts`). So steady scrolling counts under the same 1,000 words a minute however short each
+  scroll is, and a long pause doesn't pay for text skimmed after it. Until 2026-12-21 each scroll started the time
+  again, and a book scrolled a few lines at a time counted nothing. Foliate reports no end for a scrolled view, so
+  `src/reader/scrolled-end.ts` works it out.
 - **Listening with page-follow** moves the pages at speaking pace, so they count.
 
 A location partly on screen counts with the page where it starts. The next page does not count it again, because of

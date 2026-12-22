@@ -70,7 +70,7 @@ A change applies from today, so the days before it count as they did.
 
 ### Pages read
 
-A page counts as read only if it was on screen long enough to read its words. Each location in a book counts at most once a day.
+A page is one screen of text. It counts as read only if it was on screen long enough to read its words. That is about 6 seconds for each 100 words. In **Scrolled mode**, text counts however far you scroll each time, unless you scroll faster than that. Each location in a book counts at most once a day.
 
 So when you follow a link or use **Go to**, the pages that you skipped do not count. When you go back, the page you came from does not count again. Pages that you turn past quickly do not count either.
 
