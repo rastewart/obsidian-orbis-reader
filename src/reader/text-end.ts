@@ -20,7 +20,7 @@ interface TextEnd {
 }
 
 /** A page being left, and the text on the page shown next, null when there is none. */
-interface LeftPage {
+export interface LeftPage {
   locs: readonly number[];
   chars: PageChars | null;
   next: PageChars | null;

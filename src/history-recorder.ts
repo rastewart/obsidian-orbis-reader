@@ -200,8 +200,19 @@ export class HistoryRecorder {
     return fresh;
   }
 
+  /**
+   * Listening spoke these locations, on screen or not. The time so far is added first, as the player goes on speaking
+   * where the timer that ticks may be held back.
+   */
+  heard(now: number, locs: PageLoc[], playingNow: boolean): void {
+    this.tick(now, playingNow);
+    if (!locs.length) return;
+    this.onRead?.(locs.map((l) => l.loc));
+    this.countLocs(now, { locs });
+  }
+
   /** Count a page's locations that haven't counted today. Returns whether there were any. */
-  private countLocs(now: number, page: Page): boolean {
+  private countLocs(now: number, page: Pick<Page, 'locs'>): boolean {
     const date = localDate(now);
     const known = this.countedOn(date);
     const fresh = page.locs.filter((l) => !known.has(l.loc));

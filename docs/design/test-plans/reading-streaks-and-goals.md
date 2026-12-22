@@ -59,7 +59,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `mobile` Open the book and read one page. Put the device down, screen on, for 5 minutes. Then run **Open reading history**. **Reading** under **Today** has gone up by about 2 minutes, the **Pause when idle** time, and no more.
 
-- [ ] `mobile` Open the book and start listening from the **Listen** button. Lock the screen for 3 minutes, unlock it and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. **Read today** does not count it, since **Count listening time** is off.
+- [ ] `mobile` Open the book and start listening from the **Listen** button. Open the full-screen audio player and lock its controls for 3 minutes. Unlock them and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. **Read today** does not count it, since **Count listening time** is off.
 
 - [ ] `mobile` Turn on **Count listening time**. In the reading history view, **Read today** goes up by the listening. Turn it off. **Read today** goes back down.
 
@@ -147,6 +147,12 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read past the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher. In the reading history view, **Chapters today** is past the goal, so it reads as the total alone with the goal after it, such as **3 chapters ✓ goal of 2 met**.
 
 - [ ] `each` Still in **Scrolled mode**, go to **THE HARBOR WALL**. Scroll through it without stopping, in less than 10 seconds. **Chapters read** has not changed. Set the display style back to **Paged mode**.
+
+- [ ] `each` Go to the start of a chapter that has not counted this week. Start listening, open the full-screen audio player and listen to the whole chapter. A listening speed of 2× or more makes it shorter. **Chapters today** is one higher once the next chapter starts. Pages do not need to turn.
+
+- [ ] `desktop` Go to the start of another chapter that has not counted this week and start listening. Select another tab until the chapter ends. **Chapters today** is one higher.
+
+- [ ] `once` Go to the start of a third such chapter and start listening. Open the full-screen audio player. Skip forward every few seconds until the next chapter starts. **Chapters today** does not change.
 
 - [ ] `once` Set **Finished chapters** to **No goal**.
 

@@ -208,9 +208,10 @@ comes after the cut-off has lapsed ticks first**, so a phone woken and touched b
 whole gap as one stretch with input in it.
 
 **While text-to-speech is playing, the time is listening, not reading**, whether or not there is input. The two never
-overlap. Listening goes on with the screen locked, when ticks may be slowed or held back, so a listening gap counts in
-full up to 5 minutes while the player was playing at both ends of it. Listening has no input cut-off, so
-text-to-speech left playing keeps counting. [Removing a session](#removing-a-session) is the remedy.
+overlap. Listening goes on with the screen off, except on iPhone and iPad, where the audio pauses. Ticks may then be
+slowed or held back, so a listening gap counts in full up to 5 minutes while the player was playing at both ends of
+it. Listening has no input cut-off, so text-to-speech left playing keeps counting.
+[Removing a session](#removing-a-session) is the remedy.
 
 ### The idle cut-off
 
@@ -290,9 +291,7 @@ two a page. The 2 seconds stops a page with only a heading on it from counting t
   scroll is, and a long pause doesn't pay for text skimmed after it. Until 2026-12-21 each scroll started the time
   again, and a book scrolled a few lines at a time counted nothing. Foliate reports no end for a scrolled view, so
   `src/reader/scrolled-end.ts` works it out.
-- **Listening with page-follow** moves the pages at speaking pace, so they count while the book is in view. With the
-  screen locked or another pane in front they don't, though the listening time does. Counting pages as they're spoken
-  is the next change.
+- **Listening** counts text as it's spoken, on screen or not. See [Text heard](#text-heard).
 
 A location partly on screen counts with the page where it starts. The next page does not count it again, because of
 the once-a-day rule. The words on a page come from the location index (`locWordCounts` in
@@ -301,6 +300,25 @@ width.
 
 Locations measure the reader's progress, feed the finish-by pace and tell when an end point or a chapter is reached.
 They are never a goal, and they are shown only in the book's own history, as words read.
+
+### Text heard
+
+Pages don't turn behind the full-screen audio player, with another pane in front or with the screen off, so until
+2026-12-22 a chapter heard that way never counted, though its listening time did. Now the text counts as it's spoken
+(`src/listened-text.ts`). The player already reports each sentence as it starts, to save the listening position.
+
+- **A sentence is heard if it played for about half its length or more**, at up to 30 characters a second times the
+  listening speed. Voices speak about 15. Time paused is left out, so a sentence skipped or passed while scrubbing
+  doesn't count. It's judged as the next one starts, and as playback stops.
+- **A location counts once half of its text is heard**, at most once a day, as for a page. So one sentence heard
+  between skips counts nothing. Half allows for text the voice leaves out. Where chapters meet inside a location, half of one
+  chapter's part is enough, or a chapter's first and last lines could never count.
+- **A chapter's end is reached when its last sentence is heard**, and so are the finish-by end point and the end of
+  the book. With the window hidden, those last two wait until it shows, since their notice would go unseen.
+- **Pages on screen count too, by their own rule.** Nothing counts twice, as a location counts once a day.
+- **Each sentence heard adds the time so far**, as a timer held back in the background would lose it past 5 minutes.
+- **Listening left playing counts chapters**, as it counts time. Removing the session takes both out.
+- **Text spoken before the location index is up doesn't count**, as pages turned then don't.
 
 ### Chapters read
 
@@ -1072,6 +1090,7 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-hub.ts`. One per plugin. Adds every device's rollup up with the open books' time not yet written, reads
   the rollups again when one changes and shows the daily goal's notice. Keeps each open book's finish-by goal, saves
   goals and removes sessions, and keeps the rollup's copy of each `.orbis` current.
+- `src/listened-text.ts`. Pure. Decides which sentences were heard and which locations that makes read.
 - `src/chapters-read.ts`. Pure. Decides which contents entries are chapters, the locations each spans, and when one
   counts.
 - `src/history-bests.ts`. Pure, with personal bests, the milestones reached, a year in review and a day's shade in the
@@ -1116,6 +1135,7 @@ its own guide, test plan and CHANGELOG changes.
   - Listening never counts as reading too.
   - Time across midnight is split into two sessions.
   - A location counts once a day. A quick page, a jump and a return count nothing new.
+  - A sentence skipped or paused isn't heard, and a location counts once half of it is.
   - A chapter read over two days counts on the second. A jump to its last page counts nothing, and a short entry is
     not a chapter.
   - Rollups merge across devices, rebuild from the per-book files and leave out removed sessions.
@@ -1140,7 +1160,7 @@ its own guide, test plan and CHANGELOG changes.
   - With the Library off, the history view and the Today mode work.
   - Marking yesterday as a rest day keeps the daily streak, and the view shows the rest day.
 - **On devices.** Read for a few minutes on a phone and on a desktop. Today shows the sum. A phone left alone stops
-  counting. Listening with text-to-speech adds listening minutes, with the screen locked too.
+  counting. Listening with text-to-speech adds listening minutes, and counts chapters behind the full-screen player.
 
 ---
 

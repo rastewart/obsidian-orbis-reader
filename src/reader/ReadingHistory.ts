@@ -22,6 +22,7 @@ import {
 import { getOrCreateDeviceId } from '../device-store';
 import { HistoryRecorder, type PageSeen } from '../history-recorder';
 import { readBookHistories, readOwnHistory, saveHistorySessions } from '../history-store';
+import { type HeardSentence, ListenedText } from '../listened-text';
 import {
   type HistorySession,
   localDate,
@@ -34,7 +35,7 @@ import {
   TICK_MS,
 } from '../reading-history';
 import type { ReaderContext } from './ReaderContext';
-import { type PageChars, shareToEnd } from './text-end';
+import { type LeftPage, type PageChars, shareToEnd } from './text-end';
 
 /** What the view tells the history about itself. */
 interface ReadingHistoryHost {
@@ -44,6 +45,8 @@ interface ReadingHistoryHost {
   cutoffSec(): number;
   /** Whether read-aloud is speaking now. */
   isPlaying(): boolean;
+  /** The listening speed, 1 for normal. */
+  listeningRate(): number;
   /** Whether this view is the workspace's active one. */
   isActivePane(): boolean;
   /** The book's title, for the rollup. */
@@ -80,7 +83,7 @@ interface ReadingHistoryHost {
   pageChars(): PageChars | null;
   /** Where the finish-by goal ends, or the book without one. Null until the location index is up. */
   finishEnd(): { last: number; next: string | null } | null;
-  /** The page that holds that end was read. */
+  /** The page that holds that end was read, or its last sentence heard. */
   endRead(): void;
   /** The book's time on these dates is written, as it closes or at midnight, for the daily-note line. */
   daysDone(file: TFile, title: string, dates: string[]): void;
@@ -131,6 +134,11 @@ export class ReadingHistory {
   private chars: { shown: PageChars | null; next: PageChars | null } = { shown: null, next: null };
   /** The date at the last tick, so midnight is seen. */
   private tickDate = '';
+  /** What listening has spoken of the book today, and the day that is. */
+  private listened = new ListenedText();
+  private listenedDate = '';
+  /** Listening reached the finish-by goal's end, or the book's, with the window hidden, where its notice goes unseen. */
+  private endHeard = false;
   /** Undo every listener this book added. */
   private unlisten: (() => void)[] = [];
   private readonly onInput = () => this.recorder?.input(Date.now());
@@ -158,6 +166,8 @@ export class ReadingHistory {
     this.view = null;
     this.chars = { shown: null, next: null };
     this.tickDate = localDate(Date.now());
+    this.listened = new ListenedText();
+    this.endHeard = false;
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());
     this.listen();
@@ -203,12 +213,7 @@ export class ReadingHistory {
     const recorder = this.recorder;
     if (!recorder || !page.locs.length) return;
     const left = { locs: page.locs, chars: this.chars.shown, next: this.chars.next };
-    const total = this.host.bookChars();
-    const locChars = total / Math.max(1, this.ctx.lastLocation?.total ?? 1);
-    const shareTo = ({ last, next }: { last: number; next: string | null }): number | null => {
-      const char = next === null ? total || null : this.host.chapterStartChar(next);
-      return shareToEnd(left, { last, char, ofBook: next === null }, locChars);
-    };
+    const shareTo = (end: { last: number; next: string | null }) => this.shareTo(left, end);
     const now = Date.now();
     const shown = new Map<string, number>();
     for (const span of this.chapters()) {
@@ -223,6 +228,74 @@ export class ReadingHistory {
     const end = this.host.finishEnd();
     const share = end && shareTo(end);
     if (share !== null && page.seenMs >= pageReadMs(page.words * share)) this.host.endRead();
+  }
+
+  /** The characters in a location, 0 until the location index is up. */
+  private locChars(): number {
+    return this.host.bookChars() / Math.max(1, this.ctx.lastLocation?.total ?? 1);
+  }
+
+  /** How much of some text is before an end that it holds, or null when it doesn't hold it. See `shareToEnd`. */
+  private shareTo(left: LeftPage, { last, next }: { last: number; next: string | null }): number | null {
+    const char = next === null ? this.host.bookChars() || null : this.host.chapterStartChar(next);
+    return shareToEnd(left, { last, char, ofBook: next === null }, this.locChars());
+  }
+
+  /** The player is at a new sentence. `chars` finds its text, or null where the characters aren't known. */
+  sentenceAt(chars: () => PageChars | null): void {
+    if (!this.recorder) return;
+    this.newListeningDay();
+    this.heard(this.listened.sentenceAt(Date.now(), chars(), this.host.isPlaying(), this.host.listeningRate()));
+  }
+
+  /** Playback started or stopped. */
+  playingChanged(): void {
+    if (!this.recorder) return;
+    this.newListeningDay();
+    this.heard(this.listened.setPlaying(Date.now(), this.host.isPlaying(), this.host.listeningRate()));
+  }
+
+  /** The same text counts again on a new day, so what was heard the day before is forgotten. */
+  private newListeningDay(): void {
+    const today = localDate(Date.now());
+    if (this.listenedDate !== today) this.listened.reset();
+    this.listenedDate = today;
+  }
+
+  /**
+   * A sentence was heard. Its locations count once half of their text was, wherever the page is, and a chapter's end
+   * is reached when the sentence that ends it was heard. **On screen or not, a location counts once a day**, so
+   * listening with the text in view counts nothing twice.
+   */
+  private heard(sentence: HeardSentence | null): void {
+    const recorder = this.recorder;
+    if (!recorder || !sentence) return;
+    const { chars, next } = sentence;
+    const now = Date.now();
+    const spans = this.chapters();
+    const cuts = spans.flatMap((s) => [s.href, s.next ?? '']).map((h) => (h ? this.host.chapterStartChar(h) : null));
+    const isCut = (c: number | null): c is number => c !== null;
+    const locs = this.listened.locsHeard(chars, this.locChars(), cuts.filter(isCut));
+    recorder.heard(
+      now,
+      locs.map((loc) => ({ loc, words: this.host.locWords(loc) })),
+      this.host.isPlaying()
+    );
+    const left = { locs: [], chars, next };
+    for (const span of spans) if (this.shareTo(left, span) !== null) this.endReached(recorder, now, span.href);
+    this.countChapters();
+    const end = this.host.finishEnd();
+    if (end && this.shareTo(left, end) !== null) this.endHeard = true;
+    this.tellEndHeard();
+    if (recorder.due()) void this.write();
+  }
+
+  /** Say that listening reached the end, once the window can show its notice. */
+  private tellEndHeard(closing = false): void {
+    const hidden = this.host.rootEl().ownerDocument.visibilityState === 'hidden';
+    if (!this.endHeard || (hidden && !closing)) return;
+    this.endHeard = false;
+    this.host.endRead();
   }
 
   /** A chapter's end was reached. Kept once a day, so the rest of the chapter can be read later, on any device. */
@@ -285,6 +358,8 @@ export class ReadingHistory {
   close(): Promise<void> {
     const recorder = this.recorder;
     if (!recorder) return this.writing;
+    this.heard(this.listened.setPlaying(Date.now(), false, this.host.listeningRate()));
+    this.tellEndHeard(true);
     recorder.stop(Date.now(), this.host.isPlaying());
     const done = this.write();
     this.dayDone(done, [...this.dates]);
@@ -383,6 +458,7 @@ export class ReadingHistory {
     const now = Date.now();
     const active = this.isActive();
     recorder.setActive(now, active, this.host.isPlaying());
+    this.tellEndHeard();
     // Put away: what has counted goes to the file now, as the device may not come back.
     if (!active && recorder.due()) void this.write();
   }

@@ -927,6 +927,62 @@ function noticesNow(): string {
   return [...document.querySelectorAll('.notice')].map((n) => n.textContent ?? '').join(' | ');
 }
 
+/**
+ * Opens the full-screen audio player, whose pages don't turn, and listens from the page shown with a silent voice. It
+ * takes the time a voice would at 3 times the speed, so the test needs no voice on the machine.
+ */
+function listenSilently(): boolean {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  type Tts = {
+    engine: unknown;
+    canSpeakNow(): Promise<boolean>;
+    dropEngineIfVoiceChanged(): boolean;
+    loadRecordedFor(): Promise<null>;
+    onSpeechProgress(share: number): void;
+    startListenMode(): boolean;
+    start(): void;
+    isPlaying(): boolean;
+  };
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as { tts: Tts; ttsRate(): number } | undefined;
+  if (!view) return false;
+  const { tts } = view;
+  const CHARS_PER_SEC = 60;
+  let finish: (() => void) | null = null;
+  const stop = () => finish?.();
+  tts.engine = {
+    id: 'web-speech',
+    label: 'Silent',
+    isAvailable: () => true,
+    speak: (text: string, from = 0) =>
+      new Promise<void>((resolve) => {
+        const started = Date.now();
+        const timer = window.setInterval(() => {
+          const share = from + ((Date.now() - started) / 1000) * (CHARS_PER_SEC / Math.max(1, text.length));
+          if (share < 1) tts.onSpeechProgress(share);
+          else stop();
+        }, 100);
+        finish = () => {
+          window.clearInterval(timer);
+          finish = null;
+          resolve();
+        };
+      }),
+    pause: stop,
+    resume: () => {},
+    stop,
+    setRate: () => {},
+    canPauseMidUtterance: () => false,
+    dispose: stop,
+  };
+  tts.canSpeakNow = () => Promise.resolve(true);
+  tts.dropEngineIfVoiceChanged = () => false;
+  tts.loadRecordedFor = () => Promise.resolve(null);
+  view.ttsRate = () => 3;
+  tts.startListenMode();
+  tts.start();
+  return tts.isPlaying();
+}
+
 /** Writes another device's history of `bookPath`, with one session yesterday that counted `locs`. */
 async function seedOtherDevice(bookPath: string, locs: number[]): Promise<void> {
   const adapter = (
@@ -2232,6 +2288,91 @@ export const historyTests: E2eTest[] = [
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
         await page.run(restoreFile, ORBIS, orbisWas);
+      }
+    },
+  },
+  {
+    name: 'a chapter counts when it is listened to with its pages out of view',
+    timeoutMs: 180_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setGoals, { 'chapters.day': 1 });
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const span = (await page.run(chaptersNow)).find((c) => c.href.endsWith('text-0.xhtml#c2'));
+        expect(span, 'the book has no second chapter');
+        if (!span) return;
+
+        // Another device read the chapter but for its last third. That is listened to, with another tab in front.
+        await page.run(closeEveryTab);
+        const from = span.last - Math.ceil((span.last - span.first + 1) / 3) + 1;
+        await page.run(
+          seedOtherDevice,
+          BOOK,
+          Array.from({ length: from - span.first }, (_, i) => span.first + i)
+        );
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
+        await page.run(goToLocation, String(from));
+        expect(await page.run(listenSilently), 'listening did not start');
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const met = await page.run(noticeShown, 'Daily chapters goal met', 100_000);
+        const found = await page.run(historyFound, STEM, 2, 5000);
+        const own = found.files.find((f) => !f.path.endsWith('.e2eother.json'));
+        const sessions = Object.values(own?.days ?? {}).flatMap((d) => d.sessions);
+        const got = JSON.stringify(sessions);
+        expect(met, `listening to the rest counted no chapter (locs. ${from} to ${span.last}): ${got}`);
+        expect(
+          sessions.some((x) => x.chapters?.includes(span.href)),
+          `the chapter is not in the file: ${got}`
+        );
+        const locs = sessions.flatMap((x) => x.locs);
+        for (let loc = from + 1; loc < span.last; loc++)
+          expect(locs.includes(loc), `loc. ${loc} is not counted: ${got}`);
+        expect(
+          sessions.some((x) => x.listenSec > 0),
+          `no listening time: ${got}`
+        );
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+        await page.run(restoreFile, ORBIS, orbisWas);
+      }
+    },
+  },
+  {
+    name: 'listening to the end of a book with its pages out of view offers Mark as finished',
+    timeoutMs: 120_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        await page.run(goToLocation, String(await page.run(lastLocOf)));
+        expect(await page.run(listenSilently), 'listening did not start');
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        expect(await page.run(noticeShown, 'You reached the end', 60_000), 'no offer at the end of the book');
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(restoreFile, ORBIS, orbisWas);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
       }
     },
   },

@@ -54,15 +54,16 @@ Reading time counts while the book is in front of you and you are using it:
 
 While you read, time stops counting when that time passes with no input. It starts again with the next input. So a phone left on the table does not add reading time. **Pause when idle** is set on each device, since a page on a large screen takes longer to read. See [Pause when idle](#pause-when-idle).
 
-While you listen with text-to-speech, the time counts as listening, whether or not there is input. It also counts with the screen locked. Time never counts as both reading and listening.
+While you listen with text-to-speech, the time counts as listening, whether or not there is input. It also counts while another tab or the full-screen audio player covers the book. On iPhone and iPad, the audio pauses when the screen turns off or you switch to another app, so nothing counts then. Time never counts as both reading and listening.
 
 ### Listening
 
-Your history always shows reading and listening s. **Count listening time** sets whether listening also counts toward your streaks and your reading time goals. It is off by default, and it is under **Tracking options** in **Settings → Orbis Reader → Reading streaks and goals**.
+Your history always shows reading and listening separately. **Count listening time** sets whether listening also counts toward your streaks and your reading time goals. It is off by default, and it is under **Tracking options** in **Settings → Orbis Reader → Reading streaks and goals**.
 
 - **With it off**, only reading counts toward the reading time goals, the **Today** mode and a day read. So a day on which you only listened does not keep a streak going.
 - **With it on**, reading and listening count together.
-- **Chapters count either way**, whatever the setting. A chapter that you listen to counts by the same rules as one you read, so its pages must be on screen. With the screen locked or another tab in front, the listening time counts but the pages do not. To count the chapter, use [Mark a chapter as read](#mark-a-chapter-as-read).
+- **Chapters count either way**, whatever the setting. A chapter that you listen to counts by the same rules as one you read: 80% of it and its end. You can read part of a chapter and listen to the rest.
+- **Text counts as it is spoken**, even when its page is not on screen. Text that you skip does not count, unless its page was on screen long enough to read.
 - **Books count when you mark them as finished**, however you read them.
 - **The view's statistics count both**, whatever the setting. These are the last 30 days, your best day, week and month, the milestones and the year's totals. The longest streaks follow the setting, as the streaks do.
 
@@ -71,6 +72,8 @@ A change applies from today, so the days before it count as they did.
 ### Pages read
 
 A page is one screen of text. It counts as read only if it was on screen long enough to read its words. That is about 3 seconds for each 100 words, and at least 2 seconds. In **Scrolled mode**, text counts however far you scroll each time, unless you scroll faster than that. Each location in a book counts at most once a day.
+
+While you listen, text also counts as it is spoken. See [Listening](#listening).
 
 A page counts when you leave it. It also counts when you switch to another tab or app, so the last page is kept if your device then closes Obsidian.
 

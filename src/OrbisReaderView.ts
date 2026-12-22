@@ -590,6 +590,7 @@ export class OrbisReaderView
       enabled: () => this.plugin.settings.historyEnabled === true,
       cutoffSec: () => settleCutoff(deviceSetting('historyIdleCutoffSec')),
       isPlaying: () => this.tts.isPlaying(),
+      listeningRate: () => this.ttsRate(),
       isActivePane: () => this.app.workspace.getActiveViewOfType(OrbisReaderView) === this,
       title: () => this.bookMeta.title,
       syncFolder: () => this.plugin.settings.syncFolder ?? '',
@@ -2864,6 +2865,7 @@ export class OrbisReaderView
   saveListeningLocation(range: Range, sectionIndex: number): void {
     if (!this.currentFile) return;
     this.openedAtCfi = null; // listening has spoken since the book opened: its place is this sentence now
+    this.history.sentenceAt(() => pageChars(range, sectionIndex, false, this.locIndex));
     try {
       const cfi = this.rangeToCfi(range, sectionIndex);
       this.addDebugEntry(`listen-loc: section=${sectionIndex} cfi=${cfi.slice(0, 48)}`, 'tts');
@@ -2871,6 +2873,10 @@ export class OrbisReaderView
     } catch (err) {
       this.addDebugEntry(`listen-loc: cfi error — ${String(err)}`, 'tts');
     }
+  }
+
+  playingChanged(): void {
+    this.history.playingChanged();
   }
 
   /** Build an indirection range CFI for a DOM range within a spine section. */

@@ -2766,6 +2766,7 @@ export class TtsController {
     }
     this.updateMediaPlaybackState(); // mirror play/pause to the OS media controls
     void this.updateWakeLock(); // hold/release the screen wake lock with the play state
+    this.host.playingChanged();
   }
 
   // ── Screen wake lock — keep the screen on while playing (Settings → Listening; opt-in) ──

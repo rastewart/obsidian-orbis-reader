@@ -217,6 +217,20 @@ describe('the recorder', () => {
     expect(r.takeWrites()[0]?.session.locs).toEqual([5]);
   });
 
+  it('counts locations heard once a day, with the pane put away, and adds the listening time', () => {
+    const r = new HistoryRecorder(120);
+    const read: number[][] = [];
+    r.onRead = (locs) => read.push(locs);
+    r.start(at(9), false, true);
+    r.heard(at(9, 0, 20), page(5), true);
+    r.heard(at(9, 0, 30), page(5), true);
+    r.heard(at(9, 0, 40), [], true);
+    r.stop(at(9, 0, 50), true);
+    const [write] = r.takeWrites();
+    expect(write?.session).toMatchObject({ locs: [5], listenSec: 50, readSec: 0 });
+    expect(read).toEqual([[5], [5]]);
+  });
+
   it('tells the time a page itself was on screen apart from the time carried to it', () => {
     const r = reading();
     const left: { seenMs: number; shownMs: number; putAway: boolean }[] = [];

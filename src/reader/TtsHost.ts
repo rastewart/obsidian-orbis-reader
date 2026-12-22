@@ -199,6 +199,8 @@ export interface TtsHost {
   /** Persist the sentence being read as the book's last-read location — used in the full-screen
    *  player, where the reader doesn't page (so no relocate fires to save it). */
   saveListeningLocation(range: Range, sectionIndex: number): void;
+  /** Playback started, paused or stopped, or its button was drawn again: `isPlaying` says which. */
+  playingChanged(): void;
   /** Build an indirection range CFI for a DOM range in a section — a stable "resume anchor" the
    *  player keeps while a Display/Settings change re-renders the section (killing the live Range). */
   cfiForRange(range: Range, sectionIndex: number): string | null;
