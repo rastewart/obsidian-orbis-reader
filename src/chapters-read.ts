@@ -2,7 +2,7 @@
 // counts as read for the chapters-a-day goal.
 //
 // Pure, so the rule can be tested with a made-up book. `reader/ReadingHistory.ts` reads every device's history of the
-// book when it opens and asks this when a chapter's last location is read. See
+// book when it opens and asks this when the end of a chapter is read. See
 // docs/design/reading-streaks-and-goals.md, Chapters read.
 
 import { type HistoryFile, type HistorySession, sessionKey, shiftDate } from './reading-history';
@@ -20,12 +20,14 @@ export interface ChapterTocItem {
   subitems?: readonly ChapterTocItem[] | null;
 }
 
-/** A chapter: its contents entry's `href`, its first and last locations, and its words. */
+/** A chapter: its contents entry's `href`, its first and last locations, its words, and where its text ends. */
 export interface ChapterSpan {
   href: string;
   first: number;
   last: number;
   words: number;
+  /** The entry that starts after it, whose start is where its text ends, or null for the end of the book. */
+  next: string | null;
 }
 
 /**
@@ -56,12 +58,13 @@ export function chapterSpans(
     if (!entry.leaf || entry.start === null || seen.has(entry.href)) return;
     seen.add(entry.href);
     const from = entry.start;
-    const next = flat.slice(i + 1).find((e) => e.start !== null && e.start >= from)?.start ?? total + 1;
-    const last = Math.min(total, next - 1);
+    const next = flat.slice(i + 1).find((e) => e.start !== null && e.start >= from);
+    const last = Math.min(total, (next?.start ?? total + 1) - 1);
     if (last < entry.start) return;
     let words = 0;
     for (let loc = entry.start; loc <= last; loc++) words += locWords(loc);
-    if (words >= CHAPTER_MIN_WORDS) out.push({ href: entry.href, first: entry.start, last, words });
+    if (words >= CHAPTER_MIN_WORDS)
+      out.push({ href: entry.href, first: entry.start, last, words, next: next?.href ?? null });
   });
   return out;
 }
@@ -111,7 +114,8 @@ export function addLocs(log: ChapterLog, date: string, locs: Iterable<number>): 
 export const chapterLogSince = (today: string): string => shiftDate(today, -(CHAPTER_DAYS - 1));
 
 /**
- * Whether a chapter counts today, now that its last location has. **At least 80% of its words must have been counted
+ * Whether a chapter counts today, now that the page its text ends on has been read (`shareToEnd` in
+ * `reader/text-end.ts`). **At least 80% of its words must have been counted
  * in the last 7 days**, today among them, so a chapter read over two days counts on the second and jumping to its
  * last page counts nothing. **A chapter counted doesn't count again for 7 days.**
  */

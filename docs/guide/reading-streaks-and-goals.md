@@ -76,7 +76,7 @@ So when you follow a link or use **Go to**, the pages that you skipped do not co
 
 ### Chapters read
 
-A chapter counts as read on the day that you read its last page, if you read at least 80% of it in the last 7 days. The reading can be on any device.
+A chapter counts as read on the day that you read its last page, if you read at least 80% of it in the last 7 days. It counts when you leave the page that its text ends on. The reading can be on any device.
 
 - **A chapter is an entry in the book's contents with no entries under it.** A part that contains chapters is not a chapter. Nor is an entry with fewer than 500 words, such as a dedication.
 - **A chapter that you read over two days counts on the second day.** Going straight to a chapter's last page counts nothing.
@@ -271,7 +271,7 @@ It opens in a tab. You can move the tab to a sidebar.
 |---|---|
 | **Today** | **Read today**, then your **Reading** and **Listening** today. **Read today** counts listening only while **Count listening time** is on |
 | **Streaks** | **Daily streak** and **Weekly streak**, each with the longest. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
-| **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
+| **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it, such as **1 of 1 chapter ✓ met**. When you pass a goal, the total shows alone, with the goal after it, such as **2 chapters ✓ goal of 1 met**. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
 | **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. Select **Change** to change its date or end point, or to clear it. See [Finish a book by a date](#finish-a-book-by-a-date) |
 | **Last 30 days** | A bar for each day, with reading and listening apart and a line at the daily goal if one is set. A rest day's bar stands on a faint column. Below it, **Days read** and **Total time** |
 | **Recently read** | Up to 10 books, the most recently read first, each with its time and the date you last read it. Select a book to open it |
@@ -342,7 +342,7 @@ The average starts on the day that you set or change the date. On that day it co
 
 ### Reaching the end point
 
-You reach the end point when the page with its last location counts as read. A notice shows **Finish-by goal reached.** **Notices for goals and milestones** turns it off. The notice also has a **Mark as finished** button. See [Finished books](#finished-books).
+You reach the end point when you read the page that its text ends on and then leave it. A notice shows **Finish-by goal reached.** **Notices for goals and milestones** turns it off. The notice also has a **Mark as finished** button. See [Finished books](#finished-books).
 
 Marking the book as finished also reaches the goal.
 
@@ -358,7 +358,7 @@ Orbis Reader records the dates that you finish each book. These count toward the
 
 Reaching the last page does not mark a book finished, because most books end with back matter that you may not read. Mark it yourself in one of these ways:
 
-- **At the end.** When the page with the book's last location counts as read, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
+- **At the end.** When you read the page that the book's text ends on and then leave it, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
 - **From the More options menu.** In the book's **More options** menu, select **Mark as finished**. It shows only while the Library is off. With the Library on, select **Set reading status** and then **read**.
 - **From the command palette.** Open the book and run **Mark this book finished**.
 - **From the reading data.** On the book's **Finished** row, select **Mark as finished**.

@@ -31,3 +31,30 @@ export function monthName(date: string): string {
   const [y, m] = date.split('-').map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 }
+
+/**
+ * A goal's period total against it, and the note after it: `2 h 10 min of 3 h`, or `1 of 1 chapter` with `✓ met`.
+ * **A goal passed gives the total alone**, `2 chapters`, with the goal in the note, since "2 of 1" reads as a mistake.
+ * `total` is in seconds for a time goal, whose `goal` is in minutes.
+ */
+export function goalProgress(
+  measure: 'minutes' | 'chapters' | 'books',
+  total: number,
+  goal: number
+): { value: string; note?: string } {
+  const time = measure === 'minutes';
+  // By the whole minutes shown, so a goal just met reads as met and not as passed.
+  const reached = time ? Math.floor(total / 60) : total;
+  const goalText = time ? formatDuration(goal * 60) : String(goal);
+  const n = time ? formatDuration(total) : String(total);
+  if (reached > goal) {
+    const value = time ? n : t(measure === 'books' ? 'history.n_books' : 'history.n_chapters', { n });
+    return { value, note: t('history.goal_passed', { goal: goalText }) };
+  }
+  const note = reached >= goal ? t('history.goal_met') : undefined;
+  if (time) return { value: t('history.time_of_goal', { n, goal: goalText }), note };
+  if (goal === 1)
+    return { value: t(measure === 'books' ? 'history.of_one_book' : 'history.of_one_chapter', { n }), note };
+  const key = measure === 'books' ? 'history.books_of_goal' : 'history.chapters_of_goal';
+  return { value: t(key, { n, goal: goalText }), note };
+}

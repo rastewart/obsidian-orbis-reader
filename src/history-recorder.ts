@@ -63,6 +63,8 @@ export class HistoryRecorder {
 
   /** Told the locations of each page read long enough, whether or not they counted before today. */
   onRead: ((locs: number[]) => void) | null = null;
+  /** Told each page left, after `onRead`: its locations and words, and how long it was seen, read or not. */
+  onLeft: ((page: { locs: number[]; words: number; seenMs: number }) => void) | null = null;
 
   constructor(private cutoffSec: number) {}
 
@@ -155,19 +157,27 @@ export class HistoryRecorder {
     this.page = null;
     if (!page) return 0;
     const seen = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
-    if (seen < pageReadMs(page.words)) return seen;
-    this.onRead?.(page.locs.map((l) => l.loc));
+    const locs = page.locs.map((l) => l.loc);
+    if (seen >= pageReadMs(page.words)) {
+      this.onRead?.(locs);
+      this.countLocs(now, page);
+    }
+    this.onLeft?.({ locs, words: page.words, seenMs: seen });
+    return seen;
+  }
+
+  /** Count a page's locations that haven't counted today. */
+  private countLocs(now: number, page: Page): void {
     const date = localDate(now);
     const known = this.countedOn(date);
     const fresh = page.locs.filter((l) => !known.has(l.loc));
-    if (!fresh.length) return seen;
+    if (!fresh.length) return;
     const session = this.sessionAt(date, now);
     for (const l of fresh) {
       known.add(l.loc);
       session.locs.add(l.loc);
       session.words += l.words;
     }
-    return seen;
   }
 
   /** A chapter counted as read: it goes in the session at `now`, starting one if there is none. */

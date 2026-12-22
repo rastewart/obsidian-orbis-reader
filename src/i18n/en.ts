@@ -514,7 +514,13 @@ const en = {
   'history.yearly_books': 'Books this year',
   'history.books_of_goal': '{{n}} of {{goal}} books',
   'history.chapters_of_goal': '{{n}} of {{goal}} chapters',
+  'history.of_one_book': '{{n}} of 1 book',
+  'history.of_one_chapter': '{{n}} of 1 chapter',
   'history.time_of_goal': '{{n}} of {{goal}}',
+  // A goal passed: the total alone, since "2 of 1 chapters" reads as a mistake, with the goal in the note after it.
+  'history.n_books': '{{n}} books',
+  'history.n_chapters': '{{n}} chapters',
+  'history.goal_passed': '✓ goal of {{goal}} met',
   'history.streak': 'Streak',
   'history.longest_note': 'longest {{n}}',
   'history.streaks': 'Streaks',

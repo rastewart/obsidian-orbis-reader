@@ -26,3 +26,11 @@ export function endOfView(
   if (from === undefined || start === undefined || end === undefined) return reported;
   return Math.min(end, from + (renderer.size / renderer.viewSize) * (end - start));
 }
+
+/** Whether a view that ends at `to` shows the end of its section, to a thousandth of it: scrolling stops short of it. */
+export function endsSection(ends: readonly number[], index: number, to: number | undefined): boolean {
+  const start = ends[index];
+  const end = ends[index + 1];
+  if (to === undefined || start === undefined || end === undefined) return false;
+  return end - to <= (end - start) / 1000;
+}

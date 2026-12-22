@@ -111,8 +111,7 @@ export function periodTotal(days: ReadonlyMap<string, DaySum>, path: GoalPath, d
 }
 
 /** The value a goal must reach, in the total's own units: seconds for time, otherwise the things it counts. */
-export const goalTarget = (path: GoalPath, goal: number): number =>
-  goalShape(path).measure === 'minutes' ? goal * 60 : goal;
+const goalTarget = (path: GoalPath, goal: number): number => (goalShape(path).measure === 'minutes' ? goal * 60 : goal);
 
 /**
  * The goal a period is judged by: the one in force on its last day, or today for the period still going. So lowering a

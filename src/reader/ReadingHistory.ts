@@ -18,8 +18,9 @@ import {
 } from '../chapters-read';
 import { HistoryRecorder } from '../history-recorder';
 import { readBookHistories, readOwnHistory, saveHistorySessions } from '../history-store';
-import { localDate, locsOn, type PageLoc, type Rollup, TICK_MS } from '../reading-history';
+import { localDate, locsOn, type PageLoc, pageReadMs, type Rollup, TICK_MS } from '../reading-history';
 import type { ReaderContext } from './ReaderContext';
+import { type PageChars, shareToEnd } from './text-end';
 
 /** What the view tells the history about itself. */
 interface ReadingHistoryHost {
@@ -55,8 +56,16 @@ interface ReadingHistoryHost {
   counted(): void;
   /** A write finished, with this device's rollup as it now stands. */
   written(rollup: Rollup | null): void;
-  /** A page was read long enough to count: its locations. */
-  read(locs: number[]): void;
+  /** The character a contents entry starts at, or null until the location index is up. */
+  chapterStartChar(href: string): number | null;
+  /** The characters in the book, 0 until the location index is up. */
+  bookChars(): number;
+  /** The text on screen, by its characters, or null where they are not known. */
+  pageChars(): PageChars | null;
+  /** Where the finish-by goal ends, or the book without one. Null until the location index is up. */
+  finishEnd(): { last: number; next: string | null } | null;
+  /** The page that holds that end was read. */
+  endRead(): void;
   /** The book's time on these dates is written, as it closes or at midnight, for the daily-note line. */
   daysDone(file: TFile, title: string, dates: string[]): void;
 }
@@ -79,6 +88,8 @@ export class ReadingHistory {
   private dates = new Set<string>();
   /** The top and end of the page on screen, as positions in the book, or null where they are not known. */
   private view: { from: number; to: number } | null = null;
+  /** The text on screen, and while a page is being left the text on the one after it. */
+  private chars: { shown: PageChars | null; next: PageChars | null } = { shown: null, next: null };
   /** The date at the last tick, so midnight is seen. */
   private tickDate = '';
   /** Undo every listener this book added. */
@@ -96,15 +107,14 @@ export class ReadingHistory {
     if (!this.host.enabled() || this.recorder) return;
     this.file = file;
     const recorder = new HistoryRecorder(this.host.cutoffSec());
-    recorder.onRead = (locs) => {
-      this.chaptersRead(locs);
-      this.host.read(locs);
-    };
+    recorder.onRead = (locs) => addLocs(this.log, localDate(Date.now()), locs);
+    recorder.onLeft = (page) => this.pageLeft(page);
     this.recorder = recorder;
     this.log = { locs: new Map(), counted: new Map() };
     this.spans = [];
     this.dates = new Set();
     this.view = null;
+    this.chars = { shown: null, next: null };
     this.tickDate = localDate(Date.now());
     const now = Date.now();
     recorder.start(now, this.isActive(), this.host.isPlaying());
@@ -141,19 +151,33 @@ export class ReadingHistory {
   }
 
   /**
-   * A page was read long enough: each chapter whose last location is on it counts, if enough of it was read in the
-   * last 7 days and it didn't count in them. One that counts is written now, so its goal can be met at once.
+   * A page was left. Each chapter whose text ends on it counts, if the page was seen long enough to read up to there,
+   * enough of the chapter was read in the last 7 days and it didn't count in them. One that counts is written now, so
+   * its goal can be met at once. The finish-by goal's end, or the book's, is read by the same rule.
    */
-  private chaptersRead(locs: number[]): void {
+  private pageLeft(page: { locs: number[]; words: number; seenMs: number }): void {
     const recorder = this.recorder;
-    if (!recorder || !locs.length) return;
+    if (!recorder || !page.locs.length) return;
+    const left = { locs: page.locs, chars: this.chars.shown, next: this.chars.next };
+    const total = this.host.bookChars();
+    const locChars = total / Math.max(1, this.ctx.lastLocation?.total ?? 1);
+    const read = ({ last, next }: { last: number; next: string | null }): boolean => {
+      const char = next === null ? total || null : this.host.chapterStartChar(next);
+      const share = shareToEnd(left, { last, char, ofBook: next === null }, locChars);
+      return share !== null && page.seenMs >= pageReadMs(page.words * share);
+    };
+    this.chaptersRead(recorder, this.chapters().filter(read));
+    const end = this.host.finishEnd();
+    if (end && read(end)) this.host.endRead();
+  }
+
+  /** The ends of these chapters were read. */
+  private chaptersRead(recorder: HistoryRecorder, ended: readonly ChapterSpan[]): void {
     const now = Date.now();
     const today = localDate(now);
-    addLocs(this.log, today, locs);
-    const onPage = new Set(locs);
     let counted = 0;
-    for (const span of this.chapters()) {
-      if (!onPage.has(span.last) || !chapterDone(span, this.log, today, (l) => this.host.locWords(l))) continue;
+    for (const span of ended) {
+      if (!chapterDone(span, this.log, today, (l) => this.host.locWords(l))) continue;
       recorder.chapterRead(now, span.href);
       this.log.counted.set(span.href, today);
       counted++;
@@ -204,12 +228,14 @@ export class ReadingHistory {
     const shown = from != null && to != null ? this.host.wordsBetween(from, to) : 0;
     const before = this.view;
     this.view = shown && from != null && to != null ? { from, to } : null;
+    this.chars.next = this.host.pageChars();
     this.recorder.pageShown(
       Date.now(),
       locs,
       shown || locs.reduce((n, l) => n + l.words, 0),
       this.sharedWords(before, this.view)
     );
+    this.chars = { shown: this.chars.next, next: null };
   }
 
   /** The words in both of two views, or 0 where they don't overlap or either isn't known. */

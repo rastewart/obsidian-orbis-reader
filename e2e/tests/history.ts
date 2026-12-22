@@ -868,6 +868,17 @@ async function pickRow(label: string): Promise<boolean> {
   return false;
 }
 
+/**
+ * Whether the heading `text` is on screen in the open book, after at least a line of the chapter before. With `atTop`,
+ * whether it is the first thing on the page, so the chapter before ended with the page before.
+ */
+function headingShown(text: string, atTop = false): boolean {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as { lastPageRange: Range | null };
+  const shown = (view.lastPageRange?.toString() ?? '').trim();
+  return atTop ? shown.startsWith(text) : shown.indexOf(text) > 0;
+}
+
 /** The open book's chapters, each with its first and last locations. */
 function chaptersNow(): { href: string; first: number; last: number }[] {
   const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
@@ -2000,7 +2011,7 @@ export const historyTests: E2eTest[] = [
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
         const text = await page.run(historyViewText, 'Finished this year', 5000);
-        expect(text.includes('Books this week') && text.includes('1 of 1 books'), `no books goal: ${text}`);
+        expect(text.includes('Books this week') && text.includes('1 of 1 book'), `no books goal: ${text}`);
         expect(text.includes('Finished this year'), `no books finished this year: ${text}`);
 
         // The reading data lists the date, and Remove takes it out of the .orbis file.
@@ -2061,6 +2072,8 @@ export const historyTests: E2eTest[] = [
         const last = await page.run(lastLocOf);
         expect(last !== null, 'the book has no locations');
         await page.run(goToLocation, String(last));
+        // The last location can start on the page before the book's last, which this turns to if there is one.
+        await page.run(nextPage);
         expect(await page.run(windowFocused), NO_FOCUS);
         // Long enough for the last page to count, then away from it, which is when a page counts.
         await sleep(15_000);
@@ -2118,9 +2131,17 @@ export const historyTests: E2eTest[] = [
         // Then the end of the chapter read on the other device. Leaving it is when it counts.
         await page.run(goToLocation, String(span.last));
         expect(!(await page.run(noticeShown, 'Daily chapters goal met', 1000)), 'a jump to an end met the goal');
-        await sleep(25_000);
-        await page.run(nextPage);
-        expect(await page.run(noticeShown, 'Daily chapters goal met', 10_000), 'no notice when the chapter counted');
+        // It counts on leaving the page its text ends on, which may be after the page its last location starts on.
+        let ended = false;
+        for (let i = 0; i < 4 && !ended; i++) {
+          ended = await page.run(headingShown, 'THE NIGHT FERRY');
+          await sleep(25_000);
+          await page.run(nextPage);
+          const met = await page.run(noticeShown, 'Daily chapters goal met', ended ? 10_000 : 1500);
+          ended ||= await page.run(headingShown, 'THE NIGHT FERRY', true);
+          expect(met === ended, met ? 'the chapter counted before its text ended' : 'no notice when it ended');
+        }
+        expect(ended, 'the end of the chapter was never on screen');
 
         const found = await page.run(historyFound, STEM, 2, 5000);
         const own = found.files.find((f) => !f.path.endsWith('.e2eother.json'));
@@ -2129,8 +2150,8 @@ export const historyTests: E2eTest[] = [
         expect(!counted.includes(far.href), `the chapter jumped to counted: ${JSON.stringify(counted)}`);
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
-        const text = await page.run(historyViewText, '1 of 1 chapters', 5000);
-        expect(text.includes('Chapters today') && text.includes('1 of 1 chapters'), `no chapters goal: ${text}`);
+        const text = await page.run(historyViewText, '1 of 1 chapter', 5000);
+        expect(text.includes('Chapters today') && text.includes('1 of 1 chapter'), `no chapters goal: ${text}`);
       } finally {
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
@@ -2165,10 +2186,10 @@ export const historyTests: E2eTest[] = [
         expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
         expect(await page.run(windowFocused), NO_FOCUS);
         await page.run(goToLocation, String(span.last));
-        const read = await page.run(scrollReading, 'Daily chapters goal met', 6, 45);
+        const read = await page.run(scrollReading, 'Daily chapters goal met', 8, 70);
         expect(read.px > 0, 'the book did not scroll');
         expect(read.took !== null, `scrolling ${Math.round(read.px)}px in small steps counted no chapter`);
-        // 6 words a second is under the limit, but a chapter mustn't count the moment its end is in view.
+        // 8 words a second is under the limit, but a chapter mustn't count the moment its end is in view.
         expect((read.took ?? 0) >= 3, `the chapter counted after ${read.took} s`);
       } finally {
         await page.run(setHistoryEnabled, false);

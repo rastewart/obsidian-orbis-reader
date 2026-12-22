@@ -126,15 +126,15 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it back to **No goal**. Run **Show reading data for this book**. Under **Sessions by day**, note how many chapters today shows, or 0 if it shows none. Set **Finished chapters** to one more than that, and **a day**. In the steps below, N is that goal. A goal already met when you set it shows no Notice that day.
 
-- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Turn each page once it has been on screen long enough, to the start of **A LETTER ARRIVES**. A page is one screen of text. It needs 10 seconds on a phone, 20 seconds in a narrow window and 40 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today.
+- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Turn each page once it has been on screen long enough, until you turn past the chapter's last lines. **A LETTER ARRIVES** may start on the same page. A page is one screen of text. It needs 10 seconds on a phone, 20 seconds in a narrow window and 40 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today. It shows when you leave the page with the last lines, and not on a page before.
 
-- [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**. For a goal of 1 it reads **1 of 1 chapter**.
 
 - [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read**, one higher than before. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **1 chapter read**.
 
 - [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 40 seconds and turn the page. **Chapters read** has not changed.
 
-- [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read to the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher.
+- [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read past the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher. In the reading history view, **Chapters today** is past the goal, so it reads as the total alone with the goal after it, such as **3 chapters ✓ goal of 2 met**.
 
 - [ ] `each` Still in **Scrolled mode**, go to **THE HARBOR WALL**. Scroll through it without stopping, in less than 20 seconds. **Chapters read** has not changed. Set the display style back to **Paged mode**.
 
@@ -215,7 +215,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `desktop` Run **Mark this book finished**. The Notice **This book is marked as finished today already.** shows. Go to the last page again, read it and turn back a page. No offer shows.
 
-- [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 books** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 book** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
 
 - [ ] `once` Run **Show reading data for this book**. At the top, below the reading speed, **Finished** lists today's date with **×**, and no **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
 

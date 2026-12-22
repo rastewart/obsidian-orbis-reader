@@ -9,7 +9,7 @@
 import { actionButton, actionRow } from './controls';
 import { type FinishState, finishDateLabel, onTrack } from './finish-by';
 import { finishedInYear } from './finished-books';
-import { formatDuration, shortDate } from './history-format';
+import { formatDuration, goalProgress, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { listLine } from './history-lists';
 import {
@@ -17,7 +17,6 @@ import {
   goalShape,
   goalStreak,
   goalsSetOn,
-  goalTarget,
   hitRate,
   isRestDay,
   periodTotal,
@@ -172,8 +171,8 @@ function renderGoals(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>
   section(el, t('history.goals'));
   for (const { path, goal } of set) {
     const total = periodTotal(days, path, date, firstDay);
-    const met = total >= goalTarget(path, goal);
-    row(el, goalName(path), goalProgress(path, total, goal), met ? t('history.goal_met') : undefined);
+    const { value, note } = goalProgress(goalShape(path).measure, total, goal);
+    row(el, goalName(path), value, note);
     const { current, longest } = goalStreak(days, host.goals, marked, path, date, firstDay);
     const period = goalShape(path).period;
     row(
@@ -188,15 +187,6 @@ function renderGoals(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>
       row(el, t('history.hit_rate'), value);
     }
   }
-}
-
-/** A goal's period total against it: `2 h 10 min of 3 h`, `1 of 3 chapters` or `1 of 2 books`. */
-function goalProgress(path: GoalPath, total: number, goal: number): string {
-  const n = String(total);
-  const measure = goalShape(path).measure;
-  if (measure === 'chapters') return t('history.chapters_of_goal', { n, goal: String(goal) });
-  if (measure === 'books') return t('history.books_of_goal', { n, goal: String(goal) });
-  return t('history.time_of_goal', { n: formatDuration(total), goal: formatDuration(goal * 60) });
 }
 
 /** A goal's name, as the panel lists it. */

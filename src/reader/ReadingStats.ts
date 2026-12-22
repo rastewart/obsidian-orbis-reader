@@ -349,16 +349,16 @@ export class ReadingStats {
   }
 
   /**
-   * The last location of a finish-by goal's end point: the one before the next contents entry starts, or the book's
-   * last. Null until the index is up.
+   * Where a finish-by goal's end point ends: its last location, the one before the next contents entry starts, with
+   * that entry, or the book's last with none. Null until the index is up.
    */
-  finishEndLoc(href: string | undefined): number | null {
+  finishEnd(href: string | undefined): { last: number; next: string | null } | null {
     const total = this.ctx.lastLocation?.total ?? 0;
     const idx = href ? this.boundaryIndex(href) : -1;
     const next = idx >= 0 ? this.chapterFlatHrefs[idx + 1] : undefined;
-    if (next === undefined) return total > 0 ? total : null;
+    if (next === undefined) return total > 0 ? { last: total, next: null } : null;
     const start = this.host.chapterStartLoc(next);
-    return start === null ? null : Math.max(1, start - 1);
+    return start === null ? null : { last: Math.max(1, start - 1), next };
   }
 
   private wordsRemainingInBook(): number {

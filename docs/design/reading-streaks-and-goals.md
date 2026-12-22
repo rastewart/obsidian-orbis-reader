@@ -295,9 +295,18 @@ For the chapters-a-day goal.
 
 - **A chapter is a contents entry with no entries under it**, of at least 500 words. A part that holds chapters is
   not one, and nor are a copyright page or a dedication.
-- **A chapter counts on the day its last location counts as read**, if at least 80% of its words were counted in
+- **A chapter counts on the day the page its text ends on is read**, if at least 80% of its words were counted in
   the last 7 days. That's across every device's history for the book, which is read when the book opens. So reading
   a chapter over two days counts it on the second, and jumping to its last page counts nothing.
+- **The end is found by characters, not locations** (`src/reader/text-end.ts`), since 2026-12-21. A location is
+  about 250 words, so the last one can start a page or two before the text ends, and the closing lines can be in the
+  next chapter's first location. The goal's notice then showed with a page still to read.
+  - **Only the text up to the end needs its time**, so closing the book on a chapter's last lines counts it, even
+    when the next chapter fills the rest of the page.
+  - **Text the book hides isn't waited for**, such as pop-up notes after a chapter. The section's last page holds
+    its end, and so does a page less than a location short of the end when the next page is past it.
+  - **The finish-by end point and the end of the book** follow the same rule. Where the book's characters aren't
+    known, the last location is what's left to go by.
 - **A chapter counted doesn't count again for 7 days.** Reading it again after that counts it again.
 - **A book with no contents has no chapters**, so it adds nothing to the goal. Its time still counts.
 - **A chapter runs from the location its entry starts in to the one before the next entry starts**, or to the end
@@ -638,7 +647,7 @@ minutes a day = words left ÷ effective words a minute ÷ days left
   saved before `finishSet` was kept is judged from the book's first session instead. Changed 2026-12-20: the average
   was always over 7 days, so a goal set today, with its minutes read, showed **Behind** for most of a week, the days
   before it counting as 0. Saving the dialog starts the goal again, so it starts the average again too.
-- **Reaching the end point**, meaning a page with its last location is read long enough to count, meets the goal.
+- **Reaching the end point**, meaning the page its text ends on is read ([Chapters read](#chapters-read)), meets the goal.
   The reader writes today's date to `finishReached` once, and shows a notice, **Finish-by goal reached**, unless goal
   notices are off. A page counted earlier the same day counts here too. Marking the book finished meets it from
   phase 8.

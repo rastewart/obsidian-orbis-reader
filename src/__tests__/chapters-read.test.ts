@@ -64,10 +64,10 @@ describe('which contents entries are chapters', () => {
     ];
     const spans = chapterSpans(toc, start, 40, words);
     expect(spans).toEqual([
-      { href: 'ch1.xhtml', first: 2, last: 11, words: 1000 },
-      { href: 'ch2.xhtml', first: 12, last: 19, words: 800 },
-      { href: 'ch3.xhtml#mid', first: 20, last: 29, words: 1000 },
-      { href: 'ch4.xhtml', first: 30, last: 40, words: 1100 },
+      { href: 'ch1.xhtml', first: 2, last: 11, words: 1000, next: 'ch2.xhtml' },
+      { href: 'ch2.xhtml', first: 12, last: 19, words: 800, next: 'ch3.xhtml#mid' },
+      { href: 'ch3.xhtml#mid', first: 20, last: 29, words: 1000, next: 'same.xhtml' },
+      { href: 'ch4.xhtml', first: 30, last: 40, words: 1100, next: null },
     ]);
   });
 
@@ -78,7 +78,7 @@ describe('which contents entries are chapters', () => {
 });
 
 describe('when a chapter counts', () => {
-  const span: ChapterSpan = { href: 'ch1.xhtml', first: 1, last: 10, words: 1000 };
+  const span: ChapterSpan = { href: 'ch1.xhtml', first: 1, last: 10, words: 1000, next: 'ch2.xhtml' };
   const today = '2026-12-17';
 
   it('counts once 80% of its words were counted in the last 7 days', () => {

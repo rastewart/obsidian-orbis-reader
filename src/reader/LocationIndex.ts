@@ -883,6 +883,17 @@ export class LocationIndex {
     return sIdx < 0 ? null : this.locInSection(sIdx, this.anchorCharOffsets.get(href) ?? 0);
   }
 
+  /** The character a contents entry begins at, counted from the start of the book. Null as `chapterStartLoc` is. */
+  chapterStartChar(href: string): number | null {
+    const sIdx = this.hrefToSectionIndex(href);
+    if (sIdx < 0 || !this.locationIndexReady || this.totalBookChars <= 0) return null;
+    return this.charInBook(sIdx, this.anchorCharOffsets.get(href) ?? 0);
+  }
+
+  private charInBook(sIdx: number, offset: number): number {
+    return this.sectionCharCounts.slice(0, sIdx).reduce((sum, n) => sum + n, offset);
+  }
+
   /** The location section `sIdx` begins in — for a book whose contents do not divide it into chapters. */
   sectionStartLoc(sIdx: number): number | null {
     return sIdx < 0 || sIdx >= this.sectionCharCounts.length ? null : this.locInSection(sIdx, 0);
@@ -891,8 +902,6 @@ export class LocationIndex {
   private locInSection(sIdx: number, offset: number): number | null {
     const totalLocs = this.ctx.lastLocation?.total;
     if (!this.locationIndexReady || !totalLocs || this.totalBookChars <= 0) return null;
-    let chars = offset;
-    for (let k = 0; k < sIdx; k++) chars += this.sectionCharCounts[k] ?? 0;
-    return locAtChar(chars, this.totalBookChars / totalLocs, totalLocs);
+    return locAtChar(this.charInBook(sIdx, offset), this.totalBookChars / totalLocs, totalLocs);
   }
 }

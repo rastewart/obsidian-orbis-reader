@@ -133,11 +133,12 @@ import { SearchController } from './reader/SearchController';
 import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
 import { SentenceSelection } from './reader/SentenceSelection';
 import type { StatsHost } from './reader/StatsHost';
-import { endOfView } from './reader/scrolled-end';
+import { endOfView, endsSection } from './reader/scrolled-end';
 import type { SentenceMove } from './reader/sentence-cursor';
 import { ToolbarOverflow } from './reader/ToolbarOverflow';
 import { TtsController } from './reader/TtsController';
 import type { LiveVoiceOverride, TtsHost, VoiceInfo } from './reader/TtsHost';
+import { pageChars } from './reader/text-end';
 import { observeTheme } from './reader/theme-watch';
 import { type PassageEntry, tocEntryAt } from './reader/toc-entry';
 import { DISPLAY_STYLE_GLYPH, FOCUS_GLYPH, TOC_GLYPH } from './reader/toolbar-icons';
@@ -508,6 +509,8 @@ export class OrbisReaderView
   private tts!: TtsController;
   /** Range at the current page's start, from the last relocate (for read-aloud). */
   private lastPageRange: Range | null = null;
+  /** Whether the section's last page is on screen. */
+  private atSectionEnd = false;
   tocItems: TocItem[] = [];
   /** `bookChapters()`'s memo, and the input lengths it was built from — see `bookChapters`. */
   private bookChaptersCache: readonly ChapterPart[] | null = null;
@@ -599,7 +602,14 @@ export class OrbisReaderView
       removedSessions: () => this.plugin.history.goalOf(this.currentFile?.path ?? '').historyRemoved ?? [],
       counted: () => this.plugin.history.counted(),
       written: (rollup) => this.plugin.history.written(rollup),
-      read: (locs) => this.finishRead(locs),
+      chapterStartChar: (href) => this.locIndex.chapterStartChar(href),
+      bookChars: () => this.locIndex.totalBookChars,
+      pageChars: () => pageChars(this.lastPageRange, this.currentSectionIndex, this.atSectionEnd, this.locIndex),
+      finishEnd: () => {
+        const goal = this.plugin.history.goalOf(this.currentFile?.path ?? '');
+        return this.stats.finishEnd(goal.finishBy ? goal.finishAt?.href : undefined);
+      },
+      endRead: () => this.finishRead(),
       daysDone: (file, title, dates) => void writeDailyNoteLines(this.plugin, file, title, dates),
     });
     this.linkPreview = new LinkPreview(this, this);
@@ -762,13 +772,11 @@ export class OrbisReaderView
     return this.plugin.history.indicatorTotal();
   }
 
-  /** A page was read. On the end point's last location, a finish-by goal is reached and **Mark as finished** offered. */
-  private finishRead(locs: number[]): void {
+  /** The end point's end was read, or the book's: a finish-by goal is reached and **Mark as finished** offered. */
+  private finishRead(): void {
     const file = this.currentFile;
     if (this.plugin.settings.historyEnabled !== true || !file) return;
     const goal = this.plugin.history.goalOf(file.path);
-    const end = this.stats.finishEndLoc(goal.finishBy ? goal.finishAt?.href : undefined);
-    if (end === null || !locs.includes(end)) return;
     const today = localDate(Date.now());
     // Scrolling can read the end again before the date is saved, and the notice shows once.
     const reached = !!goal.finishBy && !goal.finishReached && !this.finishSaving;
@@ -4364,6 +4372,7 @@ export class OrbisReaderView
         this.stats.recordWpmSample(current);
         const ends = this.foliateView?.getSectionFractions() ?? [];
         const to = endOfView(this.foliateView?.renderer, ends, this.currentSectionIndex, fraction, detail.fraction);
+        this.atSectionEnd = endsSection(ends, this.currentSectionIndex, to);
         this.history.relocated(cfi, current, fraction, to);
       }
       // If navigating to a bookmark via the saved panel, calibrate bm.loc and bm.exactCfi
