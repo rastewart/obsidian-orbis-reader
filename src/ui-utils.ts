@@ -2074,7 +2074,7 @@ function restoreFocus(root: HTMLElement, key: string | null, path: number[] | nu
 }
 
 /**
- * **A `<select>` on iOS, where `focus()` OPENS the picker instead of merely ringing the control.**
+ * **A `<select>` or a date field on iOS, where `focus()` OPENS the picker instead of merely ringing the control.**
  *
  * A dropdown that redraws its own dialog would reopen its own picker on an iPad and nowhere else: pick a preset in the
  * Annotations dialog, or a treatment in the mark editor, and the wheel slides away and straight back with a tick beside
@@ -2086,11 +2086,15 @@ function restoreFocus(root: HTMLElement, key: string | null, path: number[] | nu
  * The caller still reports the focus as landed. The alternative is falling through to "the first control in the
  * surface", which moves the keyboard somewhere the reader never was — and nothing is lost by staying put, because the
  * select is where the tap already is, and a device whose dropdown is a modal wheel is not one being driven by Tab.
+ *
+ * A date field does the same with its calendar: a dialog that starts with one, such as **Mark rest days**, would open
+ * with the calendar over it. Android opens the calendar only when the field is selected.
  */
 export function opensOnFocus(el: Element): boolean {
   // `instanceOf`, not `instanceof`: a popped-out leaf is a different window with its own constructors, and this
   // helper is reached from surfaces that live in one.
-  return Platform.isIosApp && el.instanceOf(HTMLSelectElement);
+  if (!Platform.isIosApp) return false;
+  return el.instanceOf(HTMLSelectElement) || (el.instanceOf(HTMLInputElement) && el.type === 'date');
 }
 
 /**

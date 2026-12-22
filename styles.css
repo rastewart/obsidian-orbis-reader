@@ -2254,6 +2254,15 @@ body > .tooltip {
   color: var(--text-muted);
 }
 
+/* On a phone, Obsidian's bar floats over the bottom of the page. `--view-bottom-spacing` is the room it takes, so the
+   end of the reading data, the reading history view and the Library scrolls clear of it. Only where the bar floats:
+   elsewhere the variable is a bare 0, which `calc()` can't add a length to. */
+.is-phone:is(.is-floating-nav, .auto-full-screen)
+  .workspace-leaf-content:is([data-type="orbis-data-view"], [data-type="orbis-history"], [data-type="orbis-library"])
+  .view-content {
+  padding-bottom: calc(var(--view-bottom-spacing, 0px) + var(--size-4-8));
+}
+
 /* The last 30 days: a bar a day, oldest on the left, reading below listening. */
 .orbis-history-chart {
   position: relative;

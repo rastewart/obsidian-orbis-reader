@@ -9,7 +9,7 @@
 
 import { Platform } from 'obsidian';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { rebuildKeepingFocus } from '../ui-utils';
+import { claimFocusSoon, opensOnFocus, rebuildKeepingFocus } from '../ui-utils';
 
 /**
  * The three facilities the restore reads that jsdom does not provide: `instanceOf` is installed by the plugin's
@@ -99,5 +99,38 @@ describe('restoring focus onto a dropdown', () => {
     rebuildKeepingFocus(root, build);
 
     expect(document.activeElement).toBe(root.querySelectorAll('button')[1]);
+  });
+});
+
+// A date field opens its calendar the same way, so a dialog that starts with one would open with the calendar over it.
+describe('focusing a date field', () => {
+  const field = (type: string): HTMLInputElement => {
+    const el = document.createElement('input');
+    el.type = type;
+    document.body.append(el);
+    return el;
+  };
+  const settled = (): Promise<void> => new Promise((done) => setTimeout(done, 100));
+
+  it('is not done for the reader on iOS', async () => {
+    onIos(true);
+    const el = field('date');
+    claimFocusSoon(el);
+    await settled();
+    expect(document.activeElement).not.toBe(el);
+  });
+
+  it('is done everywhere else', async () => {
+    onIos(false);
+    const el = field('date');
+    claimFocusSoon(el);
+    await settled();
+    expect(document.activeElement).toBe(el);
+  });
+
+  it('leaves the other fields alone on iOS', () => {
+    onIos(true);
+    expect(opensOnFocus(field('text'))).toBe(false);
+    expect(opensOnFocus(field('checkbox'))).toBe(false);
   });
 });

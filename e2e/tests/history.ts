@@ -1399,6 +1399,46 @@ async function historyViewOpen(timeoutMs: number): Promise<boolean> {
 }
 
 /**
+ * With the page dressed as a phone with Obsidian's bar floating, how far above the bottom of the view its content ends
+ * once scrolled all the way down, and how much of that the bar covers.
+ */
+async function endOfPageOnPhone(type: string): Promise<{ clear: number; bar: number } | null> {
+  const { workspace } = (
+    window as unknown as {
+      app: { workspace: { getLeavesOfType(type: string): unknown[]; revealLeaf(leaf: unknown): Promise<void> } };
+    }
+  ).app;
+  await workspace.revealLeaf(workspace.getLeavesOfType(type)[0]);
+  await new Promise((r) => setTimeout(r, 300));
+  const view = document.querySelector<HTMLElement>(`.workspace-leaf-content[data-type="${type}"] .view-content`);
+  const last = view?.lastElementChild;
+  if (!view || !last) return null;
+  const phone = ['is-mobile', 'is-phone', 'is-floating-nav'].filter((c) => !document.body.classList.contains(c));
+  document.body.classList.add(...phone);
+  // A phone shows only the pane marked visible, which a desktop marks none of.
+  const panes: Element[] = [];
+  for (let el: Element | null = view; el; el = el.parentElement) {
+    if (el.matches('.workspace-split, .workspace-tabs') && !el.matches('.mod-visible')) panes.push(el);
+  }
+  for (const el of panes) el.classList.add('mod-visible');
+  // Tall enough to scroll, however little the test vault holds.
+  const tall = document.createElement('div');
+  tall.style.height = '3000px';
+  view.prepend(tall);
+  view.scrollTop = view.scrollHeight;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position: absolute; height: var(--view-bottom-spacing)';
+  view.append(probe);
+  const bar = probe.offsetHeight;
+  const clear = view.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+  probe.remove();
+  tall.remove();
+  for (const el of panes) el.classList.remove('mod-visible');
+  document.body.classList.remove(...phone);
+  return { clear, bar };
+}
+
+/**
  * The open book's ⋯ menu, as each item's title and icon, from the view's own `onPaneMenu` with a stand-in menu that
  * records them. A stand-in rather than the real menu: on a Mac with native menus there is nothing in the page to read.
  */
@@ -2541,6 +2581,36 @@ export const historyTests: E2eTest[] = [
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
         await page.run(restoreFile, ORBIS, orbisWas);
+      }
+    },
+  },
+  {
+    name: 'on a phone the reading data, the reading history view and the Library scroll clear of the bar at the bottom',
+    timeoutMs: 60_000,
+    async run({ page }) {
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      const setupWas = await page.run(pluginSettingNow, 'librarySetupDone');
+      await page.run(setPluginSetting, 'librarySetupDone', true);
+      await page.run(setPluginSetting, 'libraryEnabled', true);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        await page.run(readingDataText, 'Chapters read', 10000);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-the-library'), 'the Library did not open');
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        await page.run(historyViewOpen, 5000);
+        for (const type of ['orbis-history', 'orbis-data-view', 'orbis-library']) {
+          const end = await page.run(endOfPageOnPhone, type);
+          expect(end && end.bar > 0 && end.clear >= end.bar + 16, `${type} ends under the bar: ${JSON.stringify(end)}`);
+        }
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(setPluginSetting, 'librarySetupDone', setupWas);
+        await page.run(clearHistory, STEM);
       }
     },
   },

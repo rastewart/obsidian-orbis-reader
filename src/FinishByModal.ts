@@ -55,7 +55,6 @@ class FinishByModal extends OrbisModal {
           this.date = v;
           if (save) save.disabled = !this.valid();
         });
-        window.setTimeout(() => text.inputEl.focus(), 50);
       });
     new Setting(contentEl)
       .setName(t('finish_by.end_point'))

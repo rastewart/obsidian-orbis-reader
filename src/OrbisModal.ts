@@ -5,6 +5,7 @@ import { watchTooltipDocument } from './tooltip-gap';
 import {
   claimFocusSoon,
   MOBILE_DIALOG_TOP_PX,
+  opensOnFocus,
   popupIsOpen,
   setImportantStyle,
   setSvgIcon,
@@ -528,12 +529,16 @@ export abstract class OrbisModal extends Modal {
         'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
     ).find((el) => !el.hasClass('orbis-popup-close-btn') && !(Platform.isMobile && summonsKeyboard(el)));
+    // **On iOS, never a control that opens itself.** A dialog whose first control is a date field or a dropdown would
+    // open with the picker over it. The dialog itself takes the keyboard instead, and Tab goes to that control. Not the
+    // next control: in Mark rest days that is Unmark. See `opensOnFocus`.
+    const start = named ?? first;
     this.keepFocusInside();
     // **The × does not count as holding the keyboard.** Obsidian focuses it on a schedule of its own, and a check
     // that only asked "is focus inside?" stepped aside for it — on some opens the × held focus through all three
     // attempts and the dialog started there, the one place this exists to avoid. Measured over the multi-device
     // offer: the × at the first frame, then the claim's own target — once the × no longer counts as an answer.
-    claimFocusSoon(named ?? first ?? this.modalEl, () => {
+    claimFocusSoon(start && !opensOnFocus(start) ? start : this.modalEl, () => {
       const now = this.modalEl.ownerDocument.activeElement;
       if (!now || !this.modalEl.contains(now)) return true;
       return now.hasClass('orbis-popup-close-btn');
