@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { addLocs, type ChapterSpan, chapterDone, chapterLog, chapterSpans } from '../chapters-read';
+import {
+  addLocs,
+  type ChapterSpan,
+  chapterDone,
+  chapterLog,
+  chapterLogSince,
+  chapterSpans,
+  countedLately,
+  emptyChapterLog,
+  mergeLog,
+} from '../chapters-read';
 import { goalNoticeDue, goalStreak, periodTotal } from '../history-periods';
 import { HistoryRecorder } from '../history-recorder';
 import {
@@ -81,39 +91,69 @@ describe('when a chapter counts', () => {
   const span: ChapterSpan = { href: 'ch1.xhtml', first: 1, last: 10, words: 1000, next: 'ch2.xhtml' };
   const today = '2026-12-17';
 
-  it('counts once 80% of its words were counted in the last 7 days', () => {
-    const log = chapterLog([], [], '2026-12-11');
-    addLocs(log, today, range(3, 10));
+  const ch1 = 'ch1.xhtml';
+  /** A log with locations counted on dates, and the chapter's end reached on one. */
+  const logOf = (read: Record<string, number[]>, ended?: string) => {
+    const log = emptyChapterLog();
+    for (const [date, locs] of Object.entries(read)) addLocs(log, date, locs);
+    if (ended) log.ended.set(ch1, ended);
+    return log;
+  };
+
+  it('counts once 80% of its words were counted and its end was reached', () => {
+    expect(chapterDone(span, logOf({ [today]: range(3, 10) }, today), today, words)).toBe(true);
+    expect(chapterDone(span, logOf({ [today]: range(4, 10) }, today), today, words)).toBe(false);
+    expect(chapterDone(span, logOf({ [today]: range(1, 9) }), today, words)).toBe(false);
+  });
+
+  it('counts a chapter read over two days, and on two devices, in either order', () => {
+    const start = { '2026-12-16': [session(1, { locs: range(1, 6) })] };
+    const log = chapterLog([fileWith('phone', start)], [], '2026-11-18');
+    mergeLog(log, logOf({ [today]: range(7, 10) }, today));
     expect(chapterDone(span, log, today, words)).toBe(true);
-    const short = chapterLog([], [], '2026-12-11');
-    addLocs(short, today, range(4, 10));
-    expect(chapterDone(span, short, today, words)).toBe(false);
+    // The end first, on the phone, and then the rest here.
+    const end = { '2026-12-16': [session(1, { locs: range(7, 10), ends: [ch1] })] };
+    const other = chapterLog([fileWith('phone', end)], [], '2026-11-18');
+    expect(chapterDone(span, other, today, words)).toBe(false);
+    addLocs(other, today, range(1, 6));
+    expect(chapterDone(span, other, today, words)).toBe(true);
   });
 
-  it('counts a chapter read over two days, and on two devices, on the day its end is read', () => {
-    const phone = fileWith('phone', { '2026-12-16': [session(1, { locs: range(1, 6) })] });
-    const log = chapterLog([phone], [], '2026-12-11');
-    addLocs(log, today, range(7, 10));
-    expect(chapterDone(span, log, today, words)).toBe(true);
+  it('counts nothing for a jump to its last page, and looks back 30 days', () => {
+    expect(chapterDone(span, logOf({ [today]: [10] }, today), today, words)).toBe(false);
+    expect(chapterDone(span, logOf({ '2026-11-18': range(1, 9), [today]: [10] }, today), today, words)).toBe(true);
+    expect(chapterDone(span, logOf({ '2026-11-17': range(1, 9), [today]: [10] }, today), today, words)).toBe(false);
+    expect(chapterLogSince(today)).toBe('2026-11-18');
   });
 
-  it('counts nothing for a jump to its last page, or reading from more than 7 days ago', () => {
-    const old = fileWith('phone', { '2026-12-10': [session(1, { locs: range(1, 9) })] });
-    const log = chapterLog([old], [], '2026-12-11');
-    addLocs(log, today, [10]);
+  it('does not count again for 7 days, and then only for reading done after it counted', () => {
+    const counted = { '2026-12-11': [session(5, { locs: range(1, 10), chapters: [ch1], ends: [ch1] })] };
+    const log = () => chapterLog([fileWith('phone', counted)], [], '2026-11-18');
+    const again = log();
+    mergeLog(again, logOf({ [today]: range(1, 10) }, today));
+    expect(countedLately(again, ch1, today)).toBe(true);
+    expect(chapterDone(span, again, today, words)).toBe(false);
+    // The 7 days are over. Opening the book isn't reading it again, and nor was reading it within them.
+    expect(countedLately(log(), ch1, '2026-12-18')).toBe(false);
+    expect(chapterDone(span, log(), '2026-12-18', words)).toBe(false);
+    expect(chapterDone(span, again, '2026-12-18', words)).toBe(false);
+    mergeLog(again, logOf({ '2026-12-18': [10] }, '2026-12-18'));
+    expect(chapterDone(span, again, '2026-12-18', words)).toBe(true);
+  });
+
+  it('leaves out removed sessions, and a chapter marked as read counts until its mark is removed', () => {
+    const read = { '2026-12-16': [session(5, { locs: range(1, 10), chapters: [ch1], ends: [ch1] })] };
+    const removed = chapterLog([fileWith('phone', read)], ['phone@5'], '2026-11-18');
+    expect([removed.counted.size, removed.ended.size, removed.locs.size]).toEqual([0, 0, 0]);
+    const marked = fileWith('phone', { '2026-12-16': [session(7, { chapters: [ch1], marked: true })] });
+    const log = chapterLog([marked], [], '2026-11-18');
+    expect(log.marks.get(ch1)).toEqual({ date: '2026-12-16', key: 'phone@7' });
+    expect(log.counted.size).toBe(0);
+    expect(countedLately(log, ch1, today)).toBe(true);
+    expect(countedLately(chapterLog([marked], ['phone@7'], '2026-11-18'), ch1, today)).toBe(false);
+    // Marked by hand and then read: it doesn't count twice.
+    mergeLog(log, logOf({ [today]: range(1, 10) }, today));
     expect(chapterDone(span, log, today, words)).toBe(false);
-  });
-
-  it('does not count again for 7 days, and leaves out removed sessions', () => {
-    const counted = fileWith('phone', { '2026-12-11': [session(5, { locs: range(1, 10), chapters: ['ch1.xhtml'] })] });
-    const log = chapterLog([counted], [], '2026-12-11');
-    addLocs(log, today, range(1, 10));
-    expect(chapterDone(span, log, today, words)).toBe(false);
-    expect(chapterDone(span, log, '2026-12-18', words)).toBe(true);
-    const removed = chapterLog([counted], ['phone@5'], '2026-12-11');
-    expect(removed.counted.size).toBe(0);
-    addLocs(removed, today, range(1, 10));
-    expect(chapterDone(span, removed, today, words)).toBe(true);
   });
 });
 

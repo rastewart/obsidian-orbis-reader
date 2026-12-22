@@ -110,7 +110,7 @@ export function bookDaysFrom(
   for (const file of files) {
     for (const [date, day] of Object.entries(file.days)) {
       for (const s of day.sessions) {
-        if (removed.has(sessionKey(file.deviceId, s.start))) continue;
+        if (s.marked || removed.has(sessionKey(file.deviceId, s.start))) continue;
         secOn.set(date, (secOn.get(date) ?? 0) + s.readSec + s.listenSec);
       }
     }

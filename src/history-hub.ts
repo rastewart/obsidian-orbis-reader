@@ -443,6 +443,8 @@ export class HistoryHub {
    */
   private checkGoal(own: boolean): void {
     if (!this.host.settings.historyEnabled) return;
+    // Out of sight, a notice would come and go unseen. The open book's clock asks again once it's back.
+    if (own && activeDocument.visibilityState === 'hidden') return;
     const now = Date.now();
     const date = localDate(now);
     const days = this.goalDays(now);

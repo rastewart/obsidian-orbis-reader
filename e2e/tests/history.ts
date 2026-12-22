@@ -922,6 +922,11 @@ async function scrollReading(
   return { took: up() ? most : null, px: renderer.start - from };
 }
 
+/** The text of every notice showing. */
+function noticesNow(): string {
+  return [...document.querySelectorAll('.notice')].map((n) => n.textContent ?? '').join(' | ');
+}
+
 /** Writes another device's history of `bookPath`, with one session yesterday that counted `locs`. */
 async function seedOtherDevice(bookPath: string, locs: number[]): Promise<void> {
   const adapter = (
@@ -1430,7 +1435,7 @@ export const historyTests: E2eTest[] = [
         await page.run(openBook, BOOK, 20000);
         await dismissDialogs(page);
         expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
-        // A fresh page, read: long enough for any page of this book at 1,000 words a minute.
+        // A fresh page, read: long enough for any page of this book at 2,000 words a minute.
         const read = await page.run(nextPage);
         await sleep(25_000);
         // Then flicked past, three pages in two seconds, and the book closed at once.
@@ -2127,7 +2132,7 @@ export const historyTests: E2eTest[] = [
 
         // A jump to the end of a chapter not read: its last page counts, the chapter doesn't.
         await page.run(goToLocation, String(far.last));
-        await sleep(25_000);
+        await sleep(15_000);
         // Then the end of the chapter read on the other device. Leaving it is when it counts.
         await page.run(goToLocation, String(span.last));
         expect(!(await page.run(noticeShown, 'Daily chapters goal met', 1000)), 'a jump to an end met the goal');
@@ -2135,7 +2140,7 @@ export const historyTests: E2eTest[] = [
         let ended = false;
         for (let i = 0; i < 4 && !ended; i++) {
           ended = await page.run(headingShown, 'THE NIGHT FERRY');
-          await sleep(25_000);
+          await sleep(15_000);
           await page.run(nextPage);
           const met = await page.run(noticeShown, 'Daily chapters goal met', ended ? 10_000 : 1500);
           ended ||= await page.run(headingShown, 'THE NIGHT FERRY', true);
@@ -2158,6 +2163,135 @@ export const historyTests: E2eTest[] = [
         await page.run(setGoals, {});
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a chapter counts when its end is read before the rest, and a page counts when the book is put away',
+    timeoutMs: 180_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setGoals, { 'chapters.day': 1 });
+      await page.run(setHistoryEnabled, true);
+      const own = async () => {
+        const found = await page.run(historyFound, STEM, 1, 5000);
+        const file = found.files.find((f) => !f.path.endsWith('.e2eother.json'));
+        return Object.values(file?.days ?? {}).flatMap((d) => d.sessions);
+      };
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const span = (await page.run(chaptersNow)).find((c) => c.href.endsWith('text-0.xhtml#c2'));
+        expect(span, 'the book has no second chapter');
+        if (!span) return;
+
+        // A page read counts when the book is put away, with the book still open.
+        await page.run(goToLocation, String(span.last + 12));
+        const here = await page.run(topLoc);
+        await sleep(15_000);
+        expect(await page.run(windowFocused), NO_FOCUS);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        await sleep(2500);
+        const kept = (await own()).flatMap((x) => x.locs);
+        expect(here !== null && kept.includes(here), `the page put away (loc. ${here}) is not counted: ${kept}`);
+
+        // Another device read the chapter but for its first quarter. The end is read here first, for a few seconds.
+        await page.run(closeEveryTab);
+        await sleep(12_000);
+        const start = span.first + Math.ceil((span.last - span.first + 1) / 4) + 1;
+        await page.run(
+          seedOtherDevice,
+          BOOK,
+          Array.from({ length: span.last - start + 1 }, (_, i) => start + i)
+        );
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
+        await page.run(goToLocation, String(span.last));
+        for (let i = 0; i < 4 && !(await page.run(headingShown, 'THE NIGHT FERRY', true)); i++) {
+          await sleep(3000);
+          await page.run(nextPage);
+        }
+        expect(!(await page.run(noticeShown, 'Daily chapters goal met', 1500)), 'the end alone counted the chapter');
+        await page.run(goToLocation, String(span.first));
+        let met = false;
+        for (let i = 0; i < 6 && !met; i++) {
+          await sleep(12_000);
+          await page.run(nextPage);
+          met = await page.run(noticeShown, 'Daily chapters goal met', 1500);
+        }
+        expect(met, 'reading the rest after the end counted no chapter');
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+        await page.run(restoreFile, ORBIS, orbisWas);
+      }
+    },
+  },
+  {
+    name: 'Mark chapter as read counts the chapter on screen, and running it again takes it back',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const orbisWas = await page.run(fileText, ORBIS);
+      const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
+      await page.run(setPluginSetting, 'libraryEnabled', false);
+      await page.run(setGoals, { 'chapters.day': 1 });
+      await page.run(setHistoryEnabled, true);
+      const command = 'orbis-reader:orbis-mark-chapter-read';
+      const notices = () => page.run(noticesNow);
+      try {
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const span = (await page.run(chaptersNow)).find((c) => c.href.endsWith('text-0.xhtml#c2'));
+        expect(span, 'the book has no second chapter');
+        if (!span) return;
+        await page.run(goToLocation, String(span.first + 2));
+        expect(await page.run(runCommand, command), 'Mark chapter as read did not run');
+        expect(await page.run(noticeShown, 'Marked as read: ', 5000), `no notice for the mark: ${await notices()}`);
+        const found = await page.run(historyFound, STEM, 1, 5000);
+        const marked = Object.values(found.files[0]?.days ?? {})
+          .flatMap((d) => d.sessions)
+          .filter((x) => (x as { marked?: boolean }).marked);
+        expect(marked[0]?.chapters?.join() === span.href, `the file has ${JSON.stringify(marked)}`);
+        // Taken off and put back with the book still open.
+        await page.run(runCommand, command);
+        const undone = await page.run(noticeShown, 'No longer marked as read: ', 5000);
+        expect(undone, `the mark stayed with the book open: ${await notices()}`);
+        await page.run(runCommand, command);
+        await sleep(1000);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        const one = await page.run(historyViewText, '1 of 1 chapter', 5000);
+        expect(one.includes('1 of 1 chapter'), `the mark does not count: ${one}`);
+
+        // The book opened again, so the mark is read from the file.
+        await page.run(closeEveryTab);
+        await page.run(openBook, BOOK, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up again');
+        await page.run(goToLocation, String(span.first + 2));
+        for (let i = 0; i < 20 && (await notices()).includes('No longer marked'); i++) await sleep(500);
+        expect(await page.run(runCommand, command), 'Mark chapter as read did not run again');
+        const off = await page.run(noticeShown, 'No longer marked as read: ', 5000);
+        expect(off, `no notice for taking the mark off: ${await notices()}`);
+        await page.run(runCommand, 'orbis-reader:orbis-open-reading-history');
+        const none = await page.run(historyViewText, '0 of 1 chapter', 8000);
+        expect(none.includes('0 of 1 chapter'), `the mark still counts: ${none}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+        await page.run(restoreFile, ORBIS, orbisWas);
       }
     },
   },

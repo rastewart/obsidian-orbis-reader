@@ -2012,7 +2012,9 @@ export default class OrbisReaderPlugin extends Plugin {
       (date) => this.readerViews().reduce((n, v) => n + v.historyPendingSec(date), 0),
       () => {
         const view = this.getActiveView();
-        return view?.currentFile ? { file: view.currentFile, entries: view.bookTocFlat } : null;
+        return view?.currentFile
+          ? { file: view.currentFile, entries: view.bookTocFlat, chapter: view.chapterHere }
+          : null;
       }
     );
     this.settingsTab = new OrbisSettings(this.app, this);

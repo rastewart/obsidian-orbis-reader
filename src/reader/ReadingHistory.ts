@@ -15,10 +15,24 @@ import {
   chapterLog,
   chapterLogSince,
   chapterSpans,
+  countedLately,
+  emptyChapterLog,
+  mergeLog,
 } from '../chapters-read';
-import { HistoryRecorder } from '../history-recorder';
+import { getOrCreateDeviceId } from '../device-store';
+import { HistoryRecorder, type PageSeen } from '../history-recorder';
 import { readBookHistories, readOwnHistory, saveHistorySessions } from '../history-store';
-import { localDate, locsOn, type PageLoc, pageReadMs, type Rollup, TICK_MS } from '../reading-history';
+import {
+  type HistorySession,
+  localDate,
+  locsOn,
+  PAGE_MIN_MS,
+  type PageLoc,
+  pageReadMs,
+  type Rollup,
+  sessionKey,
+  TICK_MS,
+} from '../reading-history';
 import type { ReaderContext } from './ReaderContext';
 import { type PageChars, shareToEnd } from './text-end';
 
@@ -52,6 +66,8 @@ interface ReadingHistoryHost {
   chapterStartLoc(href: string): number | null;
   /** The sessions the reader removed from the book, as `deviceId@start`. */
   removedSessions(): readonly string[];
+  /** Remove a session from the book's history on every device, by its key. */
+  removeSession(file: TFile, key: string): Promise<void>;
   /** Time was counted: the totals across books have moved. */
   counted(): void;
   /** A write finished, with this device's rollup as it now stands. */
@@ -73,6 +89,23 @@ interface ReadingHistoryHost {
 /** The input that says someone is there. Each only stamps a time, so even a pointer move costs nothing. */
 const INPUT_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
 
+/** What marking a chapter did: marked it, took the mark off, or nothing, as it counted lately by itself. */
+type ChapterMark = 'marked' | 'unmarked' | 'counted';
+
+/** The chapter on screen, for the command **Mark chapter as read**. */
+export interface ActiveChapter {
+  label: string;
+  /** Mark it as read, or take the mark off. Null when nothing is being counted. */
+  mark(): Promise<ChapterMark | null>;
+}
+
+/** The page on screen, as the view told it. */
+interface Place {
+  cfi: string;
+  from: number | undefined;
+  to: number | undefined;
+}
+
 export class ReadingHistory {
   private recorder: HistoryRecorder | null = null;
   private file: TFile | null = null;
@@ -80,8 +113,14 @@ export class ReadingHistory {
   private writing: Promise<void> = Promise.resolve();
   /** Seconds taken from the recorder for writes not yet finished, by date, so the totals don't dip while they run. */
   private inFlight = new Map<string, number>();
-  /** Every device's locations and chapters counted in the last 7 days, for the chapter rule. */
-  private log: ChapterLog = { locs: new Map(), counted: new Map() };
+  /** What every device read of the book in the last 30 days, for the chapter rule. */
+  private log: ChapterLog = emptyChapterLog();
+  /** Settles once the log has what the files held. No chapter counts before it, or one could count twice. */
+  private seeding: Promise<void> = Promise.resolve();
+  private seeded = false;
+  /** How long each chapter's end has been on screen, by `href`, while the pages shown hold it. */
+  private endShownMs = new Map<string, number>();
+  private place: Place | null = null;
   /** The book's chapters, once worked out. None is worked out again, as the location index may not be up yet. */
   private spans: ChapterSpan[] = [];
   /** The dates this book has counted time on since it opened, for the daily-note line. */
@@ -110,7 +149,10 @@ export class ReadingHistory {
     recorder.onRead = (locs) => addLocs(this.log, localDate(Date.now()), locs);
     recorder.onLeft = (page) => this.pageLeft(page);
     this.recorder = recorder;
-    this.log = { locs: new Map(), counted: new Map() };
+    this.log = emptyChapterLog();
+    this.seeded = false;
+    this.endShownMs.clear();
+    this.place = null;
     this.spans = [];
     this.dates = new Set();
     this.view = null;
@@ -123,14 +165,21 @@ export class ReadingHistory {
     const win = this.host.rootEl().ownerDocument.defaultView ?? window;
     this.timer = win.setInterval(() => this.tick(), TICK_MS);
     this.ctx.debug(`history: counting ${file.path}, cut-off ${this.host.cutoffSec()} s`, 'history');
-    // The locations already counted today, so a reload does not count them again, and every device's last 7 days.
+    this.seeding = this.seed(recorder, file, now);
+    await this.seeding;
+  }
+
+  /** Read the locations already counted today, so a reload does not count them again, and every device's last 30 days. */
+  private async seed(recorder: HistoryRecorder, file: TFile, now: number): Promise<void> {
     const [held, all] = await Promise.all([
       readOwnHistory(this.ctx.app, file.path).catch(() => null),
       readBookHistories(this.ctx.app, file.path).catch(() => []),
     ]);
     if (this.recorder !== recorder) return;
     recorder.seedLocs(localDate(now), locsOn(held, localDate(now)));
-    this.seedLog(chapterLog(all, this.host.removedSessions(), chapterLogSince(localDate(now))));
+    mergeLog(this.log, chapterLog(all, this.host.removedSessions(), chapterLogSince(localDate(now))));
+    this.seeded = true;
+    this.countChapters();
   }
 
   /** The book's chapters, from its contents and the location index. Empty until the index is up. */
@@ -142,41 +191,56 @@ export class ReadingHistory {
     return this.spans;
   }
 
-  /** What the files held, added to what has counted since the book opened. */
-  private seedLog(read: ChapterLog): void {
-    for (const [date, locs] of read.locs) addLocs(this.log, date, locs);
-    for (const [href, date] of read.counted) {
-      if ((this.log.counted.get(href) ?? '') < date) this.log.counted.set(href, date);
-    }
-  }
-
   /**
-   * A page was left. Each chapter whose text ends on it counts, if the page was seen long enough to read up to there,
-   * enough of the chapter was read in the last 7 days and it didn't count in them. One that counts is written now, so
-   * its goal can be met at once. The finish-by goal's end, or the book's, is read by the same rule.
+   * A page was left, or put away with the pane. Each chapter whose text ends on it has had its end reached, once that
+   * end was on screen for 2 seconds: the chapter rule's 80% is what says the chapter was read. Then any chapter that
+   * now counts does.
+   *
+   * The finish-by goal's end, or the book's, needs the page read up to there, since nothing else says it was. It waits
+   * for the page to be left, as its notice would go unseen with the pane put away.
    */
-  private pageLeft(page: { locs: number[]; words: number; seenMs: number }): void {
+  private pageLeft(page: PageSeen): void {
     const recorder = this.recorder;
     if (!recorder || !page.locs.length) return;
     const left = { locs: page.locs, chars: this.chars.shown, next: this.chars.next };
     const total = this.host.bookChars();
     const locChars = total / Math.max(1, this.ctx.lastLocation?.total ?? 1);
-    const read = ({ last, next }: { last: number; next: string | null }): boolean => {
+    const shareTo = ({ last, next }: { last: number; next: string | null }): number | null => {
       const char = next === null ? total || null : this.host.chapterStartChar(next);
-      const share = shareToEnd(left, { last, char, ofBook: next === null }, locChars);
-      return share !== null && page.seenMs >= pageReadMs(page.words * share);
+      return shareToEnd(left, { last, char, ofBook: next === null }, locChars);
     };
-    this.chaptersRead(recorder, this.chapters().filter(read));
+    const now = Date.now();
+    const shown = new Map<string, number>();
+    for (const span of this.chapters()) {
+      if (shareTo(span) === null) continue;
+      const ms = (this.endShownMs.get(span.href) ?? 0) + page.shownMs;
+      shown.set(span.href, ms);
+      if (ms >= PAGE_MIN_MS) this.endReached(recorder, now, span.href);
+    }
+    this.countChapters();
+    if (page.putAway) return;
+    this.endShownMs = shown;
     const end = this.host.finishEnd();
-    if (end && read(end)) this.host.endRead();
+    const share = end && shareTo(end);
+    if (share !== null && page.seenMs >= pageReadMs(page.words * share)) this.host.endRead();
   }
 
-  /** The ends of these chapters were read. */
-  private chaptersRead(recorder: HistoryRecorder, ended: readonly ChapterSpan[]): void {
+  /** A chapter's end was reached. Kept once a day, so the rest of the chapter can be read later, on any device. */
+  private endReached(recorder: HistoryRecorder, now: number, href: string): void {
+    const today = localDate(now);
+    if (this.log.ended.get(href) === today) return;
+    this.log.ended.set(href, today);
+    recorder.endReached(now, href);
+  }
+
+  /** Count each chapter that `chapterDone` says is read. One that counts is written now, so its goal can be met. */
+  private countChapters(): void {
+    const recorder = this.recorder;
+    if (!recorder || !this.seeded) return;
     const now = Date.now();
     const today = localDate(now);
     let counted = 0;
-    for (const span of ended) {
+    for (const span of this.chapters()) {
       if (!chapterDone(span, this.log, today, (l) => this.host.locWords(l))) continue;
       recorder.chapterRead(now, span.href);
       this.log.counted.set(span.href, today);
@@ -186,6 +250,35 @@ export class ReadingHistory {
       this.ctx.debug(`history: ${counted} chapter(s) read`, 'history');
       void this.write();
     }
+  }
+
+  /**
+   * Mark a contents entry as read today, whatever was read of it, or take the mark off one marked in the last 7 days.
+   * One that counted by itself in them is left as it is. **A mark is an entry of its own in the history file**, with
+   * no time or words, so taking it off is removing that entry, as **Remove** in the reading data does, on any device.
+   */
+  async markChapter(href: string): Promise<ChapterMark | null> {
+    const recorder = this.recorder;
+    const file = this.file;
+    if (!recorder || !file || !href) return null;
+    await this.seeding;
+    if (this.recorder !== recorder) return null;
+    const held = this.log.marks.get(href);
+    if (held && this.host.removedSessions().includes(held.key)) this.log.marks.delete(href);
+    const now = Date.now();
+    const today = localDate(now);
+    const lately = countedLately(this.log, href, today);
+    const mark = this.log.marks.get(href);
+    if (lately && !mark) return 'counted';
+    if (lately && mark) {
+      this.log.marks.delete(href);
+      await this.writing;
+      await this.host.removeSession(file, mark.key);
+      return 'unmarked';
+    }
+    this.log.marks.set(href, { date: today, key: sessionKey(getOrCreateDeviceId(this.ctx.app), now) });
+    await this.save(file, [{ date: today, session: markSession(now, href, this.host.cutoffSec()) }]);
+    return 'marked';
   }
 
   /** Stop counting and write what is left, as the book closes or the switch goes off. */
@@ -224,18 +317,35 @@ export class ReadingHistory {
    */
   relocated(cfi: string, top: number, from: number | undefined, to: number | undefined): void {
     if (!this.recorder) return;
+    this.place = { cfi, from, to };
+    const before = this.view;
+    const { locs, words } = this.pageAt(top, this.place);
+    this.chars.next = this.host.pageChars();
+    this.recorder.pageShown(Date.now(), locs, words, this.sharedWords(before, this.view));
+    this.chars = { shown: this.chars.next, next: null };
+  }
+
+  /**
+   * The location index came up. The page on screen was shown without its locations, so it's given them, and keeps the
+   * time it has been seen. Chapters are known from now too, so any read already on another device counts.
+   */
+  indexReady(): void {
+    if (!this.recorder) return;
+    const top = this.place && this.host.locForCfi(this.place.cfi);
+    if (this.place && top !== null) {
+      const { locs, words } = this.pageAt(top, this.place);
+      this.chars.shown = this.host.pageChars();
+      this.recorder.pageKnown(locs, words);
+    }
+    this.countChapters();
+  }
+
+  /** The locations and words of the page at a place, whose view becomes the one on screen. */
+  private pageAt(top: number, { cfi, from, to }: Place): { locs: PageLoc[]; words: number } {
     const locs = this.pageLocs(cfi, top);
     const shown = from != null && to != null ? this.host.wordsBetween(from, to) : 0;
-    const before = this.view;
     this.view = shown && from != null && to != null ? { from, to } : null;
-    this.chars.next = this.host.pageChars();
-    this.recorder.pageShown(
-      Date.now(),
-      locs,
-      shown || locs.reduce((n, l) => n + l.words, 0),
-      this.sharedWords(before, this.view)
-    );
-    this.chars = { shown: this.chars.next, next: null };
+    return { locs, words: shown || locs.reduce((n, l) => n + l.words, 0) };
   }
 
   /** The words in both of two views, or 0 where they don't overlap or either isn't known. */
@@ -325,6 +435,15 @@ export class ReadingHistory {
     const writes = recorder.takeWrites(flying);
     if (!writes.length) return this.writing;
     for (const w of writes) this.dates.add(w.date);
+    return this.save(file, writes, flying);
+  }
+
+  /** Write sessions to the book's history file. `flying` is the seconds in them that the totals don't have yet. */
+  private save(
+    file: TFile,
+    writes: { date: string; session: HistorySession }[],
+    flying: ReadonlyMap<string, number> = new Map()
+  ): Promise<void> {
     this.shiftInFlight(flying, 1);
     const title = this.host.title() || file.basename;
     this.writing = this.writing
@@ -374,3 +493,17 @@ export class ReadingHistory {
     this.unlisten = [];
   }
 }
+
+/** The entry a chapter marked as read is kept as. */
+const markSession = (now: number, href: string, cutoffSec: number): HistorySession => ({
+  start: now,
+  end: now,
+  lastInput: now,
+  cutoffSec,
+  readSec: 0,
+  listenSec: 0,
+  words: 0,
+  locs: [],
+  chapters: [href],
+  marked: true,
+});

@@ -12,6 +12,7 @@ import { t } from './i18n';
 import { onMarkedRead } from './library/status';
 import { markBookFinished, markedReadInLibrary } from './mark-finished';
 import { openRestDays } from './RestDaysModal';
+import type { ActiveChapter } from './reader/ReadingHistory';
 import { type GoalEntry, localDate } from './reading-history';
 import type { LibraryCollection } from './settings';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
@@ -33,7 +34,15 @@ interface HistoryPlugin extends Plugin {
 interface ActiveBook {
   file: TFile;
   entries: EndPointChoice[];
+  chapter: ActiveChapter | null;
 }
+
+/** What the notice says after **Mark chapter as read**. */
+const CHAPTER_MARK_TEXT = {
+  marked: 'history.chapter_marked',
+  unmarked: 'history.chapter_unmarked',
+  counted: 'history.chapter_counted',
+} as const;
 
 /**
  * Create the hub, register the view and the commands. `pendingSec` gives the open books' time not yet written, and
@@ -82,6 +91,20 @@ export function registerHistory(
       const book = plugin.settings.historyEnabled === true ? activeBook() : null;
       if (!book) return false;
       if (!checking) void markBookFinished(plugin, book.file, hub);
+      return true;
+    },
+  });
+  plugin.addCommand({
+    id: 'orbis-mark-chapter-read',
+    name: t('command_palette.mark_chapter_read'),
+    checkCallback: (checking) => {
+      const chapter = plugin.settings.historyEnabled === true ? activeBook()?.chapter : null;
+      if (!chapter) return false;
+      if (!checking) {
+        void chapter.mark().then((done) => {
+          if (done) new Notice(t(CHAPTER_MARK_TEXT[done], { chapter: chapter.label }));
+        });
+      }
       return true;
     },
   });

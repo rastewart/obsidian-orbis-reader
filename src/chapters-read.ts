@@ -9,10 +9,12 @@ import { type HistoryFile, type HistorySession, sessionKey, shiftDate } from './
 
 /** The fewest words a chapter has. A copyright page or a dedication has fewer. */
 const CHAPTER_MIN_WORDS = 500;
-/** The share of a chapter's words that must be counted in the days before its last location is. */
+/** The share of a chapter's words that must be counted for it to count. */
 const CHAPTER_SHARE = 0.8;
-/** The days, today among them, that a chapter's words may be counted over, and that it doesn't count again for. */
-const CHAPTER_DAYS = 7;
+/** The days, today among them, that a chapter's words and its end may be read over. */
+const CHAPTER_DAYS = 30;
+/** The days, the one it counted on among them, that a chapter doesn't count again for. */
+const CHAPTER_AGAIN_DAYS = 7;
 
 /** A contents entry, as much as this needs of it. */
 export interface ChapterTocItem {
@@ -69,11 +71,25 @@ export function chapterSpans(
   return out;
 }
 
-/** What the chapter rule needs from a book's history: locations counted by date, and when each chapter last counted. */
+/** What the chapter rule needs from a book's history. Each chapter's date is the latest, by its `href`. */
 export interface ChapterLog {
+  /** Locations counted, by date. */
   locs: Map<string, Set<number>>;
+  /** When each chapter last counted by itself. */
   counted: Map<string, string>;
+  /** When each chapter's end was last reached. */
+  ended: Map<string, string>;
+  /** The chapters marked as read by hand, each with its entry's key, which removes it. */
+  marks: Map<string, { date: string; key: string }>;
 }
+
+/** A log with nothing in it. */
+export const emptyChapterLog = (): ChapterLog => ({
+  locs: new Map(),
+  counted: new Map(),
+  ended: new Map(),
+  marks: new Map(),
+});
 
 /**
  * The chapter rule's view of every device's history of a book, from `since` on. Sessions the reader removed are left
@@ -81,22 +97,40 @@ export interface ChapterLog {
  */
 export function chapterLog(files: readonly HistoryFile[], removed: Iterable<string>, since: string): ChapterLog {
   const gone = new Set(removed);
-  const log: ChapterLog = { locs: new Map(), counted: new Map() };
+  const log = emptyChapterLog();
   for (const file of files) {
     const days = Object.entries(file.days).filter(([date]) => date >= since);
     for (const [date, day] of days) {
-      const kept = day.sessions.filter((s) => !gone.has(sessionKey(file.deviceId, s.start)));
-      for (const s of kept) addSession(log, date, s);
+      for (const s of day.sessions) {
+        const key = sessionKey(file.deviceId, s.start);
+        if (!gone.has(key)) addSession(log, date, s, key);
+      }
     }
   }
   return log;
 }
 
-/** One session's locations and chapters, added to the log. */
-function addSession(log: ChapterLog, date: string, session: HistorySession): void {
+/** One session's locations, chapters and ends, added to the log. */
+function addSession(log: ChapterLog, date: string, session: HistorySession, key: string): void {
   addLocs(log, date, session.locs);
+  for (const href of session.ends ?? []) keepLatest(log.ended, href, date);
   for (const href of session.chapters) {
-    if ((log.counted.get(href) ?? '') < date) log.counted.set(href, date);
+    if (!session.marked) keepLatest(log.counted, href, date);
+    else if ((log.marks.get(href)?.date ?? '') < date) log.marks.set(href, { date, key });
+  }
+}
+
+function keepLatest(dates: Map<string, string>, href: string, date: string): void {
+  if ((dates.get(href) ?? '') < date) dates.set(href, date);
+}
+
+/** What the files held, added to what has counted since the book opened. */
+export function mergeLog(log: ChapterLog, read: ChapterLog): void {
+  for (const [date, locs] of read.locs) addLocs(log, date, locs);
+  for (const [href, date] of read.counted) keepLatest(log.counted, href, date);
+  for (const [href, date] of read.ended) keepLatest(log.ended, href, date);
+  for (const [href, mark] of read.marks) {
+    if ((log.marks.get(href)?.date ?? '') < mark.date) log.marks.set(href, mark);
   }
 }
 
@@ -113,11 +147,45 @@ export function addLocs(log: ChapterLog, date: string, locs: Iterable<number>): 
 /** The first day of the days the chapter rule looks back over, for a log read on `today`. */
 export const chapterLogSince = (today: string): string => shiftDate(today, -(CHAPTER_DAYS - 1));
 
+/** The day a chapter last counted, by itself or marked by hand, or null for never. */
+function lastCounted(log: ChapterLog, href: string): string | null {
+  const dates = [log.counted.get(href) ?? '', log.marks.get(href)?.date ?? ''];
+  return dates.sort()[1] || null;
+}
+
+/** Whether a chapter that last counted on `date` can't count again yet on `today`. */
+const tooSoon = (date: string, today: string): boolean => date >= shiftDate(today, -(CHAPTER_AGAIN_DAYS - 1));
+
+/** Whether a chapter counted, by itself or by hand, too recently to count again. */
+export function countedLately(log: ChapterLog, href: string, today: string): boolean {
+  const date = lastCounted(log, href);
+  return date !== null && tooSoon(date, today);
+}
+
+/** The chapter's locations counted on the dates `inTime` allows, and the latest of those dates, empty for none. */
+function readOf(
+  span: ChapterSpan,
+  log: ChapterLog,
+  inTime: (date: string) => boolean
+): { read: Set<number>; latest: string } {
+  const read = new Set<number>();
+  let latest = '';
+  for (const [date, locs] of log.locs) {
+    if (!inTime(date)) continue;
+    const own = [...locs].filter((l) => l >= span.first && l <= span.last);
+    for (const l of own) read.add(l);
+    if (own.length && date > latest) latest = date;
+  }
+  return { read, latest };
+}
+
 /**
- * Whether a chapter counts today, now that the page its text ends on has been read (`shareToEnd` in
- * `reader/text-end.ts`). **At least 80% of its words must have been counted
- * in the last 7 days**, today among them, so a chapter read over two days counts on the second and jumping to its
- * last page counts nothing. **A chapter counted doesn't count again for 7 days.**
+ * Whether a chapter counts today. **Its end must have been reached and at least 80% of its words counted in the last
+ * 30 days**, today among them, in either order and on any device. So a chapter read over two days counts on the
+ * second, one whose end was read first counts once the rest is, and jumping to its last page counts nothing.
+ *
+ * **A chapter counted doesn't count again for 7 days**, and then only from what was read after it counted, some of it
+ * once the 7 days were over. Without that, a chapter read last week would count again when the book is next opened.
  */
 export function chapterDone(
   span: ChapterSpan,
@@ -125,14 +193,14 @@ export function chapterDone(
   today: string,
   locWords: (loc: number) => number
 ): boolean {
-  const since = chapterLogSince(today);
-  const lastCounted = log.counted.get(span.href);
-  if (lastCounted && lastCounted >= since) return false;
-  const read = new Set<number>();
-  for (const [date, locs] of log.locs) {
-    if (date < since || date > today) continue;
-    for (const l of locs) if (l >= span.first && l <= span.last) read.add(l);
-  }
+  const before = lastCounted(log, span.href);
+  if (before !== null && tooSoon(before, today)) return false;
+  const lookBack = chapterLogSince(today);
+  const inTime = (date: string) => date >= lookBack && date <= today && (before === null || date > before);
+  const ended = log.ended.get(span.href);
+  if (ended === undefined || !inTime(ended)) return false;
+  const { read, latest } = readOf(span, log, inTime);
+  if (before !== null && tooSoon(before, latest > ended ? latest : ended)) return false;
   let words = 0;
   for (const l of read) words += locWords(l);
   return words >= span.words * CHAPTER_SHARE;

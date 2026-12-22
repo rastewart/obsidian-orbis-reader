@@ -123,7 +123,7 @@ import { keepPictureAspect } from './reader/picture-aspect';
 import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext';
 import { ReaderDom } from './reader/ReaderDom';
 import { ReaderPanels } from './reader/ReaderPanels';
-import { ReadingHistory } from './reader/ReadingHistory';
+import { type ActiveChapter, ReadingHistory } from './reader/ReadingHistory';
 import { ReadingStats } from './reader/ReadingStats';
 import { RecordsController } from './reader/RecordsController';
 import type { RecallPlace } from './reader/recall/new-entry';
@@ -470,6 +470,7 @@ export class OrbisReaderView
     }
     this.restampLocs();
     this.stats.updateLocLabel();
+    this.history.indexReady();
     this.showTocPageNumbers();
     this.toolbarOverflow?.layout(); // the totals the indicator keeps room for are the index's now
   }
@@ -600,6 +601,7 @@ export class OrbisReaderView
       tocItems: () => this.tocItems,
       chapterStartLoc: (href) => this.locIndex.chapterStartLoc(href),
       removedSessions: () => this.plugin.history.goalOf(this.currentFile?.path ?? '').historyRemoved ?? [],
+      removeSession: (file, key) => this.plugin.history.removeSession(file, key),
       counted: () => this.plugin.history.counted(),
       written: (rollup) => this.plugin.history.written(rollup),
       chapterStartChar: (href) => this.locIndex.chapterStartChar(href),
@@ -789,6 +791,14 @@ export class OrbisReaderView
     const offer = !this.finishOffered && !goal.finished?.includes(today);
     if (offer) this.finishOffered = true;
     offerFinished(this.plugin, file, { reached, offer });
+  }
+
+  /** The contents entry the page is in, for **Mark chapter as read**, with what marks it. Null where there is none. */
+  get chapterHere(): ActiveChapter | null {
+    const href = this.tocItemHref;
+    if (!href) return null;
+    const label = this.bookTocFlat.find((e) => e.href === href)?.label || this.currentTocLabel || href;
+    return { label, mark: () => this.history.markChapter(href) };
   }
 
   /** This book's time on a date that this device's rollup doesn't have yet. */

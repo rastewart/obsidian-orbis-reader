@@ -96,9 +96,22 @@ export class Page {
    *
    * **`__name`.** tsx compiles the test files with esbuild's `keepNames`, which wraps every inner function in
    * `__name(fn, "name")`. That helper exists in Node, not in the page, so a no-op one is defined around the call.
+   *
+   * **A promise is held in the page until it settles.** The debugger alone holds it weakly, so a garbage collection
+   * while it was pending failed the test with "Promise was collected".
    */
   async run<A extends unknown[], R>(fn: (...args: A) => R | Promise<R>, ...args: A): Promise<R> {
-    const expression = `(() => { const __name = (f) => f; return (${fn.toString()})(...${JSON.stringify(args)}); })()`;
+    const call = `(${fn.toString()})(...${JSON.stringify(args)})`;
+    const expression = `(() => {
+      const __name = (f) => f;
+      const result = ${call};
+      if (!(result instanceof Promise)) return result;
+      const held = (window.__orbisE2eHeld ??= new Set());
+      held.add(result);
+      const drop = () => held.delete(result);
+      result.then(drop, drop);
+      return result;
+    })()`;
     const res = (await this.send('Runtime.evaluate', {
       expression,
       awaitPromise: true,

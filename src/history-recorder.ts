@@ -29,6 +29,7 @@ interface OpenSession {
   words: number;
   locs: Set<number>;
   chapters: Set<string>;
+  ends: Set<string>;
 }
 
 /** The page on screen, and how long it has been seen. */
@@ -39,6 +40,20 @@ interface Page {
   shownAt: number;
   /** Time seen before the pane was last put away, with what was carried from the view before. See `pageShown`. */
   seenMs: number;
+  /** The part of `seenMs` that was carried. */
+  carriedMs: number;
+}
+
+/** A page left, or put away with the pane, as `onLeft` is told of it. */
+export interface PageSeen {
+  locs: number[];
+  words: number;
+  /** How long its words were seen, with the time carried from the view before. */
+  seenMs: number;
+  /** How long the page itself was on screen. */
+  shownMs: number;
+  /** The pane was put away with the page still on screen, so it may be seen again. */
+  putAway: boolean;
 }
 
 /** A session ready to write, with the date it belongs to. */
@@ -60,11 +75,13 @@ export class HistoryRecorder {
   private sinceWriteMs = 0;
   /** Time counted since the last write, by date: what the files and the rollup do not have yet. */
   private unwritten = new Map<string, number>();
+  /** Something counted that shouldn't wait for a minute of time, as the device may not come back. */
+  private urgent = false;
 
   /** Told the locations of each page read long enough, whether or not they counted before today. */
   onRead: ((locs: number[]) => void) | null = null;
-  /** Told each page left, after `onRead`: its locations and words, and how long it was seen, read or not. */
-  onLeft: ((page: { locs: number[]; words: number; seenMs: number }) => void) | null = null;
+  /** Told each page left or put away, after `onRead`, read or not. */
+  onLeft: ((page: PageSeen) => void) | null = null;
 
   constructor(private cutoffSec: number) {}
 
@@ -120,13 +137,18 @@ export class HistoryRecorder {
     this.playing = playingNow;
   }
 
-  /** The pane came into view or was put away: the time before counts by the old state. */
+  /**
+   * The pane came into view or was put away: the time before counts by the old state. **A page put away counts then if
+   * it was seen for long enough**, since a phone can close the app without another word. It stays the page on screen.
+   */
   setActive(now: number, active: boolean, playingNow: boolean): void {
     this.tick(now, playingNow);
     if (active === this.active) return;
     if (this.page) {
-      if (this.active) this.page.seenMs += Math.max(0, now - this.page.shownAt);
-      else this.page.shownAt = now;
+      if (this.active) {
+        this.page.seenMs += Math.max(0, now - this.page.shownAt);
+        if (this.evaluate(now, this.page, this.page.seenMs, true)) this.urgent = true;
+      } else this.page.shownAt = now;
     }
     this.active = active;
   }
@@ -145,7 +167,12 @@ export class HistoryRecorder {
     const seenMs = this.pageLeft(now);
     const part = before && before.words > 0 ? Math.min(1, Math.max(0, shared) / before.words) : 0;
     const carried = before ? Math.min(seenMs, pageReadMs(before.words)) * part : 0;
-    this.page = { locs, words, shownAt: now, seenMs: carried };
+    this.page = { locs, words, shownAt: now, seenMs: carried, carriedMs: carried };
+  }
+
+  /** The page on screen is now known by its locations and words: the location index came up after it was shown. */
+  pageKnown(locs: PageLoc[], words: number): void {
+    if (this.page) this.page = { ...this.page, locs, words };
   }
 
   /**
@@ -157,27 +184,41 @@ export class HistoryRecorder {
     this.page = null;
     if (!page) return 0;
     const seen = page.seenMs + (this.active ? Math.max(0, now - page.shownAt) : 0);
-    const locs = page.locs.map((l) => l.loc);
-    if (seen >= pageReadMs(page.words)) {
-      this.onRead?.(locs);
-      this.countLocs(now, page);
-    }
-    this.onLeft?.({ locs, words: page.words, seenMs: seen });
+    this.evaluate(now, page, seen, false);
     return seen;
   }
 
-  /** Count a page's locations that haven't counted today. */
-  private countLocs(now: number, page: Page): void {
+  /** Count a page if it was seen for long enough, and say it was left. Returns whether any location was new today. */
+  private evaluate(now: number, page: Page, seenMs: number, putAway: boolean): boolean {
+    const locs = page.locs.map((l) => l.loc);
+    let fresh = false;
+    if (seenMs >= pageReadMs(page.words)) {
+      this.onRead?.(locs);
+      fresh = this.countLocs(now, page);
+    }
+    this.onLeft?.({ locs, words: page.words, seenMs, shownMs: seenMs - page.carriedMs, putAway });
+    return fresh;
+  }
+
+  /** Count a page's locations that haven't counted today. Returns whether there were any. */
+  private countLocs(now: number, page: Page): boolean {
     const date = localDate(now);
     const known = this.countedOn(date);
     const fresh = page.locs.filter((l) => !known.has(l.loc));
-    if (!fresh.length) return;
+    if (!fresh.length) return false;
     const session = this.sessionAt(date, now);
     for (const l of fresh) {
       known.add(l.loc);
       session.locs.add(l.loc);
       session.words += l.words;
     }
+    return true;
+  }
+
+  /** A chapter's end was reached: it goes in the session at `now`, so the rest can be read later. */
+  endReached(now: number, href: string): void {
+    this.sessionAt(localDate(now), now).ends.add(href);
+    this.urgent = true;
   }
 
   /** A chapter counted as read: it goes in the session at `now`, starting one if there is none. */
@@ -195,9 +236,9 @@ export class HistoryRecorder {
     this.lastTick = null;
   }
 
-  /** Whether there is enough to write: a minute of counted time, or a session that ended. */
+  /** Whether there is enough to write: a minute of counted time, a session that ended, or something that can't wait. */
   due(): boolean {
-    return this.closed.length > 0 || this.sinceWriteMs >= WRITE_EVERY_MS;
+    return this.urgent || this.closed.length > 0 || this.sinceWriteMs >= WRITE_EVERY_MS;
   }
 
   /** Seconds counted on a date that the next write will add, for totals that cannot wait for it. */
@@ -215,6 +256,7 @@ export class HistoryRecorder {
     const out = [...this.closed, ...(this.open ? [this.open] : [])].filter(hasAnything).map(toWrite);
     this.closed = [];
     this.sinceWriteMs = 0;
+    this.urgent = false;
     this.unwritten.clear();
     return out;
   }
@@ -247,6 +289,7 @@ export class HistoryRecorder {
       words: 0,
       locs: new Set(),
       chapters: new Set(),
+      ends: new Set(),
     };
     this.open = next;
     return next;
@@ -267,7 +310,8 @@ export class HistoryRecorder {
   }
 }
 
-const hasAnything = (s: OpenSession): boolean => s.readMs + s.listenMs > 0 || s.locs.size > 0 || s.chapters.size > 0;
+const hasAnything = (s: OpenSession): boolean =>
+  s.readMs + s.listenMs > 0 || s.locs.size > 0 || s.chapters.size > 0 || s.ends.size > 0;
 
 function toWrite(s: OpenSession): SessionWrite {
   return {
@@ -282,6 +326,7 @@ function toWrite(s: OpenSession): SessionWrite {
       words: Math.round(s.words),
       locs: [...s.locs].sort((a, b) => a - b),
       chapters: [...s.chapters],
+      ...(s.ends.size ? { ends: [...s.ends] } : {}),
     },
   };
 }

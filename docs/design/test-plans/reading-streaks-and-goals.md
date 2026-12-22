@@ -126,17 +126,27 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it back to **No goal**. Run **Show reading data for this book**. Under **Sessions by day**, note how many chapters today shows, or 0 if it shows none. Set **Finished chapters** to one more than that, and **a day**. In the steps below, N is that goal. A goal already met when you set it shows no Notice that day.
 
-- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Turn each page once it has been on screen long enough, until you turn past the chapter's last lines. **A LETTER ARRIVES** may start on the same page. A page is one screen of text. It needs 10 seconds on a phone, 20 seconds in a narrow window and 40 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today. It shows when you leave the page with the last lines, and not on a page before.
+- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Turn each page once it has been on screen long enough, until you turn past the chapter's last lines. **A LETTER ARRIVES** may start on the same page. A page is one screen of text. It needs 5 seconds on a phone, 10 seconds in a narrow window and 20 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today. It shows when you leave the page with the last lines, and not on a page before.
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**. For a goal of 1 it reads **1 of 1 chapter**.
 
 - [ ] `once` Run **Show reading data for this book**. Under **Reading sessions**, **This book** shows **Chapters read**, one higher than before. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **1 chapter read**.
 
-- [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 40 seconds and turn the page. **Chapters read** has not changed.
+- [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** has not changed.
+
+- [ ] `once` Now go to the start of **THE BELL TOWER** from the Navigator and read it, up to its last page. **Chapters read** is one higher before you turn past the end, or as you do, since you reached its end in the step above.
+
+- [ ] `each` Go to a chapter that has not counted this week. Run **Mark chapter as read**. The Notice **Marked as read:** shows with the chapter's name. **Chapters today** is one higher. In the reading data, today under **Sessions by day** has an entry **Chapter marked as read**, with no time.
+
+- [ ] `each` In the same chapter, run **Mark chapter as read** again. The Notice **No longer marked as read:** shows with the chapter's name. **Chapters today** is back to what it was, and the entry is gone.
+
+- [ ] `once` Go to a chapter that counted by itself today. Run **Mark chapter as read**. The Notice **Already counted as read in the last 7 days:** shows, and **Chapters today** does not change.
+
+- [ ] `mobile` Note **Words read** in the reading data. Open the book at a page not read today, read it for 20 seconds and go to the home screen without turning the page. Close Obsidian from the app switcher. Open it again. **Words read** is higher.
 
 - [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read past the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher. In the reading history view, **Chapters today** is past the goal, so it reads as the total alone with the goal after it, such as **3 chapters ✓ goal of 2 met**.
 
-- [ ] `each` Still in **Scrolled mode**, go to **THE HARBOR WALL**. Scroll through it without stopping, in less than 20 seconds. **Chapters read** has not changed. Set the display style back to **Paged mode**.
+- [ ] `each` Still in **Scrolled mode**, go to **THE HARBOR WALL**. Scroll through it without stopping, in less than 10 seconds. **Chapters read** has not changed. Set the display style back to **Paged mode**.
 
 - [ ] `once` Set **Finished chapters** to **No goal**.
 
@@ -292,7 +302,7 @@ These steps use two devices with the synced vault open, the Mac and Android, unl
 
 - [ ] `once` On the Mac, mark tomorrow as a rest day with **Mark rest days**. Once the vault has synced, the dialog on Android lists it. Unmark it on Android. Once synced, the Mac's dialog no longer lists it.
 
-- [ ] `once` On the Mac, read the first half of **MENDING THE NETS**, 40 seconds a page, and close the book. Once the vault has synced, open the book on Android and read the rest of the chapter. The reading data on Android shows **Chapters read** one higher.
+- [ ] `once` On the Mac, read the first half of **MENDING THE NETS**, 20 seconds a page, and close the book. Once the vault has synced, open the book on Android and read the rest of the chapter. The reading data on Android shows **Chapters read** one higher.
 
 - [ ] `once` On Android, with the reading history view open, turn off **Use this vault on more than one device**. Within a second, the view shows only Android's reading. Turn it back on. The Mac's reading is back.
 

@@ -94,10 +94,10 @@ describe('the clock', () => {
 });
 
 describe('when a page counts', () => {
-  it('needs at least 2 seconds, and longer for more words, at 1,000 words a minute', () => {
+  it('needs at least 2 seconds, and longer for more words, at 2,000 words a minute', () => {
     expect(pageReadMs(0)).toBe(2 * SEC);
-    expect(pageReadMs(10)).toBe(2 * SEC);
-    expect(pageReadMs(300)).toBe(18 * SEC);
+    expect(pageReadMs(60)).toBe(2 * SEC);
+    expect(pageReadMs(300)).toBe(9 * SEC);
   });
 });
 
@@ -174,12 +174,72 @@ describe('the recorder', () => {
 
   it('counts only the time a page was in view toward reading it', () => {
     const r = reading();
-    r.pageShown(at(9), page(5), 300); // needs 18 seconds
-    r.setActive(at(9, 0, 5), false, false);
+    r.pageShown(at(9), page(5), 300); // needs 9 seconds
+    r.setActive(at(9, 0, 4), false, false);
     r.setActive(at(9, 10), true, false);
-    r.pageShown(at(9, 10, 5), page(6), 300); // only 10 seconds in view
+    r.pageShown(at(9, 10, 4), page(6), 300); // only 8 seconds in view
     r.stop(at(9, 10, 6), false);
     expect(r.takeWrites()[0]?.session.locs ?? []).not.toContain(5);
+  });
+
+  it('counts a page put away with the pane, once, and is due a write for it', () => {
+    const r = reading();
+    r.pageShown(at(9), page(5), 300);
+    r.setActive(at(9, 0, 10), false, false);
+    expect(r.due()).toBe(true);
+    expect(r.takeWrites()[0]?.session.locs).toEqual([5]);
+    expect(r.due()).toBe(false);
+    // Seen again and turned: nothing new.
+    r.setActive(at(9, 1), true, false);
+    r.pageShown(at(9, 1, 1), page(6), 300);
+    r.stop(at(9, 1, 2), false);
+    const last = r.takeWrites().at(-1)?.session;
+    expect(last?.locs).toEqual([5]);
+    expect(last?.words).toBe(150);
+  });
+
+  it('does not count a page put away too soon, and keeps its time for when it is seen again', () => {
+    const r = reading();
+    r.pageShown(at(9), page(5), 300);
+    r.setActive(at(9, 0, 5), false, false);
+    expect(r.due()).toBe(false);
+    r.setActive(at(9, 1), true, false);
+    r.pageShown(at(9, 1, 5), page(6), 300);
+    expect(r.takeWrites()[0]?.session.locs).toEqual([5]);
+  });
+
+  it('counts a page shown before its locations were known, with the time it had already', () => {
+    const r = reading();
+    r.pageShown(at(9), [], 0);
+    r.pageKnown(page(5), 300);
+    r.pageShown(at(9, 0, 10), page(6), 300);
+    r.stop(at(9, 0, 11), false);
+    expect(r.takeWrites()[0]?.session.locs).toEqual([5]);
+  });
+
+  it('tells the time a page itself was on screen apart from the time carried to it', () => {
+    const r = reading();
+    const left: { seenMs: number; shownMs: number; putAway: boolean }[] = [];
+    r.onLeft = ({ seenMs, shownMs, putAway }) => left.push({ seenMs, shownMs, putAway });
+    r.pageShown(at(9), page(5), 300);
+    r.pageShown(at(9, 0, 10), page(5), 300, 300); // a scroll with every word still in view
+    r.setActive(at(9, 0, 11), false, false);
+    expect(left).toEqual([
+      { seenMs: 10 * SEC, shownMs: 10 * SEC, putAway: false },
+      { seenMs: 10 * SEC, shownMs: SEC, putAway: true },
+    ]);
+  });
+
+  it('keeps a chapter end in its session, and reads it and a mark back from a file', () => {
+    const r = reading();
+    r.endReached(at(9), 'ch1.xhtml');
+    expect(r.due()).toBe(true);
+    const session = r.takeWrites()[0]?.session;
+    expect(session?.ends).toEqual(['ch1.xhtml']);
+    const file = { version: 1, deviceId: 'a', days: { '2026-12-13': { sessions: [{ ...session, marked: true }] } } };
+    const back = parseHistoryFile(file)?.days['2026-12-13']?.sessions[0];
+    expect(back?.ends).toEqual(['ch1.xhtml']);
+    expect(back?.marked).toBe(true);
   });
 
   describe('scrolled a little at a time', () => {
@@ -208,12 +268,12 @@ describe('the recorder', () => {
     });
 
     it('counts nothing scrolled past faster than reading', () => {
-      for (const step of [5, 15, 50, 150]) expect(scrolled(400, step, 1500)).toEqual([]);
+      for (const step of [5, 15, 50, 150]) expect(scrolled(400, step, 3000)).toEqual([]);
     });
 
     it('does not let a long pause pay for text skimmed after it', () => {
       // The view paused on shows locations 1 and 2. The rest was never read.
-      expect(scrolled(400, 15, 1500, 120)).toEqual([1, 2]);
+      expect(scrolled(400, 15, 3000, 120)).toEqual([1, 2]);
     });
   });
 

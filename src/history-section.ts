@@ -290,7 +290,8 @@ function renderDay(
     chapters += session.chapters.length;
     idle = Math.max(idle, longListen(session));
   }
-  const parts = [timeOf(read + listen)];
+  // A day with only a chapter marked as read has no time to show.
+  const parts = own.every((s) => s.session.marked) ? [] : [timeOf(read + listen)];
   if (chapters) parts.push(chapterCount(chapters));
   if (listen > 0) parts.push(t('history_section.listening_note', { time: timeOf(listen) }));
   main.createSpan({ cls: 'orbis-history-book-meta', text: parts.join(' · ') });
@@ -317,7 +318,8 @@ function renderSession(list: HTMLElement, host: HistorySectionHost, listed: List
   const main = item.createDiv({ cls: 'orbis-history-session-main' });
   const time = new Date(session.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   main.createSpan({ cls: 'orbis-history-book-title', text: time });
-  const parts = [timeOf(session.readSec + session.listenSec), file.deviceName || file.deviceId];
+  const length = session.marked ? t('history_section.marked_read') : timeOf(session.readSec + session.listenSec);
+  const parts = [length, file.deviceName || file.deviceId];
   if (session.locs.length) {
     const first = session.locs[0];
     const last = session.locs[session.locs.length - 1];
@@ -327,7 +329,7 @@ function renderSession(list: HTMLElement, host: HistorySectionHost, listed: List
         : t('history_section.loc_range', { from: String(first), to: String(last) })
     );
   }
-  if (session.chapters.length) parts.push(chapterCount(session.chapters.length));
+  if (session.chapters.length && !session.marked) parts.push(chapterCount(session.chapters.length));
   main.createSpan({ cls: 'orbis-history-book-meta', text: parts.join(' · ') });
   const idle = longListen(session);
   if (idle)

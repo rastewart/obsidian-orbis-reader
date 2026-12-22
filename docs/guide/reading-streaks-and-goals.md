@@ -62,7 +62,7 @@ Your history always shows reading and listening s. **Count listening time** sets
 
 - **With it off**, only reading counts toward the reading time goals, the **Today** mode and a day read. So a day on which you only listened does not keep a streak going.
 - **With it on**, reading and listening count together.
-- **Chapters count either way.** A chapter that you listen to counts by the same rules as one you read, whatever the setting.
+- **Chapters count either way**, whatever the setting. A chapter that you listen to counts by the same rules as one you read, so its pages must be on screen. With the screen locked or another tab in front, the listening time counts but the pages do not. To count the chapter, use [Mark a chapter as read](#mark-a-chapter-as-read).
 - **Books count when you mark them as finished**, however you read them.
 - **The view's statistics count both**, whatever the setting. These are the last 30 days, your best day, week and month, the milestones and the year's totals. The longest streaks follow the setting, as the streaks do.
 
@@ -70,18 +70,35 @@ A change applies from today, so the days before it count as they did.
 
 ### Pages read
 
-A page is one screen of text. It counts as read only if it was on screen long enough to read its words. That is about 6 seconds for each 100 words. In **Scrolled mode**, text counts however far you scroll each time, unless you scroll faster than that. Each location in a book counts at most once a day.
+A page is one screen of text. It counts as read only if it was on screen long enough to read its words. That is about 3 seconds for each 100 words, and at least 2 seconds. In **Scrolled mode**, text counts however far you scroll each time, unless you scroll faster than that. Each location in a book counts at most once a day.
+
+A page counts when you leave it. It also counts when you switch to another tab or app, so the last page is kept if your device then closes Obsidian.
 
 So when you follow a link or use **Go to**, the pages that you skipped do not count. When you go back, the page you came from does not count again. Pages that you turn past quickly do not count either.
 
 ### Chapters read
 
-A chapter counts as read on the day that you read its last page, if you read at least 80% of it in the last 7 days. It counts when you leave the page that its text ends on. The reading can be on any device.
+A chapter counts as read once you have read at least 80% of it and reached its end, both in the last 30 days. You can do these in either order and on any device. Reaching the end takes 2 seconds on the page that the chapter's text ends on. The chapter counts when you leave the page that completes it.
 
 - **A chapter is an entry in the book's contents with no entries under it.** A part that contains chapters is not a chapter. Nor is an entry with fewer than 500 words, such as a dedication.
-- **A chapter that you read over two days counts on the second day.** Going straight to a chapter's last page counts nothing.
+- **A chapter that you read over two days counts on the second day.** Going straight to a chapter's last page does not count the chapter.
+- **Reading on another device counts once it has synced** and you open the book again.
 - **A chapter that counted does not count again for 7 days.** After that, reading it again counts it again.
 - **A book with no contents has no chapters.** Its time still counts.
+
+### Mark a chapter as read
+
+Some chapters that you read do not count, such as a short one, one whose notes you skipped or one that you read in print. To count a chapter yourself:
+
+1. Go to a page in the chapter.
+2. Run **Mark chapter as read** from the command palette. A notice names the chapter.
+
+To take the mark off, run the command again in the same chapter within 7 days.
+
+- **The chapter counts today**, toward your goals and **Chapters read**. It adds no reading time and no words.
+- **A chapter that already counted in the last 7 days is not marked.** The notice says so.
+- **In a book whose contents list sections**, the command marks the section that you are in.
+- **The mark shows in the book's reading data**, under **Sessions by day**, as **Chapter marked as read**. You can also remove it there. See [Remove a session](#remove-a-session).
 
 ### Days
 
@@ -549,7 +566,7 @@ The finish-by date, the end point, the dates finished and the removed sessions a
 
 - **It is not exact.** It counts time with the book in front of you and recent input. A pause of a minute counts. A long page read without input for longer than **Pause when idle** counts only up to that time.
 - **It does not count reading from before you turned it on.**
-- **It does not count reading in print or in another app.**
+- **It does not count reading in print or in another app.** You can [mark a chapter as read](#mark-a-chapter-as-read) or mark the book as finished.
 - **It has no goals for pages or words.** Page numbers exist only in some books, and readers do not think in words.
 - **It finds chapters from the book's contents.** In a book whose contents list sections, such as 1.1 and 1.2, each section counts as a chapter.
 

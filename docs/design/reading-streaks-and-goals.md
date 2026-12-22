@@ -259,12 +259,23 @@ A screen page shows a run of locations, from the one at its top to the one at it
 page, its locations count as read if the page was on screen for at least:
 
 ```text
-max(2 s, words on the page × 60 / 1000)
+max(2 s, words on the page × 60 / 2000)
 ```
 
-That is the same 1,000-words-a-minute ceiling pace sampling uses (`computeWpmSample` in `src/reader/stats-math.ts`).
-Faster than that is skimming or looking for a place. The 2 seconds stops a page with only a heading on it from
-counting the moment it appears.
+The limit is 2,000 words a minute. It only has to tell reading from flicking through pages, which takes a second or
+two a page. The 2 seconds stops a page with only a heading on it from counting the moment it appears.
+
+- **Until 2026-12-21 it was 1,000**, the ceiling pace sampling uses (`computeWpmSample` in
+  `src/reader/stats-math.ts`). A page is all or nothing, so a fast reader who left a 9-second page after 8 seconds
+  lost all of it, with nothing to say so. Pace sampling keeps its own ceiling, since skimming would raise the
+  reading speed.
+- **It's not a setting.** A reader can't tell a page was missed, so they wouldn't know to change it. If testing still
+  finds pages missed, the setting to add is the fastest reading speed to count, shared by every device.
+- **A page put away counts then**, when the app goes into the background or another pane comes in front, if it was
+  seen for long enough. It's written at once, since a phone may close the app without another word. It stays the page
+  on screen, so its time goes on when it's seen again. Nothing is counted twice.
+- **The page on screen when the location index comes up** is given its locations and keeps its time. Pages turned
+  before that, as a new book is indexed, don't count.
 
 **Each location counts at most once a day per book.** So:
 
@@ -275,11 +286,13 @@ counting the moment it appears.
 - **The contents, Go to location, a mark, search and the slider** are the same as a link.
 - **In Scrolled mode** the page is whatever is in view, and each pause in scrolling shows a new one. The time spent
   on the words still in view comes along to it, up to what the view before needed (`pageShown` in
-  `src/history-recorder.ts`). So steady scrolling counts under the same 1,000 words a minute however short each
+  `src/history-recorder.ts`). So steady scrolling counts under the same 2,000 words a minute however short each
   scroll is, and a long pause doesn't pay for text skimmed after it. Until 2026-12-21 each scroll started the time
   again, and a book scrolled a few lines at a time counted nothing. Foliate reports no end for a scrolled view, so
   `src/reader/scrolled-end.ts` works it out.
-- **Listening with page-follow** moves the pages at speaking pace, so they count.
+- **Listening with page-follow** moves the pages at speaking pace, so they count while the book is in view. With the
+  screen locked or another pane in front they don't, though the listening time does. Counting pages as they're spoken
+  is the next change.
 
 A location partly on screen counts with the page where it starts. The next page does not count it again, because of
 the once-a-day rule. The words on a page come from the location index (`locWordCounts` in
@@ -295,9 +308,17 @@ For the chapters-a-day goal.
 
 - **A chapter is a contents entry with no entries under it**, of at least 500 words. A part that holds chapters is
   not one, and nor are a copyright page or a dedication.
-- **A chapter counts on the day the page its text ends on is read**, if at least 80% of its words were counted in
-  the last 7 days. That's across every device's history for the book, which is read when the book opens. So reading
-  a chapter over two days counts it on the second, and jumping to its last page counts nothing.
+- **A chapter counts once at least 80% of its words were counted and its end was reached**, both in the last 30 days,
+  in either order and on any device. So reading a chapter over two days counts it on the second, reading its end first
+  counts it once the rest is read, and jumping to its last page counts nothing.
+  - **Until 2026-12-21 it was checked only as the last page was left, over 7 days.** A chapter whose end was read
+    first, or on a device that hadn't synced, never counted, nor did a long one read over more than a week.
+  - **The end is reached after 2 seconds with it on screen**, whatever the words on the page. The 80% says the chapter
+    was read, and one last page turned quickly shouldn't lose it. In Scrolled mode the time runs from when the end
+    comes into view, or it would be reached the moment its line showed.
+  - **An end reached is kept in the session**, in `ends`, so the rest can be read another day or on another device.
+  - **It's checked at each page left, and when the book opens**, which is when reading synced from another device is
+    seen. Nothing is checked until every device's history is read, or a chapter could count twice.
 - **The end is found by characters, not locations** (`src/reader/text-end.ts`), since 2026-12-21. A location is
   about 250 words, so the last one can start a page or two before the text ends, and the closing lines can be in the
   next chapter's first location. The goal's notice then showed with a page still to read.
@@ -305,16 +326,28 @@ For the chapters-a-day goal.
     when the next chapter fills the rest of the page.
   - **Text the book hides isn't waited for**, such as pop-up notes after a chapter. The section's last page holds
     its end, and so does a page less than a location short of the end when the next page is past it.
-  - **The finish-by end point and the end of the book** follow the same rule. Where the book's characters aren't
+  - **The finish-by end point and the end of the book** are found the same way, but the text up to them needs its
+    reading time, not 2 seconds. No 80% stands behind them, so a jump to the last page would reach them. They also
+    wait for the page to be left, not put away, since their notice would go unseen. Where the book's characters aren't
     known, the last location is what's left to go by.
-- **A chapter counted doesn't count again for 7 days.** Reading it again after that counts it again.
+- **A chapter counted doesn't count again for 7 days.** After that it counts again only from what was read since it
+  counted, some of it once the 7 days were over. Otherwise the 30 days would count last week's chapter again the next
+  time the book opened.
+- **Mark chapter as read**, a command, counts the contents entry the page is in, today, whatever was read of it. It's
+  for what no rule can see, such as a chapter under 500 words, notes skipped at the end or a chapter read in print.
+  - **A mark is an entry of its own in the history file**, with `marked`, the chapter and no time or words. So taking
+    it off is removing that entry, through `historyRemoved`, which works on every device and from the reading data too.
+  - **Running it again takes the mark off**, within the 7 days. One that counted by itself in them is left, and the
+    notice says so, since that count is part of a session with time in it.
+  - **A chapter marked and then read doesn't count twice.** With the mark taken off, it counts by itself if it was
+    read.
 - **A book with no contents has no chapters**, so it adds nothing to the goal. Its time still counts.
 - **A chapter runs from the location its entry starts in to the one before the next entry starts**, or to the end
   of the book, by `chapterStartLoc`, as the finish-by end point does. The next entry is the next in reading order
   that starts at or after this one, so an entry pointing back, such as the contents listed again at the end, ends
   nothing. An entry that can't be placed is passed over.
-- **Every device's history of the book is read when it opens**, for the locations counted in the last 7 days and the
-  chapters counted in them. Sessions the reader removed are left out, so a removed session's chapters can count
+- **Every device's history of the book is read when it opens**, for the locations counted in the last 30 days and
+  the chapters and ends in them. Sessions the reader removed are left out, so a removed session's chapters can count
   again. What other devices read while the book is open isn't seen until it opens again.
 - **A chapter counted goes in the session at that moment**, by its `href`, and the session is written at once, so
   the goal's notice needn't wait for the next minute's write. A session can hold a chapter and nothing else.
@@ -380,6 +413,8 @@ so a sync never has two devices writing one file. That's the same rule as the lo
 | `words` | Words in the locations the session counted |
 | `locs` | The locations the session counted, sorted. A location is in one session a day at most |
 | `chapters` | The chapters the session finished, by their contents entry's `href` |
+| `ends` | The chapters whose end was reached in the session, whether or not they counted. Left out when there are none |
+| `marked` | `true` on an entry made by **Mark chapter as read**, which has one chapter and no time. Left out otherwise |
 
 - **A day's totals are the sums of its sessions**, and its locations are theirs together. Nothing is stored twice,
   so removing a session can't leave a total wrong.

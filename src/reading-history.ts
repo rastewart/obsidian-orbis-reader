@@ -18,10 +18,13 @@ export const SESSION_GAP_MS = 5 * 60_000;
 const LISTEN_GAP_MAX_MS = 5 * 60_000;
 /** Counted time between writes of the history file. */
 export const WRITE_EVERY_MS = 60_000;
-/** The shortest time a page must stay on screen for its locations to count. */
-const PAGE_MIN_MS = 2_000;
-/** The fastest reading that still counts as reading, as pace sampling uses (`computeWpmSample`). */
-const PAGE_MAX_WPM = 1_000;
+/** The shortest time a page must stay on screen for its locations to count, and a chapter's end to be reached. */
+export const PAGE_MIN_MS = 2_000;
+/**
+ * The fastest reading that still counts as reading. It only has to tell reading from flicking through pages, so it is
+ * twice what pace sampling allows (`computeWpmSample`), which has to leave skimming out of the reading speed.
+ */
+const PAGE_MAX_WPM = 2_000;
 
 /** The idle cut-off, in seconds: its range, its step and its default. A setting on each device. */
 const CUTOFF_MIN_SEC = 30;
@@ -121,6 +124,10 @@ export interface HistorySession {
   words: number;
   locs: number[];
   chapters: string[];
+  /** The chapters whose end was reached, whether or not enough of them was read for them to count. */
+  ends?: string[];
+  /** A chapter the reader marked as read: the entry has that chapter, and no time or words. */
+  marked?: true;
 }
 
 interface HistoryDay {
@@ -138,11 +145,14 @@ export interface HistoryFile {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const num = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A session as read from a file, or null when it has no start to be known by. Missing numbers read as 0. */
 function parseSession(raw: unknown): HistorySession | null {
   if (!isObject(raw) || typeof raw.start !== 'number') return null;
+  const ends = strings(raw.ends);
   return {
     start: raw.start,
     end: num(raw.end) || raw.start,
@@ -152,7 +162,9 @@ function parseSession(raw: unknown): HistorySession | null {
     listenSec: num(raw.listenSec),
     words: num(raw.words),
     locs: Array.isArray(raw.locs) ? raw.locs.filter((l): l is number => typeof l === 'number') : [],
-    chapters: Array.isArray(raw.chapters) ? raw.chapters.filter((c): c is string => typeof c === 'string') : [],
+    chapters: strings(raw.chapters),
+    ...(ends.length ? { ends } : {}),
+    ...(raw.marked === true ? { marked: true as const } : {}),
   };
 }
 
