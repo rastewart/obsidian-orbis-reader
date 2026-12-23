@@ -95,11 +95,12 @@ built in the browser by the scripts that now go missing.
 
 **`vitepress` is pinned exactly (`1.6.4`).** It is a development dependency: nothing from it ships in `main.js`.
 
-**VitePress 1.6.4 asks for Vite 5, and the override gives it Vite 6** (`vite@5: ^6.4.4` in `pnpm-workspace.yaml`).
-Vite 5 carries eight advisories, one rated high, all in its development server and most in its open-in-editor helper
-on Windows. It also brings esbuild 0.21 (GHSA-67mh-4wv8-2f99). Their fixes are in Vite 6.4.4 and later. The site
-builds the same 28 pages on Vite 6, and `docs:dev` serves them; the audit lists none of the nine. The override can go
-when a stable VitePress asks for a fixed Vite itself.
+**VitePress 1.6.4 asks for Vite 5, and the override gives it Vite 6** (`vite@5: ^6.4.6` in `pnpm-workspace.yaml`).
+Vite 5 carries nine advisories, one rated critical and one high, all in its development server and most in its
+open-in-editor helper on Windows. The critical one (GHSA-p4f5-76q4-ffq7) needs the server opened to the network with
+`--host`, which nothing here does. It also brings esbuild 0.21 (GHSA-67mh-4wv8-2f99). Their fixes are in Vite 6.4.6
+and later. The site builds the same 28 pages on Vite 6, and `docs:dev` serves them; the audit lists none of the ten.
+The override can go when a stable VitePress asks for a fixed Vite itself.
 
 ---
 
