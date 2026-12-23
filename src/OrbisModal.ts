@@ -93,13 +93,16 @@ export function whenDialogsClose(fn: () => void): void {
  * went wrong the other way: with Settings open in its own window and the book's window focused, every prompt waited
  * out its two minutes and was dropped — though it would have opened beside Settings, not over it.
  *
+ * On a phone, Obsidian 1.16 does the same with its native interface, and marks that body `is-native-sheet`.
+ *
  * If a name drifts, the failure is a prompt appearing over a dialog once, which is mild. The alternative —
  * a prompt that never appears — would be invisible, and was, for the length of one test run.
  *
  * @param overSettings don't count Obsidian's Settings: its window, or on mobile its `.mod-settings` modal.
  */
 export function dialogIsOpen(overSettings = false): boolean {
-  if (!overSettings && activeDocument.body.hasClass('is-popout-modal')) return true;
+  const { body } = activeDocument;
+  if (!overSettings && (body.hasClass('is-popout-modal') || body.hasClass('is-native-sheet'))) return true;
   return [...activeDocument.querySelectorAll('.orbis-popup-close-btn, .modal-container')].some(
     (el) => !(overSettings && el.querySelector(':scope > .modal.mod-settings'))
   );

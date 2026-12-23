@@ -13,6 +13,7 @@ import { isInk, type MarkAppearance } from './annotation-presets';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { insertIndexAt, isDragIntent } from './list-drag';
+import { coverNativeChrome } from './native-chrome';
 
 /**
  * Parse one SVG icon for `doc` without using `innerHTML` (satisfies `@microsoft/sdl/no-inner-html`), imported into
@@ -771,6 +772,7 @@ export function createOrbisPopup(
   const backdrop = showBackdrop ? activeDocument.body.createDiv({ cls: 'modal-bg' }) : null;
   if (backdrop) {
     Object.assign(backdrop.style, { zIndex: '99998' });
+    coverNativeChrome(backdrop);
   }
 
   /**
@@ -784,6 +786,7 @@ export function createOrbisPopup(
   const opener = focusedAtOpen?.instanceOf(HTMLElement) ? focusedAtOpen : null;
   const openerKey = opener?.dataset.orbisFocus ?? null;
   const popupEl = activeDocument.body.createDiv({ cls: 'orbis-popup' });
+  coverNativeChrome(popupEl);
   /**
    * A class on the root, though everything here is styled inline: two things need to ask "is this inside one of our
    * dialogs" — the focus trap below, and the reader's own keys, which must not turn pages behind an open note editor.

@@ -107,6 +107,65 @@ describe('focus mode on a phone or tablet', () => {
   });
 });
 
+/** Obsidian 1.16's own bars on a phone are drawn over the page and follow a class on `body`, not the page's elements. */
+describe('focus mode and the native bars', () => {
+  const { body } = document;
+  const barsHidden = () => body.classList.contains('is-hidden-nav');
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  let focus: FocusMode;
+
+  beforeEach(() => {
+    platform.isMobile = true;
+    body.className = 'has-native-chrome';
+    focus = setup().focus;
+  });
+  afterEach(() => {
+    if (focus.isActive) focus.toggle();
+    platform.isMobile = false;
+    body.className = '';
+  });
+
+  it('hides them, again when Obsidian shows them, and shows them on exit', async () => {
+    focus.toggle();
+    expect(barsHidden()).toBe(true);
+    body.classList.remove('is-hidden-nav');
+    await settle();
+    expect(barsHidden()).toBe(true);
+    focus.toggle();
+    await settle();
+    expect(barsHidden()).toBe(false);
+  });
+
+  it('leaves them to an open sidebar, and hides them once it closes', async () => {
+    const workspace = body.createDiv({ cls: 'workspace' });
+    focus.toggle();
+    workspace.className = 'workspace is-primary-sidedock-open';
+    body.classList.remove('is-hidden-nav');
+    await settle();
+    expect(barsHidden()).toBe(false);
+    workspace.className = 'workspace';
+    slideClosed(workspace);
+    await settle();
+    expect(barsHidden()).toBe(true);
+  });
+
+  it('touches nothing on an Obsidian with no native bars', async () => {
+    body.className = '';
+    focus.toggle();
+    await settle();
+    expect(body.className).toBe('');
+    // A class of Obsidian's own from scrolling a note is left as it was.
+    body.classList.add('is-hidden-nav');
+    focus.toggle();
+    expect(barsHidden()).toBe(true);
+  });
+});
+
+/** The sidebar's slide ends with a style written on the workspace, which is what focus mode sees. */
+function slideClosed(el: HTMLElement): void {
+  el.style.setProperty('transform', 'translateX(0px)');
+}
+
 /**
  * What focus mode puts back on the elements above the book when it exits. It overrides a `transform` there, which
  * would trap the full-screen book; it used to restore each one's whole `style` as it was on entry.

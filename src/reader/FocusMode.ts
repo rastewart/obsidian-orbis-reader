@@ -1,5 +1,6 @@
 import { Platform } from 'obsidian';
 import { t } from '../i18n';
+import { hideNativeBars, showNativeBars } from '../native-chrome';
 import type { DebugCategory } from '../settings';
 import { hintTooltip } from '../tooltip-gap';
 import { onActivate, setSvgIcon } from '../ui-utils';
@@ -108,6 +109,8 @@ export class FocusMode {
   /** Which ancestors had a containing-block property switched off, for the debug line. */
   private neutralised: string[] = [];
   private observer: MutationObserver | null = null;
+  /** Watches for Obsidian showing its native bars again. Null where there are none — see `native-chrome.ts`. */
+  private nativeBars: MutationObserver | null = null;
   /** Each property `enter` overrode on an ancestor: what it set, and what was inline there before. */
   private ancestorStyles: { el: HTMLElement; prop: string; neutral: string; was: string; wasPriority: string }[] = [];
   private viewHeader: HTMLElement | null = null;
@@ -237,6 +240,7 @@ export class FocusMode {
       if (viewHeader && viewHeader.style.getPropertyValue('display') !== 'none') {
         this.setImportant(viewHeader, 'display', 'none');
       }
+      if (this.nativeBars) hideNativeBars(activeDocument);
     };
     /**
      * Watched because a phone puts its chrome back. A desktop hides none, so there is nothing to watch — and a
@@ -251,6 +255,12 @@ export class FocusMode {
         attributes: true,
         attributeFilter: ['style'],
       });
+    }
+
+    // The native bars follow a class on `body`, which Obsidian takes off again, as when a sidebar closes.
+    if (takesScreen && hideNativeBars(activeDocument)) {
+      this.nativeBars = new MutationObserver(() => hideNativeBars(activeDocument));
+      this.nativeBars.observe(activeDocument.body, { attributes: true, attributeFilter: ['class'] });
     }
 
     // Hide the Orbis toolbar. The host fills the safe reading area by `.orbis-focus-mode .orbis-host` in styles.css;
@@ -469,6 +479,11 @@ export class FocusMode {
     this.kbdCleanup = null;
     this.observer?.disconnect();
     this.observer = null;
+    if (this.nativeBars) {
+      this.nativeBars.disconnect();
+      this.nativeBars = null;
+      showNativeBars(activeDocument);
+    }
     this.host.onFocusModeChanged(false);
     /**
      * **Only what `enter` overrode, and only while it is still `enter`'s value.** This used to put back each

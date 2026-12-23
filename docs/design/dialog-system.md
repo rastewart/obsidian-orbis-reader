@@ -191,6 +191,16 @@ The two mobile branches in `OrbisModal.onOpen` win where they disagree, because 
 
 **Popups follow the same two numbers**, so there is one placement rule per device rather than one per family. A popup reads the inset off a probe element, because a custom property reads back as its own token (`"8vh"`) rather than a length, and converting it in JavaScript would be a second copy of the unit arithmetic that could drift from the stylesheet — `readSafeAreaInset` reads `env()` the same way. What a popup does NOT share is the bottom: it caps itself against the keyboard instead, which is a different question and its own. See [Mobile positioning](#mobile-positioning) and [Height locking](#height-locking-and-the-wkwebview-quirk).
 
+### Obsidian's native interface
+
+From 1.16, Obsidian on a phone draws the header's buttons and the navigation bar with the system's own controls. **Settings → Interface → Native interface** turns it off. They lie over the web page, so no `z-index` covers them. `src/native-chrome.ts` holds what Orbis does about it, and all of it does nothing on an older Obsidian, a computer or a tablet.
+
+- **Popups are marked `data-covers-native-chrome`**, and so is their backdrop. Obsidian hides its buttons for a `.modal-container` or a `.menu` in `body`, and for this mark. Before, the navigation bar covered the bottom of a popup that fills the screen. An `OrbisModal` is a `.modal-container`, so it needs no mark.
+- **Focus mode sets `is-hidden-nav` on `body`**, the class Obsidian uses when a note is scrolled. See [Focus mode](toolbar-and-panels.md).
+- **Settings is a sheet with a document of its own**, whose body is marked `is-native-sheet`. `dialogIsOpen` counts it, as it does the Settings window on a computer, so a prompt nobody asked for waits.
+
+None of the three names is public API. They were read from app.js 1.16.2. If one drifts, the buttons show over a popup or the book again.
+
 ---
 
 ## Height locking and the WkWebView quirk

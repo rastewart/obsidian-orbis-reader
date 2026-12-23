@@ -41,6 +41,8 @@ Every step carries one tag.
 
 - [ ] `each` Open the book's **⋯** menu and choose **Generate notes…**. The dialog opens titled **Generate notes**, on **Notes style** showing your default style marked **(default)**. **Generate notes…** in the command palette opens the same dialog. Choose **Test notes** under **Notes style**: **Format** is **Single Obsidian note**. Every run below uses **Test notes**.
 
+- [ ] `phone` With Obsidian 1.16 or later, the open **Generate notes** dialog covers Obsidian's buttons at the top and the bottom of the screen. **Cancel** and **Save** can both be selected. Close the dialog. Obsidian's buttons come back.
+
 - [ ] `each` The **Save to** fold's header shows the path the note will take, folder and file name together, ending in `Parts and Chapters Notes.md`. Open it, and change the file name to **Parts: test?** — the header shows **Parts test** with the colon and question mark turned into spaces. Change the name back to **Parts and Chapters Notes**: the steps below rely on every run using that name, so a second run finds the first.
 
 - [ ] `each` Clear the file name. The field shows **Parts and Chapters Notes** in gray, the header still ends in `Parts and Chapters Notes.md`, and **Save** can still be selected. Open **Note content** and turn **Bookmarks** off and on again: the field is still empty, with the name in gray. Choose **Book folder** and clear the folder name: the field shows **Parts and Chapters Notes** in gray, and the header ends in `Parts and Chapters Notes/`. Choose **Single Obsidian note** again: the field shows **Parts and Chapters Notes**.

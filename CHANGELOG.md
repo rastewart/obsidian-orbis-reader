@@ -40,6 +40,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - On a phone or tablet in **Scrolled mode**, you can scroll while selecting text to select more than one screen. Before, the page stayed where the selection began. A selection still stays within one chapter, and in **Paged mode**, on one page.
 - On an iPhone in landscape, **Focus mode** keeps the page clear of both side edges. Before, in **Scrolled mode** a black strip covered the text on the left. In **Paged mode** the Dynamic Island could hide the **‹** arrow.
 - On a phone, you can scroll the Library and a book's reading data clear of Obsidian's navigation bar. Before, the bar covered the end of the page.
+- On a phone with Obsidian 1.16, Obsidian's new buttons no longer cover full-screen dialogs such as **Generate notes**, and its navigation bar is hidden in **Focus mode**.
 - After you edit an entry in the recall list's **Select entries**, keyboard focus returns to that entry. Before, it sometimes did not.
 
 ---

@@ -35,6 +35,8 @@ Every step carries one tag.
 
 - [ ] `phone` Obsidian's tabs, the header above the book, the mobile toolbars and the status bar along the top of the screen are all hidden. The book runs from the top of the screen to just above the gesture bar, with no black strip at the top.
 
+- [ ] `phone` With Obsidian 1.16 or later and **Settings → Interface → Native interface** on, enter Focus mode. Obsidian's bar at the bottom is hidden, and nothing covers the progress indicator. Open a sidebar and close it. The bar is hidden again. Select **×**. The bar comes back. Turn off **Native interface** and do the same.
+
 - [ ] `ipad` Obsidian's tabs, the header above the book, the mobile toolbars and the status bar along the top of the screen are hidden, and the book fills the screen. The **×** is the topmost thing on it.
 
 - [ ] `android` Android's navigation bar stays, and the page runs underneath it. The progress indicator sits fully above the navigation bar, not under it, whether Android uses gestures or the three buttons — check both if the phone lets you switch between them.

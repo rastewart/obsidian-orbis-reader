@@ -282,7 +282,7 @@ The **`FocusMode`** collaborator (`src/reader/FocusMode.ts`) manages a reading m
 
 2. **Obsidian leaf header** (mobile) — locates `.view-header` within the nearest `.workspace-leaf`, saves a reference, and hides it with `display: none !important`.
 
-3. **App chrome** (mobile) — `hideToolbars()` queries `.mobile-navbar, .mobile-toolbar, .app-toolbar, .mobile-action-bar, .workspace-tab-header-container` and hides each with `display: none !important`. A `MutationObserver` on `body` re-calls `hideToolbars()` whenever anything tries to restore those elements. The Android navbar's height is measured before it is hidden, since `env(safe-area-inset-bottom)` reports 0 there; it becomes `--orbis-focus-bottom-inset`.
+3. **App chrome** (mobile) — `hideToolbars()` queries `.mobile-navbar, .mobile-toolbar, .app-toolbar, .mobile-action-bar, .workspace-tab-header-container` and hides each with `display: none !important`. A `MutationObserver` on `body` re-calls `hideToolbars()` whenever anything tries to restore those elements. The Android navbar's height is measured before it is hidden, since `env(safe-area-inset-bottom)` reports 0 there; it becomes `--orbis-focus-bottom-inset`. From Obsidian 1.16 a phone's bars are native, and hiding `.mobile-navbar` doesn't hide them. They follow the class `is-hidden-nav` on `body`, so `enter()` adds it where `body` has `has-native-chrome`, and adds it again when Obsidian takes it off. It is left off while a sidebar is open, since the native bars hold the sidebar's buttons. See [Obsidian's native interface](dialog-system.md#obsidians-native-interface).
 
 4. **Orbis toolbar** — `toolbarEl.hide()` removes it from the flex layout.
 
