@@ -452,18 +452,18 @@ Marking a book as finished sets **Date read** only if the note has none. If you 
 
 ## In the book's reading data
 
-While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed. Further down are the **Chapters read** and **Reading sessions** sections. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
+While Reading streaks and goals is on, a book's reading data shows two rows at the top, below the reading speed. Under **Reading activity** are the **Chapters read** and **Reading sessions** sections. To open the reading data, run **Show reading data for this book**. See [The .orbis File](orbis-file.md).
 
 | Row | What it shows |
 |---|---|
 | **Finish by** | The date and where the goal stands, such as `Jan 31 · 18 min a day · On track`. **On track** or **Behind** compares the minutes a day that the goal needs with your average on this book since you set the date, over the last 7 days at most. Below them are the end point, when it is not the end of the book, the words left and that average. **Change** opens the dialog, where you can also clear the goal. With no date, it shows **Not set** and **Set a date** |
 | **Finished** | The dates that you marked the book as finished, each with **×** to remove it, or **Not yet**. **Mark as finished** marks the book or some of its chapters, today or on an earlier day. See [Finished books](#finished-books) |
 
-**Chapters read** is below **Reading activity**. It shows how many of the book's chapters you have read, such as `3 of 24`. Expand it to see each chapter's name and the date it last counted. To open the book at a chapter, select it. A chapter that you marked yourself has **×** to remove the mark.
+**Chapters read** shows how many of the book's chapters you have read, such as `3 of 24`. Expand it to see each chapter's name and the date it last counted. To open the book at a chapter, select it. A chapter that you marked yourself has **×** to remove the mark.
 
 The section counts each chapter once, however often you read it. The total leaves out entries with fewer than 500 words, such as a dedication, unless you marked them. If the book has not been indexed yet, only the number you have read shows.
 
-**Reading sessions** shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.
+**Reading sessions** is below **Chapters read**. It shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.
 
 | Part | What it shows |
 |---|---|

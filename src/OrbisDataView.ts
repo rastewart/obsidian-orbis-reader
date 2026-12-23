@@ -325,7 +325,7 @@ export class OrbisDataView extends FileView {
     );
     this.renderSection(container, t('annotations_tab.notes'), data.notes ?? [], 'note', bookFile);
     if (recallOn) this.renderRecall(container, recall, data.toc ?? [], bookFile);
-    if (places) await this.renderHistory({ ...places, container }, data, bookFile);
+    if (places) await this.renderHistory(places, data, bookFile);
     await this.renderBacklinks(container, bookFile);
   }
 
@@ -335,7 +335,7 @@ export class OrbisDataView extends FileView {
     file: TFile,
     bookFile: TFile | null,
     recallCount: number
-  ): Promise<Omit<HistoryPlaces, 'container'> | null> {
+  ): Promise<HistoryPlaces | null> {
     const header = container.createDiv({ cls: 'orbis-data-header' });
 
     // Top row: cover image (if available) + title/author block
@@ -389,47 +389,57 @@ export class OrbisDataView extends FileView {
           cls: 'orbis-data-summary-line',
         });
       }
-      if (locations.length > 0) {
-        const section = header.createDiv({ cls: 'orbis-data-devices' });
-        section.createEl('h3', { text: t('orbis_data_view.reading_activity'), cls: 'orbis-data-section-hdr' });
-        // Wrapped rather than boxed directly: `border-collapse: collapse` on the table swallows a border set on
-        // the table itself, so the ground goes around it. See `.orbis-list-box`.
-        const table = section.createDiv({ cls: 'orbis-list-box' }).createEl('table', { cls: 'orbis-data-table' });
-        const head = table.createEl('thead').createEl('tr');
-        head.createEl('th', { text: t('orbis_data_view.device') });
-        head.createEl('th', { text: t('orbis_data_view.last_opened') });
-        head.createEl('th', { text: t('orbis_data_view.last_location') });
-        const body = table.createEl('tbody');
-        const ownId = getOrCreateDeviceId(this.app);
-        for (const locItem of locations) {
-          const row = body.createEl('tr');
-          row.createEl('td', { text: shownDeviceName(locItem.deviceName, locItem.deviceId, ownId) });
-          row.createEl('td', { text: formatDate(locItem.lastOpened) });
-          const loc = locFromCfi(locItem.location, locsCache);
-          // The page from the cached page list, as the location comes from the cached locations: no book need be open.
-          const page = pageLabelAt(locsCache?.pages, locItem.location);
-          const pageTd = row.createEl('td');
-          if (locItem.location) {
-            const pageLink = pageTd.createEl('a', {
-              // The same words the Annotations tab's rows use (`positionLabel`), rather than a second copy built here.
-              text: positionLabel(loc, page) || t('orbis_data_view.unknown'),
-              cls: 'orbis-data-page-link',
-            });
-            // An anchor with no href is a div wearing a hat: focusable and Enter-operable only once we say so.
-            onActivate(pageLink, () => void this.doJumpTo(locItem.location, bookFile));
-            // Keyed by the device, which is what identifies this row across a rebuild — see `lastFocusKey`.
-            pageLink.dataset.orbisFocus = `device:${locItem.deviceId}`;
-          } else {
-            pageTd.textContent = '—';
-          }
-        }
-      }
+      // The heading is for the folds under it too, which a book never opened can have, with chapters marked as read.
+      const section = locations.length > 0 || status ? header.createDiv({ cls: 'orbis-data-devices' }) : null;
+      section?.createEl('h3', { text: t('orbis_data_view.reading_activity'), cls: 'orbis-data-section-hdr' });
+      if (section && locations.length > 0) this.renderDeviceTable(section, locations, locsCache, bookFile);
     }
 
-    // Chapters read goes with the reading activity, above the line that starts what's in the book. Filled in later too.
-    const chapters = status ? header.createDiv({ cls: 'orbis-data-chapters' }) : null;
+    // Chapters read and Reading sessions go with the reading activity, above the line that starts what's in the book.
+    // Filled in later too.
+    const activity = status ? header.createDiv({ cls: 'orbis-data-activity' }) : null;
     header.createEl('hr', { cls: 'orbis-data-divider' });
-    return status && chapters ? { status, chapters } : null;
+    return status && activity ? { status, activity } : null;
+  }
+
+  /** A row for each device that opened the book: when it last did, and where it was, which opens the book there. */
+  private renderDeviceTable(
+    section: HTMLElement,
+    locations: Awaited<ReturnType<typeof readAllDeviceLocations>>,
+    locsCache: Awaited<ReturnType<typeof readLocsCache>>,
+    bookFile: TFile
+  ): void {
+    // Wrapped rather than boxed directly: `border-collapse: collapse` on the table swallows a border set on
+    // the table itself, so the ground goes around it. See `.orbis-list-box`.
+    const table = section.createDiv({ cls: 'orbis-list-box' }).createEl('table', { cls: 'orbis-data-table' });
+    const head = table.createEl('thead').createEl('tr');
+    head.createEl('th', { text: t('orbis_data_view.device') });
+    head.createEl('th', { text: t('orbis_data_view.last_opened') });
+    head.createEl('th', { text: t('orbis_data_view.last_location') });
+    const body = table.createEl('tbody');
+    const ownId = getOrCreateDeviceId(this.app);
+    for (const locItem of locations) {
+      const row = body.createEl('tr');
+      row.createEl('td', { text: shownDeviceName(locItem.deviceName, locItem.deviceId, ownId) });
+      row.createEl('td', { text: formatDate(locItem.lastOpened) });
+      const loc = locFromCfi(locItem.location, locsCache);
+      // The page from the cached page list, as the location comes from the cached locations: no book need be open.
+      const page = pageLabelAt(locsCache?.pages, locItem.location);
+      const pageTd = row.createEl('td');
+      if (locItem.location) {
+        const pageLink = pageTd.createEl('a', {
+          // The same words the Annotations tab's rows use (`positionLabel`), rather than a second copy built here.
+          text: positionLabel(loc, page) || t('orbis_data_view.unknown'),
+          cls: 'orbis-data-page-link',
+        });
+        // An anchor with no href is a div wearing a hat: focusable and Enter-operable only once we say so.
+        onActivate(pageLink, () => void this.doJumpTo(locItem.location, bookFile));
+        // Keyed by the device, which is what identifies this row across a rebuild — see `lastFocusKey`.
+        pageLink.dataset.orbisFocus = `device:${locItem.deviceId}`;
+      } else {
+        pageTd.textContent = '—';
+      }
+    }
   }
 
   private findBookFile(orbisFile: TFile): TFile | null {
@@ -566,9 +576,8 @@ export class OrbisDataView extends FileView {
 
   /**
    * The book's reading history while Reading streaks and goals is on (`history-section.ts`): the Finish by and
-   * Finished rows into `status`, in the header, the Chapters read fold into `chapters`, under the reading activity,
-   * and the Reading sessions fold after the recall list, with the time on the book and its sessions. Words left are
-   * from the latest position on any device.
+   * Finished rows into `status`, in the header, and the Chapters read and Reading sessions folds into `activity`,
+   * under the reading activity. Words left are from the latest position on any device.
    */
   private async renderHistory(into: HistoryPlaces, data: OrbisData, bookFile: TFile | null): Promise<void> {
     // The places are there only while Reading streaks and goals is on, for a book that was found (`renderHeader`).

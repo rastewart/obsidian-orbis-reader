@@ -958,25 +958,29 @@ Reading is not a chore, and a goal missed is not a failure.
      release on 2026-12-21. The figure barely moves while you read, and it didn't say whether today's share was done.
      The `.orbis` view and the reading history view show it, with on track or behind. A device that had it shown
      goes back to Book % complete (`renameLegacyProgressModes` in `src/device-settings.ts`).
-2. **The book's `.orbis` view** (`src/OrbisDataView.ts`). Two rows in the header, below the reading speed, and a
-   **Reading sessions** section after the recall list. Changed 2026-12-20: the goal and the finished dates were in
-   the section, then named Reading history, a fold named for the record, where a reader looking for **Mark as
-   finished** wouldn't think to open it.
+2. **The book's `.orbis` view** (`src/OrbisDataView.ts`). Two rows in the header, below the reading speed, and the
+   **Chapters read** and **Reading sessions** sections under **Reading activity**. Changed 2026-12-20: the goal and
+   the finished dates were in the section, then named Reading history, a fold named for the record, where a reader
+   looking for **Mark as finished** wouldn't think to open it.
    - **Finish by**, in the header. The date and where it stands on one line, e.g. `Jan 31 · 18 min a day · On
      track`, and under it the end point when it isn't the end of the book, the words left and the recent
      average, e.g. `8 min today` or `12 min a day over the last 3 days`. **Change** opens the dialog, which has
      **Clear**. With no goal, **Not set** and **Set a date**.
    - **Finished**, in the header. The dates the book was finished, each with an × named for screen readers, and
      **Mark as finished**, which opens the dialog. With none, **Not yet**.
-   - **Chapters read**, a fold under **Reading activity**, above the line before **Contents**, e.g. `3 of 24`. It's
-     drawn like the contents, but it's part of what was read, not of what's in the book. It was a row in the header at
-     first, where the names had half the width and the count was apart from the others. It opens to each chapter's
-     name and the date it last counted, in the book's order. Selecting one opens the book there, as in the contents.
-     One marked by hand has an ×. One that counted by itself goes with its session. Each counts once here, however
-     often it was read, so **This book** no longer has a line that counts rereads. The total is the chapters the open
-     book would count, worked out from the location cache (`src/closed-chapters.ts`), and any other one marked. Added
-     2026-12-22, since the page said how many chapters were read, two folds down, and never which.
-   - The section starts with **Open reading history**, the way from one book's sessions to all your reading. It
+   - **Chapters read**, a fold under the **Reading activity** table, e.g. `3 of 24`. It's drawn like the contents, but
+     it's part of what was read, not of what's in the book. It was a row in the header at first, where the names had
+     half the width and the count was apart from the others. It opens to each chapter's name and the date it last
+     counted, in the book's order. Selecting one opens the book there, as in the contents. One marked by hand has an
+     ×. One that counted by itself goes with its session. Each counts once here, however often it was read, so **This
+     book** no longer has a line that counts rereads. The total is the chapters the open book would count, worked out
+     from the location cache (`src/closed-chapters.ts`), and any other one marked. Added 2026-12-22, since the page
+     said how many chapters were read, two folds down, and never which.
+   - **Reading sessions**, a fold under **Chapters read**, above the line before **Contents**. Both are a record of
+     what was read, as the device table is. What's in the book, and what was written in it, is below the line. It was
+     after the recall list until 2026-12-22. The heading shows whenever the switch is on. A book never opened has no
+     device table, but it can have chapters marked as read.
+   - Reading sessions starts with **Open reading history**, the way from one book's sessions to all your reading. It
      shows with no sessions too, since the view has every other book.
    - In the section, total time on the book, reading and listening apart, and words read.
    - A row per device, only when more than one device has read the book.

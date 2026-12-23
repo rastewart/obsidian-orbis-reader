@@ -796,6 +796,45 @@ function openFolds(names: string[]): number {
   return found.length;
 }
 
+/** The reading data's parts from the Reading activity heading on, in order: `heading`, `table`, `line` or a fold. */
+function dataOrder(): string[] {
+  const parts = '.orbis-data-section-hdr, .orbis-data-table, .orbis-data-divider, details.orbis-data-details';
+  return [...document.querySelectorAll<HTMLElement>(`.orbis-data-view :is(${parts})`)].map((el) => {
+    if (el.matches('details')) return el.dataset.orbisFold ?? '';
+    return el.matches('h3') ? 'heading' : el.matches('table') ? 'table' : 'line';
+  });
+}
+
+/**
+ * Empties a closed book's location files, as if no device had opened it, and opens its reading data. Returns what the
+ * files held, to put back.
+ */
+async function openDataNeverOpened(orbis: string): Promise<Array<[string, string]>> {
+  const { app } = window as unknown as {
+    app: {
+      vault: {
+        getAbstractFileByPath(p: string): unknown;
+        adapter: {
+          list(p: string): Promise<{ files: string[] }>;
+          read(p: string): Promise<string>;
+          write(p: string, text: string): Promise<void>;
+        };
+      };
+      workspace: { getLeaf(kind: 'tab'): { openFile(f: unknown): Promise<void> } };
+    };
+  };
+  const { adapter } = app.vault;
+  const listed = await adapter.list(orbis.slice(0, orbis.lastIndexOf('/')));
+  const paths = listed.files.filter((f) => f.startsWith(`${orbis.slice(0, -'.orbis'.length)}.location.`));
+  const was: Array<[string, string]> = [];
+  for (const path of paths) {
+    was.push([path, await adapter.read(path)]);
+    await adapter.write(path, '{}');
+  }
+  await app.workspace.getLeaf('tab').openFile(app.vault.getAbstractFileByPath(orbis));
+  return was;
+}
+
 /** How tall the first day in the reading data's Reading sessions is, in pixels, or -1 when there is none. */
 function firstDayHeight(): number {
   const day = document.querySelector<HTMLElement>('.orbis-data-view .orbis-session-day');
@@ -1954,6 +1993,8 @@ export const historyTests: E2eTest[] = [
         expect(/Finish by.*(min a day|Gathering data)/.test(text), `no finish-by goal: ${text}`);
         expect(text.includes('15 min'), `the book's total is not 15 min: ${text}`);
         expect(/Reading sessions2/.test(text), `Reading sessions does not count its 2 sessions: ${text}`);
+        const order = (await page.run(dataOrder)).join(' ');
+        expect(order.startsWith('heading table chapters-read history line contents'), `the parts are: ${order}`);
         const today = await page.run(todayKey);
         expect((await page.run(openFolds, ['history'])) === 1, 'no Reading sessions section');
         // A closed day is one short row, not a square: the year calendar's day class once made it one.
@@ -2656,6 +2697,18 @@ export const historyTests: E2eTest[] = [
         await page.run(closeReader);
         const before = await page.run(readingDataText, 'Chapters readNone yet.', 10000);
         expect(before.includes('Chapters readNone yet.'), `no Chapters read section: ${before}`);
+
+        // With no device's location there is no table, and the heading is still above the two sections.
+        await page.run(closeEveryTab);
+        const locations = await page.run(openDataNeverOpened, ORBIS);
+        try {
+          await page.run(readingDataText, 'Linked vault notes', 10000);
+          const order = (await page.run(dataOrder)).join(' ');
+          expect(locations.length > 0, 'the book had no location file');
+          expect(order.startsWith('heading chapters-read history line contents'), `never opened, it has: ${order}`);
+        } finally {
+          for (const [path, text] of locations) await page.run(restoreFile, path, text);
+        }
 
         const bulk = await page.run(selectAllInDialog);
         expect(bulk && bulk.all > 2 && bulk.none === 0 && bulk.kept, `Select all and Clear: ${JSON.stringify(bulk)}`);

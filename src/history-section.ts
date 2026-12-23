@@ -2,9 +2,9 @@
 // the goal's date and where it stands, and **Finished**, with the dates the book was finished. They're the book's
 // goal and status, so they sit where they're seen, not inside a fold named for the record. The **Chapters read**
 // fold, under the reading activity and drawn like the contents, has each chapter read with the date it last counted.
-// The **Reading sessions** fold below has the record: the time on the book, a row per device, then every day the book
-// was read, newest first, each a fold with its total that holds its sessions, each with Remove. A day's sessions add
-// up to its total, give or take rounding, which a whole book's list never let anyone check. It opens with **Open
+// The **Reading sessions** fold under it has the record: the time on the book, a row per device, then every day the
+// book was read, newest first, each a fold with its total that holds its sessions, each with Remove. A day's sessions
+// add up to its total, give or take rounding, which a whole book's list never let anyone check. It opens with **Open
 // reading history**, the way from one book's sessions to all your reading.
 //
 // Read from every device's history file of the book, less the sessions removed, so it needs no rollup and no Library.
@@ -78,16 +78,15 @@ function sessionsOf(files: readonly HistoryFile[], removed: ReadonlySet<string>)
   return out.sort((a, b) => b.session.start - a.session.start);
 }
 
-/** Where each part goes: the rows in the header, the Chapters read fold, and the page, which ends with the sessions. */
+/** Where each part goes, both in the header: the two rows, and the folds under the reading activity. */
 export interface HistoryPlaces {
   status: HTMLElement;
-  chapters: HTMLElement;
-  container: HTMLElement;
+  activity: HTMLElement;
 }
 
 /** Draw the **Finish by** and **Finished** rows, the **Chapters read** fold and the **Reading sessions** fold. */
 export async function renderHistorySection(into: HistoryPlaces, host: HistorySectionHost): Promise<void> {
-  const { status, chapters, container } = into;
+  const { status, activity } = into;
   const goal = await host.hub.loadGoal(host.bookFile.path);
   const files = await readBookHistories(host.app, host.bookFile.path);
   const removed = new Set(goal.historyRemoved ?? []);
@@ -95,8 +94,8 @@ export async function renderHistorySection(into: HistoryPlaces, host: HistorySec
   renderFinish(status, host, goal, bookDaysFrom(files, removed));
   const counts = chapterCounts(files, removed);
   renderFinished(status, host, goal, counts);
-  renderChapters(chapters, host, counts);
-  const details = container.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'history' } });
+  renderChapters(activity, host, counts);
+  const details = activity.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'history' } });
   const summary = details.createEl('summary', { cls: 'orbis-data-summary' });
   summary.createSpan({ text: t('history_section.title') });
   // Every session, as the other folds count every entry.

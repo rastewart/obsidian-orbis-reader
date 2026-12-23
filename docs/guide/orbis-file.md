@@ -8,7 +8,7 @@
 
 Orbis Reader does not change your book files. It stores your annotations and reading stats for each book in a .orbis file, in the `!orbis-data` folder beside the book.
 
-You can open the .orbis file in Obsidian. It shows the book's reading data: the cover, your reading activity, the contents, your annotations, your recall list, your reading sessions and the notes that link to the book.
+You can open the .orbis file in Obsidian. It shows the book's reading data: the cover, your reading activity, the chapters you have read, your reading sessions, the contents, your annotations, your recall list and the notes that link to the book.
 
 ---
 
@@ -90,9 +90,17 @@ To open the book at a device's last location, select the location. Use this to c
 
 The table shows the data from the reading-location files. A device shows after it opens the book and its file syncs to this device.
 
+While Reading streaks and goals is on, **Chapters read** and **Reading sessions** are below the table. The table does not show until a device has opened the book.
+
 ### Chapters read
 
 **Chapters read** shows how many of the book's chapters you have read, such as `3 of 24`, and you can expand it. It shows only while Reading streaks and goals is turned on. Each chapter has the date it last counted. To open the book at a chapter, select the chapter. A chapter that you marked yourself has **×** to remove the mark. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
+
+### Reading sessions
+
+**Reading sessions** shows your time in the book, and you can expand it. It shows only while Reading streaks and goals is turned on. See [Turn on reading streaks and goals](reading-streaks-and-goals.md#turn-on-reading-streaks-and-goals).
+
+It starts with **Open reading history**, which opens the reading history view of all your reading. Then it has your time in the book on each device, and every day that you read it, each opening to its sessions. Select **Remove** on a session to take its time out of your totals. The finish-by date and the dates that you finished the book are in the header. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
 
 ### Contents
 
@@ -115,12 +123,6 @@ An empty section shows **None yet.** To make annotations, see [Marks and Notes](
 Each entry shows when it is due for review, such as **New** or **Due in 4 days**, and its definition, question or answer. An entry with no definition or question shows what it needs. To add it, use the **Recall list** tab in the reader. See [Recall List](recall-list.md).
 
 The section updates when you add or review an entry, on this device or another one.
-
-### Reading sessions
-
-**Reading sessions** shows your time in the book, and you can expand it. It shows only while Reading streaks and goals is turned on. See [Turn on reading streaks and goals](reading-streaks-and-goals.md#turn-on-reading-streaks-and-goals).
-
-It starts with **Open reading history**, which opens the reading history view of all your reading. Then it has your time in the book on each device, and every day that you read it, each opening to its sessions. Select **Remove** on a session to take its time out of your totals. The finish-by date and the dates that you finished the book are in the header. See [In the book's reading data](reading-streaks-and-goals.md#in-the-books-reading-data).
 
 ### Linked vault notes
 

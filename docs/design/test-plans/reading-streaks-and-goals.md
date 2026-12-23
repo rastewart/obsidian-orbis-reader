@@ -130,7 +130,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**. For a goal of 1 it reads **1 of 1 chapter**.
 
-- [ ] `once` Run **Show reading data for this book**. **Chapters read** is below **Reading activity**, with a line between it and **Contents** and the same arrow and type size as **Contents**. At its right is a number of a total, one higher than before unless you have read the chapter before. Select it. **THE LONG WINTER** is listed with today's date and no **×**. Select it. The book opens at the start of that chapter. Go back to the reading data. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **Chapter read: THE LONG WINTER**.
+- [ ] `once` Run **Show reading data for this book**. **Chapters read** is below the **Reading activity** table and **Reading sessions** is below it. A line is between them and **Contents**, and all three have the same arrow and type size. At the right of **Chapters read** is a number of a total, one higher than before unless you have read the chapter before. Select it. **THE LONG WINTER** is listed with today's date and no **×**. Select it. The book opens at the start of that chapter. Go back to the reading data. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **Chapter read: THE LONG WINTER**.
 
 - [ ] `once` From the Navigator, go to **SPRING TIDES** and turn back a page, to the end of **THE BELL TOWER**. Read it for 20 seconds and turn the page. **Chapters read** has not changed.
 
