@@ -197,9 +197,10 @@ From 1.16, Obsidian on a phone draws the header's buttons and the navigation bar
 
 - **Popups are marked `data-covers-native-chrome`**, and so is their backdrop. Obsidian hides its buttons for a `.modal-container` or a `.menu` in `body`, and for this mark. Before, the navigation bar covered the bottom of a popup that fills the screen. An `OrbisModal` is a `.modal-container`, so it needs no mark.
 - **Focus mode sets `is-hidden-nav` on `body`**, the class Obsidian uses when a note is scrolled. See [Focus mode](toolbar-and-panels.md).
+- **The book's page ends above the buttons**, by `setReaderBottomSpace` in `src/reader/top-space.ts`. They reach higher than the 48px Foliate leaves below the text. Obsidian keeps `.mobile-navbar` in the page, unseen, laid out where they are drawn, so `nativeBarOver` measures that. Scrolled text stops there too, or the end of a chapter would stay behind them.
 - **Settings is a sheet with a document of its own**, whose body is marked `is-native-sheet`. `dialogIsOpen` counts it, as it does the Settings window on a computer, so a prompt nobody asked for waits.
 
-None of the three names is public API. They were read from app.js 1.16.2. If one drifts, the buttons show over a popup or the book again.
+None of these names is public API. They were read from app.js 1.16.2. If one drifts, the buttons show over a popup or the book again.
 
 ---
 

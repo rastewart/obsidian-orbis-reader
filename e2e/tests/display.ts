@@ -3,6 +3,7 @@
 // Focus mode comes and goes, and the keys that turn pages do, unless they are told not to.
 
 import {
+  blankBelowText,
   closeBooks,
   closeDisplayBar,
   computedText,
@@ -18,6 +19,7 @@ import {
   goToSectionWith,
   layoutsPerChange,
   narrowDisplayBar,
+  nativeButtonsOver,
   noticeCount,
   noticesSince,
   openBook,
@@ -34,6 +36,7 @@ import {
   spacingOf,
   styleOf,
   swipeIgnored,
+  textHeight,
   turnTo,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect, type TestContext } from '../runner';
@@ -569,6 +572,53 @@ export const displayTests: E2eTest[] = [
       await open(context, 'fixtures/annotation-workhorse.epub');
       const reopened = await page.run(focusState);
       expect(!reopened.focus && reopened.toolbar, `reopened, the book is ${JSON.stringify(reopened)}`);
+    },
+  },
+  {
+    name: 'the page ends above Obsidian’s native buttons on a phone, in both modes and after Focus mode',
+    async run(context) {
+      const { page } = context;
+      const OVER = 150;
+      const blank = async () => {
+        await page.run(settledPlace, 10_000);
+        return page.run(blankBelowText);
+      };
+      await open(context, 'fixtures/parts-and-chapters.epub');
+      await page.run(turnTo, 6, 1);
+      const plain = await blank();
+      expect(plain < OVER, `the page already ends ${plain}px up, so this shows nothing`);
+      try {
+        await page.run(nativeButtonsOver, OVER);
+        await page.run(turnTo, 6, 1);
+        const paged = await blank();
+        expect(paged >= OVER, `Paged mode ends ${paged}px up, under buttons ${OVER}px up`);
+
+        // A change of font reloads the book, which is laid out as tall as before.
+        const tall = await page.run(textHeight);
+        for (const size of ['90', '100']) {
+          await page.run(setDisplay, 'orbis-font-size', size);
+          await blank();
+          const now = await page.run(textHeight);
+          expect(tall > 0 && now === tall, `with the font at ${size}% the text gets ${now}px, not ${tall}px`);
+        }
+
+        for (const inFocus of [true, false]) {
+          await page.run(runCommand, 'orbis-reader:orbis-toggle-focus-mode');
+          await sleep(500);
+          const after = await blank();
+          expect(after >= OVER === !inFocus, `Focus mode ${inFocus ? 'on' : 'off'}, it ends ${after}px up`);
+        }
+
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        const scrolled = await blank();
+        expect(scrolled >= OVER, `Scrolled mode ends ${scrolled}px up, under buttons ${OVER}px up`);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      } finally {
+        await page.run(nativeButtonsOver, 0);
+      }
+      await page.run(turnTo, 6, 1);
+      const restored = await blank();
+      expect(restored === plain, `with the buttons gone it ends ${restored}px up, not ${plain}px`);
     },
   },
   {

@@ -1595,6 +1595,10 @@ export function buildBookCss(
     lines.push(`.${BODY_TEXT} { text-align: ${settings.textAlign} !important; }`);
   }
 
+  // An iPhone enlarges text in a box wider than its screen, as a paged chapter is, or not, by how it was last laid out:
+  // 80% showed half as big again until the book was reloaded. Obsidian turns this off for its own pages only.
+  if (webkit) lines.push('html, body { -webkit-text-size-adjust: 100% !important; }');
+
   const hyphens = hyphenationCss(settings.hyphenation, BODY_TEXT);
   if (hyphens) lines.push(hyphens);
   lines.push(...textSpacingCss(settings));

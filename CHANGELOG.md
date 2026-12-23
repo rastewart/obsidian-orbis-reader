@@ -33,6 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Changed
 
 - **Fonts** is now on the **Appearance** settings page, below **Toolbar** and **Reader theme manager**. **Look-up** now comes before **Recall list** in the list of settings pages.
+- **Support for Obsidian 1.16's new phone interface.** Obsidian's buttons make way for full-screen dialogs such as **Generate notes**, and they are hidden in **Focus mode**. In **Paged mode** and **Scrolled mode**, the text ends above the buttons. Orbis Reader still works with Obsidian 1.14.4 and later.
 
 ### Fixed
 
@@ -40,7 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - On a phone or tablet in **Scrolled mode**, you can scroll while selecting text to select more than one screen. Before, the page stayed where the selection began. A selection still stays within one chapter, and in **Paged mode**, on one page.
 - On an iPhone in landscape, **Focus mode** keeps the page clear of both side edges. Before, in **Scrolled mode** a black strip covered the text on the left. In **Paged mode** the Dynamic Island could hide the **‹** arrow.
 - On a phone, you can scroll the Library and a book's reading data clear of Obsidian's navigation bar. Before, the bar covered the end of the page.
-- On a phone with Obsidian 1.16, Obsidian's new buttons no longer cover full-screen dialogs such as **Generate notes**, and its navigation bar is hidden in **Focus mode**.
+- On an iPhone, a book's text now shows at the **Font size** you set. Before, it could show about half as large again until you reloaded Obsidian. If the text looks small now, raise **Font size**.
 - After you edit an entry in the recall list's **Select entries**, keyboard focus returns to that entry. Before, it sometimes did not.
 
 ---

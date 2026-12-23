@@ -1273,7 +1273,7 @@ export class OrbisReaderView
     );
     r.setAttribute('flow', this.settings.flow);
     // Toggle scrolled mode works inside focus mode, and only a scrolled page needs the room — see the function.
-    setReaderBottomSpace(r, this.focusMode);
+    setReaderBottomSpace(r, this.hostEl, this.flow, this.focusMode);
     // One column while scrolling: the preference survives scroll mode, and foliate sizes a scrolled column by
     // `max-inline-size`, so a kept "two" would narrow scrolled text to 720px.
     const columns = this.settings.flow === 'scrolled' ? 1 : this.settings.columns;
@@ -4333,6 +4333,7 @@ export class OrbisReaderView
        * states. Costs one `querySelector` and one rect; the reading is discarded unless it is positive.
        */
       sampleSystemBar(activeWindow);
+      setReaderBottomSpace(this.foliateView?.renderer, this.hostEl, this.flow, this.focusMode);
       const cfi: string = detail.cfi ?? '';
       if (detail.range) this.lastPageRange = detail.range;
       const fraction = detail.startFraction ?? detail.fraction; // the top of the page, as every location is read

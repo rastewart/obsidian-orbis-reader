@@ -23,6 +23,8 @@ export interface FocusModeHost {
   readonly toolbarEl: HTMLElement | null;
   /** Foliate's renderer element, whose `margin` attribute focus mode narrows — see `FOCUS_PAGE_MARGIN`. */
   readonly foliateRenderer: HTMLElement | null;
+  /** The reading mode set, Paged or Scrolled. */
+  readonly flow: string;
   readonly focusBtn: HTMLButtonElement | null;
   readonly showProgressIndicator: boolean;
   formatLocLabel(): string;
@@ -288,7 +290,7 @@ export class FocusMode {
      * re-layout in a method that already dispatches a resize for the same reason.
      */
     this.host.foliateRenderer?.setAttribute('margin', `${FOCUS_PAGE_MARGIN}px`);
-    setReaderBottomSpace(this.host.foliateRenderer, true);
+    setReaderBottomSpace(this.host.foliateRenderer, this.host.hostEl, this.host.flow, true);
     activeWindow.dispatchEvent(new Event('resize'));
 
     this.host.contentEl.addClass('orbis-focus-mode');
@@ -537,11 +539,12 @@ export class FocusMode {
     }
     // Back to Foliate's own 48px, which normal mode needs — see `FOCUS_PAGE_MARGIN`.
     this.host.foliateRenderer?.removeAttribute('margin');
-    setReaderBottomSpace(this.host.foliateRenderer, false);
-    activeWindow.dispatchEvent(new Event('resize'));
 
     this.host.contentEl.removeClass('orbis-focus-mode');
     this.host.contentEl.removeClass('orbis-focus-in-pane');
+    // Once the host is back in the pane, since it is measured there.
+    setReaderBottomSpace(this.host.foliateRenderer, this.host.hostEl, this.host.flow, false);
+    activeWindow.dispatchEvent(new Event('resize'));
     // Cleared with the rest of it: the inset is a fact about being edge to edge, and the debug chip reads this
     // variable in normal mode too — left behind, it would push the chip up by a navigation bar that is no longer
     // overlapping anything.

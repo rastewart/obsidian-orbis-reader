@@ -146,6 +146,12 @@ heading would be smaller than its text. Each tag (1 to 7, or `+n`/`-n` from 3) g
 keyword's `rem` from a sheet placed before the book's own, inside `:where()`, so any rule of
 the book's still wins over it, as it does over the tag.
 
+**On an iPhone, the text is kept at the size set** with `-webkit-text-size-adjust: 100%`. Without it,
+iOS can enlarge text in a box wider than the screen, as a paged chapter's is. Whether it did
+depended on how the chapter was last laid out, so a book at 80% showed its text half as big again
+until it was reloaded (2026-12-23). Obsidian sets the same on its own `body`, which a chapter's
+document does not inherit.
+
 ## Change propagation
 
 When a display setting changes (e.g. user moves a font-size slider, in either

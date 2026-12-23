@@ -88,6 +88,25 @@ export function navbarClearance(win: Window): number {
 }
 
 /**
+ * How far Obsidian's native buttons (1.16, on a phone) reach up over the bottom of `el`, in px. 0 where there are none.
+ *
+ * Read from `.mobile-navbar`, which stays in the page unseen, laid out where the native buttons are drawn. By its
+ * layout position, since Obsidian slides it away with a `translate` that is still running as focus mode ends.
+ *
+ * Null when it can't be read: focus mode hides the navbar, and an open keyboard moves it.
+ */
+export function nativeBarOver(el: HTMLElement): number | null {
+  const { body, documentElement } = el.ownerDocument;
+  if (!body.classList.contains('has-native-chrome')) return 0;
+  // A bar down the side, on a folding phone: nothing is at the bottom.
+  if (body.classList.contains('has-native-bar')) return 0;
+  const navbar = body.querySelector<HTMLElement>('.mobile-navbar');
+  if (!navbar?.offsetHeight) return null;
+  if (Number.parseFloat(documentElement.style.getPropertyValue('--keyboard-height')) > 0) return null;
+  return Math.max(0, Math.round(el.getBoundingClientRect().bottom - navbar.offsetTop));
+}
+
+/**
  * The last height this device saw, because the reading can only be taken at moments the reader controls.
  *
  * **`systemBarBelow` has exactly one window, and it is routinely shut.** It measures `.mobile-navbar`, which

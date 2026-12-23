@@ -5,6 +5,8 @@
 // reserve their room here; two private copies drift apart, which is visible as one bar sitting noticeably further
 // from the text than the other.
 
+import { nativeBarOver } from './viewport-insets';
+
 /** Breathing room between a bar and the first line of the book. */
 const BAR_TEXT_GAP = 12;
 
@@ -64,16 +66,43 @@ export function setReaderTopSpace(
 }
 
 /**
- * **The bottom blank a scrolled book does not leave by itself.** Paged, the last line stops `FOCUS_PAGE_MARGIN`
- * above the host's bottom, in Foliate's bottom margin row. Scrolled, Foliate stretches its scroller over every row,
- * margins included, so the text runs to the host's edge — 20px under the progress chip. Padding the renderer by the
- * same margin stops it where a page does.
- *
- * Reads the flow from the renderer's own attribute, so it is right whichever changed: called by `FocusMode` on the
- * way in and out, and by the view each time it sets the flow.
+ * Between the last line and Obsidian's native buttons. Less than `BAR_TEXT_GAP`, since a line has blank of its own under
+ * its letters: at 12, an iPhone page went without a line that cleared the buttons.
  */
-export function setReaderBottomSpace(renderer: HTMLElement | null | undefined, focusMode: boolean): void {
+const BUTTON_TEXT_GAP = 4;
+
+/** Foliate's own `margin`, in effect outside focus mode. */
+const PAGE_MARGIN = 48;
+
+/**
+ * **The bottom blank the book does not leave by itself.** Paged, the last line stops a margin above the host's bottom,
+ * in Foliate's bottom margin row. Scrolled, Foliate stretches its scroller over every row, margins included, so the
+ * text runs to the host's edge. The renderer is padded by what is missing.
+ *
+ * - **In focus mode** the progress chip is what to clear, and `FOCUS_PAGE_MARGIN` clears it.
+ * - **Outside it**, Obsidian 1.16's native buttons on a phone, which reach higher than the 48px of a page. Nothing is
+ *   added on an older Obsidian, a computer or a tablet. When the buttons can't be measured, what is there stays.
+ *
+ * Called by `FocusMode` on the way in and out, by the view each time it sets the flow, and on each page turn, which
+ * follows a rotation too.
+ *
+ * **`flow` is the reader's setting, not the renderer's attribute.** `reloadAdjacentSections` flips that attribute for a
+ * frame, on every change of font, spacing or theme. Read from it, the space changed with the flip and back again, and
+ * the book stayed laid out 48px short: Foliate lays out again only when its box is a new size, and it was the old one.
+ */
+export function setReaderBottomSpace(
+  renderer: HTMLElement | null | undefined,
+  hostEl: HTMLElement | null,
+  flow: string | null | undefined,
+  focusMode: boolean
+): void {
   if (!renderer) return;
-  const scrolled = renderer.getAttribute('flow') === 'scrolled';
-  renderer.style.paddingBottom = focusMode && scrolled ? `${FOCUS_PAGE_MARGIN}px` : '';
+  const scrolled = flow === 'scrolled';
+  let space = focusMode && scrolled ? FOCUS_PAGE_MARGIN : 0;
+  if (!focusMode && hostEl) {
+    const over = nativeBarOver(hostEl);
+    if (over === null) return;
+    if (over > 0) space = Math.max(0, over + BUTTON_TEXT_GAP - (scrolled ? 0 : PAGE_MARGIN));
+  }
+  renderer.style.paddingBottom = space ? `${space}px` : '';
 }

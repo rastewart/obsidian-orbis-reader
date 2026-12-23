@@ -49,6 +49,11 @@ describe('buildBookCss — typography', () => {
     expect(buildBookCss({ ...base, fontSize: 120 }, light)).toContain('font-size: 120%');
   });
 
+  it('keeps an iPhone from enlarging the text past the size set', () => {
+    expect(buildBookCss(base, light, '', true)).toContain('-webkit-text-size-adjust: 100% !important');
+    expect(buildBookCss(base, light)).not.toContain('text-size-adjust');
+  });
+
   it('includes line-height value', () => {
     expect(buildBookCss({ ...base, lineHeight: 1.8 }, light)).toContain('line-height: 1.8');
   });

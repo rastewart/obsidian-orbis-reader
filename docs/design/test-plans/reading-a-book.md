@@ -224,6 +224,8 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three first, in toolbar order, and each does what its button does. Turn them back on.
 
+- [ ] `phone` With Obsidian 1.16 or later, turn several pages in **Paged mode**, in portrait and in landscape. The last line of text ends above Obsidian's buttons at the bottom of the screen. In **Scrolled mode**, scroll to the end of a chapter. The last line is above the buttons too. Enter and exit Focus mode. The page is the same as before.
+
 - [ ] `phone` In portrait, with the indicator on, the toolbar keeps three buttons on each side, and the progress indicator overlaps none of them. The ones next to the indicator, **Listen** and **Toggle note icons**, are in the **More options** menu instead. Turn the phone sideways: all eight come back.
 
 - [ ] `phone` Turn off **Show reading progress indicator**. All eight buttons fit. Turn it back on.

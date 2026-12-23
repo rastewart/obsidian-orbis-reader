@@ -2492,3 +2492,57 @@ export function newWindowBookUses(family: string): { windows: number; loaded: bo
     ),
   };
 }
+
+/**
+ * Stands in for Obsidian 1.16's native interface on a phone, its buttons `over` px up over the bottom of the open book:
+ * the class on `body`, and the unseen navbar it keeps where the buttons are drawn. 0 takes both away.
+ */
+export function nativeButtonsOver(over: number): void {
+  const { body } = document;
+  document.querySelector('.orbis-e2e-navbar')?.remove();
+  body.classList.toggle('has-native-chrome', over > 0);
+  const host = document.querySelector('.orbis-host');
+  if (!over || !host) return;
+  const navbar = document.createElement('div');
+  navbar.className = 'mobile-navbar orbis-e2e-navbar';
+  const top = host.getBoundingClientRect().bottom - over;
+  navbar.style.cssText = `position: fixed; display: block; visibility: hidden; margin: 0; top: ${top}px; height: 40px`;
+  body.append(navbar);
+}
+
+/** How far the last line of text on the page in view ends above the bottom of the reader, in px. */
+export function blankBelowText(): number {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    foliateView: { renderer: HTMLElement & { getContents(): { doc: Document }[] } };
+  };
+  const { renderer } = view.foliateView;
+  const box = renderer.getBoundingClientRect();
+  const end = box.bottom - (Number.parseFloat(getComputedStyle(renderer).paddingBottom) || 0);
+  let last = box.top;
+  for (const { doc } of renderer.getContents()) {
+    const frame = doc.defaultView?.frameElement?.getBoundingClientRect();
+    if (!frame) continue;
+    const range = doc.createRange();
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      if (!walker.currentNode.textContent?.trim()) continue;
+      range.selectNodeContents(walker.currentNode);
+      for (const line of range.getClientRects()) {
+        const left = frame.left + line.left;
+        const top = frame.top + line.top;
+        if (left < box.left || left >= box.right || top < box.top || top >= end) continue;
+        last = Math.max(last, Math.min(end, frame.top + line.bottom));
+      }
+    }
+  }
+  return Math.round(box.bottom - last);
+}
+
+/** The height the page in view gives its text, in px, as the book was last laid out. */
+export function textHeight(): number {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  return Number.parseFloat(doc?.documentElement.style.height ?? '') || 0;
+}

@@ -55,6 +55,8 @@ The display style bar and **Settings → Appearance** change the same values. Fo
 
 - [ ] `each` **Font size** (display style bar: **Font**). Drag it from 80% to 300%: the text grows across the whole range and the page reflows. Set it back to 100%.
 
+- [ ] `phone` Set **Font size** to 80% and note the size of the text. Run **Reload app without saving** from the command palette. The text is the same size. Change the font and the reader theme. It is still the same size. Set it back to 100%.
+
 - [ ] `phone` Open `technical-book.epub` and, on the **Contents** tab, select **1. First Steps**, then turn the pages to **Figure 1-1**, a wide figure inside an indented paragraph. Set **Font size** to 300%. The figure stays inside the page at every size along the way, and none of it is drawn on the next page. Set it back to 100%.
 
 - [ ] `each` **Text margins** (display style bar: **Spacing**). Drag it to 12%, then 0%: the column of text narrows and widens. Set it back to 3%.
