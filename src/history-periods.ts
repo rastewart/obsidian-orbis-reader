@@ -68,7 +68,7 @@ function nextPeriod(date: string, period: Period, firstDay: number): string {
 }
 
 /** A day read: at least a minute counted. */
-const DAY_READ_SEC = 60;
+export const DAY_READ_SEC = 60;
 
 /**
  * The days as goals and streaks count them: listening only on the days `countListening` is on, by the entry in force

@@ -5,7 +5,10 @@
 import { type App, Notice, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';
 import { fullDateLabel } from './finish-by';
+import { bookSecByDate } from './finish-by-book';
 import type { HistoryHub } from './history-hub';
+import { DAY_READ_SEC } from './history-periods';
+import { readBookHistories } from './history-store';
 import { t } from './i18n';
 import { parseRecord } from './library/record';
 import { resolveRecordFile } from './library/resolve';
@@ -22,8 +25,8 @@ interface FinishPlugin {
 
 /**
  * Mark a book finished on a date, today unless another is given, and say so. With the Library on and a title note for
- * the book, the note is marked read too, which writes the date as `date_read` the first time. **A past date leaves a
- * note marked `reading` alone**, since it's an earlier time through a book being read again.
+ * the book, the note is marked read too, which writes the date as `date_read` the first time. **A note marked `reading`
+ * is left alone when the date is an earlier time through**, since the book is being read again (`beganAgain`).
  */
 export async function markBookFinished(
   plugin: FinishPlugin,
@@ -42,8 +45,22 @@ export async function markBookFinished(
   const note = titleNoteFor(plugin.app, bookFile.path);
   if (!note) return;
   const record = parseRecord(note.path, plugin.app.metadataCache.getFileCache(note)?.frontmatter);
-  if (!today && record?.status === 'reading') return;
+  if (!today && record?.status === 'reading' && (await beganAgain(plugin.app, hub, bookFile, date, record.dateRead))) {
+    return;
+  }
   if (record?.status !== 'read') await setReadingStatus(plugin.app, note.path, 'read', date);
+}
+
+/**
+ * Whether a book being read was begun again after `date`: it was finished on a later date, or read for a minute or more
+ * on a later day, on any device. Otherwise the date ends the time through that its status is about, as when a book
+ * finished on Sunday is marked on Tuesday.
+ */
+async function beganAgain(app: App, hub: HistoryHub, book: TFile, date: string, dateRead: string): Promise<boolean> {
+  const { finished = [], historyRemoved = [] } = hub.goalOf(book.path);
+  if ([...finished, dateRead].some((d) => d > date)) return true;
+  const secOn = bookSecByDate(await readBookHistories(app, book.path), new Set(historyRemoved));
+  return [...secOn].some(([day, sec]) => day > date && sec >= DAY_READ_SEC);
 }
 
 /** Mark chapters of a book as read on a date, and say so. */

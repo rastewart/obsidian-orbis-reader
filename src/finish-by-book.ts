@@ -98,14 +98,8 @@ export function finishFrom(
   return { state, wordsLeft: left };
 }
 
-/**
- * The book's seconds on each date from every device's history of it, less the sessions removed, and the first date
- * with any.
- */
-export function bookDaysFrom(
-  files: readonly HistoryFile[],
-  removed: ReadonlySet<string>
-): Pick<FinishSource, 'secOn' | 'firstRead'> {
+/** The book's seconds by date from every device's history of it, less the sessions removed. */
+export function bookSecByDate(files: readonly HistoryFile[], removed: ReadonlySet<string>): Map<string, number> {
   const secOn = new Map<string, number>();
   for (const file of files) {
     for (const [date, day] of Object.entries(file.days)) {
@@ -115,6 +109,15 @@ export function bookDaysFrom(
       }
     }
   }
+  return secOn;
+}
+
+/** The book's seconds on a date, as `bookSecByDate` adds them up, and the first date with any. */
+export function bookDaysFrom(
+  files: readonly HistoryFile[],
+  removed: ReadonlySet<string>
+): Pick<FinishSource, 'secOn' | 'firstRead'> {
+  const secOn = bookSecByDate(files, removed);
   return { secOn: (date) => secOn.get(date) ?? 0, firstRead: [...secOn.keys()].sort()[0] ?? null };
 }
 

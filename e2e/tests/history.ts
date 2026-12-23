@@ -2730,6 +2730,15 @@ export const historyTests: E2eTest[] = [
         const orbis = (await page.run(jsonWhen, ORBIS, 'true', 1000)) as { finished?: string[] } | null;
         const want = [earlier?.date, second?.date, first?.date].join();
         expect(orbis?.finished?.join() === want, `finished is ${orbis?.finished}, not ${want}`);
+
+        // A book finished yesterday and marked today is read, not being read again.
+        await page.run(setNoteStatus, NOTE, 'reading');
+        await sleep(500);
+        await page.run(markInDialog, 1, null, true);
+        expect(
+          await page.run(fileContains, NOTE, 'reading_status: read\n', 5000),
+          'a book finished yesterday was not marked read'
+        );
       } finally {
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);

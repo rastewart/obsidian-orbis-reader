@@ -6,6 +6,8 @@ import { localDate } from '../reading-history';
 import * as lists from '../reading-lists';
 
 vi.mock('../library/title-note', () => ({ titleNoteFor: () => note }));
+const histories = vi.hoisted(() => ({ files: [] as unknown[] }));
+vi.mock('../history-store', () => ({ readBookHistories: () => Promise.resolve(histories.files) }));
 
 const NOTE = 'library/A.md';
 const file = (path: string): TFile => Object.assign(new TFile(), { path, extension: path.split('.').pop() });
@@ -34,12 +36,20 @@ beforeEach(() => vi.useFakeTimers({ now: new Date(2026, 11, 22, 9) }));
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  histories.files = [];
 });
 
 describe('a book marked finished with the Library on', () => {
-  const statusAfter = async (status: string, date: string): Promise<unknown[]> => {
-    const { app, fm } = vault({ reading_status: status, date_read: '' });
-    const hub = { markFinished: () => Promise.resolve(true) };
+  /** The note's status and date read after the book is marked, with what its `.orbis` holds and its note's date. */
+  const statusAfter = async (
+    status: string,
+    date: string,
+    orbis: { finished?: string[]; historyRemoved?: string[] } = {},
+    dateRead = ''
+  ): Promise<unknown[]> => {
+    const { app, fm } = vault({ reading_status: status, date_read: dateRead });
+    const goal = { ...orbis, finished: [...(orbis.finished ?? []), date] };
+    const hub = { markFinished: () => Promise.resolve(true), goalOf: () => goal };
     const plugin = { app, history: hub, settings: { historyEnabled: true, libraryEnabled: true } };
     await markBookFinished(plugin as never, book, hub as never, date);
     return [fm.reading_status, fm.date_read];
@@ -50,8 +60,38 @@ describe('a book marked finished with the Library on', () => {
     expect(await statusAfter('reading', localDate(Date.now()))).toEqual(['read', '2026-12-22']);
   });
 
-  it('leaves a book being read again alone for a past date', async () => {
+  /** Another device's history of the book, with `sec` read on `date`. */
+  const readOn = (date: string, sec: number): void => {
+    histories.files = [
+      { deviceId: 'phone', days: { [date]: { sessions: [{ start: 1, readSec: sec, listenSec: 0 }] } } },
+    ];
+  };
+
+  it('marks a book finished days ago read, with no reading since', async () => {
+    readOn('2026-12-20', 1800);
+    expect(await statusAfter('reading', '2026-12-20')).toEqual(['read', '2026-12-20']);
+  });
+
+  it('marks a second time through read as well, and keeps the first date', async () => {
+    const before = { finished: ['2025-03-01'] };
+    expect(await statusAfter('reading', '2026-12-20', before, '2025-03-01')).toEqual(['read', '2025-03-01']);
+  });
+
+  it('leaves a book read since the date alone, as it is being read again', async () => {
+    readOn('2026-12-21', 1800);
     expect(await statusAfter('reading', '2026-06-01')).toEqual(['reading', '']);
+  });
+
+  it('leaves a book finished later than the date alone', async () => {
+    expect(await statusAfter('reading', '2026-06-01', { finished: ['2026-09-01'] })).toEqual(['reading', '']);
+    expect(await statusAfter('reading', '2026-06-01', {}, '2026-09-01')).toEqual(['reading', '2026-09-01']);
+  });
+
+  it('takes no notice of under a minute since the date, or of a session removed', async () => {
+    readOn('2026-12-21', 40);
+    expect(await statusAfter('reading', '2026-12-20')).toEqual(['read', '2026-12-20']);
+    readOn('2026-12-21', 1800);
+    expect(await statusAfter('reading', '2026-12-20', { historyRemoved: ['phone@1'] })).toEqual(['read', '2026-12-20']);
   });
 });
 

@@ -780,8 +780,10 @@ both say what was read and when. The row is drawn only while the switch is on.
 - **A finished date before the finish-by goal was set doesn't reach the goal**, since it's an earlier time through.
 - **With the Library on, the date goes with the status**, through `setReadingStatus` and the listeners it tells.
   Otherwise a book finished in June would be finished today as well. `date_read` is written only when it's empty.
-- **A past date leaves a note marked `reading` alone**, its status and `date_read` both, since it's an earlier time
-  through a book being read again. Today's date marks it read.
+- **A past date leaves a note marked `reading` alone when the book was begun again since** (`beganAgain`), its status
+  and `date_read` both. That is a later finish or `date_read`, or a later day with a minute or more of reading on any
+  device. With none, the date ends the current time through and marks the note read, as when a book finished on Sunday
+  is marked on Tuesday. Left `reading`, setting it to `read` in the Library would add a second finish, today's.
 - **A chapter is known by its `href`**, so the contents a `.orbis` keeps must have it (`src/toc-entries.ts`). Contents
   kept without one are read again.
 

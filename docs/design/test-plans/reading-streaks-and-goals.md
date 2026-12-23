@@ -253,6 +253,8 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Set the note's `reading_status` to `reading` and empty its `date_read`. In the reading data, select **Mark as finished**, enter a date three months ago and select **Save**. **Finished** has that date, and the note has not changed. Set `reading_status` to `interested`. Select **Mark as finished** again, enter a date two months ago and select **Save**. The Notice **Marked as finished on** shows with the date. **Finished** has one new date, that one. The note's `reading_status` reads `read`, and its `date_read` is that date. Remove both dates with **×**, and put `date_read` back to today.
 
+- [ ] `once` With a book you finished in the last few days and haven't opened since, set its note's `reading_status` to `reading` and empty its `date_read`. Select **Mark as finished**, enter the day you finished it and select **Save**. The note's `reading_status` reads `read`, and its `date_read` is that date.
+
 - [ ] `phone` Scroll a book's reading data to the end, then the reading history view and the Library. The last line of each stops above Obsidian's navigation bar.
 
 - [ ] `mobile` On a phone, the reading history view lists the book under **Finished this year** once the vault has synced. Open the book there, go to the last page, read it and turn back a page. No offer shows, since it was marked today.

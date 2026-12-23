@@ -5,11 +5,8 @@
 // device's rollup, so none of it needs a field of its own. See docs/design/reading-streaks-and-goals.md, Bests and
 // milestones.
 
-import { dailyStreak, goalDays, longestDailyRun, periodStart, weeklyStreak } from './history-periods';
+import { DAY_READ_SEC, dailyStreak, goalDays, longestDailyRun, periodStart, weeklyStreak } from './history-periods';
 import { type DaySum, type GoalEntry, type Rollup, shiftDate } from './reading-history';
-
-/** A day read: at least a minute counted, reading and listening together. */
-const DAY_READ_SEC = 60;
 
 const secOf = (day: DaySum | undefined): number => (day ? day.readSec + day.listenSec : 0);
 
