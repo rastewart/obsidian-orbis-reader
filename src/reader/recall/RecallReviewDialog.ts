@@ -210,7 +210,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
    * Focus `el` once this dialog is on top again: after the entry editor over it has closed, whose own hand-back finds
    * the button that opened it gone, and which hands the keyboard elsewhere a moment after it closes. Every 50 ms, for
    * two seconds at most, until this dialog is on top, then again for a quarter of a second while the keyboard is
-   * outside it. Timers, not animation frames, which a window in the background does not run.
+   * outside it, or on the dialog itself, where that hand-back leaves it. Timers, not animation frames, which a window
+   * in the background does not run.
    */
   const focusOnTop = (el: HTMLElement): void => {
     let tries = 40;
@@ -221,7 +222,8 @@ export function openRecallReview(host: RecallViewHost, deps: RecallReviewDeps): 
         if (--tries > 0) window.setTimeout(claim, 50);
         return;
       }
-      if (!popupEl.contains(el.ownerDocument.activeElement)) el.focus();
+      const now = el.ownerDocument.activeElement;
+      if (now === popupEl || !popupEl.contains(now)) el.focus();
       if (++onTop < 6) window.setTimeout(claim, 50);
     };
     window.setTimeout(claim, 0);

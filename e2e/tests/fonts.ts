@@ -68,6 +68,8 @@ async function settingsRowNamesAt(path: string[]): Promise<string[] | null> {
     if (!row) return null;
     row.click();
     await new Promise((r) => setTimeout(r, 400));
+    // From 1.16, Obsidian slides the page in, with the one before it still there until the slide ends.
+    for (let i = 0; i < 30 && doc?.querySelector('.is-sliding'); i++) await new Promise((r) => setTimeout(r, 100));
   }
   return shown().map((el) => el.querySelector('.setting-item-name')?.textContent ?? '');
 }
