@@ -136,7 +136,7 @@ export function registerHistory(
   plugin.register(
     onMarkedRead((notePath, date) => {
       markedReadInLibrary(plugin, hub, notePath, date);
-      listsMarkedRead(plugin.app, plugin.settings, notePath);
+      listsMarkedRead(plugin.app, plugin.settings, notePath, date);
     })
   );
   // The hub itself, not `plugin.history`: with the layout already ready this runs before the hub is returned.

@@ -71,15 +71,21 @@ export function widgetListLine(
 const noticedKey = (id: string): string => `orbis-history-noticed.list.${id}`;
 
 /**
- * A title note was marked read here. Each reading list that marking met, on or before its date, shows a notice once,
- * unless goal notices are off. The note is counted read and unread by hand, since the metadata cache may not have the
- * new status yet.
+ * A title note was marked read here, on `date`. Each reading list that marking met, on or before its date, shows a
+ * notice once, unless goal notices are off. The note is counted read and unread by hand, since the metadata cache may
+ * not have the new status or date yet.
  */
-export function listsMarkedRead(app: App, settings: ListSettings, notePath: string, now = Date.now()): void {
+export function listsMarkedRead(
+  app: App,
+  settings: ListSettings,
+  notePath: string,
+  date: string,
+  now = Date.now()
+): void {
   const note = app.vault.getAbstractFileByPath(notePath);
   if (!(note instanceof TFile)) return;
   const today = localDate(now);
-  const dateRead = parseRecord(notePath, app.metadataCache.getFileCache(note)?.frontmatter)?.dateRead || today;
+  const dateRead = parseRecord(notePath, app.metadataCache.getFileCache(note)?.frontmatter)?.dateRead || date;
   const before = readingListSums(app, settings, { path: notePath, member: { status: null, dateRead: '' } });
   const after = readingListSums(app, settings, { path: notePath, member: { status: 'read', dateRead } });
   for (const sum of after) {

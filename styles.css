@@ -4993,13 +4993,13 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   color: var(--text-muted);
   margin: 12px 0 4px;
 }
-/* Bounded: a forty-section note must not push the buttons off the screen — being able to SEE that it is forty
-   sections is the point of the list, and scrolling is how it stays visible without taking over. */
 /* A row that can't be selected, such as a chapter that counted already. */
 .orbis-checklist-check:disabled ~ .orbis-checklist-main {
   opacity: 0.55;
 }
 
+/* Bounded: a forty-section note must not push the buttons off the screen — being able to SEE that it is forty
+   sections is the point of the list, and scrolling is how it stays visible without taking over. */
 .orbis-checklist {
   max-height: 200px;
   overflow-y: auto;

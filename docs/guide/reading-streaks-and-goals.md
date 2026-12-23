@@ -410,6 +410,7 @@ The book no longer counts as finished on that date, on any device. The Library's
 With the Library on and a title note for the book, the two stay in step:
 
 - Marking the book as finished sets the note's reading status to **read**. If **Date read** is empty, it also sets that to the date that you finished the book.
+- If the note's status is **reading** and you enter an earlier date, the note does not change. Orbis Reader takes the date as an earlier time that you read the book.
 - Marking the note **read** in the Library adds today's date to the book's finished dates. This works from the Library's status menu and from **Set reading status**. A status that you type into the note's properties is not counted.
 
 Changing the status from **read** to another status does not remove a finished date. Removing a finished date does not change the status.

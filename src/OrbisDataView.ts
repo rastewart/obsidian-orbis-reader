@@ -566,8 +566,9 @@ export class OrbisDataView extends FileView {
 
   /**
    * The book's reading history while Reading streaks and goals is on (`history-section.ts`): the Finish by and
-   * Finished rows into `status`, in the header, the Chapters read fold into `chapters`, under the reading activity, and the
-   * Reading sessions fold after the recall list, with the time on the book and its sessions. Words left are from the latest position on any device.
+   * Finished rows into `status`, in the header, the Chapters read fold into `chapters`, under the reading activity,
+   * and the Reading sessions fold after the recall list, with the time on the book and its sessions. Words left are
+   * from the latest position on any device.
    */
   private async renderHistory(into: HistoryPlaces, data: OrbisData, bookFile: TFile | null): Promise<void> {
     // The places are there only while Reading streaks and goals is on, for a book that was found (`renderHeader`).

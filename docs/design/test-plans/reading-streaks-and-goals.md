@@ -251,7 +251,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In the reading data, remove today's date again. In the Library, set **Annotation Workhorse**'s status to `reading`, then to `read`. The reading data lists today's date under **Finished** again. The note's `date_read` is unchanged, since it keeps the first finish.
 
-- [ ] `once` Set the note's `reading_status` to `reading` and empty its `date_read`. In the reading data, select **Mark as finished**, enter a date two months ago and select **Save**. The Notice **Marked as finished on** shows with the date. **Finished** has one new date, that one. The note's `reading_status` reads `read`, and its `date_read` is that date. Remove the date with **×**, and put `date_read` back to today.
+- [ ] `once` Set the note's `reading_status` to `reading` and empty its `date_read`. In the reading data, select **Mark as finished**, enter a date three months ago and select **Save**. **Finished** has that date, and the note has not changed. Set `reading_status` to `interested`. Select **Mark as finished** again, enter a date two months ago and select **Save**. The Notice **Marked as finished on** shows with the date. **Finished** has one new date, that one. The note's `reading_status` reads `read`, and its `date_read` is that date. Remove both dates with **×**, and put `date_read` back to today.
 
 - [ ] `phone` Scroll a book's reading data to the end, then the reading history view and the Library. The last line of each stops above Obsidian's navigation bar.
 

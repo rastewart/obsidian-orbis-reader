@@ -32,6 +32,8 @@ export class MarkFinishedModal extends OrbisModal {
   private what: 'book' | 'chapters' = 'book';
   private readonly checked = new Set<string>();
   private listEl: HTMLElement | null = null;
+  /** The checkbox of each chapter shown, by its `href`. */
+  private readonly boxes = new Map<string, HTMLInputElement>();
   private header: PickListHeader | null = null;
   private save: HTMLButtonElement | null = null;
 
@@ -97,6 +99,7 @@ export class MarkFinishedModal extends OrbisModal {
     const top = el.querySelector('.orbis-checklist')?.scrollTop ?? 0;
     el.empty();
     this.header = null;
+    this.boxes.clear();
     if (this.what === 'chapters') {
       if (this.chapters.length) this.drawChapters(el, top);
       else el.createEl('p', { cls: 'setting-item-description', text: t('mark_finished.no_chapters') });
@@ -105,12 +108,14 @@ export class MarkFinishedModal extends OrbisModal {
   }
 
   private drawChapters(el: HTMLElement, top: number): void {
+    // In place, not drawn again, or the button selected would go and take the keyboard's place with it.
     const setAll = (on: boolean) => {
-      for (const c of this.chapters) {
-        if (on && !this.near(c.href)) this.checked.add(c.href);
-        else this.checked.delete(c.href);
+      for (const [href, box] of this.boxes) {
+        box.checked = on && !box.disabled;
+        if (box.checked) this.checked.add(href);
+        else this.checked.delete(href);
       }
-      this.drawList();
+      this.sync();
     };
     this.header = pickListHeader(el, {
       label: t('mark_finished.chapters'),
@@ -121,7 +126,7 @@ export class MarkFinishedModal extends OrbisModal {
     const list = pickList(el, { plain: true });
     for (const c of this.chapters) {
       const near = this.near(c.href);
-      pickRow(list, {
+      const { check } = pickRow(list, {
         label: c.label,
         note: near ? countNote(near) : undefined,
         checked: !near && this.checked.has(c.href),
@@ -132,6 +137,7 @@ export class MarkFinishedModal extends OrbisModal {
           this.sync();
         },
       });
+      this.boxes.set(c.href, check);
     }
     list.scrollTop = top;
   }

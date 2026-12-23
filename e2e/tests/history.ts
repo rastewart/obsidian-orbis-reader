@@ -758,6 +758,29 @@ async function markInDialog(
   return { date, counted };
 }
 
+/**
+ * In the Mark as finished dialog, selects Select all and Clear, and answers how many chapters were selected after each
+ * and whether focus stayed on the button. The dialog is canceled.
+ */
+async function selectAllInDialog(): Promise<{ all: number; none: number; kept: boolean } | null> {
+  document.querySelector<HTMLElement>('.orbis-data-view [data-orbis-focus="history:mark-finished"]')?.click();
+  await new Promise((r) => setTimeout(r, 500));
+  const modal = document.querySelector('.modal input[type="date"]')?.closest('.modal');
+  if (!modal) return null;
+  modal.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1]?.click();
+  const [all, clear] = [...modal.querySelectorAll<HTMLButtonElement>('.orbis-chapter-text-btn')];
+  let kept = true;
+  const select = (button: HTMLButtonElement | undefined): number => {
+    button?.focus();
+    button?.click();
+    kept &&= !!button && document.activeElement === button;
+    return modal.querySelectorAll('input[type="checkbox"]:checked').length;
+  };
+  const counts = { all: select(all), none: select(clear) };
+  [...modal.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Cancel')?.click();
+  return { ...counts, kept };
+}
+
 /** Closes the book, leaving the reading data open. */
 function closeReader(): void {
   (
@@ -2634,6 +2657,9 @@ export const historyTests: E2eTest[] = [
         const before = await page.run(readingDataText, 'Chapters readNone yet.', 10000);
         expect(before.includes('Chapters readNone yet.'), `no Chapters read section: ${before}`);
 
+        const bulk = await page.run(selectAllInDialog);
+        expect(bulk && bulk.all > 2 && bulk.none === 0 && bulk.kept, `Select all and Clear: ${JSON.stringify(bulk)}`);
+
         // Two chapters, 40 days ago, with the book closed.
         const two = ['A QUARREL AT MARKET', 'THE SURVEYOR'];
         const marked = await page.run(markInDialog, 40, two, true);
@@ -2684,6 +2710,13 @@ export const historyTests: E2eTest[] = [
         await page.run(restoreFile, NOTE, (noteWas ?? '').replace(/^date_read:.*$/m, 'date_read:'));
         await page.run(setNoteStatus, NOTE, 'reading');
         await sleep(500);
+        // A book being read again keeps its status when an earlier time through is added.
+        const earlier = await page.run(markInDialog, 300, null, true);
+        await page.run(jsonWhen, ORBIS, `(j.finished ?? []).length === 2`, 5000);
+        await sleep(1000);
+        expect(await page.run(fileContains, NOTE, 'reading_status: reading\n', 1000), 'reading did not stay');
+        await page.run(setNoteStatus, NOTE, 'interested');
+        await sleep(500);
         const second = await page.run(markInDialog, 200, null, true);
         expect(
           await page.run(fileContains, NOTE, 'reading_status: read\n', 5000),
@@ -2695,7 +2728,7 @@ export const historyTests: E2eTest[] = [
         );
         await sleep(1000);
         const orbis = (await page.run(jsonWhen, ORBIS, 'true', 1000)) as { finished?: string[] } | null;
-        const want = [second?.date, first?.date].join();
+        const want = [earlier?.date, second?.date, first?.date].join();
         expect(orbis?.finished?.join() === want, `finished is ${orbis?.finished}, not ${want}`);
       } finally {
         await page.run(setHistoryEnabled, false);

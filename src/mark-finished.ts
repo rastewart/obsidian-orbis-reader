@@ -20,11 +20,10 @@ interface FinishPlugin {
   settings: { historyEnabled?: boolean; historyGoalNotices?: boolean; libraryEnabled?: boolean };
 }
 
-/** A date as the notices name it. */
-
 /**
  * Mark a book finished on a date, today unless another is given, and say so. With the Library on and a title note for
- * the book, the note is marked read too, which writes the date as `date_read` the first time.
+ * the book, the note is marked read too, which writes the date as `date_read` the first time. **A past date leaves a
+ * note marked `reading` alone**, since it's an earlier time through a book being read again.
  */
 export async function markBookFinished(
   plugin: FinishPlugin,
@@ -43,6 +42,7 @@ export async function markBookFinished(
   const note = titleNoteFor(plugin.app, bookFile.path);
   if (!note) return;
   const record = parseRecord(note.path, plugin.app.metadataCache.getFileCache(note)?.frontmatter);
+  if (!today && record?.status === 'reading') return;
   if (record?.status !== 'read') await setReadingStatus(plugin.app, note.path, 'read', date);
 }
 

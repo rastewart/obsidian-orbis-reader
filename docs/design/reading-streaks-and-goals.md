@@ -766,7 +766,7 @@ Added 2026-12-22. **Mark as finished** on the `.orbis` view's **Finished** row o
 both say what was read and when. The row is drawn only while the switch is on.
 
 - **Any date up to today**, the same for every chapter selected. The other ways of marking stay one step, for today.
-- **The book and its chapters are separate records.** Finishing the book marks no chapter, or one click could add 40 to
+- **The book and its chapters are separate records.** Finishing the book marks no chapter, or one mark could add 40 to
   a day's goal. Marking every chapter doesn't finish the book.
 - **Every contents entry with none under it is offered**, however short, as the command marks a short one too.
 - **A chapter that counted within 7 days of the date can't be selected**, before it or after (`countedNear`). It says
@@ -780,8 +780,10 @@ both say what was read and when. The row is drawn only while the switch is on.
 - **A finished date before the finish-by goal was set doesn't reach the goal**, since it's an earlier time through.
 - **With the Library on, the date goes with the status**, through `setReadingStatus` and the listeners it tells.
   Otherwise a book finished in June would be finished today as well. `date_read` is written only when it's empty.
+- **A past date leaves a note marked `reading` alone**, its status and `date_read` both, since it's an earlier time
+  through a book being read again. Today's date marks it read.
 - **A chapter is known by its `href`**, so the contents a `.orbis` keeps must have it (`src/toc-entries.ts`). Contents
-  kept without are read again.
+  kept without one are read again.
 
 ### Reading lists
 
@@ -971,7 +973,7 @@ Reading is not a chore, and a goal missed is not a failure.
      One marked by hand has an ×. One that counted by itself goes with its session. Each counts once here, however
      often it was read, so **This book** no longer has a line that counts rereads. The total is the chapters the open
      book would count, worked out from the location cache (`src/closed-chapters.ts`), and any other one marked. Added
-     2026-12-22: the page said how many chapters were read, two folds down, and never which.
+     2026-12-22, since the page said how many chapters were read, two folds down, and never which.
    - The section starts with **Open reading history**, the way from one book's sessions to all your reading. It
      shows with no sessions too, since the view has every other book.
    - In the section, total time on the book, reading and listening apart, and words read.

@@ -63,8 +63,9 @@ export async function setReadingStatus(
 const markedRead = new Set<(notePath: string, date: string) => void>();
 
 /**
- * Hear each time a title note is marked read here, from a status it didn't have, and the date it was read. Reading history adds the date to the
- * book's finished dates. A status typed into the note's properties isn't heard. Returns the way to stop.
+ * Hear each time a title note is marked read here, from a status it didn't have, and the date it was read. Reading
+ * history adds the date to the book's finished dates. A status typed into the note's properties isn't heard. Returns
+ * the way to stop.
  */
 export function onMarkedRead(fn: (notePath: string, date: string) => void): () => void {
   markedRead.add(fn);

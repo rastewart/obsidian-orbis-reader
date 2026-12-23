@@ -1,0 +1,71 @@
+import { type App, TFile } from 'obsidian';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { listsMarkedRead } from '../history-lists';
+import { markBookFinished } from '../mark-finished';
+import { localDate } from '../reading-history';
+import * as lists from '../reading-lists';
+
+vi.mock('../library/title-note', () => ({ titleNoteFor: () => note }));
+
+const NOTE = 'library/A.md';
+const file = (path: string): TFile => Object.assign(new TFile(), { path, extension: path.split('.').pop() });
+const note = file(NOTE);
+const book = file('a.epub');
+
+/** A vault with one title note, whose metadata cache keeps `values` whatever is written to `fm`. */
+function vault(values: Record<string, unknown>): { app: App; fm: Record<string, unknown> } {
+  const cached = { orbis_note: 'title', title: 'A', ...values };
+  const fm = { ...cached };
+  const app = {
+    vault: {
+      getAbstractFileByPath: () => note,
+      getMarkdownFiles: () => [note],
+      getFiles: () => [note, book],
+    },
+    metadataCache: { getFileCache: () => ({ frontmatter: cached }) },
+    fileManager: {
+      processFrontMatter: async (_note: TFile, change: (fm: Record<string, unknown>) => void) => change(fm),
+    },
+  } as unknown as App;
+  return { app, fm };
+}
+
+beforeEach(() => vi.useFakeTimers({ now: new Date(2026, 11, 22, 9) }));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('a book marked finished with the Library on', () => {
+  const statusAfter = async (status: string, date: string): Promise<unknown[]> => {
+    const { app, fm } = vault({ reading_status: status, date_read: '' });
+    const hub = { markFinished: () => Promise.resolve(true) };
+    const plugin = { app, history: hub, settings: { historyEnabled: true, libraryEnabled: true } };
+    await markBookFinished(plugin as never, book, hub as never, date);
+    return [fm.reading_status, fm.date_read];
+  };
+
+  it('marks its note read on the date', async () => {
+    expect(await statusAfter('interested', '2026-06-01')).toEqual(['read', '2026-06-01']);
+    expect(await statusAfter('reading', localDate(Date.now()))).toEqual(['read', '2026-12-22']);
+  });
+
+  it('leaves a book being read again alone for a past date', async () => {
+    expect(await statusAfter('reading', '2026-06-01')).toEqual(['reading', '']);
+  });
+});
+
+describe('a reading list when a book is marked read', () => {
+  it('counts the book on the date it was finished, before the metadata cache has it', () => {
+    const { app } = vault({ reading_status: 'interested', date_read: '' });
+    const counted: unknown[] = [];
+    vi.spyOn(lists, 'readingListsOf').mockImplementation((_lists, _notes, override) => {
+      counted.push(override?.member.dateRead);
+      return [];
+    });
+    const goal = { id: 'c', name: 'C', readingGoal: { from: '2026-12-01', by: '2026-12-31' } };
+    const settings = { historyEnabled: true, libraryEnabled: true, libraryCollections: [goal] };
+    listsMarkedRead(app, settings, NOTE, '2026-06-01');
+    expect(counted).toEqual(['', '2026-06-01']);
+  });
+});
