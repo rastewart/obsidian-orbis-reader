@@ -481,11 +481,7 @@ export class FocusMode {
     this.kbdCleanup = null;
     this.observer?.disconnect();
     this.observer = null;
-    if (this.nativeBars) {
-      this.nativeBars.disconnect();
-      this.nativeBars = null;
-      showNativeBars(activeDocument);
-    }
+    this.releaseNativeBars();
     this.host.onFocusModeChanged(false);
     /**
      * **Only what `enter` overrode, and only while it is still `enter`'s value.** This used to put back each
@@ -571,12 +567,21 @@ export class FocusMode {
     }
   }
 
+  /** Stop keeping Obsidian's native bars hidden, and show them. Does nothing where `enter` found none. */
+  private releaseNativeBars(): void {
+    if (!this.nativeBars) return;
+    this.nativeBars.disconnect();
+    this.nativeBars = null;
+    showNativeBars(activeDocument);
+  }
+
   /** Reset state + DOM handles on book close (exit() should already have run if active). */
   dispose(): void {
     this.kbdCleanup?.();
     this.kbdCleanup = null;
     this.observer?.disconnect();
     this.observer = null;
+    this.releaseNativeBars();
     this.active = false;
     this.ancestorStyles = [];
     this.viewHeader = null;

@@ -149,6 +149,16 @@ describe('focus mode and the native bars', () => {
     expect(barsHidden()).toBe(true);
   });
 
+  it('gives them back when the book closes with focus mode still on', async () => {
+    focus.toggle();
+    focus.dispose();
+    expect(barsHidden()).toBe(false);
+    // Nothing is left watching: a change of class on `body` doesn't hide them again.
+    body.classList.add('is-phone');
+    await settle();
+    expect(barsHidden()).toBe(false);
+  });
+
   it('touches nothing on an Obsidian with no native bars', async () => {
     body.className = '';
     focus.toggle();
