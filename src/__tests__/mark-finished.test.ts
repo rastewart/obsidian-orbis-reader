@@ -87,6 +87,13 @@ describe('a book marked finished with the Library on', () => {
     expect(await statusAfter('reading', '2026-06-01', {}, '2026-09-01')).toEqual(['reading', '2026-09-01']);
   });
 
+  it("compares the note's date as far as it was written, and ignores text that isn't a date", async () => {
+    for (const typed of ['March 2025', 'Dec 20, 2026', '2026-12-20T09:00', '2026', 'soon'])
+      expect(await statusAfter('reading', '2026-12-20', {}, typed)).toEqual(['read', typed]);
+    for (const typed of ['2026-09', '2026-09-01T09:00'])
+      expect(await statusAfter('reading', '2026-06-01', {}, typed)).toEqual(['reading', typed]);
+  });
+
   it('takes no notice of under a minute since the date, or of a session removed', async () => {
     readOn('2026-12-21', 40);
     expect(await statusAfter('reading', '2026-12-20')).toEqual(['read', '2026-12-20']);

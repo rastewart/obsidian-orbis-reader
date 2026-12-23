@@ -67,7 +67,8 @@ async function settingsRowNamesAt(path: string[]): Promise<string[] | null> {
     const row = shown().find((el) => el.querySelector('.setting-item-name')?.textContent === name);
     if (!row) return null;
     row.click();
-    // The page before stays for most of a second, and from 1.16 slides out beside the new one. So wait for its row to go.
+    // The page before stays for most of a second, and from 1.16 slides out beside the new one. So wait for its row to
+    // go.
     for (let i = 0; i < 50 && row.isConnected && row.offsetParent !== null; i++) {
       await new Promise((r) => setTimeout(r, 100));
     }

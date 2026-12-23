@@ -45,7 +45,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
  * A read date as far as it was written: `2026`, `2026-06` or `2026-06-14`, or null when it isn't a date. A partial
  * date is compared at its own precision, so a book read in `2027` counts toward a list running through 2027.
  */
-function datePart(value: string): string | null {
+export function datePart(value: string): string | null {
   const date = parseRecordDate(value);
   if (!date) return null;
   const iso = `${date.year}-${pad(date.month)}-${pad(date.day)}`;

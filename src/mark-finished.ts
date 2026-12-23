@@ -15,6 +15,7 @@ import { resolveRecordFile } from './library/resolve';
 import { setReadingStatus } from './library/status';
 import { titleNoteFor } from './library/title-note';
 import { localDate } from './reading-history';
+import { datePart } from './reading-lists';
 
 /** What marking a book finished needs from the plugin. */
 interface FinishPlugin {
@@ -54,11 +55,13 @@ export async function markBookFinished(
 /**
  * Whether a book being read was begun again after `date`: it was finished on a later date, or read for a minute or more
  * on a later day, on any device. Otherwise the date ends the time through that its status is about, as when a book
- * finished on Sunday is marked on Tuesday.
+ * finished on Sunday is marked on Tuesday. The note's `date_read` can be typed by hand, so it's compared as far as
+ * it was written, and text that isn't a date is ignored (`datePart`).
  */
 async function beganAgain(app: App, hub: HistoryHub, book: TFile, date: string, dateRead: string): Promise<boolean> {
   const { finished = [], historyRemoved = [] } = hub.goalOf(book.path);
-  if ([...finished, dateRead].some((d) => d > date)) return true;
+  const part = datePart(dateRead);
+  if (finished.some((d) => d > date) || (part && part > date.slice(0, part.length))) return true;
   const secOn = bookSecByDate(await readBookHistories(app, book.path), new Set(historyRemoved));
   return [...secOn].some(([day, sec]) => day > date && sec >= DAY_READ_SEC);
 }
