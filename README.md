@@ -76,7 +76,7 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 - Turn on reading streaks and goals to see how long you read and listen each day, in every book and on every device.
 - Keep a daily and a weekly streak, with rest days for the days you don't plan to read.
 - Set goals for reading time, chapters or books, and choose a date by which to finish a book.
-- Look back at your reading history, your personal bests and each year in review.
+- Look back at your reading history to see your personal bests and review each year of reading.
 
 **Learn more:** [Reading Streaks and Goals](https://guide.orbisreader.com/reading-streaks-and-goals)
 
