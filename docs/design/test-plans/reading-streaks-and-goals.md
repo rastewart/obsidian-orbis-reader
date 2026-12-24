@@ -126,7 +126,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Reading streaks and goals**, **Finished chapters** has two lists. With **a day**, the first offers **1 chapter** to **10 chapters**. Select **a week**. It offers up to **30 chapters**. Set it back to **No goal**. Run **Show reading data for this book**. Under **Sessions by day**, note how many chapters today shows, or 0 if it shows none. Set **Finished chapters** to one more than that, and **a day**. In the steps below, N is that goal. A goal already met when you set it shows no Notice that day.
 
-- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. Turn each page once it has been on screen long enough, until you turn past the chapter's last lines. **A LETTER ARRIVES** may start on the same page. A page is one screen of text. It needs 5 seconds on a phone, 10 seconds in a narrow window and 20 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today. It shows when you leave the page with the last lines, and not on a page before.
+- [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. If you read it in the steps above, use a chapter after **SPRING TIDES** instead, here and in the next two steps. Read at your normal pace until you turn past the chapter's last lines. The next chapter may start on the same page. A page counts unless you turn it much faster than anyone reads. That is under about 10 seconds in a narrow window, or 20 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today. It shows when you leave the page with the last lines, and not on a page before.
 
 - [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**. For a goal of 1 it reads **1 of 1 chapter**.
 
@@ -264,9 +264,9 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Reading lists
 
-- [ ] `once` Turn on the Library. Add `e2e-list` to the tags of **Annotation Workhorse**'s and **First Open**'s title notes. Set **Annotation Workhorse**'s `reading_status` to `reading`. Set **First Open**'s to `read`, with `date_read` today.
+- [ ] `once` Turn on the Library. Open the title notes of **Annotation Workhorse** and **First Open**. A title note has no `tags` property until you add one. In each, select **Add property**, name it `tags` and enter `e2e-list` as its value. Set **Annotation Workhorse**'s `reading_status` to `reading`. Set **First Open**'s to `read`, with `date_read` today.
 
-- [ ] `once` In **Settings → Orbis Reader → Library**, add a title note collection named **Test list** with the filter **file.tag is e2e-list**. The dialog has a third tab, **Reading goal**. Select it.
+- [ ] `once` In **Settings → Orbis Reader → Library dashboards → Dashboards and collections**, add a title note collection named **Test list**. Add a condition with **Tag**, **is** and `e2e-list`. The dialog has a third tab, **Reading goal**. Select it.
 
 - [ ] `once` Enter a **Finish by** date before today and select **Save**. The Notice **Enter a finish-by date on or after the first day.** shows and the dialog stays open. Enter a date a month from now and select **Save**.
 
@@ -298,9 +298,13 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Library dashboards**, enable the library if it is off. Select **Make a copy** next to **Library**, then **Show widgets** next to the copy and **Add a widget**.
 
-- [ ] `once` In **Shows**, **Reading history** is the last choice. Select it. The **Collection** row goes, and the heading's placeholder reads **Reading history**. The **Properties** and **View** tabs each say *Reading history shows the same panel wherever it is, so there is nothing to set here.* Select **Save**.
+- [ ] `once` In **Shows**, **Reading history** is the last choice. Select it. The **Collection** row goes, and the heading's placeholder reads **Reading history**. The **Properties** tab has a switch for each of the ten parts, all on. The **View** tab says *Reading history has no view to choose.* Select **Save**.
 
 - [ ] `each` Open the library and show the copy. A **Reading history** widget shows the same panel as the reading history view. Select **Annotation Workhorse** in it. The book opens.
+
+- [ ] `each` Edit the widget. On its **Properties** tab, turn off every part but **Streaks**. The **Streaks** switch can't be turned off. Turn on **Year in review** and select **Save**. The widget's row reads *Reading history · 2 of 10 parts*. In the library, the widget shows only **Streaks** and **Year in review**. **Open reading history** still shows every part.
+
+- [ ] `once` Edit the widget again and turn on all ten parts. Select **Save**. The widget's row reads *Reading history*, and the widget shows the whole panel.
 
 - [ ] `once` With the library open beside the book, read for a minute. The widget's minutes go up, and the rest of the library does not flash.
 
