@@ -1,10 +1,11 @@
 // The Mark rest days dialog: a first and a last date, **Mark** and **Unmark** for every day from one to the other, and
 // the days marked from 30 days ago to a year ahead, each with **Unmark**. Opened by the command Mark rest days, the
-// reading history view, its year calendar and the settings page. See docs/design/reading-streaks-and-goals.md, Marking
+// reading history view and the settings page. See docs/design/reading-streaks-and-goals.md, Marking
 // rest days.
 
 import { type App, Notice, Setting } from 'obsidian';
 import { actionButton, actionRow } from './controls';
+import { dayName } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { t } from './i18n';
 import { OrbisModal } from './OrbisModal';
@@ -20,18 +21,6 @@ const MOST_DAYS = 366;
 
 const DAY_MS = 86_400_000;
 
-/** A date as the list and the notices name it: `Wed, Dec 24`, with the year when it isn't this year's. */
-function restDateName(date: string, today: string): string {
-  const [y, m, d] = date.split('-').map(Number);
-  const year = date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric';
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year,
-  });
-}
-
 class RestDaysModal extends OrbisModal {
   private first: string;
   private last: string;
@@ -42,13 +31,12 @@ class RestDaysModal extends OrbisModal {
 
   constructor(
     app: App,
-    private readonly hub: HistoryHub,
-    /** The date both fields start at: today, or a day selected in the year calendar. */
-    date = localDate(Date.now())
+    private readonly hub: HistoryHub
   ) {
     super(app, { compact: true });
-    this.first = date;
-    this.last = date;
+    // Both fields start at today.
+    this.first = localDate(Date.now());
+    this.last = this.first;
   }
 
   protected dialogTitle(): string {
@@ -138,7 +126,7 @@ class RestDaysModal extends OrbisModal {
       return;
     }
     for (const date of shown) {
-      const name = restDateName(date, today);
+      const name = dayName(date, today);
       new Setting(list).setName(name).addButton((btn) => {
         btn.setButtonText(t('rest_days.unmark'));
         btn.buttonEl.setAttribute('aria-label', t('rest_days.unmark_date', { date: name }));
@@ -163,7 +151,7 @@ function restNotice(n: number, rest: boolean): string {
   return n === 1 ? t('rest_days.unmarked_one') : t('rest_days.unmarked', { n: String(n) });
 }
 
-/** Open the Mark rest days dialog, both dates at `date`, today by default. */
-export function openRestDays(app: App, hub: HistoryHub, date?: string): void {
-  new RestDaysModal(app, hub, date).open();
+/** Open the Mark rest days dialog. */
+export function openRestDays(app: App, hub: HistoryHub): void {
+  new RestDaysModal(app, hub).open();
 }

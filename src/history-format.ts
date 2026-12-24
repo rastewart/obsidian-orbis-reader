@@ -26,6 +26,18 @@ export function dateWithYear(date: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/** A date with its weekday, as `Wed, Dec 24`, with the year when it isn't this year's, in Obsidian's language. */
+export function dayName(date: string, today: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const year = date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric';
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year,
+  });
+}
+
 /** A month and its year, as `December 2026`, from any date in it. */
 export function monthName(date: string): string {
   const [y, m] = date.split('-').map(Number);

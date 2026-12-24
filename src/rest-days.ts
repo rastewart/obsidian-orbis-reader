@@ -22,7 +22,7 @@ export interface RestFile {
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** How far ahead a day can be marked, in days. */
-const AHEAD_DAYS = 366;
+export const LATEST_REST_DAYS = 366;
 
 /** A file as read, or null when it isn't one. A date of the wrong shape, or a change of the wrong kind, is left out. */
 export function settleRestFile(raw: unknown): RestFile | null {
@@ -74,4 +74,4 @@ export function datesFrom(from: string, to: string): string[] {
 
 /** Whether a date can be marked: any date in the past, today, or up to a year ahead. */
 export const restDateAllowed = (date: string, today: string): boolean =>
-  DATE_KEY.test(date) && date <= shiftDate(today, AHEAD_DAYS);
+  DATE_KEY.test(date) && date <= shiftDate(today, LATEST_REST_DAYS);

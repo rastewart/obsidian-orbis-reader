@@ -28,6 +28,7 @@ import { renderBests, renderYear, type YearChoice } from './history-year';
 import { t } from './i18n';
 import { type BookSum, type DaySum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
 import type { ReadingListSum } from './reading-lists';
+import { claimFocusSoon } from './ui-utils';
 
 /** How many days the chart shows. */
 const CHART_DAYS = 30;
@@ -46,8 +47,10 @@ interface PanelHost {
   lists?(): ReadingListSum[];
   /** Open the finish-by dialog for a book in the Finish by section. */
   changeFinishBy?: (path: string) => void;
-  /** Open the Mark rest days dialog, at a date selected in the year calendar or today. */
-  markRestDays?: (date?: string) => void;
+  /** Open the Mark rest days dialog. */
+  markRestDays?: () => void;
+  /** Open a month of the year calendar in its dialog. `closed` is called when it closes. */
+  openMonth(month: string, closed: () => void): void;
 }
 
 /**
@@ -114,6 +117,12 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
   const date = localDate(now);
   const days = host.hub.days(now);
   const counted = host.hub.goalDays(now);
+  // A day marked in the dialog draws the panel again, so its row's button is a new one when the dialog closes.
+  const openMonth = (month: string) =>
+    host.openMonth(month, () => {
+      const opener = el.querySelector<HTMLElement>(`[data-orbis-focus="month:${month}"]`);
+      if (opener) claimFocusSoon(opener);
+    });
   const draw: Record<HistoryPart, () => void> = {
     today: () => renderToday(el, host, now),
     streaks: () => renderStreaks(el, host, counted, date),
@@ -124,7 +133,7 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
     'finished-books': () => renderFinished(el, host, date),
     'reading-lists': () => renderLists(el, host, date),
     bests: () => renderBests(el, host.hub, days, date),
-    year: () => renderYear(el, host.hub, days, date, choice, host.markRestDays, (path) => host.openBook(path)),
+    year: () => renderYear(el, host.hub, days, date, choice, openMonth, (path) => host.openBook(path)),
   };
   let parts = host.parts ?? partsShown(undefined);
   if (![...days.values()].some((d) => d.readSec + d.listenSec > 0)) {
@@ -150,7 +159,7 @@ function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
 
 /**
  * The daily streak, and the weekly streak with the week so far, each with its longest. Apart from any goal. Then
- * **Mark rest days**, the keyboard's way to the dialog the year calendar's squares also open.
+ * **Mark rest days**, for a range of days.
  */
 function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>, date: string): void {
   const marked = host.hub.restDays();

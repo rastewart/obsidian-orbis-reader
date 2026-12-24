@@ -5,6 +5,7 @@
 
 import { ItemView, TFile, type WorkspaceLeaf } from 'obsidian';
 import { openFinishByFor } from './FinishByModal';
+import { openHistoryMonth } from './HistoryMonthModal';
 import type { HistoryHub } from './history-hub';
 import { readingListSums } from './history-lists';
 import { livePanel } from './history-panel';
@@ -60,7 +61,8 @@ export class HistoryView extends ItemView {
       openBook: (path: string) => void openHistoryBook(this.app, path),
       lists: () => readingListSums(this.app, plugin.settings),
       changeFinishBy: (path: string) => void openFinishByFor(this.app, plugin.history, path),
-      markRestDays: (date?: string) => openRestDays(this.app, plugin.history, date),
+      markRestDays: () => openRestDays(this.app, plugin.history),
+      openMonth: (month, closed) => openHistoryMonth(this.app, plugin.history, month, closed),
     });
     this.register(plugin.history.onChange(() => this.refresh()));
     // A reading list moves when a title note's status changes. Only once the changes stop, since a key that counts

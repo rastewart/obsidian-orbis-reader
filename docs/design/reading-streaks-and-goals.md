@@ -841,8 +841,39 @@ June.
   yet written aren't in them, so a words milestone can wait a minute for the next write.
 - **The year calendar is a row for each month and a square for each day**, so it fits a sidebar as well as a tab. It
   is shaded in fixed steps (under 15 minutes, under 30, under an hour, an hour or more), not against the year's own
-  days, so one year compares with another. It's one image to a screen reader, named by the year's totals, as the last
-  30 days are.
+  days, so one year compares with another. It's named by the year's totals to a screen
+  reader.
+- **A row of the year opens its month in a dialog, the same on every device** (2026-12-24, `HistoryMonthModal.ts`).
+  A year's square is about 8px across on a phone, too small to tap, and tapping one opened **Mark rest days** at what
+  was often the wrong date. The month's days are buttons about 44px across. The month was first drawn under the year,
+  where its total read as one of the year's and pushed them down the page.
+- **The month's name in the row is a button**, which shows that the row can be selected and is the way in for a
+  keyboard and a screen reader. It's named by the month and its time. The squares are hidden from a screen reader.
+- **In the dialog, the month's total is above the days and the day selected is below them**, so the two don't mix.
+  The title is always **Reading calendar**, and the month's name is between **‹** and **›**, which change it.
+  Selecting a day changes nothing. The **Rest day** switch shows the day's state and changes it, with no second
+  dialog. **Mark rest days**, under **Streaks**, is for a range. The months go from the first year read to a year
+  ahead, the last day that can be marked.
+- **Each state has its own look** (2026-12-24). A ring first meant both a rest day and the day selected. Now the shade
+  is reading, a mark under the number is a rest day and the outline is only the day selected. The mark is a circle for
+  a weekly rest day and a square for one marked, told apart by shape and not color. A day that is both has a square,
+  since its mark can be taken off. The same key is under the year calendar and at
+  the bottom of the dialog (`renderKey`). Its shades go from *0 min* to *1 hour+*, since *Less* and *More* didn't say
+  of what.
+- **Rest days ahead show in the year as in the month, weekly and marked** (2026-12-24). The year left out the weekly
+  ones at first, to avoid a mark on every week to come, but the two calendars then disagreed on one screen. A weekly
+  rest day's switch in the month is on and can't be changed, and a line says where to change it.
+- **A weekly rest day is judged by the setting in force on that day**, as the streaks judge it (2026-12-24). With
+  Saturday and Sunday chosen for two days and then taken off, that weekend keeps its circles, which show why the
+  streak went on. Selecting one says *It was a weekly rest day then*, since the setting says no rest days.
+- **The keyboard starts on the day selected.** Tab goes from day to day without selecting, and the arrow keys select
+  the day they move to, on into the next month. A redraw keeps the keyboard where it was. **‹** and **›** stay enabled
+  at the first and last month, marked `aria-disabled`, since a disabled button drops the keyboard.
+- **Enter or Space on the day already selected turns its rest day on or off**, so the keyboard needn't go to the
+  switch. On another day the key selects it. A click or tap never marks, since a second tap on a day is easy to make
+  by accident. A key held down counts once, since the Enter that opened the dialog can still be down.
+- **No space is kept for a sixth week or for the line on a weekly rest day.** It was at first, so that nothing moved,
+  but most months had two gaps for it. **‹** and **›** are above the days, so they keep their place either way.
 - **A year can be chosen** from the first year with reading to this one. The choice lasts while the panel is open.
 - **The year in review lists** time, days read, the longest daily streak in the year, books finished, chapters,
   words, the best week and the most-read book, from the rollups' books for each day.
@@ -1021,13 +1052,9 @@ Reading is not a chore, and a goal missed is not a failure.
      opened. A book is here once time on it counts, which opening alone doesn't do, nor marking a chapter as read.
    - Books finished this year, and reading lists with their goals.
    - Personal bests.
-   - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with a ring on each rest
-     day. Up to today that's any rest day, a rest weekday or a day marked. Ahead of today it's only the days marked,
-     the ones planned, since a rest weekday ahead is only the setting repeated. Selecting a day opens **Mark rest
-     days** with that date. That's for pointer users. The
-     button is the keyboard route, since the calendar is one image to a screen reader, and a square is too small to
-     be a good target. The click on the squares carries `lint:keyboard`'s opt-out comment with that reason. The last
-     30 days aren't selectable.
+   - A year calendar, a square a day shaded by minutes, for this year or any earlier one, with a mark on each rest
+     day, past or ahead, a rest weekday or a day marked. Selecting a month's row opens that month in a dialog, with
+     days large enough to tap, each day's time and a **Rest day** switch. The last 30 days aren't selectable.
    - A year in review for any year, with its time, days read, books finished, chapters, words, the longest streak,
      the best week and the most-read book, which opens it.
    - **Every book title opens its book**, in a new tab since the view isn't one to navigate away from, or at its tab
@@ -1155,6 +1182,8 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-bests.ts`. Pure, with personal bests, the milestones reached, a year in review and a day's shade in the
   year calendar.
 - `src/history-year.ts`. The panel's personal bests and year in review, with the year calendar.
+- `src/history-month.ts`. Pure, with a month's days and total, and which months can be shown.
+- `src/HistoryMonthModal.ts`. The month dialog.
 - `src/history-rows.ts`. The rows the panel and the `.orbis` view are drawn from.
 - `src/daily-note-line.ts`. Pure, with the daily-note line, where it goes and when it is left alone.
 - `src/history-daily-note.ts`. Writes the daily-note line, following the Daily notes core plugin's settings.

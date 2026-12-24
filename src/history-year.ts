@@ -1,13 +1,13 @@
 // The reading history panel's bests and years: personal bests, and a year in review with its calendar, for this year
-// or any earlier one.
+// or any earlier one. A row of it opens `HistoryMonthModal`.
 //
 // Drawn by `history-panel.ts` from the days `HistoryHub` adds up, with the numbers from `history-bests.ts`. See
 // docs/design/reading-streaks-and-goals.md, Bests and milestones, and Where it shows.
 
-import { calendarLevel, personalBests, yearReview, yearsRead } from './history-bests';
+import { personalBests, yearReview, yearsRead } from './history-bests';
 import { dateWithYear, formatDuration, monthName, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
-import { isRestDay } from './history-periods';
+import { type DayLook, lookOf, monthDates, monthTotal, REST_NAMES, secOn, shadeOf } from './history-month';
 import { bookRow, periodCount, row, section } from './history-rows';
 import { t } from './i18n';
 import { formatWordCount } from './reader/stats-math';
@@ -39,8 +39,8 @@ export function renderBests(el: HTMLElement, hub: HistoryHub, days: ReadonlyMap<
 }
 
 /**
- * A year in review, with a year to choose, its calendar and what it came to. `select` opens the Mark rest days dialog
- * at a day selected in the calendar, and `open` the most-read book.
+ * A year in review, with a year to choose, its calendar and what it came to. `openMonth` opens a month in its dialog,
+ * and `open` the most-read book.
  */
 export function renderYear(
   el: HTMLElement,
@@ -48,7 +48,7 @@ export function renderYear(
   days: ReadonlyMap<string, DaySum>,
   date: string,
   choice: YearChoice,
-  select?: (date: string) => void,
+  openMonth: (month: string) => void,
   open?: (path: string) => void
 ): void {
   const years = yearsRead(days, date);
@@ -61,11 +61,8 @@ export function renderYear(
   pick.value = year;
   pick.addEventListener('change', () => choice.choose(pick.value));
   const review = yearReview(days, year, hub.firstDay(), hub.goalEntries(), hub.restDays());
-  const marked = hub.restDays();
-  const goals = hub.goalEntries();
-  // Up to today any rest day, a rest weekday or a day marked. Ahead of today only the days marked, the ones planned.
-  const restOn = (d: string) => (d <= date ? isRestDay(goals, marked, d) : marked.has(d));
-  renderCalendar(el, year, review, { days, today: date, restOn }, select);
+  renderCalendar(el, year, review, lookOf(days, date, hub.goalEntries(), hub.restDays()), openMonth);
+  renderKey(el);
   const listening =
     review.listenSec > 0 ? t('history_section.listening_note', { time: formatDuration(review.listenSec) }) : undefined;
   row(el, t('history.total_time'), formatDuration(review.sec), listening);
@@ -82,76 +79,68 @@ export function renderYear(
   if (top) bookRow(el, t('history.most_read'), top, formatDuration(top.sec), open);
 }
 
-/** What a calendar square needs to know of its day: the reading, today, and which days are rest days. */
-interface DayLook {
-  days: ReadonlyMap<string, DaySum>;
-  today: string;
-  restOn: (date: string) => boolean;
+/** What the marks and the shades mean, under the year calendar and in the month's dialog. */
+export function renderKey(parent: HTMLElement): void {
+  const el = parent.createDiv({ cls: 'orbis-history-key' });
+  for (const kind of ['weekly', 'marked'] as const) {
+    const item = el.createSpan({ cls: 'orbis-history-key-item' });
+    item.createSpan({ cls: 'orbis-history-key-mark', attr: { 'data-rest': kind } });
+    item.createSpan({ text: t(REST_NAMES[kind]) });
+  }
+  // For the eye: a screen reader hears the time in each day's name, or each month's.
+  const shades = el.createSpan({ cls: 'orbis-history-key-item', attr: { 'aria-hidden': 'true' } });
+  shades.createSpan({ text: t('history.key_from') });
+  for (const level of ['0', '1', '2', '3', '4']) {
+    shades.createSpan({ cls: 'orbis-history-day', attr: { 'data-level': level } });
+  }
+  shades.createSpan({ text: t('history.key_to') });
 }
 
 /**
- * The year as squares, a row for each month and a square for each day, darker for more reading, with a ring on each
- * rest day. One image to a screen reader, named by the year's totals, and each square's tooltip gives its day.
- * Selecting a square opens the Mark rest days dialog at its date, for a pointer. The streaks' **Mark rest days**
- * button is the keyboard's way, since a square is too small a target and the calendar is one image.
+ * The year as squares, a row for each month and a square for each day, darker for more reading, with a mark on each
+ * rest day. Selecting a row opens its month in a dialog, since a square is too small a target for its day. The month's
+ * name is the button, for the keyboard and a screen reader, and gives the month's time. The squares are for the eye,
+ * each with its day in a tooltip.
  */
 function renderCalendar(
   el: HTMLElement,
   year: string,
   review: { daysRead: number; sec: number },
   look: DayLook,
-  select?: (date: string) => void
+  openMonth: (month: string) => void
 ): void {
   const cal = el.createDiv({ cls: 'orbis-history-calendar' });
-  cal.setAttribute('role', 'img');
+  cal.setAttribute('role', 'group');
   const label = t('history.calendar_label', { year, days: String(review.daysRead), total: formatDuration(review.sec) });
   cal.setAttribute('aria-label', label);
-  if (select) selectDays(cal, select);
   for (let m = 1; m <= 12; m++) {
     const month = `${year}-${String(m).padStart(2, '0')}`;
+    const line = cal.createDiv({ cls: 'orbis-history-calendar-row' });
+    // keyboard-audit-disable-next-line -- the month's name in the row is a button, whose click arrives here
+    line.addEventListener('click', () => openMonth(month));
     const name = new Date(Number(year), m - 1, 1).toLocaleDateString(undefined, { month: 'short' });
-    cal.createSpan({ cls: 'orbis-history-calendar-month', text: name });
-    const length = new Date(Number(year), m, 0).getDate();
-    for (let d = 1; d <= 31; d++) drawDay(cal, d > length ? null : `${month}-${String(d).padStart(2, '0')}`, look);
+    const btn = line.createEl('button', { cls: 'orbis-history-calendar-month', text: name });
+    btn.type = 'button';
+    btn.dataset.orbisFocus = `month:${month}`;
+    const time = formatDuration(monthTotal(look, month).sec);
+    btn.setAttribute('aria-label', t('history.day_tip', { date: monthName(`${month}-01`), time }));
+    for (const date of monthDates(month)) drawDay(line, date, look);
   }
-}
-
-/** A selected square hands its date to `select`. */
-function selectDays(cal: HTMLElement, select: (date: string) => void): void {
-  cal.addClass('is-selectable');
-  // keyboard-audit-disable-next-line -- the streaks' Mark rest days button is the keyboard path to the same dialog
-  cal.addEventListener('click', (ev) => {
-    const target = ev.target as Node | null;
-    const day = target?.instanceOf(HTMLElement) ? target.closest<HTMLElement>('[data-date]') : null;
-    if (day?.dataset.date) select(day.dataset.date);
-  });
 }
 
 /**
- * One square: blank past a month's end, shaded by its reading up to today, outlined after it, and ringed on a rest
- * day. Its tooltip gives the day, its time and whether it's a rest day.
+ * One square: shaded by its reading up to today, outlined after it, with a mark on a rest day. Its tooltip gives the
+ * day, its time and which kind of rest day it is.
  */
-function drawDay(cal: HTMLElement, date: string | null, look: DayLook): void {
-  const cell = cal.createSpan({ cls: 'orbis-history-day' });
-  if (!date) {
-    cell.dataset.level = 'none';
-    return;
-  }
-  cell.dataset.date = date;
+function drawDay(line: HTMLElement, date: string, look: DayLook): void {
+  const cell = line.createSpan({ cls: 'orbis-history-day', attr: { 'aria-hidden': 'true' } });
   const rest = look.restOn(date);
-  cell.toggleClass('is-rest', rest);
-  const restNote = rest ? ` · ${t('history.rest_day')}` : '';
-  if (date > look.today) {
-    cell.dataset.level = 'later';
-    // Obsidian's tooltip, at the reader's gap. Read by no screen reader: the calendar is one image, named by its totals.
-    if (rest) cell.setAttribute('aria-label', shortDate(date) + restNote);
-    return;
-  }
-  const day = look.days.get(date);
-  const sec = day ? day.readSec + day.listenSec : 0;
-  cell.dataset.level = String(calendarLevel(sec));
-  cell.setAttribute(
-    'aria-label',
-    t('history.day_tip', { date: shortDate(date), time: formatDuration(sec) }) + restNote
-  );
+  if (rest) cell.dataset.rest = rest;
+  cell.dataset.level = shadeOf(look, date);
+  const restNote = rest ? ` · ${t(REST_NAMES[rest])}` : '';
+  // Obsidian's tooltip, at the reader's gap. Hidden from a screen reader, which reads the days in the month's dialog.
+  if (date <= look.today) {
+    const time = formatDuration(secOn(look, date));
+    cell.setAttribute('aria-label', t('history.day_tip', { date: shortDate(date), time }) + restNote);
+  } else if (rest) cell.setAttribute('aria-label', shortDate(date) + restNote);
 }

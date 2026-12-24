@@ -35,7 +35,7 @@ export function firstDayOf(weekStart: unknown, localeFirst: number): number {
 }
 
 /** A date's day of the week, 0 for Sunday. By the calendar, so a clock change is no matter. */
-function weekdayOf(date: string): number {
+export function weekdayOf(date: string): number {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d).getDay();
 }

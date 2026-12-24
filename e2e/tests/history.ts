@@ -1269,6 +1269,90 @@ function calendarNow(): { squares: number; levels: Record<string, number>; years
   return { squares: cells.length, levels, years: [...(pick?.options ?? [])].map((o) => o.value) };
 }
 
+/** The month dialog: its text, the day selected, that day's row, what the keyboard is on and its smallest day. */
+function monthNow() {
+  const el = document.querySelector<HTMLElement>('.orbis-history-month');
+  if (!el) return null;
+  const days = [...el.querySelectorAll<HTMLElement>('.orbis-history-date')];
+  return {
+    title: el.querySelector('.orbis-history-month-name')?.textContent ?? '',
+    days: days.length,
+    selected: days.find((d) => d.getAttribute('aria-pressed') === 'true')?.dataset.date ?? null,
+    detail: el.querySelector('.orbis-history-month-day')?.textContent ?? '',
+    marked: [...el.querySelectorAll<HTMLElement>('.orbis-history-date[data-rest="marked"]')].map((d) => d.dataset.date),
+    rest: el.querySelector<HTMLElement>('.checkbox-container')?.classList.contains('is-enabled') ?? null,
+    size: Math.min(...days.map((d) => Math.min(d.offsetWidth, d.offsetHeight))),
+  };
+}
+
+/** Makes today's day of the week a rest day every week. */
+async function restEveryWeekToday(): Promise<void> {
+  type Plugin = {
+    settings: { historyGoals: { restDays: string[] }[] };
+    saveSettings(): Promise<void>;
+    history: { goalsChanged(): void };
+  };
+  const app = (window as unknown as { app: { plugins: { plugins: Record<string, Plugin> } } }).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  const names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  plugin.settings.historyGoals[0].restDays = [names[new Date().getDay()]];
+  await plugin.saveSettings();
+  plugin.history.goalsChanged();
+}
+
+/** Takes every weekly rest day off from today, and gives a day last month that was one. */
+async function restEveryWeekUntilToday(): Promise<string> {
+  type Plugin = {
+    settings: { historyGoals: { from: string; restDays: string[] }[] };
+    saveSettings(): Promise<void>;
+    history: { goalsChanged(): void };
+  };
+  const app = (window as unknown as { app: { plugins: { plugins: Record<string, Plugin> } } }).app;
+  const plugin = app.plugins.plugins['orbis-reader'];
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const goals = plugin.settings.historyGoals;
+  goals.push({ ...goals[0], from: key(new Date()), restDays: [] });
+  await plugin.saveSettings();
+  plugin.history.goalsChanged();
+  const d = new Date();
+  const month = d.getMonth();
+  while (d.getMonth() === month) d.setDate(d.getDate() - 7);
+  return key(d);
+}
+
+/** The weekly rest days shown: in the month dialog, in the year, and those in the year still to come. */
+function weeklyMarks() {
+  const count = (selector: string) => document.querySelectorAll(selector).length;
+  return {
+    month: count('.orbis-history-date[data-rest="weekly"]'),
+    year: count('.orbis-history-calendar .orbis-history-day[data-rest="weekly"]'),
+    later: count('.orbis-history-calendar .orbis-history-day[data-rest="weekly"][data-level="later"]'),
+    toCome: count('.orbis-history-date[data-rest="weekly"][data-level="later"]'),
+    locked: count('.orbis-history-month .checkbox-container.is-disabled'),
+  };
+}
+
+/** What the keyboard is on, by its key. */
+function focusedKey(): string | null {
+  return (document.activeElement as HTMLElement | null)?.dataset.orbisFocus ?? null;
+}
+
+/** Selects something, with the keyboard on it first where it can be. */
+function focusAndSelect(selector: string): void {
+  const el = document.querySelector<HTMLElement>(selector);
+  if (!el) throw new Error(`there is no ${selector}`);
+  el.focus();
+  el.click();
+}
+
+/** Makes the open dialog as wide as a phone. */
+function phoneWideDialog(): void {
+  const modal = document.querySelector<HTMLElement>('.orbis-history-month')?.closest<HTMLElement>('.modal');
+  modal?.style.setProperty('width', '360px', 'important');
+  modal?.style.setProperty('min-width', '0', 'important');
+}
+
 /** Chooses a year in the year in review, as the reader would. */
 function chooseYear(year: string): void {
   const pick = document.querySelector<HTMLSelectElement>('.orbis-history-year-pick');
@@ -3042,7 +3126,7 @@ export const historyTests: E2eTest[] = [
         expect(text.includes('Personal bests') && text.includes('Best day'), `the view has no bests: ${text}`);
         expect(text.includes('Most-read book') && text.includes('Café sample'), `no most-read book: ${text}`);
         const cal = await page.run(calendarNow);
-        expect(cal.squares === 12 * 31, `the calendar has ${cal.squares} squares`);
+        expect(cal.squares === 365 || cal.squares === 366, `the calendar has ${cal.squares} squares`);
         expect((cal.levels['4'] ?? 0) === 1, `the calendar's levels are ${JSON.stringify(cal.levels)}`);
         expect(cal.years.includes(lastYear), `the years offered are ${cal.years}`);
 
@@ -3062,6 +3146,146 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a month of the year calendar opens in a dialog, shows a day’s time, marks it as a rest day and gives the keyboard back',
+    timeoutMs: 60_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      const pathWas = await page.run(restFilePath);
+      const textWas = pathWas ? await page.run(fileText, pathWas) : null;
+      if (pathWas) await page.run(restoreFile, pathWas, null);
+      const lastYear = await page.run(seedTwoYears, 'fixtures/cafe-and-co.epub', 'Café sample', 1200, 1800);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await dismissDialogs(page);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
+        await page.run(historyViewText, 'Year in review', 5000);
+        const today = await page.run(todayKey);
+        const year = today.slice(0, 4);
+        expect((await page.run(monthNow)) === null, 'a month was open before its row was selected');
+        const key = await page.run(
+          () => document.querySelector('.orbis-history-calendar + .orbis-history-key')?.textContent
+        );
+        expect(key?.includes('Weekly rest day') === true, `the key under the year reads ${key}`);
+
+        // This month opens on today, with days big enough to tap on a phone.
+        await page.run(focusAndSelect, `[data-orbis-focus="month:${today.slice(0, 7)}"]`);
+        await sleep(300);
+        await page.run(phoneWideDialog);
+        const now = await page.run(monthNow);
+        expect(now?.selected === today, `opened, the month is ${JSON.stringify(now)}`);
+        expect(now.detail.includes('20 min'), `today's row is ${now.detail}`);
+        expect(now.size >= 40, `on a phone the smallest day is ${now.size}px`);
+
+        // The keyboard starts on the day selected. The switch marks it, and stays under the keyboard.
+        expect(
+          (await page.run(focusedKey)) === `day:${today}`,
+          `it opened with the keyboard on ${await page.run(focusedKey)}`
+        );
+        await page.run(focusAndSelect, '[data-orbis-focus="rest-day"]');
+        await sleep(500);
+        const marked = await page.run(monthNow);
+        expect(
+          marked?.marked.includes(today) === true && marked.rest,
+          `marked, the month is ${JSON.stringify(marked)}`
+        );
+        // Obsidian's switch is two stops, its box and the input inside.
+        const onSwitch = await page.run(focusedKey);
+        expect(onSwitch?.startsWith('rest-day') === true, `after the switch, the keyboard is on ${onSwitch}`);
+        await page.run(focusAndSelect, '[data-orbis-focus="rest-day"]');
+        await sleep(500);
+        const unmarked = await page.run(monthNow);
+        expect(
+          unmarked?.marked.length === 0 && unmarked.rest === false,
+          `unmarked, the month is ${JSON.stringify(unmarked)}`
+        );
+
+        // Enter and Space on the day selected mark it and take the mark off. A click on it doesn't.
+        await page.run(focusAndSelect, `[data-orbis-focus="day:${today}"]`);
+        await sleep(300);
+        expect((await page.run(monthNow))?.rest === false, 'a click on the day selected marked it');
+        for (const [key, on] of [
+          ['Enter', true],
+          [' ', false],
+          [' ', true],
+          ['Enter', false],
+        ] as const) {
+          await page.press(key);
+          await sleep(400);
+          expect((await page.run(monthNow))?.rest === on, `"${key}" did not turn the rest day ${on ? 'on' : 'off'}`);
+          expect((await page.run(focusedKey)) === `day:${today}`, `"${key}" moved the keyboard`);
+        }
+
+        // A rest day every week has its own mark, in the month and the year, and its switch can't be changed.
+        await page.run(setGoals, { 'minutes.day': 600 }, 60);
+        await page.run(restEveryWeekToday);
+        await sleep(500);
+        const weekly = await page.run(weeklyMarks);
+        const all = JSON.stringify(weekly);
+        expect(
+          weekly.month >= 4 && weekly.year >= weekly.month && weekly.later >= weekly.toCome && weekly.locked === 1,
+          `weekly: ${all}`
+        );
+        await page.press('Enter');
+        await sleep(400);
+        const locked = await page.run(monthNow);
+        expect(
+          locked?.rest === true && locked.marked.length === 0,
+          `a weekly rest day after Enter: ${JSON.stringify(locked)}`
+        );
+
+        // Taken off in Settings from today, the days before it keep their marks, and one says it was a rest day then.
+        const lastMonth = await page.run(restEveryWeekUntilToday);
+        await sleep(500);
+        await page.run(focusAndSelect, '[data-orbis-focus="month-previous"]');
+        await page.run(focusAndSelect, `[data-date="${lastMonth}"]`);
+        const past = await page.run(monthNow);
+        expect(past?.rest === true && past.detail.includes('It was a weekly'), `taken off: ${JSON.stringify(past)}`);
+
+        // Closed, the keyboard is back on the month's name, though marking drew the panel again.
+        await page.press('Escape');
+        await sleep(400);
+        expect((await page.run(monthNow)) === null, 'Escape did not close the month');
+        const back = await page.run(focusedKey);
+        expect(back === `month:${today.slice(0, 7)}`, `closed, the keyboard is on ${back}`);
+
+        // From January, the button before it goes to last year. The arrow keys move between its days.
+        await page.run(focusAndSelect, `[data-orbis-focus="month:${year}-01"]`);
+        await sleep(300);
+        await page.run(focusAndSelect, '[data-orbis-focus="month-previous"]');
+        const december = await page.run(monthNow);
+        expect(december?.title.includes(lastYear) === true, `before January is ${december?.title}`);
+        expect((await page.run(focusedKey)) === 'month-previous', 'the keyboard left the button');
+        // An arrow key selects the day it moves to, and goes on into the next month.
+        await page.run(focusAndSelect, `[data-date="${lastYear}-12-30"]`);
+        await page.press('ArrowRight');
+        const moved = await page.run(monthNow);
+        expect(moved?.selected === `${lastYear}-12-31`, `after the arrow key: ${JSON.stringify(moved)}`);
+        await page.press('ArrowRight');
+        const next = await page.run(monthNow);
+        expect(next?.selected === `${year}-01-01`, `after the last day: ${JSON.stringify(next)}`);
+        expect((await page.run(focusedKey)) === `day:${year}-01-01`, 'the keyboard did not follow into the next month');
+        await page.press('ArrowDown');
+        expect((await page.run(monthNow))?.selected === `${year}-01-08`, 'the down arrow did not move a week');
+        await page.press('ArrowUp');
+        expect((await page.run(monthNow))?.selected === `${year}-01-01`, 'the up arrow did not move a week back');
+
+        // Tab moves the keyboard to the next day and leaves the selection.
+        await page.press('Tab');
+        expect((await page.run(focusedKey)) === `day:${year}-01-02`, `Tab went to ${await page.run(focusedKey)}`);
+        expect((await page.run(monthNow))?.selected === `${year}-01-01`, 'Tab changed the day selected');
+      } finally {
+        await dismissDialogs(page);
+        await page.run(resetHistoryGoals);
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        const pathNow = await page.run(restFilePath);
+        if (pathNow) await page.run(restoreFile, pathNow, null);
+        if (pathWas) await page.run(restoreFile, pathWas, textWas);
         await page.run(clearHistory, STEM);
       }
     },

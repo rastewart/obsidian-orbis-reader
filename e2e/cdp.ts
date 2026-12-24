@@ -124,9 +124,20 @@ export class Page {
   }
 
   /** A real key press, as a person's would arrive: Obsidian closes a dialog on Escape this way. */
-  async press(key: 'Escape' | 'Enter' | 'ArrowRight' | 'ArrowLeft'): Promise<void> {
-    const codes = { Escape: 27, Enter: 13, ArrowRight: 39, ArrowLeft: 37 } as const;
-    const base = { key, code: key, windowsVirtualKeyCode: codes[key] };
+  async press(
+    key: 'Escape' | 'Enter' | 'ArrowRight' | 'ArrowLeft' | 'ArrowUp' | 'ArrowDown' | 'Tab' | ' '
+  ): Promise<void> {
+    const codes = {
+      Escape: 27,
+      Enter: 13,
+      ArrowRight: 39,
+      ArrowLeft: 37,
+      ArrowUp: 38,
+      ArrowDown: 40,
+      Tab: 9,
+      ' ': 32,
+    } as const;
+    const base = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: codes[key] };
     await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base });
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
   }

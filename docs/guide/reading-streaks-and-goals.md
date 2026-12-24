@@ -180,8 +180,9 @@ The dialog stays open after each change, so you can mark more days before you se
 You can also open the dialog in these ways:
 
 - In the reading history view, select **Mark rest days** under **Streaks**.
-- In the view's year calendar, select a day. The dialog opens at that date.
 - In **Settings → Orbis Reader → Reading streaks and goals**, select **Choose** on **Mark rest days**.
+
+To mark one day, you can also use the year calendar. Select its month, select the day, then turn on **Rest day**. See [Year in review](#year-in-review).
 
 Some things to know:
 
@@ -321,9 +322,9 @@ Before you have read anything, the view shows only your reading goals, finish-by
 
 Select a year from the list. You can choose any year since the first year that you read.
 
-The year calendar has a row for each month and a square for each day. The more you read on a day, the darker its square, in your accent color. The days still to come are outlines. To see a day's time, hover over its square or touch it.
+The year calendar has a row for each month and a square for each day. The more you read on a day, the darker its square, in your accent color. The days still to come are outlines. The key below the calendar explains the shades and marks.
 
-| Square | Time that day |
+| Shade | Time that day |
 |---|---|
 | Gray | Under 1 minute |
 | Light | 1 to 15 minutes |
@@ -331,7 +332,16 @@ The year calendar has a row for each month and a square for each day. The more y
 | Dark | 30 minutes to 1 hour |
 | Darkest | 1 hour or more |
 
-A rest day's square has a ring. Up to today, that is any rest day. After today, it is the days that you marked. To mark or unmark a day, select its square. The **Mark rest days** dialog opens at that date.
+A rest day has a mark, a circle for a daily streak rest day and a square for a day that you marked. Rest days after today also show.
+
+A circle stays on a day that was a daily streak rest day at the time, even if you change the setting later. That day still counts as a rest day in your streaks.
+
+To see one month, select its row in the calendar. The **Reading calendar** dialog opens:
+
+- **At the top** is the month. Select **‹** or **›** to go to another one. Below it are the month's reading time and the number of days that you read.
+- **Each day** has the same shade and mark as in the year calendar. The selected day has an outline.
+- **With the keyboard**, press Tab to move from day to day and Enter to select one. The arrow keys select days as they move, and continue into the next or previous month. On the selected day, press Enter or Space to turn **Rest day** on or off.
+- **Rest day** shows whether the selected day is a rest day. Turn it on or off to mark or unmark the day. You can't change a daily streak rest day here. Change those in Settings.
 
 Below the calendar are the year's **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read**. Then come the **Best week** and the **Most-read book**, each with its time. Select the most-read book to open it.
 

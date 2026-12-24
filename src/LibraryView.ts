@@ -17,6 +17,7 @@ import { isBookExtension } from './book-formats';
 import { openCatalogReview } from './CatalogModal';
 import { deviceSetting, setDeviceSetting } from './device-settings';
 import { openFinishByFor } from './FinishByModal';
+import { openHistoryMonth } from './HistoryMonthModal';
 import { openHistoryBook } from './HistoryView';
 import { readingListSums, widgetListLine } from './history-lists';
 import { livePanel } from './history-panel';
@@ -630,7 +631,8 @@ export class LibraryView extends ItemView {
       openBook: (path: string) => void openHistoryBook(this.app, path),
       lists: () => readingListSums(this.app, plugin.settings),
       changeFinishBy: (path: string) => void openFinishByFor(this.app, plugin.history, path),
-      markRestDays: (date?: string) => openRestDays(this.app, plugin.history, date),
+      markRestDays: () => openRestDays(this.app, plugin.history),
+      openMonth: (month, closed) => openHistoryMonth(this.app, plugin.history, month, closed),
     });
     refresh(true);
     this.historyPanels.push(refresh);

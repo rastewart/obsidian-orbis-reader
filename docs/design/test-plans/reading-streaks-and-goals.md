@@ -89,9 +89,11 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Select **Unmark** beside today. The Notice **1 rest day unmarked.** shows, and the list has 3 days. Set **First day** to more than a year ago. **Mark** and **Unmark** can't be selected, and a line says why. Select **Done**.
 
-- [ ] `once` In the reading history view, the year calendar has a ring on each of the 3 days marked. Select **Mark rest days** under **Streaks**. The dialog opens with the 3 days listed. Select **Done**.
+- [ ] `once` In the reading history view, the year calendar has a square mark on each of the 3 days marked. Select their month. Each has a square under its number. For days in next year, select **Dec**, then **›**. Select **Mark rest days** under **Streaks**. The dialog opens with the 3 days listed. Select **Done**.
 
-- [ ] `desktop` In the year calendar, select the square of a day next week. The **Mark rest days** dialog opens with that date in both fields. Select **Done**.
+- [ ] `each` In the year calendar, select this month's row, then select a day with no mark. It has an outline, its date shows below the days and **Rest day** is off. Turn on **Rest day**. A square shows under the number. Turn it off. The square goes. Select **×**. The year calendar shows no mark on that day.
+
+- [ ] `once` In Settings, under **Daily streak rest days**, choose today's day of the week. Open this month. Today has a circle, and so does that day in each week after it. Earlier weeks don't change. Select today. **Rest day** is on and can't be changed, and a line says where to change it. The year calendar has the same circles, today and in later weeks. Remove the day of the week in Settings. The circles after today go.
 
 ---
 ## The daily goal and Today
@@ -182,15 +184,21 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `each` In the reading history view, **Personal bests** shows **Longest daily streak** and **Best day**, with today's date if today is your best. **Best week** says *week of* and a date.
 
-- [ ] `each` **Year in review** shows a year list with this year first. Below it, the calendar has a row for each month. Today's square is shaded, and the days after today are outlines. Hover over today's square, or touch it. Its tooltip shows today's date and time.
+- [ ] `each` **Year in review** shows a year list with this year first. Below it, the calendar has a row for each month. Today's square is shaded, and the days after today are outlines. Below it, a key shows **Weekly rest day** with a circle, **Marked rest day** with a square and the shades from **0 min** to **1 hour+**. Hover over today's square on a desktop. Its tooltip shows today's date and time.
 
-- [ ] `each` Below the calendar, **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** in the link color, with its time. Select it. The book opens in a new tab.
+- [ ] `each` Select the row for this month. **Reading calendar** opens with the month's name between **‹** and **›**, and its time and days read on the line below. Today is selected, with its time and **Rest day** below the days. The key is at the bottom, with shades from **0 min** to **1 hour+**. Select **‹** and **›**. The month changes, and the buttons stay in the same place. Select **×**. The page is where you left it.
+
+- [ ] `phone` Open a month and tap several days. Each tap selects the day you meant. The numbers are easy to read on every shade.
+
+- [ ] `desktop` Press Tab to move to a month's name and press Enter. The dialog opens with the focus ring on the selected day. Press Tab. The focus ring moves to the next day, and the selected day stays the same. Press Enter to select it. Press Enter again. **Rest day** turns on, and the day has a square. Press Space. Both go. Click the day. Nothing changes. Press each arrow key. The selection moves by a day or a week, and goes into the next month after the last day. Press Escape. The focus ring is back on the month's name.
+
+- [ ] `each` Below the key, **Total time**, **Days read**, **Longest daily streak**, **Books finished**, **Chapters read** and **Words read** show. **Most-read book** shows **Annotation Workhorse** in the link color, with its time. Select it. The book opens in a new tab.
 
 - [ ] `once` If the year list has an earlier year, select it. The calendar has no outlined squares and shows that year's days. Press Tab to move to the year list. Its focus ring shows, and the arrow keys choose a year.
 
-- [ ] `desktop` Open the view in the right sidebar. The calendar fits, with 31 squares a row.
+- [ ] `desktop` Open the view in the right sidebar. The calendar fits, with up to 31 squares a row.
 
-- [ ] `once` With a screen reader on, move to the calendar. It reads *Minutes read each day of* the year, then the days read and the total time, such as *12 days read, 3 h 20 min total.*
+- [ ] `once` With a screen reader on, move to the calendar. Each month's name reads with its year and time. The calendar's own name is *Minutes read each day of* the year, then the days read and the total time, such as *12 days read, 3 h 20 min total.*
 
 - [ ] `once` Milestones can't be reached on demand. When one shows, such as **You’ve read for 10 hours.**, check it shows on one device only.
 

@@ -2320,64 +2320,231 @@ body > .tooltip {
   color: var(--text-muted);
 }
 
-/* The year calendar: a row for each month, a square for each day, darker for more reading. */
+/* The year calendar: a row for each month, a square for each day, darker for more reading. A row, with no gap to the
+   next, is what a pointer selects, since a square is too small to. */
 .orbis-history-year-pick {
   margin: 4px 12px 6px;
 }
 
 .orbis-history-calendar {
-  display: grid;
-  grid-template-columns: auto repeat(31, minmax(0, 1fr));
-  gap: 2px;
-  align-items: center;
-  margin: 0 12px 8px;
+  margin: 0 8px 8px;
 }
 
-.orbis-history-calendar-month {
-  padding-right: 4px;
+.orbis-history-calendar-row {
+  display: grid;
+  grid-template-columns: 3.2em repeat(31, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+  padding: 1px 4px;
+  border-radius: var(--radius-s);
   font-size: var(--orbis-font-11);
-  color: var(--text-muted);
+  cursor: var(--cursor);
+}
+
+/* An outline and not a fill, which would hide the squares of days with no reading. */
+.orbis-history-calendar-row:hover {
+  box-shadow: inset 0 0 0 1px var(--text-faint);
+}
+
+/* The month's name, a button that looks like the label it is. Weighted past Obsidian's `button:not(.clickable-icon)`. */
+.orbis-history-calendar-row > button.orbis-history-calendar-month {
+  justify-content: flex-start;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--link-color);
+  font-size: inherit;
+  white-space: nowrap;
+  cursor: var(--cursor);
+}
+
+.orbis-history-calendar-row:hover > button.orbis-history-calendar-month {
+  color: var(--link-color-hover);
+  text-decoration: underline;
 }
 
 .orbis-history-day {
   aspect-ratio: 1;
   border-radius: 2px;
-  background: var(--background-modifier-border);
 }
 
-.orbis-history-day[data-level="none"] {
-  background: none;
+/* The shades, for a year's squares and a month's days. */
+:is(.orbis-history-day, .orbis-history-date) {
+  --orbis-day-shade: var(--background-modifier-border);
+}
+
+:is(.orbis-history-day, .orbis-history-date)[data-level="later"] {
+  --orbis-day-shade: transparent;
+}
+
+:is(.orbis-history-day, .orbis-history-date)[data-level="1"] {
+  --orbis-day-shade: color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+}
+
+:is(.orbis-history-day, .orbis-history-date)[data-level="2"] {
+  --orbis-day-shade: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+}
+
+:is(.orbis-history-day, .orbis-history-date)[data-level="3"] {
+  --orbis-day-shade: color-mix(in srgb, var(--interactive-accent) 80%, transparent);
+}
+
+:is(.orbis-history-day, .orbis-history-date)[data-level="4"] {
+  --orbis-day-shade: var(--interactive-accent);
+}
+
+.orbis-history-day {
+  background: var(--orbis-day-shade);
 }
 
 .orbis-history-day[data-level="later"] {
-  background: none;
   box-shadow: inset 0 0 0 1px var(--background-modifier-border);
 }
 
-.orbis-history-day[data-level="1"] {
-  background: color-mix(in srgb, var(--interactive-accent) 30%, transparent);
+/* A rest day's mark: a circle for a weekly one and a square for a day marked. In the text color, over any shade. */
+:is(.orbis-history-day, .orbis-history-date) {
+  position: relative;
 }
 
-.orbis-history-day[data-level="2"] {
-  background: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+:is(.orbis-history-day, .orbis-history-date)[data-rest]::after,
+.orbis-history-key-mark {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentcolor;
 }
 
-.orbis-history-day[data-level="3"] {
-  background: color-mix(in srgb, var(--interactive-accent) 80%, transparent);
+:is(.orbis-history-day, .orbis-history-date)[data-rest]::after {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 3.5px);
 }
 
-.orbis-history-day[data-level="4"] {
-  background: var(--interactive-accent);
+.orbis-history-day[data-rest]::after {
+  inset: 28%;
+  width: auto;
+  height: auto;
 }
 
-/* A rest day has a ring, over its shade or on a day still to come. */
-.orbis-history-day.is-rest {
-  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+[data-rest="weekly"]:is(.orbis-history-day, .orbis-history-date)::after,
+.orbis-history-key-mark[data-rest="weekly"] {
+  border-radius: 50%;
 }
 
-/* A day selected opens Mark rest days at its date. */
-.orbis-history-calendar.is-selectable .orbis-history-day[data-date] {
+/* What the marks and shades mean, under the year calendar and at the bottom of the month dialog. */
+.orbis-history-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+  font-size: var(--orbis-font-11);
+  color: var(--text-muted);
+}
+
+.orbis-history-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.orbis-history-key-item > .orbis-history-day {
+  width: 11px;
+}
+
+/* The month dialog: days about 44px across on a phone, and no wider elsewhere. */
+.orbis-history-month > * {
+  width: 100%;
+  max-width: 336px;
+  margin-inline: auto;
+}
+
+.orbis-history-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orbis-history-month-name {
+  font-weight: 600;
+}
+
+.orbis-history-month-total {
+  margin-bottom: 8px;
+  font-size: var(--orbis-font-13);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.orbis-history-month-head > button.clickable-icon {
+  min-width: 44px;
+  height: 44px;
+  justify-content: center;
+}
+
+.orbis-history-month-head > button[aria-disabled="true"] {
+  opacity: 0.3;
+}
+
+.orbis-history-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.orbis-history-no-date {
+  aspect-ratio: 1;
+}
+
+/* The day selected, the same distance from the days above as from the key below. */
+.orbis-history-month-day {
+  margin-block: 12px;
+}
+
+.orbis-history-month-day > .orbis-stats-row {
+  padding-inline: 0;
+}
+
+.orbis-history-weekday {
+  font-size: var(--orbis-font-11);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Weighted past Obsidian's `button:not(.clickable-icon)`, whose size and fill would hide the shade. */
+.orbis-history-month-days > button.orbis-history-date {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--radius-s);
+  background: var(--orbis-day-shade);
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: var(--orbis-font-13);
   cursor: var(--cursor);
+}
+
+.orbis-history-month-days > button.orbis-history-date[data-level="4"] {
+  color: var(--text-on-accent);
+}
+
+.orbis-history-month-days > button.orbis-history-date[data-level="later"] {
+  color: var(--text-muted);
+}
+
+/* The day selected, the only day with an outline apart from the keyboard's. */
+.orbis-history-month-days > button.orbis-history-date[aria-pressed="true"] {
+  outline: 2px solid var(--text-normal);
+  outline-offset: -1px;
+  font-weight: 700;
+}
+
+.orbis-history-month-days > button.orbis-history-date:focus-visible {
+  outline: 3px solid var(--background-modifier-border-focus);
+  outline-offset: 1px;
 }
 
 /* The Mark rest days dialog's list of days marked, scrolling once it's long. */
