@@ -8,6 +8,7 @@
 // of them so much as mention this field?
 
 import type { LibraryCollection, PickPool } from '../settings';
+import { RULE_FIELD_TAG } from '../settings';
 import { fieldForKey, keysFor, libraryFields } from './fields';
 
 /**
@@ -16,6 +17,8 @@ import { fieldForKey, keysFor, libraryFields } from './fields';
  * **Aliases count.** A collection filtering on `type` is affected by a change to `type_label`, because that is the
  * key the record actually read. Missing that would be the worst kind of wrong here: a widget that quietly stops
  * following the vault.
+ *
+ * **A note's `tags` key is what a Tag condition reads**, under a name of its own (`file.tag`), so it counts as well.
  *
  * Conservative by construction: anything not understood is treated as a dependency, so the answer is only ever
  * "definitely not needed" or "repaint".
@@ -27,6 +30,7 @@ export function collectionsDependOn(collections: LibraryCollection[], field: str
   const fields = libraryFields();
   const canonical = fieldForKey(fields, field);
   const names = new Set([field, canonical, ...keysFor(fields, canonical)]);
+  if (names.has('tags') || names.has('tag')) names.add(RULE_FIELD_TAG);
   return collections.some((collection) => {
     if (collection.groupBy && names.has(collection.groupBy)) return true;
     if (collection.sort?.some((spec) => names.has(spec.key))) return true;
@@ -57,6 +61,16 @@ export function widgetPoolFields(widget: { kind: string; pickPool?: PickPool }):
   // Absent means the status rule — see `pickPool`.
   if (widget.kind !== 'pick') return [];
   return (widget.pickPool ?? 'no-status') === 'any' ? [] : ['reading_status'];
+}
+
+/**
+ * The frontmatter the line under a widget's heading is counted from, when its collection has a reading goal.
+ *
+ * `3 of 5 read` comes from each title's status and read date, which the rows needn't show and the collection's filters
+ * needn't mention. Only a widget of a collection's titles has the line.
+ */
+export function widgetGoalFields(widget: { kind: string }, collection: LibraryCollection | null): string[] {
+  return widget.kind === 'titles' && collection?.readingGoal ? ['reading_status', 'date_read'] : [];
 }
 
 export function widgetsDisplay(shown: readonly string[], field: string): boolean {

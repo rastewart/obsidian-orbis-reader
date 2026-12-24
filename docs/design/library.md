@@ -851,7 +851,13 @@ capability model drops Read and Listen and leaves the title note.
 
 **A pick's population depends on a field nothing displays.** The repaint skip asks "does anything on screen show
 this key?", and a status set from inside a book shows nowhere on a dashboard of covers — so `widgetPoolFields` says
-which fields a widget *filters* on, and the two are asked together.
+which fields a widget *filters* on, and the two are asked together. `widgetGoalFields` is the same for a reading
+list's line, counted from `reading_status` and `date_read`. A Tag condition is stored as `file.tag` and read from the
+note's `tags`, so a change to `tags` counts for it.
+
+**A repaint due while the Library is hidden is made when it's shown.** Behind a book's tab nothing can be painted, so
+the view remembers that one is due (`catchUp`). Until 2026-12-23 it was dropped, and the page stayed out of date until
+something else repainted it.
 
 #### The summary widget
 

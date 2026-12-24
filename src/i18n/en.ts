@@ -2530,8 +2530,7 @@ const en = {
   'library_page.widget_requires_file': 'Only titles with a book file',
   'library_page.widget_hint_summary':
     'Counts the collection by its grouping — one row per value, tapped to see what is in it. Set the grouping on the collection.',
-  'library_page.widget_hint_history':
-    'Today against your daily goal, your streak, the last 30 days and the books you read recently. Shown while Reading streaks and goals is on.',
+  'library_page.widget_hint_history': 'Shows your reading today, streaks, goals, recent books and year in review.',
   'library_page.widget_history_nothing_here':
     'Reading history shows the same panel wherever it is, so there is nothing to set here.',
   'library_page.widget_collection_desc': 'Which titles this widget draws from.',

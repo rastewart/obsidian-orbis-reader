@@ -816,7 +816,8 @@ June.
   keeps the goal it last showed the notice for, as `orbis-history-noticed.list.<id>`, so marking the book unread and
   read again shows nothing new. A status typed into the note's properties isn't heard, as with finished books.
 - **Counting reads the vault's title notes**, so it happens only while a collection has a goal. The history view
-  counts again a second after the metadata cache stops changing, and when settings change the Library.
+  counts again a second after the metadata cache stops changing, and when settings change the Library. So does the
+  Library's **Reading history** widget. The collection's own widget follows its title notes with the rest of the page.
 
 ### Bests and milestones
 

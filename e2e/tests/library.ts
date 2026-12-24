@@ -4,19 +4,27 @@
 import {
   closeBooks,
   copyVaultFile,
+  listLines,
+  makeVaultFolder,
   noticeCount,
   noticesSince,
   openBook,
+  openInNewTab,
   orbisCommands,
   pickRow,
   readVaultFile,
+  removeVaultPath,
   runCommand,
+  setNoteProperties,
   setPluginSetting,
   vaultFiles,
+  writeVaultFile,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect, until } from '../runner';
 
 const TITLES = 'Library/Titles';
+/** Title notes for the reading list, apart from the ones cataloging writes. */
+const LISTED = 'Library/Listed';
 
 /** A title note's frontmatter value for `key`, as written, or undefined. */
 const property = (text: string, key: string) =>
@@ -26,14 +34,7 @@ export const libraryTests: E2eTest[] = [
   {
     name: 'a book is cataloged, and its status and rating set from the reader',
     async run({ page, golden }) {
-      await page.run(async (folder: string) => {
-        const vault = (
-          window as unknown as {
-            app: { vault: { createFolder(p: string): Promise<unknown>; getAbstractFileByPath(p: string): unknown } };
-          }
-        ).app.vault;
-        if (!vault.getAbstractFileByPath(folder)) await vault.createFolder(folder);
-      }, TITLES);
+      await page.run(makeVaultFolder, TITLES);
       await page.run(setPluginSetting, 'libraryRecordsFolder', TITLES);
       await page.run(setPluginSetting, 'librarySetupDone', true);
       await page.run(setPluginSetting, 'libraryEnabled', true);
@@ -109,6 +110,63 @@ export const libraryTests: E2eTest[] = [
         'the rating was not cleared'
       );
       await page.run(closeBooks);
+    },
+  },
+  {
+    name: "a reading list's widget follows its title notes, in sight or behind another tab",
+    async run({ page }) {
+      const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+      const [reading, read] = [`${LISTED}/Still Reading.md`, `${LISTED}/Already Read.md`];
+      const note = (title: string, status: string) =>
+        `---\norbis_title_note: true\norbis_note: title\ntitle: ${title}\nkind: book\ntags:\n  - e2e-list\n${status}---\n`;
+      await page.run(makeVaultFolder, LISTED);
+      await page.run(writeVaultFile, reading, note('Still Reading', 'reading_status: reading\n'));
+      await page.run(writeVaultFile, read, note('Already Read', `reading_status: read\ndate_read: ${day(0)}\n`));
+
+      await page.run(setPluginSetting, 'historyEnabled', true);
+      await page.run(setPluginSetting, 'libraryEnabled', true);
+      await page.run(setPluginSetting, 'librarySetupDone', true);
+      await page.run(setPluginSetting, 'libraryCollections', [
+        {
+          id: 'e2e-list',
+          name: 'Test list',
+          ruleSets: [{ match: 'all', rules: [{ field: 'file.tag', op: 'is', value: 'e2e-list' }] }],
+          readingGoal: { from: day(-2), by: day(30) },
+        },
+      ]);
+      await page.run(setPluginSetting, 'libraryDashboards', [
+        {
+          id: 'e2e-dashboard',
+          name: 'Test',
+          widgets: [{ id: 'w', kind: 'titles', collection: 'e2e-list', view: 'list', enabled: true }],
+        },
+      ]);
+      const line = (start: string, what: string) =>
+        until(
+          () => page.run(listLines),
+          (lines) => lines.length === 1 && lines[0].startsWith(start),
+          8000,
+          what
+        );
+      expect(await page.run(runCommand, 'orbis-reader:orbis-open-the-library'), 'the Library was not offered');
+      await line('1 of 2 read', 'the widget does not show the reading list');
+      // The Library repaints for the first change after it opens, whatever it is, which would hide a change it skips.
+      await page.run(setNoteProperties, reading, { comment: 'unrelated' });
+      await new Promise((r) => setTimeout(r, 1500));
+
+      await page.run(setNoteProperties, reading, { reading_status: 'read', date_read: day(0) });
+      await line('2 of 2 read', 'the widget did not follow a status set while it was in sight');
+
+      // Behind another tab: the change is made while nothing can be drawn, and shows once the Library is back.
+      await page.run(openInNewTab, read);
+      await page.run(setNoteProperties, reading, { reading_status: 'reading' });
+      await new Promise((r) => setTimeout(r, 1500));
+      await page.run(runCommand, 'orbis-reader:orbis-open-the-library');
+      await line('1 of 2 read', 'the widget did not follow a status set while it was hidden');
+
+      await page.run(setNoteProperties, reading, { tags: ['another'] });
+      await line('1 of 1 read', 'the widget did not follow a tag taken off a note');
+      await page.run(removeVaultPath, LISTED);
     },
   },
 ];

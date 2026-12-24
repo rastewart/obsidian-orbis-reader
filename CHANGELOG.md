@@ -42,6 +42,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - On an iPhone in landscape, **Focus mode** keeps the page clear of both side edges. Before, in **Scrolled mode** a black strip covered the text on the left. In **Paged mode** the Dynamic Island could hide the **‹** arrow.
 - On a phone, you can scroll the Library and a book's reading data clear of Obsidian's navigation bar. Before, the bar covered the end of the page.
 - On an iPhone, a book's text now shows at the **Font size** you set. Before, it could show about half as large again until you reloaded Obsidian. If the text looks small now, raise **Font size**.
+- The Library now updates when a title note's tags change, or when a title note changes while the Library is behind another tab. Before, a dashboard could stay out of date until you switched to another one and back.
 - After you edit an entry in the recall list's **Select entries**, keyboard focus returns to that entry. Before, it sometimes did not.
 
 ---

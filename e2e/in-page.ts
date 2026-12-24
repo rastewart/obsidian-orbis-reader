@@ -2546,3 +2546,35 @@ export function textHeight(): number {
   const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
   return Number.parseFloat(doc?.documentElement.style.height ?? '') || 0;
 }
+
+/** The reading list lines under the headings of the Library's widgets, as shown. */
+export function listLines(): string[] {
+  return Array.from(document.querySelectorAll('.orbis-library .orbis-library-list-goal')).map(
+    (el) => el.textContent ?? ''
+  );
+}
+
+/** Sets a note's properties, as editing them in the note does. */
+export async function setNoteProperties(path: string, values: Record<string, unknown>): Promise<void> {
+  const { vault, fileManager } = (
+    window as unknown as {
+      app: {
+        vault: { getAbstractFileByPath(p: string): unknown };
+        fileManager: { processFrontMatter(file: unknown, fn: (fm: Record<string, unknown>) => void): Promise<void> };
+      };
+    }
+  ).app;
+  const file = vault.getAbstractFileByPath(path);
+  if (!file) throw new Error(`no file at ${path}`);
+  await fileManager.processFrontMatter(file, (fm) => void Object.assign(fm, values));
+}
+
+/** Makes a folder in the vault, through Obsidian, unless it's there. */
+export async function makeVaultFolder(path: string): Promise<void> {
+  const { vault } = (
+    window as unknown as {
+      app: { vault: { createFolder(p: string): Promise<unknown>; getAbstractFileByPath(p: string): unknown } };
+    }
+  ).app;
+  if (!vault.getAbstractFileByPath(path)) await vault.createFolder(path);
+}

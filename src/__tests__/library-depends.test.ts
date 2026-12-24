@@ -3,11 +3,12 @@ import {
   changedKeys,
   collectionsDependOn,
   DISPLAYED_FIELDS,
+  widgetGoalFields,
   widgetPoolFields,
   widgetsDisplay,
 } from '../library/depends';
 import { setLibraryFields } from '../library/fields';
-import type { LibraryCollection } from '../settings';
+import { type LibraryCollection, RULE_FIELD_TAG } from '../settings';
 
 const collection = (over: Partial<LibraryCollection> = {}): LibraryCollection => ({
   id: 'c',
@@ -56,6 +57,16 @@ describe('collectionsDependOn', () => {
     expect(collectionsDependOn([collection({ groupBy: 'type' })], 'type_label')).toBe(false);
   });
 
+  // The dialog's Tag condition is stored as `file.tag`, and the key that changes in the note is `tags`.
+  it('finds a Tag condition or grouping when the tags change', () => {
+    const byTag = collection({
+      ruleSets: [{ match: 'all', rules: [{ field: RULE_FIELD_TAG, op: 'is', value: 'x' }] }],
+    });
+    expect(collectionsDependOn([byTag], 'tags')).toBe(true);
+    expect(collectionsDependOn([byTag], 'reading_status')).toBe(false);
+    expect(collectionsDependOn([collection({ ruleSets: [], groupBy: RULE_FIELD_TAG })], 'tags')).toBe(true);
+  });
+
   it('is false for a field nothing mentions', () => {
     expect(collectionsDependOn([collection()], 'reading_status')).toBe(false);
     expect(collectionsDependOn([], 'anything')).toBe(false);
@@ -91,6 +102,21 @@ describe('widgetsDisplay', () => {
     setLibraryFields([{ key: 'rating', keys: ['rating', 'user_rating'] }]);
     expect(widgetsDisplay(['rating'], 'user_rating')).toBe(true);
     expect(widgetsDisplay(['user_rating'], 'rating')).toBe(true);
+  });
+});
+
+describe('widgetGoalFields', () => {
+  const goal = collection({ readingGoal: { from: '2026-12-01', by: '2026-12-31' } });
+
+  // The list's line is counted from the status and the read date, whatever the rows show and the filters mention.
+  it('reads the status and the read date for the titles of a collection with a reading goal', () => {
+    expect(widgetGoalFields({ kind: 'titles' }, goal)).toEqual(['reading_status', 'date_read']);
+  });
+
+  it('reads nothing without a goal, or for a kind that has no line', () => {
+    expect(widgetGoalFields({ kind: 'titles' }, collection())).toEqual([]);
+    expect(widgetGoalFields({ kind: 'titles' }, null)).toEqual([]);
+    expect(widgetGoalFields({ kind: 'recent' }, goal)).toEqual([]);
   });
 });
 

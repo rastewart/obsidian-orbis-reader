@@ -57,6 +57,7 @@ import {
   changedKeys,
   collectionsDependOn,
   DISPLAYED_FIELDS,
+  widgetGoalFields,
   widgetPoolFields,
   widgetsDisplay,
 } from './library/depends';
@@ -247,6 +248,10 @@ export class LibraryView extends ItemView {
   private paintedTitles: LibraryRecord[] | null = null;
   /** The reading history panels on the page, each with the way to redraw it when the totals move. */
   private historyPanels: ((force?: boolean) => void)[] = [];
+  /** The wait before those panels are redrawn for a title note's change. See `refreshPanelsSoon`. */
+  private panelTimer = 0;
+  /** A repaint came due while the view was hidden. See `catchUp`. */
+  private repaintOnShow = false;
   /** A catalog run is in flight; a second must not start beside it and write the same paths. */
   private cataloging = false;
   private cancelCataloging = false;
@@ -286,6 +291,8 @@ export class LibraryView extends ItemView {
     );
     this.registerEvent(this.app.vault.on('delete', () => this.queueRepaint()));
     this.registerEvent(this.app.vault.on('rename', () => this.queueRepaint()));
+    this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.catchUp()));
+    this.register(() => window.clearTimeout(this.panelTimer));
     // A reading history widget follows the totals as they move, without the rest of the page.
     this.register(this.plugin.history.onChange(() => this.historyPanels.forEach((refresh) => refresh())));
     this.render();
@@ -317,7 +324,18 @@ export class LibraryView extends ItemView {
         collectionsDependOn(this.collectionsOnScreen(), key)
     );
     if (matters) return this.queueRepaint();
+    this.refreshPanelsSoon();
     this.dbg(`skip repaint: ${changed.join(',')}`);
+  }
+
+  /**
+   * A reading history widget lists the reading lists, which any title note can move. Its panel is drawn again without
+   * the page, and only once the changes stop, since counting the lists reads every title note.
+   */
+  private refreshPanelsSoon(): void {
+    window.clearTimeout(this.panelTimer);
+    if (!this.historyPanels.length) return;
+    this.panelTimer = window.setTimeout(() => this.historyPanels.forEach((refresh) => refresh()), 1000);
   }
 
   /** What the note says its status is right now, whatever the painted record was carrying. */
@@ -337,7 +355,7 @@ export class LibraryView extends ItemView {
    * A widget that chose none is not represented here: its defaults are authors and series for a title and the book
    * and chapter for a record, all of which the static list already covers. What is not optional is
    * `widgetPoolFields`: a pick filtering on reading status has to repaint when a status changes even though nothing
-   * on the dashboard displays one.
+   * on the dashboard displays one. `widgetGoalFields` is the same for the line that counts a reading list.
    */
   private fieldsOnScreen(): string[] {
     const dashboard = activeDashboard(
@@ -345,7 +363,12 @@ export class LibraryView extends ItemView {
       readActiveDashboard(),
       readDashboardOrder()
     );
-    return visibleWidgets(dashboard).flatMap((widget) => [...(widget.fields ?? []), ...widgetPoolFields(widget)]);
+    const lists = this.plugin.settings.historyEnabled === true;
+    return visibleWidgets(dashboard).flatMap((widget) => [
+      ...(widget.fields ?? []),
+      ...widgetPoolFields(widget),
+      ...(lists ? widgetGoalFields(widget, this.collectionOf(widget)) : []),
+    ]);
   }
 
   /**
@@ -371,6 +394,9 @@ export class LibraryView extends ItemView {
    * loses the caret and eats the keystroke that arrives next. Cataloging a book writes a note per title, so this
    * is not hypothetical — a background catalog run would otherwise fight whoever is typing. The repaint is not
    * dropped, only deferred until they stop.
+   *
+   * **Nor while the view is hidden**, behind a book's tab, say. That repaint waits too, until the view is shown: see
+   * `catchUp`.
    */
   private queueRepaint(delay = 120): void {
     this.dbg('queue');
@@ -384,7 +410,19 @@ export class LibraryView extends ItemView {
         return;
       }
       if (this.contentEl.isShown()) this.render();
+      else this.repaintOnShow = true;
     }, delay);
+  }
+
+  /** The view may have come back into sight: make the repaint that was due while it was hidden. */
+  private catchUp(): void {
+    if (this.repaintOnShow && this.contentEl.isShown()) this.render();
+  }
+
+  /** Obsidian calls this as a view's size changes, which being shown does. */
+  onResize(): void {
+    super.onResize();
+    this.catchUp();
   }
 
   /** One line in the debug panel. TEMPORARY — see `debugLog`. */
@@ -411,6 +449,7 @@ export class LibraryView extends ItemView {
    */
   private render(): void {
     const { contentEl } = this;
+    this.repaintOnShow = false;
     // Emptying the scroller sends it back to the top, and this view repaints for reasons that have nothing to do
     // with the reader: a vault event, a settings change, Pick another. Landing back at the top of a dashboard you
     // had scrolled halfway down is the whole page moving under a finger that only pressed one button. Kept unless
