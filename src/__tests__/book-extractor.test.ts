@@ -629,9 +629,9 @@ describe('collectByTocAnchors across formats', () => {
     expect(collect(chapterMap, 'filepos:0000004200').text).toContain('Two.');
   });
 
-  // A Kindle chapter partway down its file: the link has no `#fragment`, so the cut comes from the id the reader's
+  // An AZW3 chapter partway down its file: the link has no `#fragment`, so the cut comes from the id the reader's
   // index recorded for it (`anchorForHref`). Without it both entries claimed the file's top and NOTE held nothing.
-  it('cuts a file at a Kindle entry that starts partway down it, by the id the reader resolved', async () => {
+  it('cuts a file at an AZW3 entry that starts partway down it, by the id the reader resolved', async () => {
     const rawSections = [mockSection('<h1 id="t">PARTS</h1><p>Title page.</p><h3 id="note">NOTE</h3><p>A note.</p>')];
     const title = 'kindle:pos:fid:0001:off:0000000000';
     const note = 'kindle:pos:fid:0001:off:0000000023';

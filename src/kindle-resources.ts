@@ -1,6 +1,6 @@
 // A file inside a MOBI or AZW3 book — a picture, or a stylesheet — for the exports.
 //
-// An EPUB is a zip, and foliate's book object reads any file in it by path (`loadBlob`). A Kindle book has no paths:
+// An EPUB is a zip, and foliate's book object reads any file in it by path (`loadBlob`). A MOBI or AZW3 has no paths:
 // its files are records, and the two formats name them differently.
 //
 // - **AZW3 (KF8)** writes `kindle:embed:0001?mime=image/jpeg` for a picture and `kindle:flow:0004?mime=text/css` for
@@ -10,7 +10,7 @@
 //   `recindex`, which `mobiPictureHref` turns into `recindex:00001` for `kindleResource` to read.
 //
 // Without this, Save as Markdown and Save as PDF asked an EPUB loader the book did not have, and every picture in a
-// Kindle book was dropped — a cover page that holds nothing but its picture went with it.
+// MOBI or AZW3 book was dropped — a cover page that holds nothing but its picture went with it.
 
 /** What this asks of foliate's KF8 or MOBI book object. */
 export interface KindleBook {
@@ -43,7 +43,7 @@ function pictureType(bytes: Uint8Array): string {
 }
 
 /**
- * The file `href` names in a Kindle book, or null when it names none this can read.
+ * The file `href` names in a MOBI or AZW3 book, or null when it names none this can read.
  *
  * **A picture wrapped in SVG is read as the picture.** Calibre writes an AZW3's cover page as
  * `<img src="kindle:flow:…?mime=image/svg+xml">`, an SVG whose `<image>` points at the real picture by a `kindle:embed`

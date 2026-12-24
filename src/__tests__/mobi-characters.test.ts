@@ -1,4 +1,4 @@
-// An `&` and accented letters in a Kindle book's title, author and contents come through as they are written.
+// An `&` and accented letters in a MOBI book's title, author and contents come through as they are written.
 //
 // `cafe-and-co.mobi` is Calibre's conversion of `cafe-and-co.epub`, with both a MOBI 6 and a KF8 part. foliate opens
 // the KF8 part, and its title, author and every contents label go through `unescapeHTML` (foliate patch 32). Calibre
@@ -22,7 +22,7 @@ async function open(name: string): Promise<Opened> {
   return (await makeBook(new File([bytes as BlobPart], name))) as Opened;
 }
 
-describe('a Kindle book with an & and accented letters', () => {
+describe('a MOBI book with an & and accented letters', () => {
   it('has its title and author as they are written', async () => {
     const { metadata } = await open('cafe-and-co.mobi');
     expect(metadata.title).toBe('Café & Co.');

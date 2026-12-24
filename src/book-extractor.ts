@@ -232,7 +232,7 @@ export interface ExtractOptions {
   sectionIndexForHref?: (href: string) => number;
   /**
    * The id a contents href points at inside its section, or null when it starts the section — its own `#fragment`
-   * when absent. The reader's (`anchorOf`) also knows the element a Kindle `kindle:pos:` or MOBI `filepos:` entry
+   * when absent. The reader's (`anchorOf`) also knows the element an AZW3 `kindle:pos:` or MOBI `filepos:` entry
    * points at, so a chapter partway down such a file is cut where it starts.
    */
   anchorForHref?: (href: string) => string | null;
@@ -358,7 +358,7 @@ export async function extractBook(
   const { chapterMap, chapterOrder } = await collectPerChapterContent(rawSections, ctx);
 
   /**
-   * **A whole-spine fallback, for a contents page nothing can place.** A Kindle `kindle:pos:` or MOBI `filepos:`
+   * **A whole-spine fallback, for a contents page nothing can place.** An AZW3 `kindle:pos:` or MOBI `filepos:`
    * entry is placed through foliate; a contents page whose entries neither the index nor foliate can place leaves
    * the collector above with nothing — which would write a file holding only its frontmatter. Walking the spine directly is exactly the right
    * behavior when chapters cannot be identified: the whole

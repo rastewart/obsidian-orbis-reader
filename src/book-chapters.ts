@@ -153,7 +153,7 @@ export interface ChapterSource {
   sectionIndexForHref: (href: string) => number;
   /**
    * The id a contents href points at inside its section, or null when it starts the section. Its own `#fragment`
-   * when absent; the reader passes `LocationIndex.anchorOf`, which also knows a Kindle entry's.
+   * when absent; the reader passes `LocationIndex.anchorOf`, which also knows a MOBI or AZW3 entry's.
    */
   anchorForHref?: (href: string) => string | null;
   /** Name for a section the contents say nothing about — its own heading, else its number. */
@@ -364,7 +364,7 @@ export function anchorCharOffsets(doc: Document, anchors: readonly string[]): Ma
 
 /**
  * Characters of text before each element, in one walk — `anchorCharOffsets` for elements found some other way than
- * by id: foliate's own resolver, for the contents entries of a Kindle book (`kindle:pos:`) or a MOBI (`filepos:`).
+ * by id: foliate's own resolver, for the contents entries of an AZW3 (`kindle:pos:`) or a MOBI (`filepos:`).
  * Each element's keys are answered with its offset; an element outside `<body>` is absent.
  */
 export function elementCharOffsets(

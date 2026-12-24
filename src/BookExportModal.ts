@@ -34,7 +34,7 @@ export interface BookExportViewContext {
   /**
    * A contents href to a spine index — the authoritative mapping, and the only one that works on every format.
    * Section ids are hrefs in an EPUB and plain NUMBERS in MOBI, AZW3 and FB2, so matching by file name silently
-   * matches nothing on three formats out of four. A Kindle `kindle:pos:` or MOBI `filepos:` link is placed through
+   * matches nothing on three formats out of four. An AZW3 `kindle:pos:` or MOBI `filepos:` link is placed through
    * foliate's own lookup.
    */
   hrefToSectionIndex(href: string | undefined): number;
@@ -154,7 +154,7 @@ export function exportRows(view: BookExportViewContext): { rows: ExportRow[]; se
    * **A book whose contents page cannot be placed still gets a list.**
    *
    * A contents page whose entries neither the index nor foliate can place leaves nothing here to say which
-   * section holds which chapter (a Kindle `kindle:pos:` or MOBI `filepos:` entry is placed through foliate — see
+   * section holds which chapter (an AZW3 `kindle:pos:` or MOBI `filepos:` entry is placed through foliate — see
    * `LocationIndex.hrefToSectionIndex`). Hiding the list would mistake which half is missing: the SECTIONS are selectable, keyed exactly as the extractor keys them, and
    * it is only their NAMES that the contents page would have supplied. So the list is built from the spine and every
    * row names itself from its own heading — see `nameUnlistedRows` — which is the same name the file gets.

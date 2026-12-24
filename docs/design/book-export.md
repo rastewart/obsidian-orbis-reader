@@ -46,7 +46,7 @@ The `book` object available in `OrbisReaderView` also exposes:
 | FB2 | Fully supported | Base64 data URIs → decoded, then written as files like the rest |
 | CBZ | Not applicable — no text content | — |
 
-**A Kindle book's pictures are records, not files.** An AZW3 writes `kindle:embed:0001?mime=image/jpeg`, which
+**A MOBI or AZW3 book's pictures are records, not files.** An AZW3 writes `kindle:embed:0001?mime=image/jpeg`, which
 foliate's `loadResourceBlob` reads. A MOBI writes `<img recindex="00001">` with no `src` at all — foliate fills one in
 only when it lays a page out — so both exports read the `recindex` (`mobiPictureHref`) and load the record by number,
 typing it by its first bytes. Calibre writes an AZW3's cover page as an SVG wrapping the picture by a `kindle:embed`

@@ -900,7 +900,7 @@ export class OrbisReaderView
     // distinguish same-labeled chapters that repeat across parts.
     return flattenTocWithDisambiguation(this.tocItems).map((e) => ({ label: e.displayLabel, href: e.href }));
   }
-  /** A file inside the book, for the exports — through foliate's EPUB loader, else as a Kindle record (`kindle-resources`). */
+  /** A file in the book, for the exports — by foliate's EPUB loader, else a MOBI or AZW3 record (`kindle-resources`). */
   async loadBookBlob(href: string): Promise<Blob> {
     if (this.bookResources) return this.bookResources.loadBlob(href);
     const blob = await kindleResource((this.foliateView as { book?: KindleBook } | null)?.book, href);
@@ -1291,7 +1291,7 @@ export class OrbisReaderView
     applyPageTurn(r, this.settings.pageTurn, this.settings.flow);
   }
 
-  // Map a TOC item href (may include #anchor) to a spine section index — Kindle `kindle:pos:` and MOBI `filepos:`
+  // Map a TOC item href (may include #anchor) to a spine section index — AZW3 `kindle:pos:` and MOBI `filepos:`
   // links through foliate's own lookup. See `LocationIndex.hrefToSectionIndex`.
   hrefToSectionIndex(href: string | undefined): number {
     return this.locIndex.hrefToSectionIndex(href);

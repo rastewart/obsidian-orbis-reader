@@ -76,8 +76,8 @@ page-break `<div>` and a line break before its heading, and the page's range
 starts there, before the heading, so the page would count as the chapter before.
 Bookmarks and passages are filed by the same lookup.
 
-**Kindle contents entries.** Chapter locations need the location a chapter begins
-in, found from its contents entry. A Kindle book's entries are `kindle:pos:`
+**MOBI and AZW3 contents entries.** Chapter locations need the location a chapter begins
+in, found from its contents entry. An AZW3's entries are `kindle:pos:`
 links and a MOBI's `filepos:`, which `hrefToSectionIndex` does not place. foliate
 does: `splitTOCHref` names the section, which is how foliate names the page's
 chapter, and `resolveHref` finds the element the entry points at. The index asks
@@ -88,7 +88,7 @@ in `tocAnchorIds`. Every element measured so far has one: the book's own id, or
 the `filepos…` anchor foliate writes into a MOBI. `anchorOf` gives that id where
 an EPUB entry has its `#fragment`, so every chapter split — chapter locations and
 percentages, Listen, Save as Markdown, Save as PDF and the export dialogs — cuts a
-Kindle chapter where it starts, as it cuts an EPUB one.
+MOBI or AZW3 chapter where it starts, as it cuts an EPUB one.
 
 ---
 

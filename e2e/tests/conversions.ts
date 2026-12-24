@@ -20,6 +20,7 @@ import {
   noticeCount,
   noticesSince,
   openBook,
+  openInBookTab,
   openInNewTab,
   pdfInfo,
   pickInDialog,
@@ -27,6 +28,7 @@ import {
   removeVaultPath,
   runCommand,
   saveDialog,
+  sectionCount,
   setPluginSetting,
   shownBook,
   vaultFiles,
@@ -168,6 +170,59 @@ const savedBeforeMeasured: E2eTest = {
   },
 };
 
+/** A book that goes while its location index is being built must leave no index behind, nor give it to another book. */
+const indexOfAClosedBook: E2eTest = {
+  name: 'a book closed or changed while it is being measured saves no index',
+  timeoutMs: 120_000,
+  async run({ page }) {
+    const book = 'fixtures/parts-and-chapters.azw3';
+    const other = 'fixtures/technical-book.azw3';
+    const saved = async (path: string) => {
+      const name = `/${path.split('/').pop()}.pages.json`;
+      const file = (await page.run(vaultFiles)).find((p) => p.endsWith(name));
+      return file ? { file, ...JSON.parse(await page.run(readVaultFile, file)) } : null;
+    };
+    const built = async () => {
+      for (let i = 0; i < 50 && !(await page.run(indexState)).ready; i++) await sleep(200);
+      expect((await page.run(indexState)).ready, 'the location index was never ready');
+      await sleep(500);
+    };
+    for (const how of ['closed', 'changed']) {
+      await page.run(openBook, book, 30_000);
+      await dismissDialogs(page);
+      await built();
+      expect(await page.run(holdIndexBuilds, true), 'no book was open to hold the location index of');
+      try {
+        for (const path of [book, other]) {
+          const cache = await saved(path);
+          if (cache) await page.run(removeVaultPath, cache.file);
+        }
+        await page.run(closeBooks);
+        await page.run(openBook, book, 30_000);
+        await dismissDialogs(page);
+        expect((await page.run(indexState)).building, 'the location index was not being built');
+        if (how === 'closed') await page.run(openBook, other, 30_000);
+        else await page.run(openInBookTab, other);
+        await sleep(1000);
+      } finally {
+        await page.run(holdIndexBuilds, false);
+      }
+      await built();
+      expect(!(await saved(book)), `the book ${how} while it was being measured saved an index`);
+      const sections = await page.run(sectionCount);
+      const theirs = await saved(other);
+      expect(
+        theirs?.sectionWordCounts?.length === sections,
+        `${how}: the other book's index has ${theirs?.sectionWordCounts?.length} sections, not ${sections}`
+      );
+      await page.run(openBook, book, 30_000);
+      await built();
+      const starts = Object.keys((await saved(book))?.tocAnchorIds ?? {}).length;
+      expect(starts > 0, `${how}, then opened again, the book has no chapter starts`);
+    }
+  },
+};
+
 export const conversionTests: E2eTest[] = [
   // Chapters and footnotes in an EPUB, code and a diagram in a technical book, notes in an FB2, and a MOBI's
   // character references.
@@ -177,12 +232,13 @@ export const conversionTests: E2eTest[] = [
   markdownTest('fixtures/cafe-and-co.mobi', 'markdown-cafe-and-co-mobi.md'),
   // The books the Conversions test plan calls hard: notes at the back numbered again in each chapter, a Project
   // Gutenberg layout whose file breaks cut across the text, an omnibus of novels, Calibre's contents that point at
-  // files rather than headings, and the same books as Kindle files.
+  // files rather than headings, and the same books as MOBI and AZW3 files.
   markdownTest('fixtures/endnotes.epub', 'markdown-endnotes-epub.md'),
   markdownTest('fixtures/endnotes.epub', 'markdown-endnotes-epub-single.md', true),
   markdownTest('fixtures/gutenberg-style.epub', 'markdown-gutenberg-style-epub.md'),
   markdownTest('fixtures/omnibus.epub', 'markdown-omnibus-epub.md'),
   savedBeforeMeasured,
+  indexOfAClosedBook,
   markdownTest('fixtures/calibre-body-anchors.epub', 'markdown-calibre-body-anchors-epub-single.md', true),
   markdownTest('fixtures/parts-and-chapters.azw3', 'markdown-parts-and-chapters-azw3.md'),
   markdownTest('fixtures/technical-book.azw3', 'markdown-technical-book-azw3.md'),

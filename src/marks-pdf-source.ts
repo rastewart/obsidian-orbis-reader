@@ -74,7 +74,7 @@ export interface MarksPdfSourceHost extends OrbisPopupHost {
    * **Not `sectionHrefMap.get(path)`.** That map is keyed by each section's RESOLVED path, which a contents href
    * matches only in an EPUB: MOBI, AZW3 and FB2 number their sections, so a path lookup finds nothing and every
    * chapter would fall through to being unlisted. This is the resolver Export to vault uses — full path, then
-   * basename, then a scan of the section ids, then foliate's own lookup for a Kindle `kindle:pos:` or MOBI
+   * basename, then a scan of the section ids, then foliate's own lookup for an AZW3 `kindle:pos:` or MOBI
    * `filepos:` link. The two lists cannot agree while they ask different questions.
    */
   hrefToSectionIndex(href: string | undefined): number;

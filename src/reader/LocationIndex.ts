@@ -93,6 +93,8 @@ export class LocationIndex {
    * book read and re-hydrated its whole location cache fifteen times over, on the open of every book.
    */
   private loadOrBuildInFlight: Promise<void> | null = null;
+  /** Goes up when the index is reset for another book or rebuilt, which ends any load or build under way. */
+  private run = 0;
   /** `locNavCache` in location order, for `locAt` — made on first use, dropped whenever the map is refilled. */
   private locStarts: LocStarts | null = null;
   private isMobiFormat = false; // true for MOBI/AZW3 (sections lack resolveHref; no location.total)
@@ -115,6 +117,7 @@ export class LocationIndex {
 
   /** Reset all per-book index state (called from the view's resetFileState). */
   reset(): void {
+    this.run++;
     this.sectionHrefMap = new Map();
     this.isMobiFormat = false;
     this.relocateCount = 0;
@@ -168,7 +171,7 @@ export class LocationIndex {
   /**
    * A contents href → the spine section holding it, or -1: the index's own lookup, else foliate's.
    *
-   * **foliate places what a path cannot.** A Kindle book's `kindle:pos:` links and a MOBI's `filepos:` name a
+   * **foliate places what a path cannot.** An AZW3's `kindle:pos:` links and a MOBI's `filepos:` name a
    * position, not a file; foliate's `splitTOCHref` — what it names the page's chapter by — maps one to its section
    * through the book's own table of fragments. The fid in a `kindle:pos:` link is not a section number, which is
    * why reading the link itself cannot answer.
@@ -189,8 +192,8 @@ export class LocationIndex {
   /**
    * The id a contents entry points at inside its section, or null for one that starts its section: its own
    * `#fragment`, else — for an entry only foliate can place — the id of the element foliate finds there, recorded by
-   * the measuring pass. Every chapter split asks this rather than reading the href, so a Kindle chapter that starts
-   * partway down a file is cut where it starts, as an EPUB one is.
+   * the measuring pass. Every chapter split asks this rather than reading the href, so a MOBI or AZW3 chapter that
+   * starts partway down a file is cut where it starts, as an EPUB one is.
    */
   anchorOf(href: string): string | null {
     return hrefAnchor(href) ?? this.tocAnchorIds.get(href) ?? null;
@@ -253,7 +256,7 @@ export class LocationIndex {
    * of the bytes before a section's text.
    *
    * **Not for a chapter that starts partway down its file**: its start is measured from its own element, and its
-   * section's start belongs to the chapter before it. Every format alike — a Kindle book's `kindle:pos:` entries are
+   * section's start belongs to the chapter before it. Every format alike — an AZW3's `kindle:pos:` entries are
    * placed when the index is built, through foliate (`hrefToSectionIndex`, `anchorOf`), so none waits for the reader
    * to arrive at it.
    */
@@ -272,10 +275,23 @@ export class LocationIndex {
 
   // ── Build ──────────────────────────────────────────────────────────────────
 
+  /**
+   * Answers whether the book has closed or changed since now, for a load or a build to ask after each wait. It must
+   * then stop and keep nothing: with its book gone, a build finds no chapter starts in a MOBI or AZW3 book, and what
+   * it saved would be read on every later open, or be saved as the index of the book opened next in the same tab.
+   */
+  private whenOvertaken(): () => boolean {
+    const { run } = this;
+    const view = this.ctx.foliateView;
+    return () => run !== this.run || view !== this.ctx.foliateView;
+  }
+
   private async buildLocationIndex(): Promise<void> {
     if (this.locationIndexBuilding || this.locationIndexReady) return;
     if (this.ctx.bookSections.length === 0) return;
     this.locationIndexBuilding = true;
+    const { run } = this;
+    const overtaken = this.whenOvertaken();
 
     // totalLocs = 0 for MOBI/AZW3 (no location.total); builds fraction-only index
     const totalLocs = this.ctx.lastLocation?.total ?? 0;
@@ -283,10 +299,11 @@ export class LocationIndex {
 
     // Timed, because a first open is where a large book stalls: the log says which pass, and how long.
     const started = performance.now();
-    const measured = await this.measureSectionSizes(sections);
+    const measured = await this.measureSectionSizes(sections, overtaken);
     const measuredAt = performance.now();
-    if (!measured) {
-      this.locationIndexBuilding = false;
+    if (!measured || overtaken()) {
+      // The flag is a later build's once the index was reset or rebuilt.
+      if (run === this.run) this.locationIndexBuilding = false;
       return;
     }
     const { charCounts, sectionWordCounts, sectionHeadings, anchorCharOffsets, pages, totalChars } = measured;
@@ -296,7 +313,11 @@ export class LocationIndex {
     if (totalLocs > 0) {
       this.buildSectionLocInfo(charCounts, sectionWordCounts, totalChars, totalLocs);
     }
-    await this.buildLocNavCache(sections, charCounts, totalChars, totalLocs);
+    await this.buildLocNavCache(sections, charCounts, totalChars, totalLocs, overtaken);
+    if (overtaken()) {
+      if (run === this.run) this.locationIndexBuilding = false;
+      return;
+    }
     const placedAt = performance.now();
 
     this.sectionCharCounts = charCounts;
@@ -343,12 +364,15 @@ export class LocationIndex {
 
   // Pass 1: load each section DOM once to measure character and word counts.
   // Falls back to byte-size estimate when createDocument is unavailable or throws.
-  // Returns null if total character count is zero (nothing to index).
+  // Returns null if total character count is zero (nothing to index), or if the book closed or changed meanwhile.
   //
   // Each section's own first heading comes out of this pass too. It is not free information anywhere else in the
   // plugin — reading a section means parsing it — but here the document is already open to be counted, so taking
   // its heading costs one more call. Everything that names a chapter is downstream of this array.
-  private async measureSectionSizes(sections: RawSection[]): Promise<{
+  private async measureSectionSizes(
+    sections: RawSection[],
+    overtaken: () => boolean
+  ): Promise<{
     charCounts: number[];
     sectionWordCounts: number[];
     sectionHeadings: string[];
@@ -377,6 +401,7 @@ export class LocationIndex {
     );
     let totalChars = 0;
     for (const [index, section] of sections.entries()) {
+      if (overtaken()) return null;
       let chars = 0;
       let words = 0;
       let heading = '';
@@ -410,7 +435,7 @@ export class LocationIndex {
               }
               if (!el) continue;
               wanted.set(el, [...(wanted.get(el) ?? []), href]);
-              // Every Kindle and MOBI entry measured so far points at an element with an id — the book's own, or the
+              // Every AZW3 and MOBI entry measured so far points at an element with an id — the book's own, or the
               // `filepos…` anchor foliate writes into a MOBI — which is what lets it be cut like an EPUB anchor.
               if (el.id) tocAnchorIds.set(href, el.id);
             }
@@ -486,7 +511,7 @@ export class LocationIndex {
   }
 
   /**
-   * The contents entries only foliate can place — a Kindle book's `kindle:pos:` links, a MOBI's `filepos:` — with
+   * The contents entries only foliate can place — an AZW3's `kindle:pos:` links, a MOBI's `filepos:` — with
    * the element each one points at, by section. Measured in the same pass as `tocAnchorsBySection`'s, into the same
    * `anchorCharOffsets`, so a chapter's start is found the same way whatever the format (`chapterStartLoc`).
    * Resolved before the walk because KF8's resolver reads the book's records asynchronously.
@@ -545,7 +570,8 @@ export class LocationIndex {
     sections: RawSection[],
     charCounts: number[],
     totalChars: number,
-    totalLocs: number
+    totalLocs: number,
+    overtaken: () => boolean
   ): Promise<void> {
     const sectionAnchorMap = new Map<number, Array<{ href: string; anchorId: string }>>();
     const sectionLevelMap = new Map<number, string[]>(); // sIdx → hrefs without anchor
@@ -600,6 +626,7 @@ export class LocationIndex {
       if (section.createDocument && (firstLoc <= lastLoc || hasTocEntries)) {
         try {
           const doc = await section.createDocument();
+          if (overtaken()) return;
 
           // Estimate bytes before the first text node (head + xml/DOCTYPE/html/body open tags).
           // Foliate's fraction at page 1 is at the first text character, not byte 0.
@@ -670,6 +697,7 @@ export class LocationIndex {
             this.tocStartFractions.set(href, frac);
           }
         } catch {
+          if (overtaken()) return;
           if (firstLoc <= lastLoc) {
             for (let loc = firstLoc; loc <= lastLoc; loc++) {
               this.locNavCache.set(loc, baseCFI);
@@ -691,16 +719,21 @@ export class LocationIndex {
     if (this.locationIndexReady) return Promise.resolve();
     // A later caller joins the attempt already running rather than starting a second one. Cleared on settle, so a
     // load that finds a stale cache — or fails — can be retried by the next relocate.
-    this.loadOrBuildInFlight ??= this.loadOrBuildOnce(totalLocs).finally(() => {
-      this.loadOrBuildInFlight = null;
+    if (this.loadOrBuildInFlight) return this.loadOrBuildInFlight;
+    const attempt = this.loadOrBuildOnce(totalLocs).finally(() => {
+      // Not the next book's, which may have started its own meanwhile.
+      if (this.loadOrBuildInFlight === attempt) this.loadOrBuildInFlight = null;
     });
-    return this.loadOrBuildInFlight;
+    this.loadOrBuildInFlight = attempt;
+    return attempt;
   }
 
   private async loadOrBuildOnce(totalLocs: number): Promise<void> {
     if (this.locationIndexBuilding || this.locationIndexReady) return;
     if (this.ctx.currentFile) {
+      const overtaken = this.whenOvertaken();
       const cache = await readLocsCache(this.ctx.app, this.ctx.currentFile);
+      if (overtaken()) return;
       // Full cache: page navigation + word counts (EPUB / formats with location.total)
       if (
         cache &&
@@ -784,6 +817,7 @@ export class LocationIndex {
 
   /** Discard the index and rebuild from scratch (the "rebuild locations" command). */
   async rebuild(): Promise<void> {
+    this.run++;
     this.locationIndexReady = false;
     this.locationIndexBuilding = false;
     this.sectionLocInfo = [];

@@ -1,7 +1,7 @@
 // Pictures inside a MOBI or AZW3 book, for the exports.
 //
-// Every picture in a Kindle book was dropped by Save as Markdown and Save as PDF: they asked foliate's EPUB loader,
-// which a Kindle book does not have, and an old MOBI's `<img recindex>` had no `src` to ask for. A cover page that
+// Every picture in a MOBI or AZW3 book was dropped by Save as Markdown and Save as PDF: they asked foliate's EPUB
+// loader, which those books do not have, and an old MOBI's `<img recindex>` had no `src` to ask for. A cover page that
 // holds nothing but its picture went with it.
 
 import { makeBook } from 'foliate-js/view.js';
@@ -51,7 +51,7 @@ describe('kindleResource', () => {
     expect(blob?.type).toBe('image/jpeg');
   });
 
-  it('reads nothing for a link that names no Kindle file, or with no book', async () => {
+  it('reads nothing for a link that names no file in the book, or with no book', async () => {
     expect(await kindleResource(await open('parts-and-chapters.azw3'), 'images/cover.jpg')).toBeNull();
     expect(await kindleResource(null, 'recindex:00001')).toBeNull();
   });

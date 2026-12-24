@@ -196,6 +196,7 @@ The tests run in the order below. Running every command is last, because it chan
 | | save annotations as PDF is offered once a passage is marked | Not for a book with nothing marked, nor with only a bookmark |
 | `conversions.ts` | save as Markdown | Twelve exports of eight books in four formats, including the Conversions plan's hard books, each matching its `markdown-*.md`; every note has frontmatter Obsidian reads and no link that leads nowhere |
 | | save as Markdown waits for a book being measured | Asked for while the book's location index is held unbuilt, the dialog waits with its notice, and the omnibus's notes still match `markdown-omnibus-epub.md` |
+| | a book closed or changed while it is being measured saves no index | An AZW3 book's build is held, and the book is closed or another opens in its tab. Once let go, the build saves nothing, the other book's index is its own, and the AZW3 book opened again has its chapter starts |
 | | save as PDF, save annotations as PDF | Each writes a PDF with pages |
 | | save as PDF draws with DejaVu from the fonts folder | With DejaVu unpacked into the fonts folder, as a download does, the PDF embeds DejaVu Serif. Needs `pnpm build:fonts` |
 | | save as PDF draws the book's text in the font chosen for PDFs | With KaTeX_Main in the fonts folder and chosen in the settings, the PDF embeds it |

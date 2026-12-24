@@ -273,7 +273,7 @@ TOC hrefs are relative file paths (e.g. `chapter03.xhtml`). `sectionIdxForHref` 
 
 **MOBI:**
 
-Section IDs are **numbers** (`0`, `1`, `2`, …), not strings. TOC hrefs are Kindle position URLs of the form `kindle:pos:fid:0001:off:000000021M`. These are passed through as-is as the `cfi` field — `foliateView.goTo()` handles them natively. No epubcfi conversion is attempted.
+Section IDs are **numbers** (`0`, `1`, `2`, …), not strings. TOC hrefs are position URLs of the form `kindle:pos:fid:0001:off:000000021M`. These are passed through as-is as the `cfi` field — `foliateView.goTo()` handles them natively. No epubcfi conversion is attempted.
 
 Detection: `typeof sections[0].id === 'number'`.
 

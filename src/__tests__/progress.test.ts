@@ -725,7 +725,7 @@ describe('LocationsCache round trip', () => {
     const cache = await readLocsCache(app, file);
     expect(cache).not.toBeNull();
     expect(cache!.pageSource).toBe('The first printing, 1999');
-    expect(cache!.version).toBe(9);
+    expect(cache!.version).toBe(10);
     expect(cache!.totalLocs).toBe(100);
     expect(cache!.locNavCache).toEqual({ '1': 'epubcfi(a)' });
     expect(cache!.sectionWordCounts).toEqual([50]);
@@ -759,7 +759,7 @@ describe('LocationsCache round trip', () => {
     files.set(
       progressFilePath(file).replace('.orbis', '.pages.json'),
       JSON.stringify({
-        version: 9,
+        version: 10,
         totalLocs: 1,
         sectionLocInfo: [{ startLoc: 1, locCount: 1 }],
         locNavCache: {},

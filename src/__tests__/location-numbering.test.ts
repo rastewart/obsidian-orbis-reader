@@ -19,7 +19,7 @@ const BODIES = [
   `<h1>Opening</h1>${'<p>The lantern swung on its <em>iron</em> hook above the door. </p>'.repeat(14)}`,
   '<p>Hi.</p>',
   '<p><img src="plate.png" alt=""></p>',
-  // Ids as a Kindle book carries them, on the heading and on each paragraph a contents entry could point at.
+  // Ids as an AZW3 book carries them, on the heading and on each paragraph a contents entry could point at.
   `<h2 id="second">Second</h2>${Array.from(
     { length: 31 },
     (_, i) => `<p id="p${i}">Rain on the <b>slate</b> roof, and the <i>river</i> rising under it. </p>`
@@ -32,7 +32,8 @@ function documentOf(body: string): Document {
   return new DOMParser().parseFromString(`<html><head><title>t</title></head><body>${body}</body></html>`, 'text/html');
 }
 
-/** A Kindle-style contents entry foliate's resolver places: section 3's `<h2>`, and a paragraph partway down it. */
+/** Contents entries as an AZW3 writes them, which foliate's resolver places: section 3's `<h2>`, and a paragraph
+ *  partway down it. */
 const KINDLE_TOC = [
   { href: 'kindle:pos:fid:0004:off:0000000000', label: 'Second' },
   { href: 'kindle:pos:fid:0004:off:000000001A', label: 'Partway' },
@@ -156,9 +157,9 @@ function textBefore(doc: Document, el: Element): number {
   return range.toString().length;
 }
 
-// A Kindle book's contents entries are `kindle:pos:` links, which the index's own lookup cannot place; foliate's
+// An AZW3 book's contents entries are `kindle:pos:` links, which the index's own lookup cannot place; foliate's
 // resolver can. Without it a chapter's start was unknown and chapter locations fell back to counting bytes.
-describe('chapter starts in a Kindle book', () => {
+describe('chapter starts in an AZW3 book', () => {
   it('starts each chapter in the location its first character is in, by foliate’s placing of the entry', async () => {
     const { index, docs } = await builtIndex(true);
     const perLoc = index.totalBookChars / TOTAL_LOCS;
@@ -176,7 +177,7 @@ describe('chapter starts in a Kindle book', () => {
 
 // The same entries, for everything else that splits a book into chapters: the section through foliate, the id the
 // entry points at, and a chapter's start fraction measured from that element rather than from its file's top.
-describe('Kindle contents entries for every chapter split', () => {
+describe('AZW3 contents entries for every chapter split', () => {
   const [heading, partway] = KINDLE_TOC.map((e) => e.href);
 
   it('places each entry in its section and records the id it points at', async () => {

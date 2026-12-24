@@ -59,7 +59,7 @@ async function coverBytesFrom(app: App, file: TFile): Promise<{ bytes: Uint8Arra
 }
 
 /**
- * A Kindle book's cover, through the parser the reader already uses.
+ * A MOBI or AZW3 book's cover, through the parser the reader already uses.
  *
  * MOBI and AZW3 are Palm databases rather than archives — a record table and an EXTH metadata block, with the
  * cover reachable only by offset — so there is no entry to inflate and nothing a zip library can do. Reusing

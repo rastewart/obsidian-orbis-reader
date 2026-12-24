@@ -1082,7 +1082,7 @@ export function speechSampler(): Built {
 }
 
 /**
- * Character references in a Kindle book's metadata and contents: the source of `cafe-and-co.mobi`.
+ * Character references in a MOBI book's metadata and contents: the source of `cafe-and-co.mobi`.
  *
  * **The one fixture whose title is not its file name in words.** Its title, its author and its chapter names hold an
  * `&` and accented letters, so opening the MOBI goes through `unescapeHTML`'s decoding (foliate patch 32) — the title

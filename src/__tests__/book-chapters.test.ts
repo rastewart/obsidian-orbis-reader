@@ -49,7 +49,7 @@ const join = joinChapterLabels;
 const rows = (parts: readonly ChapterPart[]): string[] => parts.map((p) => p.label);
 
 describe('chapterParts', () => {
-  // A Kindle book's entries are `kindle:pos:` links with no `#fragment`: the anchor is the id the reader resolved.
+  // An AZW3 book's entries are `kindle:pos:` links with no `#fragment`: the anchor is the id the reader resolved.
   it('anchors a part at the id the resolver gives an entry with no fragment', () => {
     const src = source(['f0', 'f1'], [], {
       toc: [

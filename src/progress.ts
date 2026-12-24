@@ -449,11 +449,11 @@ function locsCacheFilePath(bookFile: TFile): string {
 // forward to the start of the next section — and `sectionLocInfo` counts the locations that start in a section rather
 // than a share rounded section by section, which had drifted from the positions beside it.
 //
-// 5: `anchorCharOffsets` also holds the contents entries only foliate can place — a Kindle book's `kindle:pos:` links,
+// 5: `anchorCharOffsets` also holds the contents entries only foliate can place — an AZW3's `kindle:pos:` links,
 // a MOBI's `filepos:` — so chapter locations on those books count from where each chapter begins.
 //
-// 6: added tocAnchorIds — the id each of those entries points at, which is what lets a chapter partway down a Kindle
-// book's file be cut where it starts, by every chapter split, as an EPUB anchor is.
+// 6: added tocAnchorIds — the id each of those entries points at, which is what lets a chapter partway down a MOBI
+// or AZW3 book's file be cut where it starts, by every chapter split, as an EPUB anchor is.
 //
 // 7: a cache built before the reader had its contents list measured no chapter starts at all (the build begins on the
 // first page, which came before the list). The list now comes first; this drops every cache built in that race.
@@ -463,7 +463,10 @@ function locsCacheFilePath(bookFile: TFile): string {
 //
 // 9: added pages — a printed edition's page numbers, each where its text starts (`page-index`). An empty list says
 // "measured, found none", so a cache from before has to be rebuilt to say anything about a book's page numbers.
-const LOCS_CACHE_VERSION = 9;
+//
+// 10: a build now stops when its book closes or changes. Before, it went on and saved an index with no chapter starts
+// for a MOBI or AZW3 book, or one book's index as another's. This drops every cache such a build left.
+const LOCS_CACHE_VERSION = 10;
 
 export interface LocationsCache {
   version: number;
@@ -484,7 +487,7 @@ export interface LocationsCache {
   // Contents href → characters of text before it within its own section. How a book that keeps many
   // chapters in one file gets a size for each of them — see `book-chapters`.
   anchorCharOffsets?: Record<string, number>;
-  // Contents href → the id of the element it points at, for the entries only foliate can place (Kindle `kindle:pos:`,
+  // Contents href → the id of the element it points at, for the entries only foliate can place (AZW3 `kindle:pos:`,
   // MOBI `filepos:`) — see `LocationIndex.anchorOf`.
   tocAnchorIds?: Record<string, string>;
   // A printed edition's pages in reading order: each a label as the book writes it, the CFI its text starts at, and

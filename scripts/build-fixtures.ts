@@ -67,7 +67,7 @@ const NOTES: Record<
 };
 
 /**
- * The Kindle fixtures, which this script cannot write — nothing in JavaScript produces MOBI or AZW3. They are
+ * The MOBI and AZW3 fixtures, which this script cannot write — nothing in JavaScript produces either. They are
  * converted with Calibre's `ebook-convert` from three of the books built here, and committed as they came out — the
  * commands are in `test-vault/fixtures/README.md`:
  *
@@ -75,7 +75,7 @@ const NOTES: Record<
  *   a MOBI 6 file with no KF8 part: the older format, whose sections have bare numbers for names. A "both" file
  *   would open as KF8 and never reach that code.
  * - `parts-and-chapters.azw3` — from `parts-and-chapters.epub`, output AZW3 (KF8).
- * - `technical-book.azw3` — from `technical-book.epub`, output AZW3 (KF8): the Kindle book with a picture inside a
+ * - `technical-book.azw3` — from `technical-book.epub`, output AZW3 (KF8): the AZW3 book with a picture inside a
  *   chapter, for the exports' pictures (`kindle-resources.ts`).
  * - `cafe-and-co.mobi` — from `cafe-and-co.epub`, output MOBI with *MOBI file type: both*: an `&` and accented
  *   letters in the title, author and contents. It opens as KF8, whose contents labels go through `unescapeHTML` as

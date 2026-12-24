@@ -508,8 +508,8 @@ heading afterwards.
 **Both lists resolve with `hrefToSectionIndex`, never `sectionHrefMap.get(path)`.** That map is keyed by each
 section's RESOLVED path, which matches a contents href only in an EPUB; MOBI, AZW3 and FB2 number their sections,
 so every chapter would fall through to unlisted. `hrefToSectionIndex` tries the full path, then the basename, then
-a scan of the ids, then foliate's own lookup for a Kindle `kindle:pos:` or MOBI `filepos:` link. Where a chapter
-starts inside its file comes from `anchorOf`: the href's `#fragment`, or the id of the element a Kindle or MOBI
+a scan of the ids, then foliate's own lookup for an AZW3 `kindle:pos:` or MOBI `filepos:` link. Where a chapter
+starts inside its file comes from `anchorOf`: the href's `#fragment`, or the id of the element an AZW3 or MOBI
 entry points at, recorded by the location index.
 
 **Two things every cut depends on:**

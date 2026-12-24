@@ -47,7 +47,7 @@ export function uncatalogedBooks(app: App, records: LibraryRecord[]): TFile[] {
 }
 
 /**
- * What a Kindle book says about itself, through the parser the reader already uses.
+ * What a MOBI or AZW3 book says about itself, through the parser the reader already uses.
  *
  * MOBI and AZW3 keep their metadata in an EXTH block inside a Palm database, so there is no text to pattern-match
  * and no entry to inflate. `foliate-js/mobi.js` reads it, and it is already in the bundle for the reader's sake.
@@ -64,7 +64,7 @@ async function mobiMetadata(app: App, file: TFile): Promise<Partial<OpfMetadata>
     title: (m.title ?? '').trim(),
     authors: (m.author ?? []).map((name) => name.trim()).filter(Boolean),
     publisher: (m.publisher ?? '').trim(),
-    // `2001-07-02T00:00:00+00:00` is what a Kindle book actually carries, and a publication DATE is the useful part
+    // `2001-07-02T00:00:00+00:00` is what these books actually carry, and a publication DATE is the useful part
     // — the hour a converter stamped is noise in a catalog, and it makes the field wrap on a row.
     published: (m.published ?? '').trim().slice(0, 10),
     // A string in some books, a list in others: the MOBI header holds one language and EXTH can hold several.

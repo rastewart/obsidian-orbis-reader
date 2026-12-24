@@ -1390,6 +1390,22 @@ export function holdIndexBuilds(hold: boolean): boolean {
   return true;
 }
 
+/** Opens `path` in the tab of the book that is open, as a link followed in place does. */
+export async function openInBookTab(path: string): Promise<void> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const leaf = app.workspace.getLeavesOfType('orbis-reader')[0] as unknown as { openFile(f: unknown): Promise<void> };
+  if (!leaf) throw new Error('no book is open');
+  await leaf.openFile(app.vault.getAbstractFileByPath(path));
+}
+
+/** The open book's number of sections. */
+export function sectionCount(): number {
+  const app = (window as unknown as { app: PageApp }).app;
+  const leaf = app.workspace.getLeavesOfType('orbis-reader')[0];
+  if (!leaf) throw new Error('no book is open');
+  return (leaf.view as ReaderView).bookSections.length;
+}
+
 /** How many dialogs are open: Obsidian's and Orbis's own. */
 export function dialogsOpen(): number {
   return document.querySelectorAll('.modal-container, .orbis-popup').length;
