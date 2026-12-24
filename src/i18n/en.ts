@@ -538,6 +538,8 @@ const en = {
   'history.n_min': '{{n}} min',
   'history.n_h_n_min': '{{h}} h {{m}} min',
   'history.n_h': '{{h}} h',
+  // In a Library widget, when none of the parts chosen for it has anything to show.
+  'history.parts_empty': 'Nothing to show yet in the parts chosen for this widget.',
   'history.nothing_yet': 'Nothing counted yet. Read a book for a few minutes and your reading shows here.',
   'history.today': 'Today',
   'history.daily_goal': 'Daily goal',
@@ -2530,9 +2532,11 @@ const en = {
   'library_page.widget_requires_file': 'Only titles with a book file',
   'library_page.widget_hint_summary':
     'Counts the collection by its grouping — one row per value, tapped to see what is in it. Set the grouping on the collection.',
-  'library_page.widget_hint_history': 'Shows your reading today, streaks, goals, recent books and year in review.',
-  'library_page.widget_history_nothing_here':
-    'Reading history shows the same panel wherever it is, so there is nothing to set here.',
+  'library_page.widget_hint_history':
+    'Shows your reading today, streaks, goals, recent books and year in review. Choose the parts on the Properties tab.',
+  'library_page.widget_history_parts_desc': 'The parts this widget shows. At least one stays on.',
+  'library_page.widget_history_parts': 'Reading history · {{n}} of {{total}} parts',
+  'library_page.widget_history_no_view': 'Reading history has no view to choose.',
   'library_page.widget_collection_desc': 'Which titles this widget draws from.',
   'library_page.widget_order': 'Order',
   'library_page.widget_order_desc': 'How results are sorted.',

@@ -3,7 +3,7 @@
 // this year, reading lists, personal bests and a year in review. Tracking first, then the streaks that report on it,
 // then the goals set on it.
 //
-// Drawn by the reading history view, and later by the Library's widget, from `HistoryHub`. Needs no Library. See
+// Drawn by the reading history view, and by the Library's widget with the parts chosen for it, from `HistoryHub`. Needs no Library. See
 // docs/design/reading-streaks-and-goals.md, Where it shows.
 
 import { actionButton, actionRow } from './controls';
@@ -12,6 +12,7 @@ import { finishedInYear } from './finished-books';
 import { formatDuration, goalProgress, shortDate } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { listLine } from './history-lists';
+import { type HistoryPart, PARTS_BEFORE_READING, partsShown } from './history-parts';
 import {
   dailyStreak,
   goalShape,
@@ -37,6 +38,8 @@ const RECENT_BOOKS = 10;
 interface PanelHost {
   hub: HistoryHub;
   goals: readonly GoalEntry[];
+  /** The parts to draw. Absent draws them all. */
+  parts?: readonly HistoryPart[];
   /** Open a book from one of the lists. */
   openBook(path: string): void;
   /** The reading lists, with the Library on. */
@@ -102,30 +105,38 @@ export function livePanel(el: HTMLElement, host: PanelHost): (force?: boolean) =
   return redraw;
 }
 
-/** Draw the panel into `el`, which it empties first. */
+/**
+ * Draw the panel into `el`, which it empties first. A part with nothing to show is left out. When that leaves none of
+ * the parts chosen, a line says so, since a widget's heading over nothing would look broken.
+ */
 function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice, now = Date.now()): void {
   el.empty();
   const date = localDate(now);
   const days = host.hub.days(now);
   const counted = host.hub.goalDays(now);
+  const draw: Record<HistoryPart, () => void> = {
+    today: () => renderToday(el, host, now),
+    streaks: () => renderStreaks(el, host, counted, date),
+    goals: () => renderGoals(el, host, counted, date),
+    'finish-by': () => renderFinishBy(el, host, date),
+    'last-30-days': () => renderChart(el, host, days, date),
+    'recent-books': () => renderBooks(el, host),
+    'finished-books': () => renderFinished(el, host, date),
+    'reading-lists': () => renderLists(el, host, date),
+    bests: () => renderBests(el, host.hub, days, date),
+    year: () => renderYear(el, host.hub, days, date, choice, host.markRestDays, (path) => host.openBook(path)),
+  };
+  let parts = host.parts ?? partsShown(undefined);
   if (![...days.values()].some((d) => d.readSec + d.listenSec > 0)) {
-    el.createEl('p', { cls: 'orbis-history-empty', text: t('history.nothing_yet') });
     // What's set before any reading shows at once, the goals at 0. A list of print books can be read with no time.
-    renderGoals(el, host, counted, date);
-    renderFinishBy(el, host, date);
-    renderLists(el, host, date);
-    return;
+    const ready = parts.filter((part) => PARTS_BEFORE_READING.includes(part));
+    if (ready.length < parts.length) {
+      el.createEl('p', { cls: 'orbis-history-empty', text: t('history.nothing_yet') });
+    }
+    parts = ready;
   }
-  renderToday(el, host, now);
-  renderStreaks(el, host, counted, date);
-  renderGoals(el, host, counted, date);
-  renderFinishBy(el, host, date);
-  renderChart(el, host, days, date);
-  renderBooks(el, host);
-  renderFinished(el, host, date);
-  renderLists(el, host, date);
-  renderBests(el, host.hub, days, date);
-  renderYear(el, host.hub, days, date, choice, host.markRestDays, (path) => host.openBook(path));
+  for (const part of parts) draw[part]();
+  if (!el.hasChildNodes()) el.createEl('p', { cls: 'orbis-history-empty', text: t('history.parts_empty') });
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {

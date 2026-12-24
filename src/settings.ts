@@ -636,6 +636,11 @@ export interface DashboardWidget {
    * app is a title you can be reminded of, even though there is nothing here to open.
    */
   pickRequiresFile?: boolean;
+  /**
+   * The parts of the panel a reading history widget shows. **Absent means all of them**, any added later included.
+   * Strings rather than `HistoryPart`, because a newer version on another device can store one this version lacks.
+   */
+  historyParts?: string[];
   enabled: boolean;
   /** System widgets can be disabled but never deleted. */
   system?: boolean;

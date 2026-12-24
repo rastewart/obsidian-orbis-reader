@@ -20,6 +20,7 @@ import { openFinishByFor } from './FinishByModal';
 import { openHistoryBook } from './HistoryView';
 import { readingListSums, widgetListLine } from './history-lists';
 import { livePanel } from './history-panel';
+import { partsShown } from './history-parts';
 import { t } from './i18n';
 import {
   arrangeRecords,
@@ -612,7 +613,7 @@ export class LibraryView extends ItemView {
   }
 
   /**
-   * Reading history: the panel the reading history view shows, under the widget's heading. It draws from no
+   * Reading history: the reading history view's panel, with the widget's parts, under its heading. It draws from no
    * collection, and nothing while reading history is off, so turning the switch off leaves no empty heading behind.
    */
   private renderHistoryWidget(parent: HTMLElement, widget: DashboardWidget): void {
@@ -625,6 +626,7 @@ export class LibraryView extends ItemView {
       get goals() {
         return plugin.settings.historyGoals;
       },
+      parts: partsShown(widget.historyParts),
       openBook: (path: string) => void openHistoryBook(this.app, path),
       lists: () => readingListSums(this.app, plugin.settings),
       changeFinishBy: (path: string) => void openFinishByFor(this.app, plugin.history, path),

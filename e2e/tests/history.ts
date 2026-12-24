@@ -304,6 +304,87 @@ function closeSettings(): void {
   (window as unknown as { app: { setting: { close(): void } } }).app.setting.close();
 }
 
+/**
+ * Opens the first widget of the dashboard named `name` from Orbis's Library dashboards page, on its Properties tab.
+ * Answers what the widget's row says under its name, or which step found nothing to select.
+ */
+async function openWidgetParts(name: string): Promise<string> {
+  const app = (
+    window as unknown as {
+      app: { setting: { open(): void; openTabById(id: string): void; activeTab?: { containerEl?: HTMLElement } } };
+    }
+  ).app;
+  const wait = () => new Promise((r) => setTimeout(r, 500));
+  app.setting.open();
+  app.setting.openTabById('orbis-reader');
+  await wait();
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument ?? document;
+  const rowNamed = (text: string) =>
+    [...doc.querySelectorAll<HTMLElement>('.setting-item')].find(
+      (el) => el.querySelector('.setting-item-name')?.textContent === text
+    );
+  for (const page of ['Library dashboards', 'Dashboards and collections']) {
+    const row = rowNamed(page);
+    if (!row) return `no ${page} row`;
+    row.click();
+    await wait();
+  }
+  if (!doc.querySelector('[aria-label="Edit widget"]')) {
+    const show = rowNamed(name)?.querySelector<HTMLElement>('[aria-label="Show widgets"]');
+    if (!show) return `no Show widgets on ${name}`;
+    show.click();
+    await wait();
+  }
+  const edit = doc.querySelector<HTMLElement>('[aria-label="Edit widget"]');
+  if (!edit) return 'no Edit widget';
+  const desc = edit.closest('.setting-item')?.querySelector('.setting-item-description')?.textContent ?? '';
+  edit.click();
+  await wait();
+  const tab = [...doc.querySelectorAll<HTMLElement>('.orbis-form-dialog .orbis-tab-row button')].find(
+    (el) => el.textContent === 'Properties'
+  );
+  if (!tab) return 'no Properties tab';
+  tab.click();
+  await wait();
+  return desc;
+}
+
+/**
+ * The switches of the open widget dialog, by name, after selecting the ones in `flip` in turn, and Save if asked.
+ * Looked for where the settings are, which can be a window of their own.
+ */
+async function partSwitches(flip: string[], save = false): Promise<{ name: string; on: boolean; disabled: boolean }[]> {
+  const app = (window as unknown as { app: { setting: { activeTab?: { containerEl?: HTMLElement } } } }).app;
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument ?? document;
+  const rows = () => [...doc.querySelectorAll<HTMLElement>('.orbis-form-dialog .setting-item')];
+  const nameOf = (row: HTMLElement) => row.querySelector('.setting-item-name')?.textContent ?? '';
+  for (const name of flip) {
+    // Found again each time, since the tab is drawn new after each one.
+    const row = rows().find((r) => nameOf(r) === name);
+    row?.querySelector<HTMLElement>('.checkbox-container')?.click();
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  const switches = rows().flatMap((row) => {
+    const box = row.querySelector<HTMLElement>('.checkbox-container');
+    if (!box) return [];
+    const on = box.classList.contains('is-enabled');
+    return [{ name: nameOf(row), on, disabled: box.classList.contains('is-disabled') }];
+  });
+  if (save) {
+    doc.querySelector<HTMLElement>('.orbis-form-dialog button.mod-cta')?.click();
+    await new Promise((r) => setTimeout(r, 500));
+    if (rows().length) throw new Error('the widget dialog did not close on Save');
+  }
+  return switches;
+}
+
+/** The headings of the parts in the Library's reading history panel, and its line for when there are none. */
+function libraryParts(): { headings: string[]; empty: string } {
+  const panel = document.querySelector('.orbis-library .orbis-history-panel');
+  const texts = (selector: string) => [...(panel?.querySelectorAll(selector) ?? [])].map((el) => el.textContent ?? '');
+  return { headings: texts('.orbis-stats-section'), empty: texts('.orbis-history-empty').join() };
+}
+
 /** Puts the goals back as they were. */
 async function resetHistoryGoals(): Promise<void> {
   const plugin = (
@@ -2143,6 +2224,63 @@ export const historyTests: E2eTest[] = [
         await page.run(closeEveryTab);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(setPluginSetting, 'librarySetupDone', setupWas);
+        await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a reading history widget shows only the parts chosen for it',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      await page.run(clearHistory, STEM);
+      await page.run(setPluginSetting, 'librarySetupDone', true);
+      await page.run(setPluginSetting, 'libraryEnabled', true);
+      await page.run(setPluginSetting, 'libraryDashboards', [
+        {
+          id: 'e2e-parts',
+          name: 'Parts',
+          widgets: [{ id: 'w', kind: 'history', collection: 'collection-all-titles', view: 'list', enabled: true }],
+        },
+      ]);
+      await page.run(seedRollup, 'fixtures/cafe-and-co.epub', 'Café sample', 600);
+      await page.run(setHistoryEnabled, true);
+      const headings = async (want: string[], what: string) => {
+        let shown = await page.run(libraryParts);
+        for (let i = 0; i < 20 && shown.headings.join() !== want.join(); i++) {
+          await sleep(250);
+          shown = await page.run(libraryParts);
+        }
+        expect(shown.headings.join() === want.join(), `${what}: ${JSON.stringify(shown)}`);
+        return shown;
+      };
+      try {
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-the-library'), 'the Library did not open');
+        const all = ['Today', 'Streaks', 'Last 30 days', 'Recently read', 'Personal bests', 'Year in review'];
+        await headings(all, 'a widget with nothing chosen does not show every part');
+
+        const desc = await page.run(openWidgetParts, 'Parts');
+        expect(desc === 'Reading history', `the widget's row: ${desc}`);
+        const before = await page.run(partSwitches, []);
+        expect(before.length === 10 && before.every((s) => s.on && !s.disabled), `at first: ${JSON.stringify(before)}`);
+        // All but one off: the last one can't be switched off.
+        const others = before.map((s) => s.name).filter((name) => name !== 'Streaks');
+        const last = (await page.run(partSwitches, [...others, 'Streaks'])).filter((s) => s.on);
+        expect(last.length === 1 && last[0].name === 'Streaks' && last[0].disabled, `left on: ${JSON.stringify(last)}`);
+        await page.run(partSwitches, ['Year in review'], true);
+        await page.run(closeSettings);
+        await headings(['Streaks', 'Year in review'], 'the widget does not show the two parts chosen');
+
+        // Parts with nothing to show leave a line, not an empty heading.
+        const again = await page.run(openWidgetParts, 'Parts');
+        expect(again === 'Reading history · 2 of 10 parts', `the widget's row: ${again}`);
+        await page.run(partSwitches, ['Reading lists', 'Streaks', 'Year in review'], true);
+        await page.run(closeSettings);
+        const none = await headings([], 'the widget still shows a part');
+        expect(none.empty.startsWith('Nothing to show yet'), `with nothing to show: ${JSON.stringify(none)}`);
+      } finally {
+        await page.run(closeSettings);
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
         await page.run(clearHistory, STEM);
       }
     },

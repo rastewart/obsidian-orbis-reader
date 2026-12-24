@@ -1038,6 +1038,12 @@ Reading is not a chore, and a goal missed is not a failure.
    history view. It's offered only while both switches are on, and draws nothing while reading history is off, so a
    dashboard keeps it through the switch going off and on. It draws from no collection, and follows the totals as
    they move without the rest of the Library being drawn again. See [Library](library.md).
+   - **Each widget can show only some of the parts**, chosen with a switch each on its **Properties** tab. The history
+     view always shows them all.
+   - **All of them is stored as nothing** (`historyParts` absent), so a part added later shows in those widgets too. A
+     part stored by a newer version is left out here and kept when the widget is saved.
+   - **The last part on can't be switched off.** When none of the parts chosen has anything to show, a line says so.
+   - **The order is the panel's.** Two widgets put the parts in another order, so there's no list to reorder.
 
 ### Setting goals
 
@@ -1166,6 +1172,7 @@ its own guide, test plan and CHANGELOG changes.
 - `src/history-format.ts`. How a time and a date are written, for the panel, the reading data and the notices.
 - `src/history-panel.ts`. The panel, shared by the history view and the Library widget, which each redraw it only when
   what it shows has changed (`livePanel`).
+- `src/history-parts.ts`. Pure. The panel's parts in order, and which of them a widget shows and stores.
 - `src/HistoryView.ts`. The history view.
 - `src/history-setup.ts`. Registers the hub, the view and the commands, and opens the finish-by dialog.
 - `src/mark-finished.ts`. Marks a book finished with the Library kept in step both ways, and offers **Mark as

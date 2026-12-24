@@ -14,6 +14,7 @@ import { type App, Notice, Setting } from 'obsidian';
 import { byName } from './by-name';
 import { confirmThen } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
+import { HISTORY_PARTS, type HistoryPart, partsShown, partsToStore } from './history-parts';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { GROUP_NONE, labelOf } from './library/arrange';
@@ -38,7 +39,7 @@ import type {
 import { type ReorderRow, renderReorderList } from './settings-list';
 import { openOnce } from './settings-row-tap';
 import { LIBRARY_SVG } from './system-glyphs';
-import { iconButton, keyActivates, rebuildKeepingFocus, renderTabRow } from './ui-utils';
+import { iconButton, keyActivates, keyToggle, rebuildKeepingFocus, renderTabRow } from './ui-utils';
 
 /**
  * The kinds, in the order the dropdown offers them, with the line that explains each.
@@ -95,8 +96,13 @@ const VIEW_LABELS: Record<LibraryViewType, TranslationKey> = {
  * number leaves you guessing whether it counts titles, columns or something else entirely.
  */
 function describeWidget(widget: DashboardWidget): string {
-  // Reading history has no titles and no view: what it is, is all there is to say.
-  if (widget.kind === 'history') return t('library_page.widget_kind_history');
+  // Reading history has no titles and no view: what it is, and how much of it when that isn't all.
+  if (widget.kind === 'history') {
+    const n = partsShown(widget.historyParts).length;
+    const total = HISTORY_PARTS.length;
+    if (n === total) return t('library_page.widget_kind_history');
+    return t('library_page.widget_history_parts', { n: String(n), total: String(total) });
+  }
   const parts = [
     widget.count === undefined
       ? t('library_page.widget_titles_all')
@@ -150,6 +156,7 @@ class WidgetModal extends OrbisModal {
   private readonly fieldDrag: { from: number | null } = { from: null };
   private totals: SummaryTotals;
   private showEmptyGroups: boolean;
+  private readonly historyParts: Set<HistoryPart>;
   private bodyEl: HTMLElement | null = null;
   private tabEl: HTMLElement | null = null;
   private tab: 'general' | 'fields' | 'view' = 'general';
@@ -186,6 +193,7 @@ class WidgetModal extends OrbisModal {
     this.fields = existing?.fields ? [...existing.fields] : null;
     this.totals = existing?.totals ?? 'off';
     this.showEmptyGroups = existing?.showEmptyGroups ?? false;
+    this.historyParts = new Set(partsShown(existing?.historyParts));
   }
 
   /** Provided widgets are read-only: they are rebuilt from code each load, so an edit would last until restart. */
@@ -397,6 +405,27 @@ class WidgetModal extends OrbisModal {
     }
   }
 
+  /**
+   * A switch for each part of the reading history panel, in the order the panel draws them. The last one on can't be
+   * switched off, so a widget always has something it could show.
+   */
+  private renderHistoryParts(parent: HTMLElement): void {
+    parent.createDiv({ cls: 'orbis-rules-hint', text: t('library_page.widget_history_parts_desc') });
+    for (const { id, label } of HISTORY_PARTS) {
+      const on = this.historyParts.has(id);
+      new Setting(parent).setName(t(label)).addToggle((tog) => {
+        keyToggle(tog, `part:${id}`);
+        tog.setValue(on).setDisabled(on && this.historyParts.size === 1);
+        tog.onChange((v) => {
+          if (v) this.historyParts.add(id);
+          else this.historyParts.delete(id);
+          // Drawn again, since which switch is the last one on may have changed.
+          this.renderTabBody();
+        });
+      });
+    }
+  }
+
   /** The reader's own fields, offered by the picker alongside the ones Orbis reads. */
   private customFields(): string[] {
     const schema = fieldsOfSpecies(this.species());
@@ -457,9 +486,11 @@ class WidgetModal extends OrbisModal {
     // Every path out of here goes through the freeze, including the early returns below — a tab that came back live
     // would be an editable page inside a dialog that says nothing can be changed.
     const frozen = () => this.readOnly && freezeControls(parent);
-    // Reading history draws no titles, so it has no fields to show and no view to choose.
+    // Reading history draws no titles: its parts take the place of the fields, and it has no view to choose.
     if (this.kind === 'history' && this.tab !== 'general') {
-      parent.createDiv({ cls: 'orbis-rules-hint', text: t('library_page.widget_history_nothing_here') });
+      if (this.tab === 'fields') this.renderHistoryParts(parent);
+      else parent.createDiv({ cls: 'orbis-rules-hint', text: t('library_page.widget_history_no_view') });
+      frozen();
       return;
     }
     if (this.tab === 'fields') {
@@ -627,6 +658,11 @@ class WidgetModal extends OrbisModal {
     frozen();
   }
 
+  /** The parts to store for a reading history widget. Another kind has none. */
+  private partsChosen(): string[] | undefined {
+    return this.kind === 'history' ? partsToStore(this.historyParts, this.existing?.historyParts) : undefined;
+  }
+
   private save(): void {
     if (!this.collection) {
       new Notice(t('library_page.widget_no_collections'));
@@ -652,6 +688,7 @@ class WidgetModal extends OrbisModal {
       // a kind it is not would answer questions about itself that nobody asked.
       totals: this.kind === 'summary' && this.totals !== 'off' ? this.totals : undefined,
       showEmptyGroups: this.kind === 'summary' && this.showEmptyGroups ? true : undefined,
+      historyParts: this.partsChosen(),
       enabled: this.existing?.enabled ?? true,
     });
     this.close();

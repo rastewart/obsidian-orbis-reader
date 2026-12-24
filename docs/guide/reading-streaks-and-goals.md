@@ -493,9 +493,21 @@ The session's time comes out of your totals on every device. Another device's to
 
 ## On a Library dashboard
 
-A dashboard can show the same panel as the reading history view. Add a widget and set **Shows** to **Reading history**. See [Add a widget to a dashboard](library-dashboards.md#add-a-widget-to-a-dashboard).
+A dashboard can show the reading history view's panel, or only the parts of it that you choose. Add a widget and set **Shows** to **Reading history**. See [Add a widget to a dashboard](library-dashboards.md#add-a-widget-to-a-dashboard).
 
-**Reading history** is offered only while Reading streaks and goals is on. The widget uses no collection, so its other tabs have nothing to set. While Reading streaks and goals is off, the widget shows nothing, and it comes back when you turn Reading streaks and goals on again.
+**Reading history** is offered only while Reading streaks and goals is on. The widget uses no collection. While Reading streaks and goals is off, the widget shows nothing, and it comes back when you turn Reading streaks and goals on again.
+
+### Choose the parts it shows
+
+A new widget shows every part. To show only some of them:
+
+1. In the widget's settings, select the **Properties** tab.
+2. Turn off each part that you don't want. At least one stays on.
+3. Select **Save**.
+
+The parts are **Today**, **Streaks**, **Reading goals**, **Finish by**, **Last 30 days**, **Recently read**, **Finished this year**, **Reading lists**, **Personal bests** and **Year in review**. They always show in that order. To arrange them another way, add a widget for each and move the widgets.
+
+A part with nothing to show is left out, such as **Reading goals** with no goal set. Each widget has its own choice. **Open reading history** always shows every part.
 
 ---
 
