@@ -29,11 +29,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
   - At the top of the book's reading data, below the reading speed, are its finish-by date, whether you are on track since you set it, the dates that you finished the book and the chapters that you have read. **Mark as finished** marks the whole book or the chapters that you select, today or on an earlier day. The **Reading sessions** section lists your time on each device and every day that you read the book. Select a day to see its sessions, or select **Open reading history** to see all your reading. Select **Remove** on a session to take its time out of your totals.
   - A Library dashboard can show the reading history view's panel, with a new **Reading history** widget. On its **Properties** tab, choose the parts to show.
   - **A line in your daily note**, off by default. When you close a book, a line such as `- Read 34 min in [[Book]]` goes under **Reading** in that day's daily note, updated in place. Orbis does not create the note, so make it first.
+- **Open Orbis menu**, a new command, opens a short menu with **Library**, **Book sources**, **Reading history** and **Orbis settings**. It lists only what you have enabled, and **Orbis settings** always. On a phone with Obsidian 1.16, which has no ribbon menu, add it to the bottom bar in **Settings → Interface → Navigation**.
 
 ### Changed
 
 - **Fonts** is now on the **Appearance** settings page, below **Toolbar** and **Reader theme manager**. **Look-up** now comes before **Recall list** in the list of settings pages.
-- **Support for Obsidian 1.16's new phone interface.** Obsidian's buttons make way for full-screen dialogs such as **Generate notes**, and they are hidden in **Focus mode**. In **Paged mode** and **Scrolled mode**, the text ends above the buttons. You can add **Open the library**, **Open reading history** and **Browse book sources** to the bottom bar, each with its own icon. Orbis Reader still works with Obsidian 1.14.4 and later.
+- **Support for Obsidian 1.16's new phone interface.** Obsidian's buttons make way for full-screen dialogs such as **Generate notes**, and they are hidden in **Focus mode**. In **Paged mode** and **Scrolled mode**, the text ends above the buttons. Orbis Reader still works with Obsidian 1.14.4 and later.
 
 ### Fixed
 

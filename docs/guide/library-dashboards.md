@@ -34,15 +34,7 @@ In the ribbon, select **Open the library**. You can also run **Open the library*
 
 The Library view opens and shows the current dashboard.
 
-### Open the library from a phone's bottom bar
-
-On a phone, Obsidian 1.16 and later has no ribbon menu while **Native interface** is on. You can add the command to the bottom bar instead:
-
-1. In Obsidian, go to **Settings → Interface → Navigation**.
-2. Add the command **Orbis Reader: Open the library**.
-3. Drag it to the position that you want. Buttons that do not fit go in the **•••** menu.
-
-You can add any other command the same way, such as **Open reading history** or **Browse book sources**.
+On a phone with Obsidian 1.16 or later, you can add a button to the bottom bar. See [Add Orbis to a phone's bottom bar](command-reference.md#add-orbis-to-a-phones-bottom-bar).
 
 ---
 

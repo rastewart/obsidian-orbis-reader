@@ -765,6 +765,11 @@ and PDF export, and **not** what the Library renders.
 An `ItemView` in the **main window**, opened by a ribbon button and a command. The command has the button's icon
 (`RIBBON_ICONS`), because Obsidian 1.16's phone bar holds commands and no ribbon.
 
+**The Orbis menu** (`OrbisMenuModal.ts`, the command **Open Orbis menu**) gives that bar one button for the Library,
+book sources, reading history and Orbis's settings. It lists only what is on. The settings are always there, so the
+button does something with everything off. It is a dialog, not a menu at the button, since a command isn't told where
+it was run from. It has no ribbon icon, because a device with a ribbon has a button for each already.
+
 A cover grid, a filter row and a catalog browser all want width, and on a phone the sidebar is a drawer that closes
 the moment you tap something in it. The main window gets the full screen on both platforms, and opening a title
 replaces the library with the reader in the same leaf — what a browser does, and what the reader already expects. A

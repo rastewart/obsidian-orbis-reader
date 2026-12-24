@@ -39,6 +39,7 @@ You can run these commands when no book is open, except where the table gives a 
 
 | Command | What it does |
 |---|---|
+| Open Orbis menu | Opens a short menu of the main parts of Orbis Reader. See [The Orbis menu](#the-orbis-menu) |
 | Open book | Opens the active book file in a new pane. Available when a book file is active |
 | Switch display style | Opens a list of your display styles, which you can search. Available when a book is open in any pane |
 | Switch reader theme | Opens a list of the reader themes that the **Reader theme** list offers, which you can search. Available when a book is open in any pane |
@@ -58,6 +59,25 @@ You can run these commands when no book is open, except where the table gives a 
 | Show what's new | Opens **What's new**, which lists the changes in each release |
 
 Link preview works for links to other places in the book, in every book format. A link to a website or another URL shows **Open this link?** instead, whether Link preview is on or off. See [Links that leave the book](reading-a-book.md#links-that-leave-the-book).
+
+### The Orbis menu
+
+**Open Orbis menu** opens a menu with these items:
+
+- **Library**, when Library dashboards is enabled.
+- **Book sources**, when Book sources is enabled on this device.
+- **Reading history**, when Reading streaks and goals is turned on.
+- **Orbis settings**, always.
+
+### Add Orbis to a phone's bottom bar
+
+On a phone, Obsidian 1.16 and later has no ribbon menu while **Native interface** is on. You can add the Orbis menu to the bottom bar instead:
+
+1. In Obsidian, go to **Settings → Interface → Navigation**.
+2. Add the command **Orbis Reader: Open Orbis menu**. Its icon is an open book in a ring.
+3. Drag it to the position that you want. Buttons that do not fit go in the **•••** menu.
+
+To open one part directly, add its command instead, such as **Open the library**, **Open reading history** or **Browse book sources**.
 
 ---
 

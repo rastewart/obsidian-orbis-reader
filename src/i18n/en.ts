@@ -3387,6 +3387,13 @@ const en = {
   'command_palette.increase_listening_speed': 'Increase listening speed',
   'command_palette.decrease_listening_speed': 'Decrease listening speed',
   'about.title': 'About Orbis Reader',
+  // The Orbis menu: the command that opens it, its heading and its rows.
+  'orbis_menu.open': 'Open Orbis menu',
+  'orbis_menu.title': 'Orbis Reader',
+  'orbis_menu.library': 'Library',
+  'orbis_menu.book_sources': 'Book sources',
+  'orbis_menu.reading_history': 'Reading history',
+  'orbis_menu.settings': 'Orbis settings',
   'about.version': 'Version',
   'about.build': 'Build',
   'about.copy': 'Copy',

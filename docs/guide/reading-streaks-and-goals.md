@@ -296,7 +296,7 @@ To open the reading history view, do one of these:
 
 It opens in a tab. You can move the tab to a sidebar.
 
-On a phone with Obsidian 1.16 or later, you can add the command to the bottom bar. See [Open the library from a phone's bottom bar](library-dashboards.md#open-the-library-from-a-phones-bottom-bar).
+On a phone with Obsidian 1.16 or later, you can add a button to the bottom bar. See [Add Orbis to a phone's bottom bar](command-reference.md#add-orbis-to-a-phones-bottom-bar).
 
 | Section | What it shows |
 |---|---|

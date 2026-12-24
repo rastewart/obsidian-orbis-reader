@@ -52,6 +52,8 @@ These run in the repository's `test-vault`, opened as a vault of its own on the 
 
 - [ ] `phone` With Obsidian 1.16 or later and **Native interface** on, go to **Settings → Interface → Navigation**. Add **Orbis Reader: Open the library**. It shows the Library's icon there and on the bottom bar, not a question mark. Select it on the bar. The Library opens.
 
+- [ ] `phone` In **Navigation**, also add **Orbis Reader: Open Orbis menu**. Its icon is an open book in a ring. Select it on the bar. A dialog titled **Orbis Reader** lists **Library**, **Orbis settings** and, if they are on, **Book sources** and **Reading history**. Select each in turn. The menu closes and that part opens.
+
 - [ ] `each` At the top, a dropdown switches between the dashboards this device offers, and beside it the count says how many titles the vault has, such as **214 titles**. Choose **Library test**: its one widget lists the eight fixture titles.
 
 - [ ] `once` With **Show a notice when books are uncataloged** on, the dashboard opens with **N books in your vault have no title note.** above the widgets, with **Review** and an **✕**. Select **✕**: the line goes. Close the Library and open it again: it stays gone until the set of uncataloged books changes.

@@ -29,6 +29,7 @@ import { adoptNote } from './library/adopt';
 import { noteKind, pickText } from './library/record';
 import { titleNoteFor } from './library/title-note';
 import type OrbisReaderPlugin from './main';
+import { openOrbisMenu } from './OrbisMenuModal';
 import { VIEW_TYPE_ORBIS } from './OrbisReaderView';
 import { PronunciationsModal } from './PronunciationsModal';
 import { registerPaletteCommands } from './palette-commands';
@@ -58,6 +59,7 @@ import { describeRoster } from './sync/devices';
 import { syncEnabled, syncSetupDone } from './sync/enabled';
 import { syncFolderOf } from './sync/paths';
 import { deletePublishedCopies, forgetPublishing, publishedCopyCount } from './sync/reset';
+import { ORBIS_ICON_ID } from './system-glyphs';
 import { openRatingDialog, openStatusDialog } from './TitleFieldModal';
 import { addTestFixturesCommand } from './test-fixtures';
 import { nextTextAlign, TEXT_ALIGN_LABELS } from './text-align';
@@ -87,6 +89,14 @@ class SwitchStyleModal extends FuzzySuggestModal<DisplayStyle> {
 }
 
 export function registerCommands(plugin: OrbisReaderPlugin): void {
+  // Always offered: with everything off it still opens the settings, so its button on a phone's bar does something.
+  plugin.addCommand({
+    id: 'orbis-open-menu',
+    name: t('orbis_menu.open'),
+    icon: ORBIS_ICON_ID,
+    callback: () => openOrbisMenu(plugin),
+  });
+
   plugin.addCommand({
     id: 'orbis-open-the-library',
     name: t('library.open'),

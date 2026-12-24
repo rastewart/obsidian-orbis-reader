@@ -152,12 +152,23 @@ export const CONVERSION_ICON_ID = 'orbis-conversion';
 /** The recall list's two index cards (`RECALL_GLYPH`, the Navigator's Recall list tab), for `setIcon('orbis-recall')`. */
 export const RECALL_ICON_ID = 'orbis-recall';
 
+/** Orbis's own mark, an open book in a ring, for the Orbis menu's command. A plain open book is Obsidian's reading view. */
+export const ORBIS_ICON_ID = 'orbis-menu';
+
 /** Register them with Obsidian. Called once from `onload`, before any menu is built. */
 export function registerOrbisIcons(addIcon: (id: string, svg: string) => void): void {
   // The glyph's own drawing, out of its `<svg>`, so the menu's cards are the tab's. Solid, as its `<svg>` had it.
   addIcon(
     RECALL_ICON_ID,
     `<g ${SCALE_24_TO_100} fill="currentColor">${RECALL_GLYPH.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`
+  );
+  addIcon(
+    ORBIS_ICON_ID,
+    `<g ${SCALE_24_TO_100} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"` +
+      ' stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="10.5" stroke-width="1.5"/>' +
+      '<path d="M12 9.2v7.6M12 9.2C10.7 8 9 7.5 6 7.5v7.7c3 0 4.7.4 6 1.6 1.3-1.2 3-1.6 6-1.6V7.5c-3 0-4.7.5-6 1.7"/>' +
+      '</g>'
   );
   addIcon(
     ANNOTATIONS_ICON_ID,

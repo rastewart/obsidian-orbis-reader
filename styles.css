@@ -3579,6 +3579,25 @@ body > .tooltip {
 .orbis-list-box > *:last-child > *:last-child {
   border-bottom: none;
 }
+/* The Orbis menu's rows: an icon and a name, the full width, tall enough for a finger. */
+.orbis-menu-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.orbis-menu-rows .orbis-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.orbis-menu-row-icon {
+  display: flex;
+}
 /* The inside of a fold that holds CONTROLS, on the same recessed ground as the list box above.
  *
  * **Only where something can be changed.** A fold's summary states an answer — `Location:
