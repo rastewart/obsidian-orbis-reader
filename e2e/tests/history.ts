@@ -12,6 +12,7 @@ import {
   readerShows,
   runCommand,
   setDisplay,
+  setHistoryEnabled,
   setPluginSetting,
   showBook,
   tapProgressChip,
@@ -20,25 +21,6 @@ import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/annotation-workhorse.epub';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** Turns reading history on or off, as its settings page does. */
-async function setHistoryEnabled(on: boolean): Promise<void> {
-  const plugin = (
-    window as unknown as {
-      app: {
-        plugins: {
-          plugins: Record<
-            string,
-            { settings: { historyEnabled: boolean }; saveSettings(): Promise<void>; applyHistoryEnabled(): void }
-          >;
-        };
-      };
-    }
-  ).app.plugins.plugins['orbis-reader'];
-  plugin.settings.historyEnabled = on;
-  await plugin.saveSettings();
-  plugin.applyHistoryEnabled();
-}
 
 type Session = { readSec: number; listenSec: number; locs: number[]; cutoffSec: number; chapters?: string[] };
 type Found = {

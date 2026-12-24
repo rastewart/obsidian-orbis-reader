@@ -3,8 +3,8 @@
 // this year, reading lists, personal bests and a year in review. Tracking first, then the streaks that report on it,
 // then the goals set on it.
 //
-// Drawn by the reading history view, and by the Library's widget with the parts chosen for it, from `HistoryHub`. Needs no Library. See
-// docs/design/reading-streaks-and-goals.md, Where it shows.
+// Drawn by the reading history view, and by the Library's widget with the parts chosen for it, from `HistoryHub`.
+// Needs no Library. See docs/design/reading-streaks-and-goals.md, Where it shows.
 
 import { actionButton, actionRow } from './controls';
 import { type FinishState, finishDateLabel, onTrack } from './finish-by';

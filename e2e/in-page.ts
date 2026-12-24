@@ -1912,6 +1912,48 @@ export function focusState(): { focus: boolean; toolbar: boolean; exit: boolean 
   return { focus: view.focusMode, toolbar: !!view.toolbarEl?.offsetParent, exit: !!exit?.offsetParent };
 }
 
+/** Turns reading history on or off, as its settings page does. */
+export async function setHistoryEnabled(on: boolean): Promise<void> {
+  const plugin = (
+    window as unknown as {
+      app: {
+        plugins: {
+          plugins: Record<
+            string,
+            { settings: { historyEnabled: boolean }; saveSettings(): Promise<void>; applyHistoryEnabled(): void }
+          >;
+        };
+      };
+    }
+  ).app.plugins.plugins['orbis-reader'];
+  plugin.settings.historyEnabled = on;
+  await plugin.saveSettings();
+  plugin.applyHistoryEnabled();
+}
+
+/**
+ * What the open book has told Focus mode about being on screen since the last call, which only a phone or tablet acts
+ * on. The first call starts the record.
+ */
+export function focusScreenChanges(): boolean[] {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    focus: { setOnScreen(onScreen: boolean): void; seen?: boolean[] };
+  };
+  if (!view) throw new Error('no book is open');
+  const { focus } = view;
+  if (!focus.seen) {
+    const real = focus.setOnScreen.bind(focus);
+    focus.setOnScreen = (onScreen) => {
+      focus.seen?.push(onScreen);
+      real(onScreen);
+    };
+  }
+  const seen = focus.seen ?? [];
+  focus.seen = [];
+  return seen;
+}
+
 /** What a display style tab shows — see `openDisplayTab`. */
 export interface DrawerShown {
   /** Each row's visible labels and buttons, joined with " + "; the page button counts as a row. */

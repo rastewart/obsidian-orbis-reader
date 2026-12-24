@@ -32,6 +32,11 @@ const platform = Platform as unknown as { isMobile?: boolean };
 function setup() {
   document.body.replaceChildren();
   const tabs = document.body.createDiv({ cls: 'workspace-tab-header-container' });
+  return { ...addBook(), tabs };
+}
+
+/** A book's own leaf, and its focus mode. */
+function addBook() {
   const leaf = document.body.createDiv({ cls: 'workspace-leaf' });
   const containerEl = leaf.createDiv({ cls: 'workspace-leaf-content' });
   const viewHeader = containerEl.createDiv({ cls: 'view-header' });
@@ -54,12 +59,17 @@ function setup() {
     clearActiveSelectionAndAnnotationUI: () => undefined,
     onFocusModeChanged: () => undefined,
     listeningControlsLocked: () => false,
-    setNativeNavBar: () => undefined,
+    setNativeNavBar: (visible: boolean) => {
+      device.statusBar = visible;
+    },
     debug: () => undefined,
     releaseMobileHeightLock: () => undefined,
   } as unknown as FocusModeHost;
-  return { focus: new FocusMode(host), tabs, viewHeader, contentEl, toolbarEl };
+  return { focus: new FocusMode(host), viewHeader, contentEl, toolbarEl };
 }
+
+/** Whether the device's status bar shows, by the last book that asked. */
+const device = { statusBar: true };
 
 const hidden = (el: HTMLElement) => el.style.display === 'none';
 
@@ -157,6 +167,48 @@ describe('focus mode and the native bars', () => {
     body.classList.add('is-phone');
     await settle();
     expect(barsHidden()).toBe(false);
+  });
+
+  it('gives the screen back while another tab is in front, and takes it again', async () => {
+    const { focus: book, tabs, contentEl } = setup();
+    const taken = () => [barsHidden(), hidden(tabs), !device.statusBar];
+    book.toggle();
+    expect(taken()).toEqual([true, true, true]);
+    book.setOnScreen(false);
+    // Nothing is left watching, whatever Obsidian changes.
+    body.classList.add('is-phone');
+    slideClosed(tabs);
+    await settle();
+    expect(taken()).toEqual([false, false, false]);
+    expect(book.isActive && contentEl.hasClass('orbis-focus-mode')).toBe(true);
+    book.setOnScreen(true);
+    expect(taken()).toEqual([true, true, true]);
+    book.toggle();
+    expect(taken()).toEqual([false, false, false]);
+  });
+
+  it('keeps the screen between two books in focus mode, whichever hears of the change first', () => {
+    const { focus: first, tabs } = setup();
+    const { focus: second } = addBook();
+    first.toggle();
+    second.toggle();
+    second.setOnScreen(true);
+    first.setOnScreen(false);
+    expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([true, true, true]);
+    first.setOnScreen(true);
+    second.setOnScreen(false);
+    expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([true, true, true]);
+    second.toggle(); // closed behind the first
+    expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([true, true, true]);
+    first.toggle();
+    expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([false, false, false]);
+  });
+
+  it('stays out of Obsidian’s bars when the book is not in focus mode', () => {
+    body.classList.add('is-hidden-nav');
+    focus.setOnScreen(false);
+    focus.setOnScreen(true);
+    expect(barsHidden()).toBe(true);
   });
 
   it('touches nothing on an Obsidian with no native bars', async () => {

@@ -41,6 +41,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - **Tooltip distance** now moves the hints on the progress indicator and on linked vault notes. Before, they showed at the pointer. A recording's **Use for listening** button and the display menu's tabs show one tooltip, not two.
 - On a phone or tablet in **Scrolled mode**, you can scroll while selecting text to select more than one screen. Before, the page stayed where the selection began. A selection still stays within one chapter, and in **Paged mode**, on one page.
 - On an iPhone in landscape, **Focus mode** keeps the page clear of both side edges. Before, in **Scrolled mode** a black strip covered the text on the left. In **Paged mode** the Dynamic Island could hide the **‹** arrow.
+- On a phone or tablet, Obsidian's bars and tabs come back when you open the Library, your reading history or another tab from **Focus mode**. Before, they stayed hidden. When you return to the book, it is still in **Focus mode**.
 - On a phone, you can scroll the Library and a book's reading data clear of Obsidian's navigation bar. Before, the bar covered the end of the page.
 - On an iPhone, a book's text now shows at the **Font size** you set. Before, it could show about half as large again until you reloaded Obsidian. If the text looks small now, raise **Font size**.
 - The Library now updates when a title note's tags change, or when a title note changes while the Library is behind another tab. Before, a dashboard could stay out of date until you switched to another one and back.

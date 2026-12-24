@@ -282,7 +282,7 @@ The **`FocusMode`** collaborator (`src/reader/FocusMode.ts`) manages a reading m
 
 2. **Obsidian leaf header** (mobile) — locates `.view-header` within the nearest `.workspace-leaf`, saves a reference, and hides it with `display: none !important`.
 
-3. **App chrome** (mobile) — `hideToolbars()` queries `.mobile-navbar, .mobile-toolbar, .app-toolbar, .mobile-action-bar, .workspace-tab-header-container` and hides each with `display: none !important`. A `MutationObserver` on `body` re-calls `hideToolbars()` whenever anything tries to restore those elements. The Android navbar's height is measured before it is hidden, since `env(safe-area-inset-bottom)` reports 0 there; it becomes `--orbis-focus-bottom-inset`. From Obsidian 1.16 a phone's bars are native, and hiding `.mobile-navbar` doesn't hide them. They follow the class `is-hidden-nav` on `body`, so `enter()` adds it where `body` has `has-native-chrome`, and adds it again when Obsidian takes it off. It is left off while a sidebar is open, since the native bars hold the sidebar's buttons. See [Obsidian's native interface](dialog-system.md#obsidians-native-interface).
+3. **App chrome** (mobile) — `takeScreen()` queries `.mobile-navbar, .mobile-toolbar, .app-toolbar, .mobile-action-bar, .workspace-tab-header-container` and hides each with `display: none !important`. A `MutationObserver` on `body` hides them again whenever anything tries to restore those elements. The Android navbar's height is measured before it is hidden, since `env(safe-area-inset-bottom)` reports 0 there; it becomes `--orbis-focus-bottom-inset`. From Obsidian 1.16 a phone's bars are native, and hiding `.mobile-navbar` doesn't hide them. They follow the class `is-hidden-nav` on `body`, so `enter()` adds it where `body` has `has-native-chrome`, and adds it again when Obsidian takes it off. It is left off while a sidebar is open, since the native bars hold the sidebar's buttons. See [Obsidian's native interface](dialog-system.md#obsidians-native-interface).
 
 4. **Orbis toolbar** — `toolbarEl.hide()` removes it from the flex layout.
 
@@ -317,17 +317,23 @@ On Android, selecting text **in focus mode** and dragging the handle toward the 
 
 Because the pan is a visual-viewport shift with no DOM scroll behind it, it can't be pinned or reversed via `scrollTo`, and de-`fixed`-ing the host doesn't help (fullscreen *requires* a `position: fixed` ancestor, so the text is always inside one). `ReaderDom.startFocusSelectionCompensation()` compensates instead: while a selection is active in focus mode, a `requestAnimationFrame` loop measures the host's on-screen drift with `getBoundingClientRect` (the only thing that sees it) and applies a counter-`transform: translateY(...)` to the host **and** the focus overlay, accumulating the residual error each frame. This is a feedback loop that tracks the pan as it grows and unwinds itself when the pan resets (a page turn) or focus mode exits (`FocusMode.exit()` also clears any leftover transform as a safety net). It is mobile- and focus-mode-only and a no-op everywhere else. The counter-move could in principle fight the WebView's pan and jitter; if it does, the fallback is to replace focus mode's `position: fixed` fullscreen mechanism entirely.
 
+### Another tab in front of the book
+
+Focus mode stays on when another tab covers the book, such as the Library opened from the command palette. The chrome it hides on a phone or tablet belongs to the whole window, so the view tells `FocusMode` on each `active-leaf-change` whether the book can be seen, through `setOnScreen()`. Out of sight, `releaseScreen()` stops watching and shows the app chrome, the native bars and the device's status bar. When the book is back, `takeScreen()` hides them again. The book's own layout is left alone, so its page doesn't move.
+
+Two books can be in focus mode in two tabs, and either may hear of the change first. `screenHolder` names the one that hides the chrome, and only that one can show it again.
+
 ### Exiting focus mode
 
-1. Disconnects the chrome `MutationObserver`.
+1. `releaseScreen()` disconnects the observers and shows the app chrome and the native bars.
 2. Restores all saved ancestor `style.cssText` values.
-3. Removes `display: none` from each hidden chrome element and from the view header.
+3. Removes `display: none` from the view header.
 4. Removes the floating overlay (a child of `contentEl`); nulls `focusOverlayEl` and `focusProgressEl`.
 5. Shows `toolbarEl`.
 6. Clears any leftover selection-compensation `transform` from `hostEl`, the renderer's `margin` attribute (back to Foliate's own 48px) and `--orbis-focus-bottom-inset`. The host's placement goes with the `orbis-focus-mode` class in step 8.
 7. Dispatches a `resize` event so foliate re-paginates to the restored host size.
 8. Removes `orbis-focus-mode` class from `contentEl`.
-9. Calls `setNativeNavBar(true)`.
+9. Calls `setNativeNavBar(true)`, if this book had the screen.
 
 ### Key implementation notes
 

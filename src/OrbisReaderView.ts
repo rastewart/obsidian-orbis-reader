@@ -4802,8 +4802,8 @@ export class OrbisReaderView
         // document to lay itself out. Unguarded, switching tabs with several books open would pay that cost for all
         // of them, every time. A book with no bar up has nothing to put away.
         if (leaf !== this.leaf && this.annot.hasAnnotationUI()) this.clearActiveSelectionAndAnnotationUI();
-        // The reading history counts only the active pane.
-        this.history.refreshActive();
+        this.history.refreshActive(); // it counts only the active pane
+        this.focus.setOnScreen(this.containerEl.isShown());
       })
     );
     // Today's minutes moved: the indicator's Today mode follows.

@@ -6,6 +6,7 @@ import {
   blankBelowText,
   closeBooks,
   closeDisplayBar,
+  closeEveryTab,
   computedText,
   type DrawerShown,
   drawerRoom,
@@ -14,6 +15,7 @@ import {
   fakeMobileNavbar,
   firstSlider,
   flipDrawerSwitch,
+  focusScreenChanges,
   focusState,
   getDisplay,
   goToSectionWith,
@@ -31,7 +33,9 @@ import {
   runCommand,
   setDeviceValue,
   setDisplay,
+  setHistoryEnabled,
   settledPlace,
+  showBook,
   spacingInside,
   spacingOf,
   styleOf,
@@ -572,6 +576,34 @@ export const displayTests: E2eTest[] = [
       await open(context, 'fixtures/annotation-workhorse.epub');
       const reopened = await page.run(focusState);
       expect(!reopened.focus && reopened.toolbar, `reopened, the book is ${JSON.stringify(reopened)}`);
+    },
+  },
+  {
+    name: 'focus mode stays on behind another tab, and hears when the book is out of sight and back',
+    async run(context) {
+      const { page } = context;
+      const book = 'fixtures/annotation-workhorse.epub';
+      await page.run(closeBooks);
+      await open(context, book);
+      await page.run(runCommand, 'orbis-reader:orbis-toggle-focus-mode');
+      await sleep(500);
+      await page.run(focusScreenChanges);
+      try {
+        await page.run(setHistoryEnabled, true);
+        expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
+        await sleep(500);
+        const away = await page.run(focusScreenChanges);
+        expect(away.at(-1) === false, `behind another tab, the book was told ${JSON.stringify(away)}`);
+        await page.run(showBook);
+        await sleep(500);
+        const back = await page.run(focusScreenChanges);
+        expect(back.at(-1) === true, `back in front, the book was told ${JSON.stringify(back)}`);
+        const state = await page.run(focusState);
+        expect(state.focus && !state.toolbar && state.exit, `back in front, the book is ${JSON.stringify(state)}`);
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+      }
     },
   },
   {

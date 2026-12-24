@@ -274,8 +274,10 @@ The image viewer uses the book's background and brightness, not Obsidian's.
 
 Focus mode hides the Orbis Reader toolbar and gives the book more space. What else it hides depends on the device:
 
-- **On a phone or tablet**, the book fills the screen. Focus mode also hides Obsidian's tabs, the header above the book, the mobile toolbars and the status bar with the clock and battery.
-- **On a desktop**, Focus mode hides only the Orbis Reader toolbar. Obsidian's tabs, sidebars and the header above the book stay. You can go to another tab and come back, and the book is still in Focus mode.
+- **On a phone or tablet**, the book fills the screen. Focus mode also hides Obsidian's tabs, the header above the book, the mobile toolbars and the status bar with the clock and battery. They come back while another tab is in front of the book, such as the Library.
+- **On a desktop**, Focus mode hides only the Orbis Reader toolbar. Obsidian's tabs, sidebars and the header above the book stay.
+
+You can go to another tab and come back, and the book is still in Focus mode.
 
 These controls stay on the screen, over the page:
 

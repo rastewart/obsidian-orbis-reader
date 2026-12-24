@@ -106,6 +106,12 @@ const APP_CHROME = '.mobile-navbar, .mobile-toolbar, .app-toolbar, .mobile-actio
 /** Whether focus mode takes over the screen (a phone or tablet) or stays inside its pane below the view header. */
 const hidesAppChrome = (): boolean => Platform.isMobile;
 
+/**
+ * The book whose focus mode hides Obsidian's chrome, if any. The chrome is the window's and two tabs can both be in
+ * focus mode, so a book leaving the screen gives back only what the next one hasn't already taken.
+ */
+let screenHolder: FocusModeHost | null = null;
+
 export class FocusMode {
   private active = false;
   /** Which ancestors had a containing-block property switched off, for the debug line. */
@@ -162,6 +168,74 @@ export class FocusMode {
    */
   private setImportant(el: HTMLElement, prop: string, value: string): void {
     el.style.setProperty(prop, value, 'important');
+  }
+
+  /**
+   * Whether the book can be seen. The view calls this as tabs change. Focus mode stays on behind another tab, but the
+   * Library or a note in front of the book needs the chrome that focus mode hides.
+   */
+  setOnScreen(onScreen: boolean): void {
+    if (!this.active || onScreen === (screenHolder === this.host)) return;
+    if (onScreen) {
+      this.takeScreen();
+      if (hidesAppChrome()) this.host.setNativeNavBar(false);
+    } else if (this.releaseScreen()) this.host.setNativeNavBar(true);
+  }
+
+  /** Hide Obsidian's chrome and keep it hidden. A desktop's stays, so there is nothing to hide or to watch. */
+  private takeScreen(): void {
+    if (!hidesAppChrome()) return;
+    screenHolder = this.host;
+    const hideToolbars = () => {
+      activeDocument.querySelectorAll<HTMLElement>(APP_CHROME).forEach((tb) => {
+        if (tb.style.getPropertyValue('display') !== 'none') {
+          // Native app-chrome elements; !important needed to override theme.
+          this.setImportant(tb, 'display', 'none');
+        }
+      });
+      // Keep the leaf header hidden even if something tries to restore it.
+      if (this.viewHeader && this.viewHeader.style.getPropertyValue('display') !== 'none') {
+        this.setImportant(this.viewHeader, 'display', 'none');
+      }
+      if (this.nativeBars) hideNativeBars(activeDocument);
+    };
+    hideToolbars();
+    // Watched because a phone puts its chrome back.
+    this.observer?.disconnect();
+    this.observer = new MutationObserver(hideToolbars);
+    this.observer.observe(activeDocument.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style'],
+    });
+
+    // The native bars follow a class on `body`, which Obsidian takes off again, as when a sidebar closes.
+    this.nativeBars?.disconnect();
+    this.nativeBars = null;
+    if (hideNativeBars(activeDocument)) {
+      this.nativeBars = new MutationObserver(() => hideNativeBars(activeDocument));
+      this.nativeBars.observe(activeDocument.body, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  /**
+   * Stop hiding Obsidian's chrome, and show it unless another book in focus mode has taken the screen. Returns whether
+   * it was shown. This pane's own view header is `exit`'s to put back.
+   */
+  private releaseScreen(): boolean {
+    this.observer?.disconnect();
+    this.observer = null;
+    const hadNativeBars = !!this.nativeBars;
+    this.nativeBars?.disconnect();
+    this.nativeBars = null;
+    if (screenHolder !== this.host) return false;
+    screenHolder = null;
+    activeDocument.querySelectorAll<HTMLElement>(APP_CHROME).forEach((tb) => {
+      tb.style.removeProperty('display');
+    });
+    if (hadNativeBars) showNativeBars(activeDocument);
+    return true;
   }
 
   private enter(): void {
@@ -224,46 +298,14 @@ export class FocusMode {
     this.viewHeader = viewHeader;
 
     /**
-     * **Measured here, because `hideToolbars()` is about to make it unmeasurable.** Obsidian keeps its own
+     * **Measured here, because `takeScreen()` is about to make it unmeasurable.** Obsidian keeps its own
      * `.mobile-navbar` clear of Android's system navigation bar, so the gap below it is that bar's height — and
      * once this hides the navbar, nothing on the page is positioned against the system bar any more. See
      * `systemBarBelow`.
      */
     const systemBar = rememberedSystemBar(activeWindow);
 
-    const hideToolbars = () => {
-      activeDocument.querySelectorAll<HTMLElement>(APP_CHROME).forEach((tb) => {
-        if (tb.style.getPropertyValue('display') !== 'none') {
-          // Native app-chrome elements; !important needed to override theme.
-          this.setImportant(tb, 'display', 'none');
-        }
-      });
-      // Keep the leaf header hidden even if something tries to restore it.
-      if (viewHeader && viewHeader.style.getPropertyValue('display') !== 'none') {
-        this.setImportant(viewHeader, 'display', 'none');
-      }
-      if (this.nativeBars) hideNativeBars(activeDocument);
-    };
-    /**
-     * Watched because a phone puts its chrome back. A desktop hides none, so there is nothing to watch — and a
-     * document-wide observer on a window of several panes would run on every style change in all of them.
-     */
-    if (takesScreen) hideToolbars();
-    if (takesScreen && !this.observer) {
-      this.observer = new MutationObserver(hideToolbars);
-      this.observer.observe(activeDocument.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['style'],
-      });
-    }
-
-    // The native bars follow a class on `body`, which Obsidian takes off again, as when a sidebar closes.
-    if (takesScreen && hideNativeBars(activeDocument)) {
-      this.nativeBars = new MutationObserver(() => hideNativeBars(activeDocument));
-      this.nativeBars.observe(activeDocument.body, { attributes: true, attributeFilter: ['class'] });
-    }
+    this.takeScreen();
 
     // Hide the Orbis toolbar. The host fills the safe reading area by `.orbis-focus-mode .orbis-host` in styles.css;
     // the height lock's inline heights are taken off it here, since inline would beat that rule.
@@ -479,9 +521,7 @@ export class FocusMode {
     this.host.clearActiveSelectionAndAnnotationUI();
     this.kbdCleanup?.();
     this.kbdCleanup = null;
-    this.observer?.disconnect();
-    this.observer = null;
-    this.releaseNativeBars();
+    const gaveScreenBack = this.releaseScreen();
     this.host.onFocusModeChanged(false);
     /**
      * **Only what `enter` overrode, and only while it is still `enter`'s value.** This used to put back each
@@ -499,11 +539,6 @@ export class FocusMode {
       restored.push(`${el.className.split(' ')[0] || el.tagName}.${prop}:${ours ? `→'${was}'` : 'left (rewritten)'}`);
     }
     this.ancestorStyles = [];
-    // Only where they were hidden — a desktop hid none.
-    if (hidesAppChrome())
-      activeDocument.querySelectorAll<HTMLElement>(APP_CHROME).forEach((tb) => {
-        tb.style.removeProperty('display');
-      });
 
     // Restore the Obsidian leaf header
     if (this.viewHeader) {
@@ -545,7 +580,7 @@ export class FocusMode {
     // variable in normal mode too — left behind, it would push the chip up by a navigation bar that is no longer
     // overlapping anything.
     this.host.contentEl.style.removeProperty('--orbis-focus-bottom-inset');
-    this.host.setNativeNavBar(true);
+    if (gaveScreenBack) this.host.setNativeNavBar(true);
     this.active = false;
     // What the exit put back, and how the page sits a frame later — a shifted workspace on a phone names its cause.
     window.requestAnimationFrame(() => {
@@ -567,21 +602,11 @@ export class FocusMode {
     }
   }
 
-  /** Stop keeping Obsidian's native bars hidden, and show them. Does nothing where `enter` found none. */
-  private releaseNativeBars(): void {
-    if (!this.nativeBars) return;
-    this.nativeBars.disconnect();
-    this.nativeBars = null;
-    showNativeBars(activeDocument);
-  }
-
   /** Reset state + DOM handles on book close (exit() should already have run if active). */
   dispose(): void {
     this.kbdCleanup?.();
     this.kbdCleanup = null;
-    this.observer?.disconnect();
-    this.observer = null;
-    this.releaseNativeBars();
+    if (this.releaseScreen()) this.host.setNativeNavBar(true);
     this.active = false;
     this.ancestorStyles = [];
     this.viewHeader = null;
