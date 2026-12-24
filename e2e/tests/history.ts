@@ -760,6 +760,31 @@ function selectChapterRead(): boolean {
   return true;
 }
 
+/** For a failure: the tab in front, the chapter the open book is in, its marks and the last notices shown. */
+function chapterMarkState(): string {
+  type Book = {
+    chapterHere?: { label: string } | null;
+    history?: { log?: { marks: Map<string, unknown>; counted: Map<string, string> } };
+  };
+  const w = window as unknown as {
+    app: {
+      workspace: {
+        activeLeaf: { view: { getViewType(): string } } | null;
+        getLeavesOfType(type: string): { view: Book }[];
+      };
+    };
+    orbisE2eNotices: string[];
+  };
+  const { workspace } = w.app;
+  const books = workspace.getLeavesOfType('orbis-reader').map(({ view }) => ({
+    chapter: view.chapterHere?.label ?? null,
+    marks: [...(view.history?.log?.marks ?? [])],
+    counted: [...(view.history?.log?.counted ?? [])],
+  }));
+  const front = workspace.activeLeaf?.view.getViewType() ?? null;
+  return JSON.stringify({ front, books, notices: w.orbisE2eNotices.slice(-6) });
+}
+
 /** Selects the first button in the reading data that `selector` finds, then Remove in the dialog that asks. */
 async function removeAfterAsking(selector: string): Promise<boolean> {
   const btn = document.querySelector<HTMLButtonElement>(selector);
@@ -3059,10 +3084,10 @@ export const historyTests: E2eTest[] = [
         await sleep(1500);
         await page.run(() => document.querySelectorAll('.notice').forEach((n) => n.remove()));
         expect(await page.run(runCommand, command), 'the command did not run at the chapter');
-        expect(
-          await page.run(noticeShown, 'No longer marked as read: THE FIRST LANTERN', 5000),
-          'selecting the chapter did not open the book there'
-        );
+        // It has failed about once in 40 runs with the cause unknown, so a failure says where the book was.
+        const unmarked = await page.run(noticeShown, 'No longer marked as read: THE FIRST LANTERN', 5000);
+        const state = unmarked ? '' : await page.run(chapterMarkState);
+        expect(unmarked, `selecting the chapter did not open the book there: ${state}`);
       } finally {
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
