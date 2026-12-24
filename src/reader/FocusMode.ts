@@ -175,11 +175,14 @@ export class FocusMode {
    * Library or a note in front of the book needs the chrome that focus mode hides.
    */
   setOnScreen(onScreen: boolean): void {
-    if (!this.active || onScreen === (screenHolder === this.host)) return;
-    if (onScreen) {
+    if (!this.active) return;
+    if (!onScreen) {
+      // Even when another book has taken the screen: this one is still watching, and would hide the chrome again.
+      if (this.releaseScreen()) this.host.setNativeNavBar(true);
+    } else if (screenHolder !== this.host) {
       this.takeScreen();
       if (hidesAppChrome()) this.host.setNativeNavBar(false);
-    } else if (this.releaseScreen()) this.host.setNativeNavBar(true);
+    }
   }
 
   /** Hide Obsidian's chrome and keep it hidden. A desktop's stays, so there is nothing to hide or to watch. */

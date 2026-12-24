@@ -321,7 +321,7 @@ Because the pan is a visual-viewport shift with no DOM scroll behind it, it can'
 
 Focus mode stays on when another tab covers the book, such as the Library opened from the command palette. The chrome it hides on a phone or tablet belongs to the whole window, so the view tells `FocusMode` on each `active-leaf-change` whether the book can be seen, through `setOnScreen()`. Out of sight, `releaseScreen()` stops watching and shows the app chrome, the native bars and the device's status bar. When the book is back, `takeScreen()` hides them again. The book's own layout is left alone, so its page doesn't move.
 
-Two books can be in focus mode in two tabs, and either may hear of the change first. `screenHolder` names the one that hides the chrome, and only that one can show it again.
+Two books can be in focus mode in two tabs, and either may hear of the change first. `screenHolder` names the one that hides the chrome, and only that one can show it again. A book out of sight always stops watching, even when the other has already taken the screen. Otherwise it would hide the chrome again over a third tab.
 
 ### Exiting focus mode
 

@@ -204,6 +204,24 @@ describe('focus mode and the native bars', () => {
     expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([false, false, false]);
   });
 
+  it('gives the screen back to a third tab after two books in focus mode, whichever heard first', async () => {
+    const { focus: first, tabs } = setup();
+    const { focus: second } = addBook();
+    first.toggle();
+    first.setOnScreen(false);
+    second.toggle();
+    // Back to the first book, which takes the screen before the second hears that it is covered.
+    first.setOnScreen(true);
+    second.setOnScreen(false);
+    await settle();
+    expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([true, true, true]);
+    // The Library opens in front of both.
+    first.setOnScreen(false);
+    second.setOnScreen(false);
+    await settle();
+    expect([barsHidden(), hidden(tabs), !device.statusBar]).toEqual([false, false, false]);
+  });
+
   it('stays out of Obsidian’s bars when the book is not in focus mode', () => {
     body.classList.add('is-hidden-nav');
     focus.setOnScreen(false);
