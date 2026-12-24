@@ -344,9 +344,9 @@ differs from its name uses `hintTooltip`: its name stays in `aria-label`, Obsidi
 - **A linked-note row**: named by the note's title, with its path as the tooltip.
 - **Recordings' *Use for listening* rows** already had a label naming the recording, so their `title` only drew a
   second tooltip, and it's gone.
-- **The reading history view's bars and calendar squares** take an `aria-label` each. Inside a chart that is one image
-  to a screen reader (`role="img"`, named by its totals), a child's label is never read, so it serves only as the
-  tooltip.
+- **The reading history view's bars and calendar squares** take an `aria-label` each, which serves only as the
+  tooltip. The bars are inside a chart that is one image to a screen reader (`role="img"`, named by its totals), where
+  a child's label is never read. The squares are `aria-hidden`, and each month's name is a button that gives its time.
 
 An e2e check fails on any element with a `title` in an Orbis view.
 

@@ -841,14 +841,14 @@ June.
   yet written aren't in them, so a words milestone can wait a minute for the next write.
 - **The year calendar is a row for each month and a square for each day**, so it fits a sidebar as well as a tab. It
   is shaded in fixed steps (under 15 minutes, under 30, under an hour, an hour or more), not against the year's own
-  days, so one year compares with another. It's named by the year's totals to a screen
-  reader.
+  days, so one year compares with another. It's named by the year's totals to a screen reader.
 - **A row of the year opens its month in a dialog, the same on every device** (2026-12-24, `HistoryMonthModal.ts`).
   A year's square is about 8px across on a phone, too small to tap, and tapping one opened **Mark rest days** at what
   was often the wrong date. The month's days are buttons about 44px across. The month was first drawn under the year,
   where its total read as one of the year's and pushed them down the page.
 - **The month's name in the row is a button**, which shows that the row can be selected and is the way in for a
-  keyboard and a screen reader. It's named by the month and its time. The squares are hidden from a screen reader.
+  keyboard and a screen reader. A row is at least 24px high on a phone or tablet. It's named by the month and its
+  time. The squares are hidden from a screen reader.
 - **In the dialog, the month's total is above the days and the day selected is below them**, so the two don't mix.
   The title is always **Reading calendar**, and the month's name is between **‹** and **›**, which change it.
   Selecting a day changes nothing. The **Rest day** switch shows the day's state and changes it, with no second
@@ -857,18 +857,20 @@ June.
 - **Each state has its own look** (2026-12-24). A ring first meant both a rest day and the day selected. Now the shade
   is reading, a mark under the number is a rest day and the outline is only the day selected. The mark is a circle for
   a weekly rest day and a square for one marked, told apart by shape and not color. A day that is both has a square,
-  since its mark can be taken off. The same key is under the year calendar and at
-  the bottom of the dialog (`renderKey`). Its shades go from *0 min* to *1 hour+*, since *Less* and *More* didn't say
-  of what.
+  since its mark can be taken off. The same key is under the year calendar and at the bottom of the dialog
+  (`renderKey`). Its shades go from *0 min* to *1 hour+*, since *Less* and *More* didn't say of what.
+- **The key calls a weekly rest day a *Daily streak rest day***, as its setting does. *Weekly rest day* suggested the
+  weekly streak, where these days don't count.
 - **Rest days ahead show in the year as in the month, weekly and marked** (2026-12-24). The year left out the weekly
   ones at first, to avoid a mark on every week to come, but the two calendars then disagreed on one screen. A weekly
   rest day's switch in the month is on and can't be changed, and a line says where to change it.
 - **A weekly rest day is judged by the setting in force on that day**, as the streaks judge it (2026-12-24). With
   Saturday and Sunday chosen for two days and then taken off, that weekend keeps its circles, which show why the
-  streak went on. Selecting one says *It was a weekly rest day then*, since the setting says no rest days.
-- **The keyboard starts on the day selected.** Tab goes from day to day without selecting, and the arrow keys select
-  the day they move to, on into the next month. A redraw keeps the keyboard where it was. **‹** and **›** stay enabled
-  at the first and last month, marked `aria-disabled`, since a disabled button drops the keyboard.
+  streak went on. Selecting one says *It was a daily streak rest day then*, since the setting says no rest days.
+- **The keyboard starts on the day selected**, whose outline stays with the focus ring around it. Tab goes from day to
+  day without selecting, and the arrow keys select the day they move to, on into the next month. A redraw keeps the
+  keyboard where it was. **‹** and **›** stay enabled at the first and last month, marked `aria-disabled`, since a
+  disabled button drops the keyboard.
 - **Enter or Space on the day already selected turns its rest day on or off**, so the keyboard needn't go to the
   switch. On another day the key selects it. A click or tap never marks, since a second tap on a day is easy to make
   by accident. A key held down counts once, since the Enter that opened the dialog can still be down.

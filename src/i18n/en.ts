@@ -584,10 +584,10 @@ const en = {
   'history.select_a_day': 'Select a day to see its time.',
   // The month dialog's switch for the day selected, and the names of the two marks in its key.
   'history.rest_day_switch': 'Rest day',
-  'history.weekly_rest_day': 'Weekly rest day',
+  'history.weekly_rest_day': 'Daily streak rest day',
   'history.marked_rest_day': 'Marked rest day',
   'history.weekly_rest_day_desc': 'Every week. Change it in Settings, under Daily streak rest days.',
-  'history.weekly_rest_day_then': 'It was a weekly rest day then. Your settings have changed since.',
+  'history.weekly_rest_day_then': 'It was a daily streak rest day then. Your settings have changed since.',
   'history.key_from': '0 min',
   'history.key_to': '1 hour+',
   // The daily-note line, written into the reader's daily note. See src/daily-note-line.ts.

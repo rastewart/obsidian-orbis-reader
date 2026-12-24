@@ -2321,7 +2321,7 @@ body > .tooltip {
 }
 
 /* The year calendar: a row for each month, a square for each day, darker for more reading. A row, with no gap to the
-   next, is what a pointer selects, since a square is too small to. */
+   next, is what a pointer selects, since a square is too small a target. */
 .orbis-history-year-pick {
   margin: 4px 12px 6px;
 }
@@ -2339,6 +2339,11 @@ body > .tooltip {
   border-radius: var(--radius-s);
   font-size: var(--orbis-font-11);
   cursor: var(--cursor);
+}
+
+/* Tall enough to tap: 24px is the least that WCAG 2.5.8 asks for. */
+.is-mobile .orbis-history-calendar-row {
+  min-height: 24px;
 }
 
 /* An outline and not a fill, which would hide the squares of days with no reading. */
@@ -2543,8 +2548,17 @@ body > .tooltip {
 }
 
 .orbis-history-month-days > button.orbis-history-date:focus-visible {
+  z-index: 1;
   outline: 3px solid var(--background-modifier-border-focus);
   outline-offset: 1px;
+}
+
+/* The selected day keeps its outline with the keyboard's ring around it, since Enter there turns its rest day on or
+   off, and on any other day only selects it. */
+.orbis-history-month-days > button.orbis-history-date[aria-pressed="true"]:focus-visible {
+  outline: 2px solid var(--text-normal);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px var(--background-modifier-border-focus);
 }
 
 /* The Mark rest days dialog's list of days marked, scrolling once it's long. */

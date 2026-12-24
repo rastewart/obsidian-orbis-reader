@@ -1333,6 +1333,14 @@ function weeklyMarks() {
   };
 }
 
+/** The outline of the day selected, and the ring around it while the keyboard is on it. */
+function selectedLook() {
+  const day = document.querySelector<HTMLElement>('.orbis-history-date[aria-pressed="true"]');
+  if (!day) throw new Error('no day is selected');
+  const { outlineColor, outlineWidth, boxShadow } = getComputedStyle(day);
+  return { outline: `${outlineWidth} ${outlineColor}`, ring: boxShadow };
+}
+
 /** What the keyboard is on, by its key. */
 function focusedKey(): string | null {
   return (document.activeElement as HTMLElement | null)?.dataset.orbisFocus ?? null;
@@ -3170,7 +3178,7 @@ export const historyTests: E2eTest[] = [
         const key = await page.run(
           () => document.querySelector('.orbis-history-calendar + .orbis-history-key')?.textContent
         );
-        expect(key?.includes('Weekly rest day') === true, `the key under the year reads ${key}`);
+        expect(key?.includes('Daily streak rest day') === true, `the key under the year reads ${key}`);
 
         // This month opens on today, with days big enough to tap on a phone.
         await page.run(focusAndSelect, `[data-orbis-focus="month:${today.slice(0, 7)}"]`);
@@ -3244,7 +3252,10 @@ export const historyTests: E2eTest[] = [
         await page.run(focusAndSelect, '[data-orbis-focus="month-previous"]');
         await page.run(focusAndSelect, `[data-date="${lastMonth}"]`);
         const past = await page.run(monthNow);
-        expect(past?.rest === true && past.detail.includes('It was a weekly'), `taken off: ${JSON.stringify(past)}`);
+        expect(
+          past?.rest === true && past.detail.includes('It was a daily streak'),
+          `taken off: ${JSON.stringify(past)}`
+        );
 
         // Closed, the keyboard is back on the month's name, though marking drew the panel again.
         await page.press('Escape');
@@ -3274,8 +3285,14 @@ export const historyTests: E2eTest[] = [
         await page.press('ArrowUp');
         expect((await page.run(monthNow))?.selected === `${year}-01-01`, 'the up arrow did not move a week back');
 
-        // Tab moves the keyboard to the next day and leaves the selection.
+        // Tab moves the keyboard to the next day and leaves the selection, which has the same outline either way.
+        const onIt = await page.run(selectedLook);
         await page.press('Tab');
+        const offIt = await page.run(selectedLook);
+        expect(
+          onIt.outline === offIt.outline && onIt.ring !== 'none' && offIt.ring === 'none',
+          `the day selected, with the keyboard on it and off it: ${JSON.stringify([onIt, offIt])}`
+        );
         expect((await page.run(focusedKey)) === `day:${year}-01-02`, `Tab went to ${await page.run(focusedKey)}`);
         expect((await page.run(monthNow))?.selected === `${year}-01-01`, 'Tab changed the day selected');
       } finally {
