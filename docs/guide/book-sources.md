@@ -34,7 +34,7 @@ You enable Book sources on each device. Your feeds, their settings and the downl
 1. In the ribbon, select the **Browse book sources** button (cloud icon with a down arrow).
 2. In the list of feeds, select a feed.
 
-You can also run **Browse book sources** from the command palette.
+You can also run **Browse book sources** from the command palette. On a phone with Obsidian 1.16 or later, you can add the command to the bottom bar. See [Open the library from a phone's bottom bar](library-dashboards.md#open-the-library-from-a-phones-bottom-bar).
 
 The list shows the feeds that are enabled. Each row shows the feed's name and its address. If no feed is enabled, the dialog shows this message: *No sources are enabled. Add one in Settings → Book sources.*
 

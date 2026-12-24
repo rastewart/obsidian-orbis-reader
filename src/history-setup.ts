@@ -14,6 +14,7 @@ import { markBookFinished, markedReadInLibrary } from './mark-finished';
 import { openRestDays } from './RestDaysModal';
 import type { ActiveChapter } from './reader/ReadingHistory';
 import { type GoalEntry, localDate } from './reading-history';
+import { RIBBON_ICONS } from './ribbon';
 import type { LibraryCollection } from './settings';
 import { VIEW_TYPE_ORBIS_HISTORY } from './view-types';
 
@@ -68,6 +69,7 @@ export function registerHistory(
   plugin.addCommand({
     id: 'orbis-open-reading-history',
     name: t('command_palette.open_reading_history'),
+    icon: RIBBON_ICONS.history,
     checkCallback: (checking) => {
       if (plugin.settings.historyEnabled !== true) return false;
       if (!checking) void openHistoryView(plugin.app);

@@ -33,7 +33,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Changed
 
 - **Fonts** is now on the **Appearance** settings page, below **Toolbar** and **Reader theme manager**. **Look-up** now comes before **Recall list** in the list of settings pages.
-- **Support for Obsidian 1.16's new phone interface.** Obsidian's buttons make way for full-screen dialogs such as **Generate notes**, and they are hidden in **Focus mode**. In **Paged mode** and **Scrolled mode**, the text ends above the buttons. Orbis Reader still works with Obsidian 1.14.4 and later.
+- **Support for Obsidian 1.16's new phone interface.** Obsidian's buttons make way for full-screen dialogs such as **Generate notes**, and they are hidden in **Focus mode**. In **Paged mode** and **Scrolled mode**, the text ends above the buttons. You can add **Open the library**, **Open reading history** and **Browse book sources** to the bottom bar, each with its own icon. Orbis Reader still works with Obsidian 1.14.4 and later.
 
 ### Fixed
 

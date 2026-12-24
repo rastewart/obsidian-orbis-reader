@@ -41,7 +41,7 @@ These run in the repository's `test-vault`, opened as a vault of its own on the 
 
 - [ ] `desktop` Turn **Book sources** off. The rows below it go, the ribbon icon goes, and the command leaves the palette. Turn it back on: no dialog this time, and the feeds and the folder are as they were.
 
-- [ ] `phone` On a phone the ribbon is the menu behind the button at the bottom left. Turn **Book sources** off: **Browse book sources** leaves that menu at once, with no reload. Turn it on: it is back, at the end of the menu.
+- [ ] `phone` On a phone, turn off **Settings → Interface → Native interface** if Obsidian has it. The ribbon is then the menu behind the button at the bottom left. Turn **Book sources** off: **Browse book sources** leaves that menu at once, with no reload. Turn it on: it is back, at the end of the menu.
 
 - [ ] `each` In your synced vault, the switch is per device: turn it on on one device, and another still has it off — with the feeds and the folder already there when it is turned on. On the device where it is off, **Settings → Orbis Reader → Setup** shows **Book sources** with **Set up**, not **Ready**; select it, and the switch turns on with no dialog, since the folder is already chosen.
 

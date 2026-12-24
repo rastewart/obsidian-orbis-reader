@@ -30,9 +30,19 @@ If your vault has books or notes to review, the catalog review opens next. See [
 
 ## Open the library
 
-In the ribbon, select **Open the library**. You can also run **Open the library** from the command palette. On a phone, the command palette is the quicker way.
+In the ribbon, select **Open the library**. You can also run **Open the library** from the command palette.
 
 The Library view opens and shows the current dashboard.
+
+### Open the library from a phone's bottom bar
+
+On a phone, Obsidian 1.16 and later has no ribbon menu while **Native interface** is on. You can add the command to the bottom bar instead:
+
+1. In Obsidian, go to **Settings → Interface → Navigation**.
+2. Add the command **Orbis Reader: Open the library**.
+3. Drag it to the position that you want. Buttons that do not fit go in the **•••** menu.
+
+You can add any other command the same way, such as **Open reading history** or **Browse book sources**.
 
 ---
 

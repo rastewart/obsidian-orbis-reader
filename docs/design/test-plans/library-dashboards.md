@@ -50,6 +50,8 @@ These run in the repository's `test-vault`, opened as a vault of its own on the 
 
 - [ ] `each` The ribbon's Library icon is named **Open the library**. Select it: a tab titled **Library** opens. Run **Orbis Reader: Open the library** from the palette with it open: the same tab comes forward, and no second one opens.
 
+- [ ] `phone` With Obsidian 1.16 or later and **Native interface** on, go to **Settings → Interface → Navigation**. Add **Orbis Reader: Open the library**. It shows the Library's icon there and on the bottom bar, not a question mark. Select it on the bar. The Library opens.
+
 - [ ] `each` At the top, a dropdown switches between the dashboards this device offers, and beside it the count says how many titles the vault has, such as **214 titles**. Choose **Library test**: its one widget lists the eight fixture titles.
 
 - [ ] `once` With **Show a notice when books are uncataloged** on, the dashboard opens with **N books in your vault have no title note.** above the widgets, with **Review** and an **✕**. Select **✕**: the line goes. Close the Library and open it again: it stays gone until the set of uncataloged books changes.
@@ -179,7 +181,7 @@ All on **Settings → Library dashboards → Properties**.
 ---
 ## Per device
 
-- [ ] `phone` On a phone the ribbon is the menu behind the button at the bottom left. In your synced vault, turn **Enable the library** off — the switch is shared, so it goes off on your other devices too, briefly: **Open the library** leaves that menu at once, with no reload. Turn it back on: it is back, at the end of the menu.
+- [ ] `phone` On a phone, turn off **Settings → Interface → Native interface** if Obsidian has it. The ribbon is then the menu behind the button at the bottom left. In your synced vault, turn **Enable the library** off — the switch is shared, so it goes off on your other devices too, briefly: **Open the library** leaves that menu at once, with no reload. Turn it back on: it is back, at the end of the menu.
 
 - [ ] `each` **Library test** reached every device: dashboards and their widgets travel. On this device, turn off **Library test**'s switch on **Dashboards and collections**: it leaves this device's dashboard dropdown, and its row says **Disabled**. On another device it is still offered. Turn it back on.
 

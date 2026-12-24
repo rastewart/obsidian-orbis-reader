@@ -18,7 +18,22 @@ const SKIP: Record<string, string> = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** The icon each command carries, by the end of its id. */
+function commandIcons(ids: string[]): (string | undefined)[] {
+  const app = (window as unknown as { app: { commands: { commands: Record<string, { icon?: string }> } } }).app;
+  return ids.map((id) => app.commands.commands[`orbis-reader:${id}`]?.icon);
+}
+
 export const commandTests: E2eTest[] = [
+  {
+    // A phone's bottom bar draws a command with no icon as a question mark.
+    name: 'the commands that stand in for a ribbon button have its icon',
+    async run({ page }) {
+      const ids = ['orbis-open-the-library', 'orbis-browse-book-sources', 'orbis-open-reading-history'];
+      const icons = await page.run(commandIcons, ids);
+      expect(icons.join() === 'library,download-cloud,calendar-clock', `the icons are ${JSON.stringify(icons)}`);
+    },
+  },
   {
     name: 'every command runs without an error',
     timeoutMs: 300_000,

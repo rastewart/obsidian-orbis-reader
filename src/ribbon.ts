@@ -1,6 +1,16 @@
-// Taking a ribbon icon away again, on every device — see `removeRibbonAction`.
+// The ribbon's icons, and taking one away again on every device — see `removeRibbonAction`.
 
 import type { App } from 'obsidian';
+
+/**
+ * The icon of each ribbon button and of the command that does the same. The command needs its own: Obsidian 1.16's
+ * phone interface has no ribbon, its bottom bar holds commands, and one with no icon shows there as a question mark.
+ */
+export const RIBBON_ICONS = {
+  library: 'library',
+  bookSources: 'download-cloud',
+  history: 'calendar-clock',
+} as const;
 
 /**
  * Remove a ribbon icon a plugin added: its element, AND its action.

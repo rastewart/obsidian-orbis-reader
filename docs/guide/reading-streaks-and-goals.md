@@ -296,6 +296,8 @@ To open the reading history view, do one of these:
 
 It opens in a tab. You can move the tab to a sidebar.
 
+On a phone with Obsidian 1.16 or later, you can add the command to the bottom bar. See [Open the library from a phone's bottom bar](library-dashboards.md#open-the-library-from-a-phones-bottom-bar).
+
 | Section | What it shows |
 |---|---|
 | **Today** | **Read today**, then your **Reading** and **Listening** today. **Read today** counts listening only while **Count listening time** is on |

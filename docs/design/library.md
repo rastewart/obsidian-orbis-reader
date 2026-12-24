@@ -762,7 +762,8 @@ and PDF export, and **not** what the Library renders.
 
 ### Where it lives
 
-An `ItemView` in the **main window**, opened by a ribbon button and a command.
+An `ItemView` in the **main window**, opened by a ribbon button and a command. The command has the button's icon
+(`RIBBON_ICONS`), because Obsidian 1.16's phone bar holds commands and no ribbon.
 
 A cover grid, a filter row and a catalog browser all want width, and on a phone the sidebar is a drawer that closes
 the moment you tap something in it. The main window gets the full screen on both platforms, and opening a title

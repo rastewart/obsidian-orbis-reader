@@ -131,7 +131,7 @@ import { settleGoals } from './reading-history';
 import { recallToggles } from './recall/recall-settings';
 import { BOOK_LOCATION, GLOBAL_LOCATION, resolveRecords } from './record-config';
 import { owedReleases } from './release-notes';
-import { removeRibbonAction } from './ribbon';
+import { RIBBON_ICONS, removeRibbonAction } from './ribbon';
 import { runSyncSetup } from './SyncSetupModal';
 import {
   applyStyleToLocalStorage,
@@ -2032,8 +2032,8 @@ export default class OrbisReaderPlugin extends Plugin {
 
     // The Library opens in the MAIN window rather than a sidebar: a cover grid and a filter row want width, and
     // on a phone the sidebar is a drawer that closes as soon as you tap something in it. The ribbon button is the
-    // desktop way in; the command is the one that works everywhere, including a phone where the ribbon lives
-    // inside the drawer.
+    // desktop way in; the command is the one that works everywhere, including a phone on Obsidian 1.16, whose
+    // bottom bar holds commands and no ribbon.
     this.registerView(VIEW_TYPE_ORBIS_LIBRARY, (leaf: WorkspaceLeaf) => new LibraryView(leaf, this));
     // Both entry points are gated on the setting rather than registered conditionally: a command cannot be
     // unregistered once added, and `checkCallback` returning false is how Obsidian's own optional commands hide
@@ -2264,7 +2264,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.sourcesRibbonEl = this.ribbonIcon(
       this.sourcesRibbonEl,
       deviceSetting('bookSourcesEnabled'),
-      'download-cloud',
+      RIBBON_ICONS.bookSources,
       t('sources.browse'),
       () => this.openBookSources()
     );
@@ -2287,7 +2287,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.libraryRibbonEl = this.ribbonIcon(
       this.libraryRibbonEl,
       on,
-      'library',
+      RIBBON_ICONS.library,
       t('library.open'),
       () => void openLibraryView(this)
     );
@@ -2336,7 +2336,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.historyRibbonEl = this.ribbonIcon(
       this.historyRibbonEl,
       this.settings.historyEnabled === true,
-      'calendar-clock',
+      RIBBON_ICONS.history,
       t('command_palette.open_reading_history'),
       () => {
         if (this.settings.historyEnabled === true) void openHistoryView(this.app);

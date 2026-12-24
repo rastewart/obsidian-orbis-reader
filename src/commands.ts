@@ -40,6 +40,7 @@ import { resetListenFirstRun } from './reader/tts/listen-first-run';
 import { createPronunciationStore } from './reader/tts/pronunciation-service';
 import { systemVoiceReport } from './reader/tts/WebSpeechEngine';
 import { registerRecallCommands } from './recall/recall-commands';
+import { RIBBON_ICONS } from './ribbon';
 import type { DisplayStyle } from './settings';
 import {
   DISPLAY_DEFAULTS,
@@ -89,6 +90,7 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
   plugin.addCommand({
     id: 'orbis-open-the-library',
     name: t('library.open'),
+    icon: RIBBON_ICONS.library,
     checkCallback: (checking) => {
       if (!plugin.settings.libraryEnabled) return false;
       if (!checking) void openLibraryView(plugin);
@@ -99,6 +101,7 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
   plugin.addCommand({
     id: 'orbis-browse-book-sources',
     name: t('sources.browse'),
+    icon: RIBBON_ICONS.bookSources,
     checkCallback: (checking) => {
       if (!deviceSetting('bookSourcesEnabled')) return false;
       if (!checking) plugin.openBookSources();
