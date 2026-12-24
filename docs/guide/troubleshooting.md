@@ -230,6 +230,19 @@ Read as usual for a few sessions. The Stats tab shows how many samples you have,
 
 ---
 
+## The Orbis Reader buttons are missing on a phone
+
+You cannot find **Open the library**, **Open reading history** or **Browse book sources** on a phone.
+
+On a phone, Obsidian 1.16 and later has no ribbon menu while **Native interface** is on. Do one of these:
+
+- Add the Orbis menu to the bottom bar. See [Add Orbis to a phone's bottom bar](command-reference.md#add-orbis-to-a-phones-bottom-bar).
+- Run **Open Orbis menu** from the command palette.
+
+If the menu does not list the part that you want, that part is not enabled. Select **Orbis settings** in the menu to enable it.
+
+---
+
 ## Focus mode does not exit
 
 The Obsidian interface does not come back when you try to exit Focus mode.

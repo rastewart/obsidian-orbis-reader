@@ -84,6 +84,8 @@ The first time Orbis Reader runs on a device, the **Welcome to Orbis Reader** di
 
 For the features on the Setup page, see [The Setup page](#the-setup-page).
 
+To open the Library, Book sources, Reading history or the Orbis Reader settings from one menu, run **Open Orbis menu** from the command palette. On a phone, you can add a button for it to the bottom bar. See [Add Orbis to a phone's bottom bar](command-reference.md#add-orbis-to-a-phones-bottom-bar).
+
 ---
 
 ## Open a book
