@@ -3773,8 +3773,7 @@ export class OrbisReaderView
       return;
     }
     new Notice(t('notices.rebuilding_locations'));
-    await this.locIndex.rebuild();
-    new Notice(t('notices.locations_rebuilt'));
+    if (await this.locIndex.rebuild()) new Notice(t('notices.locations_rebuilt'));
   }
 
   // Tear down all per-book state. Called at the top of onLoadFile before the new

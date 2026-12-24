@@ -115,6 +115,21 @@ describe('a location index whose book goes', () => {
     expect(store.save).toHaveBeenCalledTimes(1);
   });
 
+  it('says whether a rebuild finished', async () => {
+    const { ctx, index, go } = setup();
+    const finished = index.rebuild();
+    await go(3);
+    expect(await finished).toBe(true);
+    // A second rebuild ends the first, and closing the book ends the second.
+    const first = index.rebuild();
+    const second = index.rebuild();
+    await go(1);
+    ctx.foliateView = null;
+    await go(6);
+    expect(await Promise.all([first, second])).toEqual([false, false]);
+    expect(store.save).toHaveBeenCalledTimes(1);
+  });
+
   it('does not load a saved index into the next book', async () => {
     let land = (_: unknown) => {};
     store.read.mockReturnValueOnce(new Promise((r) => (land = r)));

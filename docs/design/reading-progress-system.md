@@ -114,7 +114,7 @@ interface LocationsCache {
 
 `readLocsCache` returns `null` if `version !== LOCS_CACHE_VERSION` or `sectionLocInfo`/`totalLocs`/`locNavCache`/`sectionWordCounts` are missing or malformed. `saveLocsCache` stamps the current `LOCS_CACHE_VERSION` and serializes the `locNavCache` Map to a plain object (string keys for JSON compatibility). `LOCS_CACHE_VERSION` is a single constant in `progress.ts`; there is no separate read-vs-write version.
 
-A build stops when its book closes, when another book opens in the same tab or when the index is rebuilt, and saves nothing. The next open builds it again. See `whenOvertaken` in `LocationIndex.ts`.
+A build stops when its book closes, when another book opens in the same tab or when the index is rebuilt, and saves nothing. The next open builds it again, or loads the index saved before a rebuild that stopped. See `whenOvertaken` in `LocationIndex.ts`.
 
 The cache is used by:
 - **Location display**: `locNavCache` maps each location number to the CFI where it starts — Go to location goes there, and `locAtCfi` searches it for the location any position is in. See [Location terminology](location-terminology.md#one-numbering).

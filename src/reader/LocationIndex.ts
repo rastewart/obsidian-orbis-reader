@@ -815,9 +815,13 @@ export class LocationIndex {
     void this.buildLocationIndex();
   }
 
-  /** Discard the index and rebuild from scratch (the "rebuild locations" command). */
-  async rebuild(): Promise<void> {
+  /**
+   * Discard the index and rebuild from scratch (the "rebuild locations" command). False when the book closed or
+   * changed, or another rebuild began, before this one finished.
+   */
+  async rebuild(): Promise<boolean> {
     this.run++;
+    const overtaken = this.whenOvertaken();
     this.locationIndexReady = false;
     this.locationIndexBuilding = false;
     this.sectionLocInfo = [];
@@ -825,6 +829,7 @@ export class LocationIndex {
     this.locStarts = null;
     this.pages = [];
     await this.buildLocationIndex();
+    return !overtaken();
   }
 
   // ── Navigation ───────────────────────────────────────────────────────────────
