@@ -146,6 +146,24 @@ describe('focus mode and the native bars', () => {
     expect(barsHidden()).toBe(false);
   });
 
+  it('hides the status bar again when Obsidian shows it with them, as on a press on a page arrow', async () => {
+    focus.toggle();
+    body.classList.remove('is-hidden-nav');
+    device.statusBar = true;
+    await settle();
+    expect([barsHidden(), device.statusBar]).toEqual([true, false]);
+    // An open sidebar keeps both until it closes.
+    const workspace = body.createDiv({ cls: 'workspace is-primary-sidedock-open' });
+    body.classList.remove('is-hidden-nav');
+    device.statusBar = true;
+    await settle();
+    expect([barsHidden(), device.statusBar]).toEqual([false, true]);
+    workspace.className = 'workspace';
+    slideClosed(workspace);
+    await settle();
+    expect([barsHidden(), device.statusBar]).toEqual([true, false]);
+  });
+
   it('leaves them to an open sidebar, and hides them once it closes', async () => {
     const workspace = body.createDiv({ cls: 'workspace' });
     focus.toggle();

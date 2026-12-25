@@ -1,6 +1,6 @@
 import { Platform } from 'obsidian';
 import { t } from '../i18n';
-import { hideNativeBars, showNativeBars } from '../native-chrome';
+import { hideNativeBars, nativeBarsHidden, showNativeBars } from '../native-chrome';
 import type { DebugCategory } from '../settings';
 import { hintTooltip } from '../tooltip-gap';
 import { onActivate, setSvgIcon } from '../ui-utils';
@@ -200,7 +200,7 @@ export class FocusMode {
       if (this.viewHeader && this.viewHeader.style.getPropertyValue('display') !== 'none') {
         this.setImportant(this.viewHeader, 'display', 'none');
       }
-      if (this.nativeBars) hideNativeBars(activeDocument);
+      if (this.nativeBars) this.keepNativeBarsHidden();
     };
     hideToolbars();
     // Watched because a phone puts its chrome back.
@@ -217,9 +217,19 @@ export class FocusMode {
     this.nativeBars?.disconnect();
     this.nativeBars = null;
     if (hideNativeBars(activeDocument)) {
-      this.nativeBars = new MutationObserver(() => hideNativeBars(activeDocument));
+      this.nativeBars = new MutationObserver(() => this.keepNativeBarsHidden());
       this.nativeBars.observe(activeDocument.body, { attributes: true, attributeFilter: ['class'] });
     }
+  }
+
+  /**
+   * Hide the native bars again if Obsidian has shown them, **and the device's status bar with them**. Obsidian shows
+   * both on any press in its own window, such as on a page arrow, so the clock would come back over the book.
+   */
+  private keepNativeBarsHidden(): void {
+    if (nativeBarsHidden(activeDocument)) return;
+    hideNativeBars(activeDocument);
+    if (nativeBarsHidden(activeDocument)) this.host.setNativeNavBar(false);
   }
 
   /**

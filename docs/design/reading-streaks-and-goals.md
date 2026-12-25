@@ -333,8 +333,9 @@ For the chapters-a-day goal.
   counts it once the rest is read, and jumping to its last page counts nothing.
   - **Until 2026-12-21 it was checked only as the last page was left, over 7 days.** A chapter whose end was read
     first, or on a device that hadn't synced, never counted, nor did a long one read over more than a week.
-  - **The end is reached after 2 seconds with it on screen**, whatever the words on the page. The 80% says the chapter
-    was read, and one last page turned quickly shouldn't lose it. In Scrolled mode the time runs from when the end
+  - **The end is reached after half a second with it on screen**, whatever the words on the page. The 80% says the
+    chapter was read, and one last page turned quickly shouldn't lose it. It was 2 seconds until 2026-12-25, which a
+    phone's last page of a few words didn't get. The half second leaves out a section still loading. In Scrolled mode the time runs from when the end
     comes into view, or it would be reached the moment its line showed.
   - **An end reached is kept in the session**, in `ends`, so the rest can be read another day or on another device.
   - **It's checked at each page left, and when the book opens**, which is when reading synced from another device is
@@ -347,7 +348,7 @@ For the chapters-a-day goal.
   - **Text the book hides isn't waited for**, such as pop-up notes after a chapter. The section's last page holds
     its end, and so does a page less than a location short of the end when the next page is past it.
   - **The finish-by end point and the end of the book** are found the same way, but the text up to them needs its
-    reading time, not 2 seconds. No 80% stands behind them, so a jump to the last page would reach them. They also
+    reading time, not half a second. No 80% stands behind them, so a jump to the last page would reach them. They also
     wait for the page to be left, not put away, since their notice would go unseen. Where the book's characters aren't
     known, the last location is what's left to go by.
 - **A chapter counted doesn't count again for 7 days.** After that it counts again only from what was read since it

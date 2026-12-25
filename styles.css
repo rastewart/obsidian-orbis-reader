@@ -6379,6 +6379,10 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   bottom: calc(var(--orbis-focus-bottom-inset, env(safe-area-inset-bottom, 0px)) + 20px);
   left: 50%;
   transform: translateX(-50%);
+  /* As wide as its text: `left: 50%` alone leaves it half the screen, and a phone wraps the reading goal's line. */
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
   pointer-events: all;
   cursor: var(--cursor);
   font-size: var(--orbis-font-12);

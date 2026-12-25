@@ -18,8 +18,13 @@ export const SESSION_GAP_MS = 5 * 60_000;
 const LISTEN_GAP_MAX_MS = 5 * 60_000;
 /** Counted time between writes of the history file. */
 export const WRITE_EVERY_MS = 60_000;
-/** The shortest time a page must stay on screen for its locations to count, and a chapter's end to be reached. */
-export const PAGE_MIN_MS = 2_000;
+/** The shortest time a page must stay on screen for its locations to count. */
+const PAGE_MIN_MS = 2_000;
+/**
+ * The shortest time a chapter's end must be on screen to be reached. Its last page can hold a few words, read in less
+ * than `PAGE_MIN_MS`. Long enough to leave out the moment a section takes to load.
+ */
+export const END_MIN_MS = 500;
 /**
  * The fastest reading that still counts as reading. It only has to tell reading from flicking through pages, so it is
  * twice what pace sampling allows (`computeWpmSample`), which has to leave skimming out of the reading speed.

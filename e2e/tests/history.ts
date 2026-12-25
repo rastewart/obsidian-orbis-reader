@@ -1103,6 +1103,65 @@ function headingShown(text: string, atTop = false): boolean {
   return atTop ? shown.startsWith(text) : shown.indexOf(text) > 0;
 }
 
+/**
+ * Reads the parts-and-chapters book in a phone-wide pane from Chapter I into Chapter III, 15 seconds a page by a clock
+ * moved on, but turns each chapter's last page after under a second. Answers the chapters that counted.
+ */
+async function readWithQuickEnds(): Promise<string[]> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as {
+    contentEl: HTMLElement;
+    atSectionEnd: boolean;
+    currentSectionIndex: number;
+    foliateView: { goTo(section: number): Promise<unknown>; next(): Promise<unknown> };
+    history: { log: { counted: Map<string, string> } };
+  };
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  view.contentEl.style.width = '360px';
+  await wait(400);
+  const now = Date.now;
+  let ahead = 0;
+  Date.now = () => now.call(Date) + ahead;
+  try {
+    await view.foliateView.goTo(4);
+    await wait(400);
+    for (let i = 0; i < 40 && view.currentSectionIndex < 6; i++) {
+      if (view.atSectionEnd) await wait(600);
+      else ahead += 15_000;
+      await view.foliateView.next();
+      await wait(200);
+    }
+    return [...view.history.log.counted.keys()];
+  } finally {
+    Date.now = now;
+    view.contentEl.style.width = '';
+  }
+}
+
+/** The lines the progress indicator takes in Focus mode with `text`, in a phone-wide pane with a phone's larger text. */
+async function focusIndicatorLines(text: string): Promise<number> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as {
+    contentEl: HTMLElement;
+    toggleFocusMode(): void;
+  };
+  view.contentEl.style.width = '360px';
+  view.toggleFocusMode();
+  try {
+    await new Promise((r) => setTimeout(r, 400));
+    const chip = view.contentEl.querySelector<HTMLElement>('.orbis-focus-progress');
+    if (!chip) return 0;
+    chip.style.fontSize = '16px';
+    chip.textContent = text;
+    const range = document.createRange();
+    range.selectNodeContents(chip);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  } finally {
+    view.toggleFocusMode();
+    view.contentEl.style.width = '';
+  }
+}
+
 /** The open book's chapters, each with its first and last locations. */
 function chaptersNow(): { href: string; first: number; last: number }[] {
   const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
@@ -2603,6 +2662,34 @@ export const historyTests: E2eTest[] = [
         await page.run(restoreFile, ORBIS, orbisWas);
         await page.run(setPluginSetting, 'libraryEnabled', libraryWas);
         await page.run(clearHistory, STEM);
+      }
+    },
+  },
+  {
+    name: 'a chapter counts when its last page is turned quickly, and the goal fits on a line in Focus mode',
+    async run({ page }) {
+      const stem = 'parts-and-chapters';
+      await page.run(clearHistory, stem);
+      await page.run(setGoals, { 'chapters.day': 2 });
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, `fixtures/${stem}.epub`, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        const lines = await page.run(focusIndicatorLines, '⏱ 13 of 20 min today');
+        expect(lines === 1, `in Focus mode the indicator takes ${lines} lines`);
+        expect(await page.run(windowFocused), NO_FOCUS);
+        const counted = await page.run(readWithQuickEnds);
+        const want = ['part-1-chapter-1.xhtml#ch', 'part-1-chapter-2.xhtml#ch'];
+        expect(
+          want.every((w) => counted.some((c) => c.endsWith(w))),
+          `the chapters that counted are ${JSON.stringify(counted)}`
+        );
+      } finally {
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setGoals, {});
+        await page.run(clearHistory, stem);
       }
     },
   },

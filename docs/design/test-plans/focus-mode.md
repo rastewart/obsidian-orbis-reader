@@ -37,6 +37,8 @@ Every step carries one tag.
 
 - [ ] `phone` With Obsidian 1.16 or later and **Settings → Interface → Native interface** on, enter Focus mode. Obsidian's bar at the bottom is hidden, and nothing covers the progress indicator. Open a sidebar and close it. The bar is hidden again. Select **×**. The bar comes back. Turn off **Native interface** and do the same.
 
+- [ ] `phone` Still with **Native interface** on, enter Focus mode in **Paged mode** with the page arrows showing. Turn a few pages with **‹** and **›**, then by swiping. The status bar with the clock and battery stays hidden each time.
+
 - [ ] `mobile` In Focus mode, open the command palette and run **Open the library**. Obsidian's bars and tabs and the device's status bar are back. Go back to the book's tab. The book is still in Focus mode, on the same page, and they are hidden again. Do the same with **Open reading history**. Select **×**. They come back.
 
 - [ ] `ipad` Obsidian's tabs, the header above the book, the mobile toolbars and the status bar along the top of the screen are hidden, and the book fills the screen. The **×** is the topmost thing on it.
@@ -61,6 +63,8 @@ Every step carries one tag.
 - [ ] `each` Set brightness to 50% in **Display style → Theme** before entering Focus mode. In Focus mode the strips, the buttons and the indicator are dimmed with the page, not left at full brightness around it. Set it back to 100%.
 
 - [ ] `each` Select the progress indicator: it cycles its modes, through the blank stop and back, as it does on the toolbar. Its text never overlaps the last line of the page, at **Font size** 100% and at 200%, in **Paged mode** and in **Scrolled mode**.
+
+- [ ] `phone` With **Reading streaks and goals** on and a daily goal of 20 minutes, select the progress indicator until it shows **⏱** and today's minutes. It is on one line and centered.
 
 - [ ] `each` Select **←**: the book goes back, and **→** appears. Select **←** again until it disappears: **→** stays exactly where it was, and **←** never shifted while **→** came and went.
 

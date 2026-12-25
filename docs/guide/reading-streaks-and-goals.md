@@ -81,7 +81,7 @@ So when you follow a link or use **Go to**, the pages that you skipped do not co
 
 ### Chapters read
 
-A chapter counts as read once you have read at least 80% of it and reached its end, both in the last 30 days. You can do these in either order and on any device. Reaching the end takes 2 seconds on the page that the chapter's text ends on. The chapter counts when you leave the page that completes it.
+A chapter counts as read once you have read at least 80% of it and reached its end, both in the last 30 days. You can do these in either order and on any device. You reach the end when the page that the chapter's text ends on has been on screen for half a second. The chapter counts when you leave the page that completes it.
 
 - **A chapter is an entry in the book's contents with no entries under it.** A part that contains chapters is not a chapter. Nor is an entry with fewer than 500 words, such as a dedication.
 - **A chapter that you read over two days counts on the second day.** Going straight to a chapter's last page does not count the chapter.

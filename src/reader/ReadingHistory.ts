@@ -24,10 +24,10 @@ import { HistoryRecorder, type PageSeen } from '../history-recorder';
 import { readBookHistories, readOwnHistory, saveHistorySessions } from '../history-store';
 import { type HeardSentence, ListenedText } from '../listened-text';
 import {
+  END_MIN_MS,
   type HistorySession,
   localDate,
   locsOn,
-  PAGE_MIN_MS,
   type PageLoc,
   pageReadMs,
   type Rollup,
@@ -207,7 +207,7 @@ export class ReadingHistory {
 
   /**
    * A page was left, or put away with the pane. Each chapter whose text ends on it has had its end reached, once that
-   * end was on screen for 2 seconds: the chapter rule's 80% is what says the chapter was read. Then any chapter that
+   * end was on screen for half a second: the chapter rule's 80% is what says the chapter was read. Then any chapter that
    * now counts does.
    *
    * The finish-by goal's end, or the book's, needs the page read up to there, since nothing else says it was. It waits
@@ -225,7 +225,7 @@ export class ReadingHistory {
       if (shareTo(span) === null) continue;
       const ms = (this.endShownMs.get(span.href) ?? 0) + page.shownMs;
       shown.set(span.href, ms);
-      if (ms >= PAGE_MIN_MS) this.endReached(recorder, now, span.href);
+      if (ms >= END_MIN_MS) this.endReached(recorder, now, span.href);
     }
     this.countChapters();
     if (page.putAway) return;
@@ -309,6 +309,7 @@ export class ReadingHistory {
     if (this.log.ended.get(href) === today) return;
     this.log.ended.set(href, today);
     recorder.endReached(now, href);
+    this.ctx.debug(`history: reached the end of ${href}`, 'history');
   }
 
   /** Count each chapter that `chapterDone` says is read. One that counts is written now, so its goal can be met. */

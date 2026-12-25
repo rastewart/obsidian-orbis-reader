@@ -30,6 +30,11 @@ export function hideNativeBars(doc: Document): boolean {
   return true;
 }
 
+/** Whether the native bars are out of the way now. */
+export function nativeBarsHidden(doc: Document): boolean {
+  return doc.body.classList.contains(HIDDEN_NAV);
+}
+
 /** Show the native bars again. */
 export function showNativeBars(doc: Document): void {
   doc.body.classList.remove(HIDDEN_NAV);
