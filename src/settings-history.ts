@@ -289,12 +289,12 @@ export function cutoffLabel(sec: number): string {
 }
 
 /**
- * The Reading streaks and goals page: first the switch for the whole capability, off until the reader turns it on,
- * and below it, only while it is on, the streaks, the reading goals and the tracking options. **Streaks** has the daily
+ * The Reading streaks and goals page: first the switch for the whole capability, off until the reader turns it on, and
+ * below it, only while it is on, the streaks, the reading goals and the tracking options. **Streaks** has the daily
  * streak's rest days and the weekly streak's active days. **Reading goals** has reading time a day, a week and a
- * month, the chapters goal with the shortest chapter that counts, the books goal and the notices. Each of those two groups opens with a row that says what it's
- * for. **Tracking options** has the listening switch, the week's first day, the daily-note line and this device's idle
- * cut-off, settings most readers set once or never.
+ * month, the chapters goal with the shortest chapter that counts, the books goal and the notices. Each of those two
+ * groups opens with a row that says what it's for. **Tracking options** has the listening switch, the week's first
+ * day, the daily-note line and this device's idle cut-off, settings most readers set once or never.
  * The cut-off is last, as the one kept on each device, since how long a screen takes depends on how much it holds.
  * See `HistoryPageOptions` for what else it needs.
  */

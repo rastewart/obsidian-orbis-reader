@@ -6,10 +6,10 @@
 
 import { CHAPTER_SHARE, type ChapterSpan } from './chapters-read';
 import { type SectionTexts, wordsInChars } from './reader/location-math';
-import { type PageChars, withStretch } from './reader/text-end';
+import { type PageChars, withoutStretch, withStretch } from './reader/text-end';
 
 export class ShortChapters {
-  /** The text read or heard since the book opened. */
+  /** The text read or heard since the book opened, less the chapters whose end was reached. */
   private read: PageChars[] = [];
   /** The chapters whose last words were on screen or heard, and whose text hasn't been read yet. */
   private endsShown = new Set<string>();
@@ -24,11 +24,17 @@ export class ShortChapters {
     this.endsShown.add(href);
   }
 
-  /** The chapters whose end is now reached: their last words were shown and 80% of their words read, in either order. */
+  /**
+   * The chapters whose end is now reached: their last words were shown and 80% of their words read, in either order.
+   * Their text is forgotten, or in a book left open a glance at the end would count one again a week later.
+   */
   takeReached(spans: readonly ChapterSpan[], text: SectionTexts): string[] {
-    const reached = spans.filter((s) => this.endsShown.has(s.href) && this.isRead(s, text)).map((s) => s.href);
-    for (const href of reached) this.endsShown.delete(href);
-    return reached;
+    const reached = spans.filter((s) => this.endsShown.has(s.href) && this.isRead(s, text));
+    for (const span of reached) {
+      this.endsShown.delete(span.href);
+      this.read = withoutStretch(this.read, span);
+    }
+    return reached.map((s) => s.href);
   }
 
   private isRead(span: ChapterSpan, text: SectionTexts): boolean {

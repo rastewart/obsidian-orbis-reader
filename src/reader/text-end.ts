@@ -20,6 +20,16 @@ export function withStretch(stretches: readonly PageChars[], { from, to }: PageC
   return [...apart, all].sort((a, b) => a.from - b.from);
 }
 
+/** The stretches with some text taken out of them. */
+export function withoutStretch(stretches: readonly PageChars[], { from, to }: PageChars): PageChars[] {
+  return stretches
+    .flatMap((s) => [
+      { from: s.from, to: Math.min(s.to, from) },
+      { from: Math.max(s.from, to), to: s.to },
+    ])
+    .filter((s) => s.to > s.from);
+}
+
 /** Where some text ends: its last location, and the character after its last. */
 interface TextEnd {
   last: number;

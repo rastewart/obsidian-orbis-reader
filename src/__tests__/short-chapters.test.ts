@@ -23,6 +23,17 @@ describe('a chapter too short to have a location of its own', () => {
     expect(short.takeReached(spans, text)).toEqual([]);
   });
 
+  it('needs reading again once its end was reached, and its neighbor does not', () => {
+    const short = new ShortChapters();
+    short.textRead({ from: 0, to: 1350 });
+    short.endShown('one');
+    expect(short.takeReached(spans, text)).toEqual(['one']);
+    for (const href of ['part', 'one', 'two']) short.endShown(href);
+    expect(short.takeReached(spans, text)).toEqual(['part', 'two']);
+    short.textRead({ from: 30, to: 630 });
+    expect(short.takeReached(spans, text)).toEqual(['one']);
+  });
+
   it('is not read by reading its neighbor in the same location, or by passing its end quickly', () => {
     const short = new ShortChapters();
     short.textRead({ from: 0, to: 630 });

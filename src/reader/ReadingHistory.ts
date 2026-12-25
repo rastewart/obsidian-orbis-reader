@@ -236,9 +236,11 @@ export class ReadingHistory {
     const left = { locs: page.locs, chars: this.chars.shown, next: this.chars.next };
     const shareTo = (end: { last: number; next: string | null }) => this.shareTo(left, end);
     const now = Date.now();
+    // Before the text is noted, as a change to the minimum length clears what was noted before it.
+    const spans = this.chapters();
     if (page.seenMs >= pageReadMs(page.words)) this.short.textRead(left.chars);
     const shown = new Map<string, number>();
-    for (const span of this.chapters()) {
+    for (const span of spans) {
       if (shareTo(span) === null) continue;
       const ms = (this.endShownMs.get(span.href) ?? 0) + page.shownMs;
       shown.set(span.href, ms);

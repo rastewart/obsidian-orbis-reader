@@ -337,7 +337,7 @@ For the chapters-a-day goal.
     copyright page is a smaller fault than not counting a chapter that was read.
   - **Any length** takes a heading alone, such as *PART II*, but not an entry with no words.
   - **A change applies from then on.** What counted stays. Ends are kept only for what was a chapter at the time, so
-    lowering the minimum counts nothing read before.
+    lowering the minimum counts nothing read before. The page on screen at the change still counts.
   - **Marking ignores it.** The command and the dialog take any entry with none under it.
 - **A chapter is measured by its characters**, each section's words spread evenly over them, since a location of about
   250 words is too coarse. The open book has the characters its entries start at. The `.orbis` view works them out from
@@ -346,7 +346,8 @@ For the chapters-a-day goal.
 - **A short chapter goes by the text read, not by locations** (`src/short-chapters.ts`). Short means no whole location is
   inside it, so under about 500 words. A location counts whole, so the one before it being read would count it too. Its
   end is reached once its last words were shown and 80% of its words were on pages read, or heard, since the book
-  opened. That text isn't kept in the files, so a short chapter read in two sittings doesn't count.
+  opened. That text isn't kept in the files, so a short chapter read in two sittings doesn't count. It's forgotten once
+  the end is reached, or in a book left open a glance at the end would count the chapter again a week later.
 - **A chapter counts once at least 80% of its words were counted and its end was reached**, both in the last 30 days,
   in either order and on any device. So reading a chapter over two days counts it on the second, reading its end first
   counts it once the rest is read, and jumping to its last page counts nothing.
