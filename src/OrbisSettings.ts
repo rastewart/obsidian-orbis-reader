@@ -630,6 +630,8 @@ export class OrbisSettings extends PluginSettingTab {
     if (key === 'historyEnabled') this.plugin.applyHistoryEnabled();
     await this.plugin.saveSettings();
     this.plugin.refreshViews();
+    // A book's total of chapters follows the shortest that counts.
+    if (key === 'historyChapterMinWords') this.plugin.redrawReadingData();
     // The week's first day regroups every weekly goal, and reorders the rest days, which are built from it.
     if (key === 'historyWeekStart') {
       this.plugin.history.goalsChanged();

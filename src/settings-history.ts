@@ -1,4 +1,5 @@
 import type { App, Setting, SettingDefinitionItem, SettingGroupItem } from 'obsidian';
+import { CHAPTER_MIN_CHOICES } from './chapters-read';
 import { t } from './i18n';
 import {
   CUTOFF_DEFAULT_SEC,
@@ -291,7 +292,7 @@ export function cutoffLabel(sec: number): string {
  * The Reading streaks and goals page: first the switch for the whole capability, off until the reader turns it on,
  * and below it, only while it is on, the streaks, the reading goals and the tracking options. **Streaks** has the daily
  * streak's rest days and the weekly streak's active days. **Reading goals** has reading time a day, a week and a
- * month, the chapters and books goals and the notices. Each of those two groups opens with a row that says what it's
+ * month, the chapters goal with the shortest chapter that counts, the books goal and the notices. Each of those two groups opens with a row that says what it's
  * for. **Tracking options** has the listening switch, the week's first day, the daily-note line and this device's idle
  * cut-off, settings most readers set once or never.
  * The cut-off is last, as the one kept on each device, since how long a screen takes depends on how much it holds.
@@ -311,6 +312,11 @@ export function historySettingsItems(
     const label = cutoffLabel(sec);
     cutoffs[String(sec)] = sec === CUTOFF_DEFAULT_SEC ? t('history_page.cutoff_default', { label }) : label;
   }
+  const chapterMins: Record<string, string> = {};
+  for (const n of CHAPTER_MIN_CHOICES)
+    chapterMins[String(n)] = n
+      ? t('history_page.chapter_min_words', { n: n.toLocaleString() })
+      : t('history_page.chapter_min_any');
   const weekStarts: Record<string, string> = {
     locale: t('history_page.week_start_locale', { day: weekdayName(languageDay) }),
     sunday: weekdayName(0),
@@ -349,6 +355,11 @@ export function historySettingsItems(
         goalRow('minutes.week', t('history_page.weekly_goal'), minuteOptions(WEEK_MINUTE_CHOICES)),
         goalRow('minutes.month', t('history_page.monthly_goal'), minuteOptions(MONTH_MINUTE_CHOICES)),
         oneGoalRow(settings, 'chapters', t('history_page.chapters'), save),
+        {
+          name: t('history_page.chapter_min'),
+          desc: t('history_page.chapter_min_desc'),
+          control: { type: 'dropdown', key: 'historyChapterMinWords', options: chapterMins },
+        },
         oneGoalRow(settings, 'books', t('history_page.books'), save),
         {
           name: t('history_page.goal_notices'),

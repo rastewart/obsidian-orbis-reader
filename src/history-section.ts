@@ -42,8 +42,10 @@ interface HistorySectionHost {
   toc: readonly TocEntry[];
   /** The book's pace samples, from its `.orbis`. */
   wpmSamples: readonly number[];
-  /** The book's location cache, for the words left. */
+  /** The book's location cache, for the words left and the chapters. */
   locsCache: LocationsCache | null;
+  /** The fewest words a chapter has, 0 for any. */
+  chapterMinWords: number;
   /** The latest position on any device, as a CFI. */
   latestCfi: string | null;
   /** This device's id, to name its row. */
@@ -193,7 +195,7 @@ function renderChapters(
   host: HistorySectionHost,
   counts: ReadonlyMap<string, readonly ChapterCount[]>
 ): void {
-  const { read, total } = chaptersRead(host.toc, host.locsCache, counts);
+  const { read, total } = chaptersRead(host.toc, host.locsCache, counts, host.chapterMinWords);
   const fold = el.createEl('details', { cls: 'orbis-data-details', attr: { 'data-orbis-fold': 'chapters-read' } });
   const summary = fold.createEl('summary', { cls: 'orbis-data-summary' });
   summary.dataset.orbisFocus = CHAPTERS_KEY;

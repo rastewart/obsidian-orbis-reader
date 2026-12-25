@@ -1,6 +1,7 @@
 import * as FoliateViewMod from 'foliate-js/view.js';
 import { FileView, Menu, Notice, normalizePath, TAbstractFile, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';
+import { settleChapterMin } from './chapters-read';
 import { shownDeviceName } from './device-name';
 import { deviceSetting } from './device-settings';
 import { getOrCreateDeviceId } from './device-store';
@@ -594,6 +595,7 @@ export class OrbisDataView extends FileView {
       toc: data.toc ?? [],
       wpmSamples: data.readingStats?.wpmSamples ?? [],
       locsCache,
+      chapterMinWords: settleChapterMin(this.plugin.settings.historyChapterMinWords),
       latestCfi: latest?.location ?? null,
       deviceId: getOrCreateDeviceId(this.app),
       markFinished: (date, chapters) => {

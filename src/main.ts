@@ -1252,6 +1252,7 @@ export default class OrbisReaderPlugin extends Plugin {
         if (changed.includes('recallEnabled')) this.applyRecallEnabled();
         if (changed.includes('historyEnabled')) this.applyHistoryEnabled();
         if (changed.includes('historyGoals') || changed.includes('historyWeekStart')) this.history.goalsChanged();
+        if (changed.includes('historyChapterMinWords')) this.redrawReadingData();
         if (changed.includes('bookSources')) this.forgetDepartedCredentials(heldSources);
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
@@ -2305,6 +2306,11 @@ export default class OrbisReaderPlugin extends Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS)) {
       if (leaf.view instanceof OrbisReaderView) leaf.view.applyRecallEnabled(on);
     }
+    this.redrawReadingData();
+  }
+
+  /** Draw every open reading data page again, after a setting that changes what it shows. */
+  redrawReadingData(): void {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_DATA)) {
       if (leaf.view instanceof OrbisDataView) leaf.view.redraw();
     }

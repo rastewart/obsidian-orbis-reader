@@ -6,6 +6,7 @@
 // what walks it. Pure on purpose: the tab that owns the overrides cannot be constructed in a test, and the thing
 // worth testing is the walking, not the mounting. See docs/design/settings.md.
 
+import { settleChapterMin } from './chapters-read';
 import { settleCutoff } from './reading-history';
 import { asReadAhead, asReadingHighlightMode, asSkipSeconds } from './settings';
 
@@ -61,6 +62,7 @@ export function coerceSettingValue(key: string, value: unknown): unknown {
   if (key === 'epubSplitLevel') return asSplitLevel(value);
   // 30 to 180 seconds in steps of 15: the dropdown hands back text, and a hand-edited store can hold anything.
   if (key === 'historyIdleCutoffSec') return settleCutoff(value);
+  if (key === 'historyChapterMinWords') return settleChapterMin(value);
   return value;
 }
 

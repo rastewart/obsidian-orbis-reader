@@ -109,6 +109,8 @@ export const SHARED_SETTINGS_KEYS = [
   'historyEnabled',
   'historyGoals',
   'historyGoalNotices',
+  // What counts as a chapter, or one book's chapters would differ from device to device.
+  'historyChapterMinWords',
   // The week's first day decides which days a weekly goal adds up, so every device has to agree on it.
   'historyWeekStart',
   // The daily-note line describes the reader's day, not a screen.

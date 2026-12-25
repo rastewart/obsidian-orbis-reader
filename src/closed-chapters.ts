@@ -5,7 +5,6 @@
 import { type ChapterCount, type ChapterSpan, chapterSpans } from './chapters-read';
 import { flatToc } from './finish-by-book';
 import type { LocationsCache, TocEntry } from './progress';
-import { computeLocWordCounts, locAtChar } from './reader/location-math';
 
 /** A chapter that can be marked: a contents entry with no entries under it, however short. */
 export interface ChapterChoice {
@@ -44,16 +43,38 @@ export function chapterChoices(toc: readonly TocEntry[]): ChapterChoice[] {
   return [...out.values()];
 }
 
+/** The section a kept entry starts in, by its position (`tocEntriesOf`), or null for one of a MOBI's or an AZW3's. */
+function sectionOf(cfi: string): number | null {
+  const step = /^epubcfi\(\/6\/(\d+)!/.exec(cfi)?.[1];
+  return step ? Number(step) / 2 - 1 : null;
+}
+
 /** The chapters the open book would count, from its location cache. Empty when the cache can't say. */
-export function closedSpans(toc: readonly TocEntry[], cache: LocationsCache | null): ChapterSpan[] {
-  const chars = (cache?.sectionCharCounts ?? []).reduce((n, c) => n + c, 0);
-  if (!cache?.totalLocs || !chars) return [];
-  const words = computeLocWordCounts(cache.sectionLocInfo, cache.sectionWordCounts ?? []);
-  const start = (href: string): number | null => {
-    const at = cache.tocStartFractions?.[href];
-    return at === undefined ? null : locAtChar(Math.round(at * chars), chars / cache.totalLocs, cache.totalLocs);
+export function closedSpans(toc: readonly TocEntry[], cache: LocationsCache | null, minWords: number): ChapterSpan[] {
+  if (!cache?.sectionCharCounts?.length) return [];
+  const { totalLocs, sectionCharCounts, sectionWordCounts = [], tocStartFractions, anchorCharOffsets } = cache;
+  const starts: number[] = [];
+  let chars = 0;
+  for (const n of sectionCharCounts) {
+    starts.push(chars);
+    chars += n;
+  }
+  const sections = new Map<string, number | null>();
+  const walk = (entries: readonly TocEntry[]): void => {
+    for (const e of entries) {
+      if (e.href && !sections.has(e.href)) sections.set(e.href, sectionOf(e.cfi));
+      walk(e.subitems ?? []);
+    }
   };
-  return chapterSpans(toc, start, cache.totalLocs, (loc) => words.get(loc) ?? 0);
+  walk(toc);
+  const startChar = (href: string): number | null => {
+    const start = starts[sections.get(href) ?? -1];
+    if (start !== undefined) return start + (anchorCharOffsets?.[href] ?? 0);
+    // Close, not exact: these are shares of the book's bytes.
+    const at = tocStartFractions?.[href];
+    return at === undefined ? null : Math.round(at * chars);
+  };
+  return chapterSpans(toc, { startChar, totalLocs, sectionCharCounts, sectionWordCounts }, minWords);
 }
 
 /**
@@ -64,7 +85,8 @@ export function closedSpans(toc: readonly TocEntry[], cache: LocationsCache | nu
 export function chaptersRead(
   toc: readonly TocEntry[],
   cache: LocationsCache | null,
-  counts: ReadonlyMap<string, readonly ChapterCount[]>
+  counts: ReadonlyMap<string, readonly ChapterCount[]>,
+  minWords: number
 ): { read: ChapterRead[]; total: number | null } {
   const names = chapterNames(toc);
   const order = [...names.keys()];
@@ -74,7 +96,8 @@ export function chaptersRead(
     if (last) read.push({ href, label: names.get(href) ?? null, date: last.date, mark: last.marked ? last.key : null });
   }
   read.sort((a, b) => at(a.href) - at(b.href));
-  const spans = closedSpans(toc, cache);
-  const total = spans.length ? new Set([...spans.map((s) => s.href), ...read.map((r) => r.href)]).size : null;
+  const spans = closedSpans(toc, cache, minWords);
+  const known = names.size > 0 && !!cache?.totalLocs && !!cache.sectionCharCounts?.length;
+  const total = known ? new Set([...spans.map((s) => s.href), ...read.map((r) => r.href)]).size : null;
   return { read, total };
 }

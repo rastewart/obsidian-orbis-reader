@@ -33,12 +33,37 @@ const file = withSessions(emptyHistoryFile('mac', ''), [
 
 describe('the chapters of a closed book', () => {
   it('are the ones the open book would count', () => {
-    expect(closedSpans(toc, cache).map((s) => [s.href, s.words])).toEqual([
+    expect(closedSpans(toc, cache, 500).map((s) => [s.href, Math.round(s.words)])).toEqual([
       ['c1', 750],
       ['c2', 750],
       ['c3', 750],
     ]);
-    expect(closedSpans(toc, null)).toEqual([]);
+    expect(closedSpans(toc, null, 500)).toEqual([]);
+  });
+
+  it('follow the minimum length, in the total too, and never count an entry with no words', () => {
+    const none = chapterCounts([], new Set());
+    expect(closedSpans(toc, cache, 100).map((s) => s.href)).toEqual(['d', 'c1', 'c2', 'c3']);
+    expect([0, 100, 500, 1000].map((min) => chaptersRead(toc, cache, none, min).total)).toEqual([4, 4, 3, 0]);
+  });
+
+  it('start at their section and anchor, not at a share of the bytes, where the position kept says which', () => {
+    const at = (href: string, section: number): TocEntry => ({ label: href, href, cfi: `epubcfi(/6/${section}!/4)` });
+    const book = {
+      totalLocs: 4,
+      sectionLocInfo: [],
+      locNavCache: {},
+      sectionWordCounts: [200, 800],
+      sectionCharCounts: [1200, 4800],
+      anchorCharOffsets: { 'b#2': 900 },
+      tocStartFractions: { a: 0, b: 0.5, 'b#2': 0.6 },
+    } as unknown as LocationsCache;
+    const spans = closedSpans([at('a', 2), at('b', 4), at('b#2', 4)], book, 0);
+    expect(spans.map((s) => [s.from, s.to, Math.round(s.words)])).toEqual([
+      [0, 1200, 200],
+      [1200, 2100, 150],
+      [2100, 6000, 650],
+    ]);
   });
 
   it('are offered with short ones, without the parts that hold them, and told apart by part', () => {
@@ -48,7 +73,7 @@ describe('the chapters of a closed book', () => {
   });
 
   it('are listed as read in book order, each with its name, date and mark', () => {
-    const { read: list, total } = chaptersRead(toc, cache, chapterCounts([file], new Set()));
+    const { read: list, total } = chaptersRead(toc, cache, chapterCounts([file], new Set()), 500);
     expect(list.map((c) => [c.href, c.date, c.mark])).toEqual([
       ['d', '2026-12-20', sessionKey('mac', at(20) + 1)],
       ['c1', '2026-12-02', sessionKey('mac', at(20))],
@@ -62,7 +87,7 @@ describe('the chapters of a closed book', () => {
 
   it('count once however often they were read, and not once the session is removed', () => {
     const again = withSessions(file, [{ date: '2026-12-21', session: { ...read, start: at(21) } }]);
-    const { read: list } = chaptersRead(toc, cache, chapterCounts([again], new Set([sessionKey('mac', at(20))])));
+    const { read: list } = chaptersRead(toc, cache, chapterCounts([again], new Set([sessionKey('mac', at(20))])), 500);
     expect(list.map((c) => [c.href, c.date])).toEqual([
       ['d', '2026-12-20'],
       ['c2', '2026-12-21'],
@@ -71,7 +96,7 @@ describe('the chapters of a closed book', () => {
   });
 
   it('give no total without a location cache', () => {
-    expect(chaptersRead(toc, null, chapterCounts([file], new Set())).total).toBeNull();
+    expect(chaptersRead(toc, null, chapterCounts([file], new Set()), 500).total).toBeNull();
   });
 });
 

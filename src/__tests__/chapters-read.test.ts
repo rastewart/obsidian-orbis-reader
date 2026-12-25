@@ -9,6 +9,7 @@ import {
   countedLately,
   emptyChapterLog,
   mergeLog,
+  settleChapterMin,
 } from '../chapters-read';
 import { goalNoticeDue, goalStreak, periodTotal } from '../history-periods';
 import { HistoryRecorder } from '../history-recorder';
@@ -50,18 +51,24 @@ const fileWith = (deviceId: string, days: Record<string, HistorySession[]>): His
 const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe('which contents entries are chapters', () => {
+  /** 40 locations of 100 words and 600 characters. */
   const starts: Record<string, number> = {
-    'front.xhtml': 1,
-    'part1.xhtml': 2,
-    'ch1.xhtml': 2,
-    'ch2.xhtml': 12,
-    'ch3.xhtml#mid': 20,
-    'same.xhtml': 30,
-    'ch4.xhtml': 30,
+    'front.xhtml': 0,
+    'part1.xhtml': 600,
+    'ch1.xhtml': 600,
+    'ch2.xhtml': 6600,
+    'ch3.xhtml#mid': 11_400,
+    'same.xhtml': 17_400,
+    'ch4.xhtml': 17_400,
   };
-  const start = (href: string) => starts[href] ?? null;
+  const text = (from: Record<string, number>, totalLocs = 40) => ({
+    startChar: (href: string) => from[href] ?? null,
+    totalLocs,
+    sectionCharCounts: [24_000],
+    sectionWordCounts: [4000],
+  });
 
-  it('takes the entries with none under them, of 500 words or more, each to where the next starts', () => {
+  it('takes the entries with none under them, of the minimum length or more, each to where the next starts', () => {
     const toc = [
       { href: 'front.xhtml' },
       {
@@ -72,23 +79,74 @@ describe('which contents entries are chapters', () => {
       { href: 'ch4.xhtml' },
       { href: 'ch1.xhtml' },
     ];
-    const spans = chapterSpans(toc, start, 40, words);
-    expect(spans).toEqual([
-      { href: 'ch1.xhtml', first: 2, last: 11, words: 1000, next: 'ch2.xhtml' },
-      { href: 'ch2.xhtml', first: 12, last: 19, words: 800, next: 'ch3.xhtml#mid' },
-      { href: 'ch3.xhtml#mid', first: 20, last: 29, words: 1000, next: 'same.xhtml' },
-      { href: 'ch4.xhtml', first: 30, last: 40, words: 1100, next: null },
+    const spans = chapterSpans(toc, text(starts), 500);
+    expect(spans.map((s) => ({ ...s, words: Math.round(s.words) }))).toEqual([
+      { href: 'ch1.xhtml', first: 2, last: 11, from: 600, to: 6600, words: 1000, short: false, next: 'ch2.xhtml' },
+      {
+        href: 'ch2.xhtml',
+        first: 12,
+        last: 19,
+        from: 6600,
+        to: 11_400,
+        words: 800,
+        short: false,
+        next: 'ch3.xhtml#mid',
+      },
+      {
+        href: 'ch3.xhtml#mid',
+        first: 20,
+        last: 29,
+        from: 11_400,
+        to: 17_400,
+        words: 1000,
+        short: false,
+        next: 'same.xhtml',
+      },
+      { href: 'ch4.xhtml', first: 30, last: 40, from: 17_400, to: 24_000, words: 1100, short: false, next: null },
     ]);
+    const hrefs = (min: number) => chapterSpans(toc, text(starts), min).map((s) => s.href);
+    expect(hrefs(1000)).toEqual(['ch1.xhtml', 'ch3.xhtml#mid', 'ch4.xhtml']);
+    // The one that starts where the next does has no words, so it's not a chapter whatever the minimum.
+    expect(hrefs(0)).toEqual(['front.xhtml', 'ch1.xhtml', 'ch2.xhtml', 'ch3.xhtml#mid', 'ch4.xhtml']);
+  });
+
+  it('measures chapters that share a location, and knows them as short', () => {
+    const toc = [{ href: 'part' }, { href: 'one' }, { href: 'two' }, { href: 'three' }];
+    // A heading of 2 words, 60 words, then 110 across a boundary, and the rest.
+    const from = { part: 0, one: 12, two: 372, three: 1032 };
+    const spans = (min: number) => chapterSpans(toc, text(from), min);
+    expect(spans(0).map((s) => [s.href, s.first, s.last, Math.round(s.words), s.short])).toEqual([
+      ['part', 1, 1, 2, true],
+      ['one', 1, 1, 60, true],
+      ['two', 1, 1, 110, true],
+      ['three', 2, 40, 3828, false],
+    ]);
+    expect(spans(100).map((s) => s.href)).toEqual(['two', 'three']);
+  });
+
+  it('settles the minimum to one of the choices, or the default', () => {
+    expect([0, '0', '250', 3000].map(settleChapterMin)).toEqual([0, 0, 250, 3000]);
+    expect([undefined, null, '', 'x', 42, -1].map(settleChapterMin)).toEqual(Array(6).fill(100));
   });
 
   it('has none without contents or before the location index is up', () => {
-    expect(chapterSpans([], start, 40, words)).toEqual([]);
-    expect(chapterSpans([{ href: 'ch1.xhtml' }], start, 0, words)).toEqual([]);
+    expect(chapterSpans([], text(starts), 0)).toEqual([]);
+    expect(chapterSpans([{ href: 'ch1.xhtml' }], text(starts, 0), 0)).toEqual([]);
+    expect(chapterSpans([{ href: 'ch1.xhtml' }], { ...text(starts), sectionCharCounts: [] }, 0)).toEqual([]);
   });
 });
 
 describe('when a chapter counts', () => {
-  const span: ChapterSpan = { href: 'ch1.xhtml', first: 1, last: 10, words: 1000, next: 'ch2.xhtml' };
+  const span: ChapterSpan = {
+    href: 'ch1.xhtml',
+    first: 1,
+    last: 10,
+    from: 0,
+    to: 6000,
+    words: 1000,
+    short: false,
+    next: 'ch2.xhtml',
+  };
   const today = '2026-12-17';
 
   const ch1 = 'ch1.xhtml';
@@ -104,6 +162,19 @@ describe('when a chapter counts', () => {
     expect(chapterDone(span, logOf({ [today]: range(3, 10) }, today), today, words)).toBe(true);
     expect(chapterDone(span, logOf({ [today]: range(4, 10) }, today), today, words)).toBe(false);
     expect(chapterDone(span, logOf({ [today]: range(1, 9) }), today, words)).toBe(false);
+  });
+
+  it('counts a short chapter by its end alone, and again after 7 days once its end is reached again', () => {
+    const short = { ...span, last: 1, to: 500, words: 80, short: true };
+    // Its location was counted for the chapter before it.
+    expect(chapterDone(short, logOf({ [today]: [1] }), today, words)).toBe(false);
+    const log = logOf({}, today);
+    expect(chapterDone(short, log, today, words)).toBe(true);
+    log.counted.set(ch1, today);
+    expect(chapterDone(short, log, today, words)).toBe(false);
+    expect(chapterDone(short, log, '2026-12-24', words)).toBe(false);
+    log.ended.set(ch1, '2026-12-24');
+    expect(chapterDone(short, log, '2026-12-24', words)).toBe(true);
   });
 
   it('counts a chapter read over two days, and on two devices, in either order', () => {

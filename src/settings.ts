@@ -946,6 +946,11 @@ export interface OrbisPluginSettings {
   historyGoals: GoalEntry[];
   /** A notice when a goal is met, once per goal per period, on the device that met it. The ✓ in the readout stays. */
   historyGoalNotices: boolean;
+  /**
+   * The fewest words a contents entry has to count as a chapter, in every book, 0 for any. Read through
+   * `settleChapterMin`. Synced.
+   */
+  historyChapterMinWords: number;
   /** The week's first day for the weekly goals: the language's, or Sunday, Monday or Saturday. Synced. */
   historyWeekStart: WeekStart;
   /** Each day's reading written to that day's daily note, a line for each book. Synced. See `history-daily-note.ts`. */
@@ -1264,6 +1269,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   historyEnabled: false, // turned on in Setup or on the Reading streaks and goals page
   historyGoals: [], // none
   historyGoalNotices: true,
+  historyChapterMinWords: 100,
   historyWeekStart: 'locale',
   historyDailyNote: false,
   recallBlankFrom: 'furthest',
@@ -1331,6 +1337,8 @@ export interface IOrbisReaderPlugin extends Plugin {
   applyLibraryEnabled(): void;
   /** Show or hide the recall list in every open book and reading data after its switch changes. */
   applyRecallEnabled(): void;
+  /** Draw every open reading data page again, after a setting that changes what it shows. */
+  redrawReadingData(): void;
   /** Start or stop reading history in every open book after its switch changes. */
   applyHistoryEnabled(): void;
   /** Show or hide the book-sources ribbon icon after its switch changes. */

@@ -66,7 +66,7 @@ async function historyFound(stem: string, wantFiles: number, timeoutMs: number):
   }
 }
 
-/** Removes the book's history files and every rollup. */
+/** Removes the book's history files and every rollup. `stem` is the book's file name, with its extension. */
 async function clearHistory(stem: string): Promise<void> {
   const adapter = (
     window as unknown as {
@@ -1104,10 +1104,11 @@ function headingShown(text: string, atTop = false): boolean {
 }
 
 /**
- * Reads the parts-and-chapters book in a phone-wide pane from Chapter I into Chapter III, 15 seconds a page by a clock
- * moved on, but turns each chapter's last page after under a second. Answers the chapters that counted.
+ * Reads the open book in a phone-wide pane from the start of section `from` into section `to`, 15 seconds a page by a
+ * clock moved on. With `quickEnds`, each section's last page is turned after under a second. Answers the chapters that
+ * counted since the book opened.
  */
-async function readWithQuickEnds(): Promise<string[]> {
+async function readSections(from: number, to: number, quickEnds: boolean): Promise<string[]> {
   const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as {
     contentEl: HTMLElement;
@@ -1123,10 +1124,10 @@ async function readWithQuickEnds(): Promise<string[]> {
   let ahead = 0;
   Date.now = () => now.call(Date) + ahead;
   try {
-    await view.foliateView.goTo(4);
+    await view.foliateView.goTo(from);
     await wait(400);
-    for (let i = 0; i < 40 && view.currentSectionIndex < 6; i++) {
-      if (view.atSectionEnd) await wait(600);
+    for (let i = 0; i < 40 && view.currentSectionIndex < to; i++) {
+      if (quickEnds && view.atSectionEnd) await wait(600);
       else ahead += 15_000;
       await view.foliateView.next();
       await wait(200);
@@ -2668,18 +2669,18 @@ export const historyTests: E2eTest[] = [
   {
     name: 'a chapter counts when its last page is turned quickly, and the goal fits on a line in Focus mode',
     async run({ page }) {
-      const stem = 'parts-and-chapters';
+      const stem = 'parts-and-chapters.epub';
       await page.run(clearHistory, stem);
       await page.run(setGoals, { 'chapters.day': 2 });
       await page.run(setHistoryEnabled, true);
       try {
-        await page.run(openBook, `fixtures/${stem}.epub`, 20000);
+        await page.run(openBook, `fixtures/${stem}`, 20000);
         await dismissDialogs(page);
         expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
         const lines = await page.run(focusIndicatorLines, '⏱ 13 of 20 min today');
         expect(lines === 1, `in Focus mode the indicator takes ${lines} lines`);
         expect(await page.run(windowFocused), NO_FOCUS);
-        const counted = await page.run(readWithQuickEnds);
+        const counted = await page.run(readSections, 4, 6, true);
         const want = ['part-1-chapter-1.xhtml#ch', 'part-1-chapter-2.xhtml#ch'];
         expect(
           want.every((w) => counted.some((c) => c.endsWith(w))),
@@ -2689,6 +2690,62 @@ export const historyTests: E2eTest[] = [
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);
         await page.run(setGoals, {});
+        await page.run(clearHistory, stem);
+      }
+    },
+  },
+  {
+    name: 'the minimum chapter length decides which sections count, and a short one counts only once it is read',
+    timeoutMs: 90_000,
+    async run({ page }) {
+      const stem = 'parts-and-chapters.epub';
+      const orbis = `fixtures/!orbis-data/${stem}.orbis`;
+      const orbisWas = await page.run(fileText, orbis);
+      const minWas = await page.run(pluginSettingNow, 'historyChapterMinWords');
+      await page.run(clearHistory, stem);
+      await page.run(setPluginSetting, 'historyChapterMinWords', 100);
+      await page.run(setHistoryEnabled, true);
+      try {
+        await page.run(openBook, `fixtures/${stem}`, 20000);
+        await dismissDialogs(page);
+        expect(await page.run(locationIndexReady, 30000), 'the location index was not up');
+        expect(await page.run(windowFocused), NO_FOCUS);
+        // The title page, the preface of 443 words and the PART I page of a few.
+        const has = (list: string[], end: string) => list.some((href) => href.endsWith(end));
+        const first = await page.run(readSections, 1, 4, false);
+        expect(has(first, 'preface.xhtml#preface'), `the preface did not count: ${JSON.stringify(first)}`);
+        expect(!has(first, 'part-1.xhtml#part'), 'PART I counted with a minimum of 100 words');
+
+        expect(await page.run(runCommand, 'orbis-reader:orbis-show-reading-data-for-this-book'), 'no reading data');
+        const total = async () => {
+          const text = await page.run(readingDataText, 'Chapters read', 10000);
+          return Number(/Chapters read\d+ of (\d+)/.exec(text)?.[1] ?? 0);
+        };
+        const at100 = await total();
+        expect(await page.run(openHistorySettings), 'there is no Reading streaks and goals row on the settings tab');
+        expect((await page.run(chooseInRow, 'Minimum chapter length', '500')) === '500', 'no 500 words');
+        await sleep(1000);
+        const at500 = await total();
+        expect((await page.run(chooseInRow, 'Minimum chapter length', '0')) === '0', 'no Any length');
+        await sleep(1000);
+        const any = await total();
+        expect(at500 < at100 && at100 < any, `the totals are ${at500}, ${at100} and ${any}`);
+        const saved = await page.run(pluginSettingNow, 'historyChapterMinWords');
+        expect(saved === 0, `saved as ${JSON.stringify(saved)}`);
+        await page.run(closeSettings);
+
+        // Read before the change, PART I doesn't count until it's read again, and not from a glance.
+        await page.run(showBook);
+        const glanced = await page.run(readSections, 3, 4, true);
+        expect(!has(glanced, 'part-1.xhtml#part'), 'PART I counted from a glance');
+        const read = await page.run(readSections, 3, 4, false);
+        expect(has(read, 'part-1.xhtml#part'), `PART I did not count: ${JSON.stringify(read)}`);
+      } finally {
+        await page.run(closeSettings);
+        await page.run(setHistoryEnabled, false);
+        await page.run(closeEveryTab);
+        await page.run(setPluginSetting, 'historyChapterMinWords', minWas);
+        await page.run(restoreFile, orbis, orbisWas);
         await page.run(clearHistory, stem);
       }
     },

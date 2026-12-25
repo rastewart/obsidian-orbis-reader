@@ -4,10 +4,20 @@
 //
 // See docs/design/reading-streaks-and-goals.md, Chapters read.
 
+import type { SectionTexts } from './location-math';
+
 /** The text on a page, as characters from the start of the book. */
 export interface PageChars {
   from: number;
   to: number;
+}
+
+/** Text added to the stretches read or heard, which stay in order with no two touching. */
+export function withStretch(stretches: readonly PageChars[], { from, to }: PageChars): PageChars[] {
+  const apart = stretches.filter((s) => s.to < from || s.from > to);
+  const joined = stretches.filter((s) => s.to >= from && s.from <= to);
+  const all = { from: Math.min(from, ...joined.map((s) => s.from)), to: Math.max(to, ...joined.map((s) => s.to)) };
+  return [...apart, all].sort((a, b) => a.from - b.from);
 }
 
 /** Where some text ends: its last location, and the character after its last. */
@@ -47,17 +57,12 @@ export function shareToEnd(page: LeftPage, end: TextEnd, locChars: number): numb
   return next !== null && next.from >= end.char && short <= locChars ? 1 : null;
 }
 
-/** What `pageChars` needs of the location index: the characters and the words in each section. */
-interface SectionTexts {
-  sectionCharCounts: readonly number[];
-  sectionWordCounts: readonly number[];
-}
-
 /**
  * The text a page shows, by its range in section `index`. Blank text after it is taken in, so a page that ends with a
  * chapter's last word reaches the heading that starts the next page, and so are sections with no words, such as a
- * picture between two chapters. `atSectionEnd` is whether the section's last page is on screen: text the section
- * hides after it isn't waited for. Null where the index has no characters or the range is no longer in a page.
+ * picture between two chapters. So is blank text before a section's first word. `atSectionEnd` is whether the
+ * section's last page is on screen: text the section hides after it isn't waited for. Null where the index has no
+ * characters or the range is no longer in a page.
  */
 export function pageChars(
   range: Range | null,
@@ -77,7 +82,8 @@ export function pageChars(
     return upTo.toString().length;
   };
   try {
-    const from = Math.min(size, offsetOf(range.startContainer, range.startOffset));
+    const top = Math.min(size, offsetOf(range.startContainer, range.startOffset));
+    const from = text.slice(0, top).trim() ? top : 0;
     let to = offsetOf(range.endContainer, range.endOffset);
     while (to < text.length && !text[to]?.trim()) to++;
     if (!atSectionEnd && to < text.length) return { from: before + from, to: before + Math.min(size, to) };

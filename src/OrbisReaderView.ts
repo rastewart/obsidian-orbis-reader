@@ -40,6 +40,7 @@ import { isBookExtension } from './book-formats';
 import { addBookMenuItems } from './book-menu';
 import { describeOpenFailure } from './book-open-error';
 import { chapterName } from './chapter-name';
+import { settleChapterMin } from './chapters-read';
 import { actionRow } from './controls';
 import { DeviceLocationsModal } from './DeviceLocationsModal';
 import { deviceSetting, deviceSettings, setDeviceSetting } from './device-settings';
@@ -601,7 +602,8 @@ export class OrbisReaderView
       locWords: (loc) => this.locIndex.locWordCounts.get(loc) ?? 0,
       wordsBetween: (from, to) => this.stats.wordsBetween(from, to),
       tocItems: () => this.tocItems,
-      chapterStartLoc: (href) => this.locIndex.chapterStartLoc(href),
+      chapterMinWords: () => settleChapterMin(this.plugin.settings.historyChapterMinWords),
+      sectionTexts: () => this.locIndex,
       removedSessions: () => this.plugin.history.goalOf(this.currentFile?.path ?? '').historyRemoved ?? [],
       removeSession: (file, key) => this.plugin.history.removeSession(file, key),
       markChapter: (file, href, date) =>

@@ -69,3 +69,22 @@ export function computeLocWordCounts(
   }
   return out;
 }
+
+/** The characters and the words in each section of a book. */
+export interface SectionTexts {
+  sectionCharCounts: readonly number[];
+  sectionWordCounts: readonly number[];
+}
+
+/** The words between two characters of the book, each section's spread evenly over its characters. */
+export function wordsInChars(from: number, to: number, { sectionCharCounts, sectionWordCounts }: SectionTexts): number {
+  let words = 0;
+  let start = 0;
+  for (const [i, chars] of sectionCharCounts.entries()) {
+    if (start >= to) break;
+    const inside = Math.min(to, start + chars) - Math.max(from, start);
+    if (inside > 0) words += (inside / chars) * (sectionWordCounts[i] ?? 0);
+    start += chars;
+  }
+  return words;
+}

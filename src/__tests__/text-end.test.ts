@@ -70,6 +70,15 @@ describe('the text on a page', () => {
     expect(pageChars(range(0, 11), 1, true, index)).toEqual({ from: 100, to: 100 + size + 3 });
   });
 
+  it('takes in the blank text before the first word of a section', () => {
+    const padded = document.implementation.createHTMLDocument('');
+    padded.body.innerHTML = '\n   <h1>Part</h1>';
+    const heading = padded.querySelector('h1')?.firstChild as Text;
+    const r = padded.createRange();
+    r.selectNodeContents(heading);
+    expect(pageChars(r, 0, true, { sectionCharCounts: [8], sectionWordCounts: [1] })).toEqual({ from: 0, to: 8 });
+  });
+
   it('is not known without a range or the index', () => {
     expect(pageChars(null, 1, false, index)).toBeNull();
     expect(pageChars(range(0, 5), 1, false, { sectionCharCounts: [], sectionWordCounts: [] })).toBeNull();

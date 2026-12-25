@@ -83,15 +83,29 @@ So when you follow a link or use **Go to**, the pages that you skipped do not co
 
 A chapter counts as read once you have read at least 80% of it and reached its end, both in the last 30 days. You can do these in either order and on any device. You reach the end when the page that the chapter's text ends on has been on screen for half a second. The chapter counts when you leave the page that completes it.
 
-- **A chapter is an entry in the book's contents with no entries under it.** A part that contains chapters is not a chapter. Nor is an entry with fewer than 500 words, such as a dedication.
+- **A chapter is an entry in the book's contents with no entries under it.** A part that contains chapters is not a chapter. Nor is an entry shorter than the **Minimum chapter length**. See [Choose which sections count as chapters](#choose-which-sections-count-as-chapters).
 - **A chapter that you read over two days counts on the second day.** Going straight to a chapter's last page does not count the chapter.
 - **Reading on another device counts once it has synced** and you open the book again.
 - **A chapter that counted does not count again for 7 days.** After that, reading it again counts it again.
+- **A very short chapter, under about 500 words, counts only if you read it in one go.** Read it on one device, without closing the book.
 - **A book with no contents has no chapters.** Its time still counts.
+
+### Choose which sections count as chapters
+
+Some books list short sections in their contents, such as a dedication or a copyright page. To choose how long a section must be to count as a chapter:
+
+1. Go to **Settings → Orbis Reader → Reading streaks and goals**.
+2. Under **Reading goals**, select a **Minimum chapter length**, from **100 words** to **3,000 words**. The default is **100 words**.
+
+To count every section, select **Any length**. Pages with only a heading, such as *PART II*, then count too.
+
+- **The setting applies to every book** and is shared with your other devices.
+- **A change applies from now on.** Chapters that already counted still count. Short chapters that you read before the change do not.
+- **You can mark any section as read**, whatever its length.
 
 ### Mark a chapter as read
 
-Some chapters that you read do not count, such as a short one, one whose notes you skipped or one that you read in print. To count a chapter yourself:
+Some chapters that you read do not count, such as one below the minimum length, one whose notes you skipped or one that you read in print. To count a chapter yourself:
 
 1. Go to a page in the chapter.
 2. Run **Mark chapter as read** from the command palette. A notice names the chapter.
@@ -473,7 +487,7 @@ While Reading streaks and goals is on, a book's reading data shows two rows at t
 
 **Chapters read** shows how many of the book's chapters you have read, such as `3 of 24`. Expand it to see each chapter's name and the date it last counted. To open the book at a chapter, select it. A chapter that you marked yourself has **×** to remove the mark.
 
-The section counts each chapter once, however often you read it. The total leaves out entries with fewer than 500 words, such as a dedication, unless you marked them. If the book has not been indexed yet, only the number you have read shows.
+The section counts each chapter once, however often you read it. The total leaves out entries shorter than the **Minimum chapter length**, unless they have already counted or you marked them. If the book has not been indexed yet, only the number you have read shows.
 
 **Reading sessions** is below **Chapters read**. It shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.
 

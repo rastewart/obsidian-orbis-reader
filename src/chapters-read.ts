@@ -5,16 +5,25 @@
 // book when it opens and asks this when the end of a chapter is read. See
 // docs/design/reading-streaks-and-goals.md, Chapters read.
 
+import { locAtChar, type SectionTexts, wordsInChars } from './reader/location-math';
 import { type HistoryFile, type HistorySession, sessionKey, shiftDate } from './reading-history';
 
-/** The fewest words a chapter has. A copyright page or a dedication has fewer. */
-const CHAPTER_MIN_WORDS = 500;
+/** The choices for **Minimum chapter length**, in words. 0 is any length. */
+export const CHAPTER_MIN_CHOICES: readonly number[] = [0, 100, 250, 500, 1000, 2000, 3000];
+/** Leaves out most dedications and copyright pages, and keeps a short chapter. */
+export const CHAPTER_MIN_DEFAULT = 100;
 /** The share of a chapter's words that must be counted for it to count. */
-const CHAPTER_SHARE = 0.8;
+export const CHAPTER_SHARE = 0.8;
 /** The days, today among them, that a chapter's words and its end may be read over. */
 const CHAPTER_DAYS = 30;
 /** The days, the one it counted on among them, that a chapter doesn't count again for. */
 const CHAPTER_AGAIN_DAYS = 7;
+
+/** The minimum a stored value means: one of the choices, or the default for anything else. */
+export function settleChapterMin(value: unknown): number {
+  const n = typeof value === 'string' && value ? Number(value) : value;
+  return typeof n === 'number' && CHAPTER_MIN_CHOICES.includes(n) ? n : CHAPTER_MIN_DEFAULT;
+}
 
 /** A contents entry, as much as this needs of it. */
 export interface ChapterTocItem {
@@ -26,47 +35,62 @@ export interface ChapterTocItem {
 export interface ChapterSpan {
   href: string;
   first: number;
+  /** The one before the location the next entry starts in, or `first` where they start in the same one. */
   last: number;
+  /** Its text, as characters from the start of the book: its first, and the one after its last. */
+  from: number;
+  to: number;
   words: number;
+  /**
+   * No whole location is inside it, so every location it's in holds other text too. Locations counted can't show that
+   * it was read. See `ShortChapters`.
+   */
+  short: boolean;
   /** The entry that starts after it, whose start is where its text ends, or null for the end of the book. */
   next: string | null;
 }
 
+/** A book's text, as much as placing its chapters needs. */
+interface BookText extends SectionTexts {
+  /** The character a contents entry starts at, from the start of the book, or null where it can't be placed. */
+  startChar(href: string): number | null;
+  totalLocs: number;
+}
+
 /**
- * The book's chapters, in reading order. **A chapter is a contents entry with no entries under it**, of at least 500
- * words. It runs from the location it starts in to the one before the next entry starts, or to the end of the book. An
- * entry that can't be placed is passed over, and so is one that starts where the next does. An entry that points back
- * to an earlier place, such as the contents listed again at the end, ends nothing.
+ * The book's chapters, in reading order. **A chapter is a contents entry with no entries under it**, of at least
+ * `minWords` words, and never with none. It runs from where it starts to where the next entry does, or to the end of
+ * the book, by characters: a location is about 250 words, too coarse to measure a short one. An entry that can't be
+ * placed is passed over, and so is one that starts where the next does. An entry that points back to an earlier place,
+ * such as the contents listed again at the end, ends nothing.
  */
-export function chapterSpans(
-  toc: readonly ChapterTocItem[],
-  startLoc: (href: string) => number | null,
-  total: number,
-  locWords: (loc: number) => number
-): ChapterSpan[] {
-  if (total <= 0) return [];
+export function chapterSpans(toc: readonly ChapterTocItem[], text: BookText, minWords: number): ChapterSpan[] {
+  const chars = text.sectionCharCounts.reduce((n, c) => n + c, 0);
+  if (text.totalLocs <= 0 || chars <= 0) return [];
+  const perLoc = chars / text.totalLocs;
   const flat: { href: string; leaf: boolean; start: number | null }[] = [];
   const walk = (items: readonly ChapterTocItem[]): void => {
     for (const item of items) {
       const href = item.href ?? '';
-      flat.push({ href, leaf: !item.subitems?.length, start: href ? startLoc(href) : null });
+      flat.push({ href, leaf: !item.subitems?.length, start: href ? text.startChar(href) : null });
       if (item.subitems?.length) walk(item.subitems);
     }
   };
   walk(toc);
   const out: ChapterSpan[] = [];
   const seen = new Set<string>();
-  flat.forEach((entry, i) => {
-    if (!entry.leaf || entry.start === null || seen.has(entry.href)) return;
-    seen.add(entry.href);
-    const from = entry.start;
+  flat.forEach(({ href, leaf, start: from }, i) => {
+    if (!leaf || from === null || seen.has(href)) return;
+    seen.add(href);
     const next = flat.slice(i + 1).find((e) => e.start !== null && e.start >= from);
-    const last = Math.min(total, (next?.start ?? total + 1) - 1);
-    if (last < entry.start) return;
-    let words = 0;
-    for (let loc = entry.start; loc <= last; loc++) words += locWords(loc);
-    if (words >= CHAPTER_MIN_WORDS)
-      out.push({ href: entry.href, first: entry.start, last, words, next: next?.href ?? null });
+    const to = next?.start ?? chars;
+    const words = wordsInChars(from, to, text);
+    if (Math.round(words) < Math.max(1, minWords)) return;
+    const first = locAtChar(from, perLoc, text.totalLocs);
+    const end = next ? locAtChar(to, perLoc, text.totalLocs) - 1 : text.totalLocs;
+    // The slack is for division: the book's end is a location's end too.
+    const short = Math.floor(to / perLoc + 1e-6) <= Math.ceil(from / perLoc - 1e-6);
+    out.push({ href, first, last: Math.max(first, end), from, to, words, short, next: next?.href ?? null });
   });
   return out;
 }
@@ -223,6 +247,8 @@ function readOf(
  *
  * **A chapter counted doesn't count again for 7 days**, and then only from what was read after it counted, some of it
  * once the 7 days were over. Without that, a chapter read last week would count again when the book is next opened.
+ *
+ * **A short chapter's end is reached only once 80% of its words were read** (`ShortChapters`), so its end is enough.
  */
 export function chapterDone(
   span: ChapterSpan,
@@ -236,9 +262,14 @@ export function chapterDone(
   const inTime = (date: string) => date >= lookBack && date <= today && (before === null || date > before);
   const ended = log.ended.get(span.href);
   if (ended === undefined || !inTime(ended)) return false;
+  if (span.short) return before === null || !tooSoon(before, ended);
   const { read, latest } = readOf(span, log, inTime);
   if (before !== null && tooSoon(before, latest > ended ? latest : ended)) return false;
-  let words = 0;
-  for (const l of read) words += locWords(l);
-  return words >= span.words * CHAPTER_SHARE;
+  let all = 0;
+  let counted = 0;
+  for (let l = span.first; l <= span.last; l++) {
+    all += locWords(l);
+    if (read.has(l)) counted += locWords(l);
+  }
+  return counted >= all * CHAPTER_SHARE;
 }

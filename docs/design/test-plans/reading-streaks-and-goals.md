@@ -38,7 +38,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` **Streaks** has **Daily streak rest days** reading **No rest days**, **Weekly streak minimum active days** on **5 days a week** and **Mark rest days**.
 
-- [ ] `once` **Reading goals** has **Daily**, **Weekly**, **Monthly**, **Finished chapters** and **Finished books**, each on **No goal**. **Notices for goals and milestones** is on.
+- [ ] `once` **Reading goals** has **Daily**, **Weekly**, **Monthly**, **Finished chapters** and **Finished books**, each on **No goal**. **Minimum chapter length** is between the last two, on **100 words**. **Notices for goals and milestones** is on.
 
 - [ ] `once` **Tracking options** has **Count listening time** off and **First day of the week** on **Language default**, with a day after it. **Add reading time to the daily note** is off. **Pause when idle** reads **2 minutes (default)**.
 
@@ -165,6 +165,12 @@ The steps build one history in order, so run the page from the top. Several step
 - [ ] `ipad` Open **Mark as finished**, **Mark rest days** and **Set a finish-by date…** in turn. No calendar shows until you select a date field. Do the same on an iPhone.
 
 - [ ] `mobile` On a phone, the **Mark as finished** dialog fits the screen, the list of chapters scrolls and the date field opens the system's date picker. **Chapters read** shows each name with its date.
+
+- [ ] `once` Open `parts-and-chapters.epub`. From the Navigator, go to **PREFACE** and read it at your normal pace until you turn past its end. In the book's reading data, **Chapters read** lists **PREFACE**. Note the total. Read the next page, **PART I**, and turn it. **PART I** is not listed.
+
+- [ ] `once` Set **Minimum chapter length** to **500 words**. The total in the reading data is lower, and **PREFACE** is still listed. Set it to **Any length**. The total is higher than at first, and **PART I** is not listed. Go to **PART I**, wait 5 seconds and turn the page. **PART I** is listed.
+
+- [ ] `each` Set **Minimum chapter length** to **250 words**. Once your devices have synced, it reads **250 words** on the others. Set it back to **100 words**.
 
 - [ ] `once` Set **Finished chapters** to **No goal**.
 

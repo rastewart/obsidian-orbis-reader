@@ -33,6 +33,8 @@ import {
   type Rollup,
   TICK_MS,
 } from '../reading-history';
+import { ShortChapters } from '../short-chapters';
+import type { SectionTexts } from './location-math';
 import type { ReaderContext } from './ReaderContext';
 import { type LeftPage, type PageChars, shareToEnd } from './text-end';
 
@@ -64,8 +66,10 @@ interface ReadingHistoryHost {
   wordsBetween(from: number, to: number): number;
   /** The book's contents. */
   tocItems(): readonly ChapterTocItem[];
-  /** The location a contents entry starts in, or null until the location index is up. */
-  chapterStartLoc(href: string): number | null;
+  /** The fewest words a chapter has, 0 for any. */
+  chapterMinWords(): number;
+  /** The characters and words in each section, empty until the location index is up. */
+  sectionTexts(): SectionTexts;
   /** The sessions the reader removed from the book, as `deviceId@start`. */
   removedSessions(): readonly string[];
   /** Remove a session from the book's history on every device, by its key. */
@@ -129,6 +133,10 @@ export class ReadingHistory {
   private place: Place | null = null;
   /** The book's chapters, once worked out. None is worked out again, as the location index may not be up yet. */
   private spans: ChapterSpan[] = [];
+  /** The minimum length they were worked out by, so a change to the setting works them out again. */
+  private spansMin = 0;
+  /** What was read of the chapters too short for locations to tell. */
+  private short = new ShortChapters();
   /** The dates this book has counted time on since it opened, for the daily-note line. */
   private dates = new Set<string>();
   /** The top and end of the page on screen, as positions in the book, or null where they are not known. */
@@ -165,6 +173,7 @@ export class ReadingHistory {
     this.endShownMs.clear();
     this.place = null;
     this.spans = [];
+    this.short = new ShortChapters();
     this.dates = new Set();
     this.view = null;
     this.chars = { shown: null, next: null };
@@ -198,10 +207,17 @@ export class ReadingHistory {
 
   /** The book's chapters, from its contents and the location index. Empty until the index is up. */
   chapters(): ChapterSpan[] {
-    if (this.spans.length) return this.spans;
-    const total = this.ctx.lastLocation?.total ?? 0;
-    const start = (href: string) => this.host.chapterStartLoc(href);
-    this.spans = chapterSpans(this.host.tocItems(), start, total, (l) => this.host.locWords(l));
+    const min = this.host.chapterMinWords();
+    if (this.spans.length && this.spansMin === min) return this.spans;
+    // A change applies from now on, so what was read before it counts no chapter that has only now become one.
+    if (this.spansMin !== min) this.short = new ShortChapters();
+    const text = {
+      ...this.host.sectionTexts(),
+      startChar: (href: string) => this.host.chapterStartChar(href),
+      totalLocs: this.ctx.lastLocation?.total ?? 0,
+    };
+    this.spans = chapterSpans(this.host.tocItems(), text, min);
+    this.spansMin = min;
     return this.spans;
   }
 
@@ -220,13 +236,15 @@ export class ReadingHistory {
     const left = { locs: page.locs, chars: this.chars.shown, next: this.chars.next };
     const shareTo = (end: { last: number; next: string | null }) => this.shareTo(left, end);
     const now = Date.now();
+    if (page.seenMs >= pageReadMs(page.words)) this.short.textRead(left.chars);
     const shown = new Map<string, number>();
     for (const span of this.chapters()) {
       if (shareTo(span) === null) continue;
       const ms = (this.endShownMs.get(span.href) ?? 0) + page.shownMs;
       shown.set(span.href, ms);
-      if (ms >= END_MIN_MS) this.endReached(recorder, now, span.href);
+      if (ms >= END_MIN_MS) this.endShown(recorder, now, span);
     }
+    this.shortEnds(recorder, now);
     this.countChapters();
     if (page.putAway) return;
     this.endShownMs = shown;
@@ -278,16 +296,18 @@ export class ReadingHistory {
     const { chars, next } = sentence;
     const now = Date.now();
     const spans = this.chapters();
-    const cuts = spans.flatMap((s) => [s.href, s.next ?? '']).map((h) => (h ? this.host.chapterStartChar(h) : null));
-    const isCut = (c: number | null): c is number => c !== null;
-    const locs = this.listened.locsHeard(chars, this.locChars(), cuts.filter(isCut));
+    // Not the short ones, which don't go by locations: a heading heard would count the whole location it's in.
+    const cuts = spans.filter((s) => !s.short).flatMap((s) => [s.from, s.to]);
+    const locs = this.listened.locsHeard(chars, this.locChars(), cuts);
     recorder.heard(
       now,
       locs.map((loc) => ({ loc, words: this.host.locWords(loc) })),
       this.host.isPlaying()
     );
     const left = { locs: [], chars, next };
-    for (const span of spans) if (this.shareTo(left, span) !== null) this.endReached(recorder, now, span.href);
+    this.short.textRead(chars);
+    for (const span of spans) if (this.shareTo(left, span) !== null) this.endShown(recorder, now, span);
+    this.shortEnds(recorder, now);
     this.countChapters();
     const end = this.host.finishEnd();
     if (end && this.shareTo(left, end) !== null) this.endHeard = true;
@@ -301,6 +321,18 @@ export class ReadingHistory {
     if (!this.endHeard || (hidden && !closing)) return;
     this.endHeard = false;
     this.host.endRead();
+  }
+
+  /** A chapter's last words were on screen or heard. That reaches its end, unless it's too short for locations. */
+  private endShown(recorder: HistoryRecorder, now: number, span: ChapterSpan): void {
+    if (span.short) this.short.endShown(span.href);
+    else this.endReached(recorder, now, span.href);
+  }
+
+  /** Reach the end of each short chapter whose text was read too. */
+  private shortEnds(recorder: HistoryRecorder, now: number): void {
+    const reached = this.short.takeReached(this.chapters(), this.host.sectionTexts());
+    for (const href of reached) this.endReached(recorder, now, href);
   }
 
   /** A chapter's end was reached. Kept once a day, so the rest of the chapter can be read later, on any device. */

@@ -153,6 +153,8 @@ history describes the reader and not the device.
     - **Daily**, **Weekly** and **Monthly** reading time.
     - **Finished chapters** and **Finished books**. Each row draws a number and a period side by side, each with its
       own accessible name. The names say what counts, so neither row has a description.
+    - **Minimum chapter length**, a list between those two, since it says what the chapters goal counts. 100 words by
+      default.
     - **Notices for goals and milestones**, named for both since it has no description.
   - **Tracking options.**
     - **Count listening time** and **First day of the week**. The week's language default names its day, e.g.
@@ -326,8 +328,25 @@ Pages don't turn behind the full-screen audio player, with another pane in front
 
 For the chapters-a-day goal.
 
-- **A chapter is a contents entry with no entries under it**, of at least 500 words. A part that holds chapters is
-  not one, and nor are a copyright page or a dedication.
+- **A chapter is a contents entry with no entries under it**, of at least the **Minimum chapter length**. A part that
+  holds chapters is not one, whatever the setting.
+  - **The reader sets the minimum**, since 2026-12-25: any length, or 100, 250, 500, 1,000, 2,000 or 3,000 words. It
+    was a fixed 500, which left out short chapters with nothing to say why. Telling a short chapter from a dedication
+    by publisher labels or by its place in the book works only for some books, and can't be explained in a sentence.
+  - **100 words by default** leaves out bare headings and most dedications, and keeps a one-page chapter. Counting a
+    copyright page is a smaller fault than not counting a chapter that was read.
+  - **Any length** takes a heading alone, such as *PART II*, but not an entry with no words.
+  - **A change applies from then on.** What counted stays. Ends are kept only for what was a chapter at the time, so
+    lowering the minimum counts nothing read before.
+  - **Marking ignores it.** The command and the dialog take any entry with none under it.
+- **A chapter is measured by its characters**, each section's words spread evenly over them, since a location of about
+  250 words is too coarse. The open book has the characters its entries start at. The `.orbis` view works them out from
+  the entry's section and its anchor's offset (`closedSpans`), so no book is measured again. A MOBI's or an AZW3's
+  kept entries don't say their section, so theirs come from a share of the bytes, which is close.
+- **A short chapter goes by the text read, not by locations** (`src/short-chapters.ts`). Short means no whole location is
+  inside it, so under about 500 words. A location counts whole, so the one before it being read would count it too. Its
+  end is reached once its last words were shown and 80% of its words were on pages read, or heard, since the book
+  opened. That text isn't kept in the files, so a short chapter read in two sittings doesn't count.
 - **A chapter counts once at least 80% of its words were counted and its end was reached**, both in the last 30 days,
   in either order and on any device. So reading a chapter over two days counts it on the second, reading its end first
   counts it once the rest is read, and jumping to its last page counts nothing.
@@ -335,8 +354,8 @@ For the chapters-a-day goal.
     first, or on a device that hadn't synced, never counted, nor did a long one read over more than a week.
   - **The end is reached after half a second with it on screen**, whatever the words on the page. The 80% says the
     chapter was read, and one last page turned quickly shouldn't lose it. It was 2 seconds until 2026-12-25, which a
-    phone's last page of a few words didn't get. The half second leaves out a section still loading. In Scrolled mode the time runs from when the end
-    comes into view, or it would be reached the moment its line showed.
+    phone's last page of a few words didn't get. The half second leaves out a section still loading. In Scrolled mode
+    the time runs from when the end comes into view, or it would be reached the moment its line showed.
   - **An end reached is kept in the session**, in `ends`, so the rest can be read another day or on another device.
   - **It's checked at each page left, and when the book opens**, which is when reading synced from another device is
     seen. Nothing is checked until every device's history is read, or a chapter could count twice.
@@ -355,7 +374,7 @@ For the chapters-a-day goal.
   counted, some of it once the 7 days were over. Otherwise the 30 days would count last week's chapter again the next
   time the book opened.
 - **Mark chapter as read**, a command, counts the contents entry the page is in, today, whatever was read of it. It's
-  for what no rule can see, such as a chapter under 500 words, notes skipped at the end or a chapter read in print.
+  for what no rule can see, such as one below the minimum, notes skipped at the end or a chapter read in print.
   - **A mark is an entry of its own in the history file**, with `marked`, the chapter and no time or words. So taking
     it off is removing that entry, through `historyRemoved`, which works on every device and from the reading data too.
   - **Running it again takes the mark off**, within the 7 days. One that counted by itself in them is left, and the
@@ -366,7 +385,7 @@ For the chapters-a-day goal.
     [Marking from the reading data](#marking-from-the-reading-data).
 - **A book with no contents has no chapters**, so it adds nothing to the goal. Its time still counts.
 - **A chapter runs from the location its entry starts in to the one before the next entry starts**, or to the end
-  of the book, by `chapterStartLoc`, as the finish-by end point does. The next entry is the next in reading order
+  of the book, as the finish-by end point does. The next entry is the next in reading order
   that starts at or after this one, so an entry pointing back, such as the contents listed again at the end, ends
   nothing. An entry that can't be placed is passed over.
 - **Every device's history of the book is read when it opens**, for the locations counted in the last 30 days and
@@ -497,6 +516,7 @@ is kept for showing. A book with no contents has only the end of the book.
   ],
   "historyWeekStart": "locale",
   "historyGoalNotices": true,
+  "historyChapterMinWords": 100,
   "historyDailyNote": false
 }
 ```
@@ -528,6 +548,8 @@ is kept for showing. A book with no contents has only the end of the book.
 - **Entries are never trimmed.** A reader changes goals a few times a year at most.
 - **`historyWeekStart`** is `locale`, `sunday`, `monday` or `saturday`.
 - **`historyGoalNotices`** turns the goal and milestone notices off for a reader who'd rather not have them.
+- **`historyChapterMinWords`** is the fewest words a chapter has, one of the list's choices, and 0 for any. Anything
+  else reads as 100 (`settleChapterMin`).
 - **`historyDailyNote`** turns the daily-note line on. See [The daily-note line](#the-daily-note-line).
 
 A reading list's goal is stored with its Library collection, not here. See [Reading lists](#reading-lists).
@@ -1277,8 +1299,8 @@ its own guide, test plan and CHANGELOG changes.
   an end point, but only where the publisher marked them, and back matter is usually linear. Choosing an end point is
   the main answer, so this is worth doing only if it's cheap.
 - **What a chapter is in a deep contents.** Taking entries with nothing under them works for most books. In a
-  textbook whose contents go down to 1.1 and 1.2, those sections would count as chapters. The 500 words and 80% are
-  guesses too.
+  textbook whose contents go down to 1.1 and 1.2, those sections would count as chapters. A higher
+  **Minimum chapter length** helps only where they're short. The 80% is a guess too.
 
 ## Later
 

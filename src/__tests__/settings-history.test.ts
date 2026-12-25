@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHAPTER_MIN_DEFAULT } from '../chapters-read';
 import { DEFAULT_PLUGIN_SETTINGS } from '../settings';
 import {
   cutoffLabel,
@@ -142,6 +143,7 @@ describe('the Reading streaks and goals settings page', () => {
       'Weekly',
       'Monthly',
       'Finished chapters',
+      'Minimum chapter length',
       'Finished books',
       'Notices for goals and milestones',
     ]);
@@ -181,6 +183,13 @@ describe('the Reading streaks and goals settings page', () => {
     const options = control('historyIdleCutoffSec')?.options ?? {};
     expect(Object.keys(options)).toHaveLength(11);
     expect(options['120']).toContain('(default)');
+  });
+
+  it('offers a minimum chapter length from any length to 3,000 words, 100 at first', () => {
+    const options = control('historyChapterMinWords')?.options ?? {};
+    expect(Object.keys(options)).toEqual(['0', '100', '250', '500', '1000', '2000', '3000']);
+    expect([options['0'], options['100']]).toEqual(['Any length', '100 words']);
+    expect(DEFAULT_PLUGIN_SETTINGS.historyChapterMinWords).toBe(CHAPTER_MIN_DEFAULT);
   });
 
   it('names a cut-off in seconds, minutes or both', () => {

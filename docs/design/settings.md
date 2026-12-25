@@ -116,8 +116,8 @@ Recall list
 Reading streaks and goals
    enable reading streaks and goals
    ── Streaks ──             daily streak rest days · weekly streak minimum active days · mark rest days
-   ── Reading goals ──       daily · weekly · monthly · finished chapters · finished books
-                             notices for goals and milestones
+   ── Reading goals ──       daily · weekly · monthly · finished chapters
+                             minimum chapter length · finished books · notices for goals and milestones
    ── Tracking options ──    count listening time · first day of the week · reading time in the daily note
                              pause when idle   (this device)
 

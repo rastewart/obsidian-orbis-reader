@@ -5,7 +5,7 @@
 // says what time it is. `reader/ReadingHistory.ts` feeds it. See docs/design/reading-streaks-and-goals.md, What counts
 // as reading.
 
-import type { PageChars } from './reader/text-end';
+import { type PageChars, withStretch } from './reader/text-end';
 
 /** The most characters a second a voice speaks at normal speed. Most speak about 15, so half a sentence heard counts. */
 const MAX_CHARS_PER_SEC = 30;
@@ -88,18 +88,11 @@ export class ListenedText {
     const ms = this.playedMs + (this.since === null ? 0 : Math.max(0, now - this.since));
     const needMs = ((chars.to - chars.from) / (MAX_CHARS_PER_SEC * Math.max(0.1, rate))) * 1000 - SLACK_MS;
     if (ms <= 0 || ms < needMs) return null;
-    this.add(chars);
+    this.heard = withStretch(this.heard, chars);
     return { chars, next };
   }
 
   private heardIn(from: number, to: number): number {
     return this.heard.reduce((n, h) => n + Math.max(0, Math.min(to, h.to) - Math.max(from, h.from)), 0);
-  }
-
-  private add({ from, to }: PageChars): void {
-    const apart = this.heard.filter((h) => h.to < from || h.from > to);
-    const joined = this.heard.filter((h) => h.to >= from && h.from <= to);
-    const all = { from: Math.min(from, ...joined.map((h) => h.from)), to: Math.max(to, ...joined.map((h) => h.to)) };
-    this.heard = [...apart, all].sort((a, b) => a.from - b.from);
   }
 }
