@@ -531,6 +531,8 @@ const en = {
   'history.daily_streak': 'Daily streak',
   'history.weekly_streak': 'Weekly streak',
   'history.week_so_far': '{{n}} of {{need}} days this week',
+  // The same, once more days were read than the weekly streak needs.
+  'history.week_past': '{{n}} days this week',
   'history.hit_rate': 'Met',
   'history.hit_rate_value': '{{met}} of the last {{periods}}',
   'history.one_week': '1 week',

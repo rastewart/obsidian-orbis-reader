@@ -38,13 +38,13 @@ describe('personal bests', () => {
     expect(bests.books).toEqual({ start: '2026-01-01', amount: 2 });
   });
 
-  it('finds the longest weekly streak, counting a marked rest day, and none with the weekly streak off', () => {
+  it('finds the longest weekly streak, which a marked rest day does not add to, and none with the weekly streak off', () => {
     // March 2 to 6, a Monday to a Friday, is one week of 5 days read.
     expect(personalBests(madeUpDays(), MONDAY, '2026-12-17').longestWeeks).toBe(1);
     const four = madeUpDays();
     four.delete('2026-03-06');
     expect(personalBests(four, MONDAY, '2026-12-17').longestWeeks).toBe(0);
-    expect(personalBests(four, MONDAY, '2026-12-17', [], new Set(['2026-03-06'])).longestWeeks).toBe(1);
+    expect(personalBests(four, MONDAY, '2026-12-17', [], new Set(['2026-03-06'])).longestWeeks).toBe(0);
     const off = withEntry([], '2025-01-01', (e) => (e.weekStreakDays = 0));
     expect(personalBests(madeUpDays(), MONDAY, '2026-12-17', off).longestWeeks).toBeNull();
   });

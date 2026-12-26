@@ -15,7 +15,15 @@ import {
   periodTotal,
   weeklyStreak,
 } from '../history-periods';
-import { type DaySum, type GoalEntry, type GoalPath, settleGoals, withEntry, withGoal } from '../reading-history';
+import {
+  type DaySum,
+  type GoalEntry,
+  type GoalPath,
+  settleGoals,
+  shiftDate,
+  withEntry,
+  withGoal,
+} from '../reading-history';
 
 /** Days of reading, by date, in seconds; listening as a second number. */
 const days = (entries: Record<string, number | [number, number]>) =>
@@ -208,17 +216,20 @@ describe('reading history daily and weekly streaks', () => {
     expect(longestDailyRun(d, [], NONE, '2026-01-01', '2026-12-31')).toBe(2);
   });
 
-  it('counts the weeks with enough days read, with a marked rest day as one', () => {
+  it('counts the weeks with enough days read, and passes over one that marked rest days make up for', () => {
     // Weeks from Monday: 30 November, 7 December and 14 December, today a Wednesday.
     const read: Record<string, number> = {};
     for (const d of ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']) read[d] = 600;
     for (const d of ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-14', '2026-12-15']) read[d] = 600;
     const sick = new Set(['2026-12-11']);
     expect(weeklyStreak(days(read), [], sick, '2026-12-16', MONDAY)).toEqual({
-      current: 2,
-      longest: 2,
+      current: 1,
+      longest: 1,
       thisWeek: { days: 2, need: 5 },
     });
+    // A marked day that was read is a day read, and makes up for no other.
+    const readToo = new Set(['2026-12-10']);
+    expect(weeklyStreak(days(read), [], readToo, '2026-12-16', MONDAY)?.current).toBe(0);
     // A rest weekday doesn't count toward the days.
     const friday = withEntry([], '2026-11-01', (e) => (e.restDays = ['friday']));
     expect(weeklyStreak(days(read), friday, NONE, '2026-12-16', MONDAY)).toEqual({
@@ -226,6 +237,22 @@ describe('reading history daily and weekly streaks', () => {
       longest: 1,
       thisWeek: { days: 2, need: 5 },
     });
+  });
+
+  it('never adds a week for its rest days, this week or one with no reading, and goes on after it', () => {
+    const week = (from: string, n: number) => Array.from({ length: n }, (_, i) => shiftDate(from, i));
+    // Four days read this week after two marked, today a Saturday.
+    const four = Object.fromEntries(week('2026-12-16', 4).map((d) => [d, 600]));
+    expect(weeklyStreak(days(four), [], new Set(['2026-12-14', '2026-12-15']), '2026-12-19', MONDAY)).toEqual({
+      current: 0,
+      longest: 0,
+      thisWeek: { days: 4, need: 5 },
+    });
+    // Read, then a week away, then read again.
+    const read = Object.fromEntries([...week('2026-11-30', 5), ...week('2026-12-14', 5)].map((d) => [d, 600]));
+    const away = new Set(week('2026-12-07', 7));
+    expect(weeklyStreak(days(read), [], away, '2026-12-19', MONDAY)).toMatchObject({ current: 2, longest: 2 });
+    expect(weeklyStreak(days(read), [], NONE, '2026-12-19', MONDAY)).toMatchObject({ current: 1, longest: 1 });
   });
 
   it('has no weekly streak while none is set', () => {

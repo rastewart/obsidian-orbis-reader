@@ -177,7 +177,12 @@ function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySu
   const longest = (period: 'day' | 'week', n: number) => t('history.longest_note', { n: periodCount(period, n) });
   row(el, t('history.daily_streak'), periodCount('day', daily.current), longest('day', daily.longest));
   if (weekly) {
-    const soFar = t('history.week_so_far', { n: String(weekly.thisWeek.days), need: String(weekly.thisWeek.need) });
+    const { days: n, need } = weekly.thisWeek;
+    // Past the number, the days alone: "6 of 5 days" reads as a mistake.
+    const soFar =
+      n > need
+        ? t('history.week_past', { n: String(n) })
+        : t('history.week_so_far', { n: String(n), need: String(need) });
     const note = `${soFar} · ${longest('week', weekly.longest)}`;
     row(el, t('history.weekly_streak'), periodCount('week', weekly.current), note);
   }

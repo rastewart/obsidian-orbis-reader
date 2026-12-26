@@ -668,14 +668,17 @@ the reader set another (`syncFolderOf` in `src/sync/paths.ts`).
 
 **The weekly streak** is the weeks in a row with at least `weekStreakDays` days read, apart from any goal.
 
-- **A marked rest day counts as a day read** toward the number, so a week with a sick day needs one day fewer. A
-  marked day that was read counts once.
+- **A week short of the number that its marked rest days make up for is passed over.** It neither adds nor breaks, so
+  a sick day or a week away keeps the streak and never raises it, as with the daily streak. A marked day that was read
+  is a day read. Until 2026-12-25 a marked day counted as one read, so 5 marked days added a week with no reading, and
+  4 days read with 2 marked showed as *6 of 5 days*.
 - **Rest weekdays don't count toward it.** A reader who never reads at weekends and keeps 5 days a week means the 5
   weekdays.
 - **A week is judged by the entry in force on its last day**, as a goal is. With `weekStreakDays` at 0 there is no
   weekly streak.
 - **The week still going doesn't break it** until the week ends. The view shows its days so far, e.g.
-  `6 weeks · 3 of 5 days this week`.
+  `6 weeks · 3 of 5 days this week`. These are days read only. Past the number it shows them alone, e.g. *6 days this
+  week*.
 
 **Each goal has its own streak**, the periods in a row that met it, such as the days in a row for a daily goal or the
 weeks in a row for a weekly one.

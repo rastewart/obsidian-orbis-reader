@@ -73,6 +73,8 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Run **Open reading history**. **Streaks** shows **Daily streak** of at least **1 day**, with *longest* after it. **Weekly streak** shows *of 5 days this week*, with the days read so far. Below them is **Mark rest days**.
 
+- [ ] `once` Note the days in **Weekly streak**'s *of 5 days this week*. Mark a day this week that you did not read as a rest day. The number does not change. Unmark the day.
+
 - [ ] `once` Set **Weekly streak minimum active days** to **1 day a week**. **Weekly streak** shows **1 week**. Set it to **No weekly streak**. The view has no **Weekly streak**. Set it back to **5 days a week**.
 
 - [ ] `once` Select **Choose** on **Daily streak rest days**. The dialog lists the days from the week's first day. Check **Saturday** and **Sunday** and select **Save**. The row reads **Saturday and Sunday**.

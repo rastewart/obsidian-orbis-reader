@@ -415,7 +415,7 @@ Every setting but **Pause when idle** is shared with your other devices. A chang
 |---|---|
 | **Enable reading streaks and goals** | Track your reading and set goals. Turning it off keeps your history |
 | **Daily streak rest days** | Under **Streaks**. Shows the days that you chose. **Choose** opens a dialog with a checkbox for each day of the week. A rest day that you don't read is passed over, so it doesn't break the daily streak or a daily goal's streak. None by default. See [Rest days](reading-streaks-and-goals.md#rest-days) |
-| **Weekly streak minimum active days** | Under **Streaks**. The days you need to read in a week to keep the weekly streak, from **1 day a week** to **7 days a week**, or **No weekly streak**. A marked rest day counts as a day read. 5 by default. See [The weekly streak](reading-streaks-and-goals.md#the-weekly-streak) |
+| **Weekly streak minimum active days** | Under **Streaks**. The days you need to read in a week to keep the weekly streak, from **1 day a week** to **7 days a week**, or **No weekly streak**. Marked rest days can keep the streak but never add to it. 5 by default. See [The weekly streak](reading-streaks-and-goals.md#the-weekly-streak) |
 | **Mark rest days** | Under **Streaks**. **Choose** opens the **Mark rest days** dialog, to mark or unmark days in the past or up to a year ahead. See [Mark rest days](reading-streaks-and-goals.md#mark-rest-days) |
 | **Daily** | Under **Reading goals**. A goal for reading time each day, from 5 to 120 minutes, or **No goal**, the default. See [Reading goals](reading-streaks-and-goals.md#reading-goals) |
 | **Weekly** | Under **Reading goals**. A goal for reading time each week, from 30 minutes to 14 hours. **No goal** by default |

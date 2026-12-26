@@ -310,15 +310,16 @@ export function longestDailyRun(
   return longest;
 }
 
-/** The weekly streak, with the week still going: its days so far and the days it needs. */
+/** The weekly streak, with the week still going: its days read so far and the days it needs. */
 interface WeeklyStreak extends Streak {
   thisWeek: { days: number; need: number };
 }
 
 /**
  * The weekly streak: the weeks in a row with at least `weekStreakDays` days read, by the entry in force on the week's
- * last day, or today for this week. **A marked rest day counts as a day read**, once. Rest weekdays don't count. A week
- * with no number set breaks it. Null while today's entry sets none. Give it the days from `goalDays`.
+ * last day, or today for this week. **A week short of it that its marked rest days make up for is passed over**, so
+ * rest days keep the streak and never add to it. Rest weekdays change nothing here. A week with no number set breaks
+ * it. Null while today's entry sets none. Give it the days from `goalDays`.
  */
 export function weeklyStreak(
   days: ReadonlyMap<string, DaySum>,
@@ -331,17 +332,18 @@ export function weeklyStreak(
     const end = periodEnd(week, 'week', firstDay);
     return entryOn(goals, end < today ? end : today).weekStreakDays;
   };
-  const daysIn = (week: string): number => {
-    let n = 0;
+  const daysIn = (week: string): { read: number; rest: number } => {
+    const n = { read: 0, rest: 0 };
     for (let i = 0, d = week; i < 7 && d <= today; i++, d = shiftDate(d, 1)) {
-      if (isDayRead(days.get(d)) || marked.has(d)) n++;
+      if (isDayRead(days.get(d))) n.read++;
+      else if (marked.has(d)) n.rest++;
     }
     return n;
   };
   const now = periodStart(today, 'week', firstDay);
   const need = needOn(now);
   if (need <= 0) return null;
-  const thisWeek = { days: daysIn(now), need };
+  const thisWeek = { days: daysIn(now).read, need };
   const first = firstDayRead(days, today);
   if (!first) return { current: 0, longest: 0, thisWeek };
   const streak = streakOver(
@@ -349,7 +351,9 @@ export function weeklyStreak(
     now,
     (week) => {
       const n = needOn(week);
-      return n > 0 && daysIn(week) >= n ? 'add' : 'break';
+      const { read, rest } = daysIn(week);
+      if (n <= 0 || read + rest < n) return 'break';
+      return read >= n ? 'add' : 'skip';
     },
     (week) => nextPeriod(week, 'week', firstDay),
     (week) => previousPeriod(week, 'week', firstDay)

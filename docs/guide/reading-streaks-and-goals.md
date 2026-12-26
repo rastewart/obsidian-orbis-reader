@@ -149,9 +149,9 @@ The daily streak is the days in a row that are days read. See [Days](#days).
 
 The weekly streak is the weeks in a row in which you read on enough days. **Weekly streak minimum active days**, under **Streaks** in **Settings → Orbis Reader → Reading streaks and goals**, sets how many. You can select 1 to 7 days a week. The default is 5. To turn the weekly streak off, select **No weekly streak**.
 
-- **A marked rest day counts as a day read** toward the number. So a week with a sick day needs one day fewer. A marked day that you read counts once.
+- **Marked rest days keep the streak but never add to it.** With a minimum of 5 days, a week with 4 days read and 1 marked rest day is passed over. It neither adds to the streak nor breaks it. A marked day that you read counts as a day read.
 - **Daily streak rest days do not count toward it.** If you never read at weekends and select 5 days a week, the 5 days are the weekdays.
-- **This week does not break it until the week ends.** The view shows the days so far, such as **3 of 5 days this week**.
+- **This week does not break it until the week ends.** The view shows the days that you have read so far, such as **3 of 5 days this week**.
 
 Weeks start on the **First day of the week**. See [The first day of the week](#the-first-day-of-the-week).
 
@@ -165,7 +165,7 @@ A rest day keeps your streaks going on a day that you don't read. There are two 
 | Rest day | Daily streak and a daily goal's streak | Weekly streak |
 |---|---|---|
 | **Daily streak rest days** | Passed over on a day that you don't read | Not counted |
-| **Marked rest days** | Passed over on a day that you don't read | Counted as a day read |
+| **Marked rest days** | Passed over on a day that you don't read | The week is passed over if its days read and marked rest days together reach the minimum |
 
 Rest days never change a weekly, monthly or yearly goal. A 5-hour weekly goal still needs 5 hours in a week with rest days.
 
