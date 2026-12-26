@@ -76,7 +76,7 @@ The passage shows the mark, and the marks bar closes.
 
 If the text overlaps a passage selection or a note, the bar has no marks. See [What the bar shows](#what-the-bar-shows).
 
-In **Paged mode**, a selection stays on one page. To select more, switch to **Scrolled mode** and scroll as you select. A selection cannot continue into the next chapter.
+In **Paged mode**, a selection stays on one page. To select more, switch to **Scrolled mode** and scroll as you select. A selection cannot continue into the next section of the book.
 
 To use a mark that is not on the bar, select **All marks** (the **…** button). Then select the mark in the list.
 
