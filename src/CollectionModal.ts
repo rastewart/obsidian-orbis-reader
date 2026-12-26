@@ -5,7 +5,7 @@
 
 import { App, DropdownComponent, Notice, Setting, setIcon } from 'obsidian';
 import { type GoalDraft, goalDraft, goalToSave, renderGoalTab } from './collection-goal';
-import { actionButton, actionRow } from './controls';
+import { actionButton, actionRow, asDateField } from './controls';
 import { t } from './i18n';
 import { TranslationKey } from './i18n/en';
 import {
@@ -398,7 +398,7 @@ class RuleModal extends OrbisModal {
     }
     if (kind === 'date') {
       valueRow.addText((txt) => {
-        txt.inputEl.type = 'date';
+        asDateField(txt);
         txt.setValue(this.value).onChange((v) => {
           this.value = v.trim();
           this.recount();

@@ -46,6 +46,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - On an iPhone, a book's text now shows at the **Font size** you set. Before, it could show about half as large again until you reloaded Obsidian. If the text looks small now, raise **Font size**.
 - **Save as Markdown** no longer puts several chapters of a MOBI or AZW3 book in one note. Before, this could happen if you closed the book just after you opened it for the first time. In any format, opening another book in the same tab too soon could also give it the first book's chapters and locations. Orbis Reader now measures each book again the next time you open it, which corrects any book this affected. Until you open a book again, its **Finish by** goal shows *Gathering data…*, and its reading data shows no chapter total, locations or page numbers.
 - The Library now updates when a title note's tags change, or when a title note changes while the Library is behind another tab. Before, a dashboard could stay out of date until you switched to another one and back.
+- On Android, the calendar icon in a date field no longer covers the first digit of the date.
 - After you edit an entry in the recall list's **Select entries**, keyboard focus returns to that entry. Before, it sometimes did not.
 
 ---

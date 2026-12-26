@@ -4,7 +4,7 @@
 // rest days.
 
 import { type App, Notice, Setting } from 'obsidian';
-import { actionButton, actionRow } from './controls';
+import { actionButton, actionRow, asDateField } from './controls';
 import { dayName } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { t } from './i18n';
@@ -49,7 +49,7 @@ class RestDaysModal extends OrbisModal {
     const latest = shiftDate(today, LIST_AHEAD_DAYS);
     const dateField = (name: string, value: string, set: (v: string) => void) =>
       new Setting(contentEl).setName(name).addText((text) => {
-        text.inputEl.type = 'date';
+        asDateField(text);
         text.inputEl.max = latest;
         text.setValue(value);
         text.onChange((v) => {

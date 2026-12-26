@@ -7,6 +7,7 @@
 // Everything here is presentation. Behavior — focus, scroll, the tab trap, the keyboard's return — lives in
 // `ui-utils.ts`.
 
+import type { TextComponent } from 'obsidian';
 import { t } from './i18n';
 
 /**
@@ -276,6 +277,12 @@ export function fieldInput(
   input.setAttribute('aria-label', spec.label);
   input.addEventListener('input', () => spec.onInput(input.value.trim()));
   return input;
+}
+
+/** Make a text field a date field. The class is what keeps its calendar icon clear of the date on Android. */
+export function asDateField(text: TextComponent): void {
+  text.inputEl.type = 'date';
+  text.inputEl.addClass('orbis-date-field');
 }
 
 /** What a {@link pickListHeader} needs to drive a list's bulk selection. */

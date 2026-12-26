@@ -8,6 +8,7 @@ import type { ChapterChoice } from './closed-chapters';
 import {
   actionButton,
   actionRow,
+  asDateField,
   choiceGroup,
   type PickListHeader,
   pickList,
@@ -57,7 +58,7 @@ export class MarkFinishedModal extends OrbisModal {
       .setName(t('mark_finished.date'))
       .setDesc(t('mark_finished.date_desc'))
       .addText((text) => {
-        text.inputEl.type = 'date';
+        asDateField(text);
         text.inputEl.max = this.today;
         text.setValue(this.date);
         text.onChange((v) => {

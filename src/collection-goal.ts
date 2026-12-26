@@ -3,7 +3,7 @@
 // is about filters and arrangement. See docs/design/reading-streaks-and-goals.md, Reading lists.
 
 import { Setting } from 'obsidian';
-import { actionButton, actionRow } from './controls';
+import { actionButton, actionRow, asDateField } from './controls';
 import { t } from './i18n';
 import { localDate } from './reading-history';
 import { type ReadingGoal, validGoal } from './reading-lists';
@@ -34,7 +34,7 @@ export function renderGoalTab(body: HTMLElement, draft: GoalDraft, redraw: () =>
       .setName(name)
       .setDesc(desc)
       .addText((text) => {
-        text.inputEl.type = 'date';
+        asDateField(text);
         text.inputEl.dataset.orbisGoal = key;
         text.setValue(draft[key]).onChange((v) => (draft[key] = v));
       });

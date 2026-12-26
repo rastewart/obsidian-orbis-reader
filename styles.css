@@ -5037,6 +5037,12 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   /* `border-box`, without which `width: 100%` plus the input's own padding and border overflows its container. */
   box-sizing: border-box;
 }
+/* A date field (`asDateField`). Obsidian draws the calendar icon over the field's leading edge, and makes room for it
+   everywhere but on phones and tablets. Android shows the icon too, so there it covers the first digit. In `em`, as the
+   icon grows with the text. */
+.is-android .orbis-date-field {
+  padding-inline-start: calc(var(--size-4-4, 16px) + 1em);
+}
 /* Records the cleanup dialog keeps — named so they can be dealt with by hand, since nothing here deletes a
    file the reader has written in. Bounded, because a long-abandoned book can have a lot of them. */
 .orbis-records-kept {

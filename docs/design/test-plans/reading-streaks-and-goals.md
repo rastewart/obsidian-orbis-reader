@@ -164,6 +164,8 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `ipad` Open **Mark as finished**, **Mark rest days** and **Set a finish-by date…** in turn. No calendar shows until you select a date field. Do the same on an iPhone.
 
+- [ ] `android` Open **Mark as finished**, **Mark rest days** and **Set a finish-by date…** in turn. In each date field, the calendar icon is clear of the date.
+
 - [ ] `mobile` On a phone, the **Mark as finished** dialog fits the screen, the list of chapters scrolls and the date field opens the system's date picker. **Chapters read** shows each name with its date.
 
 - [ ] `once` Open `parts-and-chapters.epub`. From the Navigator, go to **PREFACE** and read it at your normal pace until you turn past its end. In the book's reading data, **Chapters read** lists **PREFACE**. Note the total. Read the next page, **PART I**, and turn it. **PART I** is not listed.

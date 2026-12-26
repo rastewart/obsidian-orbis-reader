@@ -6,7 +6,7 @@
 // open it without importing the reading history view into the reader.
 
 import { type App, Setting, TFile } from 'obsidian';
-import { actionButton, actionRow } from './controls';
+import { actionButton, actionRow, asDateField } from './controls';
 import { type FinishAt, finishGoalPatch, type HistoryOrbis } from './finish-by';
 import { flatToc } from './finish-by-book';
 import type { HistoryHub } from './history-hub';
@@ -49,7 +49,7 @@ class FinishByModal extends OrbisModal {
       .setName(t('finish_by.date'))
       .setDesc(t('finish_by.date_desc'))
       .addText((text) => {
-        text.inputEl.type = 'date';
+        asDateField(text);
         text.setValue(this.date);
         text.onChange((v) => {
           this.date = v;

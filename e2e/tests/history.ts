@@ -1625,6 +1625,21 @@ function restDialog(): HTMLElement | null {
   );
 }
 
+/**
+ * The room each date field in the Mark rest days dialog has before its date on Android, in widths of its text. The
+ * calendar icon there is one wide, with a few pixels before it.
+ */
+function dateFieldRoom(): number[] {
+  const had = document.body.classList.contains('is-android');
+  document.body.classList.add('is-android');
+  const room = [...document.querySelectorAll<HTMLElement>('.modal input[type=date]')].map((field) => {
+    const style = getComputedStyle(field);
+    return Number.parseFloat(style.paddingInlineStart) / Number.parseFloat(style.fontSize);
+  });
+  if (!had) document.body.classList.remove('is-android');
+  return room;
+}
+
 /** Types the first and last dates into the Mark rest days dialog. Answers whether Mark can be selected then. */
 function fillRestRange(first: string, last: string): boolean {
   const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
@@ -2036,6 +2051,8 @@ export const historyTests: E2eTest[] = [
         await sleep(300);
         expect((await page.run(restDialog)) !== null, 'the Mark rest days dialog did not open');
         expect((await page.run(restDialogList)).length === 1, 'the dialog does not list today');
+        const room = await page.run(dateFieldRoom);
+        expect(room.length === 2 && room.every((n) => n > 1.5), `on Android the icon covers the date: ${room}`);
         expect(
           !(await page.run(fillRestRange, await page.run(dayFromToday, -400), today)),
           'Mark could be selected for more than a year of days'
