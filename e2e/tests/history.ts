@@ -2959,9 +2959,9 @@ export const historyTests: E2eTest[] = [
           sessions.some((x) => x.listenSec > 0),
           `no listening time: ${got}`
         );
-        const view = await page.run(historyViewText, 'not counted toward goals', 5000);
+        const view = await page.run(historyViewText, "doesn't count toward reading time goals", 5000);
         expect(
-          /TodayReading[^A-Z]*Listening[^A-Z]*not counted toward goalsStreaks/.test(view),
+          /TodayReading[^A-Z]*Listening[^A-Z]*doesn't count toward reading time goalsStreaks/.test(view),
           `Today doesn't say that the listening isn't counted: ${view}`
         );
       } finally {

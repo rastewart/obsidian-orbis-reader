@@ -32,6 +32,6 @@ describe('the rows under Today', () => {
 
   it('adds the total when the listening counts, and says so when it does not', () => {
     expect(shown(1200, 600, true)).toEqual(['Reading 20 min', 'Listening 10 min', 'Total time 30 min']);
-    expect(shown(0, 600, false)).toEqual(['Reading 0 min', 'Listening 10 min not counted toward goals']);
+    expect(shown(0, 600, false)).toEqual(['Reading 0 min', "Listening 10 min doesn't count toward reading time goals"]);
   });
 });

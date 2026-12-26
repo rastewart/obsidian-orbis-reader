@@ -1061,9 +1061,9 @@ Reading is not a chore, and a goal missed is not a failure.
    - Before any reading is counted, it shows a line saying so, then only the reading goals, at 0, the finish-by dates
      and the reading lists, so what the reader just set shows at once. Changed 2026-12-20: the goals waited for the
      first session.
-   - Today's reading, and its listening if there is any. With both, their total if listening counts, or *not counted
-     toward goals* after the listening if it doesn't. Until 2026-12-25 **Read today** came first, the time that goals
-     count, which with **Count listening time** off is the reading again.
+   - Today's reading, and its listening if there is any. With both, their total if listening counts, or *doesn't count
+     toward reading time goals* after the listening if it doesn't. Until 2026-12-25 **Read today** came first, the time
+     that goals count, which with **Count listening time** off is the reading again.
    - The daily and weekly streaks with their longest, e.g. `Streak 14 days · 6 weeks · 3 of 5 days this week`, and a
      **Mark rest days** button.
    - **Reading goals**, each goal set with its period's total against it, ✓ once met, its streak, its longest streak

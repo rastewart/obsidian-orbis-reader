@@ -428,7 +428,7 @@ const en = {
   'history_page.enabled_desc': 'Track your reading and set goals. Turning it off keeps your history.',
   'history_page.tracking_heading': 'Tracking options',
   'history_page.count_listening': 'Count listening time',
-  'history_page.count_listening_desc': 'Listening counts toward streaks and time-based goals.',
+  'history_page.count_listening_desc': 'Listening counts toward streaks and reading time goals.',
   'history_page.week_start': 'First day of the week',
   'history_page.week_start_desc': 'Weekly streaks and goals start on this day.',
   'history_page.week_start_locale': 'Language default ({{day}})',
@@ -553,7 +553,7 @@ const en = {
   'history.reading': 'Reading',
   'history.listening': 'Listening',
   // After today's listening, while Count listening time is off.
-  'history.not_counted': 'not counted toward goals',
+  'history.not_counted': "doesn't count toward reading time goals",
   'history.one_day': '1 day',
   'history.n_days': '{{n}} days',
   'history.last_30_days': 'Last 30 days',
@@ -682,7 +682,8 @@ const en = {
   // The chapters a session finished, by name.
   'history_section.chapter_named': 'Chapter read: {{chapters}}',
   'history_section.chapters_named': 'Chapters read: {{chapters}}',
-  // The × beside each date the book was finished, each chapter marked and each session. Named for screen readers, since it shows only an ×.
+  // The × beside each date the book was finished, each chapter marked and each session. Named for screen readers,
+  // since it shows only an ×.
   'history_section.remove_date': 'Remove {{date}}',
   'history_section.remove_finished_title': 'Remove this date?',
   'history_section.remove_finished_message': 'The book no longer counts as finished on this date, on any device.',

@@ -59,7 +59,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `mobile` Open the book and read one page. Put the device down, screen on, for 5 minutes. Then run **Open reading history**. **Reading** under **Today** has gone up by about 2 minutes, the **Pause when idle** time, and no more.
 
-- [ ] `mobile` Open the book and start listening from the **Listen** button. Open the full-screen audio player and lock its controls for 3 minutes. Unlock them and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. *not counted toward goals* follows it, since **Count listening time** is off, and there is no **Total time** under **Today**.
+- [ ] `mobile` Open the book and start listening from the **Listen** button. Open the full-screen audio player and lock its controls for 3 minutes. Unlock them and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. *doesn't count toward reading time goals* follows it, since **Count listening time** is off, and there is no **Total time** under **Today**.
 
 - [ ] `mobile` Turn on **Count listening time**. In the reading history view, **Today** shows **Total time**, the reading and the listening together, and no note. Turn it off. The note is back and **Total time** is gone.
 
