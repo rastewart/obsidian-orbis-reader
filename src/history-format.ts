@@ -14,6 +14,21 @@ export function formatDuration(sec: number): string {
   return m ? t('history.n_h_n_min', { h: String(h), m: String(m) }) : t('history.n_h', { h: String(h) });
 }
 
+/**
+ * The rows under **Today**: the reading, then any listening. With both, either their total or, while **Count listening
+ * time** is off, a note that the listening doesn't count, which is why a goal can show less than the two together.
+ */
+export function todayRows(
+  { readSec, listenSec }: { readSec: number; listenSec: number },
+  listeningCounts: boolean
+): { label: string; value: string; note?: string }[] {
+  const reading = { label: t('history.reading'), value: formatDuration(readSec) };
+  if (listenSec <= 0) return [reading];
+  const listening = { label: t('history.listening'), value: formatDuration(listenSec) };
+  if (!listeningCounts) return [reading, { ...listening, note: t('history.not_counted') }];
+  return [reading, listening, { label: t('history.total_time'), value: formatDuration(readSec + listenSec) }];
+}
+
 /** A date as `Dec 14`, in Obsidian's language. */
 export function shortDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);

@@ -548,9 +548,10 @@ const en = {
   'history.today': 'Today',
   'history.daily_goal': 'Daily goal',
   'history.goal_met': '✓ met',
-  'history.read_today': 'Read today',
   'history.reading': 'Reading',
   'history.listening': 'Listening',
+  // After today's listening, while Count listening time is off.
+  'history.not_counted': 'not counted toward goals',
   'history.one_day': '1 day',
   'history.n_days': '{{n}} days',
   'history.last_30_days': 'Last 30 days',

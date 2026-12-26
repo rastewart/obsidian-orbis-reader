@@ -315,7 +315,7 @@ On a phone with Obsidian 1.16 or later, you can add a button to the bottom bar. 
 
 | Section | What it shows |
 |---|---|
-| **Today** | **Read today**, then your **Reading** and **Listening** today. **Read today** counts listening only while **Count listening time** is on |
+| **Today** | Your **Reading** today. If you listened, **Listening** follows. While **Count listening time** is on, **Total time** adds the two. While it is off, **Listening** says *not counted toward goals* |
 | **Streaks** | **Daily streak** and **Weekly streak**, each with the longest. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
 | **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it, such as **1 of 1 chapter ✓ met**. When you pass a goal, the total shows alone, with the goal after it, such as **2 chapters ✓ goal of 1 met**. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
 | **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. Select **Change** to change its date or end point, or to clear it. See [Finish a book by a date](#finish-a-book-by-a-date) |

@@ -59,9 +59,9 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `mobile` Open the book and read one page. Put the device down, screen on, for 5 minutes. Then run **Open reading history**. **Reading** under **Today** has gone up by about 2 minutes, the **Pause when idle** time, and no more.
 
-- [ ] `mobile` Open the book and start listening from the **Listen** button. Open the full-screen audio player and lock its controls for 3 minutes. Unlock them and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. **Read today** does not count it, since **Count listening time** is off.
+- [ ] `mobile` Open the book and start listening from the **Listen** button. Open the full-screen audio player and lock its controls for 3 minutes. Unlock them and stop listening. In the reading history view, **Today** shows **Listening** of 2 minutes or more. *not counted toward goals* follows it, since **Count listening time** is off, and there is no **Total time** under **Today**.
 
-- [ ] `mobile` Turn on **Count listening time**. In the reading history view, **Read today** goes up by the listening. Turn it off. **Read today** goes back down.
+- [ ] `mobile` Turn on **Count listening time**. In the reading history view, **Today** shows **Total time**, the reading and the listening together, and no note. Turn it off. The note is back and **Total time** is gone.
 
 ---
 ## Today without a goal
@@ -179,7 +179,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## The reading history view
 
-- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Read today**, then **Reading**. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
+- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Reading**, once, then **Listening** if you listened today. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
 
 - [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recently read** lists **Annotation Workhorse** in the link color, with no fill behind the row until you hover over it, and its time and today's date. Select it. The book opens in a new tab, and the view stays open.
 

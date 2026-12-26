@@ -9,7 +9,7 @@
 import { actionButton, actionRow } from './controls';
 import { type FinishState, finishDateLabel, onTrack } from './finish-by';
 import { finishedInYear } from './finished-books';
-import { formatDuration, goalProgress, shortDate } from './history-format';
+import { formatDuration, goalProgress, shortDate, todayRows } from './history-format';
 import type { HistoryHub } from './history-hub';
 import { listLine } from './history-lists';
 import { type HistoryPart, PARTS_BEFORE_READING, partsShown } from './history-parts';
@@ -26,7 +26,15 @@ import {
 import { periodCount, row, section } from './history-rows';
 import { renderBests, renderYear, type YearChoice } from './history-year';
 import { t } from './i18n';
-import { type BookSum, type DaySum, type GoalEntry, type GoalPath, localDate, shiftDate } from './reading-history';
+import {
+  type BookSum,
+  type DaySum,
+  entryOn,
+  type GoalEntry,
+  type GoalPath,
+  localDate,
+  shiftDate,
+} from './reading-history';
 import type { ReadingListSum } from './reading-lists';
 import { claimFocusSoon } from './ui-utils';
 
@@ -149,12 +157,12 @@ function renderHistoryPanel(el: HTMLElement, host: PanelHost, choice: YearChoice
 }
 
 function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
-  const { sec } = host.hub.today(now);
-  const day = host.hub.days(now).get(localDate(now)) ?? { readSec: 0, listenSec: 0 };
+  const date = localDate(now);
+  const day = host.hub.days(now).get(date) ?? { readSec: 0, listenSec: 0 };
   section(el, t('history.today'));
-  row(el, t('history.read_today'), formatDuration(sec));
-  row(el, t('history.reading'), formatDuration(day.readSec));
-  if (day.listenSec > 0) row(el, t('history.listening'), formatDuration(day.listenSec));
+  for (const { label, value, note } of todayRows(day, entryOn(host.goals, date).countListening)) {
+    row(el, label, value, note);
+  }
 }
 
 /**
