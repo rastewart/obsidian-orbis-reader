@@ -489,13 +489,15 @@ While Reading streaks and goals is on, a book's reading data shows two rows at t
 
 The section counts each chapter once, however often you read it. The total leaves out entries shorter than the **Minimum chapter length**, unless they have already counted or you marked them. If the book has not been indexed yet, only the number you have read shows.
 
-**Reading sessions** is below **Chapters read**. It shows your time in the book, with the number of sessions beside its name. It starts with **Open reading history**, which opens the reading history view of all your reading.
+**Reading sessions** is below **Chapters read**. It shows your time in the book, with the number of sessions beside its name.
 
 | Part | What it shows |
 |---|---|
 | **This book** | Your **Reading** and **Listening** in this book and the **Words read** |
 | **Devices** | Your total time in this book on each device, and your time in the last 30 days. Shown when more than one device has read the book |
 | **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions, each with its time, length, locations and the names of the chapters you finished. The device shows when more than one device has read the book. Each session has **Remove** |
+
+Below the days, **Open reading history** opens the reading history view of all your reading.
 
 The book is not open here, so the words left are an estimate, from where you last read on any device. The progress indicator in the open book is exact.
 

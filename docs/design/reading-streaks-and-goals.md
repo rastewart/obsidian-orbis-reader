@@ -1038,11 +1038,12 @@ Reading is not a chore, and a goal missed is not a failure.
      what was read, as the device table is. What's in the book, and what was written in it, is below the line. It was
      after the recall list until 2026-12-22. The heading shows whenever the switch is on. A book never opened has no
      device table, but it can have chapters marked as read.
-   - Reading sessions starts with **Open reading history**, the way from one book's sessions to all your reading. It
-     shows with no sessions too, since the view has every other book.
    - In the section, total time on the book, reading and listening apart, and words read.
    - A row per device, only when more than one device has read the book.
    - Every day the book was read, each a fold holding its sessions, each with **Remove**. See Removing a session.
+   - **Open reading history** is last, the way from one book's sessions to all your reading. It was first until
+     2026-12-25, where it came between the section's name and the book's own numbers. It shows with no sessions too,
+     since the view has every other book.
    - The section's name shows the number of sessions, as the other folds show their entries.
 3. **The reading history view**, which needs no Library. It opens in a tab, which can be moved to a sidebar, from
    the ribbon icon (`calendar-clock`, the view's own), the command **Open reading history** and the button in a

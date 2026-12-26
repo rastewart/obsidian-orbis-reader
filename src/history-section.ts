@@ -103,20 +103,18 @@ export async function renderHistorySection(into: HistoryPlaces, host: HistorySec
   // Every session, as the other folds count every entry.
   if (sessions.length) summary.createSpan({ text: String(sessions.length), cls: 'orbis-saved-badge' });
   const body = details.createDiv({ cls: 'orbis-history-panel' });
-  // Shown with no sessions too: the view still has every other book.
-  actionButton(actionRow(body, { placement: 'inline' }), {
+  if (sessions.length) {
+    renderTotals(body, sessions);
+    renderDevices(body, host, files, sessions);
+    const names = chapterNames(host.toc);
+    renderDays(body, host, sessions, { names, devices: files.length > 1 });
+  } else body.createEl('p', { cls: 'orbis-history-empty', text: t('history_section.nothing_yet') });
+  // Last, as it leaves this book for all of them. Shown with no sessions too: the view still has every other book.
+  actionButton(actionRow(body, { placement: 'content' }), {
     label: t('history_section.open_view'),
     key: 'history:open-view',
     onClick: () => host.openHistory(),
   });
-  if (!sessions.length) {
-    body.createEl('p', { cls: 'orbis-history-empty', text: t('history_section.nothing_yet') });
-    return;
-  }
-  renderTotals(body, sessions);
-  renderDevices(body, host, files, sessions);
-  const names = chapterNames(host.toc);
-  renderDays(body, host, sessions, { names, devices: files.length > 1 });
 }
 
 /** A row at the top of the reading data: its label, its value, with room for a note under it, and its buttons. */

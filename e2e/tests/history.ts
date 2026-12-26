@@ -2254,6 +2254,10 @@ export const historyTests: E2eTest[] = [
         expect(order.startsWith('heading table chapters-read history line contents'), `the parts are: ${order}`);
         const today = await page.run(todayKey);
         expect((await page.run(openFolds, ['history'])) === 1, 'no Reading sessions section');
+        const last = await page.run(
+          () => document.querySelector('.orbis-data-view .orbis-history-panel')?.lastElementChild?.textContent
+        );
+        expect(last === 'Open reading history', `Reading sessions ends with: ${last}`);
         // A closed day is one short row, not a square: the year calendar's day class once made it one.
         const closedDay = await page.run(firstDayHeight);
         expect(closedDay > 0 && closedDay < 100, `a closed day is ${closedDay}px tall`);
