@@ -2640,7 +2640,7 @@ body > .tooltip {
   font-size: var(--orbis-font-11);
 }
 
-/* A book's sessions in its reading data: when, how long and where on two lines, with Remove beside them. */
+/* A book's sessions in its reading data: when and how long, with × beside it, then the chapters and the details. */
 .orbis-history-sessions {
   display: flex;
   flex-direction: column;
@@ -2650,7 +2650,7 @@ body > .tooltip {
 .orbis-history-session {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   padding: 6px;
   border-bottom: 1px solid var(--background-modifier-border);
@@ -2663,8 +2663,10 @@ body > .tooltip {
   min-width: 0;
 }
 
+/* Level with the first line, and no taller than it. */
 .orbis-history-session-remove {
   flex-shrink: 0;
+  margin-block: -4px;
 }
 
 /* A day in a book's Reading sessions (src/history-section.ts): its date and total, opening to its sessions. The same

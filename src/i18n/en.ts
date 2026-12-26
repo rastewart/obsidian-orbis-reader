@@ -631,7 +631,7 @@ const en = {
   'history.list_empty': 'No books yet · by {{date}}',
   'history.list_met_notice': 'Reading list goal met. {{name}}: {{n}} books read.',
   // The fold in a book's reading data with its time and sessions. Not "Reading history", which is the view of all your
-  // reading that its first button opens.
+  // reading that its last button opens.
   'history_section.title': 'Reading sessions',
   'history_section.open_view': 'Open reading history',
   'history_section.nothing_yet': 'No reading counted for this book yet.',
@@ -667,8 +667,8 @@ const en = {
   'history_section.loc_range': 'loc. {{from}}–{{to}}',
   'history_section.one_chapter': '1 chapter read',
   'history_section.n_chapters': '{{n}} chapters read',
-  // A chapter marked as read by hand, whose name is no longer known.
-  'history_section.marked_read': 'Chapter marked as read',
+  // A chapter marked as read by hand, in place of a session's length. The chapter's name is on the line below.
+  'history_section.marked_read': 'Marked as read',
   'history_section.long_listen': 'Listening, no input for {{time}}',
   'history_section.finished': 'Finished',
   'history_section.not_yet': 'Not yet',
@@ -679,7 +679,7 @@ const en = {
   // The chapters a session finished, by name.
   'history_section.chapter_named': 'Chapter read: {{chapters}}',
   'history_section.chapters_named': 'Chapters read: {{chapters}}',
-  // The button beside each date the book was finished. Named for screen readers, since it shows only an ×.
+  // The × beside each date the book was finished, each chapter marked and each session. Named for screen readers, since it shows only an ×.
   'history_section.remove_date': 'Remove {{date}}',
   'history_section.remove_finished_title': 'Remove this date?',
   'history_section.remove_finished_message': 'The book no longer counts as finished on this date, on any device.',

@@ -950,7 +950,7 @@ June.
 
 - **The `.orbis` view lists every session by day**, changed 2026-12-20 from the 20 newest under the last 30 days'
   totals. Each day the book was read is a closed fold, newest first, with its total, the chapters finished, the
-  listening and the no-input flag if a session has it. Inside are its sessions, each with **Remove**, which asks
+  listening and the no-input flag if a session has it. Inside are its sessions, each with **×**, which asks
   first. A session from any device can be removed from any device.
 - **Why by day.** A day's sessions add up to the day's total, give or take rounding, a sum small enough to check.
   A whole book's list couldn't be checked against the book's total, and dropping short sessions to tidy it would
@@ -963,6 +963,10 @@ June.
 - **A session names the chapters it finished**, and a mark the chapter it's for. The device shows only when more than
   one has read the book. A device with no name is **This device** when it's the one in use (`shownDeviceName`), and its
   id otherwise.
+- **Each kind of detail has its own line**, since 2026-12-25: the time and length, the chapters, then the listening, the
+  locations and the device, in that order. Run together with dots, they wrapped wherever a phone's width ran out and
+  nothing lined up. A mark says **Marked as read** for its length. **×** took the place of a **Remove** button, which
+  took a third of the width on a phone, and it matches **Chapters read**.
 - **The fold and the day stay open after a Remove**, with focus on the next session, or on the next day when the
   day goes with it. The `.orbis` view redraws whole when its file changes, so it remembers the open folds by their
   `data-orbis-fold` names and the control to focus by its `data-orbis-focus` key (`OrbisDataView.redrawKeeping`).
@@ -1039,8 +1043,9 @@ Reading is not a chore, and a goal missed is not a failure.
      after the recall list until 2026-12-22. The heading shows whenever the switch is on. A book never opened has no
      device table, but it can have chapters marked as read.
    - In the section, total time on the book, reading and listening apart, and words read.
-   - A row per device, only when more than one device has read the book.
-   - Every day the book was read, each a fold holding its sessions, each with **Remove**. See Removing a session.
+   - A row per device, only when more than one device has read the book. Its last 30 days show only when they differ
+     from its total, or a book begun this month says the same time twice.
+   - Every day the book was read, each a fold holding its sessions, each with **×**. See Removing a session.
    - **Open reading history** is last, the way from one book's sessions to all your reading. It was first until
      2026-12-25, where it came between the section's name and the book's own numbers. It shows with no sessions too,
      since the view has every other book.

@@ -739,7 +739,7 @@ async function readingDataText(want: string, timeoutMs: number): Promise<string>
   }
 }
 
-/** The newest session's Remove in the reading data's Reading history fold. */
+/** The × beside the newest session in the reading data's Reading sessions fold. */
 const SESSION_REMOVE = '.orbis-data-view .orbis-history-session-remove';
 /** The first × on the reading data's Chapters read section. */
 const MARK_REMOVE = '.orbis-data-view .orbis-chapter-read button';
@@ -2263,6 +2263,11 @@ export const historyTests: E2eTest[] = [
         expect(closedDay > 0 && closedDay < 100, `a closed day is ${closedDay}px tall`);
         expect((await page.run(openFolds, [`history-day:${today}`])) === 1, 'no day for today');
 
+        const newest = await page.run(
+          () => document.querySelector('.orbis-data-view .orbis-history-session .orbis-history-book-title')?.textContent
+        );
+        expect(/\d · 5 min$|M · 5 min$/.test(newest ?? ''), `the newest session's first line is: ${newest}`);
+
         // The newest session, of 5 minutes, goes: the .orbis file names it and the rollup leaves it out.
         expect(await page.run(removeAfterAsking, SESSION_REMOVE), 'there was no session to remove, or no dialog asked');
         const key = `${seeded.id}@${seeded.starts[1]}`;
@@ -3126,7 +3131,7 @@ export const historyTests: E2eTest[] = [
         expect(kept.length === 2, `the history has ${JSON.stringify(found.files[0]?.days)}`);
         const row = await page.run(readingDataText, '2 of ', 5000);
         expect(/Chapters read2 of 2\d/.test(row), `the Chapters read section shows: ${row}`);
-        for (const name of two) expect(row.includes(`Marked as read: ${name}`), `no mark for ${name}: ${row}`);
+        for (const name of two) expect(row.includes(`Marked as read${name}`), `no mark for ${name}: ${row}`);
 
         // Within 7 days of that they can't be marked again, on either side of it.
         for (const days of [43, 37]) {
@@ -3148,7 +3153,9 @@ export const historyTests: E2eTest[] = [
         expect(await page.run(removeAfterAsking, MARK_REMOVE), 'there was no mark to remove, or no dialog asked');
         const after = await page.run(readingDataText, 'Chapters read1 of ', 8000);
         expect(/Chapters read1 of 2\d/.test(after), `the Chapters read section still shows: ${after}`);
-        expect(!after.includes(`Marked as read: ${two[0]}`), `the mark removed still shows: ${after}`);
+        expect(!after.includes(`Marked as read${two[0]}`), `the mark removed still shows: ${after}`);
+        // Two devices, and each one's 30 days are all its time, which isn't said twice.
+        expect(after.includes('Devices') && !after.includes('in the last 30 days'), `Devices shows: ${after}`);
 
         // The dialog says that one was read, not marked.
         const readToo = await page.run(markInDialog, 0, [], false);
@@ -3238,7 +3245,7 @@ export const historyTests: E2eTest[] = [
         expect(none.includes('Chapters readNone yet.'), `the mark is still in the reading data: ${none}`);
 
         expect(await page.run(runCommand, command), 'the command did not run again');
-        const one = await page.run(readingDataText, 'Marked as read: THE FIRST LANTERN', 8000);
+        const one = await page.run(readingDataText, 'Marked as readTHE FIRST LANTERN', 8000);
         expect(/Chapters read1 of 2\d/.test(one), `the command's mark is not in the reading data: ${one}`);
 
         // Selecting the chapter's row opens the book there: the command, run again, takes that chapter's mark off.

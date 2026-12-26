@@ -494,8 +494,8 @@ The section counts each chapter once, however often you read it. The total leave
 | Part | What it shows |
 |---|---|
 | **This book** | Your **Reading** and **Listening** in this book and the **Words read** |
-| **Devices** | Your total time in this book on each device, and your time in the last 30 days. Shown when more than one device has read the book |
-| **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions, each with its time, length, locations and the names of the chapters you finished. The device shows when more than one device has read the book. Each session has **Remove** |
+| **Devices** | Your total time in this book on each device. Your time in the last 30 days follows if it is different. Shown when more than one device has read the book |
+| **Sessions by day** | Every day that you read the book, newest first, with its time, the chapters that you finished and your listening. Select a day to see its sessions. Each shows its time and length, then the names of the chapters you finished, then its listening and locations. The device shows when more than one device has read the book. A chapter that you marked yourself shows **Marked as read** in place of a length. To remove a session or a mark, select **×** beside it |
 
 Below the days, **Open reading history** opens the reading history view of all your reading.
 
@@ -508,7 +508,7 @@ A session is marked when playback ran for 30 minutes or more after your last inp
 ### Remove a session
 
 1. In **Reading sessions**, under **Sessions by day**, select the session's day.
-2. Select **Remove** on the session.
+2. Select **×** beside the session.
 3. In the **Remove this session?** dialog, select **Remove**.
 
 The day stays open, so you can remove another session.

@@ -304,7 +304,9 @@ function renderDevices(el: HTMLElement, host: HistorySectionHost, files: History
     const name = shownDeviceName(file.deviceName, file.deviceId, host.deviceId);
     const named = file.deviceId === host.deviceId && file.deviceName;
     const label = named ? t('history_section.this_device', { name }) : name;
-    row(el, label, timeOf(all), t('history_section.in_30_days', { time: timeOf(recent) }));
+    // Said only when it isn't the total again, as it is for a book begun this month.
+    const same = timeOf(recent) === timeOf(all);
+    row(el, label, timeOf(all), same ? undefined : t('history_section.in_30_days', { time: timeOf(recent) }));
   }
 }
 
@@ -321,7 +323,7 @@ function longListen(session: HistorySession): number {
   return session.listenSec > 0 && session.lastInput > 0 && idle >= LONG_LISTEN_MS ? idle / 1000 : 0;
 }
 
-/** A session's Remove, by which focus finds the row after a redraw. */
+/** A session's ×, by which focus finds the row after a redraw. */
 const removeKey = ({ session, file }: Listed) => `history:remove:${sessionKey(file.deviceId, session.start)}`;
 
 /** A day's fold header, by which focus finds it after a redraw. */
@@ -393,20 +395,38 @@ interface SessionShow {
   devices: boolean;
 }
 
-/** The chapters a session finished, by name, or how many where any isn't in the contents. */
+/** The chapters a session finished, by name, or how many where any isn't in the contents. For a mark, its chapter. */
 function chaptersOf(session: HistorySession, names: SessionShow['names']): string {
   const found = session.chapters.map((href) => names.get(href) ?? '');
-  if (!found.every(Boolean)) return session.marked ? t('history_section.marked_read') : chapterCount(found.length);
+  const known = found.every(Boolean);
+  if (session.marked) return known ? found.join(', ') : t('history_section.chapter_gone');
+  if (!known) return chapterCount(found.length);
   const chapters = found.join(', ');
-  if (session.marked) return t('history.chapter_marked', { chapter: chapters });
   return t(found.length === 1 ? 'history_section.chapter_named' : 'history_section.chapters_named', { chapters });
 }
 
+/** The small details of a session, always in this order: the listening, the locations and the device, if it's shown. */
+function detailsOf({ session, file }: Listed, host: HistorySectionHost, devices: boolean): string[] {
+  const parts: string[] = [];
+  if (session.listenSec > 0) parts.push(t('history_section.listening_note', { time: timeOf(session.listenSec) }));
+  const first = session.locs[0];
+  const last = session.locs[session.locs.length - 1];
+  if (first !== undefined && last !== undefined) {
+    parts.push(
+      first === last
+        ? t('history_section.loc_one', { n: String(first) })
+        : t('history_section.loc_range', { from: String(first), to: String(last) })
+    );
+  }
+  if (devices) parts.push(shownDeviceName(file.deviceName, file.deviceId, host.deviceId));
+  return parts;
+}
+
 /**
- * One session: when it started, its length, the device when there's more than one, the locations and the chapters, the
- * no-input flag, and **Remove**, which asks first. A chapter marked for another day than it was marked on shows no
- * time, since that would read as the time it was read. `after` is where focus goes once it's gone: the next session,
- * or the day's neighbor.
+ * One session, a line for each kind of detail: when it started and its length, the chapters, then `detailsOf`, then the
+ * no-input flag. **×** beside the first line asks first. A mark says **Marked as read** for its length, and one made
+ * for another day than it was made on shows no time, since that would read as the time it was read. `after` is where
+ * focus goes once it's gone: the next session, or the day's neighbor.
  */
 function renderSession(
   list: HTMLElement,
@@ -417,30 +437,27 @@ function renderSession(
 ): void {
   const { session, file } = listed;
   const key = sessionKey(file.deviceId, session.start);
+  const marked = session.marked === true;
   const item = list.createDiv({ cls: 'orbis-history-session' });
   const main = item.createDiv({ cls: 'orbis-history-session-main' });
-  const time = new Date(session.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  if (localDate(session.start) === listed.date) main.createSpan({ cls: 'orbis-history-book-title', text: time });
-  const parts = [session.marked ? chaptersOf(session, show.names) : timeOf(session.readSec + session.listenSec)];
-  if (show.devices) parts.push(shownDeviceName(file.deviceName, file.deviceId, host.deviceId));
-  if (session.locs.length) {
-    const first = session.locs[0];
-    const last = session.locs[session.locs.length - 1];
-    parts.push(
-      first === last
-        ? t('history_section.loc_one', { n: String(first) })
-        : t('history_section.loc_range', { from: String(first), to: String(last) })
-    );
+  const line = (text: string) => main.createSpan({ cls: 'orbis-history-book-meta orbis-history-session-meta', text });
+  const head = [marked ? t('history_section.marked_read') : timeOf(session.readSec + session.listenSec)];
+  if (localDate(session.start) === listed.date) {
+    head.unshift(new Date(session.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }));
   }
-  if (session.chapters.length && !session.marked) parts.push(chaptersOf(session, show.names));
-  main.createSpan({ cls: 'orbis-history-book-meta orbis-history-session-meta', text: parts.join(' · ') });
+  const title = head.join(' · ');
+  main.createSpan({ cls: 'orbis-history-book-title', text: title });
+  const chapters = session.chapters.length ? chaptersOf(session, show.names) : '';
+  if (chapters) line(chapters);
+  const details = detailsOf(listed, host, show.devices);
+  if (details.length) line(details.join(' · '));
   const idle = longListen(session);
-  if (idle)
-    main.createSpan({ cls: 'orbis-history-book-meta', text: t('history_section.long_listen', { time: timeOf(idle) }) });
-  const btn = actionButton(item, {
-    label: t('action.remove'),
-    key: removeKey(listed),
-    onClick: () => confirmRemove(host, key, session.marked === true, after),
+  if (idle) line(t('history_section.long_listen', { time: timeOf(idle) }));
+  const remove = item.createEl('button', {
+    cls: 'clickable-icon orbis-history-session-remove',
+    attr: { type: 'button', 'aria-label': t('history_section.remove_date', { date: marked ? chapters : title }) },
   });
-  btn.addClass('orbis-history-session-remove');
+  setIcon(remove, 'x');
+  remove.dataset.orbisFocus = removeKey(listed);
+  remove.addEventListener('click', () => confirmRemove(host, key, marked, after));
 }
