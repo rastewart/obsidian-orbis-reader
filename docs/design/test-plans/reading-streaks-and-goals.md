@@ -44,7 +44,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` In **Settings → Orbis Reader → Devices**, **Use this vault on more than one device** is on, on every device.
 
-- [ ] `once` Set **Daily** to **30 minutes**. Run **Open reading history**. The view says nothing is counted yet. Below that, **Reading goals** shows **Daily goal** with **0 min of 30 min**. Close the view and set **Daily** to **No goal**.
+- [ ] `once` Set **Daily** to **30 minutes**. Run **Open reading history**. The view says nothing is counted yet. Below that, **Reading goals** shows **Daily reading goal** with **0 min of 30 min**. Close the view and set **Daily** to **No goal**.
 
 ---
 ## Counting
@@ -121,7 +121,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Set **Weekly** to **No goal** and **Monthly** to a goal above this month's total. The ⏱ mode reads `⏱ T of G this month`. Set **Weekly** to a goal again: the mode shows the week.
 
-- [ ] `once` In the reading history view, **Reading goals** lists **Weekly goal** with **✓ met**, then a **Weekly goal streak** row. No **Weekly goal met** row shows until two weeks with the goal have ended.
+- [ ] `once` In the reading history view, **Reading goals** lists **Weekly reading goal** with **✓ met**, then a **Weekly reading goal streak** row. No **Weekly reading goal met** row shows until two weeks with the goal have ended.
 
 - [ ] `once` Set **Weekly** to **No goal**.
 
@@ -181,7 +181,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## The reading history view
 
-- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Reading**, once, then **Listening** if you listened today. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Daily goal streak** of at least **1 day**. *longest* follows only when an earlier streak was longer.
+- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Reading**, once, then **Listening** if you listened today. **Streaks** follows. **Reading goals** shows **Daily reading goal** with **✓ met** after its minutes, then **Daily reading goal streak** of at least **1 day**. *longest* follows only when an earlier streak was longer.
 
 - [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recently read** lists **Annotation Workhorse** in the link color, with no fill behind the row until you hover over it, and its time and today's date. Select it. The book opens in a new tab, and the view stays open.
 

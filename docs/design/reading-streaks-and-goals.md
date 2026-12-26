@@ -701,8 +701,8 @@ weeks in a row for a weekly one.
 | Yearly | The last 5 years |
 
 - **Only periods with the goal in force count**, so a goal set a month ago shows *met 3 of 4 weeks*.
-- **The period still going isn't counted** until it ends. No hit rate shows until two
-  periods have counted, since *1 of the last 1 day* only repeats the streak.
+- **The period still going isn't counted** until it ends. No hit rate shows until two periods have counted, since
+  *1 of the last 1 day* only repeats the streak.
 - **For a daily goal, a rest day that misses is left out**, neither met nor missed. One that meets counts as met.
 
 **Streaks and hit rates are worked out from the days and the dated entries**, never stored, so they need no field of
@@ -991,7 +991,8 @@ June.
 
 Reading is not a chore, and a goal missed is not a failure.
 
-- **A broken streak is shown plainly**, e.g. `Daily goal streak 0 days longest 21 days`, with no red and no scolding words.
+- **A broken streak is shown plainly**, e.g. `Daily reading goal streak 0 days longest 21 days`, with no red and no
+  scolding words.
 - **Notices only mark something done**, a goal or a milestone.
 - **Every notice can be turned off**, and the ✓ in the readout says the same thing quietly.
 - **Nothing counts down**, flashes or asks the reader to come back.
@@ -1071,7 +1072,7 @@ Reading is not a chore, and a goal missed is not a failure.
      when that's longer, and its hit rate. Each row names its goal, e.g. **Daily chapters goal**, **Daily chapters goal
      streak** and **Daily chapters goal met**, as the notices do, since several goals can be set at once. The name also
      sets a goal's streak apart from the daily streak, which counts days read at all. Until 2026-12-26 the rows were
-     **Chapters today**, **Streak** and **Met**.
+     **Daily goal**, **Chapters today**, **Streak** and **Met**.
    - **Finish by**, each book with a finish-by date, the soonest first, with where it stands, plus on track or
      behind, e.g. `18 min a day to Jan 31 · On track`. Selecting one opens it, and **Change** beside it opens the
      finish-by dialog (`openFinishByFor`), with the end points from the contents the `.orbis` keeps. Its name for a
