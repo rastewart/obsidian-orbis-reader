@@ -134,7 +134,7 @@ export function isRestDay(goals: readonly GoalEntry[], marked: ReadonlySet<strin
 }
 
 /** A streak: periods in a row to the current one, and the most there have ever been. */
-interface Streak {
+export interface Streak {
   current: number;
   longest: number;
 }
@@ -231,11 +231,13 @@ export function goalStreak(
 
 /** How many periods back a goal's hit rate looks, by its period. */
 const HIT_RATE_WINDOW: Record<Period, number> = { day: 30, week: 12, month: 12, year: 5 };
+/** The fewest periods a hit rate is given for. "1 of the last 1 day" says no more than the streak. */
+const HIT_RATE_LEAST = 2;
 
 /**
  * A goal's hit rate: of the periods ended in its window with the goal in force, how many met it, e.g. 9 of the last
- * 12 weeks. The period still going isn't counted, and for a daily goal neither is a rest day that missed. Null with no
- * period to count. Give it the days from `goalDays`.
+ * 12 weeks. The period still going isn't counted, and for a daily goal neither is a rest day that missed. Null until two
+ * periods count. Give it the days from `goalDays`.
  */
 export function hitRate(
   days: ReadonlyMap<string, DaySum>,
@@ -254,7 +256,7 @@ export function hitRate(
     if (s === 'met') met++;
     if (s === 'met' || s === 'missed') of++;
   }
-  return of ? { met, of } : null;
+  return of >= HIT_RATE_LEAST ? { met, of } : null;
 }
 
 /** The first day read, or null with none. */

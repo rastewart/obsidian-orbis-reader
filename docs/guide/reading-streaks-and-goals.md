@@ -136,7 +136,7 @@ A **day read** is a day with at least 1 minute of reading. While **Count listeni
 
 ## Streaks
 
-Streaks show how steadily you read. They need no goal. The reading history view shows them under **Streaks**, each with the longest that you have had.
+Streaks show how steadily you read. They need no goal. The reading history view shows them under **Streaks**. The longest that you have had are under **Personal bests**.
 
 ### The daily streak
 
@@ -239,10 +239,10 @@ Changing it regroups your history into the new weeks. It does not change any fil
 
 ### Each goal's streak and hit rate
 
-In the reading history view, each goal shows its **Streak** and its hit rate, **Met**.
+In the reading history view, each goal is followed by its streak and its hit rate. Both are named for the goal, such as **Daily goal streak** and **Daily goal met**.
 
-- **The streak** is the periods in a row that you met the goal, such as the days in a row for a daily goal. The longest is shown beside it.
-- **The hit rate** is how often you met the goal recently, such as **9 of the last 12 weeks**. It shows once a period with the goal has ended.
+- **The streak** is the periods in a row that you met the goal, such as the days in a row for a daily goal. The longest shows beside it when it is longer. The daily streak under **Streaks** is different, since it counts the days that you read at all.
+- **The hit rate** is how often you met the goal recently, such as **9 of the last 12 weeks**. It shows once two periods have counted, such as two days for a daily goal.
 
 | Goal | The hit rate looks back over |
 |---|---|
@@ -316,8 +316,8 @@ On a phone with Obsidian 1.16 or later, you can add a button to the bottom bar. 
 | Section | What it shows |
 |---|---|
 | **Today** | Your **Reading** today. If you listened, **Listening** follows. While **Count listening time** is on, **Total time** adds the two. While it is off, **Listening** says *doesn't count toward reading time goals* |
-| **Streaks** | **Daily streak** and **Weekly streak**, each with the longest. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
-| **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it, such as **1 of 1 chapter ✓ met**. When you pass a goal, the total shows alone, with the goal after it, such as **2 chapters ✓ goal of 1 met**. Under each, its **Streak** and the longest, then its hit rate, **Met**. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
+| **Streaks** | **Daily streak** and **Weekly streak**. The weekly streak also shows this week's days so far, such as **3 of 5 days this week**. Below them, **Mark rest days** opens the dialog. See [Streaks](#streaks) |
+| **Reading goals** | Each goal that you set, with its period's total against it and **✓ met** once you meet it, such as **1 of 1 chapter ✓ met**. When you pass a goal, the total shows alone, with the goal after it, such as **2 chapters ✓ goal of 1 met**. Under each, its streak, such as **Daily goal streak**, with the longest when it is longer. Then its hit rate, such as **Daily goal met**, once two periods have counted. Shown while a goal is set. See [Each goal's streak and hit rate](#each-goals-streak-and-hit-rate) |
 | **Finish by** | Each book with a finish-by date, the soonest date first. Each shows where its goal stands, such as `18 min a day to Jan 31 · On track`. A book stays until you clear its date. Once you reach its end point, it stays until the date passes. Select a book to open it. Select **Change** to change its date or end point, or to clear it. See [Finish a book by a date](#finish-a-book-by-a-date) |
 | **Last 30 days** | A bar for each day, with reading and listening apart and a line at the daily goal if one is set. A rest day's bar stands on a faint column. Below it, **Days read** and **Total time** |
 | **Recently read** | Up to 10 books, the most recently read first, each with its time and the date you last read it. Select a book to open it |

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { goalProgress, todayRows } from '../history-format';
+import { longestNote } from '../history-rows';
 
 describe('a goal and how far along it is', () => {
   it('gives the total against the goal until it is met', () => {
@@ -18,6 +19,15 @@ describe('a goal and how far along it is', () => {
     expect(goalProgress('chapters', 2, 1)).toEqual({ value: '2 chapters', note: '✓ goal of 1 met' });
     expect(goalProgress('books', 13, 12)).toEqual({ value: '13 books', note: '✓ goal of 12 met' });
     expect(goalProgress('minutes', 65 * 60, 30)).toEqual({ value: '1 h 5 min', note: '✓ goal of 30 min met' });
+  });
+});
+
+describe("a goal streak's longest", () => {
+  it('shows only when it is longer than the streak going on', () => {
+    expect(longestNote('day', { current: 2, longest: 7 })).toBe('longest 7 days');
+    expect(longestNote('week', { current: 0, longest: 1 })).toBe('longest 1 week');
+    expect(longestNote('day', { current: 1, longest: 1 })).toBe(undefined);
+    expect(longestNote('day', { current: 0, longest: 0 })).toBe(undefined);
   });
 });
 

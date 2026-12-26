@@ -1640,6 +1640,27 @@ function dateFieldRoom(): number[] {
   return room;
 }
 
+/**
+ * The reading history view at `width`: the least room between a row's name and its value, and the room above **Mark
+ * rest days**, in pixels.
+ */
+function streakRoom(width: number): { between: number; above: number } {
+  const panels = [...document.querySelectorAll<HTMLElement>('.orbis-history-panel')];
+  const panel = panels.find((p) => !p.closest('.orbis-data-view'));
+  if (!panel) return { between: -1, above: -1 };
+  const had = panel.style.width;
+  panel.style.width = `${width}px`;
+  const between = [...panel.querySelectorAll('.orbis-stats-row')].map((r) => {
+    const [label, value] = [...r.children].map((c) => c.getBoundingClientRect());
+    return value.left - label.right;
+  });
+  const button = panel.querySelector('[data-orbis-focus="rest-days"]');
+  const line = button?.parentElement?.previousElementSibling;
+  const above = button && line ? button.getBoundingClientRect().top - line.getBoundingClientRect().bottom : -1;
+  panel.style.width = had;
+  return { between: Math.min(...between), above };
+}
+
 /** Types the first and last dates into the Mark rest days dialog. Answers whether Mark can be selected then. */
 function fillRestRange(first: string, last: string): boolean {
   const modal = [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
@@ -2134,10 +2155,15 @@ export const historyTests: E2eTest[] = [
       try {
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
         const text = await page.run(historyViewText, '9 of the last 20 days', 5000);
-        expect(text.includes('Met9 of the last 20 days'), `no hit rate of 9 of the last 20 days: ${text}`);
-        expect(text.includes('Daily streak2 days longest 7 days'), `no daily streak of 2, longest 7: ${text}`);
-        expect(text.includes('Streak2 days longest 7 days'), `no goal streak of 2, longest 7: ${text}`);
+        expect(text.includes('Daily goal met9 of the last 20 days'), `no hit rate of 9 of the last 20 days: ${text}`);
+        // The longest daily streak is in the bests alone.
+        expect(text.includes('Daily streak2 daysWeekly streak'), `no daily streak of 2 by itself: ${text}`);
+        expect(text.includes('Daily goal streak2 days longest 7 days'), `no goal streak of 2, longest 7: ${text}`);
         expect(text.includes('Longest daily streak7 days'), `no best of 7 days: ${text}`);
+        // Narrower than a phone, so the weekly streak's days have to wrap.
+        const room = await page.run(streakRoom, 220);
+        expect(room.between >= 11, `a value is ${room.between}px from its name`);
+        expect(room.above >= 11, `Mark rest days is ${room.above}px below the line above it`);
         // The book rows have no fill until hovered, their titles are in the link color, and Most-read book opens.
         const look = await page.run(bookLinks, 'fixtures/cafe-and-co.epub');
         expect(look.bg === 'rgba(0, 0, 0, 0)', `a book row has the background ${look.bg}`);
@@ -2211,7 +2237,7 @@ export const historyTests: E2eTest[] = [
         const text = await page.run(historyViewText, 'Café sample', 5000);
         expect(text.includes('Daily goal'), `the view has no daily goal: ${text}`);
         expect(text.includes('Café sample'), `the view does not list the book read earlier: ${text}`);
-        expect(text.includes('Streak'), `no streak: ${text}`);
+        expect(text.includes('Daily goal streak'), `no goal streak: ${text}`);
       } finally {
         await chipBack(page, chipWas);
         await page.run(setHistoryEnabled, false);
@@ -2496,7 +2522,7 @@ export const historyTests: E2eTest[] = [
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, 'Weekly goal', 5000);
         expect(text.includes('Reading goals') && text.includes('Weekly goal'), `the view has no weekly goal: ${text}`);
-        expect(text.includes('Streak') && text.includes('1 week'), `no weekly goal streak: ${text}`);
+        expect(text.includes('Weekly goal streak1 week'), `no weekly goal streak: ${text}`);
         // The streaks apart from goals: today is a day read, and the week has 1 of the 5 days its streak needs.
         expect(text.includes('Daily streak') && text.includes('1 day'), `no daily streak: ${text}`);
         expect(text.includes('Weekly streak') && text.includes('1 of 5 days this week'), `no weekly streak: ${text}`);
@@ -2573,7 +2599,7 @@ export const historyTests: E2eTest[] = [
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the view did not open');
         const text = await page.run(historyViewText, 'Finished this year', 5000);
-        expect(text.includes('Books this week') && text.includes('1 of 1 book'), `no books goal: ${text}`);
+        expect(text.includes('Weekly books goal') && text.includes('1 of 1 book'), `no books goal: ${text}`);
         expect(text.includes('Finished this year'), `no books finished this year: ${text}`);
 
         // The reading data lists the date, and Remove takes it out of the .orbis file.
@@ -2831,7 +2857,7 @@ export const historyTests: E2eTest[] = [
 
         expect(await page.run(runCommand, 'orbis-reader:orbis-open-reading-history'), 'the command did not run');
         const text = await page.run(historyViewText, '1 of 1 chapter', 5000);
-        expect(text.includes('Chapters today') && text.includes('1 of 1 chapter'), `no chapters goal: ${text}`);
+        expect(text.includes('Daily chapters goal') && text.includes('1 of 1 chapter'), `no chapters goal: ${text}`);
       } finally {
         await page.run(setHistoryEnabled, false);
         await page.run(closeEveryTab);

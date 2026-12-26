@@ -2216,6 +2216,8 @@ body > .tooltip {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  /* A long value wraps before it touches its label. */
+  gap: 0 12px;
   padding: 5px 12px;
   border-bottom: 1px solid var(--background-modifier-border-hover);
 }
@@ -2233,6 +2235,7 @@ body > .tooltip {
   color: var(--text-normal);
   font-size: var(--orbis-font-13);
   font-weight: 500;
+  text-align: end;
 }
 
 .orbis-stats-value small {

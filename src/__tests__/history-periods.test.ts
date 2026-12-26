@@ -180,6 +180,14 @@ describe('reading history hit rates', () => {
     ).toBe(null);
   });
 
+  it('gives none until two periods have counted', () => {
+    const d = days({ '2026-12-14': 600, '2026-12-15': 600 });
+    const from = (date: string) =>
+      hitRate(d, goalsFrom(date, { 'minutes.day': 10 }), NONE, 'minutes.day', '2026-12-16', 0);
+    expect(from('2026-12-15')).toBe(null);
+    expect(from('2026-12-14')).toEqual({ met: 2, of: 2 });
+  });
+
   it('looks back 30 days for a daily goal, and leaves out a rest day that missed', () => {
     const goals = goalsFrom('2026-10-01', { 'minutes.day': 10 });
     const read: Record<string, number> = {};

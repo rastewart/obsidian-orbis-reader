@@ -71,7 +71,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## Streaks and rest days
 
-- [ ] `once` Run **Open reading history**. **Streaks** shows **Daily streak** of at least **1 day**, with *longest* after it. **Weekly streak** shows *of 5 days this week*, with the days read so far. Below them is **Mark rest days**.
+- [ ] `once` Run **Open reading history**. **Streaks** shows **Daily streak** of at least **1 day**, with nothing after it. **Weekly streak** shows *of 5 days this week*, with the days read so far. On a phone, there is a clear gap between each name and its value. Below them is **Mark rest days**, clear of the line above it.
 
 - [ ] `once` Note the days in **Weekly streak**'s *of 5 days this week*. Mark a day this week that you did not read as a rest day. The number does not change. Unmark the day.
 
@@ -121,7 +121,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Set **Weekly** to **No goal** and **Monthly** to a goal above this month's total. The ⏱ mode reads `⏱ T of G this month`. Set **Weekly** to a goal again: the mode shows the week.
 
-- [ ] `once` In the reading history view, **Reading goals** lists **Weekly goal** with **✓ met**, then a **Streak** row. No **Met** row shows until a week with the goal has ended.
+- [ ] `once` In the reading history view, **Reading goals** lists **Weekly goal** with **✓ met**, then a **Weekly goal streak** row. No **Weekly goal met** row shows until two weeks with the goal have ended.
 
 - [ ] `once` Set **Weekly** to **No goal**.
 
@@ -132,7 +132,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `desktop` Open the book. From the Navigator, go to **THE LONG WINTER**. If you read it in the steps above, use a chapter after **SPRING TIDES** instead, here and in the next two steps. Read at your normal pace until you turn past the chapter's last lines. The next chapter may start on the same page. A page counts unless you turn it much faster than anyone reads. That is under about 10 seconds in a narrow window, or 20 seconds in a wide window with two columns. The Notice **Daily chapters goal met.** shows at the top right for 10 seconds, with N read today. It shows when you leave the page with the last lines, and not on a page before.
 
-- [ ] `once` Run **Open reading history**. **Reading goals** lists **Chapters today** with **N of N chapters** and **✓ met**, then its **Streak**. For a goal of 1 it reads **1 of 1 chapter**.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Daily chapters goal** with **N of N chapters** and **✓ met**, then **Daily chapters goal streak**. For a goal of 1 it reads **1 of 1 chapter**.
 
 - [ ] `once` Run **Show reading data for this book**. **Chapters read** is below the **Reading activity** table and **Reading sessions** is below it. A line is between them and **Contents**, and all three have the same arrow and type size. At the right of **Chapters read** is a number of a total, one higher than before unless you have read the chapter before. Select it. **THE LONG WINTER** is listed with today's date and no **×**. Select it. The book opens at the start of that chapter. Go back to the reading data. Under **Sessions by day**, today shows N chapters read. Select today. The newest session ends with **Chapter read: THE LONG WINTER**.
 
@@ -140,25 +140,25 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `once` Now go to the start of **THE BELL TOWER** from the Navigator and read it, up to its last page. **Chapters read** is one higher before you turn past the end, or as you do, since you reached its end in the step above.
 
-- [ ] `each` Go to a chapter that has not counted this week. Run **Mark chapter as read**. The Notice **Marked as read:** shows with the chapter's name. **Chapters today** is one higher. In the reading data, **Chapters read** lists the chapter with **×**, and today under **Sessions by day** has an entry with the time and **Marked as read**, no length, and the chapter's name on the line below.
+- [ ] `each` Go to a chapter that has not counted this week. Run **Mark chapter as read**. The Notice **Marked as read:** shows with the chapter's name. **Daily chapters goal** is one higher. In the reading data, **Chapters read** lists the chapter with **×**, and today under **Sessions by day** has an entry with the time and **Marked as read**, no length, and the chapter's name on the line below.
 
-- [ ] `each` In the same chapter, run **Mark chapter as read** again. The Notice **No longer marked as read:** shows with the chapter's name. **Chapters today** is back to what it was, and the entry is gone.
+- [ ] `each` In the same chapter, run **Mark chapter as read** again. The Notice **No longer marked as read:** shows with the chapter's name. **Daily chapters goal** is back to what it was, and the entry is gone.
 
-- [ ] `once` Go to a chapter that counted by itself today. Run **Mark chapter as read**. The Notice **Already counted as read in the last 7 days:** shows, and **Chapters today** does not change.
+- [ ] `once` Go to a chapter that counted by itself today. Run **Mark chapter as read**. The Notice **Already counted as read in the last 7 days:** shows, and **Daily chapters goal** does not change.
 
 - [ ] `mobile` Note **Words read** in the reading data. Open the book at a page not read today, read it for 20 seconds and go to the home screen without turning the page. Close Obsidian from the app switcher. Open it again. **Words read** is higher.
 
-- [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read past the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher. In the reading history view, **Chapters today** is past the goal, so it reads as the total alone with the goal after it, such as **3 chapters ✓ goal of 2 met**.
+- [ ] `each` Set the display style to **Scrolled mode**. From the Navigator, go to **THE LOST LEDGER**. Read past the start of **A VISIT TO KETTLEBY** at your usual pace, scrolling a few lines at a time. **Chapters read** in the reading data is one higher. In the reading history view, **Daily chapters goal** is past the goal, so it reads as the total alone with the goal after it, such as **3 chapters ✓ goal of 2 met**.
 
 - [ ] `each` Still in **Scrolled mode**, go to **THE HARBOR WALL**. Scroll through it without stopping, in less than 10 seconds. **Chapters read** has not changed. Set the display style back to **Paged mode**.
 
-- [ ] `each` Go to the start of a chapter that has not counted this week. Start listening, open the full-screen audio player and listen to the whole chapter. A listening speed of 2× or more makes it shorter. **Chapters today** is one higher once the next chapter starts. Pages do not need to turn.
+- [ ] `each` Go to the start of a chapter that has not counted this week. Start listening, open the full-screen audio player and listen to the whole chapter. A listening speed of 2× or more makes it shorter. **Daily chapters goal** is one higher once the next chapter starts. Pages do not need to turn.
 
-- [ ] `desktop` Go to the start of another chapter that has not counted this week and start listening. Select another tab until the chapter ends. **Chapters today** is one higher.
+- [ ] `desktop` Go to the start of another chapter that has not counted this week and start listening. Select another tab until the chapter ends. **Daily chapters goal** is one higher.
 
-- [ ] `once` Go to the start of a third such chapter and start listening. Open the full-screen audio player. Skip forward every few seconds until the next chapter starts. **Chapters today** does not change.
+- [ ] `once` Go to the start of a third such chapter and start listening. Open the full-screen audio player. Skip forward every few seconds until the next chapter starts. **Daily chapters goal** does not change.
 
-- [ ] `each` Close the book. In its reading data, select **Mark as finished**. The dialog has **Date**, set to today, with **Whole book** selected. Select **Chapters**. A list of the chapters shows, and **Save** is off. Enter a date a month ago and select two chapters. Select **Save**. The Notice **2 chapters marked as read.** shows. **Chapters read** goes up by two and lists both with that date and **×**. **Chapters today** does not change.
+- [ ] `each` Close the book. In its reading data, select **Mark as finished**. The dialog has **Date**, set to today, with **Whole book** selected. Select **Chapters**. A list of the chapters shows, and **Save** is off. Enter a date a month ago and select two chapters. Select **Save**. The Notice **2 chapters marked as read.** shows. **Chapters read** goes up by two and lists both with that date and **×**. **Daily chapters goal** does not change.
 
 - [ ] `once` Select **Mark as finished** and **Chapters** again. Enter a date 3 days after that one. The two chapters are dimmed, show **Marked as read** with their date and year and can't be selected. Enter a date 10 days after it. They can be selected. Enter tomorrow's date. **Save** is off. Select **Cancel**.
 
@@ -181,7 +181,7 @@ The steps build one history in order, so run the page from the top. Several step
 ---
 ## The reading history view
 
-- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Reading**, once, then **Listening** if you listened today. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Streak** of at least **1 day**, with *longest* after it.
+- [ ] `each` Select **Open reading history** on the ribbon. A tab named **Reading history** opens. Close it, and open it again with the command **Open reading history**. **Today** shows **Reading**, once, then **Listening** if you listened today. **Streaks** follows. **Reading goals** shows **Daily goal** with **✓ met** after its minutes, then **Daily goal streak** of at least **1 day**. *longest* follows only when an earlier streak was longer.
 
 - [ ] `each` **Last 30 days** has a bar for today, with a line at the goal's height, and a tooltip when you hover over the bar or touch it. Below it are **Days read** and **Total time**. **Recently read** lists **Annotation Workhorse** in the link color, with no fill behind the row until you hover over it, and its time and today's date. Select it. The book opens in a new tab, and the view stays open.
 
@@ -259,7 +259,7 @@ The steps build one history in order, so run the page from the top. Several step
 
 - [ ] `desktop` Run **Mark this book finished**. The Notice **This book is marked as finished today already.** shows. Go to the last page again, read it and turn back a page. No offer shows.
 
-- [ ] `once` Run **Open reading history**. **Reading goals** lists **Books this week** with **1 of 1 book** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
+- [ ] `once` Run **Open reading history**. **Reading goals** lists **Weekly books goal** with **1 of 1 book** and **✓ met**. **Finished this year** lists **Annotation Workhorse** with today's date. Select it. The book opens.
 
 - [ ] `once` Run **Show reading data for this book**. At the top, below the reading speed, **Finished** lists today's date with **×**, and **Mark as finished**. The book's `.orbis` file has `finished` with today's date.
 

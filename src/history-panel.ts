@@ -23,7 +23,7 @@ import {
   periodTotal,
   weeklyStreak,
 } from './history-periods';
-import { periodCount, row, section } from './history-rows';
+import { longestNote, periodCount, row, section } from './history-rows';
 import { renderBests, renderYear, type YearChoice } from './history-year';
 import { t } from './i18n';
 import {
@@ -166,16 +166,15 @@ function renderToday(el: HTMLElement, host: PanelHost, now: number): void {
 }
 
 /**
- * The daily streak, and the weekly streak with the week so far, each with its longest. Apart from any goal. Then
- * **Mark rest days**, for a range of days.
+ * The daily streak, and the weekly streak with the week so far. Apart from any goal. Their longest are in **Personal
+ * bests** alone. Then **Mark rest days**, for a range of days.
  */
 function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>, date: string): void {
   const marked = host.hub.restDays();
   const daily = dailyStreak(days, host.goals, marked, date);
   const weekly = weeklyStreak(days, host.goals, marked, date, host.hub.firstDay());
   section(el, t('history.streaks'));
-  const longest = (period: 'day' | 'week', n: number) => t('history.longest_note', { n: periodCount(period, n) });
-  row(el, t('history.daily_streak'), periodCount('day', daily.current), longest('day', daily.longest));
+  row(el, t('history.daily_streak'), periodCount('day', daily.current));
   if (weekly) {
     const { days: n, need } = weekly.thisWeek;
     // Past the number, the days alone: "6 of 5 days" reads as a mistake.
@@ -183,18 +182,17 @@ function renderStreaks(el: HTMLElement, host: PanelHost, days: Map<string, DaySu
       n > need
         ? t('history.week_past', { n: String(n) })
         : t('history.week_so_far', { n: String(n), need: String(need) });
-    const note = `${soFar} · ${longest('week', weekly.longest)}`;
-    row(el, t('history.weekly_streak'), periodCount('week', weekly.current), note);
+    row(el, t('history.weekly_streak'), periodCount('week', weekly.current), soFar);
   }
   const open = host.markRestDays;
   if (!open) return;
-  const buttons = actionRow(el, { placement: 'inline', wrap: true });
+  const buttons = actionRow(el, { placement: 'content', wrap: true });
   actionButton(buttons, { label: t('history.mark_rest_days'), key: 'rest-days', onClick: () => open() });
 }
 
 /**
- * Each goal set today: its period's total against it, ✓ once met, its streak with the longest, and its hit rate once a
- * period with it has ended. Nothing with no goal set.
+ * Each goal set today: its period's total against it, ✓ once met, its streak, with the longest when that's longer, and
+ * its hit rate once two periods have counted. Nothing with no goal set.
  */
 function renderGoals(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>, date: string): void {
   const firstDay = host.hub.firstDay();
@@ -205,19 +203,15 @@ function renderGoals(el: HTMLElement, host: PanelHost, days: Map<string, DaySum>
   for (const { path, goal } of set) {
     const total = periodTotal(days, path, date, firstDay);
     const { value, note } = goalProgress(goalShape(path).measure, total, goal);
-    row(el, goalName(path), value, note);
-    const { current, longest } = goalStreak(days, host.goals, marked, path, date, firstDay);
+    const name = goalName(path);
+    row(el, name, value, note);
+    const streak = goalStreak(days, host.goals, marked, path, date, firstDay);
     const period = goalShape(path).period;
-    row(
-      el,
-      t('history.streak'),
-      periodCount(period, current),
-      t('history.longest_note', { n: periodCount(period, longest) })
-    );
+    row(el, t('history.goal_streak', { goal: name }), periodCount(period, streak.current), longestNote(period, streak));
     const rate = hitRate(days, host.goals, marked, path, date, firstDay);
     if (rate) {
       const value = t('history.hit_rate_value', { met: String(rate.met), periods: periodCount(period, rate.of) });
-      row(el, t('history.hit_rate'), value);
+      row(el, t('history.hit_rate', { goal: name }), value);
     }
   }
 }
