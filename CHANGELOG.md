@@ -24,7 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Fixed
 
-- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that Orbis used to search. Orbis now searches Project Gutenberg directly.
+- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that the search depended on. Orbis now searches Project Gutenberg directly.
 - **No specks at the edge of a page.** With **Text margins** at 0 and one column, the ends of the previous page's lines could show at the left edge, more so with **Bold text** on. Pages now keep a few pixels apart.
 
 ---
