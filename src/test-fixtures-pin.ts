@@ -9,7 +9,7 @@
 // **Changed by `pnpm pin:fixtures`, never by hand.** A fixture added or changed without it fails the gate
 // (`test-fixtures-pin.test.ts`). This file imports nothing, so the scripts can read it under `tsx`.
 
-export const TEST_FIXTURES_SHA256 = '1abc2bf4e5ccf72708424e28000189aeeb15505b3f2e57ee5d25a78d92d414fe';
+export const TEST_FIXTURES_SHA256 = 'b65e4f164133ed9cb1ab28d7c29936e4aff5695c7633b3fc59d40a9aa16fff28';
 
 /** The release file holding the fixtures with this digest: its first twelve hex digits are in the name. */
 export function testFixturesFile(sha256: string = TEST_FIXTURES_SHA256): string {

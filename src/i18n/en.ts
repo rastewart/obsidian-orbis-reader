@@ -3166,6 +3166,13 @@ const en = {
   'appearance_page.paragraph_spacing': 'Paragraph spacing',
   'appearance_page.paragraph_spacing_desc':
     'Space between paragraphs, 0–200% of the font size. 0 keeps the book’s spacing.',
+  'appearance_page.paragraph_indent': 'Paragraph indent',
+  'appearance_page.paragraph_indent_desc': 'Indent at the start of each paragraph.',
+  'appearance_page.paragraph_indent_book': 'Follow the book',
+  'appearance_page.paragraph_indent_none': 'None',
+  'appearance_page.paragraph_indent_small': 'Small',
+  'appearance_page.paragraph_indent_medium': 'Medium',
+  'appearance_page.paragraph_indent_large': 'Large',
   'appearance_page.text_margins': 'Text margins',
   'appearance_page.text_padding_desc':
     'Extra space around book text beyond the navigation buttons (0–12%). 0% = widest text; higher values add breathing room.',
@@ -3492,6 +3499,7 @@ const en = {
   'command_palette.toggle_page_arrows': 'Toggle page arrows',
   'command_palette.show_whats_new': "Show what's new",
   'command_palette.toggle_bold_text': 'Toggle bold text',
+  'command_palette.cycle_paragraph_indent': 'Cycle paragraph indent',
   'command_palette.cycle_hyphenation': 'Cycle hyphenation',
   'command_palette.toggle_page_turn_animation': 'Toggle page turn animation',
   'command_palette.switch_reader_theme': 'Switch reader theme',
@@ -4456,6 +4464,7 @@ const en = {
   'notices.page_numbers_now': 'Page numbers or locations: {{value}}',
   'notices.page_breaks_hidden_by_locations':
     'Page breaks are on. They do not show while Page numbers or locations is set to Locations.',
+  'notices.paragraph_indent_now': 'Paragraph indent: {{value}}',
   'notices.hyphenation_now': 'Hyphenation: {{value}}',
   'notices.page_turn_now': 'Page turn: {{value}}',
   'notices.listening_speed_now': 'Listening speed: {{speed}}',

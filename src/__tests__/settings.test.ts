@@ -21,6 +21,7 @@ const base: DisplaySettings = {
   lineHeight: 1.5,
   textAlign: 'book',
   hyphenation: 'book',
+  paragraphIndent: 'book',
   letterSpacing: 0,
   wordSpacing: 0,
   paragraphSpacing: 0,

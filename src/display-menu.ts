@@ -4,6 +4,7 @@ import { fontChoices } from './fonts';
 import { autoHyphenates, HYPHENATION_LABELS } from './hyphenation';
 import { t } from './i18n';
 import { PAGE_TURN_LABELS, parsePageTurn } from './page-turn';
+import { PARAGRAPH_INDENT_LABELS, parseParagraphIndent } from './paragraph-indent';
 import { navbarClearance } from './reader/viewport-insets';
 import { resolveThemeId, type ThemeSettings, themeChoices } from './reader-themes';
 import { DisplaySettings, Flow, parseHyphenation, parseTextAlign } from './settings';
@@ -114,6 +115,7 @@ function fitDrawer(drawer: HTMLElement, room: number): void {
     if (focused) pageButton.focus();
   }
   const twoAcross = drawer.hasClass('is-two-across');
+  drawer.parentElement?.toggleClass('is-tight', twoAcross);
   drawer.setCssProps({
     // The lines of rows a page button spans beside a form, so it can stay at the top as they scroll.
     '--orbis-form-rows': String(twoAcross ? Math.ceil(rows.length / 2) : rows.length),
@@ -548,6 +550,24 @@ export function buildDisplayMenu(view: DisplayMenuView, toolbar: HTMLElement): v
     return { name, slider, num };
   });
 
+  // Paragraph indent, after the space between paragraphs: Settings' five answers (`ParagraphIndent`).
+  const indentWrap = spacingDrawer.createDiv({ cls: 'orbis-slider-drawer orbis-drawer-more' });
+  indentWrap.createSpan({ text: t('appearance_page.paragraph_indent'), cls: 'orbis-drawer-label' });
+  const indentSelect = indentWrap.createEl('select', { cls: 'dropdown orbis-dropdown' });
+  indentSelect.setAttribute('aria-label', t('appearance_page.paragraph_indent'));
+  for (const [value, key] of Object.entries(PARAGRAPH_INDENT_LABELS)) {
+    indentSelect.createEl('option', { value, text: t(key) });
+  }
+  const syncIndent = () => {
+    indentSelect.value = view.settings.paragraphIndent;
+  };
+  indentSelect.addEventListener('change', () => {
+    const next = parseParagraphIndent(indentSelect.value);
+    view.settings.paragraphIndent = next;
+    view.saveSetting('paragraphIndent', next);
+  });
+  syncIndent();
+
   // Hyphenation, on the More page: Settings' three answers (`Hyphenation`).
   const hyphenWrap = spacingDrawer.createDiv({ cls: 'orbis-slider-drawer orbis-drawer-more' });
   const hyphenLabel = hyphenWrap.createSpan({ text: t('display_menu.hyphenation'), cls: 'orbis-drawer-label' });
@@ -602,6 +622,7 @@ export function buildDisplayMenu(view: DisplayMenuView, toolbar: HTMLElement): v
     if (!isSliderDragging(fsSlider)) fsSlider.value = String(view.settings.fontSize);
     if (!isFocused(fsNum)) fsNum.value = String(view.settings.fontSize);
     syncAlign();
+    syncIndent();
     syncHyphenation();
     for (const { name, slider, num } of spacingSliders) {
       if (!isSliderDragging(slider)) slider.value = String(view.settings[name]);

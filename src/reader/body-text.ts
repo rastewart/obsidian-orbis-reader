@@ -1,4 +1,4 @@
-// Which text in a chapter is BODY TEXT — the paragraphs the display style's alignment, line spacing and font apply to.
+// Which text in a chapter is BODY TEXT — the paragraphs the display style's alignment, spacing, indent and font apply to.
 //
 // **Why the display style needs to know.** A setting written as a rule on `body` loses to any rule the book writes for
 // the paragraph itself, since a declaration on an element beats one it inherits, `!important` or not. Most books
@@ -12,15 +12,14 @@
 // which the display CSS never touches except through these classes — so the answer is the book's, whenever it runs.
 
 import { tagDropCaps, tagOwnWidths } from './book-boxes';
+import { TEXT_BLOCKS, tagParagraphIndents } from './paragraph-indents';
 
 /** On every body-text block. */
 export const BODY_TEXT = 'orbis-body-text';
 /** On an element inside body text whose font is the book's to keep: code, monospace, a symbol font. */
 export const KEEP_FONT = 'orbis-keep-font';
 
-/** The elements a paragraph of text is written in. Headings are not body text: they keep the book's own spacing. */
-const BLOCKS =
-  'p, div, li, dd, dt, blockquote, td, th, figcaption, section, article, aside, pre, h1, h2, h3, h4, h5, h6';
+/** The elements of `TEXT_BLOCKS` that can be body text. Headings are not: they keep the book's own spacing. */
 const BODY_TEXT_TAGS = new Set(['p', 'div', 'li', 'dd', 'dt', 'blockquote', 'td', 'th', 'section', 'article', 'aside']);
 
 /**
@@ -65,7 +64,7 @@ export function tagBodyText(doc: Document): void {
   const keep: Element[] = [];
   for (const el of Array.from(body.getElementsByTagName('*'))) {
     if (!BODY_TEXT_TAGS.has(el.localName)) continue;
-    if (!el.textContent?.trim() || el.querySelector(BLOCKS)) continue;
+    if (!el.textContent?.trim() || el.querySelector(TEXT_BLOCKS)) continue;
     if (!isBodyTextAlign(win.getComputedStyle(el).textAlign)) continue;
     blocks.push(el);
     for (const d of Array.from(el.getElementsByTagName('*'))) {
@@ -74,6 +73,7 @@ export function tagBodyText(doc: Document): void {
   }
   tagOwnWidths(doc, win);
   tagDropCaps(blocks, win);
+  tagParagraphIndents(doc, win, blocks);
   for (const el of blocks) el.classList.add(BODY_TEXT);
   for (const el of keep) el.classList.add(KEEP_FONT);
 }

@@ -109,6 +109,7 @@ Most settings on this page change the display style that is selected in **Displa
 | **Character spacing** | Adds space between letters, from 0% to 25% of the font size. 0% keeps the book's spacing |
 | **Word spacing** | Adds space between words, from 0% to 50% of the font size. 0% keeps the book's spacing |
 | **Paragraph spacing** | Sets the space between paragraphs, from 0% to 200% of the font size. 0% keeps the book's spacing |
+| **Paragraph indent** | Sets the indent at the start of each paragraph. The values are **Follow the book**, **None**, **Small**, **Medium** and **Large** |
 | **Hyphenation** | Sets whether long words break across lines with a hyphen. The values are **Follow the book**, **On** and **Off** |
 | **Font** | Sets the font for book text. The list offers the fonts that are switched on in [Fonts](#fonts) |
 | **Font size** | Sets the size of book text, from 80% to 300% |

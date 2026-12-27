@@ -847,6 +847,7 @@ export async function restoreSettings(snapshot: string, ownBookkeeping: string[]
     'orbis-letter-spacing',
     'orbis-word-spacing',
     'orbis-paragraph-spacing',
+    'orbis-paragraph-indent',
     'orbis-bold-text',
     'orbis-page-turn',
     'orbis-margins',
@@ -1829,6 +1830,28 @@ export function spacingOf(
         size: px(style.fontSize),
       };
     });
+}
+
+/**
+ * How far in the first line of each `selector` element starts, in its font sizes: from the edge of its box to its first
+ * letter, as drawn, so a drop cap or a box inside it would show too.
+ */
+export function firstLineIndents(selector: string): number[] {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  const win = doc?.defaultView;
+  if (!doc || !win) throw new Error('no book is open');
+  return Array.from(doc.querySelectorAll<HTMLElement>(selector)).map((el) => {
+    const letter = doc.createRange();
+    const text = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode() as Text;
+    letter.setStart(text, 0);
+    letter.setEnd(text, 1);
+    // The first of its boxes: a paragraph has one in each column it runs through.
+    const from = el.getClientRects()[0].left;
+    const size = Number.parseFloat(win.getComputedStyle(el).fontSize);
+    return Math.round(((letter.getBoundingClientRect().left - from) / size) * 100) / 100;
+  });
 }
 
 /** CSS property `property` as the shown section's first `max` `selector` elements holding text are drawn with it. */

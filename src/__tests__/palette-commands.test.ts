@@ -125,9 +125,9 @@ describe('nextOf', () => {
 });
 
 describe('the commands', () => {
-  it('registers nineteen, none with a default hotkey', () => {
+  it('registers twenty, none with a default hotkey', () => {
     const { commands } = setup();
-    expect(commands.size).toBe(19);
+    expect(commands.size).toBe(20);
     expect([...commands.values()].filter((c) => c.hotkeys)).toEqual([]);
   });
 });
@@ -191,6 +191,15 @@ describe('display style settings', () => {
     expect(storage.get('orbis-bold-text')).toBe('off');
   });
 
+  it('cycles the paragraph indent from the book’s through every value, and names each', () => {
+    const { run, storage } = setup();
+    for (let i = 0; i < 5; i++) run('cycle-paragraph-indent');
+    expect(notices).toEqual(
+      ['None', 'Small', 'Medium', 'Large', 'Follow the book'].map((v) => `Paragraph indent: ${v}`)
+    );
+    expect(storage.get('orbis-paragraph-indent')).toBe('book');
+  });
+
   it('cycles hyphenation from the book’s, and says when this device cannot hyphenate', () => {
     const { run, storage } = setup();
     hyphenates = false;
@@ -214,6 +223,7 @@ describe('display style settings', () => {
     const { offered } = setup(null);
     for (const id of [
       'toggle-bold-text',
+      'cycle-paragraph-indent',
       'cycle-hyphenation',
       'toggle-page-turn-animation',
       'switch-reader-theme',

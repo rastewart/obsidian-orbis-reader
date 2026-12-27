@@ -491,6 +491,11 @@ body {
   /* The drawer keeps its own height rather than being stretched to the tab's, so what does not fit scrolls. */
   align-items: flex-start;
 }
+/* Two across, one page of a tab can fit where the other scrolls. Room kept for the scroll bar on both, where it takes
+   any, so the page button does not move. */
+.orbis-level3-container.is-tight {
+  scrollbar-gutter: stable;
+}
 
 .orbis-level3-drawer {
   display: flex;
@@ -5730,6 +5735,13 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 }
 .orbis-style-preview p:first-child {
   margin-top: 0;
+}
+/* Paragraph indent, on the second alone: the first starts the text. A box of that width, since the CSS lint counts
+   `text-indent` as partly supported. */
+.orbis-preview-next::before {
+  content: "";
+  display: inline-block;
+  width: var(--orbis-preview-indent, 0);
 }
 /* settings-themes.ts / ThemeModal.ts — a line of book text in a theme's colors, under the theme's name in the
    Theme designer and under the colors in its dialog. Bordered, because a theme the same color as the settings

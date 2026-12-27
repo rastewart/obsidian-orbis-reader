@@ -9,6 +9,12 @@ import type { FieldValues, GroupKey, GroupOrder, SortSpec } from './library/arra
 import type { TimeFrame } from './library/dates';
 import type { FieldDefinition } from './library/fields';
 import { type PageTurn, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
+import {
+  type ParagraphIndent,
+  paragraphIndentCss,
+  parseParagraphIndent,
+  STORAGE_KEY_PARAGRAPH_INDENT,
+} from './paragraph-indent';
 import { BODY_TEXT, KEEP_FONT } from './reader/body-text';
 import { bookBoxesCss } from './reader/book-boxes';
 import type { Dictionaries } from './reader/lookup/DictionaryService';
@@ -295,6 +301,8 @@ export interface DisplayStyle {
     letterSpacing?: number;
     wordSpacing?: number;
     paragraphSpacing?: number;
+    /** Absent from a style saved before the setting existed, which reads as the book's. */
+    paragraphIndent?: ParagraphIndent;
     /** Absent from a style saved before these settings existed, which read as off and none. */
     boldText?: BoldText;
     pageTurn?: PageTurn;
@@ -1455,12 +1463,13 @@ export interface DisplaySettings {
   letterSpacing: number; // percent of the font size, 0 the book's — see `text-spacing.ts`
   wordSpacing: number;
   paragraphSpacing: number;
+  paragraphIndent: ParagraphIndent;
   boldText: BoldText;
   pageTurn: PageTurn;
 }
 
 /**
- * The fifteen display values a book uses when nothing is stored.
+ * The sixteen display values a book uses when nothing is stored.
  *
  * **Exported because the settings page has to agree with the book.** Sliders falling back to their own `min`
  * would show a fresh vault brightness 20 over a book rendering at 100.
@@ -1478,6 +1487,7 @@ export const DISPLAY_DEFAULTS = {
   textAlign: 'book' as TextAlign,
   hyphenation: 'book' as Hyphenation,
   ...TEXT_SPACING_DEFAULTS,
+  paragraphIndent: 'book' as ParagraphIndent,
   boldText: 'off' as BoldText,
   pageTurn: 'none' as PageTurn,
 };
@@ -1505,6 +1515,7 @@ export function loadSettings(app: App, _ps: OrbisPluginSettings): DisplaySetting
     textAlign: parseTextAlign(ls(STORAGE_KEY_TEXT_ALIGN)),
     hyphenation: parseHyphenation(ls(STORAGE_KEY_HYPHENATION)),
     ...readSpacing((key) => ls(key)),
+    paragraphIndent: parseParagraphIndent(ls(STORAGE_KEY_PARAGRAPH_INDENT)),
     boldText: parseBoldText(ls(STORAGE_KEY_BOLD_TEXT)),
     pageTurn: parsePageTurn(ls(STORAGE_KEY_PAGE_TURN)),
   };
@@ -1524,6 +1535,7 @@ export function readCurrentDisplaySettings(app: App): DisplayStyle['settings'] {
     textAlign: parseTextAlign(ls(STORAGE_KEY_TEXT_ALIGN)),
     hyphenation: parseHyphenation(ls(STORAGE_KEY_HYPHENATION)),
     ...readSpacing(ls),
+    paragraphIndent: parseParagraphIndent(ls(STORAGE_KEY_PARAGRAPH_INDENT)),
     boldText: parseBoldText(ls(STORAGE_KEY_BOLD_TEXT)),
     pageTurn: parsePageTurn(ls(STORAGE_KEY_PAGE_TURN)),
     margins: parseInt(ls(STORAGE_KEY_MARGINS) ?? String(DISPLAY_DEFAULTS.margins)),
@@ -1549,6 +1561,7 @@ export function displayStyleEntries(settings: DisplayStyle['settings']): [string
     [STORAGE_KEY_TEXT_ALIGN, parseTextAlign(settings.textAlign)],
     [STORAGE_KEY_HYPHENATION, parseHyphenation(settings.hyphenation)],
     ...spacingEntries(settings),
+    [STORAGE_KEY_PARAGRAPH_INDENT, parseParagraphIndent(settings.paragraphIndent)],
     [STORAGE_KEY_BOLD_TEXT, parseBoldText(settings.boldText)],
     [STORAGE_KEY_PAGE_TURN, parsePageTurn(settings.pageTurn)],
     [STORAGE_KEY_MARGINS, String(settings.margins)],
@@ -1615,7 +1628,7 @@ export function buildBookCss(
 
   const hyphens = hyphenationCss(settings.hyphenation, BODY_TEXT);
   if (hyphens) lines.push(hyphens);
-  lines.push(...textSpacingCss(settings));
+  lines.push(...textSpacingCss(settings), ...paragraphIndentCss(settings.paragraphIndent));
   const bold = boldTextCss(settings.boldText);
   if (bold) lines.push(bold);
   // On iPad and iPhone, ordinary line breaking instead of WebKit's whole-paragraph `pretty` — see `textWrapCss`.

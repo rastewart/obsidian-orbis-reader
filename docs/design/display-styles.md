@@ -27,6 +27,7 @@ interface DisplayStyle {
     letterSpacing?: number;   // % of the font size, 0–25; 0 or absent is the book's — see text-spacing.ts
     wordSpacing?: number;     // % of the font size, 0–50
     paragraphSpacing?: number; // % of the font size, 0–200
+    paragraphIndent?: 'book' | 'none' | 'small' | 'medium' | 'large'; // absent in older styles: the book's
     boldText?:   'on' | 'off';            // absent in older styles: off — see bold-text.ts
     pageTurn?:   'none' | 'slide';        // absent in older styles: none — see page-turn.ts
     margins:     number;      // renderer gap %, 0–12; see `setPageGap` for the least a page gets
@@ -58,6 +59,7 @@ Display settings are **applied** via `localStorage` so that every open reader vi
 | `orbis-letter-spacing` | string | integer percentage of the font size, `0` the book's |
 | `orbis-word-spacing` | string | integer percentage of the font size, `0` the book's |
 | `orbis-paragraph-spacing` | string | integer percentage of the font size, `0` the book's |
+| `orbis-paragraph-indent` | string | `'book'` \| `'none'` \| `'small'` \| `'medium'` \| `'large'` |
 | `orbis-bold-text` | string | `'on'` \| `'off'` |
 | `orbis-page-turn` | string | `'none'` \| `'slide'` |
 | `orbis-margins` | string | integer |
@@ -132,6 +134,22 @@ the first line's capitals and its foot on the last line it covers, which is two 
 own size. It runs after each change of style and again when fonts have loaded. The letter grows to 1.7 times the book's
 size at most, so from about 2.1× line spacing it ends above the second line. A drop cap made with `::first-letter`
 isn't found, and one in vertical text is left alone.
+
+**Paragraph indent** (`paragraph-indent.ts`, `reader/paragraph-indents.ts`) follows the book, or sets 0, 1, 1.5 or 2
+times the font size. `tagParagraphIndents` runs with `tagBodyText`, before Orbis changes any style, and makes two
+decisions.
+
+- **Is it running text?** (`.orbis-indent`) Only a `p` or `div` of body text. Quotations, lists, table cells,
+  captions, hanging indents, paragraphs that are all links, and text set in more than 0.75 times the font size
+  beyond the chapter's usual margin are the book's layout, and keep it at every value. Vertical text is left alone.
+- **Does it start a run?** (`.orbis-indent-first`) As in print, those have no indent at any size. They are the first
+  after a heading, a centered line, a picture, a rule or a blank line; one with more space above it than usual, by
+  half the font size; one the book leaves flush when it indents its others; and one with a drop cap. After a
+  quotation or verse, and at the start of a file, the book's own indent decides, since books differ there and a file
+  can start in the middle of a chapter.
+
+A chapter of 4,600 paragraphs takes about 40 ms to tag (2026-12-27). A book whose chapter titles are ordinary
+paragraphs has them indented like the rest.
 
 **No box is wider than its column.** Books give a picture's box the picture's width, such as 550 pixels, and its
 centered caption then crossed into the next page on a phone. The limit is written in `:where`, so any limit of the

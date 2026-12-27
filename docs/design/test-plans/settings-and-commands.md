@@ -124,7 +124,7 @@ See [Palette Commands](../palette-commands.md).
 
 - [ ] `once` In a book, run **Toggle reading progress indicator**: the progress indicator goes. Again: it is back. **Toggle page arrows**: the ‹ and › go, and selecting either edge still turns the page. Again: they are back. **Settings → Reading behavior** shows each change.
 
-- [ ] `once` In a book, run **Toggle bold text**: the text is heavier. Again: it is not. **Cycle hyphenation**: *Hyphenation: On*, then *Off*, then *Follow the book*. On a device that cannot hyphenate words, the *On* notice says so. **Toggle page turn animation**: *Page turn: Slide*, and the next page slides in. Switch to **Scrolled mode**: **Toggle page turn animation** is not in the palette. Switch back.
+- [ ] `once` In a book, run **Toggle bold text**: the text is heavier. Again: it is not. **Cycle paragraph indent**, five times: *Paragraph indent: None*, *Small*, *Medium*, *Large*, then *Follow the book*. **Cycle hyphenation**: *Hyphenation: On*, then *Off*, then *Follow the book*. On a device that cannot hyphenate words, the *On* notice says so. **Toggle page turn animation**: *Page turn: Slide*, and the next page slides in. Switch to **Scrolled mode**: **Toggle page turn animation** is not in the palette. Switch back.
 
 - [ ] `once` Open a note in a split beside a book, with the cursor in the note. Run **Switch reader theme**: a list of the themes that the **Reader theme** list offers. Select another: the book changes. Run **Switch font** and select another font: the book changes.
 

@@ -25,6 +25,12 @@ import type { TranslationKey } from './i18n/en';
 import type OrbisReaderPlugin from './main';
 import { VIEW_TYPE_ORBIS } from './OrbisReaderView';
 import { PAGE_TURN_LABELS, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
+import {
+  PARAGRAPH_INDENT_LABELS,
+  PARAGRAPH_INDENTS,
+  parseParagraphIndent,
+  STORAGE_KEY_PARAGRAPH_INDENT,
+} from './paragraph-indent';
 import type { SelectionAction } from './reader/AnnotationController';
 import { formatRate } from './reader/TtsController';
 import { resolveThemeId, type ThemeChoice, themeChoices } from './reader-themes';
@@ -164,6 +170,17 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     checkCallback: withBook(() => {
       const on = parseBoldText(stored(app, STORAGE_KEY_BOLD_TEXT)) !== 'on';
       setDisplay(app, STORAGE_KEY_BOLD_TEXT, on ? 'on' : 'off');
+    }),
+  });
+
+  // Says the value, since a page can show no paragraph that starts on it, and None can match the book.
+  plugin.addCommand({
+    id: 'orbis-cycle-paragraph-indent',
+    name: t('command_palette.cycle_paragraph_indent'),
+    checkCallback: withBook(() => {
+      const next = nextOf(PARAGRAPH_INDENTS, parseParagraphIndent(stored(app, STORAGE_KEY_PARAGRAPH_INDENT)));
+      setDisplay(app, STORAGE_KEY_PARAGRAPH_INDENT, next);
+      new Notice(t('notices.paragraph_indent_now', { value: t(PARAGRAPH_INDENT_LABELS[next]) }));
     }),
   });
 

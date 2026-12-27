@@ -8,7 +8,7 @@ import { bookElement } from './book-element';
 /** On the element holding a floated first letter that takes its line spacing from the paragraph. */
 export const DROP_CAP = 'orbis-drop-cap';
 /** On the paragraph that a drop cap starts. */
-const DROP_CAP_TEXT = 'orbis-drop-cap-text';
+export const DROP_CAP_TEXT = 'orbis-drop-cap-text';
 /** On a box directly in `body` that the book gives a width, so its own margins place it. */
 export const OWN_WIDTH = 'orbis-own-width';
 /** The letter's size over the paragraph's, for `bookBoxesCss`. */

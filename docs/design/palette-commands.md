@@ -33,6 +33,7 @@ style menu, the marks bar, listening's transport and a few reading settings.
 | Toggle page breaks in the text | **Show page breaks in the text** on or off. With **Locations** set, the notice says no page breaks show | Always |
 | Show what's new | Opens What's new, as the button on the settings page does | Always |
 | Toggle bold text | **Bold text** on or off | A book is open |
+| Cycle paragraph indent | Sets **Paragraph indent** to the next value, in the order Follow the book, None, Small, Medium, Large. A notice names the new value | A book is open |
 | Cycle hyphenation | Sets **Hyphenation** to the next value, in the order Follow the book, On, Off. A notice names the new value, and says when this device cannot hyphenate | A book is open |
 | Toggle page turn animation | Switches **Page turn** between None and Slide. A notice names the new value | A book is open, in **Paged mode** |
 | Toggle reading progress indicator | **Show reading progress indicator** on or off | Always |
@@ -78,8 +79,8 @@ command cannot drift from the control it stands in for.
 - **Device settings** (page numbers, page breaks, progress indicator, page arrows): `setDeviceSetting`, then
   `refreshViews()`, as the settings page's `setControlValue` does. Never written to `data.json`, so nothing is saved
   or published.
-- **Display style settings** (bold text, hyphenation, page turn, reader theme, font): the stored value and the
-  `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display commands do.
+- **Display style settings** (bold text, paragraph indent, hyphenation, page turn, reader theme, font): the stored value
+  and the `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display commands do.
   They change the display style in use, as **Increase font size** does.
 - **What's new**: `openWhatsNew`, which the settings button calls.
 - **The selection commands press the marks bar's own button.** The bar holds what is selected in a closure, the
@@ -93,8 +94,8 @@ command cannot drift from the control it stands in for.
 
 ### Notices
 
-A command says what it did **when the page does not show it**: a value with three settings (page numbers,
-hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks set while
+A command says what it did **when the page does not show it**: a value with three settings or more (page
+numbers, paragraph indent, hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks set while
 **Locations** hides them. A change you can see on the page (bold text, page arrows, the progress indicator, a theme, a
 font) has no notice, as **Toggle scrolled mode** has none.
 

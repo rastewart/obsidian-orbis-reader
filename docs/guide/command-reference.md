@@ -164,6 +164,7 @@ The full-screen audio player shows the cover, a progress bar, the chapter skip b
 | Cycle text alignment | Changes the body text alignment to the next value: **Follow the book**, **Left**, then **Justified**. A notice shows the new value |
 | Toggle column layout | Switches between one column and the two-column layout. Has no effect in **Scrolled mode** |
 | Toggle bold text | Enables or disables **Bold text** |
+| Cycle paragraph indent | Changes **Paragraph indent** to the next value: **Follow the book**, **None**, **Small**, **Medium**, then **Large**. A notice shows the new value |
 | Cycle hyphenation | Changes **Hyphenation** to the next value: **Follow the book**, **On**, then **Off**. A notice shows the new value, with a warning when this device cannot hyphenate words |
 | Toggle page turn animation | Switches **Page turn** between **None** and **Slide**. A notice shows the new value. Available in **Paged mode** |
 | Toggle focus mode | Enables or disables Focus mode. See the next paragraph |

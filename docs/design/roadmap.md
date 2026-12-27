@@ -19,7 +19,6 @@ per-requirement detail behind §5.
 | **Blocking release** | Nothing: Orbis Reader is listed in the Community directory (2026-11-19). The announcement is left (§5.7) |
 | **Documentation** | The end-user guide (§4) — every page exists; what is left is read-throughs, not gaps |
 | **Development environment** | Two cross-platform items (§4b): the CLI reload off Windows, and CI on Ubuntu |
-| **In progress** | Commands for settings and menus (§8.17), the recall list (§8.18) and reading history (§8.19) |
 | **Not scheduled** | The [backlog](#backlog--ideas-unscheduled) |
 | **Deferred by choice** | Translations (§6), and the deferrals kept under §8.1, §8.2, §8.4, §8.5 and §8.14 |
 | **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
@@ -268,7 +267,7 @@ reading, each going through the path its control uses.
       listening's play, skip and speed
 - [x] **Docs and tests** (2026-11-29). The command reference, the Settings and commands test plan, unit and e2e tests,
       and the CHANGELOG's `0.1.11` Unreleased entry — its wording to be agreed before a beta
-- [ ] **Released**
+- [x] **Released** in `0.1.11` (2026-12-12)
 
 ### 8.18 Recall list
 
@@ -287,7 +286,7 @@ each is in and its definitions, and review them as cards. What is still undecide
       [Annotations](annotations.md) saying entries are not annotations
 - [x] **The Spaced Repetition export** (2026-12-07). **Export recall list**, its dialog, the Recall list settings'
       **Default folder for recall list notes** and **Deck tag**, and a sixth command
-- [ ] **Released**
+- [x] **Released** in `0.1.11` (2026-12-12)
 
 ### 8.19 Reading history
 
@@ -308,7 +307,7 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
 - [x] **The Library widget** (2026-12-16). The Reading history widget kind, with unit tests and an e2e test
 - [x] **Docs and tests** (2026-12-16). The guide's Reading History page and the pages it touches, a test plan and
       the CHANGELOG
-- [ ] **Released**
+- [x] **Released** in `0.1.12` (2026-12-26)
 
 **Later phases**, each released when it's done
 
@@ -349,6 +348,21 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
     matches at the reading position and hide the later ones until asked. Needs more thought.
   - Book search already finds every match with about 50 characters either side, and Go back returns from a jump, so
     much of this can be reused.
+
+- **Contents from a book's headings.** For a book whose contents list is missing or has one entry for the whole text.
+  Not designed or decided. What came up so far (2026-12-27):
+  - Some of these books have no heading tags either. In one novel, a paragraph that holds only a chapter word and a
+    number found all 45 chapters with no false ones, with each title on the next line.
+  - Only when the headings are in number order and there are at least three, so a stray match makes no contents.
+  - Mark the places without adding an `id`: saved places (CFIs) include the ids around them, so a new one could move
+    a reader's annotations. A `name` or a class is safe.
+  - Annotations made before keep the old single entry as their chapter, so theirs would need filling in again, and
+    so would the contents stored in `.orbis`.
+
+- **Sections for a novel without chapters.** Some novels have none by design, only scene breaks, so the contents list
+  has one entry and time left in the chapter means the whole book. Not designed or decided. One such novel has 107
+  scene breaks. Starting a section at the first break after 3,000 words gives 26. They could be for getting around in
+  the Contents tab only, and not count as chapters read or go into annotations.
 
 - **A book's name goes into one reading-records path twice, and Windows has a 260-character limit.** `recordPaths`
   in `book` mode builds `<folder>/<book>-reading-records/<book>.base`, so each character of a book's name costs two,

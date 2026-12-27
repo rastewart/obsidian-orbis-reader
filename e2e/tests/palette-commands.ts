@@ -108,6 +108,8 @@ export const paletteCommandTests: E2eTest[] = [
       expect(after !== before, `bold text left the text stroke at ${before}`);
       expect((await page.run(getDisplay, 'orbis-bold-text')) === 'on', 'bold text was not stored');
 
+      const indent = await run(page, 'cycle-paragraph-indent', 'Paragraph indent');
+      expect(indent.includes('Paragraph indent: None'), `paragraph indent said ${JSON.stringify(indent)}`);
       const hyphenation = await run(page, 'cycle-hyphenation', 'Hyphenation');
       expect(
         hyphenation.some((n) => n.startsWith('Hyphenation: On')),

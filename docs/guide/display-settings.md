@@ -22,7 +22,7 @@ The display style bar has four tabs:
 |---|---|
 | **Theme** | **Reader theme**, **Brightness** |
 | **Layout** | **Mode** (**Paged mode** or **Scrolled mode**). In **Paged mode** only, **Page turn** and the **Two-column layout** switch |
-| **Spacing** | **Margins**, **Line spacing**, **Alignment**. Select **More** for **Character spacing**, **Word spacing**, **Paragraph spacing** and **Hyphenation** |
+| **Spacing** | **Margins**, **Line spacing**, **Alignment**. Select **More** for **Character spacing**, **Word spacing**, **Paragraph spacing**, **Paragraph indent** and **Hyphenation** |
 | **Font** | **Font**, **Size**, **Bold text** |
 
 On the **Spacing** tab, **More** opens the tab's second page. **Back**, in the same place, returns to the first. When you select the **Spacing** tab again, it opens on the first page.
@@ -249,6 +249,7 @@ These settings are in **Settings → Orbis Reader → Appearance**. They are sav
 | **Character spacing** | Adds space between the letters of body text, from 0% to 25% of the font size. At 0%, the book's own spacing shows. The default is 0% |
 | **Word spacing** | Adds space between the words of body text, from 0% to 50% of the font size. At 0%, the book's own spacing shows. The default is 0% |
 | **Paragraph spacing** | Sets the space between paragraphs, from 0% to 200% of the font size. At 0%, the book's own spacing shows. The default is 0% |
+| **Paragraph indent** | Sets the indent at the start of each paragraph: **Follow the book**, **None**, **Small**, **Medium** or **Large**. Small is the font size, Medium is 1.5 times the font size and Large is twice the font size. The default is **Follow the book** |
 | **Hyphenation** | Sets whether long words break across lines with a hyphen. The values are **Follow the book**, **On** and **Off**. The default is **Follow the book** |
 | **Font** | Sets the font of body text. The default is **Default (use book fonts)**. See [Fonts](#fonts) |
 | **Bold text** | Draws all of the book's text heavier. Words that the book makes bold stay bolder. Off by default |
@@ -265,6 +266,10 @@ With **Slide**, a key or page button pressed while a page is still sliding is ig
 **Left** text alignment gives a ragged right edge. **Justified** aligns the text to both margins. With either value, text that the book centers or right-aligns keeps its alignment, such as title lines, verse and signatures.
 
 **Character spacing**, **Word spacing** and **Paragraph spacing** change body text only. Headings, centered lines and code keep the book's spacing. Character spacing is not added to languages whose letters join, such as Arabic, Persian and Urdu. Some readers find text easier to read with more space. The accessibility guideline WCAG 1.4.12 uses 12% for characters, 16% for words and 200% for paragraphs.
+
+**Paragraph indent** changes paragraphs that follow another paragraph. The first paragraph after a heading, a picture or a scene break has no indent, as in most printed books. With **Follow the book**, every paragraph keeps the book's indent. Quotations, lists, verse that is set in from the text and paragraphs with a hanging indent always keep the book's layout.
+
+With **None**, paragraphs can run together in a book that has no space between them. To keep them apart, increase **Paragraph spacing**.
 
 **Hyphenation** set to **On** hyphenates body text. Headings keep the book's hyphenation. **Off** removes all hyphenation, including the hyphens that the book puts in its words.
 

@@ -23,6 +23,12 @@ import { fontChoices, useFontFor } from './fonts';
 import { autoHyphenates, HYPHENATION_LABELS } from './hyphenation';
 import { t } from './i18n';
 import { PAGE_TURN_LABELS, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
+import {
+  PARAGRAPH_INDENT_LABELS,
+  paragraphIndentLength,
+  parseParagraphIndent,
+  STORAGE_KEY_PARAGRAPH_INDENT,
+} from './paragraph-indent';
 import { LS_DEVICE_NAME } from './progress';
 import { resolveThemeId, themeChoices, themeColors } from './reader-themes';
 import { StyleNameModal } from './StyleNameModal';
@@ -93,6 +99,7 @@ export class DisplayStylesPage {
     col?: Setting;
     colToggle?: ToggleComponent;
     align?: DropdownComponent;
+    indent?: DropdownComponent;
     hyphenation?: DropdownComponent;
     pageTurn?: DropdownComponent;
     pageTurnRow?: Setting;
@@ -355,7 +362,7 @@ export class DisplayStylesPage {
           });
         },
       },
-      // Character, word and paragraph spacing, then hyphenation: the display toolbar's More page on its Spacing tab, in
+      // Character, word and paragraph spacing, paragraph indent, then hyphenation: the display toolbar's More page on its Spacing tab, in
       // its order, after the first page's margins, line spacing and alignment. Each from 0, the book's own.
       ...(Object.keys(TEXT_SPACING) as (keyof TextSpacing)[]).map((name) => ({
         name: t(SPACING_LABELS[name]),
@@ -369,6 +376,20 @@ export class DisplayStylesPage {
             fallback: 0,
           }),
       })),
+      {
+        name: t('appearance_page.paragraph_indent'),
+        desc: t('appearance_page.paragraph_indent_desc'),
+        render: (setting) => {
+          setting.addDropdown((d) => {
+            h.indent = d;
+            for (const [value, key] of Object.entries(PARAGRAPH_INDENT_LABELS)) d.addOption(value, t(key));
+            d.setValue(parseParagraphIndent(ls(STORAGE_KEY_PARAGRAPH_INDENT))).onChange((value) => {
+              dispatchStr(STORAGE_KEY_PARAGRAPH_INDENT, value);
+              applyPreview();
+            });
+          });
+        },
+      },
       {
         // After alignment, as on the display toolbar's Spacing tab. The same shape: the book's answer first.
         name: t('appearance_page.hyphenation'),
@@ -622,9 +643,9 @@ export class DisplayStylesPage {
           // inside it, so a shorter passage reclaims no space at all — only a shorter box does. Two controls need
           // less sample than nine: enough lines to see the size and the ground it sits on.
           if (opts.compactSample) el.addClass('is-compact');
-          // Two paragraphs, so Paragraph spacing has a gap between them to show.
+          // Two paragraphs, so Paragraph spacing has a gap between them to show and Paragraph indent has one to indent.
           el.createEl('p', { text: t('appearance_page.preview_sample_text') });
-          el.createEl('p', { text: t('appearance_page.preview_sample_text_2') });
+          el.createEl('p', { text: t('appearance_page.preview_sample_text_2'), cls: 'orbis-preview-next' });
           h.preview = el;
           this.applyStylePreview();
         },
@@ -767,6 +788,9 @@ export class DisplayStylesPage {
       case STORAGE_KEY_TEXT_ALIGN:
         h.align?.setValue(parseTextAlign(value));
         break;
+      case STORAGE_KEY_PARAGRAPH_INDENT:
+        h.indent?.setValue(parseParagraphIndent(value));
+        break;
       case STORAGE_KEY_HYPHENATION:
         h.hyphenation?.setValue(parseHyphenation(value));
         break;
@@ -839,10 +863,12 @@ export class DisplayStylesPage {
     const spacing = readSpacing(ls);
     const em = (percent: number) => `${percent / 100}em`;
     const bold = parseBoldText(ls(STORAGE_KEY_BOLD_TEXT)) === 'on';
+    const indent = paragraphIndentLength(parseParagraphIndent(ls(STORAGE_KEY_PARAGRAPH_INDENT)));
     previewEl.setCssProps({
       '--orbis-preview-letter-spacing': spacing.letterSpacing ? em(spacing.letterSpacing) : 'normal',
       '--orbis-preview-word-spacing': spacing.wordSpacing ? em(spacing.wordSpacing) : 'normal',
       '--orbis-preview-paragraph': spacing.paragraphSpacing ? em(spacing.paragraphSpacing) : '',
+      '--orbis-preview-indent': indent ?? '0',
       '--orbis-preview-stroke': bold ? BOLD_STROKE : '0',
       '--orbis-preview-bg': background,
       '--orbis-preview-color': color,

@@ -15,6 +15,7 @@ import {
   dropCaps,
   emptyPageAtSectionEnd,
   fakeMobileNavbar,
+  firstLineIndents,
   firstSlider,
   flipDrawerSwitch,
   focusScreenChanges,
@@ -291,6 +292,64 @@ export const displayTests: E2eTest[] = [
     },
   },
   {
+    name: 'paragraph indent sets the paragraphs that follow another, and leaves the rest to the book',
+    async run(context) {
+      const { page } = context;
+      await open(context, 'fixtures/body-text-styles.epub');
+      const flow = (await page.run(getDisplay, 'orbis-flow')) ?? 'paginated';
+      const set = async (value: string) => {
+        await page.run(setDisplay, 'orbis-paragraph-indent', value);
+        await sleep(500);
+      };
+      /** What each kind of paragraph in the chapter is drawn with: see the fixture. */
+      const drawn = async () => ({
+        opens: await page.run(firstLineIndents, 'p.opens'),
+        runs: await page.run(firstLineIndents, 'p.runs'),
+        kept: await page.run(firstLineIndents, 'p.kept'),
+      });
+      const all = (values: number[], size: number) =>
+        values.length > 0 && values.every((v) => Math.abs(v - size) < 0.06);
+      const sizes = { none: 0, small: 1, medium: 1.5, large: 2 };
+      try {
+        for (const mode of ['scrolled', 'paginated']) {
+          await page.run(setDisplay, 'orbis-flow', mode);
+          await set('book');
+          await page.run(goToSectionWith, 'Indented by the book', 40);
+          const book = await drawn();
+          expect(all(book.runs, 1.2), `the book's own indents are ${book.runs.join(', ')}, not 1.2 (${mode})`);
+          for (const [value, size] of Object.entries(sizes)) {
+            await set(value);
+            const now = await drawn();
+            const at = `at ${value} (${mode})`;
+            expect(all(now.runs, size), `${at}, paragraphs that follow another are indented ${now.runs.join(', ')}`);
+            expect(all(now.opens, 0), `${at}, paragraphs that start a run are indented ${now.opens.join(', ')}`);
+            expect(
+              JSON.stringify(now.kept) === JSON.stringify(book.kept),
+              `${at}, verse, quotations and lists went from ${book.kept.join(', ')} to ${now.kept.join(', ')}`
+            );
+          }
+          await set('book');
+          expect(
+            JSON.stringify(await drawn()) === JSON.stringify(book),
+            `the book's indents did not come back (${mode})`
+          );
+
+          // Paragraphs that the book sets apart with space and no indent.
+          await page.run(goToSectionWith, 'Justified by the book', 40);
+          await set('medium');
+          const [first, ...rest] = await page.run(firstLineIndents, 'p');
+          expect(
+            first === 0 && all(rest, 1.5),
+            `spaced paragraphs are indented ${[first, ...rest].join(', ')} (${mode})`
+          );
+        }
+      } finally {
+        await set('book');
+        await page.run(setDisplay, 'orbis-flow', flow);
+      }
+    },
+  },
+  {
     name: "bold text thickens all the book's text, and is gone when off",
     async run(context) {
       const { page } = context;
@@ -428,7 +487,13 @@ export const displayTests: E2eTest[] = [
             : 'missing';
       const at = (s: DrawerShown) => JSON.stringify(s.toggle && [s.toggle.x, s.toggle.y]);
       const first = JSON.stringify(['Margins', 'Line spacing', 'Alignment']);
-      const more = JSON.stringify(['Character spacing', 'Word spacing', 'Paragraph spacing', 'Hyphenation']);
+      const more = JSON.stringify([
+        'Character spacing',
+        'Word spacing',
+        'Paragraph spacing',
+        'Paragraph indent',
+        'Hyphenation',
+      ]);
 
       // A window wide enough for the bar on one line, and for a phone on its side below: the test window's pane is
       // 680px, and a bar narrowed wider than its pane is scrolled sideways to show the button.
@@ -494,6 +559,8 @@ export const displayTests: E2eTest[] = [
           );
           const acrossMore = await page.run(pressInDrawer, 'spacing', 'More');
           expect(at(acrossMore) === at(across), `on its side, Back is at ${at(acrossMore)} and More at ${at(across)}`);
+          // Its five rows take three lines, one more than there is room for, so it scrolls and keeps Back in view.
+          expect(acrossMore.scrolls && !!acrossMore.toggle?.inView, 'on its side, the More page does not scroll');
           await page.run(pressInDrawer, 'spacing', 'Back');
           await page.run(narrowDisplayBar, 360);
 

@@ -39,6 +39,7 @@ Orbis Reader: Copy passage selections to clipboard
 Orbis Reader: Copy selected text
 Orbis Reader: Cycle hyphenation
 Orbis Reader: Cycle page numbers or locations
+Orbis Reader: Cycle paragraph indent
 Orbis Reader: Cycle reading progress display
 Orbis Reader: Cycle text alignment
 Orbis Reader: Decrease brightness

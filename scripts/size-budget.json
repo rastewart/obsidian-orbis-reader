@@ -7,7 +7,7 @@
   "src/GenerateNotesModal.ts": 1190,
   "src/LibraryView.ts": 2458,
   "src/MarksPdfModal.ts": 945,
-  "src/OrbisReaderView.ts": 5169,
+  "src/OrbisReaderView.ts": 5174,
   "src/OrbisSettings.ts": 4572,
   "src/RecordingsModal.ts": 1802,
   "src/WidgetModal.ts": 911,
@@ -24,6 +24,7 @@
   "src/reader/export-format.ts": 917,
   "src/reader/recall/RecallController.ts": 918,
   "src/reader/tts/recording.ts": 1223,
-  "src/settings.ts": 1630,
+  "src/settings-display-styles.ts": 918,
+  "src/settings.ts": 1643,
   "src/ui-utils.ts": 2337
 }

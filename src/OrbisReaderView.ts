@@ -65,6 +65,7 @@ import { dialogIsOpen } from './OrbisModal';
 import { setPageGap } from './page-gap';
 import { applyPageTurn, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
 import { openNoteBeside } from './panes';
+import { parseParagraphIndent, STORAGE_KEY_PARAGRAPH_INDENT } from './paragraph-indent';
 import {
   bookAudioFolderPath,
   DeviceLocationRecord,
@@ -1116,6 +1117,7 @@ export class OrbisReaderView
       textAlign: STORAGE_KEY_TEXT_ALIGN,
       hyphenation: STORAGE_KEY_HYPHENATION,
       ...textSpacingKeys(),
+      paragraphIndent: STORAGE_KEY_PARAGRAPH_INDENT,
       boldText: STORAGE_KEY_BOLD_TEXT,
       pageTurn: STORAGE_KEY_PAGE_TURN,
       theme: 'orbis-theme',
@@ -4756,6 +4758,9 @@ export class OrbisReaderView
         this.reinjectAllDocs();
       } else if (key === STORAGE_KEY_HYPHENATION) {
         this.settings.hyphenation = parseHyphenation(newValue);
+        this.reinjectAllDocs();
+      } else if (key === STORAGE_KEY_PARAGRAPH_INDENT) {
+        this.settings.paragraphIndent = parseParagraphIndent(newValue);
         this.reinjectAllDocs();
       } else if (key === STORAGE_KEY_BOLD_TEXT) {
         this.settings.boldText = parseBoldText(newValue);

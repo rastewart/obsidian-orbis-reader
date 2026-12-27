@@ -127,7 +127,9 @@ export function keywordSizes(): Built {
  * items, quotations and table cells follow; the headings, the inline code, the monospace and symbol spans and the
  * code block keep the book's own. In "Drop caps", the first two letters start level with the first line and two lines
  * wrap around them, at any line spacing. In "Boxes with a width", both captions are in the middle. In "One wrapper,
- * many paragraphs" every paragraph follows, not the wrapper around them.
+ * many paragraphs" every paragraph follows, not the wrapper around them. In "Indented by the book", Paragraph indent
+ * changes the paragraphs that follow another (`runs`), takes the indent off the ones that start a run (`opens`) and
+ * leaves the quotation, the verse, the list and the hanging lines alone (`kept`).
  */
 export function bodyTextStyles(): Built {
   const p = proseFrom(1301);
@@ -147,6 +149,10 @@ export function bodyTextStyles(): Built {
     'span.own { float: left; font-size: 275%; line-height: 90%; }',
     'div.plate { margin: 1em auto; text-align: center; }',
     'div.plate p { text-align: center; font-size: 75%; }',
+    'p.in { text-indent: 1.2em; margin: 0; }',
+    'p.scene { text-indent: 0; margin: 1.5em 0 0; }',
+    'div.poem p { text-align: left; text-indent: 0; margin: 0 0 0 3em; }',
+    'p.hang { text-indent: -2em; margin: 0 0 0 2em; }',
   ].join('\n');
   const chapters: { name: string; body: string }[] = [
     { name: 'Justified by the book', body: ps(p.paragraphsOf(2500)) },
@@ -205,6 +211,24 @@ export function bodyTextStyles(): Built {
         ps(p.paragraphsOf(300)),
         `<div class="plate" style="width: 120px;"><p>A narrow box</p></div>`,
         ps(p.paragraphsOf(500)),
+      ].join('\n'),
+    },
+    {
+      name: 'Indented by the book',
+      body: [
+        // `opens`, `runs` and `kept` are what Paragraph indent makes of each: see `tagParagraphIndents`.
+        ...['in opens', 'in runs', 'in runs', 'scene opens', 'in runs'].map(
+          (cls) => `<p class="${cls}">${esc(p.paragraph(4))}</p>`
+        ),
+        `<blockquote><p class="kept">${esc(p.paragraph(2))}</p><p class="kept">${esc(p.paragraph(2))}</p></blockquote>`,
+        `<p class="in runs">${esc(p.paragraph(3))}</p>`,
+        `<p class="in runs">${esc(p.paragraph(3))}</p>`,
+        `<div class="poem">\n${Array.from({ length: 4 }, () => `<p class="kept">${esc(p.sentence())}</p>`).join('\n')}\n</div>`,
+        `<p class="opens">${esc(p.paragraph(3))}</p>`,
+        `<ul><li><p class="kept">${esc(p.paragraph(2))}</p></li><li><p class="kept">${esc(p.paragraph(2))}</p></li></ul>`,
+        ...Array.from({ length: 2 }, () => `<p class="hang kept">${esc(p.paragraph(2))}</p>`),
+        `<p class="in runs">${esc(p.paragraph(3))}</p>`,
+        `<p class="in runs">${esc(p.paragraph(3))}</p>`,
       ].join('\n'),
     },
   ];
