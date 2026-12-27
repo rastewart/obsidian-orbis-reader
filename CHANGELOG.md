@@ -14,17 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Download history.** Book sources lists the books you downloaded, from this version on. Remove a download to free space and keep its marks, notes and place, then download it again later. Search the list, show one source or sort it by title, author, source or download date. Deleting a book in the file list still moves its reading data to the trash. Update Orbis Reader on every device before you remove a download.
+- **Download history.** Book sources lists the books you downloaded, from this version on. Remove a download to free space and keep its marks, notes and place, then download it again later. Search the list, show one source or sort it by title, author, source or download date. Update Orbis Reader on every device before you remove a download.
 - **Open a book from the download report.** Select **Open** beside a book that was saved or was already in your vault.
 - **Reminders to update every device.** If you use a vault on more than one device, the notice after an update reminds you to update the others. When your devices share their Orbis Reader configuration, a notice also names a device that has another version.
 
 ### Changed
 
-- **Book sources open in a tab.** Before, they opened in a dialog, which lost your place when you closed it. Now your place, your search and the books you selected stay while you use other tabs, and downloads continue there.
+- **Book sources open in a tab.** Before, they opened in a dialog, so you lost your place when you closed it. Now you can use other tabs while books download, and your place, your search and the books you selected stay.
 
 ### Fixed
 
-- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that its search needed.
+- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that Orbis used to search. Orbis now searches Project Gutenberg directly.
 - **No specks at the edge of a page.** With **Text margins** at 0 and one column, the ends of the previous page's lines could show at the left edge, more so with **Bold text** on. Pages now keep a few pixels apart.
 
 ---
