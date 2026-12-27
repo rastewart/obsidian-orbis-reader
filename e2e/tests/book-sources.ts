@@ -313,6 +313,12 @@ function checkInHistory(title: string): string[] {
   return [...document.querySelectorAll('.orbis-sources-footer button')].map((b) => String(b.textContent));
 }
 
+/** Unchecks a book in the download history. */
+function uncheckInHistory(title: string): void {
+  const boxes = document.querySelectorAll<HTMLInputElement>('.orbis-sources .orbis-downloads-row input:checked');
+  [...boxes].find((box) => box.getAttribute('aria-label') === title)?.click();
+}
+
 /** Types in the download history's search box, or chooses from one of its dropdowns, and returns the titles left. */
 function findInHistory(control: 'search' | 'Source' | 'Sort by', value: string): string[] {
   const page = document.querySelector('.orbis-sources');
@@ -727,11 +733,21 @@ export const bookSourcesTests: E2eTest[] = [
         await page.run(select, 'back');
         await listed(page, 'Sample 1', 'In your vault');
 
-        // Never opened, so its title note is all there is, and that isn't removed without asking.
+        // Two at once, of which only one was read: the dialog says which.
+        await page.run(checkInHistory, 'Sample 1');
         await page.run(checkInHistory, 'Sample 3');
-        await page.run(select, 'Remove download (1)');
+        await page.run(select, 'Remove download (2)');
         await page.run(answerDialog, 'Remove download');
+        await listed(page, 'Sample 1', 'Removed');
         await listed(page, 'Sample 3', 'Removed');
+        await page.run(checkInHistory, 'Sample 1');
+        await page.run(checkInHistory, 'Sample 3');
+        await page.run(select, 'Remove from history (2)');
+        const both = await page.run(answerDialog, 'Cancel');
+        expect(both.includes('reading history for “Sample 1” will be removed'), `for two books it asked ${both}`);
+
+        // Never opened, so its title note is all there is, and that isn't removed without asking.
+        await page.run(uncheckInHistory, 'Sample 1');
         await page.run(checkInHistory, 'Sample 3');
         await page.run(select, 'Remove from history (1)');
         const asked = await page.run(answerDialog, 'Remove from history');
@@ -746,10 +762,6 @@ export const bookSourcesTests: E2eTest[] = [
           'the title note of a book never opened gone'
         );
 
-        await page.run(checkInHistory, 'Sample 1');
-        await page.run(select, 'Remove download (1)');
-        await page.run(answerDialog, 'Remove download');
-        await listed(page, 'Sample 1', 'Removed');
         await page.run(checkInHistory, 'Sample 1');
         await page.run(select, 'Remove from history (1)');
         const said = await page.run(answerDialog, 'Remove from history');

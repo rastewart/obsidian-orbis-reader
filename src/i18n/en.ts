@@ -1525,6 +1525,12 @@ const en = {
   'sources.clear_download_data_synced':
     'Your notes, marks and reading history will be removed from all your synced devices.',
   'sources.clear_download_data': 'Your notes, marks and reading history will be removed from your vault.',
+  // When several books are selected, as only some may have data. `books` is a title or `clear_download_books`.
+  'sources.clear_download_data_of_synced':
+    'Your notes, marks and reading history for {{books}} will be removed from all your synced devices.',
+  'sources.clear_download_data_of':
+    'Your notes, marks and reading history for {{books}} will be removed from your vault.',
+  'sources.clear_download_books': '{{count}} books',
   // The title notes that Orbis made and nobody changed. The others stay.
   'sources.clear_download_note_one': 'The title note will be removed too.',
   'sources.clear_download_notes': 'Title notes that you have not changed will be removed too.',

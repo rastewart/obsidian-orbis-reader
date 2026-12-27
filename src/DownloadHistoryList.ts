@@ -280,9 +280,10 @@ export class DownloadHistoryList {
       const sure = await askToConfirm(app, {
         title: t('sources.clear_download_title'),
         message: [
-          ...(kept.some(({ data }) => data)
-            ? [t(multiDeviceEnabled() ? 'sources.clear_download_data_synced' : 'sources.clear_download_data')]
-            : []),
+          ...dataWarning(
+            rows.filter((_, i) => kept[i].data),
+            rows.length
+          ),
           ...(kept.some(({ note }) => note)
             ? [t(rows.length === 1 ? 'sources.clear_download_note_one' : 'sources.clear_download_notes')]
             : []),
@@ -356,6 +357,18 @@ function pick<T extends string>(
   for (const [id, text] of options) select.createEl('option', { value: id, text });
   select.value = value;
   select.addEventListener('change', () => choose(select.value as T));
+}
+
+/** Whose reading data **Remove from history** removes. Of several books, it says which, or how many. */
+function dataWarning(withData: readonly DownloadRow[], selected: number): string[] {
+  if (!withData.length) return [];
+  const synced = multiDeviceEnabled();
+  if (selected === 1) return [t(synced ? 'sources.clear_download_data_synced' : 'sources.clear_download_data')];
+  const books =
+    withData.length === 1
+      ? `“${withData[0].record.title}”`
+      : t('sources.clear_download_books', { count: String(withData.length) });
+  return [t(synced ? 'sources.clear_download_data_of_synced' : 'sources.clear_download_data_of', { books })];
 }
 
 /** Where the book is, and why it can't be downloaded again when it can't. */
