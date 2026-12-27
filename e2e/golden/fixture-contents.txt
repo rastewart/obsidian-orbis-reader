@@ -86,6 +86,7 @@ author: Orbis Tester
   Drop caps
   Boxes with a width
   Indented by the book
+  A blank line between paragraphs
 === fixtures/broken-page-list.epub
 title: Broken Page List
 author: Orbis Tester

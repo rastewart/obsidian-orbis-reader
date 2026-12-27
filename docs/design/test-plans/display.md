@@ -164,7 +164,7 @@ The display style bar and **Settings → Appearance** change the same values. Fo
 
 - [ ] `once` In the same book, set **Font** to **Arial** and **Line spacing** to 2.5×. In **A font in spans** and **One wrapper, many paragraphs**, every paragraph follows. In **Code and symbols keep their font**, the inline code, the monospace and symbol spans and the code block keep the book's own font. Set both back.
 
-- [ ] `once` In the same book, go to **Indented by the book** and set **Paragraph indent** to **Large**, then **None**. The quotation, the short lines of verse, the list and the two paragraphs with a hanging indent do not move. The paragraph after the chapter title and the one after the wide space have no indent. Set it back to **Follow the book**.
+- [ ] `once` In the same book, go to **Indented by the book** and set **Paragraph indent** to **Large**, then **None**. The quotation, the short lines of verse, the list and the two paragraphs with a hanging indent do not move. The paragraph after the chapter title and the one after the wide space have no indent. In **A blank line between paragraphs**, **Large** indents every paragraph except the first one and the one after two blank lines. Set it back to **Follow the book**.
 
 - [ ] `once` In the same book, go to **Drop caps** and set **Line spacing** to 1.0×, 1.5× and 2.5×. The top of each large first letter is level with the capitals beside it, and two lines are indented beside it. At 1.0× and 1.5×, its foot is level with the second line. Change **Font** to two others: both stay level. In **Boxes with a width**, both captions are in the middle of the page. Check this on a phone too, where nothing runs into the next page.
 

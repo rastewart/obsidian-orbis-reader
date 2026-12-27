@@ -334,6 +334,17 @@ export const displayTests: E2eTest[] = [
             `the book's indents did not come back (${mode})`
           );
 
+          // A blank line between every two paragraphs isn't a scene break. Two of them are.
+          await page.run(goToSectionWith, 'A blank line between paragraphs', 40);
+          for (const [value, size] of [['large', 2] as const, ['none', 0] as const]) {
+            await set(value);
+            const { opens, runs } = await drawn();
+            expect(
+              all(opens, 0) && all(runs, size),
+              `at ${value} (${mode}), with blank lines, the first in a scene are indented ${opens.join(', ')} and the others ${runs.join(', ')}`
+            );
+          }
+
           // Paragraphs that the book sets apart with space and no indent.
           await page.run(goToSectionWith, 'Justified by the book', 40);
           await set('medium');

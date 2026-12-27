@@ -21,12 +21,17 @@ const SET_APART = 'blockquote, li, dd, dt, td, th, figure, figcaption, aside, na
 /** The elements a paragraph of text, or a heading, is written in. */
 export const TEXT_BLOCKS =
   'p, div, li, dd, dt, blockquote, td, th, figcaption, section, article, aside, pre, h1, h2, h3, h4, h5, h6';
-/** What ends a run of paragraphs, beside a block of other text, when it comes between two of them. */
-const MEDIA = 'img, svg, hr, br, video, audio, object, table';
+/** What shows without being text, so it ends a run of paragraphs when it comes between two of them. */
+const SHOWN = 'img, svg, hr, video, audio, object, table';
+const MEDIA = `${SHOWN}, br`;
 /** How much further in than the chapter's usual text a paragraph is before it is set apart, in font sizes. */
 const SET_IN = 0.75;
 /** How much more space than usual is above a paragraph before it starts a scene, in font sizes. */
 const SCENE_GAP = 0.5;
+/** The same when a blank line is part of the space, since that is there on purpose, however small. */
+const BLANK_GAP = 0.25;
+/** The height of a line of text, in font sizes, where the browser gives none. */
+const LINE = 1.2;
 
 const px = (length: string): number => Number.parseFloat(length) || 0;
 
@@ -46,9 +51,11 @@ function isAllLinks(el: Element, length: number): boolean {
   return links.length > 0 && links.reduce((n, a) => n + (a.textContent?.trim().length ?? 0), 0) >= length;
 }
 
-/** Whether a paragraph is a scene break drawn in characters, such as `* * *`. One in quotation marks is speech: “…” */
-const isOrnament = (el: Element): boolean =>
-  !/[\p{L}\p{N}\p{Pi}\p{Pf}"'„「『]/u.test(el.textContent ?? '') && !el.closest(SET_APART);
+/** Text with a letter, a number or a quotation mark in it, or a silent reply after a dash: “…” and — ? are speech. */
+const SAYS_SOMETHING = /[\p{L}\p{N}\p{Pi}\p{Pf}"'„「『]|^\s*\p{Pd}\s*[¿¡?!….][\s¿¡?!….]*$/u;
+
+/** Whether a paragraph is a scene break drawn in characters, such as `* * *`. */
+const isOrnament = (el: Element): boolean => !SAYS_SOMETHING.test(el.textContent ?? '') && !el.closest(SET_APART);
 
 interface Paragraph {
   el: Element;
@@ -61,8 +68,16 @@ interface Paragraph {
   inset: number;
 }
 
-/** What a paragraph comes after when not another: a break, text set apart, or nothing, as it opens the file. */
-type Before = 'break' | 'apart' | 'opening';
+/** What a paragraph comes after when not another: a break, text set apart, or only a blank line or nothing in its file. */
+type Before = 'break' | 'apart' | 'blank' | 'opening';
+
+/** What is between a paragraph and the one before it. */
+interface Space {
+  /** In pixels. */
+  size: number;
+  /** Whether a blank line is part of it. */
+  blank: boolean;
+}
 
 /** The body text `blocks` that are running text, in order, with what the book gives each. */
 function runningText(win: Window, body: Element, blocks: readonly Element[]): Map<Element, Paragraph> {
@@ -102,19 +117,46 @@ function spaceBeside(win: Window, body: Element, el: Element, edge: 'Top' | 'Bot
   return gap;
 }
 
-/** The space between two paragraphs that follow each other: the larger of the two margins that meet. */
-function spaceBetween(win: Window, body: Element, upper: Element, lower: Element): number {
-  return Math.round(Math.max(spaceBeside(win, body, upper, 'Bottom'), spaceBeside(win, body, lower, 'Top')));
+/** Whether an element only holds other blocks, which are looked at by themselves. */
+const isWrapper = (el: Element): boolean => !el.matches(MEDIA) && !!el.querySelector(TEXT_BLOCKS);
+
+/** Whether an element shows nothing: a line break, a blank line, or an empty paragraph, anchor or page marker. */
+const isBlank = (el: Element): boolean =>
+  el.localName === 'br' ||
+  (!el.matches(MEDIA) && !/[^\s\p{Cf}]/u.test(el.textContent ?? '') && !el.querySelector(SHOWN));
+
+/** How tall a blank element is, without its margins. */
+function blankHeight(win: Window, el: Element): number {
+  const s = win.getComputedStyle(el);
+  const height = Number.parseFloat(s.height);
+  if (!Number.isNaN(height)) return height;
+  // A line break has no height of its own. A space or a new line alone takes no room, but a no-break space does.
+  const hasLine = el.localName === 'br' || /[^ \t\r\n\f]/.test(el.textContent ?? '') || !!el.querySelector('br');
+  return hasLine ? LINE * (px(s.fontSize) || 16) : 0;
 }
 
-/** Whether an element between two paragraphs shows as something: not a wrapper, nor an empty anchor or page marker. */
-function shows(win: Window, el: Element): boolean {
-  if (el.matches(MEDIA)) return true;
-  if (el.querySelector(TEXT_BLOCKS)) return false;
-  // A line break or a space alone takes no room. A no-break space does, and makes a blank line.
-  if (/[^ \t\r\n\f]/.test(el.textContent ?? '') || el.querySelector(MEDIA)) return true;
-  const s = win.getComputedStyle(el);
-  return px(s.marginTop) + px(s.marginBottom) + px(s.height) > SCENE_GAP * (px(s.fontSize) || 16);
+/**
+ * The space between two paragraphs, with the `blanks` between them counted.
+ *
+ * Where two margins meet, the larger counts. An element with no height lets the margins on each side of it meet, so
+ * an empty paragraph adds nothing when its margins are the same as its neighbors'.
+ */
+function spaceBetween(win: Window, body: Element, upper: Element, blanks: readonly Element[], lower: Element): Space {
+  let size = 0;
+  let blank = false;
+  let margin = spaceBeside(win, body, upper, 'Bottom');
+  for (const el of blanks) {
+    margin = Math.max(margin, spaceBeside(win, body, el, 'Top'));
+    const height = blankHeight(win, el);
+    if (height > 0) {
+      size += margin + height;
+      margin = 0;
+      blank = true;
+    }
+    margin = Math.max(margin, spaceBeside(win, body, el, 'Bottom'));
+  }
+  size += Math.max(margin, spaceBeside(win, body, lower, 'Top'));
+  return { size: Math.round(size), blank };
 }
 
 /** The elements among `all`, in document order, that the book doesn't hide, by themselves or with a box around them. */
@@ -130,33 +172,60 @@ function notHidden(win: Window, body: Element, all: readonly Element[]): Element
   return all.filter((el) => !isHidden(el));
 }
 
+/** Something that shows in a chapter: a paragraph of running text, text set apart from it, or a break. */
+interface Shown {
+  el: Element;
+  is: 'running' | 'apart' | 'break';
+  /** The blank elements just before it. */
+  blanks: Element[];
+}
+
+/** What shows in a chapter, in order. */
+function shownIn(
+  win: Window,
+  body: Element,
+  running: ReadonlyMap<Element, Paragraph>,
+  bodyText: ReadonlySet<Element>
+): Shown[] {
+  const kindOf = (el: Element): Shown['is'] => {
+    if (running.has(el)) return 'running';
+    return bodyText.has(el) && !isOrnament(el) ? 'apart' : 'break';
+  };
+  const shown: Shown[] = [];
+  let blanks: Element[] = [];
+  /** The last element of any kind: a picture or a line break inside it is part of it. */
+  let last: Element | null = null;
+  for (const el of notHidden(win, body, Array.from(body.querySelectorAll(`${TEXT_BLOCKS}, ${MEDIA}`)))) {
+    if (last?.contains(el) || isWrapper(el)) continue;
+    last = el;
+    if (isBlank(el)) blanks.push(el);
+    else {
+      shown.push({ el, is: kindOf(el), blanks });
+      blanks = [];
+    }
+  }
+  return shown;
+}
+
 /** Each paragraph of `running` with the space between it and the paragraph before, or what it follows instead. */
 function whatPrecedes(
   win: Window,
   body: Element,
   running: ReadonlyMap<Element, Paragraph>,
   bodyText: ReadonlySet<Element>
-): Map<Paragraph, number | Before> {
-  const found = new Map<Paragraph, number | Before>();
-  let before: Before = 'opening';
-  /** The paragraph just before, until something comes between. */
+): Map<Paragraph, Space | Before> {
+  const found = new Map<Paragraph, Space | Before>();
+  const shown = shownIn(win, body, running, bodyText);
+  let before: Before = shown[0]?.blanks.some((el) => blankHeight(win, el) > 0) ? 'blank' : 'opening';
+  /** The paragraph just before, until something else that shows comes between. */
   let previous: Element | null = null;
-  /** The last text of any kind: a picture or a line break inside it is part of it. */
-  let text: Element | null = null;
-  const candidates = notHidden(win, body, Array.from(body.querySelectorAll(`${TEXT_BLOCKS}, ${MEDIA}`)));
-  for (const el of candidates.filter((at) => running.has(at) || shows(win, at))) {
-    if (text?.contains(el)) continue;
+  for (const { el, is, blanks } of shown) {
     const p = running.get(el);
-    const kind = bodyText.has(el) && !isOrnament(el) ? 'apart' : 'break';
-    if (p) {
-      found.set(p, previous ? spaceBetween(win, body, previous, el) : before);
-      before = 'opening';
-    } else if (before !== 'break') {
-      // A break before or after text set apart is still a break: a heading, then a quotation, then the chapter.
-      before = kind;
-    }
-    previous = p?.el ?? null;
-    if (kind === 'apart') text = el;
+    if (p) found.set(p, previous ? spaceBetween(win, body, previous, blanks, el) : before);
+    // A break before or after text set apart is still a break: a heading, then a quotation, then the chapter.
+    if (is === 'break') before = 'break';
+    else if (p || before !== 'break') before = 'apart';
+    previous = p ? el : null;
   }
   return found;
 }
@@ -171,16 +240,26 @@ export function tagParagraphIndents(doc: Document, win: Window, blocks: readonly
   if (win.getComputedStyle(body).writingMode?.startsWith('vertical')) return;
   const running = runningText(win, body, blocks);
   const precedes = whatPrecedes(win, body, running, new Set(blocks));
-  const gaps = Array.from(precedes.values()).filter((before) => typeof before === 'number');
-  const usualGap = commonest(gaps.map((gap) => [gap, 1]));
+  const spaces = Array.from(precedes.values()).filter((before) => typeof before !== 'string');
+  // Smallest first, so that a file with as many wide spaces as narrow ones takes the narrow one as usual.
+  const usual = commonest(
+    spaces
+      .map((s) => s.size)
+      .sort((a, b) => a - b)
+      .map((size) => [size, 1])
+  );
+  // Some books have a blank line between every two paragraphs, where it means nothing.
+  const blankIsUsual = spaces.filter((s) => s.blank).length * 2 > spaces.length;
   const indented = commonest(Array.from(running.values(), (p) => [p.indent > 0 ? 1 : 0, p.length] as const)) === 1;
 
-  const startsRun = (p: Paragraph, before: number | Before): boolean => {
+  const startsRun = (p: Paragraph, before: Space | Before): boolean => {
     if (before === 'break' || p.el.classList.contains(DROP_CAP_TEXT)) return true;
+    if (before === 'blank' && !blankIsUsual) return true;
     // A file can start in the middle of a chapter. There, and after text set apart, the book's own indent says.
     if (typeof before === 'string') return p.indent === 0;
     // A book that indents its text says which paragraphs start a run by leaving their indent out.
-    return before > usualGap + SCENE_GAP * p.fontSize || (indented && p.indent === 0);
+    const wider = (before.blank ? BLANK_GAP : SCENE_GAP) * p.fontSize;
+    return before.size > usual + wider || (indented && p.indent === 0);
   };
   for (const [p, before] of precedes) {
     p.el.classList.add(INDENT);

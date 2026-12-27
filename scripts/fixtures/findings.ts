@@ -129,7 +129,8 @@ export function keywordSizes(): Built {
  * wrap around them, at any line spacing. In "Boxes with a width", both captions are in the middle. In "One wrapper,
  * many paragraphs" every paragraph follows, not the wrapper around them. In "Indented by the book", Paragraph indent
  * changes the paragraphs that follow another (`runs`), takes the indent off the ones that start a run (`opens`) and
- * leaves the quotation, the verse, the list and the hanging lines alone (`kept`).
+ * leaves the quotation, the verse, the list and the hanging lines alone (`kept`). "A blank line between paragraphs"
+ * is the same, with a scene only where there are two blank lines.
  */
 export function bodyTextStyles(): Built {
   const p = proseFrom(1301);
@@ -230,6 +231,19 @@ export function bodyTextStyles(): Built {
         `<p class="in runs">${esc(p.paragraph(3))}</p>`,
         `<p class="in runs">${esc(p.paragraph(3))}</p>`,
       ].join('\n'),
+    },
+    {
+      name: 'A blank line between paragraphs',
+      body: [
+        `<p class="in opens">${esc(p.paragraph(2))}</p>`,
+        ...Array.from({ length: 3 }, () => `<p class="in runs">${esc(p.paragraph(2))}</p>`),
+        // An empty paragraph beside a blank line adds no space, so this one still follows the others.
+        `<p class="in"></p>\n<p class="in runs">— …</p>`,
+        `<p class="in runs">${esc(p.paragraph(2))}</p>`,
+        // A second blank line starts a scene.
+        `<p class="in blank">&#160;</p>\n<p class="in opens">${esc(p.paragraph(2))}</p>`,
+        `<p class="in runs">${esc(p.paragraph(2))}</p>`,
+      ].join('\n<p class="in blank">&#160;</p>\n'),
     },
   ];
   const files: EpubFile[] = [

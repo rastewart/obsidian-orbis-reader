@@ -4401,6 +4401,10 @@
       {
         "id": "OEBPS/chapter-8.xhtml",
         "linear": true
+      },
+      {
+        "id": "OEBPS/chapter-9.xhtml",
+        "linear": true
       }
     ],
     "toc": [
@@ -4443,6 +4447,11 @@
         "depth": 1,
         "label": "Indented by the book",
         "href": "OEBPS/chapter-8.xhtml#ch"
+      },
+      {
+        "depth": 1,
+        "label": "A blank line between paragraphs",
+        "href": "OEBPS/chapter-9.xhtml#ch"
       }
     ]
   },

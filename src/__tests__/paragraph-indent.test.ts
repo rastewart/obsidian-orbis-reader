@@ -30,7 +30,9 @@ const STYLE = `p, div.text { font-size: 20px; margin: 0 }
   .hang { text-indent: -30px; margin-left: 30px }
   .poem { margin-left: 60px }
   .wide { margin-top: 40px }
-  .letter { float: left; font-size: 50px }`;
+  .letter { float: left; font-size: 50px }
+  .apart { margin: 10px 0 }
+  .thin { height: 6px }`;
 
 /** The chapter's paragraphs by their text: `=` for one the setting indents, `-` for one that starts a run. */
 function chapter(html: string): string[] {
@@ -121,12 +123,71 @@ describe('what is between two paragraphs', () => {
   });
 
   it('is a paragraph like the others when it is speech or a number', () => {
-    for (const html of ['<p class="in">“…”</p>', '<p class="in">"?"</p>', '<p class="in">1984</p>'])
-      expect(between(html), html).toBe('=c');
+    for (const text of ['“…”', '"?"', '1984', '— …', '—¿…?', '– !', '- ...'])
+      expect(between(`<p class="in">${text}</p>`), text).toBe('=c');
+  });
+
+  it('is a scene break when it is dashes', () => {
+    for (const text of ['—', '— — —', '-----', '— * —', '- . -'])
+      expect(between(`<p class="in">${text}</p>`), text).toBe('-c');
+  });
+
+  it('is passed over when it is empty and its margins are the same as the paragraphs’', () => {
+    const p = (text: string) => `<p class="in apart">${text}</p>`;
+    expect(chapter(`${p('a')}${p('b')}${p('')}${p('c')}${p(' ')}${p('d')}${p('&nbsp;')}${p('e')}`)).toEqual([
+      '=a',
+      '=b',
+      '=c',
+      '=d',
+      '-e',
+    ]);
   });
 
   it('is part of a quotation when the break is inside one', () => {
     expect(between('<blockquote><p>q</p><p>* * *</p><p>r</p></blockquote>')).toBe('=c');
+  });
+});
+
+describe('a book with a blank line between its paragraphs', () => {
+  for (const [name, blank] of [
+    ['a no-break space', '<div>&nbsp;</div>'],
+    ['a line break', '<br>'],
+    ['an empty line', '<p><br></p>'],
+    ['a small space', '<div class="thin">&nbsp;</div>'],
+  ])
+    it(`has scenes only where there is more space than that: ${name}`, () => {
+      const p = (text: string) => `<p class="in">${text}</p>`;
+      const text = ['a', 'b', 'c', 'd'].map(p).join(blank);
+      expect(chapter(`<h2>One</h2>${blank}${text}${blank}${blank}${p('e')}${blank}${p('f')}`)).toEqual([
+        '-a',
+        '=b',
+        '=c',
+        '=d',
+        '-e',
+        '=f',
+      ]);
+    });
+
+  it('can carry a chapter on in a file that starts with one, which starts a chapter in other books', () => {
+    const p = (text: string) => `<p class="in">${text}</p>`;
+    const blank = '<p>&nbsp;</p>';
+    expect(chapter(`${blank}${p('a')}${blank}${p('b')}`)).toEqual(['=a', '=b']);
+    expect(chapter(`${blank}${p('a')}${p('b')}`)).toEqual(['-a', '=b']);
+  });
+
+  it('is not one that has as many paragraphs without a blank line between them', () => {
+    const p = (text: string) => `<p class="in">${text}</p>`;
+    expect(chapter(`${p('a')}<br>${p('b')}${p('c')}`)).toEqual(['=a', '-b', '=c']);
+  });
+
+  it('is not one with a small blank line at a scene break', () => {
+    const p = (text: string) => `<p class="in">${text}</p>`;
+    expect(chapter(`${p('a')}${p('b')}${p('c')}<div class="thin">&nbsp;</div>${p('d')}`)).toEqual([
+      '=a',
+      '=b',
+      '=c',
+      '-d',
+    ]);
   });
 });
 
