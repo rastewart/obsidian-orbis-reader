@@ -155,6 +155,15 @@ describe("a deleted book's data", () => {
     expect(await longAfter).toBe(false);
   });
 
+  it('goes when a book moved to where a removed one was is deleted', async () => {
+    const { app } = vault();
+    await recordDownload(app, place, record());
+    await markRemoved(app, place, PATH);
+    // The other book was never downloaded, so only the removed one has a record.
+    await moveDownload(app, place, 'Shelf/Other.epub', PATH);
+    expect(await keepsDataOf(app, place, PATH)).toBe(false);
+  });
+
   it('keeps the time of a removal through a second download, and through a change that had not seen it', async () => {
     const { app, held } = vault();
     await recordDownload(app, place, record());

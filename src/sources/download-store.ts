@@ -133,9 +133,11 @@ export async function markReturned(app: App, place: Place, path: string): Promis
 export const forgetDownload = (app: App, place: Place, path: string): Promise<void> =>
   changeAt(app, place, path, () => null);
 
-/** A book was moved or renamed. */
-export const moveDownload = (app: App, place: Place, from: string, to: string): Promise<void> =>
-  changeAt(app, place, from, (record) => ({ ...record, path: to }));
+/** A book was moved or renamed. It may be where a removed one was, whose mark isn't for it. */
+export async function moveDownload(app: App, place: Place, from: string, to: string): Promise<void> {
+  await changeAt(app, place, from, (record) => ({ ...record, path: to }));
+  await markReturned(app, place, to);
+}
 
 /**
  * A folder was moved or renamed. Its books are followed one by one, and this takes the ones not in the vault, whose

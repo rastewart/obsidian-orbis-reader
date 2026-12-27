@@ -49,6 +49,33 @@ export async function removeTitleNoteFor(
   bookPath: string,
   opts: { coversFolder: string }
 ): Promise<TitleNoteOutcome> {
+  const found = await titleNoteOf(app, bookPath);
+  if ('status' in found) return found;
+  const { note, cover, kept } = found;
+  if (kept) {
+    // **The record keeps the title, not the claim.** `files` is machine-read — Read and Listen are computed from
+    // it, and so is this cleanup — so a row pointing at a file that is gone is a claim the record cannot back up.
+    // Worse, it is a claim that can come true wrongly: a different book of that name added later would satisfy
+    // the same link through the name fallback. History is not what this field is for.
+    const trimmed = await stripDeletedFile(app, note, bookPath);
+    return { status: 'kept', path: note.path, kept, filesTrimmed: trimmed };
+  }
+  const coverTrashed = await trashCoverIfUnused(app, cover, note, opts.coversFolder);
+  await app.fileManager.trashFile(note);
+  return { status: 'trashed', path: note.path, coverTrashed };
+}
+
+/** Whether `removeTitleNoteFor` would trash a title note, for a dialog that says so first. */
+export async function titleNoteWouldGo(app: App, bookPath: string): Promise<boolean> {
+  const found = await titleNoteOf(app, bookPath);
+  return !('status' in found) && !found.kept;
+}
+
+/** The one title note naming a book that is gone, and why it stays if it does. Or the outcome, when there isn't one. */
+async function titleNoteOf(
+  app: App,
+  bookPath: string
+): Promise<TitleNoteOutcome | { note: TFile; cover: string | null; kept: TitleNoteKeepReason | null }> {
   const matches: Array<{ note: TFile; cover: string | null; otherFiles: string[] }> = [];
   const exists = (path: string) => app.vault.getFileByPath(path) !== null;
   for (const candidate of vaultCandidates(app)) {
@@ -77,17 +104,7 @@ export async function removeTitleNoteFor(
     path: note.path,
     otherFiles,
   });
-  if (kept) {
-    // **The record keeps the title, not the claim.** `files` is machine-read — Read and Listen are computed from
-    // it, and so is this cleanup — so a row pointing at a file that is gone is a claim the record cannot back up.
-    // Worse, it is a claim that can come true wrongly: a different book of that name added later would satisfy
-    // the same link through the name fallback. History is not what this field is for.
-    const trimmed = await stripDeletedFile(app, note, bookPath);
-    return { status: 'kept', path: note.path, kept, filesTrimmed: trimmed };
-  }
-  const coverTrashed = await trashCoverIfUnused(app, cover, note, opts.coversFolder);
-  await app.fileManager.trashFile(note);
-  return { status: 'trashed', path: note.path, coverTrashed };
+  return { note, cover, kept };
 }
 
 /** Take the deleted book out of a kept record's `files`, and say how many rows went. */

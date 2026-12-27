@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
-## [Unreleased]
+## [0.1.13] — Unreleased
 
 ### Added
 
@@ -20,11 +20,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Changed
 
-- **Book sources open in a tab.** *Before,* they opened in a dialog, which lost your place when you closed it. Now your place, your search and the books you selected stay while you use other tabs, and downloads continue there.
+- **Book sources open in a tab.** Before, they opened in a dialog, which lost your place when you closed it. Now your place, your search and the books you selected stay while you use other tabs, and downloads continue there.
 
 ### Fixed
 
-- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that its feed still points to.
+- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that its search needed.
 - **No specks at the edge of a page.** With **Text margins** at 0 and one column, the ends of the previous page's lines could show at the left edge, more so with **Bold text** on. Pages now keep a few pixels apart.
 
 ---

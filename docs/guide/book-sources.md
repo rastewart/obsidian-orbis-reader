@@ -239,7 +239,7 @@ Each book goes back to the folder it was in, with the same name. If its reading 
 2. Select **Remove from history**.
 3. If a dialog opens, select **Remove from history**.
 
-The dialog opens when a book's reading data was kept. The data goes to the trash with the record. A title note that you wrote in or linked to stays, as when you delete a book.
+The dialog opens when the book still has reading data or a title note, and says what will be removed. They go to the trash with the record. On more than one device, they go from all your synced devices. A title note that you wrote in or linked to stays, as when you delete a book.
 
 You cannot remove a record while its book is in your vault.
 

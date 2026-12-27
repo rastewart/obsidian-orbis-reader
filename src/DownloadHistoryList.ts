@@ -5,8 +5,7 @@
 // back to the page, whose queue and report it uses. See docs/design/book-sources.md, Download history.
 
 import { type App, setIcon, TFile } from 'obsidian';
-import { hasBookData } from './book-data-trash';
-import { clearDownload, removeDownload } from './book-removal';
+import { clearDownload, removeDownload, tracesKept } from './book-removal';
 import { askToConfirm } from './ConfirmModal';
 import { actionButton, actionRow } from './controls';
 import { getOrCreateDeviceId } from './device-store';
@@ -275,15 +274,19 @@ export class DownloadHistoryList {
 
   private async clear(rows: DownloadRow[]): Promise<void> {
     const { app } = this.host;
-    const kept = rows.filter((row) => hasBookData(app, row.record.path));
-    if (kept.length) {
+    const kept = await Promise.all(rows.map(({ record }) => tracesKept(app, this.host.settings(), record.path)));
+    const goes = rows.filter((_, i) => kept[i].data || kept[i].note);
+    if (goes.length) {
       const sure = await askToConfirm(app, {
         title: t('sources.clear_download_title'),
         message: [
-          kept.length === 1
-            ? t('sources.clear_download_data_one', { title: kept[0].record.title })
-            : t('sources.clear_download_data', { count: String(kept.length) }),
-          ...this.syncWarning(kept),
+          ...(kept.some(({ data }) => data)
+            ? [t(multiDeviceEnabled() ? 'sources.clear_download_data_synced' : 'sources.clear_download_data')]
+            : []),
+          ...(kept.some(({ note }) => note)
+            ? [t(rows.length === 1 ? 'sources.clear_download_note_one' : 'sources.clear_download_notes')]
+            : []),
+          ...this.syncWarning(goes),
         ],
         confirmText: t('sources.clear_download'),
       });

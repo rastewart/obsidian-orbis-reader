@@ -6,13 +6,13 @@
 // history.
 
 import { type App, debounce, Notice, TFile } from 'obsidian';
-import { trashBookData } from './book-data-trash';
+import { hasBookData, trashBookData } from './book-data-trash';
 import { removeFromRollup } from './history-store';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { coversFolderFor } from './library/cataloging';
 import type { TitleNoteKeepReason } from './library/title-note-cleanup';
-import { removeTitleNoteFor } from './library/title-note-delete';
+import { removeTitleNoteFor, titleNoteWouldGo } from './library/title-note-delete';
 import type { OrbisPluginSettings } from './settings';
 import { forgetDownload, isDownloadsPath, markRemoved, unmarkRemoved } from './sources/download-store';
 import { VIEW_TYPE_ORBIS } from './view-types';
@@ -88,6 +88,15 @@ export async function removeDownload(app: App, settings: OrbisPluginSettings, bo
     await unmarkRemoved(app, settings, bookPath);
     throw e;
   }
+}
+
+/** What **Remove from history** would trash for a book that is gone, so its dialog can say so. */
+export async function tracesKept(
+  app: App,
+  settings: OrbisPluginSettings,
+  bookPath: string
+): Promise<{ data: boolean; note: boolean }> {
+  return { data: hasBookData(app, bookPath), note: settings.libraryEnabled && (await titleNoteWouldGo(app, bookPath)) };
 }
 
 /** **Remove from history**: trash the data kept for a book that is gone, then its record. */

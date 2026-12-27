@@ -1522,8 +1522,12 @@ const en = {
   'sources.clear_download': 'Remove from history',
   'sources.clear_download_n': 'Remove from history ({{count}})',
   'sources.clear_download_title': 'Remove from history?',
-  'sources.clear_download_data_one': 'The reading data kept for “{{title}}” goes to the trash too.',
-  'sources.clear_download_data': 'The reading data kept for {{count}} books goes to the trash too.',
+  'sources.clear_download_data_synced':
+    'Your notes, marks and reading history will be removed from all your synced devices.',
+  'sources.clear_download_data': 'Your notes, marks and reading history will be removed from your vault.',
+  // The title notes that Orbis made and nobody changed. The others stay.
+  'sources.clear_download_note_one': 'The title note will be removed too.',
+  'sources.clear_download_notes': 'Title notes that you have not changed will be removed too.',
   'sources.history_failed': 'Something went wrong with {{titles}}. Try again.',
   'sources.picked': '{{count}} selected',
   'sources.download': 'Download',

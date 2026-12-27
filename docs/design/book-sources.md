@@ -122,8 +122,8 @@ the dialog because the rules are the interesting part:
   timing it out as "could not reach the source" told the reader the wrong thing. Ten minutes still ends a request that
   has died; **Stop** is for one that is merely slow.
 - **Stop ends the batch after the book in hand** — a request in flight cannot be cut short — and the report says how
-  many were not tried. Closing the tab asks the same, and a notice says what was saved. **A vault that will not take a file is a failed line**, not a
-  throw: before, it left the page on "Downloading…" for good.
+  many were not tried. Closing the tab asks the same, and a notice says what was saved. **A vault that will not take a
+  file is a failed line**, not a throw. Before, it left the page on "Downloading…" for good.
 - **An edition gets its own name** where a catalog publishes several under one title and author (`downloadEdition`,
   `quirks.ts`). Gutenberg's book without images becomes `… (no images).epub`; the edition with them keeps the plain
   name. Read from the download ADDRESS (`.epub.noimages`), not the feed's label, so one edition always gets one name
@@ -155,7 +155,7 @@ exception, and the history is what leads back to it:
 | **Remove from history** | Goes to the trash | Goes |
 
 **A record isn't removed while its book is in the vault**, and there is no way to keep the data with neither the book nor
-its record: nothing would lead to it.
+its record, because nothing would lead to it.
 
 - **One file for each device**, `orbis-downloads.<deviceId>.json` in the sync folder, as marked rest days are. Each
   holds the last change that device made to a record, and the newest change wins. A change is always written as newer
@@ -178,8 +178,10 @@ its record: nothing would lead to it.
   mistake.
 - **The totals keep a removed book.** `rollupIsStale` and `rebuildRollup` count a book that is in the vault or marked as
   removed, and put back one whose mark arrived after it was dropped.
-- **Moves are followed**, in `followBook`. A renamed folder also takes the records of its books that aren't in the vault,
-  since their data moved with it.
+- **Remove from history asks first** when reading data or a title note would go (`tracesKept`). A book that was never
+  opened has only the note.
+- **Moves are followed**, in `followBook`. A book moved to where a removed one was ends that one's
+  mark. A renamed folder also takes the records of its books that aren't in the vault, since their data moved with it.
 - **No sign-in is stored.** An address is kept as the debug log shows it, with `***` for a username, password or key, and
   they are filled in again from the feed's address. A feed without them, or on another server, can't be used for it. A
   key that is part of a path isn't recognized. It is in the feed's address in `data.json` as well.

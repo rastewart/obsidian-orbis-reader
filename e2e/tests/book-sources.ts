@@ -719,13 +719,32 @@ export const bookSourcesTests: E2eTest[] = [
     async run({ page }) {
       await withFeed(page, async () => {
         const [first, second] = [pathOf('Sample 1'), pathOf('Sample 2')];
-        await downloadCataloged(page, ['Sample 1', 'Sample 2']);
+        await downloadCataloged(page, ['Sample 1', 'Sample 2', 'Sample 3']);
         for (const path of [first, second]) await page.run(readTenMinutes, path);
         await page.run(setHistoryEnabled, true);
         await page.run(select, 'Continue');
         await page.run(select, 'back');
         await page.run(select, 'back');
         await listed(page, 'Sample 1', 'In your vault');
+
+        // Never opened, so its title note is all there is, and that isn't removed without asking.
+        await page.run(checkInHistory, 'Sample 3');
+        await page.run(select, 'Remove download (1)');
+        await page.run(answerDialog, 'Remove download');
+        await listed(page, 'Sample 3', 'Removed');
+        await page.run(checkInHistory, 'Sample 3');
+        await page.run(select, 'Remove from history (1)');
+        const asked = await page.run(answerDialog, 'Remove from history');
+        expect(
+          asked.includes('The title note will be removed too.') && !asked.includes('Your notes'),
+          `for a book never opened it asked ${asked}`
+        );
+        await until(
+          () => page.run(tracesOf, pathOf('Sample 3')),
+          (t) => !t.notes.length,
+          10_000,
+          'the title note of a book never opened gone'
+        );
 
         await page.run(checkInHistory, 'Sample 1');
         await page.run(select, 'Remove download (1)');
@@ -734,7 +753,10 @@ export const bookSourcesTests: E2eTest[] = [
         await page.run(checkInHistory, 'Sample 1');
         await page.run(select, 'Remove from history (1)');
         const said = await page.run(answerDialog, 'Remove from history');
-        expect(said.includes('goes to the trash too'), `it asked ${said}`);
+        expect(
+          said.includes('Your notes, marks and reading history will be removed from your vault.'),
+          `it asked ${said}`
+        );
         const left = await until(
           () => page.run(historyRows),
           (rows) => rows.length === 1,
@@ -742,6 +764,7 @@ export const bookSourcesTests: E2eTest[] = [
           'the record gone'
         );
         expect(left[0].title === 'Sample 2', `the history has ${JSON.stringify(left)}`);
+        expect(said.includes('The title note will be removed too.'), `it asked ${said}`);
         const gone = await page.run(tracesOf, first);
         expect(
           !gone.data.length && !gone.notes.length && gone.readSec === null,
