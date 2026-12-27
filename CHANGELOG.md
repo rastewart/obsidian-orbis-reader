@@ -10,6 +10,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
+## [0.1.14] — Unreleased
+
+### Fixed
+
+- **Drop caps line up with the text.** In some books, the large first letter of a chapter sat too low and indented a line too many, more so with wide line spacing.
+- **Captions stay on the page.** On a narrow screen, the caption of a wide picture could be cut off and run over the next page. On a wide screen, a picture or caption that the book centers could sit at the left.
+
+---
+
 ## [0.1.13] — 2026-12-27
 
 ### Added

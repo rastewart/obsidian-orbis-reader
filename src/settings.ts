@@ -10,6 +10,7 @@ import type { TimeFrame } from './library/dates';
 import type { FieldDefinition } from './library/fields';
 import { type PageTurn, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
 import { BODY_TEXT, KEEP_FONT } from './reader/body-text';
+import { bookBoxesCss } from './reader/book-boxes';
 import type { Dictionaries } from './reader/lookup/DictionaryService';
 import type { Pronouncer, Pronunciation } from './reader/tts/pronunciations';
 import { MAX_PIECE_CHARS } from './reader/tts/synth-pieces';
@@ -1586,9 +1587,7 @@ export function buildBookCss(
      * keep the book's own spacing.
      */
     `.${BODY_TEXT} { line-height: ${settings.lineHeight} !important; }`,
-    // Reset the book body centering so text fills the iframe; outer spacing via foliate renderer gap.
-    `body { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; }`,
-    `body > div { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }`,
+    ...bookBoxesCss(settings.lineHeight),
   ];
 
   if (resolvedFont) {

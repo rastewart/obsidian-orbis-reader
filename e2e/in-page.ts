@@ -2655,3 +2655,45 @@ export async function makeVaultFolder(path: string): Promise<void> {
   ).app;
   if (!vault.getAbstractFileByPath(path)) await vault.createFolder(path);
 }
+
+/**
+ * How many lines each drop cap of the open section indents, and its line height over its font size.
+ * `selector` finds the letters.
+ */
+export function dropCaps(selector: string): { indented: number; lineHeight: number }[] {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  if (!doc) throw new Error('no book is open');
+  return Array.from(doc.querySelectorAll(selector)).map((letter) => {
+    const block = letter.parentElement as HTMLElement;
+    const text = doc.createRange();
+    text.setStartAfter(letter);
+    text.setEndAfter(block.lastChild as Node);
+    // The first two pages could split a paragraph, so only the lines in the letter's own column count.
+    const start = letter.getBoundingClientRect();
+    const lines = Array.from(text.getClientRects()).filter((r) => r.left < start.left + block.clientWidth);
+    const style = doc.defaultView?.getComputedStyle(letter);
+    return {
+      indented: lines.filter((r) => r.left > start.left + 2).length,
+      lineHeight: Number.parseFloat(style?.lineHeight ?? '') / Number.parseFloat(style?.fontSize ?? ''),
+    };
+  });
+}
+
+/** Where each element matching `selector` in the open section sits in its column: its width and the room each side. */
+export function boxesInColumn(selector: string): { width: number; column: number; left: number; right: number }[] {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  if (!doc) throw new Error('no book is open');
+  return Array.from(doc.querySelectorAll<HTMLElement>(selector)).map((box) => {
+    const style = doc.defaultView?.getComputedStyle(box);
+    return {
+      width: box.offsetWidth,
+      column: doc.body.clientWidth,
+      left: Number.parseFloat(style?.marginLeft ?? ''),
+      right: Number.parseFloat(style?.marginRight ?? ''),
+    };
+  });
+}

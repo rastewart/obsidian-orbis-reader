@@ -83,6 +83,8 @@ author: Orbis Tester
   A font in spans
   Code and symbols keep their font
   One wrapper, many paragraphs
+  Drop caps
+  Boxes with a width
 === fixtures/broken-page-list.epub
 title: Broken Page List
 author: Orbis Tester

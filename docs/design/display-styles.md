@@ -123,6 +123,20 @@ anything in a monospace or symbol font gets `.orbis-keep-font`. `buildBookCss` t
 tags: line-height on body text, the chosen font on body text and every descendant except code
 and `.orbis-keep-font`, and alignment on body text when it is not the book's.
 
+**Drop caps** (`reader/book-boxes.ts`) are the exception to line spacing. A floated first letter takes the paragraph's
+line spacing times its own size, which set it low and indented a line too many. `tagDropCaps` tags a floated start
+of up to three characters, at least 1.4 times the paragraph's size, unless the book sets its line height. The letter
+then gets a box that ends at its foot, and a top margin worked out from the line spacing. Its size stays the book's, so
+with wide line spacing it doesn't reach the second line's foot. A drop cap made with `::first-letter` isn't found.
+
+**No box is wider than its column.** Books give a picture's box the picture's width, such as 550 pixels, and its
+centered caption then crossed into the next page on a phone. The limit is written in `:where`, so any limit of the
+book's wins. Tables are left out, since their cells decide their width.
+
+**A box that has a width keeps its own margins.** Boxes directly in `body` otherwise lose theirs, so that a wrapper
+fills the page and the margins are the reader's. A picture's box can be there too, and without its `auto` margins it
+sat at the left. `tagOwnWidths` tags those the book gives a width.
+
 **Alignment has three answers** (`TextAlign`, `text-align.ts`): follow the book (the default,
 the font's "use book fonts" shape), left, justified. `migrateTextAlign` carries the older
 yes/no value to these — its "no" added no rule, so it becomes "the book's" — in every named

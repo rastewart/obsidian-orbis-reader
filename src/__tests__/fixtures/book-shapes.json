@@ -4389,6 +4389,14 @@
       {
         "id": "OEBPS/chapter-5.xhtml",
         "linear": true
+      },
+      {
+        "id": "OEBPS/chapter-6.xhtml",
+        "linear": true
+      },
+      {
+        "id": "OEBPS/chapter-7.xhtml",
+        "linear": true
       }
     ],
     "toc": [
@@ -4416,6 +4424,16 @@
         "depth": 1,
         "label": "One wrapper, many paragraphs",
         "href": "OEBPS/chapter-5.xhtml#ch"
+      },
+      {
+        "depth": 1,
+        "label": "Drop caps",
+        "href": "OEBPS/chapter-6.xhtml#ch"
+      },
+      {
+        "depth": 1,
+        "label": "Boxes with a width",
+        "href": "OEBPS/chapter-7.xhtml#ch"
       }
     ]
   },

@@ -4,6 +4,7 @@
 
 import {
   blankBelowText,
+  boxesInColumn,
   closeBooks,
   closeDisplayBar,
   closeEveryTab,
@@ -11,6 +12,7 @@ import {
   type DrawerShown,
   drawerRoom,
   drawerSliders,
+  dropCaps,
   emptyPageAtSectionEnd,
   fakeMobileNavbar,
   firstSlider,
@@ -126,6 +128,44 @@ export const displayTests: E2eTest[] = [
         Math.abs(at150 / at100 - 1.5) < 0.05,
         `at 150% the text is ${(at150 / at100).toFixed(2)} times its size at 100%`
       );
+    },
+  },
+  {
+    name: 'drop caps and boxes with a width keep their place',
+    async run(context) {
+      const { page } = context;
+      await open(context, 'fixtures/body-text-styles.epub');
+      const spacing = (await page.run(getDisplay, 'orbis-line-height')) ?? '1.5';
+      try {
+        for (const flow of ['scrolled', 'paginated']) {
+          await page.run(setDisplay, 'orbis-flow', flow);
+          await sleep(800);
+          await page.run(goToSectionWith, 'Drop caps', 40);
+          for (const lineHeight of ['1', '1.5', '2', '2.5']) {
+            await page.run(setDisplay, 'orbis-line-height', lineHeight);
+            await sleep(500);
+            const caps = await page.run(dropCaps, 'span.letter');
+            expect(
+              caps.length === 2 && caps.every((c) => c.indented === 2),
+              `at line spacing ${lineHeight} (${flow}), the drop caps indent ${caps.map((c) => c.indented).join(' and ')} lines`
+            );
+            const [own] = await page.run(dropCaps, 'span.own');
+            expect(
+              Math.abs(own.lineHeight - 0.9) < 0.01,
+              `a letter with its own line height of 0.9 has ${own.lineHeight}`
+            );
+          }
+          await page.run(goToSectionWith, 'Boxes with a width', 40);
+          const [wide, narrow] = await page.run(boxesInColumn, 'div.plate');
+          expect(wide.width <= wide.column, `a wide box is ${wide.width} px across in a ${wide.column} px column`);
+          expect(
+            narrow.width === 120 && narrow.left > 10 && Math.abs(narrow.left - narrow.right) < 1,
+            `a narrow box has ${narrow.left} px on its left and ${narrow.right} px on its right (${flow})`
+          );
+        }
+      } finally {
+        await page.run(setDisplay, 'orbis-line-height', spacing);
+      }
     },
   },
   {

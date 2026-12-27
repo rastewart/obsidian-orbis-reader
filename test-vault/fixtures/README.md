@@ -49,7 +49,7 @@ The technical book and *Café & Co.* have no publication date, and `--pubdate` k
 | `page-numbers-ncx.epub` | Page numbers from an EPUB 2 NCX `<pageList>`, with no nav document |
 | `broken-page-list.epub` | A page list whose targets are all missing, so the book has no page numbers |
 | `keyword-sizes.epub` | Body text sized with `small`, `x-large` and the other keywords |
-| `body-text-styles.epub` | A book that justifies, line-spaces and sets fonts on its own paragraphs, beside centered lines and code |
+| `body-text-styles.epub` | A book that justifies, line-spaces and sets fonts on its own paragraphs, beside centered lines and code, with drop caps and boxes that have a width |
 | `gutenberg-style.epub` | Project Gutenberg's layout, with a placeholder publisher in its boilerplate |
 | `calibre-body-anchors.epub` | Every contents entry on a `<body id>`, with continuations Calibre writes |
 | `omnibus.epub` | Three novels in one book, with nameless continuation files |

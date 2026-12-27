@@ -93,7 +93,7 @@ describe('buildBookCss — typography', () => {
     const css = buildBookCss(base, light);
     expect(css).not.toContain('letter-spacing');
     expect(css).not.toContain('word-spacing');
-    expect(css).not.toContain('margin-top');
+    expect(css).not.toContain('margin-bottom');
   });
 
   it('puts character, word and paragraph spacing on body text, in ems of its font size', () => {

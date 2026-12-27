@@ -125,7 +125,8 @@ export function keywordSizes(): Built {
  * **Check:** set Body text alignment to Left — the justified paragraphs go ragged-right, while the centered title
  * lines, the verse and the right-aligned signature do not move. Change Line spacing and Font: the paragraphs, list
  * items, quotations and table cells follow; the headings, the inline code, the monospace and symbol spans and the
- * code block keep the book's own. In "One wrapper, many paragraphs" every paragraph follows, not the wrapper around
+ * code block keep the book's own. In "Drop caps", the first two letters start level with the first line and two lines
+ * wrap around them, at any line spacing. In "Boxes with a width", both captions are in the middle. In "One wrapper, many paragraphs" every paragraph follows, not the wrapper around
  * them.
  */
 export function bodyTextStyles(): Built {
@@ -142,6 +143,10 @@ export function bodyTextStyles(): Built {
     'span.symbol { font-family: Symbol, "Zapf Dingbats"; }',
     'pre { font-family: Menlo, Consolas, monospace; line-height: 1.3; }',
     'blockquote, li, td, dd { text-align: justify; }',
+    'span.letter { float: left; font-size: 250%; }',
+    'span.own { float: left; font-size: 275%; line-height: 90%; }',
+    'div.plate { margin: 1em auto; text-align: center; }',
+    'div.plate p { text-align: center; font-size: 75%; }',
   ].join('\n');
   const chapters: { name: string; body: string }[] = [
     { name: 'Justified by the book', body: ps(p.paragraphsOf(2500)) },
@@ -181,6 +186,25 @@ export function bodyTextStyles(): Built {
         `<blockquote>${esc(p.paragraph())}</blockquote>`,
         `<table>\n${Array.from({ length: 3 }, () => `<tr><td>${esc(p.sentence())}</td><td>${esc(p.sentence())}</td></tr>`).join('\n')}\n</table>`,
         `<dl><dt>${esc(p.sentence())}</dt><dd>${esc(p.paragraph(2))}</dd></dl>`,
+      ].join('\n'),
+    },
+    {
+      name: 'Drop caps',
+      body: ['letter', 'letter', 'own']
+        .map((cls) => {
+          const text = p.paragraph(5);
+          return `<p><span class="${cls}">${esc(text.charAt(0))}</span>${esc(text.slice(1))}</p>`;
+        })
+        .join('\n'),
+    },
+    {
+      name: 'Boxes with a width',
+      body: [
+        ps(p.paragraphsOf(500)),
+        `<div class="plate" style="width: 2000px;"><p>A caption in a box wider than the page</p></div>`,
+        ps(p.paragraphsOf(300)),
+        `<div class="plate" style="width: 120px;"><p>A narrow box</p></div>`,
+        ps(p.paragraphsOf(500)),
       ].join('\n'),
     },
   ];

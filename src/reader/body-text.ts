@@ -11,6 +11,8 @@
 // **Read before Orbis overrides anything.** The tagging asks the browser for the book's computed alignment and fonts,
 // which the display CSS never touches except through these classes — so the answer is the book's, whenever it runs.
 
+import { tagDropCaps, tagOwnWidths } from './book-boxes';
+
 /** On every body-text block. */
 export const BODY_TEXT = 'orbis-body-text';
 /** On an element inside body text whose font is the book's to keep: code, monospace, a symbol font. */
@@ -70,6 +72,8 @@ export function tagBodyText(doc: Document): void {
       if (keepsOwnFont(d.localName, win.getComputedStyle(d).fontFamily)) keep.push(d);
     }
   }
+  tagOwnWidths(doc, win);
+  tagDropCaps(blocks, win);
   for (const el of blocks) el.classList.add(BODY_TEXT);
   for (const el of keep) el.classList.add(KEEP_FONT);
 }
