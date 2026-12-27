@@ -1457,6 +1457,8 @@ const en = {
   'sources.keep_browsing': 'Keep browsing',
   'sources.download_n': 'Download {{count}}',
   'sources.report_heading': 'Downloads finished',
+  'sources.open': 'Open',
+  'sources.open_book': 'Open {{title}}',
   'sources.report_saved': 'Saved to {{path}}',
   'sources.report_saved_cataloged': 'Saved to {{path}}, and cataloged',
   'sources.report_skipped': 'Already in your vault: {{path}}',

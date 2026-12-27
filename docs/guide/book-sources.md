@@ -48,7 +48,7 @@ The list shows the feeds that are enabled. Each row shows the feed's name and it
 2. To go back one step, select the back button (**←**). From the first page of a feed, the back button returns to the list of feeds.
 3. If the feed has more than one page, select **Next page** or **Previous page** at the bottom.
 
-While you browse, the heading shows the name of the page. When you review the books you selected, it shows **Review downloads**. During and after a download, it shows **Downloads**.
+While you browse, the heading shows the name of the page. When you review the books you selected, it shows **Review downloads**. During a download, it shows **Downloads**, and then **Downloads finished**.
 
 You can use other tabs while you browse. Your place, your search and the books you selected stay until you leave the feed or close the tab. After you restart Obsidian, the tab shows the list of feeds.
 
@@ -161,7 +161,9 @@ When the downloads finish, the page shows the **Downloads finished** report, wit
 | **Already in your vault:** *path* | A file with the same name is already in your downloads folder, so Orbis Reader did not download the book |
 | **Not downloaded —** *reason* | The download failed. The reason shows which failure it was. See [Troubleshooting](#troubleshooting) |
 
-To go back to the page you were on, select **Continue**. Downloaded books do not open. The report shows where each book is saved.
+To open a book, select **Open** beside it. The book opens in another tab, and the report stays. **Open** is also there for a book that was already in your vault. If you moved, renamed or deleted the file since, a notice shows that the book was not found.
+
+To go back to the page you were on, select **Continue**.
 
 ---
 

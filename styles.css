@@ -10568,6 +10568,16 @@ body:not(.is-mobile) .orbis-sources-footer {
 .is-phone:is(.is-floating-nav, .auto-full-screen) .orbis-sources:not(.has-footer) .orbis-sources-body {
   padding-bottom: calc(var(--view-bottom-spacing, 0px) + var(--size-4-3));
 }
+/* The report wraps where other lists cut off: where a book was saved, or why it wasn't, is what the reader is here for. */
+.orbis-sources-report .orbis-pick-label,
+.orbis-sources-report .orbis-widget-name,
+.orbis-sources-report .orbis-widget-meta {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.orbis-sources-report button {
+  flex: none;
+}
 .orbis-sources-header {
   align-items: center;
 }

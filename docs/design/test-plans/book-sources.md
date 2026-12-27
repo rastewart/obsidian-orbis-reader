@@ -88,11 +88,13 @@ All on **Settings → Orbis Reader → Book sources**.
 
 - [ ] `once` Select **Download**. The heading is **Review downloads**, with **They will be saved in the** *folder* **folder.** and both books with their format and size. On a desktop or tablet, **Keep browsing** and **Download 2** are right under the list, with no line above them. Select the **×** beside Pride and Prejudice: it leaves the list, and the button reads **Download 1**. Select **Keep browsing**: back on the page, with **1 selected**. Select Pride and Prejudice again, then **Download** and **Download 2**.
 
-- [ ] `each` While it works, it says **Downloading** *title* **(1 of 2)…**, then 2 of 2. It ends on **Downloads finished**, one line per book: **Saved to** *folder*`/Moby Dick; Or, The Whale - Melville, Herman (no images).epub`**, and cataloged** — the edition without images, named as one — and the same for Pride and Prejudice. **Continue** returns to the page you were on, with nothing selected.
+- [ ] `each` While it works, it says **Downloading** *title* **(1 of 2)…**, then 2 of 2. It ends on the heading **Downloads finished**, one line per book with **Open** beside it: **Saved to** *folder*`/Moby Dick; Or, The Whale - Melville, Herman (no images).epub`**, and cataloged** — the edition without images, named as one — and the same for Pride and Prejudice. **Continue** returns to the page you were on, with nothing selected.
+
+- [ ] `each` On the report, select **Open** beside one book, then go back to the **Book sources** tab and select **Open** beside the other. Each opens in another tab, and the report stays. On a phone, a long title and path wrap beside **Open**, with nothing cut off.
 
 - [ ] `once` Each file opens as a book, and each has a title note in the folder for new title notes, made from the book's own metadata.
 
-- [ ] `once` Select the no-images Moby Dick edition again and download it: **Already in your vault:** and its path. Nothing was fetched — the debug log has a **skipped** line and no **GET** for the book.
+- [ ] `once` Select the no-images Moby Dick edition again and download it: **Already in your vault:** and its path, with **Open**. Rename the file in the file list and select **Open**: a notice says **Book not found:** and the old path. Name it back. Nothing was fetched — the debug log has a **skipped** line and no **GET** for the book.
 
 - [ ] `once` Select **both** Moby Dick editions and download them. The one without images is **Already in your vault**; the other is saved as `Moby Dick; Or, The Whale - Melville, Herman.epub`, with no edition in its name. The two now sit side by side in the folder.
 

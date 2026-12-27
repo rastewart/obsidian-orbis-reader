@@ -16,12 +16,13 @@
 // Nothing here fetches on its own: no prefetching the next page, no crawling ahead for covers, no refresh on open.
 // Every request in this file is downstream of a tap, and each one checks that book sources are still on.
 
-import { type App, ItemView, Notice, Setting, setIcon, type WorkspaceLeaf } from 'obsidian';
+import { type App, ItemView, Notice, Setting, setIcon, TFile, type WorkspaceLeaf } from 'obsidian';
 import { actionButton, actionRow } from './controls';
 import { deviceSetting } from './device-settings';
 import { t } from './i18n';
 import { refreshLibraryViews } from './LibraryView';
 import { clampToWords } from './library/record-row';
+import { openBookForReading } from './OrbisReaderView';
 import { logToLibrary } from './reader/DebugLog';
 import type { BookSource, IOrbisReaderPlugin } from './settings';
 import { afterLastBatch, batchNotice } from './sources/batch';
@@ -258,9 +259,9 @@ export class BookSourcesView extends ItemView {
     // **The review and the report are about downloads, not about the book you happened to be looking at.** A title
     // following the browse stack would make confirming two books, while standing on one of their pages, read as that
     // one book's name over a list of two.
-    if (this.stage === 'review' && !this.busy) return t('sources.review_heading');
-    if (this.stage !== 'browse') return t('sources.downloads');
-    return this.here?.label || this.sourceName;
+    if (this.stage === 'browse') return this.here?.label || this.sourceName;
+    if (this.busy) return t('sources.downloads');
+    return t(this.stage === 'review' ? 'sources.review_heading' : 'sources.report_heading');
   }
 
   private get sourceName(): string {
@@ -408,7 +409,6 @@ export class BookSourcesView extends ItemView {
   private renderReport(parent: HTMLElement): void {
     const saved = this.outcomes.filter((o) => o.kind === 'saved');
     const trouble = this.outcomes.filter((o) => o.kind !== 'saved');
-    parent.createDiv({ cls: 'orbis-rules-heading', text: t('sources.report_heading') });
     if (this.notTried > 0) {
       parent.createDiv({
         cls: 'orbis-rules-hint',
@@ -420,12 +420,20 @@ export class BookSourcesView extends ItemView {
     }
 
     const list = pickPanel(parent);
+    list.addClass('orbis-sources-report');
     for (const outcome of [...trouble, ...saved]) {
       const row = list.createDiv({ cls: 'orbis-pick-row' });
       const main = row.createDiv({ cls: 'orbis-pick-label' });
       main.createDiv({ cls: 'orbis-widget-name', text: outcome.title });
       main.createDiv({ cls: 'orbis-widget-meta', text: reportLine(outcome) });
       if (outcome.kind !== 'saved') row.addClass('is-empty');
+      if (outcome.kind === 'failed') continue;
+      const { path, title } = outcome;
+      actionButton(row, {
+        label: t('sources.open'),
+        tooltip: t('sources.open_book', { title }),
+        onClick: () => void this.openBook(path),
+      });
     }
 
     const actions = actionRow(this.footer());
@@ -440,6 +448,13 @@ export class BookSourcesView extends ItemView {
         this.sourcesChanged();
       },
     });
+  }
+
+  /** Open a downloaded book in a tab of its own, with the report left as it is. It may have moved since. */
+  private async openBook(path: string): Promise<void> {
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (file instanceof TFile) await openBookForReading(this.app, file);
+    else new Notice(t('notices.book_not_found_path', { path }));
   }
 
   /** The sources, as the first question: which catalog? */

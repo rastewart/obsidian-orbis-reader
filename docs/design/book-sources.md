@@ -137,8 +137,9 @@ the dialog because the rules are the interesting part:
   (`Saved to Library/Downloads/Sample Book - Sample Author.epub`), a skipped one says where the copy it found already
   is, and a failure says why in the sentence its reason maps to. Failures lead, because that is the part with something
   left to do about it. **Continue** returns to the feed that was being browsed.
-- **Nothing opens afterwards.** The report is where the paths are; opening five tabs would be a feature nobody asked
-  for.
+- **Nothing opens by itself.** The report is where the paths are; opening five tabs would be a feature nobody asked
+  for. **Open** beside a book that was saved, or was already there, opens it in another tab and leaves the report as it
+  is. The path is looked up when it is selected, so a file moved since gets a notice.
 
 ### Off until acknowledged
 

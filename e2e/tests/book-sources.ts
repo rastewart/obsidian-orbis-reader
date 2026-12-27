@@ -9,7 +9,16 @@ import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { Page } from '../cdp';
-import { deleteVaultFolder, noticeCount, noticesSince, runCommand, setDeviceValue, setPluginSetting } from '../in-page';
+import {
+  closeBooks,
+  deleteVaultFolder,
+  noticeCount,
+  noticesSince,
+  renameVaultPath,
+  runCommand,
+  setDeviceValue,
+  setPluginSetting,
+} from '../in-page';
 import { ROOT } from '../launch';
 import { type E2eTest, expect, until } from '../runner';
 
@@ -129,6 +138,34 @@ function select(text: string): void {
         );
   if (!target) throw new Error(`nothing on the page says "${text}"`);
   target.click();
+}
+
+/** Selects **Open** beside this book in the report. */
+function openBeside(title: string): void {
+  const rows = [...document.querySelectorAll('.orbis-sources .orbis-pick-row')];
+  const row = rows.find((r) => r.querySelector('.orbis-widget-name')?.textContent === title);
+  const button = row?.querySelector('button');
+  if (button?.textContent !== 'Open') throw new Error(`the report has no Open beside "${title}"`);
+  button.click();
+}
+
+/** The files open in the reader, and how many tabs the main area has. */
+function openedBooks(): { books: string[]; tabs: number } {
+  const { workspace } = (
+    window as unknown as {
+      app: {
+        workspace: {
+          getLeavesOfType(t: string): { getViewState(): { state?: { file?: string } } }[];
+          iterateRootLeaves(cb: () => void): void;
+        };
+      };
+    }
+  ).app;
+  let tabs = 0;
+  workspace.iterateRootLeaves(() => {
+    tabs++;
+  });
+  return { books: workspace.getLeavesOfType('orbis-reader').map((l) => l.getViewState().state?.file ?? ''), tabs };
 }
 
 function searchPage(words: string): void {
@@ -323,6 +360,28 @@ export const bookSourcesTests: E2eTest[] = [
         expect(files.join() === want, `the vault has ${files.join()}`);
         const report = await page.run(shown);
         expect(report.text.includes('Saved to'), `the tab shows ${report.text.slice(0, 200)}`);
+        expect(report.heading === 'Downloads finished', `the report's heading is ${report.heading}`);
+
+        // From the report itself, a book opens in a tab of its own and the report stays.
+        await page.run(runCommand, COMMAND);
+        await showing(page, 'the report in front', (s) => s.inFront);
+        const { tabs } = await page.run(openedBooks);
+        await page.run(openBeside, 'Sample 1');
+        const opened = await until(
+          () => page.run(openedBooks),
+          (o) => o.books.length > 0,
+          10_000,
+          'the book open'
+        );
+        expect(opened.books.join() === files[0] && opened.tabs === tabs + 1, `it opened ${JSON.stringify(opened)}`);
+        const stays = await page.run(shown);
+        expect(stays.heading === 'Downloads finished' && stays.rows.length === 2, `the report became ${stays.heading}`);
+        await page.run(renameVaultPath, files[1], `${FOLDER}/Moved.epub`);
+        const since = await page.run(noticeCount);
+        await page.run(openBeside, 'Sample 3');
+        const said = await page.run(noticesSince, since, 'Book not found');
+        expect(said.includes(`Book not found: ${files[1]}`), `for a moved book, it said ${JSON.stringify(said)}`);
+        await page.run(closeBooks);
       });
     },
   },
