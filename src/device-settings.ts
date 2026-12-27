@@ -166,6 +166,12 @@ export interface DeviceSettings {
    */
   showWhatsNew: boolean;
   /**
+   * The daily notices about another version (`device-versions.ts`): one asks for this device to be updated, the other
+   * for the others. Per device, because one that can't be updated yet is no reason for the rest to go quiet.
+   */
+  remindUpdateThisDevice: boolean;
+  remindUpdateOtherDevices: boolean;
+  /**
    * Reading history's idle cut-off, in seconds: time with no input before reading stops counting. From 30 to 180 in
    * steps of 15, read through `settleCutoff`.
    *
@@ -219,6 +225,8 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   readInOrbisBar: 'listen',
   readInOrbisOwnSettings: false,
   showWhatsNew: true,
+  remindUpdateThisDevice: true,
+  remindUpdateOtherDevices: true,
   historyIdleCutoffSec: 120,
 };
 

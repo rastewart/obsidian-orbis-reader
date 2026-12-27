@@ -1,14 +1,19 @@
 // Which devices have another version of Orbis, and when that is said.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetDeviceSettings, setDeviceSetting } from '../device-settings';
 import { DeviceVersionWatch, devicesBeforeHistory, differingDevices } from '../device-versions';
 import type { DeviceInfo, MutedDevice } from '../sync/devices';
 
 const notices: string[] = [];
+const hidden: string[] = [];
 vi.mock('obsidian', async (original) => ({
   ...(await original<typeof import('obsidian')>()),
   Notice: class {
-    constructor(text: string) {
+    constructor(private readonly text: string) {
       notices.push(text);
+    }
+    hide() {
+      hidden.push(this.text);
     }
   },
 }));
@@ -61,28 +66,80 @@ describe('DeviceVersionWatch', () => {
     window.localStorage.clear();
     window.localStorage.setItem('orbis-multi-device', 'true');
     window.localStorage.setItem('orbis-sync-enabled', 'true');
+    forgetDeviceSettings();
     notices.length = 0;
+    hidden.length = 0;
     vi.useFakeTimers({ now: NOW });
     roster = [device('mac'), device('pc', { version: undefined })];
     muted = [];
     return () => vi.useRealTimers();
   });
 
-  it('names the older device a minute after a scan, once for each version', () => {
-    const first = watch();
-    first.scanned();
-    first.scanned();
+  const DAY = 24 * 60 * 60_000;
+  /** What a scan leads to, in a plugin that has just loaded. */
+  const said = (w = watch()) => {
+    const before = notices.length;
+    w.scanned();
+    vi.advanceTimersByTime(60_000);
+    return notices.slice(before);
+  };
+
+  it('names the older device a minute after a scan, once a day until it is updated', () => {
+    const w = watch();
+    w.scanned();
+    w.scanned();
     expect(notices).toEqual([]);
     vi.advanceTimersByTime(60_000);
     expect(notices).toEqual(['Update Orbis Reader on PC to get the latest features and fixes.']);
-    const next = watch();
-    next.scanned();
-    vi.advanceTimersByTime(60_000);
-    expect(notices).toHaveLength(1);
-    roster = [device('mac'), device('pc', { version: '0.1.12' }), device('pad', { version: '0.1.12' })];
-    next.scanned();
-    vi.advanceTimersByTime(60_000);
-    expect(notices[1]).toContain('Update Orbis Reader on PC, PAD to get');
+    expect(said()).toEqual([]);
+    vi.advanceTimersByTime(DAY);
+    expect(said()).toEqual(['Update Orbis Reader on PC to get the latest features and fixes.']);
+    roster = [device('mac'), device('pc')];
+    vi.advanceTimersByTime(DAY);
+    expect(said()).toEqual([]);
+  });
+
+  it('names a device that differs later the same day, and only that one', () => {
+    said();
+    roster.push(device('pad', { version: '0.1.12' }));
+    expect(said()).toEqual(['Update Orbis Reader on PAD to get the latest features and fixes.']);
+  });
+
+  it("puts a day's notice in the place of one still on screen", () => {
+    const w = watch();
+    said(w);
+    expect(hidden).toEqual([]);
+    vi.advanceTimersByTime(DAY);
+    expect(said(w)).toHaveLength(1);
+    expect(hidden).toHaveLength(1);
+  });
+
+  it('says once a day that this device is the older one, however many are newer', () => {
+    roster = [device('mac'), device('pc', { version: '0.2.0' })];
+    expect(said()).toHaveLength(1);
+    roster.push(device('pad', { version: '0.2.1' }));
+    expect(said()).toEqual([]);
+  });
+
+  it('has a switch for this device and one for the others', () => {
+    roster = [device('mac'), device('pc', { version: '0.1.12' }), device('pad', { version: '0.2.0' })];
+    setDeviceSetting('remindUpdateThisDevice', false);
+    expect(said()).toEqual(['Update Orbis Reader on PC to get the latest features and fixes.']);
+    setDeviceSetting('remindUpdateThisDevice', true);
+    setDeviceSetting('remindUpdateOtherDevices', false);
+    vi.advanceTimersByTime(DAY);
+    expect(said()).toEqual(['Update Orbis Reader on this device to get the latest features and fixes.']);
+  });
+
+  it('takes notices kept by an earlier version, with no day, as not said', () => {
+    window.localStorage.setItem('orbis-version-notices', 'pc  0.1.13');
+    expect(said()).toHaveLength(1);
+  });
+
+  it('still says that this device is older than a muted one', () => {
+    muted = [{ id: 'pc', since: '2026-12-26' }];
+    roster = [device('mac'), device('pc', { version: '0.2.0' })];
+    expect(said()).toEqual(['Update Orbis Reader on this device to get the latest features and fixes.']);
   });
 
   it('says nothing of a device whose update arrives within the minute', () => {

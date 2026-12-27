@@ -249,6 +249,7 @@ The tests run in the order below. Running every command is last, because it chan
 | `library.ts` | a book is cataloged, and its status and rating set from the reader | The title note matches `catalog-title-note.md`; status and rating are written to it, and a rating cleared |
 | `sync.ts` | another device's mark appears in the open book | A device file written under another device's id, as the Sync plan's first run does. The mark appears without reopening, on its text |
 | | the Devices page lists the devices in the vault, and mutes one | This device is first, a device with a record has its version and **Mute alerts**, and one known only by a file has its ID and no button. Muting one changes its button and line, is stored, and keeps the keyboard on the button |
+| | the update reminders have a switch each, shown while configuration is shared | Both are hidden while configuration isn't shared, and on when it is. Turning one off is kept, and leaves the other on |
 | `whats-new.ts` | the update notice opens What's new, which pages through the releases at one size and leaves out Maintenance | From the developer command's notice, the dates, Older and Newer, the switch, and the keyboard on Close |
 | `commands.ts` | every command runs without an error | Each command the palette offers with a book open, toggles twice. Three are left out, each with its reason in `SKIP` |
 

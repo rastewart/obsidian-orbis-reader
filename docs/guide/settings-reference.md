@@ -526,6 +526,8 @@ These settings are in **Settings → Orbis Reader → Devices**. They change how
 | **Share reading location with other devices** | Reads the reading locations from your other devices, and shows them in the **Device locations** dialog when you open a book. Enabled by default |
 | **Share Orbis Reader configuration in the vault** | Writes this device's configuration to files in the vault, and reads the files from your other devices. Disabled by default |
 | **Vault folder for configuration files** | Sets the folder for configuration files. The default is `!orbis-data/sync`. Shown only when **Share Orbis Reader configuration in the vault** is enabled |
+| **Remind me to update this device** | Shows a daily notice when another device has a newer version of Orbis Reader. Shown only when **Share Orbis Reader configuration in the vault** is enabled. Enabled by default |
+| **Remind me to update other devices** | Shows a daily notice when another device has an older version of Orbis Reader, or a different build of the same version. Shown only when **Share Orbis Reader configuration in the vault** is enabled. Enabled by default |
 | **All devices** | Lists the devices that have written to the vault, with each one's version, build and the date that it was last active. **Mute alerts** stops the alerts to update a device. See [The devices in your vault](sync-and-devices.md#the-devices-in-your-vault) |
 
 Orbis Reader writes files to your vault. To copy them to your other devices, use a sync tool, such as Obsidian Sync, iCloud or Syncthing.

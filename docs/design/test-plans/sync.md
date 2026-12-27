@@ -160,6 +160,10 @@ Your synced vault, with its books and their Orbis data.
 
 - [ ] `once` Install another build on the Mac and reload Obsidian once. Keep Obsidian open on both devices: within a few minutes, Android's page shows the Mac's new build, with no second reload.
 
+- [ ] `once` With an older build on Android, open both devices. After about a minute a notice names the other device. Select it, then reload: it doesn't show again that day. It shows again the next day.
+
+- [ ] `once` On the Mac, turn off **Remind me to update other devices**: the next day, the Mac shows no notice and Android still does. Turn it back on.
+
 - [ ] `phone` On the same page, no name, line or button is cut off or runs into another.
 
 ---

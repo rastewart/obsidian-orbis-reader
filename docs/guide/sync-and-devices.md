@@ -76,11 +76,14 @@ Both are in **Settings → Orbis Reader → Devices**. You cannot change the **D
 Use the same version of Orbis Reader on every device. An older version does not know about newer features, so it can delete data that a newer version keeps.
 
 - **After an update,** the notice reminds you to update your other devices, if **Use this vault on more than one device** is enabled.
-- **When a device has another version,** a notice names the device to update. It shows once for each version. It leaves out devices that you did not use in the last 14 days.
+- **When this device has an older version than another device,** a notice asks you to update this device.
+- **When another device has an older version,** a notice names the device to update.
 
-The second notice needs **Share Orbis Reader configuration in the vault** to be enabled on both devices. After you update a device, keep the vault open on it for about a minute, so that your other devices get its new version.
+The last two notices show once a day until the versions match, and stay until you select them. They leave out devices that you did not use in the last 14 days. To turn off either one on this device, go to **Settings → Orbis Reader → Devices** and turn off **Remind me to update this device** or **Remind me to update other devices**. To stop reminders about one device only, [mute it](#mute-a-device-that-you-no-longer-use).
 
-If you test builds of Orbis Reader, a notice also shows when two devices have different builds of the same version.
+These two notices need **Share Orbis Reader configuration in the vault** to be enabled on both devices. After you update a device, keep the vault open on it for about a minute, so that your other devices get its new version.
+
+If you test builds of Orbis Reader, a notice also shows when two devices have different builds of the same version. **Remind me to update other devices** controls it.
 
 ## The devices in your vault
 
@@ -99,7 +102,7 @@ A device that you replaced, or a vault that you deleted and made again, stays in
 1. Go to **Settings → Orbis Reader → Devices**.
 2. Under **All devices**, select **Mute alerts** beside the device.
 
-Orbis Reader no longer asks you to update that device. To show the alerts again, select **Unmute alerts**. If **Share Orbis Reader configuration in the vault** is enabled, the device is muted on your other devices too.
+Orbis Reader no longer asks you to update that device. If the muted device has a newer version than this one, Orbis Reader still asks you to update this device. To show the alerts again, select **Unmute alerts**. If **Share Orbis Reader configuration in the vault** is enabled, the device is muted on your other devices too.
 
 - Muting does not delete anything. The device's files can have reading history and annotations that still count.
 - If you use a muted device again on a later day, and it has a version before 0.1.13, the **Remove download** dialog names it. That version can move your notes and marks to the trash.

@@ -131,7 +131,7 @@ import {
   SKIP_SECONDS_OPTIONS,
   STORAGE_KEY_ACTIVE_STYLE,
 } from './settings';
-import { deviceListGroup } from './settings-devices';
+import { deviceListGroup, updateNoticesGroup } from './settings-devices';
 import { DisplayStylesPage } from './settings-display-styles';
 import { buildFontsPage } from './settings-fonts';
 import {
@@ -4558,6 +4558,7 @@ export class OrbisSettings extends PluginSettingTab {
       // with nothing to operate, at the end of the page, so the last thing a keyboard reader met here would do
       // nothing. The Library page follows the same rule for the same shape of row (see `library_page.status`): the
       // vocabulary belongs in the guide, and this statement lives there.
+      updateNoticesGroup(),
       deviceListGroup({
         app: this.app,
         version: this.plugin.manifest.version,

@@ -3455,6 +3455,13 @@ const en = {
   'devices_page.device_id': 'Device ID',
   'devices_page.device_id_desc':
     'Identifies this device in the files Orbis Reader writes to your vault. Randomly generated, one per vault, and not based on anything about the device.',
+  'devices_page.notices_heading': 'Device update notices',
+  'devices_page.notices_desc':
+    'Orbis Reader shows a notice when this device or another device needs an update. To stop reminders to update a device, mute it under All devices.',
+  'devices_page.remind_this': 'Remind me to update this device',
+  'devices_page.remind_this_desc': 'Shows a daily reminder when another device has a newer version of Orbis Reader.',
+  'devices_page.remind_others': 'Remind me to update other devices',
+  'devices_page.remind_others_desc': 'Shows a daily reminder when another device has an older version of Orbis Reader.',
   'devices_page.list_heading': 'All devices',
   'devices_page.list_desc':
     'Lists devices with this vault, including those that you may no longer use. Mute alerts for a device to stop reminders to update it.',

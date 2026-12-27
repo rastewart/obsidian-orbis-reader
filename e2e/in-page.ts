@@ -2740,6 +2740,18 @@ export async function openDevicesPage(): Promise<void> {
   throw new Error('the settings have no Devices page');
 }
 
+/** The switch on the settings row named `name`, or null when the page has no such row. Selects it first when asked. */
+export function settingSwitch(name: string, select = false): boolean | null {
+  const { modalEl } = (window as unknown as { app: { setting: { modalEl: HTMLElement } } }).app.setting;
+  const row = Array.from(modalEl.querySelectorAll<HTMLElement>('.setting-item')).find(
+    (item) => item.querySelector('.setting-item-name')?.textContent?.trim() === name && item.offsetParent
+  );
+  const box = row?.querySelector<HTMLElement>('.checkbox-container');
+  if (!box) return null;
+  if (select) box.click();
+  return box.classList.contains('is-enabled');
+}
+
 /** The Devices page's rows that show a device: the name, the line below it and the button, if there is one. */
 export function deviceRows(): { name: string; desc: string; button: string | null }[] {
   const { modalEl } = (window as unknown as { app: { setting: { modalEl: HTMLElement } } }).app.setting;

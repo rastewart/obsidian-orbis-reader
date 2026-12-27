@@ -13,6 +13,7 @@ import {
   pressDeviceButton,
   setDisplay,
   setPluginSetting,
+  settingSwitch,
   vaultFiles,
   vaultText,
   writeVaultFile,
@@ -104,6 +105,50 @@ export const syncTests: E2eTest[] = [
         await page.run(closeSettings);
         await page.run(setPluginSetting, 'syncDevices', []);
         await page.run(setPluginSetting, 'mutedDevices', []);
+        await page.run(setDisplay, 'orbis-multi-device', '');
+      }
+    },
+  },
+  {
+    name: 'the update reminders have a switch each, shown while configuration is shared',
+    async run({ page }) {
+      const [here, others] = ['Remind me to update this device', 'Remind me to update other devices'];
+      const shown = (name: string) => page.run(settingSwitch, name);
+      await page.run(setDisplay, 'orbis-multi-device', 'true');
+      try {
+        await page.run(setDisplay, 'orbis-sync-enabled', 'false');
+        await page.run(openDevicesPage);
+        await until(
+          () => shown('Share Orbis Reader configuration in the vault'),
+          (on) => on === false,
+          10_000,
+          'the Devices page did not open'
+        );
+        expect((await shown(here)) === null, 'the reminders show while configuration is not shared');
+        await page.run(closeSettings);
+
+        await page.run(setDisplay, 'orbis-sync-enabled', 'true');
+        await page.run(openDevicesPage);
+        await until(
+          () => shown(here),
+          (on) => on === true,
+          10_000,
+          'the reminder for this device is not there and on'
+        );
+        await page.run(settingSwitch, here, true);
+        await page.run(closeSettings);
+        await page.run(openDevicesPage);
+        await until(
+          () => shown(here),
+          (on) => on === false,
+          10_000,
+          'the reminder for this device did not stay off'
+        );
+        expect((await shown(others)) === true, 'turning off one reminder turned off the other');
+        await page.run(settingSwitch, here, true);
+      } finally {
+        await page.run(closeSettings);
+        await page.run(setDisplay, 'orbis-sync-enabled', '');
         await page.run(setDisplay, 'orbis-multi-device', '');
       }
     },

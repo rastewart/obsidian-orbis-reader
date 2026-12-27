@@ -9,8 +9,10 @@
 
 import { Notice } from 'obsidian';
 import { BUILD_ID } from './build-info';
+import { deviceSetting } from './device-settings';
 import { readDeviceValue, writeDeviceValue } from './device-store';
 import { t } from './i18n';
+import { localDate } from './reading-history';
 import { compareInstalled } from './release-notes';
 import { type DeviceInfo, dayOf, type MutedDevice, nameOf } from './sync/devices';
 import { syncEnabled } from './sync/enabled';
@@ -24,18 +26,26 @@ type Difference = 'older' | 'newer' | 'build';
 interface DifferingDevice {
   id: string;
   how: Difference;
-  /** The two versions, or the two builds, so the same difference is said once and a new one again. */
-  key: string;
 }
 
 const inUse = (device: DeviceInfo, now: number): boolean =>
   Date.parse(device.lastSeen) >= Date.parse(dayOf(now)) - IN_USE_DAYS * 86_400_000;
+
+function difference(device: DeviceInfo, self: { version: string; build: string }): Difference | null {
+  const order = device.version ? compareInstalled(device.version, self.version) : -1;
+  if (order) return order < 0 ? 'older' : 'newer';
+  const builds = [device.build, self.build];
+  return device.build === self.build || builds.some((build) => !build || build === 'dev') ? null : 'build';
+}
 
 /**
  * The devices in use that have another version than this one, by each one's last record.
  *
  * **No version is an older one**, from before 0.1.13, when records began to say. Builds are compared only within a
  * version, where they tell that two test builds differ and not which is newer. Every copy of a release is one build.
+ *
+ * **Muting a device covers what asks to update that device.** A muted one that is newer still counts, because then this
+ * device is the one to update.
  */
 export function differingDevices(
   roster: readonly DeviceInfo[],
@@ -44,15 +54,10 @@ export function differingDevices(
   muted: readonly MutedDevice[] = []
 ): DifferingDevice[] {
   return roster.flatMap((device): DifferingDevice[] => {
-    if (device.id === self.id || !inUse(device, now) || muted.some(({ id }) => id === device.id)) return [];
-    const order = device.version ? compareInstalled(device.version, self.version) : -1;
-    if (order) {
-      const key = `${device.id} ${device.version ?? ''} ${self.version}`;
-      return [{ id: device.id, how: order < 0 ? 'older' : 'newer', key }];
-    }
-    const builds = [device.build, self.build];
-    if (device.build === self.build || builds.some((build) => !build || build === 'dev')) return [];
-    return [{ id: device.id, how: 'build', key: `${device.id} ${builds.join(' ')}` }];
+    if (device.id === self.id || !inUse(device, now)) return [];
+    const how = difference(device, self);
+    if (!how || (how !== 'newer' && muted.some(({ id }) => id === device.id))) return [];
+    return [{ id: device.id, how }];
   });
 }
 
@@ -81,6 +86,7 @@ const WORDS = {
   build: ['device_versions.build_one', 'device_versions.build'],
 } as const;
 
+/** The day of the last notices, then a line for each thing said that day. */
 const SAID_KEY = 'orbis-version-notices';
 
 /** A scan reads what has synced so far, and a device's own update may still be on its way. */
@@ -95,10 +101,19 @@ interface VersionHost {
   version: string;
 }
 
-/** Says which devices to update, once for each difference. */
+/** Whether the reader wants to be told: a switch for this device, and one for the others. */
+const wanted = (how: Difference): boolean =>
+  deviceSetting(how === 'newer' ? 'remindUpdateThisDevice' : 'remindUpdateOtherDevices');
+
+/** What a day's notices are kept as. The one about this device names no other, so a second newer device adds nothing. */
+const saidAs = ({ id, how }: DifferingDevice): string => (how === 'newer' ? how : `${how} ${id}`);
+
+/** Says which devices to update, once a day until they are. */
 export class DeviceVersionWatch {
   private timer: number | null = null;
   private notBefore = 0;
+  /** The notices on screen. A notice stays until it is selected, so the next day's takes its place. */
+  private readonly shown = new Map<Difference, Notice>();
 
   constructor(private readonly host: VersionHost) {}
 
@@ -125,24 +140,27 @@ export class DeviceVersionWatch {
     this.timer = null;
   }
 
-  private unsaid(): { all: DifferingDevice[]; fresh: DifferingDevice[] } {
-    if (!syncEnabled()) return { all: [], fresh: [] };
+  /** What was said today, and what is still to say. */
+  private unsaid(): { said: string[]; fresh: DifferingDevice[] } {
+    if (!syncEnabled()) return { said: [], fresh: [] };
+    const [day, ...kept] = (readDeviceValue(SAID_KEY) ?? '').split('\n');
+    const said = day === localDate(Date.now()) ? kept : [];
     const self = { id: this.host.selfId(), version: this.host.version, build: BUILD_ID };
     const all = differingDevices(this.host.roster(), self, Date.now(), this.host.muted());
-    const said = (readDeviceValue(SAID_KEY) ?? '').split('\n');
-    return { all, fresh: all.filter((device) => !said.includes(device.key)) };
+    return { said, fresh: all.filter((device) => wanted(device.how) && !said.includes(saidAs(device))) };
   }
 
   private say(): void {
-    const { all, fresh } = this.unsaid();
+    const { said, fresh } = this.unsaid();
     if (!fresh.length) return;
-    writeDeviceValue(SAID_KEY, all.map((device) => device.key).join('\n'));
+    writeDeviceValue(SAID_KEY, [localDate(Date.now()), ...said, ...new Set(fresh.map(saidAs))].join('\n'));
     for (const how of ['newer', 'older', 'build'] as const) {
       const devices = fresh.filter((device) => device.how === how).map(({ id }) => nameOf(this.host.roster(), id));
       if (!devices.length) continue;
       const words = WORDS[how][devices.length === 1 ? 0 : 1];
+      this.shown.get(how)?.hide();
       // It stays until it is selected, as the update notice does.
-      new Notice(t(words, { devices: devices.join(', '), version: this.host.version }), 0);
+      this.shown.set(how, new Notice(t(words, { devices: devices.join(', '), version: this.host.version }), 0));
     }
   }
 }

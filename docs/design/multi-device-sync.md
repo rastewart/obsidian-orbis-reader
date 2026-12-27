@@ -327,7 +327,11 @@ An older version can undo what a newer one does in the vault, and it can't be to
   sync tool that is a plugin starts at the same time. Self-hosted LiveSync appears to check the files and only then
   watch them, and a record written in between wasn't sent until the next start, seen on a Mac after a test build. The
   30 seconds is an estimate, since nothing says when a sync tool is ready.
-- **Said once for each difference** (`orbis-version-notices`, on the device), and never of a device not used for 14 days.
+- **Said once a day until the versions match** (`orbis-version-notices`, on the device), and never of a device not used
+  for 14 days. Once in all was easy to miss, and at every start would be many times a day on a phone, which closes
+  Obsidian in the background. A notice stays until it is selected, and the next day's takes its place.
+- **A switch for each direction**, on by default and kept on the device: *this device is older* can be acted on here,
+  and *another device is older* can't. The reminder in the update notice shows once an update and has no switch here.
 - **It needs configuration sharing**, which is how the records travel. The reminder in the update notice needs only the
   multi-device switch.
 
@@ -342,7 +346,8 @@ configuration has no record, so it is listed by its id, with no version.
 - **The list is a getter.** Obsidian keeps a page's definitions from when the plugin loads, so a list made there would
   miss every device that synced later.
 - **Muting is an item of its own** (`muted-devices`, one per device), not part of the device's record, which only that
-  device writes. It covers the version notices for good. The **Remove download** dialog leaves a muted device out only
+  device writes. It covers the notices that ask for that device to be updated. When a muted device is newer, this
+  device is the one to update, so that notice still shows. The **Remove download** dialog leaves a muted device out only
   until its `lastSeen` passes the day it was muted, because an old version that is back can still trash the data.
 - **Nothing is deleted from here.** A device's files hold reading time and marks that still count.
 

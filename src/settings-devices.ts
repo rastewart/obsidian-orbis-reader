@@ -1,4 +1,4 @@
-// The Devices settings page's list of the devices in the vault. See docs/design/multi-device-sync.md, The device list.
+// The Devices settings page's update reminders, and its list of the devices in the vault. See docs/design/multi-device-sync.md, The device list.
 
 import type { App, SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import { BUILD_ID } from './build-info';
@@ -10,6 +10,7 @@ import { t } from './i18n';
 import { multiDeviceEnabled } from './multi-device';
 import type { OrbisPluginSettings } from './settings';
 import { leadRow } from './settings-rows';
+import { syncEnabled } from './sync/enabled';
 
 interface DeviceListHost {
   app: App;
@@ -64,6 +65,28 @@ function deviceRow(host: DeviceListHost, device: ListedDevice, selfId: string): 
         });
       });
     },
+  };
+}
+
+/** The reminders to update a device. They come from the records devices share, so without those there are none. */
+export function updateNoticesGroup(): SettingDefinitionItem {
+  return {
+    type: 'group',
+    heading: t('devices_page.notices_heading'),
+    visible: () => syncEnabled(),
+    items: [
+      leadRow(t('devices_page.notices_desc')),
+      {
+        name: t('devices_page.remind_this'),
+        desc: t('devices_page.remind_this_desc'),
+        control: { type: 'toggle', key: 'remindUpdateThisDevice' },
+      },
+      {
+        name: t('devices_page.remind_others'),
+        desc: t('devices_page.remind_others_desc'),
+        control: { type: 'toggle', key: 'remindUpdateOtherDevices' },
+      },
+    ],
   };
 }
 
