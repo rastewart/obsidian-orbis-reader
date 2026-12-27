@@ -30,6 +30,7 @@ import {
   openDisplayTab,
   pageGapAt,
   paginatorHas,
+  pastColumn,
   pressInBook,
   pressInDrawer,
   readingPos,
@@ -177,6 +178,16 @@ export const displayTests: E2eTest[] = [
           expect(
             narrow.width === 120 && narrow.left > 10 && Math.abs(narrow.left - narrow.right) < 1,
             `a narrow box has ${narrow.left} px on its left and ${narrow.right} px on its right (${flow})`
+          );
+          const roomy = [
+            'width: 100%; margin: 0 5%',
+            'width: 100%; padding: 0 20px',
+            'width: 2000px; border: 9px solid',
+          ];
+          const past = await page.run(pastColumn, roomy);
+          expect(
+            past.every((px) => px <= 0),
+            `boxes with margins, padding and a border go ${past.join(', ')} px past the column (${flow})`
           );
         }
       } finally {

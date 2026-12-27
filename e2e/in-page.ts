@@ -2721,6 +2721,27 @@ export function boxesInColumn(selector: string): { width: number; column: number
   });
 }
 
+/** How far a box with each of these styles goes past its column's right edge in the open section, in pixels. */
+export function pastColumn(styles: string[]): number[] {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  if (!doc) throw new Error('no book is open');
+  return styles.map((style) => {
+    const [column, box] = [doc.createElement('div'), doc.createElement('div')];
+    box.style.cssText = style;
+    // As a box with a width is tagged when the book opens.
+    box.className = 'orbis-own-width';
+    box.textContent = 'A box with room of its own. ';
+    doc.body.prepend(column, box);
+    const past = box.getBoundingClientRect().right - column.getBoundingClientRect().right;
+    const margin = Number.parseFloat(doc.defaultView?.getComputedStyle(box).marginRight ?? '');
+    column.remove();
+    box.remove();
+    return Math.round(past + margin);
+  });
+}
+
 /** Opens Orbis's settings at the Devices page. */
 export async function openDevicesPage(): Promise<void> {
   const { setting } = (

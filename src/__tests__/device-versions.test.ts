@@ -6,12 +6,19 @@ import type { DeviceInfo, MutedDevice } from '../sync/devices';
 
 const notices: string[] = [];
 const hidden: string[] = [];
+/** Whether a notice shown is still on screen, or was selected. */
+let onScreen = true;
 vi.mock('obsidian', async (original) => ({
   ...(await original<typeof import('obsidian')>()),
   Notice: class {
     constructor(private readonly text: string) {
       notices.push(text);
     }
+    readonly containerEl = {
+      get isConnected() {
+        return onScreen;
+      },
+    };
     hide() {
       hidden.push(this.text);
     }
@@ -69,6 +76,7 @@ describe('DeviceVersionWatch', () => {
     forgetDeviceSettings();
     notices.length = 0;
     hidden.length = 0;
+    onScreen = true;
     vi.useFakeTimers({ now: NOW });
     roster = [device('mac'), device('pc', { version: undefined })];
     muted = [];
@@ -103,6 +111,16 @@ describe('DeviceVersionWatch', () => {
     said();
     roster.push(device('pad', { version: '0.1.12' }));
     expect(said()).toEqual(['Update Orbis Reader on PAD to get the latest features and fixes.']);
+  });
+
+  it('names the devices of a notice still on screen again, and not of one that was selected', () => {
+    const w = watch();
+    said(w);
+    roster.push(device('pad', { version: '0.1.12' }));
+    expect(said(w)).toEqual(['Update Orbis Reader on PC, PAD to get the latest features and fixes.']);
+    onScreen = false;
+    roster.push(device('phone', { version: '0.1.12' }));
+    expect(said(w)).toEqual(['Update Orbis Reader on PHONE to get the latest features and fixes.']);
   });
 
   it("puts a day's notice in the place of one still on screen", () => {

@@ -126,8 +126,8 @@ export function keywordSizes(): Built {
  * lines, the verse and the right-aligned signature do not move. Change Line spacing and Font: the paragraphs, list
  * items, quotations and table cells follow; the headings, the inline code, the monospace and symbol spans and the
  * code block keep the book's own. In "Drop caps", the first two letters start level with the first line and two lines
- * wrap around them, at any line spacing. In "Boxes with a width", both captions are in the middle. In "One wrapper, many paragraphs" every paragraph follows, not the wrapper around
- * them.
+ * wrap around them, at any line spacing. In "Boxes with a width", both captions are in the middle. In "One wrapper,
+ * many paragraphs" every paragraph follows, not the wrapper around them.
  */
 export function bodyTextStyles(): Built {
   const p = proseFrom(1301);

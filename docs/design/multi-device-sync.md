@@ -329,7 +329,8 @@ An older version can undo what a newer one does in the vault, and it can't be to
   30 seconds is an estimate, since nothing says when a sync tool is ready.
 - **Said once a day until the versions match** (`orbis-version-notices`, on the device), and never of a device not used
   for 14 days. Once in all was easy to miss, and at every start would be many times a day on a phone, which closes
-  Obsidian in the background. A notice stays until it is selected, and the next day's takes its place.
+  Obsidian in the background. A notice stays until it is selected, and the next takes its
+  place. When one is still on screen, the next names its devices too.
 - **A switch for each direction**, on by default and kept on the device: *this device is older* can be acted on here,
   and *another device is older* can't. The reminder in the update notice shows once an update and has no switch here.
 - **It needs configuration sharing**, which is how the records travel. The reminder in the update notice needs only the

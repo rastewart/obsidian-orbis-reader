@@ -1,10 +1,11 @@
-// The devices that have written to this vault: each one's name, version and when it was last active, and whether its update alerts
-// are muted. Shown on the Devices settings page.
+// The devices that have written to this vault: each one's name, version and when it was last active, and whether its
+// update alerts are muted. Shown on the Devices settings page.
 //
 // **From the files as well as the records.** A device has a record only when it shares its configuration, but every
 // device has its id in the names of the files it writes. So one that never shared, or was replaced long ago, is listed
 // by its id.
 
+import { localDate } from './reading-history';
 import type { DeviceInfo, MutedDevice } from './sync/devices';
 import { dayOf } from './sync/devices';
 import { parseSyncFileName } from './sync/paths';
@@ -43,12 +44,6 @@ function newestFiles(files: Iterable<{ name: string; stat: { mtime: number } }>)
   return newest;
 }
 
-/** A time's day where the reader is. `dayOf` is in UTC, which in the evening can be tomorrow. */
-function localDay(time: number): string {
-  const d = new Date(time);
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-}
-
 /** Every device in the vault, this one first and then the most recent. */
 export function listDevices(
   roster: readonly DeviceInfo[],
@@ -69,7 +64,8 @@ export function listDevices(
       // This device's record can be missing, or from before an update.
       version: isSelf ? self.version : record?.version,
       build: isSelf ? self.build : record?.build,
-      day: file ? localDay(file) : (record?.lastSeen ?? null),
+      // Not `dayOf`, which is in UTC and in the evening can be tomorrow.
+      day: file ? localDate(file) : (record?.lastSeen ?? null),
       canMute: !!record && !isSelf,
       muted: muted.some((device) => device.id === id),
     };

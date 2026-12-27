@@ -112,8 +112,8 @@ const saidAs = ({ id, how }: DifferingDevice): string => (how === 'newer' ? how 
 export class DeviceVersionWatch {
   private timer: number | null = null;
   private notBefore = 0;
-  /** The notices on screen. A notice stays until it is selected, so the next day's takes its place. */
-  private readonly shown = new Map<Difference, Notice>();
+  /** The last notices and the devices they name. One stays until it is selected, so the next takes its place. */
+  private readonly shown = new Map<Difference, { notice: Notice; ids: string[] }>();
 
   constructor(private readonly host: VersionHost) {}
 
@@ -140,27 +140,36 @@ export class DeviceVersionWatch {
     this.timer = null;
   }
 
-  /** What was said today, and what is still to say. */
-  private unsaid(): { said: string[]; fresh: DifferingDevice[] } {
-    if (!syncEnabled()) return { said: [], fresh: [] };
+  /** What was said today, what is still to say, and every device there is something to say of. */
+  private unsaid(): { said: string[]; fresh: DifferingDevice[]; all: DifferingDevice[] } {
+    if (!syncEnabled()) return { said: [], fresh: [], all: [] };
     const [day, ...kept] = (readDeviceValue(SAID_KEY) ?? '').split('\n');
     const said = day === localDate(Date.now()) ? kept : [];
     const self = { id: this.host.selfId(), version: this.host.version, build: BUILD_ID };
-    const all = differingDevices(this.host.roster(), self, Date.now(), this.host.muted());
-    return { said, fresh: all.filter((device) => wanted(device.how) && !said.includes(saidAs(device))) };
+    const all = differingDevices(this.host.roster(), self, Date.now(), this.host.muted()).filter(({ how }) =>
+      wanted(how)
+    );
+    return { said, fresh: all.filter((device) => !said.includes(saidAs(device))), all };
   }
 
   private say(): void {
-    const { said, fresh } = this.unsaid();
+    const { said, fresh, all } = this.unsaid();
     if (!fresh.length) return;
     writeDeviceValue(SAID_KEY, [localDate(Date.now()), ...said, ...new Set(fresh.map(saidAs))].join('\n'));
     for (const how of ['newer', 'older', 'build'] as const) {
-      const devices = fresh.filter((device) => device.how === how).map(({ id }) => nameOf(this.host.roster(), id));
-      if (!devices.length) continue;
+      if (!fresh.some((device) => device.how === how)) continue;
+      const last = this.shown.get(how);
+      // One still on screen may not have been read, so the devices it names are named again.
+      const unread = last?.notice.containerEl.isConnected ? last.ids : [];
+      const ids = all
+        .filter((device) => device.how === how && (fresh.includes(device) || unread.includes(device.id)))
+        .map(({ id }) => id);
+      const devices = ids.map((id) => nameOf(this.host.roster(), id));
       const words = WORDS[how][devices.length === 1 ? 0 : 1];
-      this.shown.get(how)?.hide();
+      last?.notice.hide();
       // It stays until it is selected, as the update notice does.
-      this.shown.set(how, new Notice(t(words, { devices: devices.join(', '), version: this.host.version }), 0));
+      const notice = new Notice(t(words, { devices: devices.join(', '), version: this.host.version }), 0);
+      this.shown.set(how, { notice, ids });
     }
   }
 }

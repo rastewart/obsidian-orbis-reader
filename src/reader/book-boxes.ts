@@ -172,14 +172,15 @@ const BOXES =
  *
  * **No box is wider than its column.** A picture's box is often as wide as the picture was, such as 550 pixels, and on a
  * phone its caption ran into the next page. `:where` gives way to any limit the book sets. The limit is on the inline
- * size, the height in vertical text.
+ * size, the height in vertical text. `-webkit-fill-available` is the room left by the box's own margins, border and
+ * padding, which `100%` doesn't count. So `100%` is only for a browser without it.
  */
 export function bookBoxesCss(lineHeight: number): string[] {
   const down = (lineHeight / 2 - 0.375).toFixed(3);
   return [
     `.${DROP_CAP} { line-height: 0.75 !important; margin-top: calc(${down}em / var(${DROP_CAP_SIZE}, 2.5)) !important; }`,
     `:where(.${DROP_CAP}) { padding-right: 0.08em; }`,
-    `:where(${BOXES}) { max-inline-size: 100%; }`,
+    `:where(${BOXES}) { max-inline-size: 100%; max-inline-size: -webkit-fill-available; }`,
     // The text fills the page, whose margins are the reader's (foliate's gap), and so does a wrapper around it. A box
     // with a width keeps its place in the page.
     'body { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; }',

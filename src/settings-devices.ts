@@ -1,4 +1,5 @@
-// The Devices settings page's update reminders, and its list of the devices in the vault. See docs/design/multi-device-sync.md, The device list.
+// The Devices settings page's update reminders, and its list of the devices in the vault. See
+// docs/design/multi-device-sync.md, The device list.
 
 import type { App, SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import { BUILD_ID } from './build-info';
