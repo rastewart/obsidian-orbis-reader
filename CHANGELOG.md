@@ -10,6 +10,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Book sources open in a tab.** *Before,* they opened in a dialog, which lost your place when you closed it. Now your place, your search and the books you selected stay while you use other tabs, and downloads continue there.
+
+### Fixed
+
+- **Searching Project Gutenberg works again.** Every search showed *The source says there is nothing at that address*, because Project Gutenberg removed a file that its feed still points to.
+
+---
+
 ## [0.1.12] — 2026-12-26
 
 ### Added

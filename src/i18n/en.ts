@@ -1428,6 +1428,16 @@ const en = {
   'sources_setup.folder_desc': 'You can change it later, and make a new folder with +.',
   'sources_setup.turn_on': 'Enable',
   'sources.browse': 'Browse book sources',
+  // The tab's name.
+  'sources.view_title': 'Book sources',
+  // The open feed went from the list, was switched off or got a new address, in settings here or on another device.
+  'sources.source_gone': '“{{name}}” was deleted, disabled or given a new address in settings.',
+  // A download that ended out of sight. `counts` is the next three, joined with commas.
+  'sources.notice_finished': 'Downloads finished. {{counts}}.',
+  'sources.notice_stopped': 'Downloads stopped. {{counts}}.',
+  'sources.notice_saved': '{{count}} saved',
+  'sources.notice_skipped': '{{count}} already in your vault',
+  'sources.notice_missed': '{{count}} not downloaded',
   'sources.downloads': 'Downloads',
   'sources.download_folder_note': 'Downloads will be saved in the {{folder}} folder',
   'sources.loading': 'Asking the source…',
@@ -1441,7 +1451,7 @@ const en = {
   'sources.search_go': 'Search',
   'sources.no_search': 'This source does not offer a search Orbis Reader can use.',
   'sources.results_for': 'Results for “{{query}}”',
-  'sources.review_heading': 'You chose the following books to download',
+  'sources.review_heading': 'Review downloads',
   'sources.review_desc': 'They will be saved in the {{folder}} folder.',
   'sources.remove_picked': 'Take {{title}} off the list',
   'sources.keep_browsing': 'Keep browsing',

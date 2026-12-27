@@ -39,7 +39,7 @@ These run in the repository's `test-vault`, opened as a vault of its own on the 
 
 - [ ] `desktop` Turn it on again and select **Enable**. The **Downloads folder** row and the **OPDS feeds** list appear, with **Project Gutenberg** in it. The ribbon has a cloud-with-arrow icon named **Browse book sources**, and the palette has **Orbis Reader: Browse book sources**.
 
-- [ ] `desktop` Turn **Book sources** off. The rows below it go, the ribbon icon goes, and the command leaves the palette. Turn it back on: no dialog this time, and the feeds and the folder are as they were.
+- [ ] `desktop` Turn **Book sources** off. The rows below it go, the ribbon icon goes, the command leaves the palette, and an open **Book sources** tab closes. Turn it back on: no dialog this time, and the feeds and the folder are as they were.
 
 - [ ] `phone` On a phone, turn off **Settings → Interface → Native interface** if Obsidian has it. The ribbon is then the menu behind the button at the bottom left. Turn **Book sources** off: **Browse book sources** leaves that menu at once, with no reload. Turn it on: it is back, at the end of the menu.
 
@@ -58,16 +58,16 @@ All on **Settings → Orbis Reader → Book sources**.
 
 - [ ] `once` Open **Test feed**'s pencil again. **Password** shows gray dots and **Saved on this device. Type a new one to replace it.**, and the eye is unavailable: the saved password is never put in the field, so there is nothing to show. Rename the feed `Test feed 2` and save, then open it again: the dots are still there — the password was kept. Select **Remove password**: the dots go, the line says **Removed when you save.**, and the button goes. Select **Cancel**, open it again, and the dots are back. Select **Remove password** and **Save**: opened again, there are no dots and no **Remove password**, and **Settings → Keychain** no longer lists an `orbis-book-source-…-password` entry for its **Source ID** — removed, not left there empty. Rename it back to `Test feed`.
 
-- [ ] `once` Move **Test feed** above **Project Gutenberg** with **Move up**. Open **Browse book sources**: the feeds are listed in that order. Close it and move it back.
+- [ ] `once` Move **Test feed** above **Project Gutenberg** with **Move up**. Open **Browse book sources**: the feeds are listed in that order. Move it back, and the open page follows.
 
-- [ ] `once` Switch **Test feed** off. **Browse book sources** no longer lists it. Switch **Project Gutenberg** off too: the browse dialog says **No sources are enabled. Add one in Settings → Book sources.** Switch Gutenberg back on.
+- [ ] `once` Switch **Test feed** off. **Browse book sources** no longer lists it. Switch **Project Gutenberg** off too: the page says **No sources are enabled. Add one in Settings → Book sources.** Switch Gutenberg back on.
 
 ---
 ## Browsing and searching Project Gutenberg
 
-- [ ] `each` Select the ribbon icon. The dialog is titled **Browse book sources** and lists **Project Gutenberg** with its address. Select it: the title becomes **Project Gutenberg**, the bar above the list has **←**, the feed's name and **↗**, and a **Search this source** row with a box saying **Title, author, subject…** and **Search**. No **Authors** or **Subjects** rows: Gutenberg refuses those, and the debug log says it hid them.
+- [ ] `each` Select the ribbon icon. A tab named **Book sources** opens, with the heading **Browse book sources**, and lists **Project Gutenberg** with its address. Select it: the heading becomes **Project Gutenberg**, with **←** before it and **↗** after it, and a **Search this source** row with a box saying **Title, author, subject…** and **Search**. No **Authors** or **Subjects** rows: Gutenberg refuses those, and the debug log says it hid them.
 
-- [ ] `each` Type `moby dick` and press **Enter**. The title becomes **Results for “moby dick”**. Each row shows a title and, under it, **Herman Melville** — Gutenberg names the author in the description — with a **>** on the right.
+- [ ] `each` Type `moby dick` and press **Enter**. The heading becomes **Results for “moby dick”**. Each row shows a title and, under it, **Herman Melville** — Gutenberg names the author in the description — with a **>** on the right.
 
 - [ ] `once` Select **↗**: Gutenberg's own page for this search opens in the browser.
 
@@ -75,14 +75,18 @@ All on **Settings → Orbis Reader → Book sources**.
 
 - [ ] `once` Select **Next page** on the results, where it is offered, then **←**: back to the search results, then back to the first page of the feed, then back to the list of feeds.
 
+- [ ] `each` Search for something and scroll down the results. Open a note in another tab, then select the ribbon icon again: the same tab comes back, with the search and the place in the list as you left them.
+
+- [ ] `phone` On a phone, the end of a list and the buttons at the bottom sit above Obsidian's bottom bar. Select the search box: the keyboard doesn't cover it.
+
 ---
 ## Choosing and downloading
 
-- [ ] `each` On the Moby Dick page, select the no-images edition. A **✓** appears, and the footer says **1 selected** and **Downloads will be saved in the** *folder* **folder**, with **Close**, **Clear** and **Download**. Select it again: the tick goes and the footer says **Select books to download**. Select it again.
+- [ ] `each` On the Moby Dick page, select the no-images edition. A **✓** appears, and the footer says **1 selected** and **Downloads will be saved in the** *folder* **folder**, with **Clear** and **Download**. Select it again: the tick goes and the footer says **Select books to download**. Select it again.
 
 - [ ] `each` Select **←**, search `pride and prejudice`, open the Jane Austen title, and select an edition: the footer says **2 selected**. The first choice survived moving around the feed.
 
-- [ ] `once` Select **Download**. The dialog is titled **Downloads**: **You chose the following books to download**, both books with their format and size, and **They will be saved in the** *folder* **folder.** Select the **×** beside Pride and Prejudice: it leaves the list, and the button reads **Download 1**. Select **Keep browsing**: back on the page, with **1 selected**. Select Pride and Prejudice again, then **Download** and **Download 2**.
+- [ ] `once` Select **Download**. The heading is **Review downloads**, with **They will be saved in the** *folder* **folder.** and both books with their format and size. On a desktop or tablet, **Keep browsing** and **Download 2** are right under the list, with no line above them. Select the **×** beside Pride and Prejudice: it leaves the list, and the button reads **Download 1**. Select **Keep browsing**: back on the page, with **1 selected**. Select Pride and Prejudice again, then **Download** and **Download 2**.
 
 - [ ] `each` While it works, it says **Downloading** *title* **(1 of 2)…**, then 2 of 2. It ends on **Downloads finished**, one line per book: **Saved to** *folder*`/Moby Dick; Or, The Whale - Melville, Herman (no images).epub`**, and cataloged** — the edition without images, named as one — and the same for Pride and Prejudice. **Continue** returns to the page you were on, with nothing selected.
 
@@ -92,7 +96,11 @@ All on **Settings → Orbis Reader → Book sources**.
 
 - [ ] `once` Select **both** Moby Dick editions and download them. The one without images is **Already in your vault**; the other is saved as `Moby Dick; Or, The Whale - Melville, Herman.epub`, with no edition in its name. The two now sit side by side in the folder.
 
-- [ ] `each` Search `dickens` and select five books from their pages, then **Download 5**. While the first is downloading, select **Stop**: the dialog says **Stopping after this book…**. The report says **Stopped — 4 books were not downloaded.** — or as many as were left — above the line for the one that finished.
+- [ ] `each` Search `dickens` and select five books from their pages, then **Download 5**. While the first is downloading, select **Stop**: the page says **Stopping after this book…**. The report says **Stopped — 4 books were not downloaded.** — or as many as were left — above the line for the one that finished.
+
+- [ ] `each` Start two downloads and open a book in another tab at once. A notice says **Downloads finished. 2 saved.**, and the report is still in the **Book sources** tab.
+
+- [ ] `once` Start three downloads and close the tab during the first. A notice says **Downloads stopped. 1 saved, 2 not downloaded.**
 
 ---
 ## Language

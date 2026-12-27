@@ -12,7 +12,6 @@ const BOOK = 'fixtures/annotation-workhorse.epub';
 const SKIP: Record<string, string> = {
   'orbis-reader:orbis-toggle-full-screen-audio-player': 'starts reading the book aloud',
   'orbis-reader:orbis-play-or-pause-listening': 'starts reading the book aloud',
-  'orbis-reader:orbis-browse-book-sources': 'fetches the book sources over the network',
   'orbis-reader:orbis-download-test-fixtures': 'downloads over the network',
 };
 
@@ -75,6 +74,8 @@ export const commandTests: E2eTest[] = [
       expect(all.rows.join() === want && all.icons === 4, `with everything on: ${JSON.stringify(all)}`);
       expect(all.focused === 'Library', `the keyboard starts on "${all.focused}"`);
       expect(await page.run(inFront, 'orbis-library'), 'Library did not open the Library');
+      await page.run(orbisMenu, 'Book sources');
+      expect(await page.run(inFront, 'orbis-sources'), 'Book sources did not open the book sources page');
       await page.run(orbisMenu, 'Reading history');
       expect(await page.run(inFront, 'orbis-history'), 'Reading history did not open the reading history view');
       await page.run(setDeviceValue, 'bookSourcesEnabled', false);

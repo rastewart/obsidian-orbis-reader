@@ -6,6 +6,7 @@ import {
   forgetCredential,
   isUsableSourceUrl,
   mergeBookSources,
+  openedSource,
   passwordIdFor,
   readPassword,
   readUsername,
@@ -103,6 +104,25 @@ describe('enabledSources', () => {
   it('is the switched-on sources that have a URL', () => {
     const list = [mine({ id: 'a' }), mine({ id: 'b', enabled: false }), mine({ id: 'c', url: '  ' })];
     expect(enabledSources(list).map((s) => s.id)).toEqual(['a']);
+  });
+});
+
+describe('openedSource', () => {
+  const opened = { id: 'a', url: 'http://192.168.1.10:8080/opds' };
+
+  it('finds the source as settings have it now, with a new name, language or position', () => {
+    const list = [mine({ id: 'b' }), mine({ id: 'a', name: 'Renamed', language: 'fr' })];
+    expect(openedSource(list, opened)).toMatchObject({ name: 'Renamed', language: 'fr' });
+  });
+
+  it('is null once the source is deleted, disabled or given a new address', () => {
+    expect(openedSource([mine({ id: 'b' })], opened)).toBeNull();
+    expect(openedSource([mine({ id: 'a', enabled: false })], opened)).toBeNull();
+    expect(openedSource([mine({ id: 'a', url: 'http://192.168.1.11/opds' })], opened)).toBeNull();
+  });
+
+  it('is null while no source is open', () => {
+    expect(openedSource([mine({ id: 'a' })], null)).toBeNull();
   });
 });
 

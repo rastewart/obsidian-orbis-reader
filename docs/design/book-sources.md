@@ -107,11 +107,11 @@ the dialog because the rules are the interesting part:
   and said so, since a second copy is never wanted and, with the library on, would mean a second title note. Compared
   case-insensitively, because one file on macOS is two on Android.
 - **One at a time, and one failure never stops the batch.** A dead link in a feed should not cost the reader the other
-  four books they asked for; every outcome comes back and the dialog reports the batch as one sentence.
+  four books they asked for; every outcome comes back and the page reports the batch as one sentence.
 - **The basket survives navigation inside a source.** A catalog makes you navigate in order to choose: Gutenberg
   publishes each book as its own document, so its list page has nothing tickable on it at all and a basket cleared at
   every step would hold exactly one book. It is cleared when the source changes, when a batch lands, and when the
-  dialog closes, and the footer always says how many are in it, which is what turns a basket you cannot see into one
+  tab closes, and the footer always says how many are in it, which is what turns a basket you cannot see into one
   you can. A **Clear** button appears beside Download as soon as there is something to clear.
 - **An acquisition URL is resolved when the book is chosen**, not when the batch runs: an href means nothing without the
   document it came from, and by download time that page may be three navigations ago. So the basket holds a title, its
@@ -122,8 +122,8 @@ the dialog because the rules are the interesting part:
   timing it out as "could not reach the source" told the reader the wrong thing. Ten minutes still ends a request that
   has died; **Stop** is for one that is merely slow.
 - **Stop ends the batch after the book in hand** — a request in flight cannot be cut short — and the report says how
-  many were not tried. Closing the dialog asks the same. **A vault that will not take a file is a failed line**, not a
-  throw: before, it left the dialog on "Downloading…" for good.
+  many were not tried. Closing the tab asks the same, and a notice says what was saved. **A vault that will not take a file is a failed line**, not a
+  throw: before, it left the page on "Downloading…" for good.
 - **An edition gets its own name** where a catalog publishes several under one title and author (`downloadEdition`,
   `quirks.ts`). Gutenberg's book without images becomes `… (no images).epub`; the edition with them keeps the plain
   name. Read from the download ADDRESS (`.epub.noimages`), not the feed's label, so one edition always gets one name
@@ -162,7 +162,29 @@ keeps working.
 
 This is also why browsing does **not** go through the library's widgets: remote rows have different actions and
 different paging, and satisfying this constraint through the arranger would drag collections and fields into the
-network path. Browsing is a dialog of its own.
+network path. Browsing is a page of its own.
+
+### A page, not a dialog
+
+Browsing opens in a tab (`BookSourcesView`), as the Library and the reading history do. As a dialog, it lost the place,
+the search and the chosen books whenever it closed, and nothing else could be read while books downloaded.
+
+- **One tab.** Every way in opens it or brings it forward. The tab is always named **Book sources**, and a heading in the
+  page says where you are. Setting up and adding a feed stay dialogs, since each asks one question and ends.
+- **Nothing outlives the tab.** One restored with the workspace starts at the list of feeds and requests nothing, or a
+  restart would be a request nobody made.
+- **The buttons come right after the content.** A dialog is as tall as what it holds, but a tab isn't, so a footer at the
+  bottom left **Download** a screen away from the one book it was for. Under a list too long to fit, they stay at the
+  bottom edge. On a phone they are always there, near the thumb.
+- **Turning the switch off closes the tab**, and every request checks the switch first.
+- **The page holds the feed's id and address, not its settings object** (`openedSource`), which is replaced when settings
+  load or arrive from another device. A new name, language or sign-in applies from the next request. A feed that was
+  deleted, disabled or given a new address returns the page to the list, with the reason, once any batch has finished.
+- **An answer that arrives after the reader left is dropped.** The page counts its visits, and compares.
+- **Batches run one at a time across the plugin** (`afterLastBatch`), not only within a tab: a closed tab finishes the
+  book in hand, and a new tab's batch waits for it.
+- **A batch that ends out of sight says so in a notice**, with the counts. Beside a report that can be seen, the notice
+  would only repeat it.
 
 ### Asking for one language
 
@@ -277,7 +299,7 @@ cache — where Node's `https` would ignore the first two; and measured on 100 M
 slower. If Obsidian stops loading `electron.remote`, the desktop falls back to `requestUrl` and the debug log says
 redirects are unchecked.
 
-Catalogs do redirect: Gutenberg's OpenSearch description points at `m.gutenberg.org`, which redirects to `www`. Three
+Catalogs do redirect: Gutenberg's `m.gutenberg.org` addresses redirect to `www`. Three
 hops at most; only `http` and `https` are followed; and **credentials do not travel to another host**, because a
 password entered for one server is not consent to send it wherever that server points this week. The URL a feed
 *ended* at is what its relative hrefs resolve against, which after a redirect is not the URL we asked for. The size cap
@@ -310,6 +332,10 @@ knowing:
 Search is two fetches, not one: the feed's `rel="search"` link points at an **OpenSearch description**, which carries
 the `{searchTerms}` template. Optional parameters in it — `{count?}`, `{startIndex?}` — are dropped rather than filled
 in, because inventing a page size is deciding how much of somebody's catalog to ask for.
+
+**Project Gutenberg is searched directly.** Its feed points at `/catalog/osd-books.xml`, which answered 404 when checked
+on 2026-12-26, while the search itself still worked. `knownSearchTemplate` in `src/sources/quirks.ts` has the address,
+which also makes the first search one request instead of two.
 
 ### Credentials
 

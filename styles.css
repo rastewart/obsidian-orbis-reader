@@ -10466,7 +10466,7 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   max-height: 60vh;
   overflow-y: auto;
 }
-/* Every list in the book-sources dialog, as a region you can see the edges of — see `pickPanel`.
+/* Every list on the book sources page, as a region you can see the edges of — see `pickPanel`.
  *
  * `overflow: hidden` so the rows' own hover fill and bottom borders are clipped by the rounded corners; without it
  * the first and last rows square off the box they are in. The rows keep their own padding, so the panel adds none
@@ -10521,6 +10521,67 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   opacity: 1;
 }
 
+/* ── The book sources page (src/BookSourcesView.ts) ─────────────────────────────
+   A body that scrolls and a footer for the buttons. The footer comes right after a short page, so a button isn't a
+   screen away from what it acts on, and stays at the bottom edge under a long one, so it is always in reach. */
+.view-content.orbis-sources {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.orbis-sources-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: var(--size-4-4);
+  overflow-y: auto;
+}
+/* The same width as the reading history page, in the body and in the footer, so the two line up. */
+.orbis-sources-page {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.orbis-sources-footer {
+  flex: 0 0 auto;
+  padding: 8px var(--size-4-4) var(--size-4-3);
+  border-top: 1px solid transparent;
+  background: var(--background-primary);
+}
+.orbis-sources-footer.is-pinned,
+.is-phone .orbis-sources-footer {
+  border-top-color: var(--background-modifier-border);
+}
+/* A phone's buttons are always at the bottom, near the thumb. */
+.is-phone .orbis-sources-body {
+  flex-grow: 1;
+}
+/* Obsidian's status bar covers the bottom right corner of the window, where the buttons are. */
+body:not(.is-mobile) .orbis-sources-footer {
+  padding-bottom: var(--size-4-8);
+}
+.orbis-sources-footer:empty {
+  display: none;
+}
+/* On a phone, Obsidian's bar floats over the bottom of the page, as over the reading history. The footer sits above it,
+   and with no footer the end of the list does. */
+.is-phone:is(.is-floating-nav, .auto-full-screen) .orbis-sources-footer,
+.is-phone:is(.is-floating-nav, .auto-full-screen) .orbis-sources:not(.has-footer) .orbis-sources-body {
+  padding-bottom: calc(var(--view-bottom-spacing, 0px) + var(--size-4-3));
+}
+.orbis-sources-header {
+  align-items: center;
+}
+.orbis-sources-header .orbis-library-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.orbis-sources .setting-item.orbis-setting-stacked > .setting-item-control {
+  justify-content: flex-start;
+}
+.orbis-sources .setting-item-description:empty {
+  display: none;
+}
+
 /* The two paging buttons in the book-sources browser, side by side — Previous and Next are one control with two
    directions, and stacking them reads as two unrelated actions at the end of a list. */
 .orbis-sources-paging {
@@ -10531,7 +10592,7 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   flex: 1;
 }
 
-/* A refusal from a book source, shown in the dialog rather than as a notice: it is the answer to what the reader just
+/* A refusal from a book source, shown on the page rather than as a notice: it is the answer to what the reader just
    tapped, and a notice on a desktop appears in a corner they are not looking at and leaves before it has been read.
    `pre-line`, because the second line is usually the server's own instruction and is a sentence of its own.
 

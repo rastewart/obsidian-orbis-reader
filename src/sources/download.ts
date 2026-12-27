@@ -67,7 +67,7 @@ export interface DownloadDeps {
   settings: OrbisPluginSettings;
   /** The `sources` debug channel — every request and its answer, see `fetchSourceBody`. */
   log?: (msg: string) => void;
-  /** Called before each book so a dialog can say what it is doing. */
+  /** Called before each book so the page can say what it is doing. */
   onProgress?: (title: string, done: number, total: number) => void;
   /** Asked before each book: **Stop** ends the batch after the book in hand, which no request can be cut short of. */
   shouldStop?: () => boolean;
@@ -85,7 +85,7 @@ export interface DownloadBatch {
  * Download the chosen books, in order, reporting what became of each.
  *
  * Errors are per book and never stop the batch: a feed with one dead link should not cost the reader the other four
- * books they asked for. Every outcome is returned rather than announced from here, so the dialog can report a batch as
+ * books they asked for. Every outcome is returned rather than announced from here, so the page can report a batch as
  * one summary instead of five notices.
  */
 export async function downloadBooks(
@@ -96,7 +96,7 @@ export async function downloadBooks(
   const { app, settings } = deps;
   const folder = settings.bookSourcesFolder.trim();
   // **A vault that will not take the file is a failure like any other**, said on each book's line — not a throw that
-  // left the dialog on "Downloading…" for good.
+  // left the page on "Downloading…" for good.
   try {
     await ensureFolder(app, folder);
   } catch (err) {

@@ -20,7 +20,7 @@ import {
   type RemapChoice,
   seedBuiltinPreset,
 } from './annotation-presets';
-import { BookSourcesModal } from './BookSourcesModal';
+import { BookSourcesView, openBookSourcesView, refreshBookSourcesViews } from './BookSourcesView';
 import { trashBookData } from './book-data-trash';
 import { BOOK_EXTENSIONS, isBookExtension } from './book-formats';
 import { BookMoveMatcher } from './book-moves';
@@ -179,6 +179,7 @@ import { CONVERSION_ICON_ID, registerOrbisIcons } from './system-glyphs';
 import { migrateTextAlign } from './text-align';
 import { installTooltipGap } from './tooltip-gap';
 import { liveDialogTitles } from './ui-utils';
+import { VIEW_TYPE_ORBIS_SOURCES } from './view-types';
 import { migrateVoicePref, readVoicePref, writeVoicePref } from './voice-pref';
 import { installedReleases, showUpdateNotice } from './WhatsNewModal';
 
@@ -1254,6 +1255,7 @@ export default class OrbisReaderPlugin extends Plugin {
         if (changed.includes('historyGoals') || changed.includes('historyWeekStart')) this.history.goalsChanged();
         if (changed.includes('historyChapterMinWords')) this.redrawReadingData();
         if (changed.includes('bookSources')) this.forgetDepartedCredentials(heldSources);
+        if (changed.includes('bookSources') || changed.includes('bookSourcesFolder')) this.applyBookSourcesEnabled();
         if (changed.includes('fontsFolder')) void scanFonts();
         this.refreshViews();
         refreshLibraryViews(this);
@@ -2041,9 +2043,9 @@ export default class OrbisReaderPlugin extends Plugin {
     // themselves from the palette. The ribbon icon is an element we keep, so it can be hidden and shown again.
     // The icon is added BY `applyLibraryEnabled`, not added and then hidden — see `ribbonIcon`.
     this.applyLibraryEnabled();
-    // Book sources get their own icon, and it opens the LIST of sources rather than a feed: which catalog you want is
-    // the first question, and an icon that opened whichever source happened to be first would be a guess. Gated the
-    // same way the Library's is — an icon we keep and hide, since a ribbon icon cannot be removed once added.
+    // Book sources get their own icon, gated the same way. It opens the LIST of sources rather than a feed: which catalog
+    // you want is the first question, and opening whichever source happened to be first would be a guess.
+    this.registerView(VIEW_TYPE_ORBIS_SOURCES, (leaf: WorkspaceLeaf) => new BookSourcesView(leaf, this));
     this.applyBookSourcesEnabled();
     // The reading history view's icon, gated the same way. On the ribbon, not a book's ⋯ menu: the view covers all
     // your reading, not one book, as the Library does.
@@ -2255,11 +2257,8 @@ export default class OrbisReaderPlugin extends Plugin {
   }
 
   /**
-   * Show or hide the book-sources entry points.
-   *
-   * Nothing to close: browsing is a dialog, and a dialog open when the switch goes off is a dialog whose next tap
-   * would fetch — which the switch is entitled to prevent, and does, because every request goes through a source list
-   * that is empty once the feature is off.
+   * Show or hide the book-sources entry points after the switch or the feeds change, and bring the open tab up to date.
+   * Turning the switch off closes the tab, as the Library's does.
    */
   applyBookSourcesEnabled(): void {
     this.sourcesRibbonEl = this.ribbonIcon(
@@ -2269,12 +2268,14 @@ export default class OrbisReaderPlugin extends Plugin {
       t('sources.browse'),
       () => this.openBookSources()
     );
+    // Not before the tabs are back at startup: one restored on a device where the switch is off has to close too.
+    this.app.workspace.onLayoutReady(() => refreshBookSourcesViews(this.app));
   }
 
   /** Browse a catalog. The switch is checked here as well as on the way in: a stale ribbon icon must not fetch. */
   openBookSources(): void {
     if (!deviceSetting('bookSourcesEnabled')) return;
-    new BookSourcesModal(this.app, this).open();
+    void openBookSourcesView(this.app);
   }
 
   /**

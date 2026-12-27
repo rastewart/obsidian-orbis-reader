@@ -34,9 +34,11 @@ You enable Book sources on each device. Your feeds, their settings and the downl
 1. In the ribbon, select the **Browse book sources** button (cloud icon with a down arrow).
 2. In the list of feeds, select a feed.
 
+Book sources opens in a tab of its own. If the tab is already open, Orbis Reader brings it forward.
+
 You can also run **Browse book sources** from the command palette. On a phone with Obsidian 1.16 or later, you can add a button to the bottom bar. See [Add Orbis to a phone's bottom bar](command-reference.md#add-orbis-to-a-phones-bottom-bar).
 
-The list shows the feeds that are enabled. Each row shows the feed's name and its address. If no feed is enabled, the dialog shows this message: *No sources are enabled. Add one in Settings → Book sources.*
+The list shows the feeds that are enabled. Each row shows the feed's name and its address. If no feed is enabled, the page shows this message: *No sources are enabled. Add one in Settings → Book sources.*
 
 ---
 
@@ -46,7 +48,11 @@ The list shows the feeds that are enabled. Each row shows the feed's name and it
 2. To go back one step, select the back button (**←**). From the first page of a feed, the back button returns to the list of feeds.
 3. If the feed has more than one page, select **Next page** or **Previous page** at the bottom.
 
-While you browse, the dialog's title is the name of the page. The review and the report have the title **Downloads**.
+While you browse, the heading shows the name of the page. When you review the books you selected, it shows **Review downloads**. During and after a download, it shows **Downloads**.
+
+You can use other tabs while you browse. Your place, your search and the books you selected stay until you leave the feed or close the tab. After you restart Obsidian, the tab shows the list of feeds.
+
+If you delete or disable the open feed in settings, or change its address, the page returns to the list of feeds.
 
 For the rows and the bar on a feed page, see [What a feed page shows](#what-a-feed-page-shows). For links that a feed blocks, see [When a feed blocks a request](#when-a-feed-blocks-a-request).
 
@@ -60,7 +66,7 @@ For the rows and the bar on a feed page, see [What a feed page shows](#what-a-fe
 
 The results are a page like the other pages of the feed. You can go to the next page of results, and select books from them.
 
-If the feed has no search that Orbis Reader can use, the dialog shows this message: *This source does not offer a search Orbis Reader can use.*
+If the feed has no search that Orbis Reader can use, the page shows this message: *This source does not offer a search Orbis Reader can use.*
 
 The Project Gutenberg feed is a search. To find books in it, search for a title or an author.
 
@@ -77,7 +83,7 @@ For the feed that Orbis Reader provides, see [The Project Gutenberg feed](#the-p
 5. Optional: To select more books, select **Keep browsing**. Your selection stays.
 6. Select the button that shows the number of books, such as **Download 3**.
 
-Selecting a book does not download it. The selection is cleared when you leave the feed, when a download finishes, and when you close the dialog. To clear the selection, select **Clear** beside **Download**.
+Selecting a book does not download it. The selection is cleared when you leave the feed, when a download finishes, and when you close the tab. To clear the selection, select **Clear** beside **Download**.
 
 In Project Gutenberg, each book has its own page. Open a book's page to select the book.
 
@@ -89,7 +95,7 @@ For the progress and the report, see [Downloads](#downloads). For how downloaded
 
 To stop the downloads, select **Stop**.
 
-The download stops after the book that is downloading now. The report shows how many books were not downloaded. If you close the dialog, the download stops in the same way.
+The download stops after the book that is downloading now. The report shows how many books were not downloaded. If you close the tab, the download stops in the same way, and a notice shows how many books were saved.
 
 ---
 
@@ -103,10 +109,10 @@ A feed is a set of pages. A page shows categories, books, or both.
 | A row with a format and size under the title, such as *EPUB · 545 KB* | Selects the book for download. It does not download the book yet |
 | A row with *Not a format Orbis Reader opens* | Does nothing. The entry has only files that Orbis Reader cannot open, such as a PDF or a protected format |
 
-The bar above the list has these items:
+The bar above the list has the page's heading and these items:
 
 - The back button (**←**). It goes back one step.
-- The feed's name.
+- The feed's name, when the heading is something else.
 - The **↗** button, when the page has its own URL. See [When a feed blocks a request](#when-a-feed-blocks-a-request).
 
 The first line of a row is the title. The second line shows one of these:
@@ -140,11 +146,13 @@ You cannot delete or rename the Project Gutenberg feed, or change its address. Y
 
 ## Downloads
 
-Orbis Reader downloads the books one at a time. The dialog shows the progress of each book. If one book fails, the other books still download.
+Orbis Reader downloads the books one at a time. The page shows the progress of each book. If one book fails, the other books still download.
+
+Downloads continue while you use another tab. If they finish there, a notice shows how many books were saved.
 
 A large book on a slow connection can take minutes. The limit for one book is ten minutes. After that, the report shows that Orbis Reader could not reach the source.
 
-When the downloads finish, the dialog shows the **Downloads finished** report, with one line for each book:
+When the downloads finish, the page shows the **Downloads finished** report, with one line for each book:
 
 | Line | What happened |
 |---|---|
@@ -213,7 +221,7 @@ When your membership is active:
 6. Leave **Password** empty. Standard Ebooks signs you in with your email address only.
 7. Select **Save**.
 
-To check the feed, open it from **Browse book sources**. If the dialog shows *The source refused the username or password*, check the email address. Below it, *The source says:* shows the message from Standard Ebooks. It requests your Patrons Circle email address and an empty password. You also see this message after your membership ends.
+To check the feed, open it from **Browse book sources**. If the page shows *The source refused the username or password*, check the email address. Below it, *The source says:* shows the message from Standard Ebooks. It requests your Patrons Circle email address and an empty password. You also see this message after your membership ends.
 
 For how Orbis Reader stores the username, see [Usernames and passwords](#usernames-and-passwords).
 
@@ -308,7 +316,7 @@ Orbis Reader sends a feed's username and password only to the address of that fe
 1. Go to **Settings → Orbis Reader → Book sources**.
 2. Disable **Book sources**.
 
-The **Browse book sources** button in the ribbon and the **Browse book sources** command are removed, and the other settings on the page are hidden. Your feeds, usernames, passwords and downloads folder are kept. They show again when you enable Book sources.
+The **Browse book sources** button in the ribbon and the **Browse book sources** command are removed, the **Book sources** tab closes, and the other settings on the page are hidden. Your feeds, usernames, passwords and downloads folder are kept. They show again when you enable Book sources.
 
 ---
 
@@ -347,7 +355,7 @@ Messages about a feed use the word "source".
 
 **The source says: "…"** under a message is the server's own sign-in message. It can be a sentence, such as the Standard Ebooks message, or only a name.
 
-If a page shows *Nothing here*, the feed sent a page with no entries. Some categories are empty. If the feed sends a page that Orbis Reader cannot read, the dialog shows an error message instead.
+If a page shows *Nothing here*, the feed sent a page with no entries. Some categories are empty. If the feed sends a page that Orbis Reader cannot read, the page shows an error message above the list instead.
 
 If the **Browse book sources** button is not in the ribbon, Book sources is disabled on this device. Enable it on each device where you want it.
 

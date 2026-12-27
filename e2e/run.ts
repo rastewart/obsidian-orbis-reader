@@ -16,6 +16,7 @@ import { within } from './cdp';
 import { clearNotices, closeEveryTab, restoreSettings, settingsSnapshot } from './in-page';
 import { launchObsidian, ROOT } from './launch';
 import { dismissDialogs, type E2eTest, goldenCheck, TestFailure } from './runner';
+import { bookSourcesTests } from './tests/book-sources';
 import { bookTests } from './tests/books';
 import { checkTests } from './tests/checks';
 import { commandTests } from './tests/commands';
@@ -64,6 +65,7 @@ const ALL: E2eTest[] = [
   ...resilienceTests,
   ...recordsTests,
   ...libraryTests,
+  ...bookSourcesTests,
   ...syncTests,
   ...whatsNewTests,
   ...commandTests,

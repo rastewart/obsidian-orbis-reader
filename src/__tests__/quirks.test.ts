@@ -1,12 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import { searchUrlFrom } from '../sources/opds';
 import {
   downloadEdition,
   knownIssueFor,
+  knownSearchTemplate,
   languagesFor,
   languageTerm,
   takesLanguage,
   withLanguageTerm,
 } from '../sources/quirks';
+
+describe('knownSearchTemplate', () => {
+  // Gutenberg's feed points at a search description that answers 404, so its search is asked directly.
+  it('searches Gutenberg directly, on any of its hosts', () => {
+    const template = knownSearchTemplate('https://www.gutenberg.org/ebooks/search.opds/');
+    expect(searchUrlFrom(template ?? '', 'moby dick')).toBe(
+      'https://www.gutenberg.org/ebooks/search.opds/?query=moby%20dick'
+    );
+    expect(knownSearchTemplate('http://m.gutenberg.org/ebooks.opds/')).toBe(template);
+  });
+
+  it('leaves every other feed to its own search link', () => {
+    expect(knownSearchTemplate('https://example.com/opds')).toBeNull();
+    expect(knownSearchTemplate('https://notgutenberg.org/opds')).toBeNull();
+    expect(knownSearchTemplate('not an address')).toBeNull();
+  });
+});
 
 describe('knownIssueFor', () => {
   /**

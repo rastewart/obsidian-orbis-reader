@@ -54,6 +54,19 @@ export function enabledSources(sources: readonly BookSource[]): BookSource[] {
 }
 
 /**
+ * The source a page was opened on, as the list has it now. Null when it was deleted, switched off or given another
+ * address: the page showing came from the old one, and its links and sign-in belong there. A new name, language or
+ * position leaves it open.
+ */
+export function openedSource(
+  sources: readonly BookSource[],
+  opened: Pick<BookSource, 'id' | 'url'> | null
+): BookSource | null {
+  if (!opened) return null;
+  return enabledSources(sources).find((source) => source.id === opened.id && source.url === opened.url) ?? null;
+}
+
+/**
  * Where a source's credentials are kept — **both halves, in the device's own secret store.**
  *
  * ```

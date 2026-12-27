@@ -1,6 +1,10 @@
 // Browsing a catalog: which source, then what is in it.
 //
-// **One dialog with two states rather than two dialogs.** The list of sources and the feed you opened are the same
+// **A page in a tab of its own, as the Library and the reading history are.** The place, the search and the chosen books
+// stay while the reader uses another tab, and a download goes on there. Nothing is kept past the tab: one restored with
+// the workspace starts at the list of sources and requests nothing.
+//
+// **One page with two states rather than two pages.** The list of sources and the feed you opened are the same
 // journey, and a reader who picked the wrong source should get back with the same gesture that got them in. So this is
 // a stack: the sources, then a feed, then a category inside it, with Back unwinding one step at a time.
 //
@@ -10,20 +14,23 @@
 // network path. See docs/design/book-sources.md.
 //
 // Nothing here fetches on its own: no prefetching the next page, no crawling ahead for covers, no refresh on open.
-// Every request in this file is downstream of a tap.
+// Every request in this file is downstream of a tap, and each one checks that book sources are still on.
 
-import { type App, Setting, setIcon } from 'obsidian';
+import { type App, ItemView, Notice, Setting, setIcon, type WorkspaceLeaf } from 'obsidian';
 import { actionButton, actionRow } from './controls';
+import { deviceSetting } from './device-settings';
 import { t } from './i18n';
 import { refreshLibraryViews } from './LibraryView';
 import { clampToWords } from './library/record-row';
-import { OrbisModal } from './OrbisModal';
 import { logToLibrary } from './reader/DebugLog';
 import type { BookSource, IOrbisReaderPlugin } from './settings';
-import { fetchFeed, fetchSourceBody, forLog, type SourceFailure } from './sources/client';
-import { type DownloadOutcome, type DownloadRequest, downloadBooks } from './sources/download';
+import { afterLastBatch, batchNotice } from './sources/batch';
+import { fetchFeed, fetchSourceBody, forLog } from './sources/client';
+import { type DownloadBatch, type DownloadOutcome, type DownloadRequest, downloadBooks } from './sources/download';
+import { failureText, reportLine } from './sources/messages';
 import {
   bestAcquisition,
+  coverFor,
   type OpdsEntry,
   type OpdsFeed,
   parseOpenSearchTemplate,
@@ -32,16 +39,16 @@ import {
   sizeLabel,
   yearOf,
 } from './sources/opds';
-import { knownIssueFor, languageTerm, withLanguageTerm } from './sources/quirks';
-import { enabledSources } from './sources/sources';
-import { BOOK_SOURCES_SVG } from './system-glyphs';
+import { knownIssueFor, knownSearchTemplate, languageTerm, withLanguageTerm } from './sources/quirks';
+import { enabledSources, openedSource } from './sources/sources';
 import { claimFocusSoon, onActivate, rebuildKeepingFocus } from './ui-utils';
+import { VIEW_TYPE_ORBIS_SOURCES } from './view-types';
 
 /**
- * The ground every list in this dialog sits on.
+ * The ground every list on this page sits on.
  *
  * **A region, not a run of rows.** All four lists — the catalogs, a feed's entries, the review, the report — sit on
- * a ground, because rows straight onto the dialog's body share their background with the footer below them and
+ * a ground, because rows straight onto the page share their background with the footer below them and
  * nothing says where the scrolling stops and the Download button begins. The same recess the chapter lists and
  * the controls-bearing folds use, for the same reason: a border alone reads as a hairline someone left in, where a
  * ground says "this is a different surface".
@@ -51,72 +58,6 @@ import { claimFocusSoon, onActivate, rebuildKeepingFocus } from './ui-utils';
 // A list of books to pick from, on the shared list ground. The ground is `.orbis-list-box`'s; all
 // `.orbis-pick-panel` keeps of its own is the clipping.
 const pickPanel = (parent: HTMLElement): HTMLElement => parent.createDiv({ cls: 'orbis-pick-panel orbis-list-box' });
-
-/** What a failure says to the reader. One string each, because each has a different next step. */
-const FAILURE_MESSAGES: Record<SourceFailure, Parameters<typeof t>[0]> = {
-  unreachable: 'sources.failed_unreachable',
-  'requires-authentication': 'sources.failed_requires_authentication',
-  unauthorized: 'sources.failed_unauthorized',
-  forbidden: 'sources.failed_forbidden',
-  'not-found': 'sources.failed_not_found',
-  unavailable: 'sources.failed_unavailable',
-  'rate-limited': 'sources.failed_rate_limited',
-  'server-error': 'sources.failed_server',
-  'too-large': 'sources.failed_too_large',
-  unreadable: 'sources.failed_unreadable',
-  'not-opds': 'sources.failed_not_opds',
-  'private-address': 'sources.failed_private_address',
-};
-
-/**
- * What became of one book, in the words the report shows.
- *
- * **The path is the point.** "Saved" says nothing a reader can act on; "Saved to Library/Downloads/Sample Book - Jane
- * Doe.epub" tells them where the thing now lives, which is the question a download leaves behind. A skipped book
- * says where the copy it found already is, for the same reason.
- */
-function reportLine(outcome: DownloadOutcome): string {
-  if (outcome.kind === 'saved') {
-    return outcome.notePath
-      ? t('sources.report_saved_cataloged', { path: outcome.path })
-      : t('sources.report_saved', { path: outcome.path });
-  }
-  if (outcome.kind === 'skipped') return t('sources.report_skipped', { path: outcome.path });
-  // The server's own words after ours, as a browse failure has them — see `failureText`. A vault's error is not a
-  // server's, so it follows bare.
-  if (outcome.reason !== 'write-failed') {
-    return t('sources.report_failed', { reason: failureText({ reason: outcome.reason, detail: outcome.detail }) });
-  }
-  const write = t('sources.failed_write');
-  return t('sources.report_failed', { reason: outcome.detail ? `${write}\n${outcome.detail}` : write });
-}
-
-/**
- * What to tell the reader about a failure: our sentence, and the server's own if it gave one.
- *
- * **A server that asks for credentials usually says why.** Standard Ebooks answers its OPDS feed with
- * `realm="Enter your Patrons Circle email address and leave the password empty."` — which names the membership and the
- * odd blank-password shape, neither of which we could have known. Ours first, because it says what happened; theirs
- * second, because it says what to do.
- *
- * **Labeled as theirs.** The line is whatever sits in front of the feed chose to write — a sentence from Standard
- * Ebooks, a bare name from a reverse proxy — and a bare name on a line of its own read as a stray heading.
- */
-function failureText(result: { reason: SourceFailure; detail?: string }): string {
-  const ours = t(FAILURE_MESSAGES[result.reason]);
-  return result.detail ? `${ours}\n${t('sources.source_says', { words: result.detail })}` : ours;
-}
-
-/**
- * The cover an entry publishes, for a download whose file has none: the full image before the thumbnail, resolved
- * against the page it came from, as the book's own address is.
- */
-function coverFor(entry: OpdsEntry, base: string): string | undefined {
-  const image =
-    entry.images.find((link) => /\/image$|\/cover$/i.test(link.rel)) ??
-    entry.images.find((link) => /thumbnail$/i.test(link.rel));
-  return image ? (resolveOpdsHref(image.href, base) ?? undefined) : undefined;
-}
 
 /** One place in the stack: a feed we fetched, and the URL it came from so its hrefs can be resolved. */
 interface Place {
@@ -140,17 +81,27 @@ interface Place {
    * means a reader working from the keyboard starts at the top of the list after every Back.
    */
   from?: string;
+  /** How far down the page was scrolled when the reader left it, so Back returns to the same rows. */
+  scroll?: number;
 }
 
-export class BookSourcesModal extends OrbisModal {
-  /** The source being browsed, or null while the list of sources is showing. */
-  private source: BookSource | null = null;
+/** What the page can show: a feed's page, or one of the screens that isn't one. */
+type Screen = Place | 'busy' | 'sources' | 'review' | 'report';
+
+export class BookSourcesView extends ItemView {
+  /**
+   * The source being browsed, as it was when it was opened, or null while the list of sources is showing.
+   *
+   * **By id and address, not the settings object**, which is replaced whenever settings load or arrive from another
+   * device. `source` finds the current one, so a new name, language or sign-in applies from the next request.
+   */
+  private opened: { id: string; name: string; url: string } | null = null;
   /** Where we have been, deepest last. Back pops one. */
   private stack: Place[] = [];
   private busy = false;
   /** A batch is running — the busy screen offers **Stop** only then, not while a page loads. */
   private downloading = false;
-  /** **Stop** was asked for: the batch ends after the book in hand. Closing the dialog asks it too. */
+  /** **Stop** was asked for: the batch ends after the book in hand. Closing the tab asks it too. */
   private stopping = false;
   /** How many books a stopped batch left untried, for the report. */
   private notTried = 0;
@@ -166,15 +117,25 @@ export class BookSourcesModal extends OrbisModal {
   /** What the last batch did, kept for the report until the reader leaves it. */
   private outcomes: DownloadOutcome[] = [];
   /**
-   * The search template for this source, fetched once per source per dialog.
+   * The search template for this source, fetched once each time a source is opened.
    *
    * **Search costs two requests the first time**: the feed's `rel="search"` link points at an OpenSearch description,
-   * which carries the template. Remembering it here means the second search of a sitting is one request, and closing
-   * the dialog forgets it — which is the right lifetime for something a server may change.
+   * which carries the template. Remembering it here means the second search of a sitting is one request, and leaving
+   * the source forgets it — which is the right lifetime for something a server may change.
    */
   private searchTemplate: string | null = null;
   private searchQuery = '';
-  private bodyEl: HTMLElement | null = null;
+  /** The part that scrolls, and the buttons below it. */
+  private readonly bodyEl: HTMLElement;
+  private readonly footerEl: HTMLElement;
+  /** What the page shows now. Decides where a redraw leaves the scroll. */
+  private shown: Screen = 'sources';
+  /**
+   * Counts up each time the reader leaves a source or closes the tab. **An answer to an earlier visit is dropped**,
+   * since the page it was for is gone.
+   */
+  private visit = 0;
+  private closed = false;
   /**
    * The books chosen so far in this source, by the id the feed gave them.
    *
@@ -184,7 +145,7 @@ export class BookSourcesModal extends OrbisModal {
    *
    * It holds what a download needs rather than a reference to a row: the acquisition URL is **resolved when the book is
    * chosen**, while the page it came from is still known, because an href means nothing without its document. Cleared
-   * when the source changes, when a batch lands, and when the dialog closes — a basket outliving the shop it was filled
+   * when the source changes, when a batch lands, and when the tab closes — a basket outliving the shop it was filled
    * in would be a surprise waiting for the next visit. And the footer always says how many are in it, which is what
    * makes a basket you cannot see into one you can.
    */
@@ -192,7 +153,7 @@ export class BookSourcesModal extends OrbisModal {
   /** What a batch is doing, while it does it — the row a progress line prints. */
   private progress: string | null = null;
   /**
-   * The last thing that went wrong, shown in the dialog until something else happens.
+   * The last thing that went wrong, shown on the page until something else happens.
    *
    * **Not a notice.** A refusal is the answer to what the reader just tapped, and on a desktop a notice appears in a
    * corner they are not looking at and takes itself away before it has been read — twice as bad here, because the
@@ -205,84 +166,189 @@ export class BookSourcesModal extends OrbisModal {
   private readonly log = (msg: string): void => logToLibrary(this.plugin, `sources: ${msg}`, 'sources');
 
   constructor(
-    app: App,
+    leaf: WorkspaceLeaf,
     private readonly plugin: IOrbisReaderPlugin
   ) {
-    // Full screen on a phone: this is a list of books with covers, which is the shape that wants the room. Not
-    // dismissed by an outside click, because a fetched page is work — going back to the source list by accident means
-    // fetching it again, which is exactly what this feature is careful about.
-    super(app, { fullScreenOnMobile: true, dismissOnOutsideClick: false, icon: BOOK_SOURCES_SVG });
+    super(leaf);
+    this.contentEl.addClass('orbis-sources');
+    this.bodyEl = this.contentEl.createDiv({ cls: 'orbis-sources-body' });
+    this.footerEl = this.contentEl.createDiv({ cls: 'orbis-sources-footer' });
+    // The buttons come right after a short page. Under a long one they stay at the bottom edge, with a line above them.
+    const fit = new ResizeObserver(() =>
+      this.footerEl.toggleClass('is-pinned', this.bodyEl.scrollHeight > this.bodyEl.clientHeight)
+    );
+    fit.observe(this.bodyEl);
+    this.register(() => fit.disconnect());
   }
 
-  /** Closing mid-batch stops it after the book in hand, rather than downloading the rest into a dialog nobody sees. */
-  protected onDialogClose(): void {
-    this.stopping = true;
+  getViewType(): string {
+    return VIEW_TYPE_ORBIS_SOURCES;
   }
 
-  protected dialogTitle(): string {
-    // **The review and the report are about downloads, not about the book you happened to be looking at.** A title
-    // following the browse stack would make confirming two books, while standing on one of their pages, read as that
-    // one book's name over a list of two.
-    if (this.stage !== 'browse') return t('sources.downloads');
-    const here = this.stack[this.stack.length - 1];
-    if (here) return here.label || this.source?.name || t('sources.browse');
-    return t('sources.browse');
+  getDisplayText(): string {
+    return t('sources.view_title');
   }
 
-  protected renderDialog(): void {
-    this.modalEl.addClass('orbis-form-dialog');
-    this.bodyEl = this.contentEl.createDiv();
+  getIcon(): string {
+    return 'download-cloud';
+  }
+
+  async onOpen(): Promise<void> {
     this.render();
   }
 
-  /** Rooted on the dialog, not the body: this rebuild empties the footer too, and a Download button living there has
-   *  to keep the keyboard as much as a row does. See `rebuildKeepingFocus`. */
-  private render(): void {
-    rebuildKeepingFocus(this.modalEl, () => this.build());
+  /** Closing mid-batch stops it after the book in hand. `download` then says what was saved, with the report gone. */
+  async onClose(): Promise<void> {
+    this.closed = true;
+    this.stopping = true;
+    this.visit++;
   }
 
-  private build(): void {
-    const parent = this.bodyEl;
-    if (!parent) return;
-    parent.empty();
+  /** The opened source as settings have it now, or null when it was removed, disabled or given a new address. */
+  private get source(): BookSource | null {
+    return openedSource(this.plugin.settings.bookSources, this.opened);
+  }
+
+  /** The opened source is no longer there to be asked. */
+  private get sourceGone(): boolean {
+    return this.opened !== null && this.source === null;
+  }
+
+  /** The page of the feed the reader is on, or null on the list of sources. */
+  private get here(): Place | null {
+    return this.stack[this.stack.length - 1] ?? null;
+  }
+
+  /** The source for a request. Null when it is gone, or book sources were turned off: neither may send anything. */
+  private sourceToAsk(): BookSource | null {
+    if (!deviceSetting('bookSourcesEnabled')) return null;
+    const source = this.source;
+    if (!source) this.sourcesChanged();
+    return source;
+  }
+
+  /**
+   * The feeds or their settings changed, here or on another device. A feed that is gone takes the page back to the list,
+   * and says why. A batch finishes first, and its report stays until the reader leaves it.
+   */
+  sourcesChanged(): void {
+    if (this.downloading || this.stage === 'report') return;
+    if (this.sourceGone) {
+      const problem = t('sources.source_gone', { name: this.opened?.name ?? '' });
+      this.leaveSource();
+      this.problem = problem;
+    }
+    this.render();
+  }
+
+  /** Back to the list of sources, with nothing of the last one kept. */
+  private leaveSource(): void {
+    this.visit++;
+    this.opened = null;
+    this.stack = [];
+    this.stage = 'browse';
+    this.busy = false;
+    this.searchTemplate = null;
+    this.searchQuery = '';
+    this.picked.clear();
+  }
+
+  /** Where the reader is, in the heading. The tab keeps its own name. */
+  private heading(): string {
+    // **The review and the report are about downloads, not about the book you happened to be looking at.** A title
+    // following the browse stack would make confirming two books, while standing on one of their pages, read as that
+    // one book's name over a list of two.
+    if (this.stage === 'review' && !this.busy) return t('sources.review_heading');
+    if (this.stage !== 'browse') return t('sources.downloads');
+    return this.here?.label || this.sourceName;
+  }
+
+  private get sourceName(): string {
+    return this.source?.name ?? t('sources.browse');
+  }
+
+  /**
+   * Draw the page again. Rooted on the whole page, not the body: this rebuild empties the footer too, and a Download
+   * button living there has to keep the keyboard as much as a row does. See `rebuildKeepingFocus`.
+   */
+  private render(): void {
+    if (this.closed) return;
+    const now = this.screen();
+    const top = this.scrollFor(now);
+    this.shown = now;
+    rebuildKeepingFocus(this.contentEl, () => this.build(now));
+    // On a phone, whichever is last clears Obsidian's bar: the footer, or the list when there is none.
+    this.contentEl.toggleClass('has-footer', this.footerEl.childElementCount > 0);
+    this.bodyEl.scrollTop = top;
+  }
+
+  /** Where the page should be scrolled to: a feed's page where the reader left it, the same screen as it is now. */
+  private scrollFor(now: Screen): number {
+    const at = this.bodyEl.scrollTop;
+    if (typeof this.shown === 'object') this.shown.scroll = at;
+    if (typeof now === 'object') return now.scroll ?? 0;
+    return now === this.shown ? at : 0;
+  }
+
+  private screen(): Screen {
+    if (this.busy) return 'busy';
+    if (this.stage !== 'browse') return this.stage;
+    return this.here ?? 'sources';
+  }
+
+  /** The heading row, with a way back and the feed's own web page while a feed is showing. */
+  private renderHeading(parent: HTMLElement, place: Place | null): void {
+    const bar = parent.createDiv({ cls: 'orbis-library-header orbis-sources-header' });
+    if (place) this.renderBack(bar);
+    const heading = this.heading();
+    bar.createDiv({ cls: 'orbis-library-title', text: heading, attr: { role: 'heading', 'aria-level': '2' } });
+    if (!place) return;
+    if (this.sourceName !== heading) bar.createDiv({ cls: 'orbis-widget-meta', text: this.sourceName });
+    this.renderBrowserLink(bar, place);
+  }
+
+  private build(now: Screen): void {
+    this.bodyEl.empty();
     // The footer belongs to the screen showing now. Emptied here rather than in each renderer, or the review would draw
     // its buttons under the ones the browse bar had already put there: two Download buttons, one per screen.
-    this.footer().empty();
-    this.refreshTitle();
+    this.footerEl.empty();
+    const parent = this.bodyEl.createDiv({ cls: 'orbis-sources-page' });
+    this.renderHeading(parent, typeof now === 'object' ? now : null);
     // Above whatever screen is showing, because it is about what the reader just did. It stays until the next thing
     // they do, rather than for five seconds.
     if (this.problem) parent.createDiv({ cls: 'orbis-sources-problem', text: this.problem });
-    if (this.busy) {
-      parent.createDiv({ cls: 'orbis-library-empty-body', text: this.progress ?? t('sources.loading') });
-      // **Stop finishes the book in hand and skips the rest.** A request in flight cannot be cut short, so this says
-      // what it will do rather than pretending it is instant.
-      if (this.downloading) {
-        if (this.stopping) parent.createDiv({ cls: 'orbis-library-empty-body', text: t('sources.stopping') });
-        actionButton(actionRow(this.footer()), {
-          label: t('sources.stop'),
-          disabled: this.stopping,
-          onClick: () => {
-            this.stopping = true;
-            this.render();
-          },
-        });
-      }
+    if (typeof now === 'object') {
+      this.renderFeed(parent, now);
+      this.renderDownloadBar();
       return;
     }
-    if (this.stage === 'report') {
-      this.renderReport(parent);
-      return;
-    }
-    if (this.stage === 'review') {
-      this.renderReview(parent);
-      return;
-    }
-    if (!this.source || this.stack.length === 0) {
-      this.renderSources(parent);
-      return;
-    }
-    this.renderFeed(parent, this.stack[this.stack.length - 1]);
-    this.renderDownloadBar();
+    const draw = {
+      busy: () => this.renderBusy(parent),
+      sources: () => this.renderSources(parent),
+      review: () => this.renderReview(parent),
+      report: () => this.renderReport(parent),
+    };
+    draw[now]();
+  }
+
+  /** While a page loads or a batch runs. **Stop** finishes the book in hand, as a request can't be cut short. */
+  private renderBusy(parent: HTMLElement): void {
+    parent.createDiv({ cls: 'orbis-library-empty-body', text: this.progress ?? t('sources.loading') });
+    if (!this.downloading) return;
+    if (this.stopping) parent.createDiv({ cls: 'orbis-library-empty-body', text: t('sources.stopping') });
+    actionButton(actionRow(this.footer()), {
+      label: t('sources.stop'),
+      disabled: this.stopping,
+      onClick: () => {
+        this.stopping = true;
+        this.render();
+      },
+    });
+  }
+
+  /** The row the action buttons go in, below the part that scrolls. */
+  private footer(): HTMLElement {
+    return this.footerEl.createDiv({ cls: 'orbis-sources-page' });
   }
 
   /**
@@ -293,7 +359,6 @@ export class BookSourcesModal extends OrbisModal {
    * Rows can still be taken out here, because a review you cannot act on is a delay rather than a review.
    */
   private renderReview(parent: HTMLElement): void {
-    parent.createDiv({ cls: 'orbis-rules-heading', text: t('sources.review_heading') });
     parent.createDiv({
       cls: 'orbis-records-authority',
       text: t('sources.review_desc', { folder: this.plugin.settings.bookSourcesFolder || '/' }),
@@ -371,7 +436,8 @@ export class BookSourcesModal extends OrbisModal {
         this.outcomes = [];
         this.notTried = 0;
         this.stage = 'browse';
-        this.render();
+        // The feed may have been removed while the report was up — see `sourcesChanged`.
+        this.sourcesChanged();
       },
     });
   }
@@ -394,11 +460,11 @@ export class BookSourcesModal extends OrbisModal {
     }
   }
 
-  /** One feed: where you are, a way back, a search box when the feed has one, its rows, and its next page. */
-  private renderFeed(parent: HTMLElement, place: Place): void {
-    // The Library's own back affordance, class and all: this is the same gesture in a different dialog, and drawing a
-    // second kind of back button would be two answers to one question.
-    const bar = parent.createDiv({ cls: 'orbis-library-header' });
+  /**
+   * One step back. The Library's own back affordance, class and all: this is the same gesture on a different page, and
+   * drawing a second kind of back button would be two answers to one question.
+   */
+  private renderBack(bar: HTMLElement): void {
     const back = bar.createEl('button', { cls: 'clickable-icon orbis-library-back' });
     setIcon(back, 'arrow-left');
     back.setAttribute('aria-label', t('action.back'));
@@ -411,20 +477,21 @@ export class BookSourcesModal extends OrbisModal {
       this.stack.pop();
       // Out of the source entirely is where a basket ends — everything inside one source keeps it, which is the whole
       // point of a basket in a catalog you have to walk into.
-      if (this.stack.length === 0) {
-        this.source = null;
-        this.picked.clear();
-      }
+      if (this.stack.length === 0) this.leaveSource();
+      this.problem = null;
       this.render();
-      const row = from ? this.modalEl.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(from)}"]`) : null;
+      const row = from ? this.contentEl.querySelector<HTMLElement>(`[data-orbis-focus="${CSS.escape(from)}"]`) : null;
       if (row) claimFocusSoon(row);
     });
-    bar.createDiv({ cls: 'orbis-widget-meta', text: this.source?.name ?? '' });
+  }
 
-    // **A way out to the catalog's own website, when the feed offers one.** Some catalogs refuse over OPDS what they
-    // serve happily in a browser — Gutenberg's bot protection blocks the facet endpoints its own feed advertises — and
-    // no care on this side changes that. `rel="alternate"` is the feed's own address for this page, so offering it is
-    // handing over a link they published rather than guessing at how their URLs are built.
+  /**
+   * **A way out to the catalog's own website, when the feed offers one.** Some catalogs refuse over OPDS what they
+   * serve happily in a browser — Gutenberg's bot protection blocks the facet endpoints its own feed advertises — and
+   * no care on this side changes that. `rel="alternate"` is the feed's own address for this page, so offering it is
+   * handing over a link they published rather than guessing at how their URLs are built.
+   */
+  private renderBrowserLink(bar: HTMLElement, place: Place): void {
     const browserUrl = place.feed.alternate ? resolveOpdsHref(place.feed.alternate, place.url) : null;
     if (browserUrl) {
       const open = bar.createEl('button', { cls: 'clickable-icon' });
@@ -432,7 +499,10 @@ export class BookSourcesModal extends OrbisModal {
       open.setAttribute('aria-label', t('sources.open_in_browser'));
       open.addEventListener('click', () => window.open(browserUrl, '_blank'));
     }
+  }
 
+  /** One feed: a search box when the feed has one, its rows, and its next page. */
+  private renderFeed(parent: HTMLElement, place: Place): void {
     if (place.feed.searchTemplate || place.feed.searchDescription || this.searchTemplate) {
       this.renderSearch(parent, place);
     }
@@ -489,9 +559,9 @@ export class BookSourcesModal extends OrbisModal {
         if (e.key !== 'Enter') return;
         /**
          * **We handled the key, so nothing else may.** Without this the press has a default action left over, and
-         * `search()` moves the ground under it: it repaints the dialog before the request goes out, so by the time
-         * Chromium acts on the key the input is gone and the keyboard has landed on the chrome ×, which it then
-         * activates — a trusted click, `detail: 0` — and pressing Enter after typing a search closes the dialog.
+         * `search()` moves the ground under it: it repaints the page before the request goes out, so by the time
+         * Chromium acts on the key the input is gone and the keyboard is on whatever control the repaint left it on,
+         * which it then activates — a trusted click, `detail: 0`.
          *
          * Every other Enter handler in the plugin does the same.
          */
@@ -579,20 +649,18 @@ export class BookSourcesModal extends OrbisModal {
   /**
    * The footer: what is ticked, and the one button that fetches it.
    *
-   * In the dialog's real footer rather than at the end of the list, because a list of twenty-five scrolls and a button
-   * you have to scroll to is a button you cannot find while choosing. `OrbisModal.footer()` is the row outside the
-   * scrolling body — the same place every other Orbis dialog puts its actions.
+   * In the page's footer rather than at the end of the list, because a list of twenty-five scrolls and a button you have
+   * to scroll to is a button you cannot find while choosing.
    */
   private renderDownloadBar(): void {
+    this.footerEl.empty();
     const footer = this.footer();
-    footer.empty();
-    if (!this.source || this.stack.length === 0) return;
     const count = this.picked.size;
     /**
      * **A row with words in it, so it stays an Obsidian `Setting`.** Everything else that holds buttons is a plain
      * `actionRow`; this one states the basket's count and the folder the files land in, which is what a settings row
      * is for. `.orbis-dialog-bar` carries the phone override that stops Obsidian giving each button the full width of
-     * the dialog.
+     * the page.
      */
     const bar = new Setting(footer);
     bar.settingEl.addClass('orbis-dialog-bar');
@@ -600,17 +668,8 @@ export class BookSourcesModal extends OrbisModal {
     // Where they will land, while there is still a choice being made — the review says it again, because that is the
     // screen where a decision is confirmed, and a folder is worth reading twice when everything in it syncs.
     bar.setDesc(t('sources.download_folder_note', { folder: this.plugin.settings.bookSourcesFolder || '/' }));
-    /**
-     * **A way out within reach of the thumb.**
-     *
-     * "Close", not "Cancel": nothing here has been started, and the button beside it does not commit anything —
-     * Download opens the review, which has the real confirm and its own pair. It is here for the reason the voice
-     * picker has a Done button with nothing to confirm: on a full-height scrolling panel the × is at the top of the
-     * screen and the reader is at the bottom of it.
-     */
-    bar.addButton((btn) => btn.setButtonText(t('action.close')).onClick(() => this.close()));
     // A way to empty the basket, and only when there is something in it: a basket that can only grow is one you have
-    // to close the dialog to escape.
+    // to leave the feed to escape.
     if (count > 0) {
       bar.addButton((btn) =>
         btn.setButtonText(t('sources.clear_picked')).onClick(() => {
@@ -639,7 +698,7 @@ export class BookSourcesModal extends OrbisModal {
    * fact about what happened; five notices in a stack is the same information arranged to be unreadable.
    */
   private async download(): Promise<void> {
-    const source = this.source;
+    const source = this.sourceToAsk();
     if (!source || this.picked.size === 0) return;
     // A copy, because the basket is emptied when the batch lands and the queue must not be emptied under itself.
     const books = [...this.picked.values()];
@@ -649,31 +708,35 @@ export class BookSourcesModal extends OrbisModal {
     this.stopping = false;
     this.progress = t('sources.downloading', { title: books[0].title, done: '1', total: String(books.length) });
     this.render();
-    let batch: Awaited<ReturnType<typeof downloadBooks>>;
+    let batch: DownloadBatch;
     try {
-      batch = await downloadBooks(
-        {
-          app: this.app,
-          settings: this.plugin.settings,
-          log: this.log,
-          shouldStop: () => this.stopping,
-          noImagesLabel: t('sources.edition_no_images'),
-          onProgress: (title: string, done: number, total: number) => {
-            this.progress = t('sources.downloading', { title, done: String(done + 1), total: String(total) });
-            this.render();
+      // After any batch still finishing its last book in a tab closed since. A failure there was that tab's to report.
+      batch = await afterLastBatch(() =>
+        downloadBooks(
+          {
+            app: this.app,
+            settings: this.plugin.settings,
+            log: this.log,
+            shouldStop: () => this.stopping,
+            noImagesLabel: t('sources.edition_no_images'),
+            onProgress: (title: string, done: number, total: number) => {
+              this.progress = t('sources.downloading', { title, done: String(done + 1), total: String(total) });
+              this.render();
+            },
           },
-        },
-        source,
-        books
+          source,
+          books
+        )
       );
     } catch (err) {
-      // Whatever went wrong, the dialog does not stay on "Downloading…": it says so, and the basket is still there.
+      // Whatever went wrong, the page does not stay on "Downloading…": it says so, and the basket is still there.
       this.log(`download batch failed: ${err instanceof Error ? err.message : String(err)}`);
       this.busy = false;
       this.downloading = false;
       this.progress = null;
       this.problem = t('sources.failed_write');
-      this.render();
+      if (this.closed || !this.contentEl.isShown()) new Notice(this.problem);
+      this.sourcesChanged();
       return;
     }
     this.busy = false;
@@ -682,9 +745,11 @@ export class BookSourcesModal extends OrbisModal {
     this.picked.clear();
     this.outcomes = batch.outcomes;
     this.notTried = batch.notTried;
-    // The report is where a batch ends. No notice: the two would be the same sentence, one of them disappearing.
+    // The report is where a batch ends. A notice only when it can't be seen, in another tab or after this one closed:
+    // beside the report, the two would be the same sentence, one of them disappearing.
     this.stage = 'report';
     this.render();
+    if (this.closed || !this.contentEl.isShown()) new Notice(batchNotice(batch.outcomes, batch.notTried), 10_000);
     // A downloaded book is a new file, and with the library on a new title note: the Library repaints on the vault
     // event either way, but a dashboard that is open and a catalog that has just grown should not disagree.
     refreshLibraryViews(this.plugin);
@@ -692,11 +757,8 @@ export class BookSourcesModal extends OrbisModal {
 
   /** Open a source at its own URL — the first request of the session, and only because a row was tapped. */
   private async openSource(source: BookSource): Promise<void> {
-    this.source = source;
-    this.searchTemplate = null;
-    this.searchQuery = '';
-    this.stack = [];
-    this.picked.clear();
+    this.leaveSource();
+    this.opened = { id: source.id, name: source.name, url: source.url };
     this.problem = null;
     // **The language goes into the first request, not into a filter afterwards.** Gutenberg's feed carries no language
     // per entry, so there is nothing to filter — and asking for one is a term in its query: `?query=l.en` reads as
@@ -723,15 +785,19 @@ export class BookSourcesModal extends OrbisModal {
     label: string,
     opts: { replace?: boolean; search?: boolean; from?: string } = {}
   ): Promise<void> {
-    const source = this.source;
+    const source = this.sourceToAsk();
     if (!source) return;
+    const visit = this.visit;
+    const hadFocus = this.holdsFocus();
     this.busy = true;
     this.render();
     const result = await fetchFeed(this.app, source, url, this.log);
+    if (visit !== this.visit) return;
     this.busy = false;
     if (!result.ok) {
       this.problem = failureText(result);
       this.render();
+      this.takeFocusBack(hadFocus);
       return;
     }
     // A page that arrived answers whatever the last one failed at.
@@ -749,22 +815,38 @@ export class BookSourcesModal extends OrbisModal {
     if (opts.replace && this.stack.length) this.stack[this.stack.length - 1] = place;
     else this.stack.push(place);
     this.render();
+    this.takeFocusBack(hadFocus);
+  }
+
+  private holdsFocus(): boolean {
+    return this.contentEl.contains(this.contentEl.ownerDocument.activeElement);
+  }
+
+  /**
+   * The screen shown while a page loads has no controls, so the keyboard is on nothing when the page arrives. It goes to
+   * the first control, but only if it was here before and hasn't gone to a note in another tab since.
+   */
+  private takeFocusBack(hadFocus: boolean): void {
+    const { activeElement, body } = this.contentEl.ownerDocument;
+    if (!hadFocus || (activeElement && activeElement !== body)) return;
+    this.bodyEl.querySelector<HTMLElement>('button, [tabindex="0"]')?.focus({ preventScroll: true });
   }
 
   /**
    * Search this source.
    *
    * Two requests the first time — the OpenSearch description, then the search itself — and one thereafter, because the
-   * template is remembered for as long as the dialog is open. A search replaces the page it was run from: it is a new
+   * template is remembered for as long as the source is open. A search replaces the page it was run from: it is a new
    * question about the same source rather than a step deeper into it.
    */
   private async search(place: Place): Promise<void> {
-    const source = this.source;
     const query = this.searchQuery.trim();
-    if (!source || !query) return;
+    if (!query) return;
+    const source = this.sourceToAsk();
+    if (!source) return;
     // The feed's own template first: Calibre publishes one outright, which makes searching a single request. The
-    // description fetch is for feeds that point at one instead — see `searchTemplate`.
-    if (place.feed.searchTemplate) this.searchTemplate = place.feed.searchTemplate;
+    // description fetch is for feeds that point at one instead, unless we know that catalog's search already.
+    this.searchTemplate = place.feed.searchTemplate ?? knownSearchTemplate(place.url) ?? this.searchTemplate;
     if (!this.searchTemplate) {
       const href = place.feed.searchDescription;
       const url = href ? resolveOpdsHref(href, place.url) : null;
@@ -773,9 +855,11 @@ export class BookSourcesModal extends OrbisModal {
         this.render();
         return;
       }
+      const visit = this.visit;
       this.busy = true;
       this.render();
       const body = await fetchSourceBody(this.app, source, url, this.log);
+      if (visit !== this.visit) return;
       this.busy = false;
       if (!body.ok) {
         this.problem = failureText(body);
@@ -799,5 +883,28 @@ export class BookSourcesModal extends OrbisModal {
     if (searchUrl) {
       await this.go(searchUrl, t('sources.results_for', { query }), { replace: place.search === true, search: true });
     }
+  }
+}
+
+/** Open book sources, or bring the open tab forward. The caller checks the switch. */
+export async function openBookSourcesView(app: App): Promise<void> {
+  const existing = app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_SOURCES);
+  if (existing.length > 0) {
+    await app.workspace.revealLeaf(existing[0]);
+    // Revealing shows the tab but leaves the last one active, so commands and keys would still go there.
+    app.workspace.setActiveLeaf(existing[0], { focus: true });
+    return;
+  }
+  const leaf = app.workspace.getLeaf(true);
+  await leaf.setViewState({ type: VIEW_TYPE_ORBIS_SOURCES, active: true });
+  await app.workspace.revealLeaf(leaf);
+}
+
+/** The switch or the feeds changed: close the tab when book sources are off, else let it catch up with the feeds. */
+export function refreshBookSourcesViews(app: App): void {
+  const on = deviceSetting('bookSourcesEnabled');
+  for (const leaf of app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_SOURCES)) {
+    if (!on) leaf.detach();
+    else if (leaf.view instanceof BookSourcesView) leaf.view.sourcesChanged();
   }
 }

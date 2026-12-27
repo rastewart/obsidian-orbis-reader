@@ -32,7 +32,7 @@ const UPDATE_BASELINE = process.argv.includes('--update-baseline');
 // arguments to that callback are invisible to any amount of looking at sinks while the callback is not one.
 //
 // It costs nothing where progress is reported properly: the PDF and font paths declare `(done, total)` and pass
-// numbers, which are not prose, and `BookSourcesModal` passes a book title through a variable.
+// numbers, which are not prose, and `BookSourcesView` passes a book title through a variable.
 const SINK_METHODS = new Set([
   'setName',
   'setDesc',

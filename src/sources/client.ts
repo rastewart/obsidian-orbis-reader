@@ -4,10 +4,10 @@
 // exactly the hosts this exists to serve. Requests go through `requestHop`: Obsidian's `requestUrl` on mobile, and
 // Electron's own `net` on the desktop, so that a redirect is shown to us rather than obeyed for us.
 //
-// **Every failure comes back as a sentence, not a throw.** A browser dialog showing "could not load" tells a reader
+// **Every failure comes back as a sentence, not a throw.** A page showing "could not load" tells a reader
 // nothing they can act on: a wrong URL, a machine that is asleep, a membership feed that wants a password and a feed
 // that is fine but says nothing are four different problems with four different next steps. So the result type carries
-// the reason, and the dialog prints it.
+// the reason, and the page prints it.
 //
 // See docs/design/book-sources.md.
 
@@ -17,7 +17,7 @@ import { type OpdsFeed, parseOpds12 } from './opds';
 import { mayReach } from './private-hosts';
 import { readPassword, readUsername } from './sources';
 
-/** A request has no timeout of its own, so one unresponsive host would hang the dialog that asked. */
+/** A request has no timeout of its own, so one unresponsive host would hang the page that asked. */
 const TIMEOUT_MS = 20_000;
 
 /**
@@ -66,7 +66,7 @@ function isCredentialName(name: string): boolean {
 /** Enough for a page of any real catalog, and a wall against a URL that turns out to be a video. */
 const MAX_FEED_BYTES = 8 * 1024 * 1024;
 
-/** Why a fetch did not produce a feed. The dialog turns each of these into a sentence for the reader. */
+/** Why a fetch did not produce a feed. The page turns each of these into a sentence for the reader. */
 export type SourceFailure =
   | 'unreachable'
   /** Asked for credentials, and this device has none for the source. */
@@ -152,7 +152,7 @@ function authHeader(
  *
  * **Not `btoa` on the text.** `btoa` reads each character as one Latin-1 byte, so an é went out as one byte where the
  * server wanted two, and a character past Latin-1 — €, a curly quote, Cyrillic — threw before the request was made,
- * outside the `try` that turns a failure into something the browse dialog can show.
+ * outside the `try` that turns a failure into something the page can show.
  * Encoding first cannot throw. `btoa` still does the base64, not a Buffer: this runs in Obsidian's renderer on every
  * platform.
  */

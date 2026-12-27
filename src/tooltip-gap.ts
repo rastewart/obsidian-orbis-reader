@@ -14,14 +14,20 @@
 
 import { type App, type Component, displayTooltip } from 'obsidian';
 import { deviceSetting } from './device-settings';
-import { VIEW_TYPE_ORBIS, VIEW_TYPE_ORBIS_DATA, VIEW_TYPE_ORBIS_HISTORY, VIEW_TYPE_ORBIS_LIBRARY } from './view-types';
+import {
+  VIEW_TYPE_ORBIS,
+  VIEW_TYPE_ORBIS_DATA,
+  VIEW_TYPE_ORBIS_HISTORY,
+  VIEW_TYPE_ORBIS_LIBRARY,
+  VIEW_TYPE_ORBIS_SOURCES,
+} from './view-types';
 
 /** Obsidian's own gap. At this value Orbis adds nothing, so its tooltips sit exactly where Obsidian's do. */
 export const OBSIDIAN_TOOLTIP_GAP = 8;
 export const TOOLTIP_GAP_MAX = 64;
 
 /**
- * What belongs to Orbis: its four views, its settings, its popups and modals, and the marks bar. **A new view goes on
+ * What belongs to Orbis: its five views, its settings, its popups and modals, and the marks bar. **A new view goes on
  * this list**, or its tooltips keep Obsidian's gap: the reading history view was missing until 2026-12-20.
  *
  * The view types come from `view-types.ts`, not the views: `OrbisModal` imports this module, and importing a view
@@ -32,6 +38,7 @@ const ORBIS_SURFACES = [
   `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_LIBRARY}"]`,
   `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_DATA}"]`,
   `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_HISTORY}"]`,
+  `.workspace-leaf-content[data-type="${VIEW_TYPE_ORBIS_SOURCES}"]`,
   '.orbis-settings',
   '.orbis-popup',
   '.orbis-modal',

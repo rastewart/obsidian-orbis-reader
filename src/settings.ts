@@ -1341,7 +1341,7 @@ export interface IOrbisReaderPlugin extends Plugin {
   redrawReadingData(): void;
   /** Start or stop reading history in every open book after its switch changes. */
   applyHistoryEnabled(): void;
-  /** Show or hide the book-sources ribbon icon after its switch changes. */
+  /** Show or hide the book-sources ribbon icon after its switch or feeds change, and update or close its open tab. */
   applyBookSourcesEnabled(): void;
   /** Books already asked about reading records this session — see the field on the plugin for why it is
    *  session-scoped and why dismissal deliberately leaves the book undecided. */

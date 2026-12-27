@@ -1,4 +1,4 @@
-// What we know about particular catalogs: a link one publishes and refuses, and how one asks for a language.
+// What we know about particular catalogs: links they publish that don't work, and how to search or ask for a language.
 //
 // **A curation list, and Orbis is entitled to one for the sources it ships.** We keep those URLs correct, which is the
 // same undertaking. Everything here is host-specific by nature — it is knowledge about somebody else's server — so it
@@ -57,6 +57,23 @@ export function knownIssueFor(url: string): string | null {
       (host === candidate.host || host.endsWith(`.${candidate.host}`)) && candidate.path.test(new URL(url).pathname)
   );
   return issue ? `${issue.why} (checked ${issue.checked})` : null;
+}
+
+// ── Searching a catalog whose own search link is broken ─────────────────────
+
+/** Search templates to use in place of the description that a catalog's feed points at, by host suffix. */
+const SEARCH_TEMPLATES: ReadonlyArray<{ host: string; template: string; why: string; checked: string }> = [
+  {
+    host: 'gutenberg.org',
+    template: 'https://www.gutenberg.org/ebooks/search.opds/?query={searchTerms}',
+    why: 'Its feed points at /catalog/osd-books.xml, which answers 404. The search itself works',
+    checked: '2026-12-26',
+  },
+];
+
+/** The search template we know for this catalog, or `null` to read the one that its feed points at. */
+export function knownSearchTemplate(url: string): string | null {
+  return hostRule(SEARCH_TEMPLATES, url)?.template ?? null;
 }
 
 // ── Asking a catalog for one language ───────────────────────────────────────

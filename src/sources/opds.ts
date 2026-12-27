@@ -326,3 +326,14 @@ export function yearOf(value: string): string {
   const match = /^(\d{4})(?:[-/].*)?$/.exec(text);
   return match ? match[1] : text;
 }
+
+/**
+ * The cover an entry publishes, for a download whose file has none: the full image before the thumbnail, resolved
+ * against the page it came from, as the book's own address is.
+ */
+export function coverFor(entry: OpdsEntry, base: string): string | undefined {
+  const image =
+    entry.images.find((link) => /\/image$|\/cover$/i.test(link.rel)) ??
+    entry.images.find((link) => /thumbnail$/i.test(link.rel));
+  return image ? (resolveOpdsHref(image.href, base) ?? undefined) : undefined;
+}
