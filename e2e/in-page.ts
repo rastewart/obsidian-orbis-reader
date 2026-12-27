@@ -2657,26 +2657,49 @@ export async function makeVaultFolder(path: string): Promise<void> {
 }
 
 /**
- * How many lines each drop cap of the open section indents, and its line height over its font size.
- * `selector` finds the letters.
+ * Each drop cap of the open section that `selector` finds: how many lines it indents, its line height over its font
+ * size, and how far its top is from the first line's capitals and its foot from the second line's, in pixels.
  */
-export function dropCaps(selector: string): { indented: number; lineHeight: number }[] {
+export function dropCaps(
+  selector: string
+): { indented: number; lineHeight: number; top: number; foot: number; size: number }[] {
   const app = (window as unknown as { app: PageApp }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
   const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
-  if (!doc) throw new Error('no book is open');
+  const win = doc?.defaultView;
+  if (!doc || !win) throw new Error('no book is open');
+  const ctx = doc.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+  const capital = (el: Element) => {
+    const style = win.getComputedStyle(el);
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return ctx.measureText('H').actualBoundingBoxAscent;
+  };
+  /** The baseline where `place` puts an empty inline block, whose foot sits on it. */
+  const baseline = (place: (probe: HTMLElement) => void) => {
+    const probe = doc.createElement('span');
+    probe.style.cssText = 'display: inline-block; width: 0; height: 0;';
+    place(probe);
+    const { bottom } = probe.getBoundingClientRect();
+    probe.remove();
+    return bottom;
+  };
   return Array.from(doc.querySelectorAll(selector)).map((letter) => {
     const block = letter.parentElement as HTMLElement;
     const text = doc.createRange();
     text.setStartAfter(letter);
     text.setEndAfter(block.lastChild as Node);
-    // The first two pages could split a paragraph, so only the lines in the letter's own column count.
+    // A paragraph can go on in the next column, so only the lines in the letter's own column count.
     const start = letter.getBoundingClientRect();
     const lines = Array.from(text.getClientRects()).filter((r) => r.left < start.left + block.clientWidth);
-    const style = doc.defaultView?.getComputedStyle(letter);
+    const style = win.getComputedStyle(letter);
+    const first = baseline((probe) => letter.after(probe));
+    const foot = baseline((probe) => letter.append(probe));
     return {
       indented: lines.filter((r) => r.left > start.left + 2).length,
-      lineHeight: Number.parseFloat(style?.lineHeight ?? '') / Number.parseFloat(style?.fontSize ?? ''),
+      lineHeight: Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize),
+      top: foot - capital(letter) - (first - capital(block)),
+      foot: foot - (first + Number.parseFloat(win.getComputedStyle(block).lineHeight)),
+      size: Number.parseFloat(style.fontSize),
     };
   });
 }
@@ -2696,4 +2719,72 @@ export function boxesInColumn(selector: string): { width: number; column: number
       right: Number.parseFloat(style?.marginRight ?? ''),
     };
   });
+}
+
+/** Opens Orbis's settings at the Devices page. */
+export async function openDevicesPage(): Promise<void> {
+  const { setting } = (
+    window as unknown as { app: { setting: { open(): void; openTabById(id: string): unknown; modalEl: HTMLElement } } }
+  ).app;
+  setting.open();
+  setting.openTabById('orbis-reader');
+  for (let wait = 0; wait < 25; wait++) {
+    await new Promise((r) => setTimeout(r, 200));
+    const entry = Array.from(setting.modalEl.querySelectorAll<HTMLElement>('.setting-item')).find(
+      (row) => row.querySelector('.setting-item-name')?.textContent?.trim() === 'Devices'
+    );
+    if (!entry) continue;
+    entry.click();
+    return;
+  }
+  throw new Error('the settings have no Devices page');
+}
+
+/** The Devices page's rows that show a device: the name, the line below it and the button, if there is one. */
+export function deviceRows(): { name: string; desc: string; button: string | null }[] {
+  const { modalEl } = (window as unknown as { app: { setting: { modalEl: HTMLElement } } }).app.setting;
+  // By its heading: the start page stays for a moment as this one opens, and its last row has a version too.
+  const list = Array.from(modalEl.querySelectorAll<HTMLElement>('.setting-group')).find(
+    (group) => group.querySelector('.setting-item-heading')?.textContent?.trim() === 'All devices'
+  );
+  return Array.from(list?.querySelectorAll<HTMLElement>('.setting-item:not(.setting-item-heading)') ?? [])
+    .map((row) => ({
+      name: row.querySelector('.setting-item-name')?.textContent?.trim() ?? '',
+      desc: row.querySelector('.setting-item-description')?.textContent?.trim() ?? '',
+      button: row.querySelector('button')?.textContent?.trim() ?? null,
+    }))
+    .filter((row) => row.name);
+}
+
+/** Presses the button in the device list's row named `name`. */
+export function pressDeviceButton(name: string): void {
+  const { modalEl } = (window as unknown as { app: { setting: { modalEl: HTMLElement } } }).app.setting;
+  const row = Array.from(modalEl.querySelectorAll<HTMLElement>('.setting-item')).find(
+    (el) => el.querySelector('.setting-item-name')?.textContent?.trim() === name
+  );
+  const button = row?.querySelector('button');
+  if (!button) throw new Error(`no button for ${name}`);
+  button.focus();
+  button.click();
+}
+
+/** What the plugin holds for a setting, and the label of the settings control the keyboard is on. */
+export function heldSetting(key: string): { value: unknown; focus: string | null } {
+  const { app } = window as unknown as {
+    app: {
+      plugins: { plugins: Record<string, { settings: Record<string, unknown> }> };
+      setting: { modalEl: HTMLElement };
+    };
+  };
+  // Settings can have a window of its own.
+  const on = app.setting.modalEl.ownerDocument.activeElement;
+  return {
+    value: app.plugins.plugins['orbis-reader'].settings[key],
+    focus: on?.getAttribute('aria-label') ?? null,
+  };
+}
+
+/** Closes Obsidian's settings. */
+export function closeSettings(): void {
+  (window as unknown as { app: { setting: { close(): void } } }).app.setting.close();
 }

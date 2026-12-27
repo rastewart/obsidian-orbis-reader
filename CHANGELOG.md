@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ## [0.1.14] — Unreleased
 
+### Added
+
+- **A list of your devices.** The **Devices** settings page lists the devices that have written to your vault, with the version of Orbis Reader on each one and the date that it was last active. Select **Mute alerts** beside a device that you no longer use, and Orbis Reader stops asking you to update it.
+
 ### Fixed
 
 - **Drop caps line up with the text.** In some books, the large first letter of a chapter sat too low and indented a line too many, more so with wide line spacing.

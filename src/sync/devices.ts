@@ -28,6 +28,17 @@ export interface DeviceInfo {
   build?: string;
 }
 
+/**
+ * A device whose update alerts the reader muted, by its id.
+ *
+ * An item of its own and not part of the device's record, which only that device writes. Shared, so it is muted once.
+ */
+export interface MutedDevice {
+  id: string;
+  /** The day it was muted, in UTC as `lastSeen` is, so a device used again later can be told. */
+  since: string;
+}
+
 /** The day part of an ISO timestamp, which is all this type keeps. */
 export function dayOf(now: number): string {
   return new Date(now).toISOString().slice(0, 10);

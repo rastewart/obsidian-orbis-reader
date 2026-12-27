@@ -131,6 +131,7 @@ import {
   SKIP_SECONDS_OPTIONS,
   STORAGE_KEY_ACTIVE_STYLE,
 } from './settings';
+import { deviceListGroup } from './settings-devices';
 import { DisplayStylesPage } from './settings-display-styles';
 import { buildFontsPage } from './settings-fonts';
 import {
@@ -4433,7 +4434,7 @@ export class OrbisSettings extends PluginSettingTab {
    * it are what the setup dialog asks about, so they read as *changing* an answer rather than as a form to fill in
    * before anything works.
    *
-   * One flat list rather than headed groups: five rows about one device do not need dividing into topics.
+   * The rows about this device are one flat list. Below them, under a heading, is every device in the vault.
    */
   private deviceItems(): SettingDefinitionItem[] {
     getOrCreateDeviceId(this.plugin.app);
@@ -4557,6 +4558,13 @@ export class OrbisSettings extends PluginSettingTab {
       // with nothing to operate, at the end of the page, so the last thing a keyboard reader met here would do
       // nothing. The Library page follows the same rule for the same shape of row (see `library_page.status`): the
       // vocabulary belongs in the guide, and this statement lives there.
+      deviceListGroup({
+        app: this.app,
+        version: this.plugin.manifest.version,
+        settings: () => this.plugin.settings,
+        saveSettings: () => this.plugin.saveSettings(),
+        redraw: () => this.renderSettings(),
+      }),
     ];
   }
 }

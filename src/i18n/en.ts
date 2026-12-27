@@ -3455,6 +3455,20 @@ const en = {
   'devices_page.device_id': 'Device ID',
   'devices_page.device_id_desc':
     'Identifies this device in the files Orbis Reader writes to your vault. Randomly generated, one per vault, and not based on anything about the device.',
+  'devices_page.list_heading': 'All devices',
+  'devices_page.list_desc':
+    'Lists devices with this vault, including those that you may no longer use. Mute alerts for a device to stop reminders to update it.',
+  'devices_page.this_device': '{{name}} (this device)',
+  'devices_page.version': 'Version {{version}}',
+  'devices_page.version_build': 'Version {{version}}, build {{build}}',
+  'devices_page.version_unknown': 'Version unknown',
+  'devices_page.last_active': 'Last active {{date}}',
+  'devices_page.id_line': 'Device ID {{id}}',
+  'devices_page.muted': 'Update alerts muted',
+  'devices_page.mute': 'Mute alerts',
+  'devices_page.unmute': 'Unmute alerts',
+  'devices_page.mute_label': 'Mute alerts for {{name}}',
+  'devices_page.unmute_label': 'Unmute alerts for {{name}}',
   'devices_page.share_toggle': 'Share reading location with other devices',
   'devices_page.sharing_desc':
     "Every device records where you are in each book to the vault. If the vault is synced with multiple devices, turning this on prompts you to resume from another device's location if you were further along there. When this is off, this device's reading location is isolated from your other devices.",

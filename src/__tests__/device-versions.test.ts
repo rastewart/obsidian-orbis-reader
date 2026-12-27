@@ -1,7 +1,7 @@
 // Which devices have another version of Orbis, and when that is said.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeviceVersionWatch, devicesBeforeHistory, differingDevices } from '../device-versions';
-import type { DeviceInfo } from '../sync/devices';
+import type { DeviceInfo, MutedDevice } from '../sync/devices';
 
 const notices: string[] = [];
 vi.mock('obsidian', async (original) => ({
@@ -53,7 +53,9 @@ describe('differingDevices', () => {
 
 describe('DeviceVersionWatch', () => {
   let roster: DeviceInfo[];
-  const watch = () => new DeviceVersionWatch({ roster: () => roster, selfId: () => 'mac', version: '0.1.13' });
+  let muted: MutedDevice[];
+  const watch = () =>
+    new DeviceVersionWatch({ roster: () => roster, muted: () => muted, selfId: () => 'mac', version: '0.1.13' });
 
   beforeEach(() => {
     window.localStorage.clear();
@@ -62,6 +64,7 @@ describe('DeviceVersionWatch', () => {
     notices.length = 0;
     vi.useFakeTimers({ now: NOW });
     roster = [device('mac'), device('pc', { version: undefined })];
+    muted = [];
     return () => vi.useRealTimers();
   });
 
@@ -112,6 +115,21 @@ describe('DeviceVersionWatch', () => {
     vi.advanceTimersByTime(60_000);
     expect(notices).toEqual([]);
     expect(devicesBeforeHistory(roster, 'mac', NOW)).toEqual([]);
+  });
+
+  it('says nothing of a muted device, and still names the others', () => {
+    muted = [{ id: 'pc', since: '2026-12-26' }];
+    roster.push(device('pad', { version: '0.1.12' }));
+    watch().scanned();
+    vi.advanceTimersByTime(60_000);
+    expect(notices).toEqual(['Update Orbis Reader on PAD to get the latest features and fixes.']);
+  });
+
+  it("leaves a muted device out of a removed download's dialog until it is used again", () => {
+    muted = [{ id: 'pc', since: '2026-12-26' }];
+    expect(devicesBeforeHistory(roster, 'mac', NOW, muted)).toEqual([]);
+    muted = [{ id: 'pc', since: '2026-12-25' }];
+    expect(devicesBeforeHistory(roster, 'mac', NOW, muted)).toEqual(['PC']);
   });
 
   it("names the devices that would delete a removed download's data", () => {

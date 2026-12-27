@@ -162,7 +162,7 @@ The display style bar and **Settings → Appearance** change the same values. Fo
 
 - [ ] `once` In the same book, set **Font** to **Arial** and **Line spacing** to 2.5×. In **A font in spans** and **One wrapper, many paragraphs**, every paragraph follows. In **Code and symbols keep their font**, the inline code, the monospace and symbol spans and the code block keep the book's own font. Set both back.
 
-- [ ] `once` In the same book, go to **Drop caps** and set **Line spacing** to 1.0×, 1.5× and 2.5×. The large first letters start level with the first line, and two lines are indented beside each. In **Boxes with a width**, both captions are in the middle of the page. Check this on a phone too, where nothing runs into the next page.
+- [ ] `once` In the same book, go to **Drop caps** and set **Line spacing** to 1.0×, 1.5× and 2.5×. The top of each large first letter is level with the capitals beside it, and two lines are indented beside it. At 1.0× and 1.5×, its foot is level with the second line. Change **Font** to two others: both stay level. In **Boxes with a width**, both captions are in the middle of the page. Check this on a phone too, where nothing runs into the next page.
 
 - [ ] `once` Open `keyword-sizes.epub` at **Font size** 100% and note the size of the text in each chapter, then set it to 150%. The text grows in **Paragraphs set small**, **Inline sizes** and **Shorthand and important**, and the text in **Relative sizes are left alone** grows too, as it always did. Set it back to 100%.
 

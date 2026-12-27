@@ -136,18 +136,34 @@ export const displayTests: E2eTest[] = [
       const { page } = context;
       await open(context, 'fixtures/body-text-styles.epub');
       const spacing = (await page.run(getDisplay, 'orbis-line-height')) ?? '1.5';
+      const family = (await page.run(getDisplay, 'orbis-font-family')) ?? 'default';
       try {
         for (const flow of ['scrolled', 'paginated']) {
           await page.run(setDisplay, 'orbis-flow', flow);
           await sleep(800);
           await page.run(goToSectionWith, 'Drop caps', 40);
-          for (const lineHeight of ['1', '1.5', '2', '2.5']) {
+          // Fonts differ in how tall their capitals are and where they sit in a line.
+          for (const [lineHeight, font] of [
+            ['1', 'default'],
+            ['1.5', 'default'],
+            ['1.5', 'Arial, sans-serif'],
+            ['1.5', 'Verdana, sans-serif'],
+            ['1.5', '"Times New Roman", serif'],
+            ['2', 'default'],
+            ['2.5', 'default'],
+          ]) {
+            await page.run(setDisplay, 'orbis-font-family', font);
             await page.run(setDisplay, 'orbis-line-height', lineHeight);
             await sleep(500);
             const caps = await page.run(dropCaps, 'span.letter');
             expect(
               caps.length === 2 && caps.every((c) => c.indented === 2),
               `at line spacing ${lineHeight} (${flow}), the drop caps indent ${caps.map((c) => c.indented).join(' and ')} lines`
+            );
+            // Level with the first line's capitals in any case. On the second line too, until the letter would be huge.
+            expect(
+              caps.every((c) => Math.abs(c.top) <= 1.2 && (Number(lineHeight) > 2 || Math.abs(c.foot) <= 1.2)),
+              `at line spacing ${lineHeight} (${flow}, ${font}), the drop caps are off by ${JSON.stringify(caps)}`
             );
             const [own] = await page.run(dropCaps, 'span.own');
             expect(
@@ -165,6 +181,7 @@ export const displayTests: E2eTest[] = [
         }
       } finally {
         await page.run(setDisplay, 'orbis-line-height', spacing);
+        await page.run(setDisplay, 'orbis-font-family', family);
       }
     },
   },

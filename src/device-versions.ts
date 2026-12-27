@@ -12,7 +12,7 @@ import { BUILD_ID } from './build-info';
 import { readDeviceValue, writeDeviceValue } from './device-store';
 import { t } from './i18n';
 import { compareInstalled } from './release-notes';
-import { type DeviceInfo, dayOf, nameOf } from './sync/devices';
+import { type DeviceInfo, dayOf, type MutedDevice, nameOf } from './sync/devices';
 import { syncEnabled } from './sync/enabled';
 
 /** A device not used for this many days isn't mentioned, or one that was put away would be for good. */
@@ -40,10 +40,11 @@ const inUse = (device: DeviceInfo, now: number): boolean =>
 export function differingDevices(
   roster: readonly DeviceInfo[],
   self: { id: string; version: string; build: string },
-  now: number
+  now: number,
+  muted: readonly MutedDevice[] = []
 ): DifferingDevice[] {
   return roster.flatMap((device): DifferingDevice[] => {
-    if (device.id === self.id || !inUse(device, now)) return [];
+    if (device.id === self.id || !inUse(device, now) || muted.some(({ id }) => id === device.id)) return [];
     const order = device.version ? compareInstalled(device.version, self.version) : -1;
     if (order) {
       const key = `${device.id} ${device.version ?? ''} ${self.version}`;
@@ -55,11 +56,24 @@ export function differingDevices(
   });
 }
 
-/** The devices in use that would delete a removed download's data: those from before `removed` was in the history. */
-export const devicesBeforeHistory = (roster: readonly DeviceInfo[], selfId: string, now: number): string[] =>
-  syncEnabled()
-    ? roster.filter((d) => d.id !== selfId && !d.version && inUse(d, now)).map((d) => nameOf(roster, d.id))
-    : [];
+/**
+ * The devices in use that would delete a removed download's data: those from before `removed` was in the history.
+ *
+ * A muted one is left out until it is used on a later day than it was muted. It was muted as a device that is gone, and
+ * one that is back can still delete the data.
+ */
+export function devicesBeforeHistory(
+  roster: readonly DeviceInfo[],
+  selfId: string,
+  now: number,
+  muted: readonly MutedDevice[] = []
+): string[] {
+  if (!syncEnabled()) return [];
+  const gone = (device: DeviceInfo) => muted.some(({ id, since }) => id === device.id && device.lastSeen <= since);
+  return roster
+    .filter((device) => device.id !== selfId && !device.version && inUse(device, now) && !gone(device))
+    .map((device) => nameOf(roster, device.id));
+}
 
 const WORDS = {
   older: ['device_versions.older', 'device_versions.older'],
@@ -76,6 +90,7 @@ const AFTER_UPDATE_MS = 60 * 60_000;
 
 interface VersionHost {
   roster: () => readonly DeviceInfo[];
+  muted: () => readonly MutedDevice[];
   selfId: () => string;
   version: string;
 }
@@ -113,7 +128,7 @@ export class DeviceVersionWatch {
   private unsaid(): { all: DifferingDevice[]; fresh: DifferingDevice[] } {
     if (!syncEnabled()) return { all: [], fresh: [] };
     const self = { id: this.host.selfId(), version: this.host.version, build: BUILD_ID };
-    const all = differingDevices(this.host.roster(), self, Date.now());
+    const all = differingDevices(this.host.roster(), self, Date.now(), this.host.muted());
     const said = (readDeviceValue(SAID_KEY) ?? '').split('\n');
     return { all, fresh: all.filter((device) => !said.includes(device.key)) };
   }

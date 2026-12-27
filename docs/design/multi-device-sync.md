@@ -327,6 +327,21 @@ An older version can undo what a newer one does in the vault, and it can't be to
 - **It needs configuration sharing**, which is how the records travel. The reminder in the update notice needs only the
   multi-device switch.
 
+### The device list
+
+**All devices**, at the end of the Devices page (`settings-devices.ts`, `device-list.ts`), lists every device id in the
+vault, from the records and from the names of the files that devices write. A device that never shared its
+configuration has no record, so it is listed by its id, with no version.
+
+- **The date is the newest file's**, by the file's modified time. A record's `lastSeen` stands in for a device that has
+  no files, as after a vault is copied without them.
+- **The list is a getter.** Obsidian keeps a page's definitions from when the plugin loads, so a list made there would
+  miss every device that synced later.
+- **Muting is an item of its own** (`muted-devices`, one per device), not part of the device's record, which only that
+  device writes. It covers the version notices for good. The **Remove download** dialog leaves a muted device out only
+  until its `lastSeen` passes the day it was muted, because an old version that is back can still trash the data.
+- **Nothing is deleted from here.** A device's files hold reading time and marks that still count.
+
 ### Sync owns the glossary
 
 Sync is how the glossary travels. There is no vault-file glossary, and no prompt to adopt one found there or to

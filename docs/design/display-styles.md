@@ -126,8 +126,12 @@ and `.orbis-keep-font`, and alignment on body text when it is not the book's.
 **Drop caps** (`reader/book-boxes.ts`) are the exception to line spacing. A floated first letter takes the paragraph's
 line spacing times its own size, which set it low and indented a line too many. `tagDropCaps` tags a floated start
 of up to three characters, at least 1.4 times the paragraph's size, unless the book sets its line height. The letter
-then gets a box that ends at its foot, and a top margin worked out from the line spacing. Its size stays the book's, so
-with wide line spacing it doesn't reach the second line's foot. A drop cap made with `::first-letter` isn't found.
+then gets a box as tall as a capital. `fitDropCaps` measures the font, because fonts differ in how tall their capitals
+are and where they sit in a line: an estimate left the letter a pixel or two low. It sets the letter's top level with
+the first line's capitals and its foot on the last line it covers, which is two lines or the number nearest the book's
+own size. It runs after each change of style and again when fonts have loaded. The letter grows to 1.7 times the book's
+size at most, so from about 2.1× line spacing it ends above the second line. A drop cap made with `::first-letter`
+isn't found, and one in vertical text is left alone.
 
 **No box is wider than its column.** Books give a picture's box the picture's width, such as 550 pixels, and its
 centered caption then crossed into the next page on a phone. The limit is written in `:where`, so any limit of the

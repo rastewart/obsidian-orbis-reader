@@ -18,7 +18,7 @@ import { defaultThemeList, type ListedTheme, type ThemeColors } from './reader-t
 import type { GoalEntry } from './reading-history';
 import type { BlankFrom } from './recall/recall-entry';
 import type { RecordKinds, RecordsMode } from './record-config';
-import type { DeviceInfo } from './sync/devices';
+import type { DeviceInfo, MutedDevice } from './sync/devices';
 import type { VersionMap } from './sync/stamp';
 import { parseTextAlign, STORAGE_KEY_TEXT_ALIGN, type TextAlign } from './text-align';
 import { readSpacing, spacingEntries, TEXT_SPACING_DEFAULTS, textSpacingCss } from './text-spacing';
@@ -1067,6 +1067,8 @@ export interface OrbisPluginSettings {
    * list this device maintains. It is what turns an id into a name — see `sync/devices.ts`.
    */
   syncDevices?: DeviceInfo[];
+  /** The devices whose update alerts are muted, on every device. */
+  mutedDevices?: MutedDevice[];
   /**
    * The version this device holds for each syncable item, by type and then by id.
    *

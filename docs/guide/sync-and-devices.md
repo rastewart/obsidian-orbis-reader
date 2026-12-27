@@ -82,6 +82,29 @@ The second notice needs **Share Orbis Reader configuration in the vault** to be 
 
 If you test builds of Orbis Reader, a notice also shows when two devices have different builds of the same version.
 
+## The devices in your vault
+
+The **All devices** list, at the end of **Settings → Orbis Reader → Devices**, has every device that has written Orbis Reader files to the vault, including those that you may no longer use. This device is first, then the most recently used. It shows when **Use this vault on more than one device** is enabled.
+
+Each device shows this information:
+
+- **Its name**, or its device ID if it has no name.
+- **Its version and build of Orbis Reader.** This shows **Version unknown** if the device does not share its configuration, or has a version before 0.1.13.
+- **The date that it was last active.** This is the date of the newest file that it wrote, or the date that it last shared its configuration if it has no files in the vault. The date comes from the files, so a sync tool that changes file dates also changes this date.
+
+### Mute a device that you no longer use
+
+A device that you replaced, or a vault that you deleted and made again, stays in the list. To stop alerts about it:
+
+1. Go to **Settings → Orbis Reader → Devices**.
+2. Under **All devices**, select **Mute alerts** beside the device.
+
+Orbis Reader no longer asks you to update that device. To show the alerts again, select **Unmute alerts**. If **Share Orbis Reader configuration in the vault** is enabled, the device is muted on your other devices too.
+
+- Muting does not delete anything. The device's files can have reading history and annotations that still count.
+- If you use a muted device again on a later day, and it has a version before 0.1.13, the **Remove download** dialog names it. That version can move your notes and marks to the trash.
+- **Mute alerts** does not show for a device that never shared its configuration, because no alert can name it.
+
 ---
 
 ## Set up a device
@@ -200,6 +223,7 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 - Library dashboards and collections
 - The properties on the **Properties** page of **Library dashboards**
 - The pronunciation glossary
+- The devices that you muted
 
 ### Shared settings
 

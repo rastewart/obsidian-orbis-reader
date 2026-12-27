@@ -40,6 +40,7 @@ const LISTS: Record<string, Shape> = {
   libraryFields: { strings: ['key'] },
   libraryDashboards: { strings: ['id'], lists: ['widgets'] },
   syncDevices: { strings: ['id'] },
+  mutedDevices: { strings: ['id', 'since'] },
 };
 
 /** The lists of text. */

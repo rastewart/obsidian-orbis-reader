@@ -164,7 +164,7 @@ import { sidecarStem, sidecarSuffix } from './sidecar-names';
 import { keepsDataOf, markReturned, moveDownload, moveDownloadsUnder } from './sources/download-store';
 import { forgetCredential, mergeBookSources, withUniqueSourceIds } from './sources/sources';
 import { nextVersion } from './sync/clock';
-import { type DeviceInfo, dayOf, nameOf, rosterWithSelf } from './sync/devices';
+import { type DeviceInfo, dayOf, type MutedDevice, nameOf, rosterWithSelf } from './sync/devices';
 import { setSyncEnabledHere, syncEnabled } from './sync/enabled';
 import type { SyncBinding } from './sync/engine';
 import { dedupeByWord, type GlossaryItem, legacyPronunciationId } from './sync/glossary';
@@ -268,6 +268,7 @@ export default class OrbisReaderPlugin extends Plugin {
   private welcomed = false;
   private readonly deviceVersions = new DeviceVersionWatch({
     roster: () => this.settings.syncDevices ?? [],
+    muted: () => this.settings.mutedDevices ?? [],
     selfId: () => getOrCreateDeviceId(this.app),
     version: this.manifest.version,
   });
@@ -935,6 +936,7 @@ export default class OrbisReaderPlugin extends Plugin {
     this.sync.register(this.presetBinding());
     // Last: nothing else waits on it, and it is the one type that says something about the OTHER records rather than
     // carrying any of the reader's work.
+    this.sync.register(this.mutedDevicesBinding());
     this.sync.register(this.devicesBinding());
     this.sync.watch(
       (unregister) => this.register(unregister),
@@ -1084,6 +1086,17 @@ export default class OrbisReaderPlugin extends Plugin {
           version: this.manifest.version,
           build: BUILD_ID,
         });
+      }
+    );
+  }
+
+  /** The devices whose update alerts are muted. One item each, so muting two on two devices keeps both. */
+  private mutedDevicesBinding(): SyncBinding<MutedDevice> {
+    return this.itemsBinding(
+      'muted-devices',
+      () => this.settings.mutedDevices ?? [],
+      (items) => {
+        this.settings.mutedDevices = items;
       }
     );
   }

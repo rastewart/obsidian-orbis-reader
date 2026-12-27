@@ -89,6 +89,7 @@ import { BookmarkController } from './reader/BookmarkController';
 import { BookPages } from './reader/BookPages';
 import { barOwnsKey } from './reader/bar-keys';
 import { tagBodyText } from './reader/body-text';
+import { fitDropCaps } from './reader/book-boxes';
 import { hardenBookCopies } from './reader/book-copies';
 import { bookElement } from './reader/book-element';
 import { ClipboardExporter } from './reader/ClipboardExporter';
@@ -1209,7 +1210,11 @@ export class OrbisReaderView
     style.textContent = css;
     doc.head?.appendChild(style);
     // A font from the vault's fonts folder has to be put into this chapter's own document — see `fonts.ts`.
-    void useFontIn(doc, this.settings.fontFamily);
+    // The drop caps are fitted to the font, so again once it and the book's own have loaded.
+    fitDropCaps(doc);
+    void useFontIn(doc, this.settings.fontFamily)
+      .then(() => doc.fonts?.ready)
+      .then(() => fitDropCaps(doc));
     paintPageColor(doc, colors.bg);
     repairChapterContrast(doc, colors, (msg) => this.addDebugEntry(msg, 'display')); // after the theme's styles
   }

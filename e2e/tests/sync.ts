@@ -2,10 +2,17 @@
 // under another device's id. The open book shows the mark without being opened again, on the text it was made on.
 
 import {
+  closeSettings,
   copyVaultFile,
+  deviceRows,
   heldAnnotations,
+  heldSetting,
   markParagraphs,
   openBook,
+  openDevicesPage,
+  pressDeviceButton,
+  setDisplay,
+  setPluginSetting,
   vaultFiles,
   vaultText,
   writeVaultFile,
@@ -48,6 +55,57 @@ export const syncTests: E2eTest[] = [
         "the other device's mark did not appear in the open book"
       );
       expect(held[0].shown === held[0].stored, `the arriving mark covers "${held[0].shown}", not "${held[0].stored}"`);
+    },
+  },
+  {
+    name: 'the Devices page lists the devices in the vault, and mutes one',
+    async run({ page }) {
+      const today = new Date().toISOString().slice(0, 10);
+      await page.run(setDisplay, 'orbis-multi-device', 'true');
+      await page.run(setPluginSetting, 'syncDevices', [
+        { id: 'oldphone0001', name: 'Old phone', lastSeen: today },
+        { id: 'laptop000001', name: 'Laptop', lastSeen: today, version: '0.1.13', build: 'abc' },
+      ]);
+      // A device with no record, known only by a file it wrote.
+      await page.run(writeVaultFile, 'fixtures/Listed.epub.location.othertest1.json', '{}');
+      try {
+        await page.run(openDevicesPage);
+        const rows = await until(
+          () => page.run(deviceRows),
+          (r) => r.length >= 4,
+          10_000,
+          'the Devices page does not list the devices'
+        );
+        const row = (name: string, from = rows) => from.find((r) => r.name === name);
+        expect(/this device/i.test(rows[0].name) && !rows[0].button, `the first row is ${JSON.stringify(rows[0])}`);
+        expect(
+          !!row('Laptop')?.desc.startsWith('Version 0.1.13, build abc · Last active'),
+          JSON.stringify(row('Laptop'))
+        );
+        expect(!!row('Old phone')?.desc.startsWith('Version unknown'), JSON.stringify(row('Old phone')));
+        const unnamed = row('othertest1');
+        expect(!!unnamed?.desc.includes('Last active') && !unnamed.button, JSON.stringify(unnamed));
+
+        await page.run(pressDeviceButton, 'Old phone');
+        const after = await until(
+          () => page.run(deviceRows),
+          (r) => row('Old phone', r)?.button === 'Unmute alerts',
+          10_000,
+          'Mute alerts did not change to Unmute alerts'
+        );
+        expect(
+          !!row('Old phone', after)?.desc.includes('Update alerts muted'),
+          JSON.stringify(row('Old phone', after))
+        );
+        const held = await page.run(heldSetting, 'mutedDevices');
+        expect(JSON.stringify(held.value).includes('oldphone0001'), `muted: ${JSON.stringify(held.value)}`);
+        expect(held.focus === 'Unmute alerts for Old phone', `the keyboard is on ${held.focus}`);
+      } finally {
+        await page.run(closeSettings);
+        await page.run(setPluginSetting, 'syncDevices', []);
+        await page.run(setPluginSetting, 'mutedDevices', []);
+        await page.run(setDisplay, 'orbis-multi-device', '');
+      }
     },
   },
 ];

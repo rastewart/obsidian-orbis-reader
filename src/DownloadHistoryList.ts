@@ -253,7 +253,8 @@ export class DownloadHistoryList {
   private async remove(rows: DownloadRow[]): Promise<void> {
     const many = rows.length > 1;
     const { app } = this.host;
-    const older = devicesBeforeHistory(this.host.settings().syncDevices ?? [], getOrCreateDeviceId(app), Date.now());
+    const { syncDevices, mutedDevices } = this.host.settings();
+    const older = devicesBeforeHistory(syncDevices ?? [], getOrCreateDeviceId(app), Date.now(), mutedDevices);
     const sure = await askToConfirm(app, {
       title: many
         ? t('sources.remove_download_many', { count: String(rows.length) })

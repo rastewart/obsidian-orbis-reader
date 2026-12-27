@@ -152,6 +152,15 @@ Your synced vault, with its books and their Orbis data.
 - [ ] `once` On the Mac, **Generate notes…** again into the first note's folder and file. **Open notes** on both devices still lists two — the regenerated one and the other folder's.
 
 ---
+## The devices in the vault
+
+- [ ] `once` On the Mac, **Settings → Orbis Reader → Devices** ends with a list named **All devices**: the Mac first, as *(this device)*, then Android and the iPad with their names, versions, builds and the date that each was last active. A device that was replaced is there too.
+
+- [ ] `once` Select **Mute alerts** beside a device: its line says *Update alerts muted* and the button is **Unmute alerts**. Once it has synced, Android's page says the same. Select **Unmute alerts** on Android: the Mac follows.
+
+- [ ] `phone` On the same page, no name, line or button is cut off or runs into another.
+
+---
 ## Turning it off
 
 - [ ] `once` On Android, turn off **Share Orbis Reader configuration in the vault**: no question, no notice, and **Vault folder for configuration files** goes. Add a dashboard on the Mac: it does not arrive on Android. Android's files stay in `!orbis-data/sync/`. Turn it back on: the dashboard arrives at once.
