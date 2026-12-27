@@ -18,6 +18,7 @@
 
 import { type App, ItemView, Notice, Setting, setIcon, TFile, type WorkspaceLeaf } from 'obsidian';
 import { actionButton, actionRow } from './controls';
+import { DownloadHistoryList } from './DownloadHistoryList';
 import { deviceSetting } from './device-settings';
 import { t } from './i18n';
 import { refreshLibraryViews } from './LibraryView';
@@ -25,9 +26,11 @@ import { clampToWords } from './library/record-row';
 import { openBookForReading } from './OrbisReaderView';
 import { logToLibrary } from './reader/DebugLog';
 import type { BookSource, IOrbisReaderPlugin } from './settings';
-import { afterLastBatch, batchNotice } from './sources/batch';
+import { afterLastBatch, batchNotice, type DownloadGroup, downloadGroups } from './sources/batch';
 import { fetchFeed, fetchSourceBody, forLog } from './sources/client';
-import { type DownloadBatch, type DownloadOutcome, type DownloadRequest, downloadBooks } from './sources/download';
+import type { DownloadBatch, DownloadOutcome, DownloadRequest } from './sources/download';
+import { recordOf } from './sources/download-history';
+import { recordDownload } from './sources/download-store';
 import { failureText, reportLine } from './sources/messages';
 import {
   bestAcquisition,
@@ -163,6 +166,20 @@ export class BookSourcesView extends ItemView {
    */
   private problem: string | null = null;
 
+  /** The books downloaded before, below the list of sources. */
+  private readonly history = new DownloadHistoryList({
+    app: this.app,
+    settings: () => this.plugin.settings,
+    log: (msg) => this.log(msg),
+    openBook: (path) => void this.openBook(path),
+    download: (groups) => void this.downloadAgain(groups),
+    checkedChanged: () => this.renderHistoryBar(),
+    done: (problem) => {
+      this.problem = problem;
+      this.render();
+    },
+  });
+
   /** Every request and its answer, in the `sources` channel of the debug log — see `fetchSourceBody`. */
   private readonly log = (msg: string): void => logToLibrary(this.plugin, `sources: ${msg}`, 'sources');
 
@@ -196,6 +213,25 @@ export class BookSourcesView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.render();
+    // A book in the history came, went or moved. Its row says whether it is in the vault.
+    const look = (file: { path: string }, from?: string): void => {
+      if (this.history.lists(file.path) || (from && this.history.lists(from))) this.renderList();
+    };
+    this.registerEvent(this.app.vault.on('create', (file) => look(file)));
+    this.registerEvent(this.app.vault.on('delete', (file) => look(file)));
+    this.registerEvent(this.app.vault.on('rename', look));
+    await this.historyChanged();
+  }
+
+  /** The download history changed, here or on another device. */
+  async historyChanged(): Promise<void> {
+    await this.history.load();
+    this.renderList();
+  }
+
+  /** Draw the page again if it shows the list of sources, and the history with it. */
+  private renderList(): void {
+    if (this.screen() === 'sources') this.render();
   }
 
   /** Closing mid-batch stops it after the book in hand. `download` then says what was saved, with the report gone. */
@@ -278,9 +314,20 @@ export class BookSourcesView extends ItemView {
     const top = this.scrollFor(now);
     this.shown = now;
     rebuildKeepingFocus(this.contentEl, () => this.build(now));
-    // On a phone, whichever is last clears Obsidian's bar: the footer, or the list when there is none.
-    this.contentEl.toggleClass('has-footer', this.footerEl.childElementCount > 0);
+    this.markFooter();
     this.bodyEl.scrollTop = top;
+  }
+
+  /** On a phone, whichever is last clears Obsidian's bar: the footer, or the list when there is none. */
+  private markFooter(): void {
+    this.contentEl.toggleClass('has-footer', this.footerEl.childElementCount > 0);
+  }
+
+  /** The buttons for the checked books in the history. Only them, so the list doesn't move under a thumb. */
+  private renderHistoryBar(): void {
+    this.footerEl.empty();
+    this.history.renderActions(() => this.footer());
+    this.markFooter();
   }
 
   /** Where the page should be scrolled to: a feed's page where the reader left it, the same screen as it is now. */
@@ -325,7 +372,11 @@ export class BookSourcesView extends ItemView {
     }
     const draw = {
       busy: () => this.renderBusy(parent),
-      sources: () => this.renderSources(parent),
+      sources: () => {
+        this.renderSources(parent);
+        this.history.render(parent);
+        this.renderHistoryBar();
+      },
       review: () => this.renderReview(parent),
       report: () => this.renderReport(parent),
     };
@@ -395,7 +446,7 @@ export class BookSourcesView extends ItemView {
     actionButton(actions, {
       label: t('sources.download_n', { count: String(this.picked.size) }),
       cta: true,
-      onClick: () => void this.download(),
+      onClick: () => void this.downloadPicked(),
     });
   }
 
@@ -712,12 +763,8 @@ export class BookSourcesView extends ItemView {
    * **One summary, not one notice per book.** A batch of five that saved three, skipped one and failed one is a single
    * fact about what happened; five notices in a stack is the same information arranged to be unreadable.
    */
-  private async download(): Promise<void> {
-    const source = this.sourceToAsk();
-    if (!source || this.picked.size === 0) return;
-    // A copy, because the basket is emptied when the batch lands and the queue must not be emptied under itself.
-    const books = [...this.picked.values()];
-
+  private async download(groups: DownloadGroup[]): Promise<void> {
+    const books = groups.flatMap((group) => group.books);
     this.busy = true;
     this.downloading = true;
     this.stopping = false;
@@ -727,7 +774,7 @@ export class BookSourcesView extends ItemView {
     try {
       // After any batch still finishing its last book in a tab closed since. A failure there was that tab's to report.
       batch = await afterLastBatch(() =>
-        downloadBooks(
+        downloadGroups(
           {
             app: this.app,
             settings: this.plugin.settings,
@@ -738,9 +785,9 @@ export class BookSourcesView extends ItemView {
               this.progress = t('sources.downloading', { title, done: String(done + 1), total: String(total) });
               this.render();
             },
+            onSaved: (saved) => recordDownload(this.app, this.plugin.settings, recordOf(saved, Date.now())),
           },
-          source,
-          books
+          groups
         )
       );
     } catch (err) {
@@ -768,6 +815,19 @@ export class BookSourcesView extends ItemView {
     // A downloaded book is a new file, and with the library on a new title note: the Library repaints on the vault
     // event either way, but a dashboard that is open and a catalog that has just grown should not disagree.
     refreshLibraryViews(this.plugin);
+  }
+
+  private async downloadPicked(): Promise<void> {
+    const source = this.sourceToAsk();
+    // A copy, because the basket is emptied when the batch lands and the queue must not be emptied under itself.
+    if (source && this.picked.size) await this.download([{ source, books: [...this.picked.values()] }]);
+  }
+
+  /** Books from the history, each to its old path. Nothing to review: the reader chose each one by name. */
+  private async downloadAgain(groups: DownloadGroup[]): Promise<void> {
+    if (!groups.length || this.busy || !deviceSetting('bookSourcesEnabled')) return;
+    this.problem = null;
+    await this.download(groups);
   }
 
   /** Open a source at its own URL — the first request of the session, and only because a row was tapped. */
@@ -921,5 +981,12 @@ export function refreshBookSourcesViews(app: App): void {
   for (const leaf of app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_SOURCES)) {
     if (!on) leaf.detach();
     else if (leaf.view instanceof BookSourcesView) leaf.view.sourcesChanged();
+  }
+}
+
+/** The download history changed: let the open page read it again. */
+export function refreshDownloadHistory(app: App): void {
+  for (const leaf of app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS_SOURCES)) {
+    if (leaf.view instanceof BookSourcesView) void leaf.view.historyChanged();
   }
 }

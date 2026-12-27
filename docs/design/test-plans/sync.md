@@ -66,6 +66,8 @@ In your synced vault.
 
 - [ ] `each` **Settings → Orbis Reader → Devices** shows this device's name and its own **Device ID**, different on every device. Under **Device name** it says *Provide a name you recognize, e.g. "my iPhone" or "work laptop". Orbis Reader uses this name when showing you information that is specific to this device. Leave it blank and your other devices show its randomly generated device ID instead. On this device, a book’s reading data shows “This device”.* Select the ID field: the whole ID is selected, ready to copy, and typing changes nothing.
 
+- [ ] `each` With another version of Orbis Reader on the Mac than on Android, and configuration shared on both, open the vault on each. A minute or so after both have synced, a notice on the newer one names the other and says to update it, and a notice on the older one says to update this device, if it is 0.1.13 or later. Reload: neither shows again. Update the older one and open the vault on it: no notice.
+
 - [ ] `once` On Android, change **Device name** to **Android test**. On the Mac, once it has synced, **Show reading locations on all devices** in a book Android has opened lists it as **Android test**. Put the name back.
 
 ---

@@ -14,7 +14,7 @@ import { type App, normalizePath, TFile } from 'obsidian';
 import { catalogBook, coversFolderFor, takenNotePaths } from '../library/cataloging';
 import { isoToday } from '../library/dates';
 import { destinationFolder } from '../library/destination';
-import { titleNoteFolders } from '../library/title-note';
+import { titleNoteFolders, titleNoteFor } from '../library/title-note';
 import type { BookSource, OrbisPluginSettings } from '../settings';
 import { fetchBook, type SourceFailure } from './client';
 import { alreadyDownloaded, downloadFileName, uniqueDownloadPath } from './download-name';
@@ -54,6 +54,8 @@ export interface DownloadRequest {
    * none of its own. Absent when the entry has no image.
    */
   coverUrl?: string;
+  /** Where the file goes, for a book downloaded again: its old path, where its reading data still is. */
+  path?: string;
 }
 
 /** What became of one book. `skipped` is a success: the file was already there. */
@@ -73,6 +75,16 @@ export interface DownloadDeps {
   shouldStop?: () => boolean;
   /** What the without-images edition is called in a file name — see `downloadEdition`. */
   noImagesLabel?: string;
+  /** Called after each book is saved, to put it in the download history. A failure never costs the reader the book. */
+  onSaved?: (saved: SavedBook) => Promise<void>;
+}
+
+/** A book just saved, and the feed it came from. `size` is the file's own, not what the feed said. */
+export interface SavedBook {
+  book: DownloadRequest;
+  source: BookSource;
+  path: string;
+  size: number;
 }
 
 /** A batch's outcomes, and how many books **Stop** left untried. */
@@ -98,7 +110,7 @@ export async function downloadBooks(
   // **A vault that will not take the file is a failure like any other**, said on each book's line — not a throw that
   // left the page on "Downloading…" for good.
   try {
-    await ensureFolder(app, folder);
+    if (books.some((book) => !book.path)) await ensureFolder(app, folder);
   } catch (err) {
     const detail = message(err);
     deps.log?.(`could not make the downloads folder "${folder}": ${detail}`);
@@ -126,9 +138,7 @@ export async function downloadBooks(
     const title = book.title || 'Untitled';
     deps.onProgress?.(title, done, books.length);
     done += 1;
-    const edition = downloadEdition(book.url) === 'no-images' ? (deps.noImagesLabel ?? 'no images') : '';
-    const fileName = downloadFileName(title, book.authors, book.ext, edition);
-    const existing = alreadyDownloaded(folder, fileName, taken);
+    const { existing, path } = placeFor(deps, folder, book, title, taken);
     if (existing) {
       deps.log?.(`skipped "${title}": ${existing} is already here`);
       outcomes.push({ kind: 'skipped', title, path: existing });
@@ -140,8 +150,8 @@ export async function downloadBooks(
       outcomes.push({ kind: 'failed', title, reason: got.reason, detail: got.detail });
       continue;
     }
-    const path = uniqueDownloadPath(folder, fileName, taken);
     try {
+      if (book.path) await ensureFolder(app, path.split('/').slice(0, -1).join('/'));
       await app.vault.createBinary(normalizePath(path), got.data);
     } catch (err) {
       deps.log?.(`could not save "${title}" to ${path}: ${message(err)}`);
@@ -150,9 +160,33 @@ export async function downloadBooks(
     }
     taken.add(path);
     deps.log?.(`saved "${title}" → ${path} (${got.data.byteLength} bytes)`);
+    await deps
+      .onSaved?.({ book, source, path, size: got.data.byteLength })
+      .catch((err: unknown) => deps.log?.(`could not put "${title}" in the download history: ${message(err)}`));
     outcomes.push({ kind: 'saved', title, path, notePath: await catalogIfLibraryOn(deps, source, path, book) });
   }
   return { outcomes, notTried: 0 };
+}
+
+/** Where a book goes, and the file already there if there is one. A book downloaded again goes back to its old path. */
+function placeFor(
+  deps: DownloadDeps,
+  folder: string,
+  book: DownloadRequest,
+  title: string,
+  taken: ReadonlySet<string>
+): { existing: string | null; path: string } {
+  if (book.path) {
+    const parts = book.path.split('/');
+    const name = parts.pop() ?? '';
+    return { existing: alreadyDownloaded(parts.join('/'), name, taken), path: book.path };
+  }
+  const edition = downloadEdition(book.url) === 'no-images' ? (deps.noImagesLabel ?? 'no images') : '';
+  const fileName = downloadFileName(title, book.authors, book.ext, edition);
+  return {
+    existing: alreadyDownloaded(folder, fileName, taken),
+    path: uniqueDownloadPath(folder, fileName, taken),
+  };
 }
 
 function message(err: unknown): string {
@@ -180,6 +214,9 @@ async function catalogIfLibraryOn(
   if (!settings.libraryEnabled) return null;
   const file = app.vault.getAbstractFileByPath(normalizePath(path));
   if (!(file instanceof TFile)) return null;
+  // The note kept when the download was removed, or one the reader pointed at this file. A second would be a duplicate.
+  const held = titleNoteFor(app, file.path);
+  if (held) return held.path;
   try {
     return await catalogBook(
       app,

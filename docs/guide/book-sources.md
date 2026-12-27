@@ -179,7 +179,77 @@ Book sources does not need [Library Dashboards](library-dashboards.md). When Lib
 
 When **Save cover images** is enabled, the cover comes from the downloaded file. If the file has no cover, Orbis Reader uses the cover from the feed. If neither has a cover, Orbis Reader makes a cover.
 
-Each download makes a new title note. If you download a book that you already have, you get a second title note. Use the catalog review to fix it. Orbis Reader writes no title note until you download a book.
+Each download makes a new title note, unless a title note already names the file at that path. If you download a book that you already have under another name, you get a second title note. Use the catalog review to fix it. Orbis Reader writes no title note until you download a book.
+
+---
+
+## Download history
+
+**Download history** is below the list of feeds, after your first download. It lists the books that you downloaded, with the newest first. Orbis Reader has no record of the books that you downloaded before version 0.1.13.
+
+Each row shows the title, the author, the feed, the date of the download and one of these:
+
+| Text | What it means |
+|---|---|
+| **In your vault** | The book is in your vault. To open it, select **Open** |
+| **Removed** | You removed the book with **Remove download**. Its reading data is kept |
+| **Not in your vault** | The book was deleted in another way, such as in Obsidian's file list |
+| **Not found on this device** | The same, when you use the vault on more than one device. Your sync tool can still bring the book |
+
+If you move or rename a book in Obsidian, its row follows it.
+
+### Find a book in the history
+
+When the history has two books or more, these controls are above the list:
+
+- **Search by title or author** shows the books with every word that you enter, in the title or the author's name.
+- **All sources** shows the books from one feed. It is there when the history has books from more than one feed.
+- **Sort by download date** sets the order. You can change it to title, author or source. Authors are sorted by last name. Titles are sorted without *The*, *A* or *An*.
+- The arrow next to **Sort by download date** reverses the order, such as oldest first or Z to A.
+
+The buttons for the books that you selected apply only to the books that show in the list.
+
+### Remove a download
+
+Use this to free space and keep your reading data.
+
+1. In **Download history**, select the books.
+2. Select **Remove download**. A dialog opens.
+3. Select **Remove download**.
+
+The book files go to the trash. The marks, notes, reading location, reading history, recordings and title note of each book stay.
+
+If you delete a book in Obsidian's file list instead, its reading data goes to the trash with it. See [Deleted books](orbis-file.md#deleted-books).
+
+### Download a book again
+
+1. In **Download history**, select the books that are not in your vault.
+2. Select **Download again**.
+
+Each book goes back to the folder it was in, with the same name. If its reading data was kept, your marks, notes and place are there when you open it.
+
+**Download again** is not available for a book in these cases, and its row shows why:
+
+- You deleted or disabled its feed.
+- Its download address had a username, a password or a key, and the feed's address no longer has it. Orbis Reader does not store these in the history.
+
+### Remove a book from the history
+
+1. In **Download history**, select the books that are not in your vault.
+2. Select **Remove from history**.
+3. If a dialog opens, select **Remove from history**.
+
+The dialog opens when a book's reading data was kept. The data goes to the trash with the record. A title note that you wrote in or linked to stays, as when you delete a book.
+
+You cannot remove a record while its book is in your vault.
+
+### Download history on more than one device
+
+When **Use this vault on more than one device** is enabled, every device shows the same history. **Remove download** removes the book from every device.
+
+- **Update Orbis Reader on every device before you remove a download.** An older version treats it as a deleted book and moves the reading data to the trash on all your devices. The **Remove download** dialog names a device that has one, if your devices [share their configuration](sync-and-devices.md#orbis-reader-versions).
+- When a downloaded book is deleted in another way, its reading data can stay for up to 30 seconds. Orbis Reader waits, in case another device used **Remove download**.
+- You can download a removed book again at once. Your other devices still keep its reading data, if they sync within a day.
 
 ---
 
@@ -318,7 +388,7 @@ Orbis Reader sends a feed's username and password only to the address of that fe
 1. Go to **Settings → Orbis Reader → Book sources**.
 2. Disable **Book sources**.
 
-The **Browse book sources** button in the ribbon and the **Browse book sources** command are removed, the **Book sources** tab closes, and the other settings on the page are hidden. Your feeds, usernames, passwords and downloads folder are kept. They show again when you enable Book sources.
+The **Browse book sources** button in the ribbon and the **Browse book sources** command are removed, the **Book sources** tab closes, and the other settings on the page are hidden. Your feeds, usernames, passwords and downloads folder are kept. They show again when you enable Book sources. The download history is kept too.
 
 ---
 
@@ -352,6 +422,7 @@ Messages about a feed use the word "source".
 | *That looks like an OPDS 2.0 feed, which Orbis Reader cannot read yet.* | The feed uses OPDS 2.0. Orbis Reader reads OPDS 1.x. Most feeds also publish OPDS 1.x |
 | *The source sent more than Orbis Reader will read in one go.* | The book is larger than 512 MB, or the feed page is larger than 8 MB. Usually, the address is not a book or not a feed |
 | *Could not save the file in your vault.* | The book downloaded, but the file could not be saved. The downloads folder could not be made, or the disk is full. The reason shows after the message |
+| *Something went wrong with …* | A book in the download history could not be moved to the trash. Its reading data is still there. Try again |
 | *Not a format Orbis Reader opens* | The entry has only files that Orbis Reader cannot open. This shows on a row before you select it |
 | *This source pointed to an address on your own network, so Orbis Reader did not follow it.* | A feed on the internet sent Orbis Reader to an address on your own network, and Orbis Reader stopped. This can come from a redirect, a link, a next page or a download address. For a feed that you host, set its OPDS address to the local address |
 

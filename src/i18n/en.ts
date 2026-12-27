@@ -1108,6 +1108,12 @@ const en = {
   // Above the first page after an update, which holds every release since the one this device came from, newest
   // first. `from` is a release; `to` is the version installed, a beta written as the headings write it. With more
   // than one release on the page, the second sentence says so, so the reader knows to scroll past the first.
+  'device_versions.older': 'Update Orbis Reader on {{devices}} to get the latest features and fixes.',
+  'device_versions.newer': 'Update Orbis Reader on this device to get the latest features and fixes.',
+  'device_versions.build_one':
+    '{{devices}} has a different build of Orbis Reader {{version}}. Install the same build on both devices.',
+  'device_versions.build':
+    'These devices have a different build of Orbis Reader {{version}}: {{devices}}. Install the same build on every device.',
   'whats_new.updated_from': 'Orbis Reader was updated from {{from}} to {{to}}.',
   'whats_new.updated_from_many':
     'Orbis Reader was updated from {{from}} to {{to}}. The notes for {{count}} releases are below, newest first.',
@@ -1118,6 +1124,7 @@ const en = {
   'whats_new.show_after_update': "Show what's new after an update",
   // The notice after an update. A sentence, then the link, which opens the dialog.
   'whats_new.updated': 'Orbis Reader was updated to {{version}}.',
+  'whats_new.update_others': 'Update it on your other devices too.',
   'whats_new.see': "See what's new",
   'link_preview_popup.could_not_load_preview': 'Could not load preview.',
   'link_preview_popup.go': 'Go',
@@ -1472,6 +1479,52 @@ const en = {
   'sources.edition_no_images': 'no images',
   'sources.continue': 'Continue',
   'sources.pick_to_download': 'Select books to download',
+  // The books downloaded before, below the list of feeds.
+  'sources.history_heading': 'Download history',
+  'sources.history_hint': 'Select books to remove them from your vault or download them again.',
+  'sources.history_search': 'Search by title or author',
+  'sources.history_source': 'Source',
+  'sources.history_all_sources': 'All sources',
+  'sources.history_sort': 'Sort by',
+  'sources.history_sort_date': 'Sort by download date',
+  'sources.history_sort_title': 'Sort by title',
+  'sources.history_sort_author': 'Sort by author',
+  'sources.history_sort_source': 'Sort by source',
+  'sources.history_none': 'No books match',
+  'sources.state_here': 'In your vault',
+  // Removed here on purpose, so its marks, notes and place are kept.
+  'sources.state_removed': 'Removed',
+  'sources.state_missing': 'Not in your vault',
+  // The same, when the vault is used on several devices: sync may only be late with it.
+  'sources.state_not_found': 'Not found on this device',
+  // Why a book can't be downloaded again, after its state.
+  'sources.again_no_feed': 'Its feed was deleted or disabled',
+  'sources.again_no_address': 'Its address had a sign-in that is no longer in the feed',
+  'sources.remove_download': 'Remove download',
+  'sources.remove_download_n': 'Remove download ({{count}})',
+  'sources.remove_download_one': 'Remove download?',
+  'sources.remove_download_many': 'Remove {{count}} downloads?',
+  'sources.remove_download_from_one': 'This removes the book from your vault.',
+  'sources.remove_download_from': 'This removes the books from your vault.',
+  'sources.remove_download_synced_one': 'This removes the book from all your synced devices.',
+  'sources.remove_download_synced': 'This removes the books from all your synced devices.',
+  'sources.remove_download_keeps_one':
+    'Your notes, marks and reading history stay in your vault. To read the book again, select “{{button}}” in the history.',
+  'sources.remove_download_keeps':
+    'Your notes, marks and reading history stay in your vault. To read the books again, select “{{button}}” in the history.',
+  'sources.remove_download_older': 'To keep your notes and marks, update Orbis Reader on {{devices}} first.',
+  'sources.download_again': 'Download again',
+  'sources.download_again_n': 'Download again ({{count}})',
+  'sources.download_again_title': 'Download again?',
+  'sources.sync_may_bring': 'Sync may still bring a book that was not found on this device.',
+  'sources.download_again_copies':
+    'Sync may still bring a book that was not found on this device, which would leave two copies.',
+  'sources.clear_download': 'Remove from history',
+  'sources.clear_download_n': 'Remove from history ({{count}})',
+  'sources.clear_download_title': 'Remove from history?',
+  'sources.clear_download_data_one': 'The reading data kept for “{{title}}” goes to the trash too.',
+  'sources.clear_download_data': 'The reading data kept for {{count}} books goes to the trash too.',
+  'sources.history_failed': 'Something went wrong with {{titles}}. Try again.',
   'sources.picked': '{{count}} selected',
   'sources.download': 'Download',
   'sources.clear_picked': 'Clear',

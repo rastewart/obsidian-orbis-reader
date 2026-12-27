@@ -59,6 +59,26 @@ export async function ensureDataFolderAt(app: App, folder: string): Promise<void
   await writeFolderReadme(app, path);
 }
 
+/** Read and parse a JSON file, or null when it is missing, unreadable or not JSON. */
+export async function readJson(app: App, path: string): Promise<unknown> {
+  const at = normalizePath(path);
+  if (!(await app.vault.adapter.exists(at))) return null;
+  try {
+    return JSON.parse(await app.vault.adapter.read(at)) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+/** Make a folder and any parents it lacks, one level at a time. */
+export async function ensureFolderPath(app: App, folder: string): Promise<void> {
+  let sofar = '';
+  for (const part of normalizePath(folder).split('/')) {
+    sofar = sofar ? `${sofar}/${part}` : part;
+    if (!(await app.vault.adapter.exists(sofar))) await app.vault.adapter.mkdir(sofar);
+  }
+}
+
 // Returns {} for a missing or unparseable file, or one that parses to something other than an object — `null`, a
 // number, a list — since every caller reads fields off the result. All read/save functions use this to avoid
 // repeating the exists-check + JSON.parse + catch pattern.

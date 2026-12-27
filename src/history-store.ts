@@ -9,7 +9,7 @@
 import { type App, normalizePath, TFile } from 'obsidian';
 import { getOrCreateDeviceId } from './device-store';
 import type { HistoryOrbis } from './finish-by';
-import { ensureFolder, progressFolderPathFor, serialOrbisWrite } from './orbis-io';
+import { ensureFolder, ensureFolderPath, progressFolderPathFor, readJson, serialOrbisWrite } from './orbis-io';
 import { LS_DEVICE_NAME, progressFilePathFor, readHistoryOrbis } from './progress';
 import {
   emptyHistoryFile,
@@ -30,6 +30,8 @@ import {
 } from './reading-history';
 import { emptyRestFile, type RestFile, settleRestFile, withRestChange } from './rest-days';
 import { sidecarStem } from './sidecar-names';
+import { type DownloadChanges, isRemoved } from './sources/download-history';
+import { readDownloads } from './sources/download-store';
 import { syncFolderOf } from './sync/paths';
 
 /** One device's history of a book: `<book>.history.<deviceId>.json`, in the book's `!orbis-data`. */
@@ -63,26 +65,6 @@ export function isRestDaysPath(path: string): boolean {
 }
 
 const deviceName = (app: App): string => (app.loadLocalStorage(LS_DEVICE_NAME) as string | null) ?? '';
-
-/** Read and parse a JSON file, or null when it is missing, unreadable or not JSON. */
-async function readJson(app: App, path: string): Promise<unknown> {
-  const at = normalizePath(path);
-  if (!(await app.vault.adapter.exists(at))) return null;
-  try {
-    return JSON.parse(await app.vault.adapter.read(at)) as unknown;
-  } catch {
-    return null;
-  }
-}
-
-/** Make a folder and any parents it lacks, one level at a time. */
-async function ensureFolderPath(app: App, folder: string): Promise<void> {
-  let sofar = '';
-  for (const part of normalizePath(folder).split('/')) {
-    sofar = sofar ? `${sofar}/${part}` : part;
-    if (!(await app.vault.adapter.exists(sofar))) await app.vault.adapter.mkdir(sofar);
-  }
-}
 
 /** This device's history of a book, or null when it has none. */
 export async function readOwnHistory(app: App, bookPath: string): Promise<HistoryFile | null> {
@@ -248,18 +230,29 @@ function ownHistoryFiles(app: App): { file: TFile; bookPath: string }[] {
   return out;
 }
 
+/** Whether a book counts: it is in the vault, or **Remove download** took it out and kept its data. */
+const countsWith =
+  (app: App, downloads: DownloadChanges) =>
+  (bookPath: string): boolean =>
+    app.vault.getAbstractFileByPath(bookPath) instanceof TFile || isRemoved(downloads, bookPath);
+
 /**
  * Whether this device's rollup has to be built again: it is missing or unreadable, it is older than this device's
- * newest history file, or it names a book that is no longer in the vault. Answered from the index and one read.
+ * newest history file, it names a book that no longer counts, or it lacks a removed download whose data was kept, since
+ * the mark can arrive after the rollup dropped the book.
  */
-async function rollupIsStale(app: App, place: RollupPlace): Promise<boolean> {
+async function rollupIsStale(app: App, place: RollupPlace, downloads: DownloadChanges): Promise<boolean> {
+  const counts = countsWith(app, downloads);
   const own = ownHistoryFiles(app);
   const rollup = parseRollup(await readJson(app, ownRollupPath(app, place.syncFolder)));
   if (!rollup) return own.length > 0;
   if (rollup.version > ROLLUP_FILE_VERSION) return false;
   const newest = Math.max(0, ...own.map((o) => o.file.stat.mtime));
   if (newest > rollup.built) return true;
-  return Object.keys(rollup.books).some((path) => !(app.vault.getAbstractFileByPath(path) instanceof TFile));
+  return (
+    Object.keys(rollup.books).some((path) => !counts(path)) ||
+    own.some(({ bookPath }) => !rollup.books[bookPath] && isRemoved(downloads, bookPath))
+  );
 }
 
 /**
@@ -267,7 +260,8 @@ async function rollupIsStale(app: App, place: RollupPlace): Promise<boolean> {
  * file name when there was none. A book the old rollup had for a date finished or a finish-by date, with no history
  * file here, stays while its `.orbis` still has one. Returns how many books it holds.
  */
-async function rebuildRollup(app: App, place: RollupPlace): Promise<number> {
+async function rebuildRollup(app: App, place: RollupPlace, downloads: DownloadChanges): Promise<number> {
+  const counts = countsWith(app, downloads);
   const own = ownHistoryFiles(app);
   const withFile = new Set(own.map((o) => o.bookPath));
   const before = parseRollup(await readJson(app, ownRollupPath(app, place.syncFolder)));
@@ -284,7 +278,7 @@ async function rebuildRollup(app: App, place: RollupPlace): Promise<number> {
   await changeRollup(app, place, (old) => {
     let next = emptyRollup(old.deviceId, old.deviceName);
     for (const { bookPath, file, orbis } of read) {
-      if (!(app.vault.getAbstractFileByPath(bookPath) instanceof TFile)) continue;
+      if (!counts(bookPath)) continue;
       const title = old.books[bookPath]?.title || nameOf(bookPath);
       next = withBook(next, bookPath, title, file, orbis);
     }
@@ -296,7 +290,8 @@ async function rebuildRollup(app: App, place: RollupPlace): Promise<number> {
 
 /** Build this device's rollup again if `rollupIsStale` says so. Returns how many books it now holds, or null. */
 export async function refreshRollup(app: App, place: RollupPlace): Promise<number | null> {
-  return (await rollupIsStale(app, place)) ? rebuildRollup(app, place) : null;
+  const downloads = await readDownloads(app, place);
+  return (await rollupIsStale(app, place, downloads)) ? rebuildRollup(app, place, downloads) : null;
 }
 
 /**

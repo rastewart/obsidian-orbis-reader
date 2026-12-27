@@ -10592,6 +10592,94 @@ body:not(.is-mobile) .orbis-sources-footer {
   display: none;
 }
 
+/* The download history. It scrolls by itself, so a long one doesn't push the feeds away. Columns where there is room
+   for them, and everything under the title where there isn't: a phone, or a narrow pane on a desktop. */
+.orbis-downloads-heading {
+  margin-top: var(--size-4-6);
+}
+/* The search box takes what the dropdowns leave, and a line of its own where there is no room beside them. */
+.orbis-downloads-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.orbis-downloads-controls:empty {
+  display: none;
+}
+.orbis-downloads-search {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.orbis-downloads-controls select {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.orbis-downloads-order {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.orbis-downloads-none {
+  padding: 12px;
+  color: var(--text-muted);
+}
+.orbis-downloads {
+  container: orbis-downloads / inline-size;
+  max-height: 360px;
+  padding: 0;
+  overflow-y: auto;
+}
+.orbis-downloads-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orbis-downloads-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+}
+.orbis-downloads-row + .orbis-downloads-row {
+  border-top: 1px solid var(--background-modifier-border);
+}
+.orbis-downloads-row:hover {
+  background: var(--background-modifier-hover);
+}
+.orbis-downloads-open {
+  flex: none;
+  min-width: 64px;
+  text-align: end;
+}
+.orbis-downloads-cells {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2.5fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+}
+.orbis-downloads-cells .orbis-widget-name,
+.orbis-downloads-cells .orbis-widget-meta {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container orbis-downloads (max-width: 520px) {
+  .orbis-downloads-cells {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .orbis-downloads-book {
+    flex: 0 0 100%;
+  }
+  .orbis-downloads-open:empty {
+    display: none;
+  }
+}
+
 /* The two paging buttons in the book-sources browser, side by side — Previous and Next are one control with two
    directions, and stacking them reads as two unrelated actions at the end of a list. */
 .orbis-sources-paging {

@@ -106,6 +106,14 @@ function compare(a: string, b: string): number {
   return 0;
 }
 
+/** The same for two installed versions, where a beta is lower than its release. Anything else counts as equal. */
+export function compareInstalled(a: string, b: string): number {
+  const [x, y] = [parseInstalled(a), parseInstalled(b)];
+  if (!x || !y) return 0;
+  const beta = (v: Installed): number => v.beta ?? Number.MAX_SAFE_INTEGER;
+  return compare(x.base, y.base) || beta(x) - beta(y);
+}
+
 /**
  * The releases a reader of `current` can see, newest first, without those left empty by Maintenance.
  *

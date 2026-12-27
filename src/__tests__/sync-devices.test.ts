@@ -51,6 +51,16 @@ describe('rosterWithSelf', () => {
   });
 });
 
+describe('the version in a record', () => {
+  it('replaces the record when this device was updated, on the same day', () => {
+    const updated = { ...device('mac', 'Mac'), version: '0.1.13', build: 'aaa' };
+    expect(rosterWithSelf([device('mac', 'Mac')], updated)).toEqual([updated]);
+    const newer = { ...updated, build: 'bbb' };
+    expect(rosterWithSelf([updated], newer)).toEqual([newer]);
+    expect(rosterWithSelf([updated], { ...updated })[0]).toBe(updated);
+  });
+});
+
 describe('nameOf', () => {
   it('answers with the name', () => {
     expect(nameOf([device('mac', 'Mac Studio')], 'mac')).toBe('Mac Studio');

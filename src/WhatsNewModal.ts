@@ -8,6 +8,7 @@ import { actionButton, actionRow } from './controls';
 import { deviceSetting, setDeviceSetting } from './device-settings';
 import { updatedFrom } from './first-run';
 import { t } from './i18n';
+import { multiDeviceEnabled } from './multi-device';
 import { OrbisModal } from './OrbisModal';
 import { CHANGELOG, parseChangelog, type Release, releasesFor, whatsNewPages } from './release-notes';
 
@@ -150,11 +151,14 @@ export function openWhatsNew(app: App, current: string): void {
  * **A notice, not a dialog.** It asks nothing, so it blocks nothing: the welcome and the multi-device offer keep the
  * one dialog a launch is allowed. It stays until it is clicked — Obsidian's few seconds go by unread on a phone, and
  * a click anywhere on it closes it, as on any notice.
+ *
+ * **With the vault on more than one device, it asks for the others to be updated too**, and returns whether it did.
  */
-export function showUpdateNotice(app: App, current: string): void {
+export function showUpdateNotice(app: App, current: string): boolean {
+  const others = multiDeviceEnabled();
   const message = createFragment((frag) => {
-    frag.appendText(t('whats_new.updated', { version: current }));
-    frag.appendText(' ');
+    frag.appendText(`${t('whats_new.updated', { version: current })} `);
+    if (others) frag.appendText(`${t('whats_new.update_others')} `);
     const link = frag.createEl('a', { text: t('whats_new.see'), href: '#' });
     link.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -162,4 +166,5 @@ export function showUpdateNotice(app: App, current: string): void {
     });
   });
   new Notice(message, 0);
+  return others;
 }

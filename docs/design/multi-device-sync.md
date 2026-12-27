@@ -315,6 +315,18 @@ two devices claiming one item. The roster is ordered by id so that two devices p
 facts. `nameOf` falls back to the id for a device nobody has named, because "Unknown device" would be worse than the
 string a reader can match against the Devices page.
 
+**The record also has the version and the build**, so a device can say which other one to update (`device-versions.ts`).
+An older version can undo what a newer one does in the vault, and it can't be told not to.
+
+- **No version means a version before 0.1.13**, which didn't write one.
+- **A build only says that two devices differ**, and only within one version. Every copy of a release is one build, so
+  this is for test builds, which share a version.
+- **It waits a minute after a scan and looks again**, because the other device's own update may still be syncing. After an
+  update it waits an hour, since the update notice has just asked for the same thing.
+- **Said once for each difference** (`orbis-version-notices`, on the device), and never of a device not used for 14 days.
+- **It needs configuration sharing**, which is how the records travel. The reminder in the update notice needs only the
+  multi-device switch.
+
 ### Sync owns the glossary
 
 Sync is how the glossary travels. There is no vault-file glossary, and no prompt to adopt one found there or to

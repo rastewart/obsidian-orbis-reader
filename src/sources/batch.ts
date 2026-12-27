@@ -3,7 +3,14 @@
 // See docs/design/book-sources.md.
 
 import { t } from '../i18n';
-import type { DownloadOutcome } from './download';
+import type { BookSource } from '../settings';
+import {
+  type DownloadBatch,
+  type DownloadDeps,
+  type DownloadOutcome,
+  type DownloadRequest,
+  downloadBooks,
+} from './download';
 
 /** The batch running now, or the last one. Never rejects: a failure is for the page that started it to report. */
 let last: Promise<unknown> = Promise.resolve();
@@ -18,6 +25,28 @@ export function afterLastBatch<T>(run: () => Promise<T>): Promise<T> {
   const mine = last.then(run);
   last = mine.catch(() => undefined);
   return mine;
+}
+
+/** The books of a batch that come from one feed. */
+export interface DownloadGroup {
+  source: BookSource;
+  books: DownloadRequest[];
+}
+
+/** Download books from several feeds as one batch, a feed at a time: one progress line, one **Stop** and one report. */
+export async function downloadGroups(deps: DownloadDeps, groups: readonly DownloadGroup[]): Promise<DownloadBatch> {
+  const total = groups.reduce((sum, { books }) => sum + books.length, 0);
+  const all: DownloadBatch = { outcomes: [], notTried: 0 };
+  let before = 0;
+  for (const { source, books } of groups) {
+    const start = before;
+    const onProgress = (title: string, done: number): void => deps.onProgress?.(title, start + done, total);
+    const { outcomes, notTried } = await downloadBooks({ ...deps, onProgress }, source, books);
+    all.outcomes.push(...outcomes);
+    all.notTried += notTried;
+    before += books.length;
+  }
+  return all;
 }
 
 /**

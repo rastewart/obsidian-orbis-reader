@@ -214,6 +214,8 @@ If Obsidian was closed when you moved the book, the data stays in the old `!orbi
 
 When you delete a book, Orbis Reader moves its data to the trash. The trash is the place that **Settings → Files and links → Trash → Deleted files** sets. By default, it is the system trash. If you delete a book by mistake, you can restore its data with it.
 
+This is the same for a book that you downloaded from [Book sources](book-sources.md). To remove a downloaded book and keep its data, use **Remove download** in the download history. See [Remove a download](book-sources.md#remove-a-download).
+
 ---
 
 ## Reading the .orbis file

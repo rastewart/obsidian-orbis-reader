@@ -141,6 +141,63 @@ the dialog because the rules are the interesting part:
   for. **Open** beside a book that was saved, or was already there, opens it in another tab and leaves the report as it
   is. The path is looked up when it is selected, so a file moved since gets a notice.
 
+### Download history
+
+The list of sources has every book downloaded below it, so a book can leave the vault and come back.
+
+**A book and its reading data stay a pair**, because Orbis needs the book to show most of the data. There is one
+exception, and the history is what leads back to it:
+
+| What happens | Reading data | Record |
+|---|---|---|
+| The book is deleted in Obsidian, downloaded or not | Goes to the trash with it | Stays, so the book can be downloaded again without its old data |
+| **Remove download** | Kept | Stays, marked `removed` |
+| **Remove from history** | Goes to the trash | Goes |
+
+**A record isn't removed while its book is in the vault**, and there is no way to keep the data with neither the book nor
+its record: nothing would lead to it.
+
+- **One file for each device**, `orbis-downloads.<deviceId>.json` in the sync folder, as marked rest days are. Each
+  holds the last change that device made to a record, and the newest change wins. A change is always written as newer
+  than the one it follows, so a clock that is behind can't lose it. A removed record leaves its id and date.
+- **The page follows the multi-device switch, and the data doesn't.** With the switch off, the page lists this device's
+  downloads. What happens to a deleted book's data is decided from every device's file, because the vault syncs
+  whatever the switch says, and the deletion reaches this device too.
+- **Marked first, then trashed.** The delete handler finds the mark and leaves the data, the title note and the totals
+  alone. Its open tabs close before that, which saves the place and the time read.
+- **The deletion can sync before the mark.** For a book in the history, a device that isn't alone waits up to 30 seconds
+  for one (`keepsDataOf`). Then the data goes to the trash, where it can be restored. An older version doesn't know the
+  mark at all, which the guide says. The dialog names such a device when it knows of one (`devicesBeforeHistory`).
+- **The deletion can also sync after the mark is gone**, when the book was downloaded again at once and a large file is
+  still on its way. So the record keeps `removedAt`, and a device that hasn't met that removal takes the deletion for it
+  (`lateRemoval`). Each device keeps the removals it has met in `orbis-removals-seen`, so a removal counts once, and only
+  for a day. Merging takes the latest `removedAt` and `downloaded` from any file, since the newest change can come from a
+  device that saw the book come back before it saw why.
+- **A mark ends when a book is at its path again**, downloaded or put back by hand. Not at startup, when a book that is
+  still there may only be waiting for its deletion to sync. A mark left on for that reason keeps data, which is the safe
+  mistake.
+- **The totals keep a removed book.** `rollupIsStale` and `rebuildRollup` count a book that is in the vault or marked as
+  removed, and put back one whose mark arrived after it was dropped.
+- **Moves are followed**, in `followBook`. A renamed folder also takes the records of its books that aren't in the vault,
+  since their data moved with it.
+- **No sign-in is stored.** An address is kept as the debug log shows it, with `***` for a username, password or key, and
+  they are filled in again from the feed's address. A feed without them, or on another server, can't be used for it. A
+  key that is part of a path isn't recognized. It is in the feed's address in `data.json` as well.
+- **Downloading again** uses the batch, its report and its one-at-a-time rule, and skips the review, since each book was
+  chosen by name. It goes to its old path, and a title note that already names that path is kept rather than joined by
+  a second.
+- **Not found isn't removed.** Without a mark, a book that isn't here may only be late, so on several devices the row says
+  *Not found on this device*, and downloading or removing it warns that sync may still bring it.
+
+- **Search, source and order** (`shownDownloads`). Every word has to match, accents and case aside. Authors sort by last
+  name with `surnameOf` and titles without their article with `titleSortKey`, as in the Library, with the same limits:
+  the last name in *First Last* is a guess. The arrow is the one a collection's sort has, with its words. Choosing
+  a sort starts it newest first or A to Z. **An action is only for the books showing**, so nothing happens to one out of
+  sight, though its check stays. They last as long as the tab.
+
+`download-history.ts` has the rules, `download-store.ts` the files, `src/book-removal.ts` the two removals and
+`src/DownloadHistoryList.ts` the list.
+
 ### Off until acknowledged
 
 Off by default, behind an explicit acknowledgement that it contacts servers off this device. Nothing here reaches the

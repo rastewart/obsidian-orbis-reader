@@ -23,6 +23,9 @@ export interface DeviceInfo {
   name: string;
   /** `YYYY-MM-DD` in UTC — see the file header for why this is not a timestamp. */
   lastSeen: string;
+  /** The version of Orbis it has, and the build. Not there from a version before 0.1.13. See `device-versions.ts`. */
+  version?: string;
+  build?: string;
 }
 
 /** The day part of an ISO timestamp, which is all this type keeps. */
@@ -42,7 +45,8 @@ export function rosterWithSelf(roster: readonly DeviceInfo[], self: DeviceInfo):
   const held = roster.find((device) => device.id === self.id);
   // Same values, same object: `stampType` compares payloads, and handing it a fresh object with identical contents
   // would be fine — but keeping the original makes it obvious in a debugger that nothing moved.
-  const ours = held && held.name === self.name && held.lastSeen === self.lastSeen ? held : self;
+  const same = (['name', 'lastSeen', 'version', 'build'] as const).every((key) => held?.[key] === self[key]);
+  const ours = held && same ? held : self;
   return [...rest, ours].sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -64,6 +68,6 @@ export function describeRoster(roster: readonly DeviceInfo[], selfId: string): s
     .sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || a.id.localeCompare(b.id))
     .map((device) => {
       const name = device.name.trim() || '(unnamed)';
-      return `device ${device.id}${device.id === selfId ? ' (this one)' : ''} — ${name}, last seen ${device.lastSeen}`;
+      return `device ${device.id}${device.id === selfId ? ' (this one)' : ''} — ${name}, last seen ${device.lastSeen}, ${device.version ?? 'version unknown'}`;
     });
 }

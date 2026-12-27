@@ -14,7 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
+- **Download history.** Book sources lists the books you downloaded, from this version on. Remove a download to free space and keep its marks, notes and place, then download it again later. Search the list, show one source or sort it by title, author, source or download date. Deleting a book in the file list still moves its reading data to the trash. Update Orbis Reader on every device before you remove a download.
 - **Open a book from the download report.** Select **Open** beside a book that was saved or was already in your vault.
+- **Reminders to update every device.** If you use a vault on more than one device, the notice after an update reminds you to update the others. When your devices share their Orbis Reader configuration, a notice also names a device that has another version.
 
 ### Changed
 

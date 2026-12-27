@@ -7,6 +7,7 @@ vi.mock('obsidian', async (original) => ({ ...(await original<Record<string, unk
 
 import type { App } from 'obsidian';
 import type { BookSource, OrbisPluginSettings } from '../settings';
+import { downloadGroups } from '../sources/batch';
 import { forLog } from '../sources/client';
 import { type DownloadRequest, dataUrlImage, downloadBooks, imageExtension } from '../sources/download';
 
@@ -100,6 +101,46 @@ describe('downloadBooks', () => {
       'Downloads/Moby Dick - Melville, Herman (no images).epub',
       'Downloads/Moby Dick - Melville, Herman.epub',
     ]);
+  });
+});
+
+describe('downloading again', () => {
+  it('puts each book back at its old path, across feeds, and reports what was saved', async () => {
+    requestUrl.mockReset().mockResolvedValue(epub);
+    const { app, written } = vault();
+    const other = { ...source, id: 'other', url: 'https://books.example/opds' };
+    const saved: string[] = [];
+    const progress: string[] = [];
+    const batch = await downloadGroups(
+      {
+        app,
+        settings,
+        onProgress: (title, done, total) => progress.push(`${title} ${done + 1}/${total}`),
+        onSaved: async (s) => {
+          saved.push(`${s.source.id} ${s.path} ${s.size}`);
+          // The history failing to write is not the book failing to arrive.
+          throw new Error('no room');
+        },
+      },
+      [
+        { source, books: [{ ...book('A', 'https://www.gutenberg.org/1.epub'), path: 'Shelf/Renamed.epub' }] },
+        { source: other, books: [{ ...book('B', 'https://books.example/2.epub'), path: 'B.epub' }] },
+      ]
+    );
+    expect(written).toEqual(['Shelf/Renamed.epub', 'B.epub']);
+    expect(saved).toEqual(['gutenberg Shelf/Renamed.epub 16', 'other B.epub 16']);
+    expect(progress).toEqual(['A 1/2', 'B 2/2']);
+    expect(batch.outcomes.map((o) => o.kind)).toEqual(['saved', 'saved']);
+  });
+
+  it('leaves a book that is back at its old path alone', async () => {
+    requestUrl.mockReset();
+    const { app } = vault();
+    app.vault.getFiles = () => [{ path: 'Shelf/a.epub' }] as ReturnType<App['vault']['getFiles']>;
+    const again = { ...book('A', 'https://www.gutenberg.org/1.epub'), path: 'Shelf/A.epub' };
+    const batch = await downloadGroups({ app, settings }, [{ source, books: [again] }]);
+    expect(batch.outcomes).toEqual([{ kind: 'skipped', title: 'A', path: 'Shelf/a.epub' }]);
+    expect(requestUrl).not.toHaveBeenCalled();
   });
 });
 

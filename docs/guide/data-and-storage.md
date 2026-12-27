@@ -75,7 +75,7 @@ Orbis Reader reads and writes vault files through Obsidian. It gets the list of 
 | Sync and devices | Finds the reading locations and configuration files of your other devices, and the names of your other devices |
 | Reading streaks and goals | Finds the reading history, totals and rest days of each device |
 | Look-up | Finds the vault notes that match the selected text |
-| Book sources | Finds a free file name for a book that you download |
+| Book sources | Finds a free file name for a book that you download, and the download history of each device |
 | Read in Orbis Reader | Finds the book that was made from a note |
 | Reading data from earlier versions | Once in each vault, finds the reading data files named differently by earlier versions of the plugin, and renames them so they can be used by the current release |
 

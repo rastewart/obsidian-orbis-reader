@@ -1,6 +1,6 @@
 // A deleted book's reading data goes to the trash — this book's files only, and never past Obsidian's trash setting.
 
-import type { App, TFile } from 'obsidian';
+import type { App } from 'obsidian';
 import { describe, expect, it } from 'vitest';
 import { trashBookData } from '../book-data-trash';
 
@@ -46,8 +46,7 @@ function vault(paths: string[], unindexed: string[] = []) {
   return { app, trashed, removedFolders };
 }
 
-const book = { path: 'books/A.epub', name: 'A.epub', basename: 'A', extension: 'epub', parent: { path: 'books' } };
-const asBook = book as unknown as TFile;
+const book = 'books/A.epub';
 const quiet = () => {};
 
 describe('trashBookData', () => {
@@ -60,7 +59,7 @@ describe('trashBookData', () => {
       'books/!orbis-data/audio/A.epub.audio/voice/manifest.json',
       'books/!orbis-data/A 2.epub.orbis',
     ]);
-    expect(await trashBookData(app, asBook, quiet)).toBe(5);
+    expect(await trashBookData(app, book, quiet)).toBe(5);
     expect(trashed.sort()).toEqual([
       'books/!orbis-data/A.epub.location.dev1.json',
       'books/!orbis-data/A.epub.marks.dev1.json',
@@ -75,7 +74,7 @@ describe('trashBookData', () => {
       'books/!orbis-data/A.epub.orbis',
       'books/!orbis-data/audio/A.epub.audio/voice/manifest.json',
     ]);
-    await trashBookData(app, asBook, quiet);
+    await trashBookData(app, book, quiet);
     expect(removedFolders).toEqual(['books/!orbis-data/audio', 'books/!orbis-data']);
   });
 
@@ -85,7 +84,7 @@ describe('trashBookData', () => {
       ['books/!orbis-data/A.epub.orbis', 'books/!orbis-data/A.epub.pages.json'],
       ['books/!orbis-data/A.epub.pages.json']
     );
-    expect(await trashBookData(app, asBook, quiet)).toBe(1);
+    expect(await trashBookData(app, book, quiet)).toBe(1);
     expect(trashed).toEqual(['books/!orbis-data/A.epub.orbis']);
     expect(removedFolders).toEqual([]);
   });

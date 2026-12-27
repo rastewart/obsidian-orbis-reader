@@ -105,6 +105,31 @@ All on **Settings → Orbis Reader → Book sources**.
 - [ ] `once` Start three downloads and close the tab during the first. A notice says **Downloads stopped. 1 saved, 2 not downloaded.**
 
 ---
+## Download history
+
+- [ ] `each` Go back to the list of feeds. **Download history** is below it, with the newest download first, and each row has the title, author, feed, date and **In your vault**, with **Open**. On a desktop these are columns. On a phone they are under the title, and nothing is cut off. With ten books or more, the list scrolls by itself.
+
+- [ ] `once` Open a downloaded book. Make a passage selection and a note, and read a few pages on. In **Download history**, select it and one more book. The footer has **Remove download (2)** and no **Remove from history**. Clear the second.
+
+- [ ] `once` Select **Remove download (1)**. The dialog **Remove download?** says what stays. Select **Remove download**. The book's tab closes, and its row says **Removed**. The file is gone from the file list. After 10 seconds its `.orbis` file and its title note are still there, and the reading history still has its time.
+
+- [ ] `once` Select it again. The footer has **Remove from history (1)** and **Download again (1)**. Select **Download again (1)**. The report says **Saved to** and the old path. Open it: the passage selection, the note and the place are as you left them, and it has one title note.
+
+- [ ] `once` Move a downloaded book to another folder and rename it. Its row still says **In your vault**. Remove the download and download it again: it goes to the new folder, with the new name.
+
+- [ ] `once` Delete a downloaded book in the file list. Within 40 seconds a notice says its reading data was removed. Its row stays, and says **Not in your vault**, or **Not found on this device** when the vault is used on several devices.
+
+- [ ] `once` Remove a download that has a passage selection, then select **Remove from history (1)**. The dialog says its data goes to the trash too. Select **Remove from history**: the row goes, and so do its `.orbis` file and its title note. Do the same for a book whose title note you wrote in: a notice says that the note was kept.
+
+- [ ] `each` With books from two feeds in the history, search for part of a title, then for an author's last name: only the matching books show, and the keyboard stays in the box while you type. Clear it, choose a feed in **All sources**, then try each sort with the arrow both ways. On a phone, the search box has a line of its own and nothing is cut off.
+
+- [ ] `each` On two devices, remove a large book of 10 MB or more on one and select **Download again** at once. A minute after both have synced, its marks and place are still there on both.
+
+- [ ] `once` Disable a feed that you downloaded from. The rows of its removed books say **Its feed was deleted or disabled**, and selecting one offers no **Download again**. Enable the feed again.
+
+- [ ] `each` On two devices with **Use this vault on more than one device** on and the same version of Orbis Reader, both list the same books. Remove a download on one: its dialog says that this removes the book from all your synced devices. When it has synced, the book is gone from the other, its row there says **Removed**, and its `.orbis` file is still there on both a minute later. Download it again on the other device: its marks are there on both.
+
+---
 ## Language
 
 - [ ] `once` Open **Project Gutenberg**'s pencil. **Language** is **Every language**, followed by twenty-two languages in Gutenberg's own order — English, French, German, Finnish… Choose **Finnish** and save.
@@ -146,7 +171,7 @@ Each step points **Test feed**'s address somewhere chosen to fail one way, then 
 ---
 ## Clean up
 
-- [ ] `once` Delete what this run downloaded from the downloads folder, and the title notes and covers made for them. Delete any feed this run added. Put **Book sources**, **Downloads folder**, the feed list and Gutenberg's **Language** back as you wrote them down, and turn off the **`sources`** pill.
+- [ ] `once` Delete what this run downloaded from the downloads folder, and the title notes and covers made for them. Then remove their rows with **Remove from history**. Delete any feed this run added. Put **Book sources**, **Downloads folder**, the feed list and Gutenberg's **Language** back as you wrote them down, and turn off the **`sources`** pill.
 
 ---
 ## Done

@@ -43,6 +43,8 @@ export interface SyncManagerOpts {
   /** Whether the reader has turned this on. Read on every scan, so turning it off stops the next one. */
   enabled: () => boolean;
   debug: (message: string, data?: unknown) => void;
+  /** A scan finished, so everything another device has published here so far was read. */
+  scanned?: () => void;
 }
 
 export class SyncManager {
@@ -200,6 +202,7 @@ export class SyncManager {
       `scan (${reason}) — adopted ${adopted}, published ${published}, failed ${failed}, in ${Math.round(performance.now() - started)} ms${where ? ` (${where})` : ''}`
     );
     this.lastScan = { at: Date.now(), reason, result: `adopted ${adopted}, published ${published}, failed ${failed}` };
+    this.opts.scanned?.();
   }
 
   /**

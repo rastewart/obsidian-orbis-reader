@@ -176,6 +176,8 @@ the drawing in `src/WhatsNewModal.ts`.
   newer release it came from, and nothing installed is newer than that. Either way every page is one release.
 - **A notice, not a dialog.** It asks nothing, so it blocks nothing, and the welcome and the multi-device offer keep
   the one dialog a launch is allowed. It stays until it is clicked: Obsidian's few seconds go by unread on a phone.
+- **With the vault on more than one device, it also says to update the others.** See
+  [multi-device sync](multi-device-sync.md) for the notice that names one that is behind.
 - **The switch is per device and on by default** — *Show what's new after an update*, at the foot of the dialog,
   which is the only place it means anything. `showWhatsNew` in the device settings. Off, the version is still
   stamped, so turning it back on does not bring back every release missed meanwhile.

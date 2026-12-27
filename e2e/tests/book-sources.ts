@@ -12,12 +12,19 @@ import type { Page } from '../cdp';
 import {
   closeBooks,
   deleteVaultFolder,
+  heldAnnotations,
+  markParagraphs,
+  noteParagraph,
   noticeCount,
   noticesSince,
   renameVaultPath,
   runCommand,
   setDeviceValue,
+  setHistoryEnabled,
   setPluginSetting,
+  settledPlace,
+  trashInVault,
+  turnTo,
 } from '../in-page';
 import { ROOT } from '../launch';
 import { type E2eTest, expect, until } from '../runner';
@@ -256,10 +263,165 @@ const downloaded = (): string[] =>
     .filter((p) => p.startsWith('E2e downloads/'))
     .sort();
 
+/** This device's download history as text, or null, for a test to put back: the vault may hold a person's own. */
+async function downloadHistory(put?: string | null): Promise<string | null> {
+  const { adapter } = (
+    window as unknown as {
+      app: {
+        vault: {
+          getFiles(): { path: string; name: string }[];
+          adapter: {
+            exists(p: string): Promise<boolean>;
+            read(p: string): Promise<string>;
+            write(p: string, text: string): Promise<void>;
+            remove(p: string): Promise<void>;
+            mkdir(p: string): Promise<void>;
+          };
+        };
+      };
+    }
+  ).app.vault;
+  const app = (window as unknown as { app: { loadLocalStorage(k: string): string } }).app;
+  const path = `!orbis-data/sync/orbis-downloads.${app.loadLocalStorage('orbis-device-id')}.json`;
+  const held = (await adapter.exists(path)) ? await adapter.read(path) : null;
+  if (typeof put === 'string') {
+    // Nothing else may have made the folder yet, when a test runs alone.
+    const folder = path.slice(0, path.lastIndexOf('/'));
+    if (!(await adapter.exists(folder))) await adapter.mkdir(folder);
+    await adapter.write(path, put);
+  } else if (put === null && held !== null) await adapter.remove(path);
+  return held;
+}
+
+/** The download history's rows: each book's title, where it is, and whether it has **Open**. */
+function historyRows(): { title: string; state: string; open: boolean }[] {
+  return [...document.querySelectorAll('.orbis-sources .orbis-downloads-row')].map((row) => ({
+    title: row.querySelector('.orbis-widget-name')?.textContent ?? '',
+    state: row.querySelector('.orbis-downloads-cells > :last-child')?.textContent ?? '',
+    open: row.querySelector('button')?.textContent === 'Open',
+  }));
+}
+
+/** Checks a book in the download history, and returns the buttons that offers. */
+function checkInHistory(title: string): string[] {
+  const row = [...document.querySelectorAll('.orbis-sources .orbis-downloads-row')].find(
+    (r) => r.querySelector('.orbis-widget-name')?.textContent === title
+  );
+  const box = row?.querySelector('input');
+  if (!box) throw new Error(`the download history has no "${title}"`);
+  if (!box.checked) box.click();
+  return [...document.querySelectorAll('.orbis-sources-footer button')].map((b) => String(b.textContent));
+}
+
+/** Types in the download history's search box, or chooses from one of its dropdowns, and returns the titles left. */
+function findInHistory(control: 'search' | 'Source' | 'Sort by', value: string): string[] {
+  const page = document.querySelector('.orbis-sources');
+  const el = page?.querySelector<HTMLInputElement | HTMLSelectElement>(
+    control === 'search' ? '.orbis-downloads-search' : `.orbis-downloads-controls select[aria-label="${control}"]`
+  );
+  if (!el) throw new Error(`the download history has no ${control}`);
+  el.value = value;
+  el.dispatchEvent(new Event(control === 'search' ? 'input' : 'change', { bubbles: true }));
+  return [...(page?.querySelectorAll('.orbis-downloads-row .orbis-widget-name') ?? [])].map((e) =>
+    String(e.textContent)
+  );
+}
+
+/** Reverses the download history's order, after checking what its arrow says the order is. */
+function reverseHistory(says: string): void {
+  const arrow = document.querySelector<HTMLElement>('.orbis-sources .orbis-downloads-order button');
+  const label = String(arrow?.getAttribute('aria-label'));
+  if (!arrow || !label.startsWith(says)) throw new Error(`the arrow says ${label}, not ${says}`);
+  arrow.click();
+}
+
+/** Selects a button in the open dialog, once it is there, and returns what the dialog said. */
+async function answerDialog(label: string): Promise<string> {
+  for (let wait = 0; wait < 25; wait++) {
+    const buttons = [...document.querySelectorAll<HTMLElement>('.modal-container button')];
+    const button = buttons.find((b) => b.textContent === label);
+    if (button) {
+      const said = String(button.closest('.modal')?.textContent);
+      button.click();
+      return said;
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`no dialog offers "${label}"`);
+}
+
+/** What the vault has about a downloaded book: its data files, the title notes naming it, and its reading time. */
+async function tracesOf(path: string): Promise<{ data: string[]; notes: string[]; readSec: number | null }> {
+  const { app } = window as unknown as {
+    app: {
+      loadLocalStorage(k: string): string;
+      vault: {
+        getMarkdownFiles(): { path: string }[];
+        adapter: {
+          exists(p: string): Promise<boolean>;
+          read(p: string): Promise<string>;
+          list(p: string): Promise<{ files: string[] }>;
+        };
+      };
+    };
+  };
+  const { adapter } = app.vault;
+  const [folder, name] = path.split('/');
+  const dir = `${folder}/!orbis-data`;
+  const listed = (await adapter.exists(dir)) ? (await adapter.list(dir)).files : [];
+  const notes = [];
+  for (const { path: note } of app.vault.getMarkdownFiles()) {
+    if (note.startsWith(`${folder}/`) && (await adapter.read(note)).includes(name)) notes.push(note);
+  }
+  const rollup = `!orbis-data/sync/orbis-history.${app.loadLocalStorage('orbis-device-id')}.json`;
+  const books = (await adapter.exists(rollup)) ? JSON.parse(await adapter.read(rollup)).books : {};
+  return {
+    data: listed.filter((f) => f.startsWith(`${dir}/${name}.`)),
+    notes,
+    readSec: books[path]?.readSec ?? null,
+  };
+}
+
+/** Gives a book ten minutes read on a day long past, as this device's history file has it. */
+async function readTenMinutes(path: string): Promise<void> {
+  const { app } = window as unknown as {
+    app: {
+      loadLocalStorage(k: string): string;
+      vault: {
+        adapter: {
+          exists(p: string): Promise<boolean>;
+          mkdir(p: string): Promise<void>;
+          write(p: string, t: string): Promise<void>;
+        };
+      };
+    };
+  };
+  const [folder, name] = path.split('/');
+  const deviceId = app.loadLocalStorage('orbis-device-id');
+  const start = new Date(2020, 0, 2, 12).getTime();
+  const session = {
+    start,
+    end: start + 600_000,
+    lastInput: start + 600_000,
+    cutoffSec: 120,
+    readSec: 600,
+    listenSec: 0,
+    words: 0,
+    locs: [],
+    chapters: [],
+  };
+  const file = { version: 1, deviceId, deviceName: '', days: { '2020-01-02': { sessions: [session] } } };
+  if (!(await app.vault.adapter.exists(`${folder}/!orbis-data`)))
+    await app.vault.adapter.mkdir(`${folder}/!orbis-data`);
+  await app.vault.adapter.write(`${folder}/!orbis-data/${name}.history.${deviceId}.json`, JSON.stringify(file));
+}
+
 /** Turns book sources on with the local feed alone, runs the test, and puts the vault back. */
 async function withFeed(page: Page, run: (feed: Feed) => Promise<void>): Promise<void> {
   const feed = await serveFeed();
+  const history = await page.run(downloadHistory);
   try {
+    await page.run(downloadHistory, null);
     // The switch first, as it restarts Orbis: the copy just unloaded would otherwise hear of the settings saved here,
     // with its own switch still off, and close the page.
     await page.run(setDeviceValue, 'bookSourcesEnabled', true);
@@ -271,6 +433,7 @@ async function withFeed(page: Page, run: (feed: Feed) => Promise<void>): Promise
     await page.run(closePage);
     await page.run(setDeviceValue, 'bookSourcesEnabled', false);
     await page.run(deleteVaultFolder, FOLDER);
+    await page.run(downloadHistory, history);
     await feed.close();
   }
 }
@@ -302,6 +465,31 @@ async function startDownload(page: Page, feed: Feed, books: string[]): Promise<v
     'one book asked for'
   );
 }
+
+/** Downloads these books from the shelf, with the Library cataloging them and reading history on, back to the list. */
+async function downloadCataloged(page: Page, books: string[]): Promise<void> {
+  await page.run(setPluginSetting, 'libraryRecordsFolder', `${FOLDER}/Notes`);
+  await page.run(setPluginSetting, 'libraryExtractCovers', false);
+  await page.run(setPluginSetting, 'libraryEnabled', true);
+  await page.run(setHistoryEnabled, true);
+  await openShelf(page);
+  for (const book of books) await page.run(select, book);
+  await page.run(select, 'Download');
+  await showing(page, 'the review', (s) => s.heading === 'Review downloads');
+  await page.run(select, `Download ${books.length}`);
+  await showing(page, 'the report', (s) => s.heading === 'Downloads finished');
+}
+
+const pathOf = (book: string): string => `${FOLDER}/${book} - Jane Doe.epub`;
+/** Longer than a deleted book waits to be found elsewhere, after which its data goes. */
+const pastTheMove = () => new Promise((resolve) => setTimeout(resolve, 7000));
+const listed = (page: Page, title: string, state: string) =>
+  until(
+    () => page.run(historyRows),
+    (rows) => rows.some((row) => row.title === title && row.state === state),
+    15_000,
+    `"${title}" listed as "${state}"`
+  );
 
 export const bookSourcesTests: E2eTest[] = [
   {
@@ -374,6 +562,8 @@ export const bookSourcesTests: E2eTest[] = [
           'the book open'
         );
         expect(opened.books.join() === files[0] && opened.tabs === tabs + 1, `it opened ${JSON.stringify(opened)}`);
+        // Closed while it is still opening, it would look for its data in the folder the test deletes at the end.
+        await page.run(settledPlace, 10_000);
         const stays = await page.run(shown);
         expect(stays.heading === 'Downloads finished' && stays.rows.length === 2, `the report became ${stays.heading}`);
         await page.run(renameVaultPath, files[1], `${FOLDER}/Moved.epub`);
@@ -451,6 +641,181 @@ export const bookSourcesTests: E2eTest[] = [
         await showing(page, 'the tab closed', (s) => s.tabs === 0);
         await page.run(runCommand, COMMAND);
         expect((await page.run(shown)).tabs === 0, 'the command opened the page with book sources off');
+      });
+    },
+  },
+  {
+    name: 'a removed download keeps its data, and downloading it again brings back its marks and place',
+    async run({ page }) {
+      await withFeed(page, async (feed) => {
+        const path = pathOf('Sample 1');
+        await downloadCataloged(page, ['Sample 1']);
+        await page.run(readTenMinutes, path);
+        await page.run(openBeside, 'Sample 1');
+        await page.run(settledPlace, 10_000);
+        await page.run(markParagraphs, [0], 0);
+        await page.run(noteParagraph, 1, 'Kept with the book', null);
+        await page.run(turnTo, 1, 0);
+        const place = await page.run(settledPlace, 10_000);
+        const held = await page.run(heldAnnotations);
+        await page.run(turnTo, 1, 0);
+
+        await page.run(runCommand, COMMAND);
+        await page.run(select, 'Continue');
+        await page.run(select, 'back');
+        await page.run(select, 'back');
+        const [row] = await listed(page, 'Sample 1', 'In your vault');
+        expect(row.open, 'a book in the vault has no Open');
+        const offered = await page.run(checkInHistory, 'Sample 1');
+        expect(offered.join() === 'Remove download (1)', `for a book in the vault it offers ${offered.join()}`);
+        await page.run(select, 'Remove download (1)');
+        await page.run(answerDialog, 'Remove download');
+        await listed(page, 'Sample 1', 'Removed');
+        await pastTheMove();
+        expect((await page.run(openedBooks)).books.length === 0, 'the removed book is still open');
+        expect(
+          (await page.run(downloaded)).every((f) => f !== path),
+          'the book is still in the vault'
+        );
+        const kept = await page.run(tracesOf, path);
+        expect(
+          kept.data.some((f) => f.endsWith('.orbis')),
+          `its data is ${kept.data.join()}`
+        );
+        expect(kept.notes.length === 1, `its title notes are ${kept.notes.join()}`);
+        expect((kept.readSec ?? 0) >= 600, `its reading time is ${kept.readSec}`);
+
+        // Restarted, Orbis checks its totals, which leave out books that are gone.
+        await page.run(setDeviceValue, 'bookSourcesEnabled', true);
+        await listed(page, 'Sample 1', 'Removed');
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const after = await page.run(tracesOf, path);
+        expect((after.readSec ?? 0) >= 600, `after a restart its reading time is ${after.readSec}`);
+
+        const again = await page.run(checkInHistory, 'Sample 1');
+        expect(again.join() === 'Remove from history (1),Download again (1)', `once removed it offers ${again.join()}`);
+        await page.run(select, 'Download again (1)');
+        await showing(page, 'the report', (s) => s.text.includes(`Saved to ${path}`));
+        expect(
+          feed.asked.filter((p) => p.startsWith('/book/')).join() === '/book/1.epub,/book/1.epub',
+          `in all it asked for ${feed.asked.join()}`
+        );
+        const back = await page.run(tracesOf, path);
+        expect(back.notes.join() === kept.notes.join(), `its title notes became ${back.notes.join()}`);
+        await page.run(openBeside, 'Sample 1');
+        const now = await page.run(settledPlace, 10_000);
+        expect(now.section === place.section, `it opened at ${JSON.stringify(now)}, not ${JSON.stringify(place)}`);
+        const marks = await page.run(heldAnnotations);
+        expect(
+          held.length === 2 && JSON.stringify(marks) === JSON.stringify(held),
+          `its marks and notes became ${JSON.stringify(marks)}`
+        );
+        await page.run(closeBooks);
+      });
+    },
+  },
+  {
+    name: "a book's data goes with its record, or when the book is deleted in the file list",
+    async run({ page }) {
+      await withFeed(page, async () => {
+        const [first, second] = [pathOf('Sample 1'), pathOf('Sample 2')];
+        await downloadCataloged(page, ['Sample 1', 'Sample 2']);
+        for (const path of [first, second]) await page.run(readTenMinutes, path);
+        await page.run(setHistoryEnabled, true);
+        await page.run(select, 'Continue');
+        await page.run(select, 'back');
+        await page.run(select, 'back');
+        await listed(page, 'Sample 1', 'In your vault');
+
+        await page.run(checkInHistory, 'Sample 1');
+        await page.run(select, 'Remove download (1)');
+        await page.run(answerDialog, 'Remove download');
+        await listed(page, 'Sample 1', 'Removed');
+        await page.run(checkInHistory, 'Sample 1');
+        await page.run(select, 'Remove from history (1)');
+        const said = await page.run(answerDialog, 'Remove from history');
+        expect(said.includes('goes to the trash too'), `it asked ${said}`);
+        const left = await until(
+          () => page.run(historyRows),
+          (rows) => rows.length === 1,
+          10_000,
+          'the record gone'
+        );
+        expect(left[0].title === 'Sample 2', `the history has ${JSON.stringify(left)}`);
+        const gone = await page.run(tracesOf, first);
+        expect(
+          !gone.data.length && !gone.notes.length && gone.readSec === null,
+          `without its record it has ${JSON.stringify(gone)}`
+        );
+
+        await page.run(trashInVault, second);
+        await listed(page, 'Sample 2', 'Not in your vault');
+        const deleted = await until(
+          () => page.run(tracesOf, second),
+          (t) => !t.data.length && !t.notes.length,
+          15_000,
+          'the data of a book deleted in the file list gone'
+        );
+        expect(deleted.readSec === null, `its reading time is ${deleted.readSec}`);
+        const offered = await page.run(checkInHistory, 'Sample 2');
+        expect(offered.includes('Download again (1)'), `a deleted book offers ${offered.join()}`);
+      });
+    },
+  },
+  {
+    name: 'the download history is searched, shown for one source and sorted, and acts only on the books showing',
+    async run({ page }) {
+      await withFeed(page, async (feed) => {
+        const book = (n: number, title: string, author: string, feedId = 'catalog-e2e') => ({
+          at: n,
+          record: {
+            title,
+            authors: [author],
+            feedId,
+            feedName: feedId === 'catalog-e2e' ? 'Local feed' : 'Old feed',
+            url: `${new URL(feed.url).origin}/book/${n}.epub`,
+            ext: 'epub',
+            size: 1,
+            downloaded: n * 86_400_000,
+            path: `${FOLDER}/${title}.epub`,
+          },
+        });
+        const records = {
+          a: book(1, 'The Yard', 'Jane Doe'),
+          b: book(2, 'Zebra', 'Adams, Zed'),
+          c: book(3, 'Boat', 'Moss, Ann', 'gone'),
+        };
+        await page.run(downloadHistory, JSON.stringify({ version: 1, deviceId: 'e2e', records }));
+        await page.run(runCommand, COMMAND);
+        await listed(page, 'Boat', 'Not in your vault. Its feed was deleted or disabled');
+        const find = async (control: 'search' | 'Source' | 'Sort by', value: string, want: string) => {
+          const got = (await page.run(findInHistory, control, value)).join();
+          expect(got === want, `${control} "${value}" shows ${got}, not ${want}`);
+        };
+        await find('Sort by', 'author', 'Zebra,The Yard,Boat');
+        await find('Sort by', 'title', 'Boat,The Yard,Zebra');
+        await find('Sort by', 'source', 'Zebra,The Yard,Boat');
+        await find('Sort by', 'date', 'Boat,Zebra,The Yard');
+        await page.run(reverseHistory, 'Newest first');
+        await find('search', '', 'The Yard,Zebra,Boat');
+        await page.run(reverseHistory, 'Oldest first');
+        await find('Sort by', 'title', 'Boat,The Yard,Zebra');
+        await page.run(reverseHistory, 'A to Z');
+        await find('search', '', 'Zebra,The Yard,Boat');
+        // Choosing a sort starts it the way round it is first wanted.
+        await find('Sort by', 'date', 'Boat,Zebra,The Yard');
+        await find('Source', 'catalog-e2e', 'Zebra,The Yard');
+        await page.run(checkInHistory, 'Zebra');
+        const both = await page.run(checkInHistory, 'The Yard');
+        expect(both.includes('Download again (2)'), `with two checked it offers ${both.join()}`);
+        await find('search', 'doe yard', 'The Yard');
+        const one = await page.run(checkInHistory, 'The Yard');
+        expect(one.includes('Download again (1)'), `with one of them hidden it offers ${one.join()}`);
+        await page.run(select, 'Remove from history (1)');
+        // The search stays on, and nothing matches it now.
+        await showing(page, 'nothing matching', (s) => s.text.includes('No books match'));
+        await find('search', '', 'Zebra');
+        await find('Source', '', 'Boat,Zebra');
       });
     },
   },

@@ -20,10 +20,16 @@ import {
   type RemapChoice,
   seedBuiltinPreset,
 } from './annotation-presets';
-import { BookSourcesView, openBookSourcesView, refreshBookSourcesViews } from './BookSourcesView';
-import { trashBookData } from './book-data-trash';
+import {
+  BookSourcesView,
+  openBookSourcesView,
+  refreshBookSourcesViews,
+  refreshDownloadHistory,
+} from './BookSourcesView';
 import { BOOK_EXTENSIONS, isBookExtension } from './book-formats';
 import { BookMoveMatcher } from './book-moves';
+import { trashBookTraces, watchDownloads } from './book-removal';
+import { BUILD_ID } from './build-info';
 import { byName } from './by-name';
 import { askToConfirm, confirmReplace, confirmThen } from './ConfirmModal';
 import { catalogThisBook } from './catalog-this-book';
@@ -31,6 +37,7 @@ import { registerCommands } from './commands';
 import { deviceSetting, migrateDeviceSettings, renameLegacyProgressModes } from './device-settings';
 import { clearAllDeviceValues, getOrCreateDeviceId, initDeviceStore } from './device-store';
 import { migrateDeviceStyle, readDeviceStyle, writeDeviceStyle } from './device-style';
+import { DeviceVersionWatch } from './device-versions';
 import { openEpubExport, openFolderEpubExport, openSeparateEpubExport } from './EpubExportModal';
 import { checkReplace, setReplaceMessage, setSavedNotice } from './epub-replace';
 import { greetingFor, markSeenVersion, noteUpdatedFrom, seenVersion } from './first-run';
@@ -39,9 +46,8 @@ import { fontsFolderOf, initFonts, onFontsChanged, scanFonts, watchFonts } from 
 import { openHistoryView } from './HistoryView';
 import type { HistoryHub } from './history-hub';
 import { applyHistorySwitch, registerHistory } from './history-setup';
-import { refreshRollup, removeFromRollup, renameInRollup } from './history-store';
+import { refreshRollup, renameInRollup } from './history-store';
 import { initI18n, t } from './i18n';
-import type { TranslationKey } from './i18n/en';
 import { LibraryView, openLibraryView, refreshLibraryViews, VIEW_TYPE_ORBIS_LIBRARY } from './LibraryView';
 import { installLabelFocusRing } from './label-focus-ring';
 import { coversFolderFor, refreshCover } from './library/cataloging';
@@ -66,8 +72,6 @@ import {
 import { isoToday } from './library/dates';
 import { type FieldDefinition, setLibraryFields } from './library/fields';
 import { titleNoteFor } from './library/title-note';
-import type { TitleNoteKeepReason } from './library/title-note-cleanup';
-import { removeTitleNoteFor } from './library/title-note-delete';
 import { relinkTitleNotes } from './library/title-note-rename';
 import { migrateNoteStyleLocs } from './loc-placeholder';
 import {
@@ -157,6 +161,7 @@ import { keepBackup, readSettingsFile } from './settings-recovery';
 import { settleSettingsShapes } from './settings-shapes';
 import { migrateSidecarNames } from './sidecar-migration';
 import { sidecarStem, sidecarSuffix } from './sidecar-names';
+import { keepsDataOf, markReturned, moveDownload, moveDownloadsUnder } from './sources/download-store';
 import { forgetCredential, mergeBookSources, withUniqueSourceIds } from './sources/sources';
 import { nextVersion } from './sync/clock';
 import { type DeviceInfo, dayOf, nameOf, rosterWithSelf } from './sync/devices';
@@ -230,15 +235,6 @@ function firstDifference(mine: string, disk: string): string {
  */
 const FIELD_TABLE_ITEM = 'table';
 
-/** Why a title note outlived its book, as the reader is told it. One string per reason, because "it has your
- *  edits" is a different fact from "another note links to it" and only one of them is ever true. */
-const TITLE_NOTE_KEPT_MESSAGE: Record<TitleNoteKeepReason, TranslationKey> = {
-  wrote: 'notices.title_note_kept_wrote',
-  properties: 'notices.title_note_kept_properties',
-  linked: 'notices.title_note_kept_linked',
-  'other-files': 'notices.title_note_kept_other_files',
-};
-
 /**
  * A diagnostic value as text — for the debug panel, which holds strings.
  *
@@ -270,6 +266,11 @@ export default class OrbisReaderPlugin extends Plugin {
   private firstRunWaiting = false;
   /** The welcome has been shown this session — see `offerFirstRun`. */
   private welcomed = false;
+  private readonly deviceVersions = new DeviceVersionWatch({
+    roster: () => this.settings.syncDevices ?? [],
+    selfId: () => getOrCreateDeviceId(this.app),
+    version: this.manifest.version,
+  });
   /** Pairs a deleted book with the same book appearing elsewhere: a move made outside Obsidian. */
   private readonly bookMoves = new BookMoveMatcher(5000);
   /** The offline dictionaries for word look-up (each downloaded on demand; see the Look-up settings page). */
@@ -916,7 +917,9 @@ export default class OrbisReaderPlugin extends Plugin {
       deviceName: (id) => this.deviceName(id),
       enabled: () => syncEnabled(),
       debug: (message, data) => this.debug(message, data, 'sync'),
+      scanned: () => this.deviceVersions.scanned(),
     });
+    this.register(() => this.deviceVersions.stop());
     // **In this order, and the order matters.** A collection's rules are read through the field table, and a widget
     // names a collection: adopting them the other way round paints widgets pointing at collections this device has
     // not read yet, and matches conditions against keys it does not yet know the spelling of.
@@ -1078,6 +1081,8 @@ export default class OrbisReaderPlugin extends Plugin {
           id: getOrCreateDeviceId(this.app),
           name: ((this.app.loadLocalStorage(LS_DEVICE_NAME) as string | null) ?? '').trim(),
           lastSeen: dayOf(Date.now()),
+          version: this.manifest.version,
+          build: BUILD_ID,
         });
       }
     );
@@ -1539,7 +1544,7 @@ export default class OrbisReaderPlugin extends Plugin {
     if (greeting === 'notes') {
       // A notice, not a dialog — so it does not count as this launch's one dialog, and the multi-device offer may
       // still follow. See `showUpdateNotice`.
-      if (deviceSetting('showWhatsNew')) showUpdateNotice(this.app, current);
+      if (deviceSetting('showWhatsNew') && showUpdateNotice(this.app, current)) this.deviceVersions.reminded();
       return false;
     }
     if (greeting !== 'welcome') return false;
@@ -1656,12 +1661,19 @@ export default class OrbisReaderPlugin extends Plugin {
 
     registerCopiedImagePaste(this);
 
+    // The download history changed, here or by sync: a book it says was removed on purpose still counts in the totals.
+    watchDownloads(this, () => {
+      refreshDownloadHistory(this.app);
+      if (this.settings.historyEnabled) void this.checkHistoryRollup();
+    });
+
     // Books moved outside Obsidian arrive as a creation and a deletion — see `BookMoveMatcher`. Not during startup,
     // when every file in the vault arrives as a creation.
     this.registerEvent(
       this.app.vault.on('create', (file: TAbstractFile) => {
         if (!(file instanceof TFile) || !isBookExtension(file.extension) || !this.app.workspace.layoutReady) return;
         this.bookMoves.created({ path: file.path, name: file.name, size: file.stat.size });
+        void markReturned(this.app, this.settings, file.path);
       })
     );
 
@@ -1672,6 +1684,7 @@ export default class OrbisReaderPlugin extends Plugin {
         const log = (msg: string, extra?: unknown): void => {
           this.debug(`delete: ${msg}`, extra);
         };
+        const deletedAt = Date.now();
         log('book deleted', { path: file.path });
         // **A move first.** If the same book turns up elsewhere within a few seconds, it was moved in Finder or by a
         // sync tool, and its data goes with it as it would with a rename inside Obsidian.
@@ -1682,33 +1695,12 @@ export default class OrbisReaderPlugin extends Plugin {
           await this.followBook(moved, file.path);
           return;
         }
+        if (await keepsDataOf(this.app, this.settings, file.path, deletedAt)) {
+          log('its data stays — Book sources removed the download, or it is back', file.path);
+          return;
+        }
         try {
-          let removed = await trashBookData(this.app, file, log);
-          if (this.settings.historyEnabled) await removeFromRollup(this.app, file.path, this.historyPlace());
-          // The record describing the book, if the library is on and the note is still purely ours — see
-          // `titleNoteKeepReason`. After the data, because a note kept for the reader's sake is the one thing
-          // here worth reporting, and it reads better as the last word than as a preamble.
-          if (this.settings.libraryEnabled) {
-            const outcome = await removeTitleNoteFor(this.app, file.path, {
-              coversFolder: coversFolderFor(this.settings),
-            });
-            if (outcome.status === 'trashed') {
-              removed++;
-              log('trashed the title note', outcome.path);
-              if (outcome.coverTrashed) log('trashed the cover — nothing else used it', outcome.coverTrashed);
-            } else if (outcome.status === 'kept' && outcome.kept) {
-              log('kept the title note', { path: outcome.path, because: outcome.kept, trimmed: outcome.filesTrimmed });
-              // Said out loud, and said WHY: a note that survives a deletion is a surprise otherwise, and the
-              // reason is the difference between "Orbis decided" and "you did something Orbis respects".
-              const name = outcome.path?.split('/').pop()?.replace(/\.md$/, '') ?? '';
-              new Notice(t(TITLE_NOTE_KEPT_MESSAGE[outcome.kept], { name }));
-            } else if (outcome.status === 'ambiguous') {
-              // Two records naming one book: deleting either could be the wrong one, so neither goes.
-              log('kept every title note — more than one names this book', outcome.paths);
-            } else {
-              log('no title note names this book');
-            }
-          }
+          const removed = await trashBookTraces(this.app, this.settings, file.path, log);
           // **Only when something went.** Saying "removed reading data" over a folder we never found would report
           // success from a handler looking in the wrong place, and hide that it was.
           if (removed > 0) new Notice(t('notices.removed_reading_data', { basename: file.basename }));
@@ -1784,6 +1776,7 @@ export default class OrbisReaderPlugin extends Plugin {
     // move (the sidecar block returns early when the old folder is absent).
     this.registerEvent(
       this.app.vault.on('rename', async (file: TAbstractFile, oldPath: string) => {
+        if (file instanceof TFolder) await moveDownloadsUnder(this.app, this.settings, oldPath, file.path);
         if (!(file instanceof TFile)) return;
         if (!isBookExtension(file.extension)) return;
         await this.followBook(file, oldPath);
@@ -1797,6 +1790,7 @@ export default class OrbisReaderPlugin extends Plugin {
     const started = performance.now();
     await this.moveOrbisSidecars(file, oldPath);
     await this.followBookWithRecords(file, oldPath);
+    await moveDownload(this.app, this.settings, oldPath, file.path);
     // Its reading history rollup entry. With the switch off, turning it on again finds the old path and rebuilds.
     if (this.settings.historyEnabled) await renameInRollup(this.app, oldPath, file.path, this.historyPlace());
     // Its title note too, whatever the reader told Obsidian about updating links — see `title-note-rename.ts`.

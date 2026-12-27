@@ -31,7 +31,7 @@ Orbis Reader keeps your books and its data in ordinary files in the vault. None 
 |---|---|
 | Books | `.epub`, `.mobi`, `.azw3`, `.fb2`, `.cbz` |
 | Each book's data, in its `!orbis-data` folder | The `.orbis` file, and the `.json` files for annotations, reading locations, the recall list and reading history |
-| Configuration files, if you share them, and reading history totals and rest days | The `.json` files in `!orbis-data/sync` |
+| Configuration files, if you share them, reading history totals and rest days, and the download history | The `.json` files in `!orbis-data/sync` |
 | Notes | Title notes, reading records and generated notes (`.md`), and the `.base` files for reading records |
 | Other files that you make | Cover images, recordings (`.mp3`) and PDF files |
 | Fonts, if you import them | The `.ttf` and `.otf` files in `!orbis-data/fonts` |
@@ -70,6 +70,17 @@ Orbis Reader identifies each device by its device ID. The device ID is made at r
 The **Device name** is a name that you give the device. Orbis Reader shows it where it shows information about another device. If you leave it blank, your other devices show the device ID. On the device itself, a book's reading data shows **This device**.
 
 Both are in **Settings → Orbis Reader → Devices**. You cannot change the **Device ID**, but you can select and copy it, for example to match a file to a device.
+
+### Orbis Reader versions
+
+Use the same version of Orbis Reader on every device. An older version does not know about newer features, so it can delete data that a newer version keeps.
+
+- **After an update,** the notice reminds you to update your other devices, if **Use this vault on more than one device** is enabled.
+- **When a device has another version,** a notice names the device to update. It shows once for each version. It leaves out devices that you did not use in the last 14 days.
+
+The second notice needs **Share Orbis Reader configuration in the vault** to be enabled on both devices. After you update a device, open the vault on it, so that your other devices get its new version.
+
+If you test builds of Orbis Reader, a notice also shows when two devices have different builds of the same version.
 
 ---
 
@@ -213,6 +224,8 @@ When **Share Orbis Reader configuration in the vault** is enabled on two devices
 Your answers to the setup questions for Library dashboards and Reading records are also shared. On your other devices, these tasks on the **Setup** page show **Ready**, and Orbis Reader does not prompt you for their folders again.
 
 Your reading history, the rest days that you mark, each book's finish-by date and the sessions that you removed are shared too. See [Reading Streaks and Goals](reading-streaks-and-goals.md#on-more-than-one-device).
+
+The history of the books that you downloaded is shared as well. See [Download history on more than one device](book-sources.md#download-history-on-more-than-one-device).
 
 ### Settings on each device
 
