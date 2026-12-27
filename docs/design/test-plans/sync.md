@@ -158,6 +158,8 @@ Your synced vault, with its books and their Orbis data.
 
 - [ ] `once` Select **Mute alerts** beside a device: its line says *Update alerts muted* and the button is **Unmute alerts**. Once it has synced, Android's page says the same. Select **Unmute alerts** on Android: the Mac follows.
 
+- [ ] `once` Install another build on the Mac and reload Obsidian once. Keep Obsidian open on both devices: within a few minutes, Android's page shows the Mac's new build, with no second reload.
+
 - [ ] `phone` On the same page, no name, line or button is cut off or runs into another.
 
 ---

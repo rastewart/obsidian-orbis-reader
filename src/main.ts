@@ -172,6 +172,7 @@ import { SyncManager } from './sync/manager';
 import { settleDefault } from './sync/settle';
 import { applyShared, pickShared, SHARED_SETTINGS_ITEM, type SharedSettings } from './sync/shared-settings';
 import { applyAdopted, recordsFor, stampType, type VersionMap } from './sync/stamp';
+import { StartupWait } from './sync/startup-wait';
 import { folderToJoin, publishedFolder, VaultSyncStore } from './sync/store';
 import {
   findShippedNoteStyle,
@@ -266,6 +267,7 @@ export default class OrbisReaderPlugin extends Plugin {
   private firstRunWaiting = false;
   /** The welcome has been shown this session — see `offerFirstRun`. */
   private welcomed = false;
+  private readonly ownRecordWait = new StartupWait();
   private readonly deviceVersions = new DeviceVersionWatch({
     roster: () => this.settings.syncDevices ?? [],
     muted: () => this.settings.mutedDevices ?? [],
@@ -942,7 +944,11 @@ export default class OrbisReaderPlugin extends Plugin {
       (unregister) => this.register(unregister),
       (ref) => this.registerEvent(ref as EventRef)
     );
-    this.app.workspace.onLayoutReady(() => void this.sync?.scan('load'));
+    this.register(() => this.ownRecordWait.stop());
+    this.app.workspace.onLayoutReady(() => {
+      void this.sync?.scan('load');
+      this.ownRecordWait.start(() => void this.sync?.scan('this device after startup'));
+    });
   }
 
   /**
@@ -1079,6 +1085,7 @@ export default class OrbisReaderPlugin extends Plugin {
         this.settings.syncDevices = items;
       },
       () => {
+        if (!this.ownRecordWait.over) return;
         this.settings.syncDevices = rosterWithSelf(this.settings.syncDevices ?? [], {
           id: getOrCreateDeviceId(this.app),
           name: ((this.app.loadLocalStorage(LS_DEVICE_NAME) as string | null) ?? '').trim(),

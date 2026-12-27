@@ -78,7 +78,7 @@ Use the same version of Orbis Reader on every device. An older version does not 
 - **After an update,** the notice reminds you to update your other devices, if **Use this vault on more than one device** is enabled.
 - **When a device has another version,** a notice names the device to update. It shows once for each version. It leaves out devices that you did not use in the last 14 days.
 
-The second notice needs **Share Orbis Reader configuration in the vault** to be enabled on both devices. After you update a device, open the vault on it, so that your other devices get its new version.
+The second notice needs **Share Orbis Reader configuration in the vault** to be enabled on both devices. After you update a device, keep the vault open on it for about a minute, so that your other devices get its new version.
 
 If you test builds of Orbis Reader, a notice also shows when two devices have different builds of the same version.
 

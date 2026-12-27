@@ -323,6 +323,10 @@ An older version can undo what a newer one does in the vault, and it can't be to
   this is for test builds, which share a version.
 - **It waits a minute after a scan and looks again**, because the other device's own update may still be syncing. After an
   update it waits an hour, since the update notice has just asked for the same thing.
+- **A device writes its own record 30 seconds after startup** (`sync/startup-wait.ts`), and reads the others at once. A
+  sync tool that is a plugin starts at the same time. Self-hosted LiveSync appears to check the files and only then
+  watch them, and a record written in between wasn't sent until the next start, seen on a Mac after a test build. The
+  30 seconds is an estimate, since nothing says when a sync tool is ready.
 - **Said once for each difference** (`orbis-version-notices`, on the device), and never of a device not used for 14 days.
 - **It needs configuration sharing**, which is how the records travel. The reminder in the update notice needs only the
   multi-device switch.

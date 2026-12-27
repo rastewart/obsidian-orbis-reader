@@ -18,6 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Fixed
 
+- **Your other devices find out about an update sooner.** With some sync tools, they could still see the old version until you restarted Obsidian a second time.
 - **Drop caps line up with the text.** In some books, the large first letter of a chapter sat too low and indented a line too many, more so with wide line spacing.
 - **Captions stay on the page.** On a narrow screen, the caption of a wide picture could be cut off and run over the next page. On a wide screen, a picture or caption that the book centers could sit at the left.
 
