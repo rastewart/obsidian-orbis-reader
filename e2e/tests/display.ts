@@ -26,6 +26,7 @@ import {
   noticesSince,
   openBook,
   openDisplayTab,
+  pageGapAt,
   paginatorHas,
   pressInBook,
   pressInDrawer,
@@ -295,6 +296,27 @@ export const displayTests: E2eTest[] = [
       expect(rows === paged, `back in Paged mode, the Layout tab shows ${rows}`);
       await page.run(setDisplay, 'orbis-page-turn', 'none');
       expect(!(await page.run(paginatorHas, 'animated')), 'with Page turn back on None, the page still slides');
+    },
+  },
+  {
+    name: 'with no text margins, pages keep apart at any width, and the place stays',
+    async run(context) {
+      const { page } = context;
+      await open(context, 'fixtures/annotation-workhorse.epub');
+      await page.run(setDisplay, 'orbis-columns', '1');
+      await page.run(setDisplay, 'orbis-margins', '0');
+      await page.run(goToSectionWith, 'Nobody in Marrowgate', 40);
+      await page.run(pageGapAt, 900);
+      for (let i = 0; i < 3; i++) await page.run(runCommand, 'orbis-reader:orbis-go-to-next-page');
+      const before = await page.run(settledPlace, 10_000);
+      // Without a gap, the ends of a page's lines show at the edge of the next one.
+      for (const width of [900, 520, 900]) {
+        const { gap, page: at, pages } = await page.run(pageGapAt, width);
+        expect(gap >= 6 && gap < 12, `in a ${width}px pane, pages are ${gap}px apart`);
+        expect(at > 1 && at < pages - 1, `in a ${width}px pane, the book went to page ${at} of ${pages}`);
+      }
+      const after = await page.run(settledPlace, 10_000);
+      expect(after.cfi === before.cfi && after.onPage, `the place went from ${before.cfi} to ${JSON.stringify(after)}`);
     },
   },
   {

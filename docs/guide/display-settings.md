@@ -185,7 +185,7 @@ When **Two-column layout** is enabled, the page has a gap between the two column
 Orbis Reader keeps this gap at a readable width at every **Text margins** value, including 0. For this reason:
 
 - With two columns and **Text margins** at 0, the page still has a small margin at each side. The margin at each side is half the gap between the columns.
-- With one column, **Text margins** at 0 gives no margin.
+- With one column, **Text margins** at 0 leaves only a few pixels at each side. They keep the ends of the lines on one page from showing at the edge of the next page.
 
 When you increase **Text margins** above this minimum, the gap between the columns increases with the margins.
 

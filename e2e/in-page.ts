@@ -1915,6 +1915,25 @@ export function paginatorHas(name: string): boolean {
   return renderer.hasAttribute(name);
 }
 
+/**
+ * The open book in a pane this wide: the space between one page and the next, in pixels, and which of the
+ * chapter's pages shows.
+ */
+export async function pageGapAt(width: number): Promise<{ gap: number; page: number; pages: number }> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    contentEl: HTMLElement;
+    foliateView: { renderer: { page: number; pages: number; getContents(): { doc: Document }[] } };
+  };
+  view.contentEl.style.flex = 'none';
+  view.contentEl.style.width = `${width}px`;
+  await new Promise((r) => setTimeout(r, 700));
+  const { renderer } = view.foliateView;
+  const { doc } = renderer.getContents()[0];
+  const gap = Number.parseFloat(doc.defaultView?.getComputedStyle(doc.documentElement).columnGap ?? '');
+  return { gap, page: renderer.page, pages: renderer.pages };
+}
+
 /** Whether the open book is in Focus mode, its toolbar shows, and Focus mode's own × is there. */
 export function focusState(): { focus: boolean; toolbar: boolean; exit: boolean } {
   const app = (window as unknown as { app: PageApp }).app;

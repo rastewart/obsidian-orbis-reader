@@ -169,7 +169,7 @@ The display style bar and **Settings → Appearance** change the same values. Fo
 ---
 ## Two columns and the gap between them
 
-- [ ] `desktop` In `annotation-workhorse.epub`, on a pane wide enough for two columns, set **Text margins** to 0%. A gap stays between the two columns, and a small margin stays at each side of the page. Set **Two-column layout** off: with one column, 0% leaves no margin at the sides. Set both back.
+- [ ] `desktop` In `annotation-workhorse.epub`, on a pane wide enough for two columns, set **Text margins** to 0%. A gap stays between the two columns, and a small margin stays at each side of the page. Set **Two-column layout** off: with one column, 0% leaves only a few pixels at the sides. Turn on **Bold text** and go to a page with empty space below its text: no specks show at the page's left or right edge. Set all three back.
 
 - [ ] `phone` Turn the phone to landscape so two columns show, and set **Text margins** to 0%: the same gap between the columns. Set it back and turn the phone upright.
 

@@ -62,6 +62,7 @@ import { offerFinished } from './mark-finished';
 import type { MarksPdfScope } from './marks-pdf';
 import { MarksPdfSource } from './marks-pdf-source';
 import { dialogIsOpen } from './OrbisModal';
+import { setPageGap } from './page-gap';
 import { applyPageTurn, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
 import { openNoteBeside } from './panes';
 import {
@@ -1289,7 +1290,7 @@ export class OrbisReaderView
     // Horizontal only, deliberately: the vertical equivalent — foliate's `margin` — is not a setting and is not
     // set here. Normal mode keeps foliate's own 48px, which is what holds an open search bar off the first line;
     // focus mode narrows it on the way in and clears it on the way out. See `FOCUS_PAGE_MARGIN`.
-    r.setAttribute('gap', `${this.settings.margins}%`);
+    setPageGap(r, this.settings.margins, this.settings.flow);
     applyPageTurn(r, this.settings.pageTurn, this.settings.flow);
   }
 
@@ -4335,6 +4336,7 @@ export class OrbisReaderView
        */
       sampleSystemBar(activeWindow);
       setReaderBottomSpace(this.foliateView?.renderer, this.hostEl, this.flow, this.focusMode);
+      setPageGap(this.foliateView?.renderer, this.settings.margins, this.settings.flow);
       const cfi: string = detail.cfi ?? '';
       if (detail.range) this.lastPageRange = detail.range;
       const fraction = detail.startFraction ?? detail.fraction; // the top of the page, as every location is read

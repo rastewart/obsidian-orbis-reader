@@ -29,7 +29,7 @@ interface DisplayStyle {
     paragraphSpacing?: number; // % of the font size, 0–200
     boldText?:   'on' | 'off';            // absent in older styles: off — see bold-text.ts
     pageTurn?:   'none' | 'slide';        // absent in older styles: none — see page-turn.ts
-    margins:     number;      // renderer gap %, 0–12
+    margins:     number;      // renderer gap %, 0–12; see `setPageGap` for the least a page gets
     brightness:  number;      // percentage, 20–100
     flow:        'paginated' | 'scrolled';
     columns:     1 | 2;
