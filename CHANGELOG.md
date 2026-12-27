@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Paragraph indent.** Choose no indent or a small, medium or large one for the start of each paragraph, or follow the book. It's in **Appearance** and under **More** on the display style bar's **Spacing** tab, and each display style saves its own. The command *Cycle paragraph indent* also changes it.
+- **Paragraph indent.** Set the indent at the start of each paragraph to none, small, medium or large, or follow the book. The setting is in **Appearance** and under **More** on the display style bar's **Spacing** tab. The command *Cycle paragraph indent* also changes it.
 
 ---
 

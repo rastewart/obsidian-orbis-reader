@@ -2,7 +2,7 @@
 
 ← [Design Docs](README.md)
 
-Nineteen commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
+Twenty commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
 display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions, and
 listening's play, skip and speed. The code is in `src/palette-commands.ts`, and the command reference is in the guide
 ([Command Reference](../guide/command-reference.md)). Its status is in the [Roadmap](roadmap.md).
@@ -80,8 +80,8 @@ command cannot drift from the control it stands in for.
   `refreshViews()`, as the settings page's `setControlValue` does. Never written to `data.json`, so nothing is saved
   or published.
 - **Display style settings** (bold text, paragraph indent, hyphenation, page turn, reader theme, font): the stored value
-  and the `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display commands do.
-  They change the display style in use, as **Increase font size** does.
+  and the `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display
+  commands do. They change the display style in use, as **Increase font size** does.
 - **What's new**: `openWhatsNew`, which the settings button calls.
 - **The selection commands press the marks bar's own button.** The bar holds what is selected in a closure, the
   bar on a computer and on a phone are built separately, and each button already knows its mode (a new selection, a
@@ -94,10 +94,10 @@ command cannot drift from the control it stands in for.
 
 ### Notices
 
-A command says what it did **when the page does not show it**: a value with three settings or more (page
-numbers, paragraph indent, hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks set while
-**Locations** hides them. A change you can see on the page (bold text, page arrows, the progress indicator, a theme, a
-font) has no notice, as **Toggle scrolled mode** has none.
+A command says what it did **when the page does not show it**: a value with three settings or more (page numbers,
+paragraph indent, hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks
+set while **Locations** hides them. A change you can see on the page (bold text, page arrows, the progress indicator, a
+theme, a font) has no notice, as **Toggle scrolled mode** has none.
 
 A selection command with nothing selected says so: *Select a passage first.* One the selection does not offer says
 *Not available for this selection.* A command that quietly does nothing is indistinguishable from one that never ran.

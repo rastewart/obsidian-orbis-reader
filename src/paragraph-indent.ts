@@ -30,7 +30,7 @@ export const PARAGRAPH_INDENT_LABELS: Record<ParagraphIndent, TranslationKey> = 
 /** Each size, in font sizes. Medium is what most books that indent use. */
 const SIZES: Partial<Record<ParagraphIndent, number>> = { none: 0, small: 1, medium: 1.5, large: 2 };
 
-/** A stored value as an answer, anything unrecognized — a style saved before this setting, say — reading as the book's. */
+/** A stored value as an answer. Anything unrecognized, such as in a style saved before this setting, is the book's. */
 export function parseParagraphIndent(v: string | null | undefined): ParagraphIndent {
   return PARAGRAPH_INDENTS.includes(v as ParagraphIndent) ? (v as ParagraphIndent) : 'book';
 }

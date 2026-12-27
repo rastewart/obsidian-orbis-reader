@@ -1,4 +1,5 @@
-// Which text in a chapter is BODY TEXT — the paragraphs the display style's alignment, spacing, indent and font apply to.
+// Which text in a chapter is BODY TEXT — the paragraphs the display style's alignment, spacing, indent and font apply
+// to.
 //
 // **Why the display style needs to know.** A setting written as a rule on `body` loses to any rule the book writes for
 // the paragraph itself, since a declaration on an element beats one it inherits, `!important` or not. Most books

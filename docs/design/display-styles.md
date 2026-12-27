@@ -143,10 +143,11 @@ decisions.
   captions, hanging indents, paragraphs that are all links, and text set in more than 0.75 times the font size
   beyond the chapter's usual margin are the book's layout, and keep it at every value. Vertical text is left alone.
 - **Does it start a run?** (`.orbis-indent-first`) As in print, those have no indent at any size. They are the first
-  after a heading, a centered line, a picture, a rule or a blank line; one with more space above it than usual, by
+  after a heading, a centered line, a picture, a rule, a blank line or a line with no letters or numbers, such as
+  `* * *`; one with more space above it than usual, by
   half the font size; one the book leaves flush when it indents its others; and one with a drop cap. After a
   quotation or verse, and at the start of a file, the book's own indent decides, since books differ there and a file
-  can start in the middle of a chapter.
+  can start in the middle of a chapter. What the book hides, and markup that takes no room, is passed over.
 
 A chapter of 4,600 paragraphs takes about 40 ms to tag (2026-12-27). A book whose chapter titles are ordinary
 paragraphs has them indented like the rest.

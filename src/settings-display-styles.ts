@@ -362,8 +362,8 @@ export class DisplayStylesPage {
           });
         },
       },
-      // Character, word and paragraph spacing, paragraph indent, then hyphenation: the display toolbar's More page on its Spacing tab, in
-      // its order, after the first page's margins, line spacing and alignment. Each from 0, the book's own.
+      // The More page of the display toolbar's Spacing tab, in its order, after the first page's margins, line spacing
+      // and alignment. Each spacing is from 0, the book's own.
       ...(Object.keys(TEXT_SPACING) as (keyof TextSpacing)[]).map((name) => ({
         name: t(SPACING_LABELS[name]),
         desc: t(SPACING_DESCRIPTIONS[name]),

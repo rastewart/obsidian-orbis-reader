@@ -99,6 +99,37 @@ describe('which paragraphs start a run', () => {
   });
 });
 
+describe('what is between two paragraphs', () => {
+  const between = (html: string) =>
+    chapter(`<h2>One</h2><p class="in">a</p><p class="in">b</p>${html}<p class="in">c</p>`).at(-1);
+
+  it('is passed over when it takes no room or the book hides it', () => {
+    for (const html of [
+      '<div id="p12">\n</div>',
+      '<p> </p>',
+      '<p><a id="x"></a>\n</p>',
+      '<h3 style="display: none">x</h3>',
+      '<div style="display: none"><p class="in">x</p><hr></div>',
+    ])
+      expect(between(html), html).toBe('=c');
+  });
+
+  it('is a scene break when it has no letters or numbers, and has no indent of its own', () => {
+    for (const html of ['<p class="in">* * *</p>', '<p>⁂</p>', '<div class="text">—</div>', '<p>&nbsp;</p>'])
+      expect(between(html), html).toBe('-c');
+    expect(chapter('<p class="in">a</p><p class="in">* * *</p><p class="in">b</p>')).toEqual(['=a', '-b']);
+  });
+
+  it('is a paragraph like the others when it is speech or a number', () => {
+    for (const html of ['<p class="in">“…”</p>', '<p class="in">"?"</p>', '<p class="in">1984</p>'])
+      expect(between(html), html).toBe('=c');
+  });
+
+  it('is part of a quotation when the break is inside one', () => {
+    expect(between('<blockquote><p>q</p><p>* * *</p><p>r</p></blockquote>')).toBe('=c');
+  });
+});
+
 describe('what keeps the book’s own indent', () => {
   it('is a quotation, a list, a table, a caption and a hanging line', () => {
     expect(

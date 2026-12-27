@@ -46,6 +46,10 @@ function isAllLinks(el: Element, length: number): boolean {
   return links.length > 0 && links.reduce((n, a) => n + (a.textContent?.trim().length ?? 0), 0) >= length;
 }
 
+/** Whether a paragraph is a scene break drawn in characters, such as `* * *`. One in quotation marks is speech: “…” */
+const isOrnament = (el: Element): boolean =>
+  !/[\p{L}\p{N}\p{Pi}\p{Pf}"'„「『]/u.test(el.textContent ?? '') && !el.closest(SET_APART);
+
 interface Paragraph {
   el: Element;
   /** Characters of text, which weighs it when the chapter's usual indent and margins are worked out. */
@@ -57,7 +61,7 @@ interface Paragraph {
   inset: number;
 }
 
-/** What comes before a paragraph that doesn't follow another: a break, text set apart, or nothing, as it opens the file. */
+/** What a paragraph comes after when not another: a break, text set apart, or nothing, as it opens the file. */
 type Before = 'break' | 'apart' | 'opening';
 
 /** The body text `blocks` that are running text, in order, with what the book gives each. */
@@ -76,7 +80,7 @@ function runningText(win: Window, body: Element, blocks: readonly Element[]): Ma
 
   const read: Paragraph[] = [];
   for (const el of blocks) {
-    if (!el.matches('p, div') || el.closest(SET_APART)) continue;
+    if (!el.matches('p, div') || el.closest(SET_APART) || isOrnament(el)) continue;
     const s = win.getComputedStyle(el);
     const length = el.textContent?.trim().length ?? 0;
     // A negative indent hangs the first line out: a list, an index or verse.
@@ -107,9 +111,23 @@ function spaceBetween(win: Window, body: Element, upper: Element, lower: Element
 function shows(win: Window, el: Element): boolean {
   if (el.matches(MEDIA)) return true;
   if (el.querySelector(TEXT_BLOCKS)) return false;
-  if (el.textContent || el.querySelector(MEDIA)) return true;
+  // A line break or a space alone takes no room. A no-break space does, and makes a blank line.
+  if (/[^ \t\r\n\f]/.test(el.textContent ?? '') || el.querySelector(MEDIA)) return true;
   const s = win.getComputedStyle(el);
   return px(s.marginTop) + px(s.marginBottom) + px(s.height) > SCENE_GAP * (px(s.fontSize) || 16);
+}
+
+/** The elements among `all`, in document order, that the book doesn't hide, by themselves or with a box around them. */
+function notHidden(win: Window, body: Element, all: readonly Element[]): Element[] {
+  const hidden = new Map<Element, boolean>([[body, false]]);
+  const isHidden = (el: Element): boolean => {
+    const known = hidden.get(el);
+    if (known !== undefined) return known;
+    const is = win.getComputedStyle(el).display === 'none' || (!!el.parentElement && isHidden(el.parentElement));
+    hidden.set(el, is);
+    return is;
+  };
+  return all.filter((el) => !isHidden(el));
 }
 
 /** Each paragraph of `running` with the space between it and the paragraph before, or what it follows instead. */
@@ -125,11 +143,11 @@ function whatPrecedes(
   let previous: Element | null = null;
   /** The last text of any kind: a picture or a line break inside it is part of it. */
   let text: Element | null = null;
-  const candidates = Array.from(body.querySelectorAll(`${TEXT_BLOCKS}, ${MEDIA}`));
+  const candidates = notHidden(win, body, Array.from(body.querySelectorAll(`${TEXT_BLOCKS}, ${MEDIA}`)));
   for (const el of candidates.filter((at) => running.has(at) || shows(win, at))) {
     if (text?.contains(el)) continue;
     const p = running.get(el);
-    const kind = bodyText.has(el) ? 'apart' : 'break';
+    const kind = bodyText.has(el) && !isOrnament(el) ? 'apart' : 'break';
     if (p) {
       found.set(p, previous ? spaceBetween(win, body, previous, el) : before);
       before = 'opening';
