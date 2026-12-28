@@ -86,6 +86,10 @@ export class ReaderPanels {
     return this.tabPanes['stats'] ?? null;
   }
 
+  get contentsPaneEl(): HTMLElement | null {
+    return this.tabPanes['contents'] ?? null;
+  }
+
   isStatsOpen(): boolean {
     return !!(this.tocPanel?.classList.contains('is-open') && this.activeTab === 'stats');
   }
@@ -206,7 +210,9 @@ export class ReaderPanels {
     // Every shape of row the panel draws: a contents entry, a saved item, a collapsible header, a search hit. A list
     // this misses is a list the arrows walk past, reachable by Tab and by nothing else.
     return Array.from(
-      pane.querySelectorAll<HTMLElement>('.orbis-toc-item, .orbis-saved-item, .orbis-saved-hdr, .orbis-search-result')
+      pane.querySelectorAll<HTMLElement>(
+        '.orbis-toc-item, .orbis-toc-offer button, .orbis-saved-item, .orbis-saved-hdr, .orbis-search-result'
+      )
     ).filter((el) => el.offsetParent !== null);
   }
 

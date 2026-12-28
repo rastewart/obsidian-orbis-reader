@@ -43,6 +43,7 @@ import { asDeckTag } from '../../recall/sr-export';
 import type { OrbisPluginSettings } from '../../settings';
 import type { RecallState } from '../../sync/recall';
 import type { TocItemLike } from '../../toc-utils';
+import { type ChaptersAt, inChapter } from '../chapters-at';
 import { LANDING_FLASH_COLOR } from '../flash-target';
 import type { RawSection } from '../foliate-view';
 import type { Dictionaries, DictionaryResult } from '../lookup/DictionaryService';
@@ -244,6 +245,21 @@ export class RecallController implements RecallAccess {
     if (book && this.loadedFor === normalizePath(book.path)) this.index.update(book, state.entries);
     this.paintPane();
     this.marks.refresh();
+  }
+
+  /** Where each entry was saved from. None while the recall list is off. */
+  async sources(): Promise<RecallEntry['source'][]> {
+    return (await this.current())?.state.entries.map((e) => e.source) ?? [];
+  }
+
+  /** Put each entry in the chapter looked up for it, after the table of contents changed (`BookToc`). */
+  async refile(chapters: ChaptersAt): Promise<void> {
+    const open = await this.current();
+    const moved = (open?.state.entries ?? []).flatMap((e) => {
+      const source = inChapter(e.source, e.source.cfiRange, chapters);
+      return source === e.source ? [] : [{ ...e, source }];
+    });
+    if (open && moved.length) this.setState(await saveRecallEntries(this.ctx.app, open.book, moved));
   }
 
   /** A section's overlay was made again: draw the entries on it. */

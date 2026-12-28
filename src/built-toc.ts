@@ -14,6 +14,7 @@ import { type BookTocItem, tocEntriesOf } from './toc-entries';
 export interface BuiltToc {
   /** How many parts the book has. With another number, the file has been replaced and the links mean nothing. */
   sections: number;
+  /** None for a book that was searched and has no chapters to find, so it isn't offered again. */
   entries: TocEntry[];
 }
 
@@ -61,17 +62,17 @@ const isEntry = (value: unknown): value is TocEntry => {
   return e.subitems === undefined || (Array.isArray(e.subitems) && e.subitems.every(isEntry));
 };
 
-/** A `builtToc` value as `.orbis` holds it, or null for anything a book couldn't use. */
+/** A `builtToc` value as `.orbis` holds it, or null for anything else. */
 export function parseBuiltToc(value: unknown): BuiltToc | null {
   const built = value as Partial<BuiltToc> | null | undefined;
   if (typeof built?.sections !== 'number' || !Array.isArray(built.entries)) return null;
-  return built.entries.length && built.entries.every(isEntry) ? (built as BuiltToc) : null;
+  return built.entries.every(isEntry) ? (built as BuiltToc) : null;
 }
 
 /** The table of contents to show for a book from its `.orbis`: the built one, else the book's own. */
 export function keptToc(orbis: { toc?: unknown; builtToc?: unknown }): TocEntry[] {
   const built = parseBuiltToc(orbis.builtToc);
-  if (built) return built.entries;
+  if (built?.entries.length) return built.entries;
   return Array.isArray(orbis.toc) ? (orbis.toc as TocEntry[]) : [];
 }
 
@@ -80,16 +81,19 @@ const splitHref = (href: string): [string, string] => {
   return hash < 0 ? [href, ''] : [href.slice(0, hash), href.slice(hash + 1)];
 };
 
+/** Whether `href` is a link that only a built table of contents has. */
+export const isPlaceHref = (href: string): boolean => isPlaceFragment(splitHref(href)[1]);
+
 /**
  * Give `book` the table of contents in `built`, and the means to follow its links. Before the book is opened: foliate
- * takes its own copy of both then. False, and nothing changed, for one made from another file.
+ * takes its own copy of both then. False, and nothing changed, for one with no entries or made from another file.
  */
 export function giveBuiltToc(book: TocBook, built: BuiltToc): boolean {
   const sections = book.sections ?? [];
   const indexOf = new Map(sections.map((s, i) => [String(s.id ?? ''), i]));
   const fits = (entries: readonly TocEntry[]): boolean =>
     entries.every((e) => indexOf.has(splitHref(e.href ?? '')[0]) && fits(e.subitems ?? []));
-  if (built.sections !== sections.length || !fits(built.entries)) return false;
+  if (!built.entries.length || built.sections !== sections.length || !fits(built.entries)) return false;
 
   const itemOf = ({ label, href, subitems }: TocEntry): BookTocItem =>
     subitems?.length ? { label, href, subitems: subitems.map(itemOf) } : { label, href };
@@ -98,10 +102,9 @@ export function giveBuiltToc(book: TocBook, built: BuiltToc): boolean {
   const resolveHref = book.resolveHref?.bind(book);
   book.resolveHref = (href) => {
     const [file, fragment] = splitHref(href);
-    const index = isPlaceFragment(fragment) ? indexOf.get(file) : undefined;
-    return index === undefined
-      ? resolveHref?.(href)
-      : { index, anchor: (doc: Document) => anchorElement(doc, fragment) };
+    const index = !fragment || isPlaceFragment(fragment) ? indexOf.get(file) : undefined;
+    if (index === undefined) return resolveHref?.(href);
+    return { index, anchor: (doc: Document) => (fragment ? anchorElement(doc, fragment) : 0) };
   };
   const getTOCFragment = book.getTOCFragment?.bind(book);
   book.getTOCFragment = (doc, id) => (isPlaceFragment(id ?? '') ? anchorElement(doc, id) : getTOCFragment?.(doc, id));

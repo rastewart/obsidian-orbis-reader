@@ -59,6 +59,7 @@ import { watchAnnotationTouches } from './annotation-touch';
 import { isDeleteKey } from './bar-keys';
 import { cfiRangesOverlap, cfiRangesOverlapStrict } from './bookmark-utils';
 import { cfiSortKey } from './cfi-sort';
+import { type ChaptersAt, inChapter } from './chapters-at';
 import type { FoliateViewEl } from './foliate-view';
 import { drawForAppearance } from './mark-draw';
 import { NoteIcons } from './NoteIcons';
@@ -2976,15 +2977,25 @@ export class AnnotationController {
   /** Give each passage and note `getLoc` and `getPage` of where it begins; write and count only those whose location
    *  or page changed (`restampLocs`). */
   remapLocs(getLoc: (cfi: string) => number | undefined, getPage: (cfi: string) => string | undefined): number {
+    return this.changeEach((mark) => restamped(mark, getLoc(mark.cfiRange), getPage(mark.cfiRange)));
+  }
+
+  /** Put each passage and note in the chapter looked up for it, after the table of contents changed (`BookToc`). */
+  refile(chapters: ChaptersAt): void {
+    this.changeEach((mark) => inChapter(mark, mark.cfiRange, chapters));
+  }
+
+  /** `change` each passage and note, which gives the same object for one that stays as it is. Write and count the rest. */
+  private changeEach(change: <T extends Highlight | Note>(mark: T) => T): number {
     let highlights = 0;
     let notes = 0;
     this.highlights = this.highlights.map((h) => {
-      const at = restamped(h, getLoc(h.cfiRange), getPage(h.cfiRange));
+      const at = change(h);
       if (at !== h) highlights++;
       return at;
     });
     this.notes = this.notes.map((n) => {
-      const at = restamped(n, getLoc(n.cfiRange), getPage(n.cfiRange));
+      const at = change(n);
       if (at !== n) notes++;
       return at;
     });

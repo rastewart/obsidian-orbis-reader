@@ -4043,6 +4043,79 @@
     ],
     "toc": []
   },
+  "hidden-chapters.epub": {
+    "spine": [
+      {
+        "id": "OEBPS/one.xhtml",
+        "linear": true
+      },
+      {
+        "id": "OEBPS/two.xhtml",
+        "linear": true
+      }
+    ],
+    "toc": [
+      {
+        "depth": 1,
+        "label": "Start",
+        "href": "OEBPS/one.xhtml#start"
+      }
+    ]
+  },
+  "broken-contents.epub": {
+    "spine": [
+      {
+        "id": "OEBPS/title.xhtml",
+        "linear": true
+      },
+      {
+        "id": "OEBPS/text.xhtml",
+        "linear": true
+      }
+    ],
+    "toc": [
+      {
+        "depth": 1,
+        "label": "The Empty House",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "A Light on the Stairs",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "The Clockmaker",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "Two Strangers",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "The Locked Garden",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "An Old Photograph",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "The Last Train",
+        "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "Morning",
+        "href": "OEBPS/title.xhtml"
+      }
+    ]
+  },
   "speech-sampler.epub": {
     "spine": [
       {

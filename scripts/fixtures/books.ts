@@ -929,6 +929,87 @@ export function noContents(): Built {
 }
 
 /**
+ * Build table of contents, by number: ten chapters headed by plain paragraphs, "Chapter 3" and then its name, in two
+ * files, with one contents entry. The second file starts partway through a chapter, and a printed contents page comes
+ * before the first. Over 8,000 words, which is what a book needs to be offered it.
+ */
+function hiddenChapters(): Built {
+  const p = proseFrom(1402);
+  const TITLE = titleFromFile('hidden-chapters.epub');
+  const names = [
+    'The Ferry',
+    'Low Water',
+    'A Borrowed Coat',
+    'The Signal Box',
+    'Three Letters',
+    'The Orchard Wall',
+    'Rain at Night',
+    'The Second Key',
+    'What the Miller Saw',
+    'The Far Bank',
+  ];
+  const chapter = (n: number): string =>
+    `<p>Chapter ${n + 1}</p>\n<p>${esc(names[n])}</p>\n${ps(p.paragraphsOf(7000))}`;
+  const files: EpubFile[] = [
+    css(),
+    page(
+      'one.xhtml',
+      TITLE,
+      [
+        `<p id="start">${esc(TITLE)}</p>`,
+        ...names.map((name, n) => `<p>Chapter ${n + 1} ${esc(name)}</p>`),
+        ...[0, 1, 2, 3].map(chapter),
+      ].join('\n')
+    ),
+    page('two.xhtml', TITLE, [ps(p.paragraphsOf(3000)), ...[4, 5, 6, 7, 8, 9].map(chapter)].join('\n')),
+  ];
+  return epub('hidden-chapters.epub', {
+    version: 3,
+    opfDir: 'OEBPS',
+    title: TITLE,
+    creators: [AUTHOR],
+    identifier: 'urn:orbis-fixture:hidden-chapters',
+    files,
+    spine: [{ path: 'one.xhtml' }, { path: 'two.xhtml' }],
+    nav: [{ label: 'Start', href: 'one.xhtml#start' }],
+  });
+}
+
+/**
+ * Build table of contents, by name: a contents that names eight chapters and links them all to the first page. Seven
+ * of the names are in the text, each a plain paragraph, and one isn't.
+ */
+function brokenContents(): Built {
+  const p = proseFrom(1403);
+  const TITLE = titleFromFile('broken-contents.epub');
+  const names = [
+    'The Empty House',
+    'A Light on the Stairs',
+    'The Clockmaker',
+    'Two Strangers',
+    'The Locked Garden',
+    'An Old Photograph',
+    'The Last Train',
+    'Morning',
+  ];
+  const missing = 'An Old Photograph';
+  const text = names
+    .filter((name) => name !== missing)
+    .map((name) => `<p>${esc(name)}</p>\n${ps(p.paragraphsOf(9000))}`)
+    .join('\n');
+  return epub('broken-contents.epub', {
+    version: 3,
+    opfDir: 'OEBPS',
+    title: TITLE,
+    creators: [AUTHOR],
+    identifier: 'urn:orbis-fixture:broken-contents',
+    files: [css(), page('title.xhtml', TITLE, `<h1>${esc(TITLE)}</h1>`), page('text.xhtml', TITLE, text)],
+    spine: [{ path: 'title.xhtml' }, { path: 'text.xhtml' }],
+    nav: names.map((label) => ({ label, href: 'title.xhtml' })),
+  });
+}
+
+/**
  * Listening: what the text rewrites before a voice reads it (`normalizeForSpeech`), for hearing rather than reading.
  *
  * One chapter per rewrite, so each is a track to step to: capitals of two letters, which the caps rule never touches;
@@ -1453,6 +1534,8 @@ export const ALL = [
   sampleComic,
   longChapter,
   noContents,
+  hiddenChapters,
+  brokenContents,
   speechSampler,
   cafeAndCo,
   pageNumbers,

@@ -2,7 +2,8 @@ import { t } from '../i18n';
 import { type Bookmark, readBookmarks, saveBookmarks } from '../progress';
 import { setSvgIcon } from '../ui-utils';
 import type { AnnotationHost } from './AnnotationHost';
-import { bookmarkLabel, findCurrentBookmark } from './bookmark-utils';
+import { bookmarkLabel, bookmarkLocCfi, findCurrentBookmark } from './bookmark-utils';
+import { type ChaptersAt, inChapter } from './chapters-at';
 import type { ReaderContext } from './ReaderContext';
 import { BOOKMARK_FILLED_GLYPH, BOOKMARK_GLYPH } from './toolbar-icons';
 
@@ -231,6 +232,15 @@ export class BookmarkController {
     this.bookmarks = bookmarks;
     const f = this.ctx.currentFile;
     if (f) void saveBookmarks(this.ctx.app, f, this.bookmarks);
+  }
+
+  /** Put each bookmark in the chapter looked up for it, after the table of contents changed (`BookToc`). */
+  refile(chapters: ChaptersAt): void {
+    const updated = this.bookmarks.map((b) => {
+      const at = inChapter(b, bookmarkLocCfi(b), chapters);
+      return at === b ? b : { ...at, label: bookmarkLabel(at.chapter, at.loc) };
+    });
+    if (updated.some((b, i) => b !== this.bookmarks[i])) this.replaceAll(updated);
   }
 
   dispose(): void {

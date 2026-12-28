@@ -63,6 +63,7 @@ import { ORBIS_ICON_ID } from './system-glyphs';
 import { openRatingDialog, openStatusDialog } from './TitleFieldModal';
 import { addTestFixturesCommand } from './test-fixtures';
 import { nextTextAlign, TEXT_ALIGN_LABELS } from './text-align';
+import { addTocCommands } from './toc-commands';
 import { type OrbisPopupHost } from './ui-utils';
 import { showUpdateNotice } from './WhatsNewModal';
 
@@ -1426,6 +1427,7 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
+  addTocCommands(plugin);
   addTestFixturesCommand(plugin);
   plugin.addCommand({
     id: 'orbis-toggle-debug-button',

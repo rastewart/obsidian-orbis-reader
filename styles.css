@@ -905,6 +905,31 @@ body {
   background: var(--background-modifier-hover);
 }
 
+/* Building a table of contents, above the entries, or going back to the book's own, below them (`BookToc.ts`). */
+.orbis-toc-offer {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-size: var(--orbis-font-13);
+}
+
+.orbis-toc-offer p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.orbis-toc-item + .orbis-toc-offer {
+  border-bottom: none;
+}
+
+/* The chapters found: as tall as the dialog allows, since checking them is what it's for. */
+.orbis-build-toc .orbis-checklist {
+  max-height: min(50vh, 420px);
+}
+
+.orbis-build-toc .orbis-checklist-hit {
+  padding-left: var(--orbis-build-toc-indent, 0);
+}
+
 /* Floating back/forward buttons — appear after following an internal link.
    Grouped in .orbis-history-nav so they reposition and hide as a pair. */
 .orbis-history-nav {

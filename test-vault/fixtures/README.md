@@ -44,6 +44,8 @@ The technical book and *Café & Co.* have no publication date, and `--pubdate` k
 | `cafe-and-co.epub`, `.mobi` | *Café & Co.*: an `&` and accented letters in the title, author and contents, so the MOBI's metadata and contents go through foliate's character-reference decoding |
 | `long-chapter.epub` | Listening: a 79-minute chapter divided into three tracks, between two chapters of three minutes to record |
 | `no-contents.epub` | Listening: four files of text, no headings and an empty contents, so each file is a track of the book |
+| `hidden-chapters.epub` | Build table of contents: ten chapters headed by plain paragraphs, and one contents entry |
+| `broken-contents.epub` | Build table of contents: eight names that all link to the first page, one of them not in the text |
 | `speech-sampler.epub` | Listening: one chapter for each way the text is rewritten before a voice reads it — capitals, initialisms, headings in capitals, dotted forms, Roman numerals, web and email addresses — for hearing how each is read |
 | `page-numbers.epub` | Page numbers from an EPUB 3 page list: roman front matter, a gap at page 17, breaks partway through a paragraph and a sentence, a chapter starting partway down page 24, a chapter wholly on page 31, an index on pages 40–41 citing real pages, and an unnumbered `[42]` |
 | `page-numbers-ncx.epub` | Page numbers from an EPUB 2 NCX `<pageList>`, with no nav document |

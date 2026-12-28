@@ -27,6 +27,8 @@ import { type ChapterAt, placesInDocument, wantedFor } from './find-places';
 export interface RecallIndexHost {
   /** The open book's file as the reader read it, so hashing it needs no second read. Null before a book is open. */
   readonly bookBlob: Blob | null;
+  /** Which built table of contents the book uses (`tocKeyOf`), or undefined for its own. */
+  readonly tocKey: string | undefined;
 }
 
 type RawSection = { cfi?: string; createDocument?(): Promise<Document> };
@@ -184,7 +186,7 @@ export class RecallIndex {
   }
 
   /**
-   * The SHA-256 hash of the book file, made once per book from the bytes the reader already read. Null if the book
+   * The SHA-256 hash of the book file, and which table of contents it uses when that isn't its own, made once per book from the bytes the reader already read. Null if the book
    * cannot be read, in which case nothing is searched for.
    */
   private hashOf(book: TFile): Promise<string | null> {
@@ -192,7 +194,9 @@ export class RecallIndex {
       try {
         const blob = this.ctx.currentFile === book ? this.host.bookBlob : null;
         const bytes = blob ? await blob.arrayBuffer() : await this.ctx.app.vault.adapter.readBinary(book.path);
-        return await sha256Hex(bytes);
+        const hash = await sha256Hex(bytes);
+        // The places found name their chapters, so another table of contents needs them found again.
+        return this.host.tocKey ? `${hash}-${this.host.tocKey}` : hash;
       } catch (err) {
         this.ctx.debug(`recall index: could not hash the book — ${String(err)}`, 'annot');
         return null;

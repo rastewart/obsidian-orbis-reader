@@ -198,6 +198,21 @@ const en = {
   'tab_tooltips.reading_stats': 'Reading stats',
   'tab_tooltips.recall_list': 'Recall list',
   'contents_tab.no_table_of_contents': 'No table of contents',
+  // Above the entries, in a book whose own table of contents is no use for getting around, over a button named by
+  // `build_toc.title`. Then the button after the last entry of one Orbis built, which is also a command.
+  'contents_tab.misses_chapters': "This table of contents doesn't lead to the chapters.",
+  'contents_tab.restore': 'Restore original table of contents',
+  'build_toc.title': 'Build table of contents',
+  'build_toc.searching': 'Looking for chapters…',
+  'build_toc.none': 'No chapters found.',
+  'build_toc.found': "{{n}} chapters found. Clear any that aren't chapters.",
+  // Names in the book's own table of contents.
+  'build_toc.unplaced': "{{n}} names in the original table of contents weren't found.",
+  'build_toc.unplaced_one': "1 name in the original table of contents wasn't found.",
+  'build_toc.chapters': 'Chapters',
+  // How far into the book a chapter is.
+  'build_toc.place': '{{pct}}%',
+  'build_toc.build': 'Build',
   // A contents entry with the page number it begins on, for a screen reader.
   'contents_tab.entry_on_page': '{{label}}, page {{page}}',
   'search_tab.searching': 'Searching…',
@@ -3625,6 +3640,7 @@ const en = {
   'notices.dev_options_off': 'Orbis Reader developer options are off.',
   'command_palette.toggle_bookmark_on_current_location': 'Toggle bookmark on current location',
   'command_palette.open_contents_tab': 'Open Contents tab',
+  'command_palette.build_table_of_contents': 'Build table of contents…',
   'command_palette.open_search': 'Open search',
   'command_palette.open_annotations_tab': 'Open Annotations tab',
   'command_palette.open_linked_vault_notes_tab': 'Open Linked vault notes tab',

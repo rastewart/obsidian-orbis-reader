@@ -87,6 +87,17 @@ author: Orbis Tester
   Boxes with a width
   Indented by the book
   A blank line between paragraphs
+=== fixtures/broken-contents.epub
+title: Broken Contents
+author: Orbis Tester
+  The Empty House
+  A Light on the Stairs
+  The Clockmaker
+  Two Strangers
+  The Locked Garden
+  An Old Photograph
+  The Last Train
+  Morning
 === fixtures/broken-page-list.epub
 title: Broken Page List
 author: Orbis Tester
@@ -659,6 +670,10 @@ author: Orbis Tester
     [p23] Third Day. Contents
   GUTENBERG STYLE.
   THE FULL PLACEHOLDER PRESS LICENSE
+=== fixtures/hidden-chapters.epub
+title: Hidden Chapters
+author: Orbis Tester
+  Start
 === fixtures/hostile-scripts.epub
 title: Script execution checks (Orbis security fixture)
 author: Orbis Tester

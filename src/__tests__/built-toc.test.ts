@@ -186,13 +186,22 @@ describe('what .orbis holds', () => {
   const entry = { label: 'One', cfi: '', href: 'a.xhtml' };
   const built = { sections: 1, entries: [entry] };
 
-  it('is read only when a book could use it', () => {
+  it('is read only when it is one', () => {
     expect(parseBuiltToc(built)).toEqual(built);
-    for (const bad of [undefined, null, 'x', [], {}, { sections: 1 }, { sections: 1, entries: [] }]) {
+    for (const bad of [undefined, null, 'x', [], {}, { sections: 1 }]) {
       expect(parseBuiltToc(bad)).toBeNull();
     }
     expect(parseBuiltToc({ sections: 1, entries: [{ label: 'One' }] })).toBeNull();
     expect(parseBuiltToc({ sections: 1, entries: [{ ...entry, subitems: [null] }] })).toBeNull();
+  });
+
+  it('says that a book was searched when it has no entries, and the book keeps its own', async () => {
+    const none = { sections: 2, entries: [] };
+    expect(parseBuiltToc(none)).toEqual(none);
+    const own = [{ label: 'Start', cfi: '', href: 'a.xhtml' }];
+    expect(keptToc({ toc: own, builtToc: none })).toEqual(own);
+    const { book } = await openBook();
+    expect(giveBuiltToc(book, none)).toBe(false);
   });
 
   it("is shown in place of the book's own", () => {

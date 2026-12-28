@@ -28,6 +28,7 @@ Orbis Reader: Apply mark 7
 Orbis Reader: Apply mark 8
 Orbis Reader: Apply mark 9
 Orbis Reader: Apply no mark (note editor)
+Orbis Reader: Build table of contents…
 Orbis Reader: Choose listening voice…
 Orbis Reader: Clear navigation history
 Orbis Reader: Clear selection

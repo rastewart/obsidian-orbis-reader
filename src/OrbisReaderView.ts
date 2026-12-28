@@ -88,7 +88,7 @@ import type { AnnotationHost } from './reader/AnnotationHost';
 import { findRepairs, scanAnnotationData } from './reader/annotation-repair';
 import { BookmarkController } from './reader/BookmarkController';
 import { BookPages } from './reader/BookPages';
-import { BookToc } from './reader/BookToc';
+import { BookToc, type BookTocHost } from './reader/BookToc';
 import { barOwnsKey } from './reader/bar-keys';
 import { tagBodyText } from './reader/body-text';
 import { fitDropCaps } from './reader/book-boxes';
@@ -325,6 +325,7 @@ export class OrbisReaderView
     ReaderContext,
     FocusModeHost,
     AnnotationHost,
+    BookTocHost,
     StatsHost,
     PanelsHost,
     LinkPreviewHost,
@@ -430,7 +431,7 @@ export class OrbisReaderView
   private imageViewer!: ImageViewer;
   readerDom!: ReaderDom;
   private locIndex!: LocationIndex;
-  private bookContents!: BookToc;
+  bookContents!: BookToc;
   /** The book's page numbers, from the location index: what the indicator, Stats, contents and Go to ask. */
   bookPages!: BookPages;
 
@@ -479,7 +480,14 @@ export class OrbisReaderView
     this.stats.updateLocLabel();
     this.history.indexReady();
     this.showTocPageNumbers();
+    this.bookContents.indexReady();
     this.toolbarOverflow?.layout(); // the totals the indicator keeps room for are the index's now
+  }
+
+  /** `BookTocHost`: open the book again where it is. */
+  async reopenBook(file: TFile): Promise<void> {
+    if (this.lastCfi) await saveLocation(this.app, file, this.lastCfi);
+    await this.onLoadFile(file);
   }
 
   /** The contents' page numbers, as the book and the setting allow — see `ReaderPanels.showTocPageNumbers`. */
@@ -631,7 +639,6 @@ export class OrbisReaderView
     this.imageViewer = new ImageViewer(this);
     this.readerDom = new ReaderDom(this);
     this.locIndex = new LocationIndex(this, this);
-    this.bookContents = new BookToc(this);
     this.bookPages = new BookPages(this.locIndex);
     this.panels = new ReaderPanels(this, this, {
       search: this.search,
@@ -639,6 +646,14 @@ export class OrbisReaderView
       bookmarks: this.bookmarkCtl,
       annot: this.annot,
       recall: this.recall,
+    });
+    this.bookContents = new BookToc(this, this, {
+      index: this.locIndex,
+      panels: this.panels,
+      annot: this.annot,
+      bookmarks: this.bookmarkCtl,
+      recall: this.recall,
+      hub: this.plugin.history,
     });
     this.notesExporter = new NotesExporter(this);
     this.recordsCtl = new RecordsController(this, this);
@@ -2519,7 +2534,11 @@ export class OrbisReaderView
 
   recordedAudioDir(): string | null {
     const file = this.currentFile;
-    return file ? bookAudioFolderPath(file) : null;
+    if (!file) return null;
+    const folder = bookAudioFolderPath(file);
+    // A track is known by its chapter's number, so each table of contents has a folder of its own. In one folder, a
+    // chapter would play what was recorded for the chapter with its number in the other.
+    return this.tocKey ? `${folder}/toc-${this.tocKey}` : folder;
   }
   ttsRate(): number {
     return deviceSetting('ttsRate');
@@ -4927,6 +4946,7 @@ export class OrbisReaderView
       markTocSections(this.tocItems, (href) => this.hrefToSectionIndex(href));
       this.panels.build(this.hostEl!, toc, this.tocItemHref);
       this.showTocPageNumbers(); // a book whose index was up before the contents were built
+      this.bookContents.drawOffer(); // the same
       this.tocBtn?.addEventListener('click', () => (this.panels.isOpen ? this.closePanel() : this.openPanel()));
 
       // Pre-scan backlinks in background so they're ready when the tab is opened

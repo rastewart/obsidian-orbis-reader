@@ -7,6 +7,7 @@
 // path from one led to the wrong place in the other. Whitespace isn't counted, since a parser can drop some.
 
 import type { BookLine } from '../build-toc';
+import type { RawSection } from './foliate-view';
 
 /** The elements that start a new line. */
 const BLOCK =
@@ -79,6 +80,21 @@ export function linesOf(doc: Document, section: number, words: number): PlacedLi
   };
   readChildren(body);
   endLine();
+  return lines;
+}
+
+/** The lines of a whole book. A part that can't be read has none. */
+export async function bookLinesOf(sections: readonly RawSection[]): Promise<PlacedLine[]> {
+  const lines: PlacedLine[] = [];
+  let words = 0;
+  for (const [i, section] of sections.entries()) {
+    const doc = await section.createDocument?.().catch(() => null);
+    if (!doc) continue;
+    const found = linesOf(doc, i, words);
+    const last = found[found.length - 1];
+    if (last) words = last.words + wordsIn(last.text);
+    lines.push(...found);
+  }
   return lines;
 }
 
