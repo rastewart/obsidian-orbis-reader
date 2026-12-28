@@ -146,7 +146,9 @@ Use `annotation-workhorse.epub` from here on.
 
 - [ ] `each` Turn a few pages and mark a passage. Select **Fix table of contents**. The dialog says *12 entries found. Clear any you don't want.* and lists **Part One**, **Part Two** and the ten chapters in them, from **Chapter 1. The Ferry** to **Chapter 10. The Far Bank**. All are selected, each with how far into the book it is.
 
-- [ ] `each` Clear **Chapter 10. The Far Bank** and select **Fix**. The book opens again at the same page. The **Contents** tab lists the two parts and nine chapters, with the current one highlighted, and **Restore original table of contents** after them. On a phone, the whole dialog and its buttons fit on the screen.
+- [ ] `each` Clear **Chapter 10. The Far Bank** and select **Fix**. The button changes to **Fixing…**, and the dialog closes when the new table of contents is ready. The book is at the same page. The **Contents** tab lists the two parts and nine chapters, with the current one highlighted, and **Restore original** after them, in small gray text.
+
+- [ ] `phone` In the **Fix table of contents** dialog, the list fills the space between the title and the buttons. Scroll to its end: the count, **Select all** and **Clear** stay at the top, and **Cancel** and **Fix** stay at the bottom. Nothing touches the sides of the screen.
 
 - [ ] `each` Select a chapter near the end. The book goes to its heading. On the **Annotations** tab, the passage you marked is under its chapter.
 
@@ -154,7 +156,7 @@ Use `annotation-workhorse.epub` from here on.
 
 - [ ] `once` Open **Recordings and mixes** and add a recording. Each chapter is a track, named with its part, such as **Part One – Chapter 2. Low Water**. **Chapter 4** has two, since its text is in two files. Close the dialog without recording.
 
-- [ ] `each` Select **Restore original table of contents**. The **Contents** tab has **Start** again, with the button above it. The passage is under **Start**.
+- [ ] `each` Select **Restore original**. The **Contents** tab has **Start** again, with the button above it. The passage is under **Start**.
 
 - [ ] `once` Open `broken-contents.epub`, whose entries all go to the first page except **Acknowledgments**. Run **Fix table of contents…** from the command palette. The dialog lists seven chapters and **Acknowledgments**, and says *1 name in the original table of contents wasn't found.*
 

@@ -6,6 +6,7 @@ import { actionButton, actionRow, type PickListHeader, pickList, pickListHeader,
 import type { FoundEntry } from './find-toc';
 import { t } from './i18n';
 import { OrbisModal } from './OrbisModal';
+import { setBusy } from './ui-utils';
 
 /** What was found, for the reader to check. */
 interface TocToCheck {
@@ -21,11 +22,14 @@ export class FixTocModal extends OrbisModal {
   private readonly boxes = new Map<FoundEntry, HTMLInputElement>();
   private header: PickListHeader | null = null;
   private fix: HTMLButtonElement | null = null;
+  private cancel: HTMLButtonElement | null = null;
+  private fixing = false;
 
+  /** `onFix` closes the dialog once the book has its new table of contents. If it can't, it says false. */
   constructor(
     app: App,
     private readonly found: TocToCheck,
-    private readonly onFix: (kept: ReadonlySet<FoundEntry>) => void
+    private readonly onFix: (kept: ReadonlySet<FoundEntry>) => Promise<boolean>
   ) {
     super(app, { fullScreenOnMobile: true });
   }
@@ -39,6 +43,12 @@ export class FixTocModal extends OrbisModal {
     this.modalEl.addClass('orbis-fix-toc');
     const intro = contentEl.createEl('p', { cls: 'setting-item-description' });
     const { unplaced } = this.found;
+    if (unplaced) {
+      contentEl.createEl('p', {
+        cls: 'setting-item-description',
+        text: t(unplaced === 1 ? 'fix_toc.unplaced_one' : 'fix_toc.unplaced', { n: String(unplaced) }),
+      });
+    }
     this.header = pickListHeader(contentEl, {
       label: t('fix_toc.entries'),
       count: () => ({ selected: this.kept.size, total: this.boxes.size }),
@@ -47,24 +57,29 @@ export class FixTocModal extends OrbisModal {
     });
     this.drawRows(pickList(contentEl, { plain: true }), this.found.entries, 0);
     intro.setText(t('fix_toc.found', { n: String(this.boxes.size) }));
-    if (unplaced) {
-      contentEl.createEl('p', {
-        cls: 'setting-item-description',
-        text: t(unplaced === 1 ? 'fix_toc.unplaced_one' : 'fix_toc.unplaced', { n: String(unplaced) }),
-      });
-    }
     const row = actionRow(this.footer());
-    actionButton(row, { label: t('action.cancel'), onClick: () => this.close() });
-    this.fix = actionButton(row, {
-      label: t('fix_toc.fix'),
-      cta: true,
-      onClick: () => {
-        if (!this.kept.size) return;
-        this.close();
-        this.onFix(this.kept);
-      },
-    });
+    this.cancel = actionButton(row, { label: t('action.cancel'), onClick: () => this.close() });
+    this.fix = actionButton(row, { label: t('fix_toc.fix'), cta: true, onClick: () => void this.run() });
     this.sync();
+  }
+
+  private async run(): Promise<void> {
+    if (!this.kept.size || this.fixing) return;
+    this.setFixing(true);
+    let fixed = false;
+    try {
+      fixed = await this.onFix(this.kept);
+    } finally {
+      if (!fixed) this.setFixing(false);
+    }
+  }
+
+  private setFixing(on: boolean): void {
+    this.fixing = on;
+    if (this.cancel) this.cancel.disabled = on;
+    if (!this.fix) return;
+    this.fix.setText(t(on ? 'fix_toc.fixing' : 'fix_toc.fix'));
+    setBusy(this.fix, on); // not disabled, which would take the keyboard off it
   }
 
   private drawRows(list: HTMLElement, entries: readonly FoundEntry[], depth: number): void {

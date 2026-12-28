@@ -170,6 +170,57 @@ async function opened({ page }: TestContext, path: string) {
 }
 
 /** The Contents tab once the book is open again with `count` entries. */
+/** The dialog as a phone draws it, scrolled to its end: whether its rows and buttons are where they should be. */
+async function phoneDialog(): Promise<Record<string, boolean>> {
+  const phone = ['is-mobile', 'is-phone'];
+  document.body.addClasses(phone);
+  const modal = document.querySelector('.orbis-fix-toc') as HTMLElement;
+  modal.addClass('orbis-fullscreen-modal'); // as `OrbisModal` does when a dialog opens on a phone
+  modal.closest('.modal-container')?.addClass('orbis-modal-fill');
+  await new Promise((r) => setTimeout(r, 300));
+  const at = (selector: string) => {
+    const el = Array.from(document.querySelectorAll(`.orbis-fix-toc ${selector}`)).pop();
+    if (!el) throw new Error(`the dialog has no ${selector}`);
+    return el.getBoundingClientRect();
+  };
+  const content = document.querySelector('.orbis-fix-toc .modal-content') as HTMLElement;
+  content.scrollTop = content.scrollHeight;
+  await new Promise((r) => setTimeout(r, 100));
+  const [box, header, label, note, footer] = [
+    content.getBoundingClientRect(),
+    at('.orbis-chapter-list-header'),
+    at('.orbis-checklist-label'),
+    at('.orbis-checklist-note'),
+    at('.orbis-dialog-footer'),
+  ];
+  const found = {
+    scrolls: content.scrollTop > 0,
+    fillsTheScreen: Math.abs(footer.bottom - window.innerHeight) < 2 && Math.abs(box.bottom - footer.top) < 2,
+    lastRowShows: note.bottom <= box.bottom && label.top >= header.bottom,
+    headerStays: Math.abs(header.top - box.top) < 2,
+    sideMargins: header.left >= 12 && window.innerWidth - header.right >= 12,
+    placeUnderName: Math.abs(note.left - label.left) < 2 && note.top >= label.bottom - 1,
+  };
+  document.body.removeClasses(phone);
+  return found;
+}
+
+/** Selects Fix, and says what the dialog's buttons showed and how many entries the tab had as the dialog closed. */
+async function fixAndWatch(timeoutMs: number): Promise<{ buttons: string[]; rows: number }> {
+  const dialog = () => document.querySelector('.orbis-fix-toc');
+  dialog()?.querySelector<HTMLElement>('button.mod-cta')?.click();
+  const buttons = new Set<string>();
+  for (const start = Date.now(); dialog(); await new Promise((r) => setTimeout(r, 10))) {
+    if (Date.now() - start > timeoutMs) throw new Error(`the dialog did not close within ${timeoutMs} ms`);
+    const shown = Array.from(dialog()?.querySelectorAll<HTMLButtonElement>('.orbis-dialog-footer button') ?? []);
+    buttons.add(shown.map((b) => `${b.textContent}${b.disabled ? ' off' : ''}`).join(', '));
+  }
+  return {
+    buttons: [...buttons],
+    rows: document.querySelectorAll('#orbis-panel-pane-contents .orbis-toc-item').length,
+  };
+}
+
 async function reopened({ page }: TestContext, count: number) {
   const tab = await until(
     () => page.run(contentsTab),
@@ -212,7 +263,9 @@ export const fixTocTests: E2eTest[] = [
       expect(dialog.rows[3] === 'Chapter 3. A Borrowed Coat', `the fourth is ${dialog.rows[3]}`);
       expect(dialog.text[0] === "12 entries found. Clear any you don't want.", `it says ${dialog.text}`);
       await page.run(clearRow, 'Chapter 10.');
-      await page.run(saveDialog, 10_000);
+      const fixed = await page.run(fixAndWatch, 15_000);
+      expect(fixed.buttons.join(' | ') === 'Cancel off, Fixing…', `the buttons were ${fixed.buttons.join(' | ')}`);
+      expect(fixed.rows === 11, `the dialog closed with ${fixed.rows} entries in the Contents tab`);
 
       const after = await reopened(context, 11);
       expect(after.rows[10] === 'Chapter 9. What the Miller Saw', `the last is ${after.rows[10]}`);
@@ -223,7 +276,7 @@ export const fixTocTests: E2eTest[] = [
         .flatMap((name) => (name.includes('Chapter 4.') ? [`${name} 1 of 2`, `${name} 2 of 2`] : [name]))
         .filter((name) => name !== 'Part Two'); // one with its first chapter
       expect(tracks.join(' | ') === expected.join(' | '), `the tracks are ${tracks.join(' | ')}`);
-      expect(!after.above && after.button === 'Restore original table of contents', `then: ${JSON.stringify(after)}`);
+      expect(!after.above && after.button === 'Restore original', `then: ${JSON.stringify(after)}`);
       const now = await page.run(readingPos);
       expect(now.section === place.section && now.pos === place.pos, `it opened at ${now.section}:${now.pos}`);
       expect(now.chapter?.startsWith('Chapter ') === true, `the page's chapter is ${now.chapter}`);
@@ -304,7 +357,7 @@ export const fixTocTests: E2eTest[] = [
         await page.run(runCommand, id);
         if (id === FIX) {
           await page.run(tocDialog);
-          await page.run(saveDialog, 10_000);
+          await page.run(fixAndWatch, 15_000); // not `saveDialog`, since the player asks for a voice before it closes
         }
         await reopened(context, count);
         await until(() => page.run(fullPlayer, false), Boolean, 10_000, `${id} closed the player`);
@@ -330,6 +383,10 @@ export const fixTocTests: E2eTest[] = [
 
       await page.run(selectOffer);
       await page.run(tocDialog);
+      const size = { width: 360, height: 560, deviceScaleFactor: 1, mobile: false };
+      await page.send('Emulation.setDeviceMetricsOverride', size);
+      const phone = await page.run(phoneDialog).finally(() => page.send('Emulation.clearDeviceMetricsOverride', {}));
+      expect(Object.values(phone).every(Boolean), `on a phone: ${JSON.stringify(phone)}`);
       await page.run(saveDialog, 10_000);
       const { rows } = await reopened(context, 8);
       // The last chapter carries on into a file with no heading. Every file has one title, which names none of them.

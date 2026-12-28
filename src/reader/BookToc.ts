@@ -10,6 +10,7 @@ import type { HistoryHub } from '../history-hub';
 import { t } from '../i18n';
 import { readBuiltToc, saveBuiltToc } from '../progress';
 import type { BookTocItem } from '../toc-entries';
+import { setBusy } from '../ui-utils';
 import { VIEW_TYPE_ORBIS } from '../view-types';
 import type { AnnotationController } from './AnnotationController';
 import type { BookmarkController } from './BookmarkController';
@@ -58,6 +59,8 @@ export class BookToc {
   private searching = false;
   /** The book whose marks are all to be put in their chapters again, once it's open. */
   private changed: string | null = null;
+  /** The book is being given another table of contents now. */
+  private changing = false;
 
   constructor(
     private readonly ctx: ReaderContext,
@@ -116,7 +119,9 @@ export class BookToc {
     if (!restores && !this.missesChapters()) return;
     const el = createDiv({ cls: 'orbis-toc-offer' });
     if (restores) {
-      actionButton(el, { label: t('contents_tab.restore'), onClick: () => void this.restore() });
+      actionButton(el, { label: t('contents_tab.restore'), onClick: () => void this.restore() }).addClass(
+        'orbis-toc-restore'
+      );
       pane.append(el);
       return;
     }
@@ -164,33 +169,49 @@ export class BookToc {
       return;
     }
     const words = lines[lines.length - 1].words || 1;
-    new FixTocModal(
+    const dialog = new FixTocModal(
       this.ctx.app,
       { ...found, placeOf: (entry) => lines[entry.line].words / words },
-      (kept) =>
-        void this.use(
-          file,
-          builtTocOf(found.entries, lines, sections, (entry) => kept.has(entry))
-        )
-    ).open();
+      async (kept) => {
+        const built = builtTocOf(found.entries, lines, sections, (entry) => kept.has(entry));
+        if (!(await this.use(file, built))) return false;
+        dialog.close(); // first, as an open dialog keeps the keyboard that the Contents tab asks for
+        this.deps.panels.open('contents');
+        return true;
+      }
+    );
+    dialog.open();
   }
 
-  /** Go back to the book's own table of contents. */
+  /** Go back to the book's own table of contents. Its button is busy until the book is open again. */
   async restore(): Promise<void> {
     const file = this.ctx.currentFile;
-    if (file && this.built) await this.use(file, null);
+    if (!file || !this.built || this.changing) return;
+    const button = this.deps.panels.contentsPaneEl?.querySelector<HTMLElement>('.orbis-toc-restore');
+    if (button) setBusy(button, true);
+    if (await this.use(file, null)) this.deps.panels.open('contents');
+    else if (button) setBusy(button, false);
   }
 
-  /** Give the book another table of contents, and open it again in every tab it's in. */
-  private async use(file: TFile, built: BuiltToc | null): Promise<void> {
-    if (this.isRecording(file)) return;
+  /** Give the book another table of contents, and open it again in every tab it's in. False if it couldn't be. */
+  private async use(file: TFile, built: BuiltToc | null): Promise<boolean> {
+    if (this.changing || this.isRecording(file)) return false;
+    this.changing = true;
+    try {
+      return await this.change(file, built);
+    } finally {
+      this.changing = false;
+    }
+  }
+
+  private async change(file: TFile, built: BuiltToc | null): Promise<boolean> {
     const hrefs = hrefsOf(built?.entries ?? this.own);
-    if (!(await this.save(file, built))) return;
-    const { hub, panels } = this.deps;
+    if (!(await this.save(file, built))) return false;
+    const { hub } = this.deps;
     const { finishAt } = await hub.loadGoal(file.path);
     if (finishAt && !hrefs.includes(finishAt.href)) await hub.saveGoal(file, { finishAt: undefined });
     for (const tab of this.tabsOf(file)) await tab.reopen(file);
-    panels.open('contents');
+    return true;
   }
 
   /** This, for every tab the book is open in. */

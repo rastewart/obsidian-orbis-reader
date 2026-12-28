@@ -248,7 +248,7 @@ When a book needs this, the Contents tab shows **Fix table of contents** at the 
 
 The book opens again at the same place, with the new table of contents in the Contents tab. The book file doesn't change.
 
-To go back, select **Restore original table of contents** at the end of the Contents tab. This is also a command.
+To go back, select **Restore original** at the end of the Contents tab. You can also use the **Restore original table of contents** command.
 
 **What Orbis Reader looks for**
 

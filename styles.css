@@ -921,9 +921,49 @@ body {
   border-bottom: none;
 }
 
+/* Quieter than a button with a ground: the table of contents above it works, so few readers want it. It wraps in a
+   narrow pane. `:not(#orbis#important)` beats Obsidian's phone buttons, as the entries above do. */
+.orbis-toc-restore:not(#orbis#important) {
+  height: auto;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--orbis-font-12);
+  font-weight: normal;
+  text-align: left;
+  white-space: normal;
+}
+
+.is-mobile .orbis-toc-restore:not(#orbis#important) {
+  min-height: 44px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .orbis-toc-restore:hover:not(#orbis#important) {
+    color: var(--text-normal);
+  }
+}
+
 /* The chapters found: as tall as the dialog allows, since checking them is what it's for. */
 .orbis-fix-toc .orbis-checklist {
   max-height: min(50vh, 420px);
+}
+
+/* On a phone or tablet the dialog fills the screen, so its content is what scrolls, with the count and its buttons
+   staying at the top. -4px is the scroller's own padding, as for `.orbis-recall-choose-list`. */
+.is-mobile .orbis-fix-toc .orbis-checklist {
+  max-height: none;
+  overflow: visible;
+}
+
+.is-mobile .orbis-fix-toc .orbis-chapter-list-header {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  padding: 4px 0;
+  background: var(--background-primary);
 }
 
 .orbis-fix-toc .orbis-checklist-hit {
@@ -5394,6 +5434,9 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 }
 .is-phone .orbis-checklist-main .orbis-checklist-label {
   width: 100%;
+}
+.is-phone .orbis-checklist-main .orbis-checklist-note {
+  margin-left: 0; /* under the name, not after it */
 }
 /* Pushed to the end and never shrinking: the controls stay put as titles change length, so a mis-click during a
    run of moves is not a moving target. */
@@ -9886,6 +9929,12 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .is-mobile .modal.orbis-fullscreen-modal .modal-content {
   flex: 1;
   overflow-y: auto;
+}
+/* A phone's dialog has no padding of its own, and Orbis's other dialogs have a gap around them instead. This one goes
+   to the edges of the screen, so its content keeps the room. The heading lines up with it (`OrbisModal`). */
+.is-phone .modal.orbis-fullscreen-modal > .modal-content {
+  margin-inline: 0;
+  padding-inline: var(--size-4-4, 16px);
 }
 /* Save and Cancel stay put while the dialog's content scrolls — as a footer BESIDE the body rather than a sticky
    row inside it. Sticky would keep them on screen but let them overlap the field behind them, and on a phone it

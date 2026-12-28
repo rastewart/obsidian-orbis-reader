@@ -199,9 +199,9 @@ const en = {
   'tab_tooltips.recall_list': 'Recall list',
   'contents_tab.no_table_of_contents': 'No table of contents',
   // Above the entries, in a book whose own table of contents is no use for getting around, over a button named by
-  // `fix_toc.title`. Then the button after the last entry of one Orbis built, which is also a command.
+  // `fix_toc.title`. Then the button after the last entry of one Orbis built, and the command for the same.
   'contents_tab.misses_chapters': "This book's table of contents doesn't link to its chapters.",
-  'contents_tab.restore': 'Restore original table of contents',
+  'contents_tab.restore': 'Restore original',
   'fix_toc.title': 'Fix table of contents',
   'fix_toc.searching': 'Looking for chapters…',
   'fix_toc.none': 'No chapters found.',
@@ -214,6 +214,7 @@ const en = {
   // How far into the book a chapter is.
   'fix_toc.place': '{{pct}}%',
   'fix_toc.fix': 'Fix',
+  'fix_toc.fixing': 'Fixing…',
   // A contents entry with the page number it begins on, for a screen reader.
   'contents_tab.entry_on_page': '{{label}}, page {{page}}',
   'search_tab.searching': 'Searching…',
@@ -3642,6 +3643,7 @@ const en = {
   'command_palette.toggle_bookmark_on_current_location': 'Toggle bookmark on current location',
   'command_palette.open_contents_tab': 'Open Contents tab',
   'command_palette.fix_table_of_contents': 'Fix table of contents…',
+  'command_palette.restore_original_table_of_contents': 'Restore original table of contents',
   'command_palette.open_search': 'Open search',
   'command_palette.open_annotations_tab': 'Open Annotations tab',
   'command_palette.open_linked_vault_notes_tab': 'Open Linked vault notes tab',

@@ -17,7 +17,7 @@ export function addTocCommands(plugin: OrbisReaderPlugin): void {
 
   plugin.addCommand({
     id: 'orbis-restore-original-table-of-contents',
-    name: t('contents_tab.restore'),
+    name: t('command_palette.restore_original_table_of_contents'),
     checkCallback: (checking) => {
       const toc = plugin.getActiveView()?.bookContents;
       if (!toc?.canRestore) return false;

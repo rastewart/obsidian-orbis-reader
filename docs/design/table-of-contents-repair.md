@@ -18,6 +18,10 @@ asks. The guide covers how to use it: [Table of contents repair](../guide/readin
 - **No on/off switch.** It shows only in books that need it, and does nothing until selected.
 - **The book file never changes**, and neither does what Orbis keeps of the book's own table of contents. Going back
   is a matter of taking the built one out.
+- **The dialog closes when the work is done.** The book opens again behind it, so the reader goes from **Fixing…** to
+  the new entries and never sees the old ones come back. It stays open if the table of contents couldn't be saved.
+- **Going back is a quiet button.** **Restore original** is small gray text after the last entry, since few readers want
+  it. The command has the full name, **Restore original table of contents**.
 - **One table of contents is in use.** foliate, the Contents tab, chapter counts, exports and Listen all read
   `book.toc`, so the built one takes its place before the book is opened. Nothing else asks which one it is, apart
   from what is listed under [What depends on which one](#what-depends-on-which-one).
