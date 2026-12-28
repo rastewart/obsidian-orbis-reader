@@ -59,7 +59,13 @@ neither does speech, which has its punctuation inside the quotation marks. Parts
 prologue and an epilogue are added.
 
 In a book with none of those chapters, the parts are the entries when there are at least three and they pass the same
-tests (`numberedByPart`). A poem in twelve books is an example.
+tests (`numberedByPart`). A poem in twelve books is an example. This is only for a book whose own table of contents
+leaves a gap that would qualify it. The command works in any book, and a few parts are no better than a table of
+contents that has the chapters.
+
+A printed list of three parts is too short to be known as a list by itself, and one that has the chapters too can be
+long enough to look like the book. So parts that cover less than a fifth of what the same parts cover elsewhere are
+left out (`notRepeated`). The parts of each volume in a collection are all kept.
 
 **Not covered:** collections that list their books but not the chapters in them, headings without a number that the
 book's own table of contents doesn't name, languages other than English, and formats other than EPUB. MOBI and AZW3

@@ -118,7 +118,7 @@ export async function bookLinesOf(
           )
       );
     }
-    lines.push(...found);
+    for (const line of found) lines.push(line); // one file can have more lines than a call can take
   }
   return { lines, leadsTo };
 }

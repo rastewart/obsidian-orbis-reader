@@ -66,6 +66,8 @@ const MIN_CHAPTERS = 3;
 const IN_ORDER = 0.8;
 /** How much of the book there must be from the first chapter to the last. Less is a numbered list in one chapter. */
 const MIN_SPAN = 0.5;
+/** Parts that cover this many times fewer words than the same parts elsewhere are a list of them. */
+const LIST_SPAN = 5;
 
 /**
  * Whether a table of contents is no use for getting around: one stretch without an entry is most of the book.
@@ -91,13 +93,18 @@ export function findToc(
   toc: readonly NamedEntry[],
   leadsTo: ReadonlyMap<string, number> = new Map()
 ): FoundToc | null {
-  return byName(lines, toc, leadsTo) ?? byNumber(lines);
+  return byName(lines, toc, leadsTo) ?? byNumber(lines, leavesGap(startsOf(lines, [...leadsTo.values()])));
+}
+
+/** Where each of these lines is, as a fraction of the book. */
+function startsOf(lines: readonly BookLine[], at: readonly number[]): number[] {
+  const end = lines[lines.length - 1]?.words || 1;
+  return at.map((line) => lines[line].words / end);
 }
 
 /** Whether chapters at these lines, in order, cover the book: from early to late, with no gap like the one to fill. */
 function coversBook(lines: readonly BookLine[], at: readonly number[]): boolean {
-  const end = lines[lines.length - 1].words || 1;
-  const starts = at.map((line) => lines[line].words / end);
+  const starts = startsOf(lines, at);
   return starts[starts.length - 1] - starts[0] >= MIN_SPAN && !leavesGap(starts);
 }
 
@@ -239,11 +246,30 @@ function partsAmong(marks: readonly Mark[]): Set<Mark> {
   return new Set(parts.length > 1 && inOrder(parts) ? parts : []);
 }
 
+/**
+ * `parts` without a printed list of them. The list can have too few to be one by itself, or each part's chapters in
+ * between, so it's known by the same parts being further apart elsewhere.
+ */
+function notRepeated(parts: readonly Mark[]): Mark[] {
+  const runs: Mark[][] = [];
+  for (const part of parts) {
+    const run = runs[runs.length - 1];
+    if (run && part.number > run[run.length - 1].number) run.push(part);
+    else runs.push([part]);
+  }
+  const span = (run: readonly Mark[]): number => run[run.length - 1].words - run[0].words;
+  return runs.flatMap((run) => {
+    const longer = runs.filter((other) => span(other) > LIST_SPAN * span(run)).flat();
+    return run.length > 1 ? run.filter((part) => !longer.some((other) => same(part, other))) : run;
+  });
+}
+
 /** The parts, in a book numbered only by them, such as a poem in twelve books. Null when they don't add up. */
 function numberedByPart(lines: readonly BookLine[]): { marks: Mark[]; chapters: Mark[] } | null {
-  const marks = notListed(marksIn(lines, 'word')).filter((m) => m.kind !== 'word');
-  const chapters = [...partsAmong(marks)];
+  const found = notListed(marksIn(lines, 'word'));
+  const chapters = notRepeated([...partsAmong(found)]);
   if (chapters.length < MIN_CHAPTERS) return null;
+  const marks = found.filter((m) => m.kind === 'prologue' || m.kind === 'epilogue' || chapters.includes(m));
   const at = chapters.map((m) => m.line);
   return coversBook(lines, at) ? { marks, chapters } : null;
 }
@@ -259,13 +285,16 @@ function titleAfter(lines: readonly BookLine[], at: number, taken: ReadonlySet<n
   return !next.heading && SENTENCE_END.test(next.text) ? '' : next.text;
 }
 
-/** The numbered chapters, in their parts, or the parts alone when there are no such chapters. */
-function byNumber(lines: readonly BookLine[]): FoundToc | null {
+/**
+ * The numbered chapters, in their parts. With no such chapters, the parts alone if `orParts`, which is for a book whose
+ * own table of contents is no use: one that has the chapters is better than a few parts.
+ */
+function byNumber(lines: readonly BookLine[], orParts: boolean): FoundToc | null {
   const [most] = (['word', 'alone', 'titled'] as const)
     .map((kind) => numberedBy(lines, kind))
     .filter((found) => found !== null)
     .sort((a, b) => b.chapters.length - a.chapters.length);
-  const best = most ?? numberedByPart(lines);
+  const best = most ?? (orParts ? numberedByPart(lines) : null);
   if (!best) return null;
   const parts = partsAmong(best.marks);
   const marks = best.marks.filter((m) => m.kind !== 'part' || parts.has(m));

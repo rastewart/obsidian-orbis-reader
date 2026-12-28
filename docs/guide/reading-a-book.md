@@ -253,7 +253,8 @@ To go back, select **Restore original table of contents** at the end of the Cont
 **What Orbis Reader looks for**
 
 - The names in the book's own table of contents. The dialog shows how many of them it didn't find.
-- Numbered chapters, such as *Chapter 12*, *CHAPTER XII*, or *12* on a line by itself. It also finds parts, a prologue and an epilogue. In a book with numbered parts and no numbered chapters, such as *Book I* to *Book XII*, the parts become the entries.
+- Numbered chapters, such as *Chapter 12*, *CHAPTER XII*, or *12* on a line by itself. It also finds parts, a prologue and an epilogue.
+- Numbered parts, such as *Book I* to *Book XII*, when there are no numbered chapters. This is only for a book whose own table of contents doesn't go to its chapters.
 
 It works for EPUB books in English. If it finds nothing, it shows **No chapters found.** and stops showing the button in that book. The command is still available.
 

@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Fixed
 
 - **Chapters in more than one file.** In some books, the rest of a chapter was listed as a separate page, often under the book's name. It's now part of its chapter in recordings, exports and search results. Recordings you already have still match their tracks.
+- **The full-screen audio player opens in the next book.** If books were set to open in the player and it was showing, another book opened in the same tab showed its page instead.
 
 ---
 

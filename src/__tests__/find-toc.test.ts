@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chapterNumber } from '../chapter-number';
 import { type FoundEntry, findToc, missesChapters, type NamedEntry } from '../find-toc';
-import { linesOf, type PlacedLine } from '../reader/book-lines';
+import { bookLinesOf, linesOf, type PlacedLine } from '../reader/book-lines';
 
 const PROSE = `<p>${'The rain went on and nobody came to the door. '.repeat(40)}</p>`;
 
@@ -55,6 +55,12 @@ describe('linesOf', () => {
     const lines = book('<div>One <p>two <b>three</b></p> four<br>five</div>');
     expect(lines.map((l) => l.text)).toEqual(['One', 'two three', 'four', 'five']);
     expect(lines.map((l) => l.words)).toEqual([0, 1, 3, 4]);
+  });
+
+  it('reads a book with a very long file', async () => {
+    const doc = new DOMParser().parseFromString('a<br>'.repeat(150_000), 'text/html');
+    const { lines } = await bookLinesOf([{ createDocument: () => Promise.resolve(doc) }]);
+    expect(lines).toHaveLength(150_000);
   });
 
   it('knows which line a link to its block leads to', () => {
@@ -187,6 +193,53 @@ describe('findToc, by number', () => {
     expect(shown(book(chapters('Prologue', ...parts, 'Epilogue')))).toEqual(['Prologue', ...parts, 'Epilogue']);
     const page = parts.map((p) => `<p>${p}</p>`).join('');
     expect(findToc(book(page, chapters(...parts)), [])?.entries.map((e) => e.line)).toEqual([4, 6, 8, 10]);
+  });
+
+  it('leaves out a printed list of the parts, however short or spread out', () => {
+    const parts = ['Part One', 'Part Two', 'Part Three'];
+    const lead = '<p>What comes before it</p>';
+    const page = parts.map((p) => `<p>${p}</p>`).join('');
+    const spread = parts.map((p) => `<p>${p}</p>${'<p>The name of a chapter in it</p>'.repeat(30)}`).join('');
+    const text = parts.map((p) => `<p>${p}</p>${PROSE.repeat(8)}`).join('');
+    for (const list of [page, spread]) {
+      const lines = book(lead + list + PROSE, text);
+      expect(shown(lines)).toEqual(parts);
+      expect(findToc(lines, [])?.entries.map((e) => lines[e.line].section)).toEqual([1, 1, 1]);
+    }
+  });
+
+  it('takes the parts of each volume, which start again at 1', () => {
+    const parts = ['Book 1', 'Book 2', 'Book 3', 'Book 1', 'Book 2', 'Book 3'];
+    expect(shown(book(chapters(...parts)))).toEqual(parts);
+  });
+
+  it('takes no parts in a book whose own table of contents already covers it', () => {
+    const lines = book(chapters('Part 1', 'Part 2', 'Part 3', 'Part 4'));
+    const toc = [
+      { label: 'Rain', href: 'a' },
+      { label: 'Sun', href: 'b' },
+    ];
+    const last = lines.length - 1;
+    expect(
+      findToc(
+        lines,
+        toc,
+        new Map([
+          ['a', 0],
+          ['b', Math.floor(last / 2)],
+        ])
+      )
+    ).toBeNull();
+    expect(
+      findToc(
+        lines,
+        toc,
+        new Map([
+          ['a', 0],
+          ['b', 0],
+        ])
+      )?.entries
+    ).toHaveLength(4);
   });
 
   it('takes no parts that are too few, in no order or all in one place', () => {
