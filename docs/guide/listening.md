@@ -251,7 +251,7 @@ A track and a chapter are different in these cases:
 
 - **A chapter that is estimated to take more than an hour.** The chapter is divided into tracks of 20 to 30 minutes, labeled *Chapter I 1 of 3*, *2 of 3* and so on. The estimate uses the word count at normal speed. A slow voice or a slow speed can make a track play for more than an hour.
 - **A chapter whose text is in two of the book's files.** Each part gets a track, labeled *1 of 2* and *2 of 2*.
-- **A book with no table of contents.** Each of the book's files becomes a track, labeled with the book's title: *Title 1 of 46*, *2 of 46* and so on. A file longer than an hour is divided in the same way as a long chapter.
+- **A book with no table of contents.** Each of the book's files becomes a track, labeled with the book's title: *Title 1 of 46*, *2 of 46* and so on. A file longer than an hour is divided in the same way as a long chapter. For an EPUB book, you can [build a table of contents](reading-a-book.md#build-a-table-of-contents) first, so that each chapter is a track.
 
 Recordings use the same tracks as the player.
 

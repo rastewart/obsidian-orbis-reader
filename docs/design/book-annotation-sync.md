@@ -57,8 +57,8 @@ record shape the sync engine already uses (`src/sync/records.ts`):
 
 | Field | |
 |---|---|
-| `id` | The item's id: a highlight's, note's, bookmark's or notes set's; `preset` for the book's preset; `readingStats` for this device's samples; `records` for the reading-records decision |
-| `kind` | `highlight`, `note`, `bookmark`, `preset`, `readingStats`, `notesSet` or `records` |
+| `id` | The item's id: a highlight's, note's, bookmark's or notes set's; `preset` for the book's preset; `readingStats` for this device's samples; `records` for the reading-records decision; `builtToc` for a table of contents the reader had Orbis build |
+| `kind` | `highlight`, `note`, `bookmark`, `preset`, `readingStats`, `notesSet`, `records` or `builtToc` |
 | `version` | A hybrid-logical-clock version from `src/sync/clock.ts` |
 | `device` | Who made it — the tiebreak `compareVersions` already uses |
 | `deleted` | `true` for a deletion; `data` is then absent |
@@ -78,8 +78,8 @@ the later one wins. That second property was found on real devices renaming one 
 
 Inputs: the current `.orbis` and every device file for the book. For each item id, the record with the newest
 version wins (`compareVersions`); a winning deletion removes the item. An item in `.orbis` with no record anywhere is
-kept as it is. Output: `highlights`, `notes`, `bookmarks`, `preset`, `readingStats`, `notesFiles` and `records` in
-`.orbis`, and nothing else touched.
+kept as it is. Output: `highlights`, `notes`, `bookmarks`, `preset`, `readingStats`, `notesFiles`, `records` and
+`builtToc` in `.orbis`, and nothing else touched.
 
 **Reading-speed samples are added up, not decided.** A sample is a number with no time on it, and each device owns
 only the ones it recorded, so there is nothing to conflict: the book's `wpmSamples` are every device's samples, the
@@ -129,7 +129,8 @@ with what the device last wrote — keeps the callers unchanged.
 (`recordNotesFileSet`, `saveBookRecords`). Generate notes knows the one set it wrote; a list it read could lack another
 device's newest set, and comparing would record that set's deletion. A new set **replaces any set recorded at the
 same file or folder**, which it overwrote (`notesSetChanges`). The reading-records decision is one value, like the
-preset, and un-deciding it is a deletion.
+preset, and un-deciding it is a deletion. So is a built table of contents, and restoring the original is a deletion
+(`saveBuiltToc`).
 
 **Open notes hides a set whose files are missing; it never deletes it.** The files may only not have arrived yet,
 and a deletion recorded then would travel to the device that wrote them and remove the set there.
@@ -177,8 +178,8 @@ on another device's deletion. Without this the marks would all come back at the 
 files that still hold them.
 
 `clearBook` records the moment of the clear in this device's file (`clearRecord`), and from then on only what was
-recorded since counts — marks, notes, bookmarks, the book's preset, the reading-speed samples, the notes sets and the
-reading-records decision alike, from every device, and anything a stale `.orbis` still holds from before. A mark made after the clear stays.
+recorded since counts — marks, notes, bookmarks, the book's preset, the reading-speed samples, the notes sets, the
+reading-records decision and a built table of contents alike, from every device, and anything a stale `.orbis` still holds from before. A mark made after the clear stays.
 
 **A cut-off, not a list of deletions.** A device that was offline when the book was cleared can hold marks the
 clearing device never saw — made while it was away. A deletion per known item would leave those standing, and they
@@ -236,6 +237,7 @@ the saves write them into the file, and the reload then reads them.
 | `highlights`, `notes`, `bookmarks`, `preset` | **Device files** | This design |
 | `notesFiles` | **Device files** | The notes Generate notes wrote, which Open notes offers — see [What counts as a change](#what-counts-as-a-change) |
 | `records` | **Device files** | The book's reading-records decision: one value, like the preset |
+| `builtToc` | **Device files** | A table of contents the reader had Orbis build: one value too. See [Build table of contents](build-table-of-contents.md) |
 | `title`, `author`, `coverImage`, `toc` | Shared, as now | Read from the book, so every device writes the same thing |
 | `readingStats` | **Device files** | Reading-speed samples, added up across devices — see [The rebuild](#the-rebuild) |
 

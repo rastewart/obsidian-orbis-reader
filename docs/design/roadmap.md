@@ -349,16 +349,6 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
   - Book search already finds every match with about 50 characters either side, and Go back returns from a jump, so
     much of this can be reused.
 
-- **Contents from a book's headings.** For a book whose contents list is missing or has one entry for the whole text.
-  Not designed or decided. What came up so far (2026-12-27):
-  - Some of these books have no heading tags either. There, a paragraph that holds only a chapter word and a number
-    can mark each chapter, with the title on the next line.
-  - Only when the headings are in number order and there are at least three, so a stray match makes no contents.
-  - Mark the places without adding an `id`: saved places (CFIs) include the ids around them, so a new one could move
-    a reader's annotations. A `name` or a class is safe.
-  - Annotations made before keep the old single entry as their chapter, so theirs would need filling in again, and
-    so would the contents stored in `.orbis`.
-
 - **Sections for a novel without chapters.** Some novels have none by design, only scene breaks, so the contents list
   has one entry and time left in the chapter means the whole book. Not designed or decided. A section
   could start at the first scene break after a set number of words. Sections could be for getting around in the

@@ -72,6 +72,14 @@ The command that rebuilds the index is a developer command.
 
 ---
 
+## The table of contents does not go to the chapters
+
+The Contents tab shows one entry for the whole book, or its entries all go to the same place. The book was made without links to its chapters.
+
+In an EPUB book, Orbis Reader can build a table of contents from the book's text. See [Build a table of contents](reading-a-book.md#build-a-table-of-contents).
+
+---
+
 ## A book does not open at your reading location
 
 Opening a book starts at the beginning, not where you stopped reading.

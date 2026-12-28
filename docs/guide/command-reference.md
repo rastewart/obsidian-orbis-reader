@@ -191,6 +191,8 @@ Focus mode hides the toolbar. On a phone or tablet, it also hides Obsidian's tab
 | Command | What it does |
 |---|---|
 | Open Contents tab | Opens the **Navigator** on the Contents tab |
+| Build table of contents… | Finds the chapters in the book's text, then opens a dialog where you check them. Offered in an EPUB book. See [Build a table of contents](reading-a-book.md#build-a-table-of-contents) |
+| Restore original table of contents | Goes back to the book's own table of contents. Offered after you build one |
 | Open search | Opens the search bar and puts the cursor in the query field |
 | Open Annotations tab | Opens the **Navigator** on the **Annotations** tab, which lists the book's annotations |
 | Open Linked vault notes tab | Opens the **Navigator** on the Linked vault notes tab, which lists the vault notes that link to the book |

@@ -186,6 +186,8 @@ The tests run in the order below. Running every command is last, because it chan
 | | go to location goes there, and says what it cannot do | 50% lands near the middle; a location past the end and 150% give their messages and keep the bar open |
 | | a link copied to a place opens the book there | Copy link to current location, opened through Orbis's link handler, opens the book at that section |
 | | the commands offered with a note in front, and with a book | The palette's Orbis commands in each case, matching `commands-offered.txt` |
+| `build-toc.ts` | Build table of contents finds numbered chapters, leaves out one cleared, and the original comes back | The offer, the dialog, the same page after it, an entry leading to its chapter, a note put in its new chapter, the finish-by end point dropped, a recordings folder of its own, and all of it undone |
+| | Build table of contents finds the chapters a book names, and offers nothing in a book that needs none | Seven of eight names found, with the count of the one that isn't; no offer in a book with a good contents; **No chapters found.** |
 | `notes.ts` | generate notes lists passages in book order | Three paragraphs marked first, third, then second come out in book order, matching `generate-notes.md`, in a note Obsidian reads without a problem |
 | `marks.ts` | marks made in quick succession are all kept | Twenty marks made 5 to 20 ms apart are all held, and all saved, through a reload |
 | | copy passage selections gives them in book order | The copy from a MOBI, in book order, matching `copy-passage-selections.md` |

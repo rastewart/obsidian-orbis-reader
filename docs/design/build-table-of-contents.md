@@ -1,0 +1,102 @@
+# Build table of contents
+
+← [Design docs](README.md)
+
+For an EPUB whose table of contents doesn't lead to its chapters, the reader can ask Orbis to build one from the
+book's text, check it and use it. Nothing is searched, added or changed until the reader asks. The guide covers how to
+use it: [Build a table of contents](../guide/reading-a-book.md#build-a-table-of-contents).
+
+---
+
+## Decisions
+
+- **The reader asks, and checks.** The rules can be wrong about a line, so what they find goes in a dialog first. The
+  offer is a line and a button in the Contents tab, only in a book that needs it. There is no notice at a book open.
+- **No on/off switch.** It shows only in books that need it, and does nothing until selected.
+- **The book file never changes**, and neither does what Orbis keeps of the book's own table of contents. Going back
+  is a matter of taking the built one out.
+- **One table of contents is in use.** foliate, the Contents tab, chapter counts, exports and Listen all read
+  `book.toc`, so the built one takes its place before the book is opened. Nothing else asks which one it is, apart
+  from what is listed under [What depends on which one](#what-depends-on-which-one).
+
+## Which books are offered it
+
+`missesChapters` (`src/build-toc.ts`): one stretch without an entry covers more than 80% of the book, and the book has
+at least 8,000 words. By how much is covered, not by how many entries there are, since sixty entries that all lead to
+the first page are no better than none. It's asked once the location index is ready, which knows where each entry leads,
+so opening a book does no extra work.
+
+A book that was searched and has nothing to find is kept as a built table of contents with no entries, so it isn't
+offered again. The command still works there.
+
+## How chapters are found
+
+`findToc` (`src/build-toc.ts`) reads the book as lines (`linesOf` in `src/reader/book-lines.ts`): a line is the text
+from the start of one block to the start or end of the next, or to a line break. It has no Obsidian or screen code.
+
+**By name first**, when the book's own table of contents has names. Each is looked for as a line, or up to four lines
+together, with or without its number. The longest run of names in the book's order is used, when at least half are
+found. A list, such as a printed contents page, is left out. Levels are kept, and the dialog gives the number of names
+not found.
+
+**By number otherwise.** A line that is a chapter word and a number, a number alone, or in a heading tag a number and
+a title. The kind with the most matches is used when all of these are true:
+
+- there are at least three, not close together like a printed contents page
+- at least 80% follow on from the one before or start again at 1, since books miscount
+- they cover at least half of the book, and leave no gap that would qualify the book again
+- numbers alone start at 1, so printed page numbers left in the text aren't chapters
+
+A short line after the number becomes the title when at least half of the chapters have one. Parts hold the chapters
+after them. A prologue and an epilogue are added.
+
+**Not covered:** collections that list their books but not the chapters in them, headings without a number that the
+book's own table of contents doesn't name, languages other than English, and formats other than EPUB. MOBI and AZW3
+sections have no paths to link to.
+
+## Links
+
+A chapter's link is its file and how many letters come before the heading, such as `chapter.xhtml#orbis-at-10234`.
+Whitespace isn't counted. A heading at the start of its file has a link to the file.
+
+- **Not an added `id`.** A saved place (CFI) includes the ids around it, so a new one could move annotations.
+- **Not a path through the elements.** The page on screen and the copy that exports read have the same text, but not
+  always the same elements: HTML gives a table its missing `<tbody>` and ends a `<p>` at a `<div>`. A path from one led
+  to the wrong place in the other, mostly in tables.
+
+`anchorElement` (`src/reader/book-anchor.ts`) is the one lookup for a fragment, a book's own or one of these. Chapter
+sizes, exports, search and Listen use it, and `giveBuiltToc` (`src/built-toc.ts`) gives it to foliate through the
+book's `resolveHref` and `getTOCFragment`. foliate copies both when it opens a book, so this comes before `view.open`.
+
+A page asks for every chapter of its file at each turn, so a document's text is read once and then searched
+(`blockAt`).
+
+## Where it's kept
+
+`builtToc` in the book's `.orbis`, beside `toc`, which stays the book's own:
+
+| Field | |
+|---|---|
+| `sections` | How many files the book had. With another number, or a link to a file it doesn't have, the book was replaced, so its own table of contents is used and the offer comes back |
+| `entries` | The chapters, in the shape of `toc`. None for a book with nothing to find |
+
+It is recorded per device, as the reading-records decision is, so a device that hasn't seen it can't take it away. See
+[Book annotation sync](book-annotation-sync.md). A closed book's chapters come from `keptToc`: the built one, else the
+book's own.
+
+## What depends on which one
+
+Building and restoring both open the book again where it was, in every tab it's in, and then:
+
+| Data | What happens |
+|---|---|
+| Passage selections, notes, bookmarks, recall entries | Stay in place, and their chapter is looked up again (`chaptersAt`), in a copy prepared as the page on screen is, since that is where their places are from. One that arrives later from a device with the other table of contents is corrected at the next open |
+| Location index | Measured again. The cache says which table of contents it is for (`tocKey`), so another device's isn't used for the wrong one |
+| Places found for the recall list | Found again, since each names its chapter |
+| Recordings | Kept, in a folder for each table of contents (`toc-<key>` in the book's recordings folder). A track is known by its chapter's number, so in one folder a chapter would play what was recorded for another |
+| Finish-by goal | Date kept. An end point that isn't in the new table of contents becomes the end of the book |
+| Reading sessions, generated notes, exports | Not changed |
+
+The key is made from the links (`tocKeyOf`), so building the same chapters again finds the same recordings.
+
+An older version of Orbis reads only `toc`, so it shows the book's own table of contents.

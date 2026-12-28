@@ -140,6 +140,25 @@ Use `annotation-workhorse.epub` from here on.
 - [ ] `once` Turn **Link preview** off in **Reading behavior**. Selecting a footnote marker now goes straight to the note. Turn it back on.
 
 ---
+## Build table of contents
+
+- [ ] `each` Open `hidden-chapters.epub` and open the Navigator's **Contents** tab. It has one entry, **Start**. Above it is *This table of contents doesn't lead to the chapters.* with a **Build table of contents** button.
+
+- [ ] `each` Turn a few pages and mark a passage. Select **Build table of contents**. The dialog says *10 chapters found. Clear any that aren't chapters.* and lists **Chapter 1. The Ferry** to **Chapter 10. The Far Bank**, all selected, each with how far into the book it is.
+
+- [ ] `each` Clear **Chapter 10. The Far Bank** and select **Build**. The book opens again at the same page. The **Contents** tab lists nine chapters, with the current one highlighted, and **Restore original table of contents** after them. On a phone, the whole dialog and its buttons fit on the screen.
+
+- [ ] `each` Select a chapter near the end. The book goes to its heading. On the **Annotations** tab, the passage you marked is under its chapter.
+
+- [ ] `once` Close the book and open it again. The nine chapters are still there. With sync set up, open it on another device: they show there too.
+
+- [ ] `each` Select **Restore original table of contents**. The **Contents** tab has **Start** again, with the button above it. The passage is under **Start**.
+
+- [ ] `once` Open `broken-contents.epub`, whose entries all go to the first page. Run **Build table of contents…** from the command palette. The dialog lists seven chapters and says *1 name in the original table of contents wasn't found.*
+
+- [ ] `once` Open `parts-and-chapters.epub`. The **Contents** tab has no line or button about building a table of contents.
+
+---
 ## The Navigator
 
 Back in `annotation-workhorse.epub`.

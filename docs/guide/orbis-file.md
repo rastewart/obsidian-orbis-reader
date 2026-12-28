@@ -143,7 +143,7 @@ The **Linked vault notes** tab scans the vault a few seconds after you open the 
 
 ## What the .orbis file contains
 
-The .orbis file contains your passage selections, notes, bookmarks and reading stats. With Reading streaks and goals turned on, it also contains the book's finish-by date and end point, the dates that you finished it and the sessions that you removed. It also stores details of the book, such as its title, author, cover and table of contents. Your reading location is in a separate file for each device.
+The .orbis file contains your passage selections, notes, bookmarks and reading stats. With Reading streaks and goals turned on, it also contains the book's finish-by date and end point, the dates that you finished it and the sessions that you removed. It also stores details of the book, such as its title, author, cover and table of contents. If you [built a table of contents](reading-a-book.md#build-a-table-of-contents) for the book, it contains that too. Your reading location is in a separate file for each device.
 
 Orbis Reader makes the .orbis file the first time you open a book, before you make any annotations. It stores the book's details, and it writes your reading location to this device's reading-location file.
 
@@ -194,7 +194,7 @@ The `!` at the start of the name puts the folder at the top of the Files pane.
 | `<book>.recall-index.<deviceId>.json` | Contains where each recall list entry appears in the book, as one device found it. You can delete it. Orbis Reader searches the book again |
 | `<book>.history.<deviceId>.json` | Contains one device's reading history of the book, with the time read and listened and the locations read in each session. Only while you use Reading streaks and goals. See [Reading Streaks and Goals](reading-streaks-and-goals.md) |
 | `<book>.origin.json` | Contains the name of the note that a book came from. Only for a book that [Read in Orbis Reader](read-in-orbis-reader.md) made. Read in Orbis Reader uses it to find the book again |
-| `audio/<book>.audio/` | Contains the recordings for one book, in one folder for each voice, with a `manifest.json` file. Only present after you record the book. See [Listening](listening.md) |
+| `audio/<book>.audio/` | Contains the recordings for one book, in one folder for each voice, with a `manifest.json` file. Recordings made with a table of contents that you built are in a `toc-` folder. Only present after you record the book. See [Listening](listening.md) |
 
 `<book>` is the book's full file name, with its extension. For example, `sample.epub` stores its annotations in `sample.epub.orbis`. Two formats of one book in the same folder, such as `sample.epub` and `sample.azw3`, have separate reading locations, annotations and recordings.
 

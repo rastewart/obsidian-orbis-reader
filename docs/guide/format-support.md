@@ -117,6 +117,8 @@ Orbis Reader does not open plain text, HTML, DOCX or audiobook files. To read a 
 
 Ebook files from different sources follow their format's specification more or less closely. Navigation, table of contents links and search results depend on how well the file was made.
 
+If an EPUB book's table of contents doesn't go to its chapters, see [Build a table of contents](reading-a-book.md#build-a-table-of-contents).
+
 If a book does not work as expected, try the same book from a different source, or in a different format.
 
 ---
