@@ -72,6 +72,8 @@ const CLOSE = 150;
 const CLOSE_NAMES = 30;
 /** How many in a row make a list, such as the contents page a book prints. */
 const LISTED = 4;
+/** This many of a book's chapters under other chapters' numbers, and its links are wrong. Fewer, and it miscounts. */
+const MANY_WRONG = 1 / 3;
 /** The fewest chapters worth finding. */
 const MIN_CHAPTERS = 3;
 /** How many of the numbers must follow the one before. Not all of them, since books miscount. */
@@ -141,9 +143,11 @@ export function missesChapters(
 
 /**
  * Whether the book's own table of contents already has all that was found, so that a new one could only leave some out:
- * each entry is where one of its own leads. A name has to be where its own one does, or that link is wrong. For numbered
- * chapters, most can't be somewhere else than the entries with their numbers. A few can, since a number can also name
- * something else, such as a chapter's notes. `starts` is how many words are before the place that each `href` leads to.
+ * each entry is where one of its own leads. `starts` is how many words are before the place that each `href` leads to.
+ *
+ * Its links can lead to all of those places and still be wrong, as when each is one chapter off. So a name has to be
+ * where its own one leads. A numbered chapter is wrong when every entry that leads there has another chapter's number. An
+ * entry with its number can lead somewhere else, since that can be the chapter's notes.
  */
 export function hasNothingNew(
   found: FoundToc,
@@ -151,18 +155,20 @@ export function hasNothingNew(
   toc: readonly NamedEntry[],
   starts: ReadonlyMap<unknown, number>
 ): boolean {
-  const nameOf = (label: string): string | number | null => (found.numbered ? numberIn(label) : label);
-  const own = allOf(toc).map((e) => ({ name: nameOf(labelOf(e)), words: starts.get(e.href) ?? Number.NaN }));
-  const entries = allOf(found.entries);
-  const leadsThere = (entry: FoundEntry, from: typeof own): boolean =>
-    from.some((e) => Math.abs(e.words - lines[entry.line].words) < CLOSE);
-  const wrong = entries.filter((entry) => {
-    const name = nameOf(entry.label);
-    const same = own.filter((e) => name !== null && e.name === name);
-    return same.length > 0 && !leadsThere(entry, same);
+  const own = allOf(toc).map((e) => ({ label: labelOf(e), words: starts.get(e.href) ?? Number.NaN }));
+  /** Each entry found, with the book's own that lead there. */
+  const places = allOf(found.entries).map(({ label, line }) => ({
+    label,
+    there: own.filter((e) => Math.abs(e.words - lines[line].words) < CLOSE),
+  }));
+  if (places.some(({ there }) => !there.length)) return false;
+  if (!found.numbered) return places.every(({ label, there }) => there.some((e) => e.label === label));
+  const wrong = places.filter(({ label, there }) => {
+    const number = numberIn(label);
+    const others = there.map((e) => numberIn(e.label)).filter((n) => n !== null && n !== number);
+    return number !== null && others.length === there.length;
   });
-  // With names, `numbered` is 0, so none can be wrong.
-  return wrong.length * 2 <= found.numbered && entries.every((entry) => leadsThere(entry, own));
+  return wrong.length < found.numbered * MANY_WRONG;
 }
 
 /** `entries` with those under them. */

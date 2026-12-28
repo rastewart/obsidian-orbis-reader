@@ -183,6 +183,39 @@ describe('hasNothingNew, for numbered chapters with a preface', () => {
     expect(hasAll(0)).toBe(true);
     expect(hasAll(1)).toBe(false);
   });
+
+  /** Whether a book of `length` chapters has them all, when its own entries are `own` and lead to these headings. */
+  const hasThem = (length: number, own: ReadonlyArray<[name: string, leadsTo: string]>): boolean => {
+    const lines = book(chapters('Preface', ...chapterAnd.slice(0, length), 'Notes'));
+    const toc = own.map(([label], i) => ({ label, href: `${i}` }));
+    const leadsTo = new Map(own.map(([, text], i) => [`${i}`, lines.findIndex((l) => l.text === text)]));
+    const found = findToc(lines, toc, leadsTo);
+    expect(found?.numbered).toBe(length);
+    const starts = new Map([...leadsTo].map(([href, line]) => [href, lines[line].words]));
+    return !!found && hasNothingNew(found, lines, toc, starts);
+  };
+  const linked = (names: readonly string[], to = chapterAnd) =>
+    names.map((name, i): [string, string] => [name, to[Math.min(i, names.length - 1)]]);
+
+  it("is true when the entries with the chapters' numbers are their notes", () => {
+    const titled = linked(count.map((n) => `Of storm ${n}`));
+    expect(hasThem(10, [...titled, ...roman.map((n): [string, string] => [n, 'Notes'])])).toBe(true);
+  });
+
+  it('is true when a few are under the wrong number, as in a book that miscounts', () => {
+    const names = [...roman];
+    names[6] = 'VI';
+    expect(hasThem(10, linked(names))).toBe(true);
+  });
+
+  it.each([3, 4, 5])('is false in a book of %d chapters when each link is one off', (length) => {
+    const off = [...chapterAnd.slice(1, length), chapterAnd[length - 1]];
+    expect(hasThem(length, [['Preface', 'Chapter 1'], ...linked(roman.slice(0, length), off)])).toBe(false);
+  });
+
+  it("does not take the number of a part for a chapter's", () => {
+    expect(hasThem(6, linked(count.slice(0, 6).map((n) => `Part ${n + 3}`)))).toBe(true);
+  });
 });
 
 describe('missesChapters', () => {
