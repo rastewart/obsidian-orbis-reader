@@ -351,8 +351,8 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
 
 - **Contents from a book's headings.** For a book whose contents list is missing or has one entry for the whole text.
   Not designed or decided. What came up so far (2026-12-27):
-  - Some of these books have no heading tags either. In one novel, a paragraph that holds only a chapter word and a
-    number found all 45 chapters with no false ones, with each title on the next line.
+  - Some of these books have no heading tags either. There, a paragraph that holds only a chapter word and a number
+    can mark each chapter, with the title on the next line.
   - Only when the headings are in number order and there are at least three, so a stray match makes no contents.
   - Mark the places without adding an `id`: saved places (CFIs) include the ids around them, so a new one could move
     a reader's annotations. A `name` or a class is safe.
@@ -360,9 +360,9 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
     so would the contents stored in `.orbis`.
 
 - **Sections for a novel without chapters.** Some novels have none by design, only scene breaks, so the contents list
-  has one entry and time left in the chapter means the whole book. Not designed or decided. One such novel has 107
-  scene breaks. Starting a section at the first break after 3,000 words gives 26. They could be for getting around in
-  the Contents tab only, and not count as chapters read or go into annotations.
+  has one entry and time left in the chapter means the whole book. Not designed or decided. A section
+  could start at the first scene break after a set number of words. Sections could be for getting around in the
+  Contents tab only, and not count as chapters read or go into annotations.
 
 - **A book's name goes into one reading-records path twice, and Windows has a 260-character limit.** `recordPaths`
   in `book` mode builds `<folder>/<book>-reading-records/<book>.base`, so each character of a book's name costs two,

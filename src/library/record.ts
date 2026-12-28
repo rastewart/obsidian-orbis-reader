@@ -114,7 +114,7 @@ export function toText(value: unknown): string {
  */
 export function linkTarget(value: string): string {
   // Greedy to the LAST `]]`, not stopping at the first `]`: a filename may contain brackets
-  // (`The Complete Fairy Tales [168 Tales].epub`), and a pattern that stops early fails to match at all —
+  // (`Sample Book [2nd edition].epub`), and a pattern that stops early fails to match at all —
   // returning the raw `[[...]]` text, which resolves to nothing. Obsidian cannot follow such a link either; this
   // is the same tolerance the `#` case needs, for the same reason.
   const wiki = value.match(/^!?\[\[(.+)\]\]$/);
