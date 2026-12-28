@@ -18,7 +18,7 @@ type Way = 'smooth' | 'lines';
 type Renderer = HTMLElement & ScrolledRenderer & { containerPosition: number };
 
 /** Not the reader's measured speed, which paging quickly through a book raises: one started at 566. */
-const WPM = { start: 250, step: 50, min: 50, max: 800 };
+const WPM = { start: 200, step: 50, min: 50, max: 800 };
 /** The speed last set, on this device. */
 const WPM_KEY = 'orbis-auto-scroll-trial-wpm';
 const speedSet = (): number => Number(readDeviceValue(WPM_KEY)) || WPM.start;
