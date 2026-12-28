@@ -1,0 +1,388 @@
+// Building a table of contents from a book's text, for a book whose own doesn't lead to its chapters. The reader asks
+// for it and checks the result, so a wrong line costs a click. See docs/design/build-table-of-contents.md.
+//
+// **By name first, then by number.** A book that names its chapters and gets the links wrong already says what to look
+// for, so each name is looked up in the text. Otherwise a chapter is a short line with a number in it: Chapter 12,
+// CHAPTER XII, 12, or a heading such as 12 The Storm.
+//
+// **Never by the HTML tag alone.** In books that need this, chapter titles are often ordinary paragraphs, and headings
+// are often something else.
+//
+// Pure: it's given a book's lines and returns the lines that start a chapter. `reader/book-lines.ts` reads the lines.
+
+import { CHAPTER_NUMBER, chapterNumber } from './chapter-number';
+
+/** One line of a book's text: a block, or a part of one between line breaks. */
+export interface BookLine {
+  /** Its text, with each run of whitespace as one space. */
+  text: string;
+  /** How many words of the book are before it. */
+  words: number;
+  /** The part of the book it's in. */
+  section: number;
+  /** Whether it's in a heading element. */
+  heading: boolean;
+  /** Whether it's the first in its block, so that a link to the block leads to it. */
+  begins: boolean;
+}
+
+/** An entry of the book's own table of contents. */
+export interface NamedEntry {
+  label?: string;
+  subitems?: readonly unknown[] | null;
+}
+
+export interface FoundEntry {
+  label: string;
+  /** Which of the lines it starts at. */
+  line: number;
+  subitems: FoundEntry[];
+}
+
+interface FoundToc {
+  entries: FoundEntry[];
+  /** How many names in the book's own table of contents aren't in the text. */
+  unplaced: number;
+}
+
+/** A book with fewer words than this isn't offered a table of contents. */
+const MIN_WORDS = 8000;
+/** How much of a book can be without an entry before its table of contents is no use. */
+const MAX_GAP = 0.8;
+/** The longest line that can name a chapter, in characters. */
+const MAX_NAME = 120;
+/** The longest line that can be a chapter's title on the line after its number, in characters. */
+const MAX_TITLE = 80;
+/** Fewer words than this between two numbers, and there is no chapter there: it's a list of them. */
+const CLOSE = 150;
+/** Fewer words than this between two names, and it's a list of them. Less, since a name can be a short part's. */
+const CLOSE_NAMES = 30;
+/** How many in a row make a list, such as the contents page a book prints. */
+const LISTED = 4;
+/** The fewest chapters worth finding. */
+const MIN_CHAPTERS = 3;
+/** How many of the numbers must follow the one before. Not all of them, since books miscount. */
+const IN_ORDER = 0.8;
+/** How much of the book there must be from the first chapter to the last. Less is a numbered list in one chapter. */
+const MIN_SPAN = 0.5;
+
+/**
+ * Whether a table of contents is no use for getting around: one stretch without an entry is most of the book.
+ *
+ * `starts` is where each entry leads, as a fraction of the book. By how much is covered, not by how many entries there
+ * are: a list of sixty that all lead to the first page is no better than none.
+ */
+export function missesChapters(starts: readonly number[], words: number): boolean {
+  return words >= MIN_WORDS && leavesGap(starts);
+}
+
+function leavesGap(starts: readonly number[]): boolean {
+  const at = [0, ...starts, 1].sort((a, b) => a - b);
+  return at.some((start, i) => i > 0 && start - at[i - 1] > MAX_GAP);
+}
+
+/** The chapters in a book's `lines`, or null when there are too few to go by. `toc` is the book's own. */
+export function findToc(lines: readonly BookLine[], toc: readonly NamedEntry[]): FoundToc | null {
+  return byName(lines, toc) ?? byNumber(lines);
+}
+
+/** Whether chapters at these lines, in order, cover the book: from early to late, with no gap like the one to fill. */
+function coversBook(lines: readonly BookLine[], at: readonly number[]): boolean {
+  const end = lines[lines.length - 1].words || 1;
+  const starts = at.map((line) => lines[line].words / end);
+  return starts[starts.length - 1] - starts[0] >= MIN_SPAN && !leavesGap(starts);
+}
+
+/** `items` in groups, each of them fewer than `close` words after the one before. */
+function closeTogether<T extends { words: number }>(items: readonly T[], close: number): T[][] {
+  const groups: T[][] = [];
+  let last: T | null = null;
+  for (const item of items) {
+    if (last && item.words - last.words < close) groups[groups.length - 1].push(item);
+    else groups.push([item]);
+    last = item;
+  }
+  return groups;
+}
+
+// ── By number ────────────────────────────────────────────────────────────────
+
+/** How a chapter's number is written: after a word, alone, or before a title. */
+type ChapterKind = 'word' | 'alone' | 'titled';
+
+/** A line that can start a chapter, or a part of the book. */
+interface Mark {
+  line: number;
+  /** The last line that its number is on, when the word before it has a line of its own. */
+  last: number;
+  words: number;
+  kind: ChapterKind | 'part' | 'prologue' | 'epilogue';
+  /** What it's the number of, for a part: `part`, `book` or `volume`. */
+  word: string;
+  number: number;
+  /** The line without its title: `Chapter 12`. */
+  name: string;
+  title: string;
+}
+
+const CHAPTER_WORDS = 'chapter|chap|canto|stave|letter|lesson|day|scene|adventure|episode';
+const PART_WORDS = 'part|book|volume|vol|section|act';
+const SEPARATOR = '\\s*([.:)–—-]*)\\s*';
+/** What a book can put before a number, and after it: "— 12 —". */
+const ORNAMENT = '[\\s.:*~•·()[\\]–—-]*';
+const after = (words: string): RegExp =>
+  new RegExp(`^${ORNAMENT}((${words})\\.?\\s+(?:the\\s+)?(${CHAPTER_NUMBER}))${SEPARATOR}(.*)$`, 'iu');
+const WORD = after(CHAPTER_WORDS);
+const PART = after(PART_WORDS);
+const WORD_ONLY = new RegExp(`^(?:${CHAPTER_WORDS}|${PART_WORDS})$`, 'iu');
+const ENDS = new RegExp(`^${ORNAMENT}((prologue|epilogue))${SEPARATOR}(.*)$`, 'iu');
+/** Nothing but a number, and what a book puts around one. Not a quotation mark, since "Six" can be an answer. */
+const ALONE = new RegExp(`^${ORNAMENT}(${CHAPTER_NUMBER})${ORNAMENT}$`, 'iu');
+const TITLED = new RegExp(`^((?:0?\\d{1,3}(?=\\s|[.:)])|${CHAPTER_NUMBER}(?=\\s*[.:)–—-])))${SEPARATOR}(\\S.*)$`, 'iu');
+
+/** What one line says, wherever it is. */
+type Said = Pick<Mark, 'kind' | 'word' | 'number' | 'name' | 'title'>;
+
+/** Whether the rest of a line is a title. "Chapter 3 was written later" is a sentence. */
+const isTitle = (separator: string, rest: string): boolean => !!separator || !/^\p{Ll}/u.test(rest);
+
+/** What a line says by one of the patterns that start with a word, or null. */
+function named(pattern: RegExp, text: string): Omit<Said, 'kind'> | null {
+  const m = pattern.exec(text);
+  if (!m) return null;
+  const [, name, word, number] = m;
+  const [separator, title] = m.slice(-2);
+  if (!isTitle(separator, title)) return null;
+  const value = pattern === ENDS ? 1 : chapterNumber(number);
+  return value === null ? null : { word: word.toLowerCase(), number: value, name, title };
+}
+
+/** What a line's text says, with chapters numbered the way `kind` says, or null for most lines. */
+function saidBy(text: string, heading: boolean, kind: ChapterKind): Said | null {
+  const part = named(PART, text);
+  if (part) return { kind: 'part', ...part };
+  const end = named(ENDS, text);
+  if (end) return { kind: end.word === 'prologue' ? 'prologue' : 'epilogue', ...end };
+  if (kind === 'word') {
+    const chapter = named(WORD, text);
+    return chapter && { kind, ...chapter };
+  }
+  const m = kind === 'alone' ? ALONE.exec(text) : heading ? TITLED.exec(text) : null;
+  const number = m && chapterNumber(m[1].replace(/^0/, ''));
+  return m && number ? { kind, word: '', number, name: m[1], title: kind === 'titled' ? m[3] : '' } : null;
+}
+
+/** The lines that can start a chapter numbered the way `kind` says, or a part. */
+function marksIn(lines: readonly BookLine[], kind: ChapterKind): Mark[] {
+  const marks: Mark[] = [];
+  lines.forEach((line, i) => {
+    if (!line.begins || line.text.length > MAX_NAME) return;
+    // "CHAPTER" on one line and "1" on the next.
+    const number = WORD_ONLY.test(line.text) ? ALONE.exec(lines[i + 1]?.text ?? '') : null;
+    const said = saidBy(number ? `${line.text} ${number[1]}` : line.text, line.heading, kind);
+    if (said) marks.push({ line: i, last: number ? i + 1 : i, words: line.words, ...said });
+  });
+  return marks;
+}
+
+const same = (a: Mark, b: Mark): boolean => a.kind === b.kind && a.word === b.word && a.number === b.number;
+
+/**
+ * The marks that aren't in a list of chapters, such as a printed contents page.
+ *
+ * The first part or chapter can come straight after that page, and be the last in its group. In a shorter group, only
+ * one of two that are the same is kept: a title page, then the chapter.
+ */
+function notListed(marks: readonly Mark[]): Mark[] {
+  return closeTogether(marks, CLOSE).flatMap((group) => {
+    const isRepeat = (mark: Mark): boolean => group.findIndex((m) => same(m, mark)) < group.indexOf(mark);
+    if (group.length < LISTED) return group.filter((mark) => !isRepeat(mark));
+    const first = group.findLastIndex((m) => m.number !== 1) + 1;
+    const after = group.slice(first);
+    return first > 0 && after.some((m) => isRepeat(m) || (m.kind !== 'part' && m.kind !== 'epilogue')) ? after : [];
+  });
+}
+
+/** Whether most of the numbers follow the one before. A new part of the book can start again at 1. */
+function inOrder(marks: readonly Mark[]): boolean {
+  const following = marks.filter((m, i) => i > 0 && (m.number === marks[i - 1].number + 1 || m.number === 1));
+  return following.length >= IN_ORDER * (marks.length - 1);
+}
+
+/** The chapters numbered the way `kind` says, with the parts, prologues and epilogues, or null when they don't add up. */
+function numberedBy(lines: readonly BookLine[], kind: ChapterKind): { marks: Mark[]; chapters: Mark[] } | null {
+  const marks = notListed(marksIn(lines, kind));
+  const chapters = marks.filter((m) => m.kind === kind);
+  if (chapters.length < MIN_CHAPTERS || !inOrder(chapters)) return null;
+  // Page numbers left in the text start partway, wherever the first one is.
+  if (kind === 'alone' && chapters[0].number !== 1) return null;
+  const at = chapters.map((m) => m.line);
+  return coversBook(lines, at) ? { marks, chapters } : null;
+}
+
+/** The parts among `marks`, by the word that names the most of them, when there are two or more in order. */
+function partsAmong(marks: readonly Mark[]): Set<Mark> {
+  const byWord = new Map<string, Mark[]>();
+  for (const m of marks) if (m.kind === 'part') byWord.set(m.word, [...(byWord.get(m.word) ?? []), m]);
+  const parts = [...byWord.values()].sort((a, b) => b.length - a.length)[0] ?? [];
+  return new Set(parts.length > 1 && inOrder(parts) ? parts : []);
+}
+
+/** The line after a chapter's number when it reads as a title: short, and not a sentence. */
+function titleAfter(lines: readonly BookLine[], at: number, taken: ReadonlySet<number>): string {
+  const next = lines[at + 1];
+  if (!next || taken.has(at + 1) || next.section !== lines[at].section || next.text.length > MAX_TITLE) return '';
+  if (!/^[^\p{L}]*[\p{Lu}\p{Lo}]/u.test(next.text) && !/^\d/.test(next.text)) return '';
+  return !next.heading && /[.,;:!"”'’]$/.test(next.text) ? '' : next.text;
+}
+
+/** The numbered chapters, in their parts. */
+function byNumber(lines: readonly BookLine[]): FoundToc | null {
+  const [best] = (['word', 'alone', 'titled'] as const)
+    .map((kind) => numberedBy(lines, kind))
+    .filter((found) => found !== null)
+    .sort((a, b) => b.chapters.length - a.chapters.length);
+  if (!best) return null;
+  const parts = partsAmong(best.marks);
+  const marks = best.marks.filter((m) => m.kind !== 'part' || parts.has(m));
+
+  // A title on the next line, when most chapters without one on their own line have it. A few are only short lines.
+  const taken = new Set(marks.map((m) => m.line));
+  const untitled = marks.filter((m) => !m.title);
+  const titles = new Map(untitled.map((m) => [m, titleAfter(lines, m.last, taken)]));
+  const titled = [...titles.values()].filter(Boolean).length * 2 >= untitled.length;
+  const label = (m: Mark): string => {
+    const title = m.title || (titled && titles.get(m)) || '';
+    return title ? `${m.name}. ${title}` : m.name;
+  };
+
+  const entries: FoundEntry[] = [];
+  let into = entries;
+  const lastPart = marks.findLastIndex((m) => m.kind === 'part');
+  marks.forEach((m, i) => {
+    const entry: FoundEntry = { label: label(m), line: m.line, subitems: [] };
+    // An epilogue after the last part belongs to the book.
+    if (m.kind === 'part' || (m.kind === 'epilogue' && i > lastPart)) entries.push(entry);
+    else into.push(entry);
+    if (m.kind === 'part') into = entry.subitems;
+  });
+  return { entries, unplaced: 0 };
+}
+
+// ── By name ──────────────────────────────────────────────────────────────────
+
+/** Text to compare by: letters and numbers only, as a book can punctuate a name two ways. */
+const plain = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/** A name's chapter number, which the text can leave out: a picture, or not there at all. */
+const NUMBERED = new RegExp(`^(?:(?:${CHAPTER_WORDS}|${PART_WORDS}) )?${CHAPTER_NUMBER} (?=\\S)`, 'iu');
+
+/** What to look for, for one name: the whole of it, and its title. */
+function keysOf(label: string): string[] {
+  const name = plain(label);
+  return [...new Set([name, name.replace(NUMBERED, '')])].filter(Boolean);
+}
+
+/** The most lines that one name can be on. */
+const NAME_LINES = 4;
+
+/** A line that says one of the names. */
+interface Place {
+  line: number;
+  words: number;
+  key: string;
+  name: number;
+}
+
+/** The lines that say each of the `keys`, on one line or a few. Lists of names are left out. */
+function placesOf(lines: readonly BookLine[], keys: ReadonlyMap<string, number>): Map<string, number[]> {
+  const texts = lines.map((line) => (line.text.length > MAX_NAME ? null : plain(line.text)));
+  const said: Place[] = [];
+  lines.forEach((line, i) => {
+    if (!line.begins) return;
+    let text = '';
+    let key = '';
+    for (const next of texts.slice(i, i + NAME_LINES)) {
+      if (next === null) break;
+      text = `${text} ${next}`.trim();
+      if (keys.has(text)) key = text;
+    }
+    const name = keys.get(key);
+    if (name !== undefined) said.push({ line: i, words: line.words, key, name });
+  });
+  const places = new Map<string, number[]>();
+  for (const group of closeTogether(said, CLOSE_NAMES)) {
+    const last = group[group.length - 1];
+    const isList = new Set(group.map((p) => p.name)).size >= LISTED;
+    // The first chapter can come straight after a printed contents page, so its name is there twice.
+    const real = !isList ? group : group.some((p) => p !== last && p.name === last.name) ? [last] : [];
+    for (const p of real) places.set(p.key, [...(places.get(p.key) ?? []), p.line]);
+  }
+  return places;
+}
+
+/**
+ * Which line each name is at, from the lines it could be: the most names that can be placed with every one after the
+ * one before.
+ *
+ * One at a time wouldn't do. A name that is only in a later chapter would take every name after it out of reach.
+ */
+function placeInOrder(places: ReadonlyArray<readonly number[]>): Map<number, number> {
+  interface Step {
+    name: number;
+    line: number;
+    before: Step | null;
+  }
+  /** The best way to place 1, 2, 3… names: the one that ends earliest. */
+  const best: Step[] = [];
+  places.forEach((at, i) => {
+    // Last line first, so that one name is never placed twice.
+    for (const line of [...at].sort((a, b) => b - a)) {
+      const found = best.findIndex((s) => s.line >= line);
+      const count = found < 0 ? best.length : found;
+      best[count] = { name: i, line, before: count > 0 ? best[count - 1] : null };
+    }
+  });
+  const placed = new Map<number, number>();
+  for (let step = best.at(-1) ?? null; step; step = step.before) placed.set(step.name, step.line);
+  return placed;
+}
+
+/** The book's own entries, each where its name is in the text. One that isn't there gives its place to those under it. */
+function byName(lines: readonly BookLine[], toc: readonly NamedEntry[]): FoundToc | null {
+  const labels: string[] = [];
+  const collect = (items: readonly NamedEntry[]): void => {
+    for (const item of items) {
+      labels.push((item.label ?? '').replace(/\s+/g, ' ').trim());
+      collect((item.subitems ?? []) as NamedEntry[]);
+    }
+  };
+  collect(toc);
+  const names = labels.map(keysOf);
+  /** Which name each key is first for, so that a name and its title count as one. */
+  const keys = new Map<string, number>();
+  names.forEach((own, i) => {
+    for (const key of own) if (!keys.has(key)) keys.set(key, i);
+  });
+  if (new Set(keys.values()).size < LISTED) return null;
+
+  const places = placesOf(lines, keys);
+  const placed = placeInOrder(names.map((own) => own.flatMap((key) => places.get(key) ?? [])));
+  const at = [...placed.values()].sort((a, b) => a - b);
+  if (at.length < Math.max(MIN_CHAPTERS, labels.length / 2) || !coversBook(lines, at)) return null;
+
+  let i = -1;
+  const entriesFor = (items: readonly NamedEntry[]): FoundEntry[] =>
+    items.flatMap((item) => {
+      const label = labels[++i];
+      const line = placed.get(i);
+      const subitems = entriesFor((item.subitems ?? []) as NamedEntry[]);
+      return line === undefined ? subitems : [{ label, line, subitems }];
+    });
+  const entries = entriesFor(toc);
+  return { entries, unplaced: labels.length - placed.size };
+}

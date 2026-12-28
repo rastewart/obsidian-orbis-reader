@@ -1,0 +1,258 @@
+import { describe, expect, it } from 'vitest';
+import { type FoundEntry, findToc, missesChapters, type NamedEntry } from '../build-toc';
+import { chapterNumber } from '../chapter-number';
+import { linesOf, type PlacedLine } from '../reader/book-lines';
+
+const PROSE = `<p>${'The rain went on and nobody came to the door. '.repeat(40)}</p>`;
+
+/** A book's lines, from the HTML of each of its files. */
+function book(...files: string[]): PlacedLine[] {
+  const lines: PlacedLine[] = [];
+  let words = 0;
+  files.forEach((html, i) => {
+    const own = linesOf(new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html'), i, words);
+    lines.push(...own);
+    const last = own[own.length - 1];
+    if (last) words = last.words + last.text.split(' ').length;
+  });
+  return lines;
+}
+
+/** Each heading as a paragraph, with text after it. */
+const chapters = (...headings: string[]): string => headings.map((h) => `<p>${h}</p>${PROSE}`).join('');
+
+/** What was found: each label, indented by its level. */
+function shown(lines: readonly PlacedLine[], toc: readonly NamedEntry[] = []): string[] | null {
+  const list = (entries: readonly FoundEntry[], level: string): string[] =>
+    entries.flatMap((e) => [level + e.label, ...list(e.subitems, `${level}  `)]);
+  const found = findToc(lines, toc);
+  return found && list(found.entries, '');
+}
+
+const named = (...labels: string[]): NamedEntry[] => labels.map((label) => ({ label }));
+
+describe('chapterNumber', () => {
+  it.each([
+    ['12', 12],
+    ['XII', 12],
+    ['twelve', 12],
+    ['Twelfth', 12],
+    ['Twenty-One', 21],
+    ['TWENTY - ONE', 21],
+    ['twenty one', 21],
+    ['sixteen', 16],
+  ])('reads %s', (text, number) => {
+    expect(chapterNumber(text)).toBe(number);
+  });
+
+  it.each(['', '0', '1234', 'IIX', 'storm'])('has no number for "%s"', (text) => {
+    expect(chapterNumber(text)).toBeNull();
+  });
+});
+
+describe('linesOf', () => {
+  it('starts a line at each block and line break', () => {
+    const lines = book('<div>One <p>two <b>three</b></p> four<br>five</div>');
+    expect(lines.map((l) => l.text)).toEqual(['One', 'two three', 'four', 'five']);
+    expect(lines.map((l) => l.words)).toEqual([0, 1, 3, 4]);
+  });
+
+  it('knows which line a link to its block leads to', () => {
+    const lines = book('<div><p>CHAPTER<br>1</p></div><div>text</div>');
+    expect(lines.map((l) => l.begins)).toEqual([true, false, true]);
+  });
+
+  it('knows a heading, and leaves out what is not shown', () => {
+    const lines = book('<h2><span>One</span></h2><style>p { color: red }</style><p>two</p>');
+    expect(lines.map((l) => [l.text, l.heading])).toEqual([
+      ['One', true],
+      ['two', false],
+    ]);
+  });
+});
+
+describe('missesChapters', () => {
+  it('is a stretch without an entry over most of the book', () => {
+    expect(missesChapters([], 50_000)).toBe(true);
+    expect(missesChapters([0, 0.01], 50_000)).toBe(true);
+    expect(missesChapters([0, 0.95], 50_000)).toBe(true);
+    expect(missesChapters([0, 0.3, 0.6], 50_000)).toBe(false);
+  });
+
+  it('counts many entries that lead to one place as one', () => {
+    expect(missesChapters(new Array(60).fill(0.02), 50_000)).toBe(true);
+  });
+
+  it('leaves out a short book', () => {
+    expect(missesChapters([], 7999)).toBe(false);
+  });
+});
+
+describe('findToc, by number', () => {
+  it('finds chapters in plain paragraphs', () => {
+    expect(shown(book(chapters('Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4')))).toEqual([
+      'Chapter 1',
+      'Chapter 2',
+      'Chapter 3',
+      'Chapter 4',
+    ]);
+  });
+
+  it.each([
+    ['Roman numerals', ['CHAPTER I', 'CHAPTER II', 'CHAPTER III', 'CHAPTER IV']],
+    ['words', ['Chapter One', 'Chapter Two', 'Chapter Three', 'Chapter Four']],
+    ['another word', ['Letter 1', 'Letter 2', 'Letter 3', 'Letter 4']],
+    ['numbers alone', ['1', '2', '3', '4']],
+  ])('finds %s', (_, headings) => {
+    expect(shown(book(chapters(...headings)))).toEqual(headings);
+  });
+
+  it('leaves out what is around a number', () => {
+    expect(shown(book(chapters('— Chapter 1 —', '— Chapter 2 —', '— Chapter 3 —')))).toEqual([
+      'Chapter 1',
+      'Chapter 2',
+      'Chapter 3',
+    ]);
+    expect(shown(book(chapters('* 1 *', '* 2 *', '* 3 *')))).toEqual(['1', '2', '3']);
+  });
+
+  it('keeps a title on the same line', () => {
+    const headings = ['Chapter 1: The Storm', 'Chapter 2 The Harbor', 'Chapter 3. A Long Way Home'];
+    expect(shown(book(chapters(...headings)))).toEqual([
+      'Chapter 1. The Storm',
+      'Chapter 2. The Harbor',
+      'Chapter 3. A Long Way Home',
+    ]);
+  });
+
+  it('takes the title from the next line', () => {
+    const lines = book(chapters('Chapter 1</p><p>The Storm', 'Chapter 2<br>The Harbor', 'CHAPTER<br>3</p><p>Home'));
+    expect(shown(lines)).toEqual(['Chapter 1. The Storm', 'Chapter 2. The Harbor', 'CHAPTER 3. Home']);
+  });
+
+  it('takes no title from a sentence, or when few chapters have one', () => {
+    const speech = book(chapters('1</p><p>“Come in.”', '2</p><p>It rained.', '3</p><p>and so it went'));
+    expect(shown(speech)).toEqual(['1', '2', '3']);
+    expect(shown(book(chapters('1', '2</p><p>Boston', '3', '4')))).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('needs a heading for a number and a title', () => {
+    const titles = ['01 The Storm', '02 The Harbor', '03 Home'];
+    expect(shown(book(titles.map((h) => `<h2>${h}</h2>${PROSE}`).join('')))).toEqual([
+      '01. The Storm',
+      '02. The Harbor',
+      '03. Home',
+    ]);
+    expect(shown(book(chapters(...titles)))).toBeNull();
+  });
+
+  it('takes no sentence for a chapter', () => {
+    expect(shown(book(chapters('Chapter 1 was hard', 'Chapter 2 was harder', 'Chapter 3 is this one')))).toBeNull();
+  });
+
+  it('puts chapters in their parts', () => {
+    const lines = book(chapters('Part One</p><p>Chapter 1', 'Chapter 2', 'Part Two</p><p>Chapter 1', 'Chapter 2'));
+    expect(shown(lines)).toEqual(['Part One', '  Chapter 1', '  Chapter 2', 'Part Two', '  Chapter 1', '  Chapter 2']);
+  });
+
+  it('adds a prologue and an epilogue', () => {
+    const lines = book(
+      chapters('Prologue', 'Part 1</p><p>Chapter 1', 'Part 2</p><p>Chapter 2', 'Chapter 3', 'Epilogue')
+    );
+    expect(shown(lines)).toEqual([
+      'Prologue',
+      'Part 1',
+      '  Chapter 1',
+      'Part 2',
+      '  Chapter 2',
+      '  Chapter 3',
+      'Epilogue',
+    ]);
+  });
+
+  it('allows a chapter that is missing or numbered wrong', () => {
+    const headings = [1, 2, 3, 4, 6, 7, 8, 9].map((n) => `Chapter ${n}`);
+    expect(shown(book(chapters(...headings)))).toEqual(headings);
+  });
+
+  it('leaves out a printed contents page', () => {
+    const page = [1, 2, 3, 4, 5].map((n) => `<p>Chapter ${n}</p>`).join('');
+    const headings = [1, 2, 3, 4, 5].map((n) => `Chapter ${n}`);
+    expect(shown(book(page, chapters(...headings)))).toEqual(headings);
+    expect(findToc(book(page, chapters(...headings)), [])?.entries[0].line).toBe(5);
+  });
+
+  it('keeps a first part and chapter that come straight after one', () => {
+    const page = ['One', 'Two', 'Three', 'Four'].map((n) => `<p>Part ${n}</p>`).join('');
+    const text = chapters('Part One</p><p>1', '2', 'Part Two</p><p>3', '4');
+    expect(shown(book(page + text))).toEqual(['Part One', '  1', '  2', 'Part Two', '  3', '  4']);
+  });
+
+  it('takes no line from partway through a paragraph, which a link could not lead to', () => {
+    const lines = book(chapters('Chapter 1', 'Chapter 2', 'The end of a page<br>Chapter 2', 'Chapter 3'));
+    expect(shown(lines)).toEqual(['Chapter 1', 'Chapter 2', 'Chapter 3']);
+  });
+
+  it('takes no page numbers left in the text', () => {
+    expect(shown(book(chapters('3', '4', '5', '6', '7')))).toBeNull();
+  });
+
+  it('takes no numbered list in one chapter', () => {
+    expect(shown(book(chapters('1', '2', '3') + PROSE.repeat(4)))).toBeNull();
+  });
+
+  it('takes no numbers in no order, or too few', () => {
+    expect(shown(book(chapters('Day 1', 'Day 9', 'Day 4', 'Day 30', 'Day 2')))).toBeNull();
+    expect(shown(book(chapters('Chapter 1', 'Chapter 2')))).toBeNull();
+    expect(shown([])).toBeNull();
+  });
+});
+
+describe('findToc, by name', () => {
+  const names = ['The Storm', 'The Harbor', 'A Stranger', 'The Letter', 'Home'];
+
+  it('finds each name in the text, however it is punctuated', () => {
+    const lines = book(chapters('THE STORM', 'The Harbor.', 'A stranger', '“The Letter”', 'Home'));
+    expect(shown(lines, named(...names))).toEqual(names);
+  });
+
+  it('comes before chapters by number', () => {
+    const lines = book(chapters('Chapter 1</p><p>The Storm', '2</p><p>The Harbor', '3', '4</p><p>Home', '5'));
+    const toc = named('Chapter 1: The Storm', 'Chapter 2: The Harbor', 'Chapter 4: Home', 'The End');
+    expect(shown(lines, toc)).toEqual(['Chapter 1: The Storm', 'Chapter 2: The Harbor', 'Chapter 4: Home']);
+    expect(findToc(lines, toc)?.unplaced).toBe(1);
+  });
+
+  it('finds a name on several lines', () => {
+    const lines = book(
+      chapters('1</p><p>The Storm<br>That Came<br>At Night', '2</p><p>The Harbor', '3</p><p>Home', 'End')
+    );
+    const toc = named('1. The Storm That Came at Night', '2. The Harbor', '3. Home', 'End');
+    expect(findToc(lines, toc)?.entries.map((e) => lines[e.line].text)).toEqual(['1', '2', '3', 'End']);
+  });
+
+  it('looks past a printed contents page', () => {
+    const page = names.map((n) => `<p>${n}</p>`).join('');
+    const lines = book(page, chapters(...names));
+    expect(findToc(lines, named(...names))?.entries.map((e) => lines[e.line].section)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it('keeps the levels, and gives up the place of a name that is not there', () => {
+    const lines = book(chapters('The Storm', 'The Harbor', 'A Stranger', 'The Letter'));
+    const toc = [
+      { label: 'Volume One', subitems: named('The Storm', 'The Harbor') },
+      { label: 'A Stranger', subitems: named('The Letter') },
+    ];
+    expect(shown(lines, toc)).toEqual(['The Storm', 'The Harbor', 'A Stranger', '  The Letter']);
+  });
+
+  it('is not put off by a name that is only at the end', () => {
+    const lines = book(chapters(...names, 'Thanks'));
+    expect(shown(lines, named('Thanks', ...names))).toEqual(names);
+  });
+
+  it('takes no list that still leaves most of the book out', () => {
+    const lines = book(`${chapters('Foreword', 'Preface')}${PROSE.repeat(30)}${chapters('Notes', 'Index')}`);
+    expect(shown(lines, named('Foreword', 'Preface', 'Notes', 'Index'))).toBeNull();
+  });
+});
