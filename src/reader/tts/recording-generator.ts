@@ -90,6 +90,8 @@ export interface RecordingSectionStatus {
    * comic or a picture book needs — it is only absent from the recording surface.
    */
   hasText: boolean;
+  /** Whether it is a page the table of contents doesn't name, and the row says so — see `partsNotInContents`. */
+  unlisted: boolean;
   /** Voice this chapter was generated with (per-chapter), when generated. */
   voice?: string;
   /** Mix only: display label of the source voice this chapter is assigned to (undefined = unassigned). */

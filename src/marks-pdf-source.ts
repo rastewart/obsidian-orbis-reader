@@ -19,7 +19,7 @@ import {
   leadInGoesTo,
   sliceAtAnchors,
 } from './book-blocks';
-import { headingOf, sectionKeyOf } from './book-extractor';
+import { sectionKeyOf } from './book-extractor';
 import { canonicalizeLinks } from './book-links';
 import { confirmReplace } from './ConfirmModal';
 import { buildDocumentPdf, type DocumentSection } from './document-pdf';
@@ -42,6 +42,7 @@ import { embeddableImage } from './pdf-image';
 import { loadTextFaces, pdfFontValue } from './pdf-text-font';
 import { type NotesData } from './reader/export-format';
 import type { ReaderContext } from './reader/ReaderContext';
+import { headingOf } from './section-names';
 import { IOrbisReaderPlugin } from './settings';
 import { branchIndexByHref, flattenTocWithDisambiguation, topLevelChapters } from './toc-utils';
 import type { OrbisPopupHost } from './ui-utils';
@@ -84,6 +85,8 @@ export interface MarksPdfSourceHost extends OrbisPopupHost {
   fragmentSectionIndex(id: string): number | undefined;
   /** Whether a section is the chapter before it continuing — the reader view's one answer for every list. */
   sectionContinues(sectionIndex: number): boolean;
+  /** The `<title>` most of the book's files carry, which names none of them — see `sharedTitleOf`. */
+  readonly sharedTitle: string;
   readonly bookMeta: {
     title: string;
     author: string;
@@ -438,7 +441,7 @@ export class MarksPdfSource {
       let title = '';
       try {
         const doc = await raw.createDocument?.();
-        if (doc) title = headingOf(doc, this.host.bookMeta.title, index);
+        if (doc) title = headingOf(doc, this.host.bookMeta.title, index, this.host.sharedTitle);
       } catch {
         continue; // a section that will not render is one the export would skip anyway
       }

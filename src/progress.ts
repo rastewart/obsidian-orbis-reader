@@ -467,7 +467,10 @@ function locsCacheFilePath(bookFile: TFile): string {
 //
 // 10: a build now stops when its book closes or changes. Before, it went on and saved an index with no chapter starts
 // for a MOBI or AZW3 book, or one book's index as another's. This drops every cache such a build left.
-const LOCS_CACHE_VERSION = 10;
+//
+// 11: a `<title>` that most of a book's files carry names none of them, so `sectionHeadings` no longer holds it, and
+// `sharedTitle` says what it is for the exports, which read a section's name off the page themselves.
+const LOCS_CACHE_VERSION = 11;
 
 export interface LocationsCache {
   version: number;
@@ -485,6 +488,8 @@ export interface LocationsCache {
   // the word counts, because naming a section by reading it is the only method that cannot drift — see
   // `chapterDisplayForSection`.
   sectionHeadings?: string[];
+  // The `<title>` that most of the book's files carry, so it names none of them; absent for none — see `sharedTitleOf`.
+  sharedTitle?: string;
   // Contents href → characters of text before it within its own section. How a book that keeps many
   // chapters in one file gets a size for each of them — see `book-chapters`.
   anchorCharOffsets?: Record<string, number>;
@@ -518,6 +523,7 @@ export async function readLocsCache(app: App, bookFile: TFile): Promise<Location
         )
       : [];
   }
+  if (data.sharedTitle !== undefined && typeof data.sharedTitle !== 'string') delete data.sharedTitle;
   if (data.pageSource !== undefined && typeof data.pageSource !== 'string') delete data.pageSource;
   return data as unknown as LocationsCache;
 }
@@ -532,6 +538,7 @@ export interface LocsCacheInput {
   sectionCharCounts?: number[];
   tocStartFractions?: Map<string, number>;
   sectionHeadings?: string[];
+  sharedTitle?: string;
   anchorCharOffsets?: Map<string, number>;
   tocAnchorIds?: Map<string, string>;
   pages?: PageStart[];
@@ -555,6 +562,7 @@ export async function saveLocsCache(app: App, bookFile: TFile, input: LocsCacheI
   // Kept even when every heading is '' — an empty array says "measured, found none", where a missing one says
   // "never measured" and would send the next open back to guessing.
   if (input.sectionHeadings) cache.sectionHeadings = input.sectionHeadings;
+  if (input.sharedTitle) cache.sharedTitle = input.sharedTitle;
   if (input.anchorCharOffsets?.size) {
     cache.anchorCharOffsets = Object.fromEntries(input.anchorCharOffsets.entries());
   }

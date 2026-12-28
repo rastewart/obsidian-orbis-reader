@@ -112,7 +112,7 @@ A page that contains only a title, and that is not in the book's table of conten
 
 Some sections of a book are not in its table of contents. They show in the **Chapters** list with the note **not in contents**.
 
-Orbis Reader names these rows from the section's first heading or its title. Until the name is found, the row shows **Section *n***. The name shows a moment later.
+Orbis Reader names these rows from the section's first heading or its title. Until the name is found, the row shows **Section *n***. The name shows a moment later. A section with no name of its own keeps **Section *n***.
 
 Sections before the first chapter that have text but no heading of their own, such as a title page or a copyright page, show as **Front matter**. When there are several, they show as **Front matter 1 of 2**, **Front matter 2 of 2** and so on.
 

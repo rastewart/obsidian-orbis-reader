@@ -10,8 +10,8 @@ import {
   elementCharOffsets,
   hrefAnchor,
 } from '../book-chapters';
-import { headingOf } from '../book-extractor';
 import { readLocsCache, saveLocation, saveLocsCache } from '../progress';
+import { type SectionName, sectionNameOf, settleNames } from '../section-names';
 import type { LocationIndexHost } from './LocationIndexHost';
 import { type LocStarts, locAtCfi, locStartsOf } from './loc-lookup';
 import { computeLocWordCounts, computeSectionLocInfo, locAtChar } from './location-math';
@@ -68,6 +68,8 @@ export class LocationIndex {
   /** Each section's own first heading, '' where it has none. The one chapter name that cannot drift, because it
    *  is read from the section it names rather than matched to it — see `chapterDisplayForSection`. */
   sectionHeadings: string[] = [];
+  /** The `<title>` most of the book's files carry, which names none of them; '' for none — see `sharedTitleOf`. */
+  sharedTitle = '';
   /** Contents href → characters of text before it within its own section. What lets a book that keeps many
    *  chapters in one file size each of them separately — see `book-chapters`. */
   anchorCharOffsets = new Map<string, number>();
@@ -126,6 +128,7 @@ export class LocationIndex {
     this.sectionWordCounts = [];
     this.sectionCharCounts = [];
     this.sectionHeadings = [];
+    this.sharedTitle = '';
     this.anchorCharOffsets = new Map();
     this.tocAnchorIds = new Map();
     this.pages = [];
@@ -306,7 +309,7 @@ export class LocationIndex {
       if (run === this.run) this.locationIndexBuilding = false;
       return;
     }
-    const { charCounts, sectionWordCounts, sectionHeadings, anchorCharOffsets, pages, totalChars } = measured;
+    const { charCounts, sectionWordCounts, anchorCharOffsets, pages, totalChars } = measured;
     // Before the placing pass, which asks `anchorOf` where each contents entry starts.
     this.tocAnchorIds = measured.tocAnchorIds;
 
@@ -322,7 +325,8 @@ export class LocationIndex {
 
     this.sectionCharCounts = charCounts;
     this.sectionWordCounts = sectionWordCounts;
-    this.sectionHeadings = sectionHeadings;
+    this.sectionHeadings = measured.sectionHeadings;
+    this.sharedTitle = measured.sharedTitle;
     this.anchorCharOffsets = anchorCharOffsets;
     this.pages = pages;
     this.totalBookChars = totalChars;
@@ -350,6 +354,7 @@ export class LocationIndex {
         sectionCharCounts: this.sectionCharCounts,
         tocStartFractions: this.tocStartFractions,
         sectionHeadings: this.sectionHeadings,
+        sharedTitle: this.sharedTitle,
         anchorCharOffsets: this.anchorCharOffsets,
         tocAnchorIds: this.tocAnchorIds,
         pages: this.pages,
@@ -377,6 +382,7 @@ export class LocationIndex {
     charCounts: number[];
     sectionWordCounts: number[];
     sectionHeadings: string[];
+    sharedTitle: string;
     anchorCharOffsets: Map<string, number>;
     tocAnchorIds: Map<string, string>;
     pages: PageStart[];
@@ -384,7 +390,7 @@ export class LocationIndex {
   } | null> {
     const charCounts: number[] = [];
     const sectionWordCounts: number[] = [];
-    const sectionHeadings: string[] = [];
+    const names: Array<SectionName | null> = [];
     const anchorCharOffsets = new Map<string, number>();
     const tocAnchorIds = new Map<string, string>();
     // Which contents anchors to look for in each section — grouped once, ahead of the walk, so a section with none
@@ -405,14 +411,14 @@ export class LocationIndex {
       if (overtaken()) return null;
       let chars = 0;
       let words = 0;
-      let heading = '';
+      let name: SectionName | null = null;
       try {
         if (section.createDocument) {
           const doc = await section.createDocument();
           const text = doc.body?.textContent ?? '';
           chars = text.length;
           words = text.trim() ? text.trim().split(/\s+/).length : 0;
-          heading = headingOf(doc, this.host.bookTitle(), index);
+          name = sectionNameOf(doc, this.host.bookTitle(), index);
           const anchors = anchorsBySection.get(index);
           if (anchors?.length) {
             const offsets = anchorCharOffsetsIn(
@@ -459,7 +465,7 @@ export class LocationIndex {
       chars = Math.max(1, chars);
       charCounts.push(chars);
       sectionWordCounts.push(Math.max(0, words));
-      sectionHeadings.push(heading);
+      names.push(name);
       // The total is the sum of the counts the numbering is cut from, so a cache restore — which re-adds them — and a
       // build divide by the same figure.
       totalChars += chars;
@@ -470,7 +476,7 @@ export class LocationIndex {
     }
     return totalChars === 0
       ? null
-      : { charCounts, sectionWordCounts, sectionHeadings, anchorCharOffsets, tocAnchorIds, pages, totalChars };
+      : { charCounts, sectionWordCounts, ...settleNames(names), anchorCharOffsets, tocAnchorIds, pages, totalChars };
   }
 
   /**
@@ -758,6 +764,7 @@ export class LocationIndex {
         this.sectionWordCounts = cache.sectionWordCounts;
         this.sectionCharCounts = cache.sectionCharCounts ?? [];
         this.sectionHeadings = cache.sectionHeadings ?? [];
+        this.sharedTitle = cache.sharedTitle ?? '';
         this.totalBookChars = this.sectionCharCounts.reduce((s, v) => s + v, 0);
         this.totalBookWords = this.sectionWordCounts.reduce((s, v) => s + v, 0);
         // Rebuild per-loc word counts for WPM sampling using the current layout's pages.
@@ -790,6 +797,7 @@ export class LocationIndex {
         this.sectionWordCounts = cache.sectionWordCounts;
         this.sectionCharCounts = cache.sectionCharCounts ?? [];
         this.sectionHeadings = cache.sectionHeadings ?? [];
+        this.sharedTitle = cache.sharedTitle ?? '';
         this.totalBookChars = this.sectionCharCounts.reduce((s, v) => s + v, 0);
         this.totalBookWords = this.sectionWordCounts.reduce((s, v) => s + v, 0);
         this.tocStartFractions = new Map(Object.entries(cache.tocStartFractions));

@@ -1373,14 +1373,16 @@ export class RecordingsModal {
     }
     const s = this.status.sections.find((x) => x.index === index);
     if (!s) return;
+    // Why this row isn't in the Contents tab, in the words Save as Markdown's list uses.
+    const note = s.unlisted ? ` · ${t('book_export_modal.not_in_contents')}` : '';
     if (this.mode === 'mix') {
       // Every chapter has a source voice (unassigned = the default live voice) + a length.
-      el.setText(`${s.sourceVoice ?? ''} · ${formatDuration(s.durationSec)}`);
+      el.setText(`${s.sourceVoice ?? ''} · ${formatDuration(s.durationSec)}${note}`);
       el.className = 'orbis-recording-row-detail';
       return;
     }
     const tilde = s.estimated ? '~' : '';
-    el.setText(`${tilde}${formatDuration(s.durationSec)} · ${tilde}${formatBytes(s.fileBytes) || '0 MB'}`);
+    el.setText(`${tilde}${formatDuration(s.durationSec)} · ${tilde}${formatBytes(s.fileBytes) || '0 MB'}${note}`);
     el.className = s.estimated ? 'orbis-recording-row-detail is-est' : 'orbis-recording-row-detail';
   }
 

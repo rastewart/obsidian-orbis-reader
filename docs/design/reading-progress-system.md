@@ -108,6 +108,8 @@ interface LocationsCache {
   sectionWordCounts?: number[];                // per-section word counts, layout-independent
   sectionCharCounts?: number[];                // per-section char counts, layout-independent
   tocStartFractions?: Record<string, number>;  // href → fraction of total content (0–1)
+  sectionHeadings?:   string[];                // each file's own name, '' for none
+  sharedTitle?:       string;                  // the <title> on most of the files, which names none of them
   pages?:             Array<{ label: string; cfi: string }>;  // printed page numbers, in reading order
 }
 ```

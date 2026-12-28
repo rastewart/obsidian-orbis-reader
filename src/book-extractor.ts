@@ -10,8 +10,9 @@ import { bookTextLine } from './markdown-line';
 import { anchorElement } from './reader/book-anchor';
 import { bookElement } from './reader/book-element';
 import type { RawSection } from './reader/foliate-view';
+import { headingOf } from './section-names';
 import { createTurndownService, imageEmbed } from './turndown-rules';
-import { isPictureOnly, namesOnlyTheBook } from './unlisted-sections';
+import { namesOnlyTheBook } from './unlisted-sections';
 import { sanitizeVaultName } from './vault-names';
 
 export type { RawSection };
@@ -247,6 +248,8 @@ export interface ExtractOptions {
   selectedChapterHrefs?: Set<string>; // keyed by href, not label; undefined = all chapters
   /** The book's own title, so `headingOf` can refuse a `<title>` that is only the packager's boilerplate. */
   bookTitle?: string;
+  /** The `<title>` most of the book's files carry, which `headingOf` refuses too — see `sharedTitleOf`. */
+  sharedTitle?: string;
   /** The book's vault path, for the `book` link each chapter note carries back to it. */
   bookPath?: string;
   /**
@@ -493,43 +496,6 @@ function unclaimedHref(file: string): string {
 }
 
 /**
- * A section's own heading, or its document title — what the BOOK calls this, as opposed to what the file is
- * called. The export dialog reads the same two, in the same order, so a row and the file it writes agree.
- *
- * Only ever used for a section the contents page does NOT name; a listed chapter takes its contents label. That
- * is what makes the two rules below safe, since neither can reach a chapter title someone chose.
- *
- * **`<title>` is metadata, and usually the packager's.** Every section but one of a Project Gutenberg novel carries
- * `<title><Title> | Project Gutenberg</title>` — the book's name and the publisher's, saying nothing about the section
- * and identical across all of them. So a document title that is, or starts with, the book's own title is refused: a
- * number is more honest than a name that is the same for everything. `bookTitle` is optional so a caller with nothing
- * to compare against still gets a heading.
- */
-export function headingOf(doc: Document, bookTitle = '', sectionIndex?: number): string {
-  const heading = tidyHeading(doc.querySelector('h1, h2, h3, h4, h5, h6')?.textContent ?? '');
-  if (heading) return heading;
-  const title = tidyHeading(doc.title ?? '');
-  // A book's first page holding only a picture is its cover — see `isPictureOnly`.
-  if (!title) return sectionIndex === 0 && isPictureOnly(doc) ? t('book_export_modal.cover') : '';
-  const book = bookTitle.trim().toLowerCase();
-  return book && title.toLowerCase().startsWith(book) ? '' : title;
-}
-
-/**
- * Collapse the whitespace, and **unwrap a matched pair of quotes around the whole string**.
- *
- * Not a rule about punctuation — `"Hello," he said` keeps every mark it has, because it is not wrapped. This
- * undoes a wrapper, and it earns its place because the file being written has already lost it: `sanitizeName`
- * strips `"`, so a cover page whose `<title>` reads `"Cover"` would be listed as `"Cover"` and saved as `Cover.md`.
- * The row is the promise and the file is the delivery; they should say the same thing.
- */
-function tidyHeading(raw: string): string {
-  const text = raw.replace(/\s+/g, ' ').trim();
-  const wrapped = /^(["'\u201c\u2018])(.*)(["'\u201d\u2019])$/s.exec(text);
-  return wrapped ? wrapped[2].trim() : text;
-}
-
-/**
  * How a section is named in a selection — the same rule the export dialog uses, so a tick matches a piece.
  *
  * An id is a path in an EPUB and a bare number in MOBI, AZW3 and FB2, so a number is prefixed rather than used
@@ -654,7 +620,7 @@ async function collectWholeSection(
     .trim();
   const title =
     ctx.options.labelForSection?.(index) ||
-    headingOf(doc, ctx.options.bookTitle, index) ||
+    headingOf(doc, ctx.options.bookTitle, index, ctx.options.sharedTitle) ||
     unclaimedLabelFor(index, ctx.options.sectionLabel);
   if (!cleaned) return 'empty';
 
@@ -855,7 +821,7 @@ export async function collectByTocAnchors(
      */
     const leadLabel =
       ctx.options.labelForSection?.(sIdx) ||
-      headingOf(doc, '', sIdx) ||
+      headingOf(doc, '', sIdx, ctx.options.sharedTitle) ||
       unclaimedLabelFor(sIdx, ctx.options.sectionLabel);
     let pieces = splitSectionMarkdown({
       fullMd,
@@ -957,7 +923,7 @@ export async function collectBySectionFallback(
     const chapterTitle =
       tocTitle ||
       ctx.options.labelForSection?.(i) ||
-      headingOf(doc, ctx.options.bookTitle, i) ||
+      headingOf(doc, ctx.options.bookTitle, i, ctx.options.sharedTitle) ||
       unclaimedLabelFor(i, ctx.options.sectionLabel);
     if (!cleaned) continue;
 

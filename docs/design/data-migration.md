@@ -114,6 +114,7 @@ Every bump gets a row here, for every artifact, added in the same change that bu
 | `LOCS_CACHE_VERSION` | 8 | `sectionHeadings` names a book's first page "Cover" when it holds only a picture, as an old MOBI's cover page does. |
 | `LOCS_CACHE_VERSION` | 9 | Adds `pages`, a printed edition's page numbers, each where its text starts ([Page Numbers](page-numbers.md)). Written on every build, empty for a book without them, so a cache from 8 cannot say whether a book has page numbers. |
 | `LOCS_CACHE_VERSION` | 10 | A build now stops when its book closes or changes. Before, it went on and saved an index with no chapter starts for a MOBI or AZW3 book, or one book's index as another's. This drops every cache such a build left. |
+| `LOCS_CACHE_VERSION` | 11 | Adds `sharedTitle`, the `<title>` that most of a book's files carry. It names none of them, so `sectionHeadings` no longer holds it ([Save as Markdown](book-export.md#sections-the-contents-never-lists)). |
 | `CURRENT_SETTINGS_VERSION` | 1 | Baseline. |
 
 ---

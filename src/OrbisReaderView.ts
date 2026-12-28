@@ -30,6 +30,7 @@ import {
   joinChapterLabels,
   LABEL_CHARS,
   mergeStubs,
+  numberParts,
   partIsLabelOnly,
   partStartHref,
   partWordCounts,
@@ -1786,7 +1787,18 @@ export class OrbisReaderView
    * "no identity known", which a caller can turn into a per-section key instead of a shared one.
    */
   exactHrefForSection(sIdx: number): string {
-    return this.tocEntriesInSection(sIdx)[0]?.href ?? '';
+    return (this.entryContinuedIn(sIdx) ?? this.tocEntriesInSection(sIdx)[0])?.href ?? '';
+  }
+
+  /**
+   * The contents entry whose chapter carries on into this section from a file before it, or null when the section
+   * starts a chapter of its own — see `sectionContinues`. The last entry of the file it began in, which is the chapter
+   * that file ends on.
+   */
+  private entryContinuedIn(sIdx: number): { href: string; label: string } | null {
+    let start = sIdx;
+    while (start > 0 && this.sectionContinues(start)) start--;
+    return start === sIdx ? null : (this.contentsEntriesInSection(start).at(-1) ?? null);
   }
 
   /** sectionIndex → disambiguated display label, built by resolving each flattened-TOC entry's href
@@ -1822,6 +1834,8 @@ export class OrbisReaderView
    * 3. **A contents entry whose href shares this section's basename.** Inference, but a narrow one.
    * 4. **Its number.**
    *
+   * A section that carries on a chapter from the file before it is that chapter, so it is named before any of these.
+   *
    * **Step 2 is what makes this correct on MOBI, AZW3 and FB2.** Their section ids are numbers, not paths, so step 1
    * cannot resolve and step 3 cannot match — and a proportional guess in their place would hand each section the
    * contents entry sitting at its own index, naming a section after a subtitle *inside* another section or listing
@@ -1834,7 +1848,7 @@ export class OrbisReaderView
   chapterDisplayForSection(sIdx: number): string {
     return chapterName(
       {
-        tocLabel: this.sectionLabelMap().get(sIdx),
+        tocLabel: this.entryContinuedIn(sIdx)?.label ?? this.sectionLabelMap().get(sIdx),
         heading: this.locIndex.sectionHeadings[sIdx],
         basenameLabel: this.basenameLabelForSection(sIdx),
       },
@@ -2620,6 +2634,11 @@ export class OrbisReaderView
    * on "No chapters" for a book that has them. A key over the input lengths
    * cannot go stale, because the thing that would make it stale is the thing that changes it.
    */
+  /** The `<title>` most of the book's files carry, which names none of them — for the exports' own naming. */
+  get sharedTitle(): string {
+    return this.locIndex.sharedTitle;
+  }
+
   /**
    * Whether a spine section is the chapter before it continuing, rather than a chapter of its own.
    *
@@ -2706,22 +2725,16 @@ export class OrbisReaderView
       // all, which is the Record list's question. A Day heading has five words and must still fold into its body.
       const isLabel = partIsLabelOnly(parts, this.locIndex.sectionCharCounts, offsetOf);
       parts = mergeStubs(parts, (i) => !(isLabel[i] ?? false), src, joinChapterLabels);
+      const wordsOf = (list: readonly ChapterPart[]): number[] =>
+        partWordCounts(list, this.locIndex.sectionCharCounts, this.locIndex.sectionWordCounts, offsetOf);
       // Untitled front matter, named once the text is known so an empty title page takes no number in the run.
-      const frontWords = partWordCounts(
-        parts,
-        this.locIndex.sectionCharCounts,
-        this.locIndex.sectionWordCounts,
-        offsetOf
-      );
+      const frontWords = wordsOf(parts);
       parts = groupFrontMatter(parts, src, (i) => (frontWords[i] ?? 0) > 0);
       // Last, because merging a label into a body lengthens it — a chapter's total is not known until then.
-      const minutes = partWordCounts(
-        parts,
-        this.locIndex.sectionCharCounts,
-        this.locIndex.sectionWordCounts,
-        offsetOf
-      ).map((w) => w / NARRATION_WPM);
+      const minutes = wordsOf(parts).map((w) => w / NARRATION_WPM);
       parts = splitLongParts(parts, src, (i) => minutes[i] ?? 0);
+      const words = wordsOf(parts);
+      parts = numberParts(parts, src, (i) => (words[i] ?? 0) > 0);
     }
     this.bookChaptersCache = parts;
     this.bookChaptersKey = key;

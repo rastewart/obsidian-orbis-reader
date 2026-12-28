@@ -11,7 +11,7 @@ import {
 import { ExportLinks, PieceNotes } from '../export-links';
 import { chapterRowsFrom } from '../marks-pdf';
 import { createTurndownService } from '../turndown-rules';
-import { continuationSections, namesOnlyTheBook, qualifyRepeatedNames } from '../unlisted-sections';
+import { continuationSections, namesOnlyTheBook, qualifyRepeatedNames, sharedTitleOf } from '../unlisted-sections';
 
 // An unlisted file between chapters with no name of its own is the chapter before it, continuing; and a repeated
 // name gets the chapter it sits in — see `continuationSections`.
@@ -31,6 +31,26 @@ describe('namesOnlyTheBook', () => {
     expect(namesOnlyTheBook('CHAPTER ONE', 'Sixth Book')).toBe(false);
     expect(namesOnlyTheBook('Summary', 'Seventh Book')).toBe(false);
     expect(namesOnlyTheBook("The Eighth Book's Guide: Phase Three", "The Eighth Book's Guide")).toBe(false);
+  });
+});
+
+describe('sharedTitleOf', () => {
+  const files = (title: string, n: number) => Array.from({ length: n }, () => title);
+
+  it('is the title on more than half of the files, whatever it says', () => {
+    expect(sharedTitleOf(['Cover', ...files('Manuscript Template', 9)])).toBe('Manuscript Template');
+    expect(sharedTitleOf([...files('final_draft_v2', 3), 'Notes', ''])).toBe('final_draft_v2');
+  });
+
+  // A collection's files carry the title of the book each is from, which is a name.
+  it('is none when half of the files or fewer carry it', () => {
+    expect(sharedTitleOf([...files('The First Book', 3), ...files('The Second Book', 3)])).toBe('');
+    expect(sharedTitleOf([...files('Chapter 7', 4), 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4'])).toBe('');
+  });
+
+  it('is none in a book too short to tell, or whose files have no title', () => {
+    expect(sharedTitleOf(files('Chapter 1', 2))).toBe('');
+    expect(sharedTitleOf(files('', 8))).toBe('');
   });
 });
 
@@ -73,6 +93,22 @@ describe('continuationSections', () => {
       minChars: LABEL_CHARS,
     });
     expect(scrap.size).toBe(0);
+  });
+
+  // An illustration's page partway through a chapter took the text after it as its own second part.
+  it('takes a scrap with the chapter when the chapter goes on after it, and not when a named page comes first', () => {
+    const ask = (names: string[], chars: number[]) => [
+      ...continuationSections({
+        sectionCount: names.length,
+        listed: (i) => i === 0 || i === names.length - 1,
+        heading: (i) => names[i],
+        bookTitle: 'Sample Book',
+        chars: (i) => chars[i],
+        minChars: LABEL_CHARS,
+      }),
+    ];
+    expect(ask(['One', '', '', '', '', 'Two'], [5000, 9, 9, 5000, 9, 5000])).toEqual([1, 2, 3]);
+    expect(ask(['One', '', 'Notes', '', 'Two'], [5000, 9, 5000, 5000, 5000])).toEqual([3]);
   });
 
   /**

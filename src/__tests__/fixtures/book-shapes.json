@@ -4073,7 +4073,15 @@
         "linear": true
       },
       {
+        "id": "OEBPS/text-2.xhtml",
+        "linear": true
+      },
+      {
         "id": "OEBPS/thanks.xhtml",
+        "linear": true
+      },
+      {
+        "id": "OEBPS/author.xhtml",
         "linear": true
       }
     ],

@@ -11,7 +11,8 @@ import { plainWords, type RecallEntry } from './recall-entry';
  * file, so a result made under other rules is not used, and the device searches again. Raise it whenever a change to
  * `find-places.ts` would find a different set of places.
  */
-export const RECALL_RULES_VERSION = 3; // 2: each place records its chapter. 3: and the words found
+// 2: each place records its chapter. 3: and the words found. 4: a file that carries on a chapter is in that chapter.
+export const RECALL_RULES_VERSION = 4;
 
 /**
  * One place an entry appears: where, the sentence it is in, so review across books need not open the book, and the

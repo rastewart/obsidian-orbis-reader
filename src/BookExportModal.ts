@@ -1,10 +1,11 @@
 import { App, Notice } from 'obsidian';
 import { frontMatterMask } from './book-chapters';
-import { BookMeta, extractBook, headingOf, type RawSection, sectionKeyOf } from './book-extractor';
+import { BookMeta, extractBook, type RawSection, sectionKeyOf } from './book-extractor';
 import { actionRow, choiceGroup, pickList, pickListHeader, pickRow } from './controls';
 import { destinationGrid, type FilingState } from './folder-picker';
 import { t } from './i18n';
 import { askOutsideTarget, type OutsideTarget, outsideRoute, sendOutside } from './outside-vault';
+import { headingOf } from './section-names';
 import { CONVERSION_SVG } from './system-glyphs';
 import {
   branchIndexByHref,
@@ -44,6 +45,8 @@ export interface BookExportViewContext {
   fragmentSectionIndex(id: string): number | undefined;
   /** Whether a section is the chapter before it continuing — see `OrbisReaderView.sectionContinues`. */
   sectionContinues(sectionIndex: number): boolean;
+  /** The `<title>` most of the book's files carry, which names none of them — see `sharedTitleOf`. */
+  readonly sharedTitle: string;
   debug(msg: string, category?: string): void;
   loadBookBlob(href: string): Promise<Blob>;
   getCoverBlob(): Promise<Blob | null>;
@@ -271,7 +274,7 @@ async function nameUnlistedRows(
       const doc = await section.createDocument();
       // The same reader the extractor uses, given the same book title, so the row you tick and the file it
       // writes carry one name.
-      name = headingOf(doc, view.bookMeta.title, row.index);
+      name = headingOf(doc, view.bookMeta.title, row.index, view.sharedTitle);
       hasText.set(row.href, !!doc.body?.textContent?.trim());
     } catch {
       continue; // a section that will not render is one the export would skip anyway
@@ -778,6 +781,7 @@ export class BookExportModal {
               perChapter: this.perChapter,
               // So an unlisted section's `<title>` can be recognized as the packager's boilerplate — see `headingOf`.
               bookTitle: this.view.bookMeta.title,
+              sharedTitle: this.view.sharedTitle,
               bookPath: this.view.file?.path,
               continuesSection: (i) => this.view.sectionContinues(i),
               // The same words the chapter list shows for that row, so a tick and its file agree.

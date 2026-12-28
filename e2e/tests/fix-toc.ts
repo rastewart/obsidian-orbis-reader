@@ -12,6 +12,7 @@ import {
   readingPos,
   runCommand,
   saveDialog,
+  searchFor,
   settledPlace,
   turnTo,
 } from '../in-page';
@@ -77,6 +78,25 @@ function trackNames(): string[] {
     chapterParts(): { label: string }[];
   };
   return view.chapterParts().map((part) => part.label);
+}
+
+/** The rows of the list a new recording is chosen from: each name, and whether it says it isn't in the contents. */
+async function recordingRows(): Promise<string[]> {
+  const wait = async <T>(find: () => T | null | undefined): Promise<T | null> => {
+    for (let n = 0; n < 50; n++) {
+      const found = find();
+      if (found) return found;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return null;
+  };
+  const buttons = () => Array.from(document.querySelectorAll<HTMLElement>('button'));
+  (await wait(() => buttons().find((b) => b.textContent === 'Add recording')))?.click();
+  await wait(() => document.querySelector('.orbis-recording-row .orbis-recording-row-detail'));
+  return Array.from(document.querySelectorAll('.orbis-recording-row'), (row) => {
+    const text = (cls: string) => row.querySelector(`.orbis-recording-row-${cls}`)?.textContent ?? '';
+    return text('label') + (text('detail').endsWith(' · not in contents') ? ' (not in contents)' : '');
+  });
 }
 
 /** The chapter each of the open book's notes is in. */
@@ -193,6 +213,20 @@ export const fixTocTests: E2eTest[] = [
       expect(dialog.text.includes(unplaced), `it says ${dialog.text.join(' ')}`);
       await dismissDialogs(page);
       expect((await page.run(contentsTab)).rows.length === 9, 'closing the dialog changed the contents');
+
+      await page.run(selectOffer);
+      await page.run(tocDialog);
+      await page.run(saveDialog, 10_000);
+      const { rows } = await reopened(context, 8);
+      // The last chapter carries on into a file with no heading. Every file has one title, which names none of them.
+      const chapters = rows.flatMap((row) => (row === 'Morning' ? ['Morning 1 of 2', 'Morning 2 of 2'] : [row]));
+      const expected = ['Broken Contents (not in contents)', ...chapters, 'About the Author (not in contents)'];
+      await page.run(runCommand, 'orbis-reader:orbis-manage-recordings-and-mixes');
+      const listed = await page.run(recordingRows);
+      expect(listed.join(' | ') === expected.join(' | '), `the recording list has ${listed.join(' | ')}`);
+      await dismissDialogs(page);
+      const [hit] = await page.run(searchFor, 'harbormaster waved', 10_000);
+      expect(hit?.chapter === 'Morning', `text in the second file is in ${hit?.chapter}`);
 
       const good = await opened(context, 'fixtures/parts-and-chapters.epub');
       expect(good.button === null, `a book with a good contents was offered ${good.button}`);

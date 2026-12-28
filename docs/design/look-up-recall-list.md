@@ -381,6 +381,7 @@ the index's places, the search bar's *1 / 113* agrees with the editor's *113 tim
 
 **Each place records its chapter** as it is found, the contents entry it falls under, as book search heads its own
 results (`entryAt`). The results are grouped under it. Recording it was the change that made the rules version 2.
+Version 4 puts a file that carries on a chapter from the file before it in that chapter, as book search does.
 
 ### The index files
 

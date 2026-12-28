@@ -158,6 +158,8 @@ Use `annotation-workhorse.epub` from here on.
 
 - [ ] `once` Open `broken-contents.epub`, whose entries all go to the first page except **Acknowledgments**. Run **Fix table of contents…** from the command palette. The dialog lists seven chapters and **Acknowledgments**, and says *1 name in the original table of contents wasn't found.*
 
+- [ ] `once` Select **Fix**, then open **Recordings and mixes** and add a recording. **Broken Contents** and **About the Author** show **not in contents** after their length and size. **Morning** has two tracks, **1 of 2** and **2 of 2**, since its text is in two files. No track is called **Manuscript Template**. Close the dialog without recording and restore the original.
+
 - [ ] `once` Open `parts-and-chapters.epub`. The **Contents** tab has no line or button about fixing the table of contents.
 
 ---

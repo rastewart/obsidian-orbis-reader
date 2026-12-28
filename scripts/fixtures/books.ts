@@ -985,6 +985,11 @@ function hiddenChapters(): Built {
  * Fix table of contents, by name: a contents that names eight chapters and links them all to the first page. Seven
  * of the names are in the text, each a plain paragraph, and one isn't. A ninth entry's link works, and its name isn't
  * in the text: the page is headed "With thanks to".
+ *
+ * **It also has pages the contents never lists, and one `<title>` on every file**, as a word processor's template
+ * leaves. The last chapter carries on into a second file, which has no heading, so only that title could name it. It
+ * is part of the chapter. The page at the end has a heading, so it is a page of its own in the recording list and
+ * Save as Markdown, marked **not in contents**.
  */
 function brokenContents(): Built {
   const p = proseFrom(1403);
@@ -1000,6 +1005,7 @@ function brokenContents(): Built {
     'Morning',
   ];
   const missing = 'An Old Photograph';
+  const TEMPLATE = 'Manuscript Template';
   const text = names
     .filter((name) => name !== missing)
     .map((name) => `<p>${esc(name)}</p>\n${ps(p.paragraphsOf(9000))}`)
@@ -1012,11 +1018,13 @@ function brokenContents(): Built {
     identifier: 'urn:orbis-fixture:broken-contents',
     files: [
       css(),
-      page('title.xhtml', TITLE, `<h1>${esc(TITLE)}</h1>`),
-      page('text.xhtml', TITLE, text),
-      page('thanks.xhtml', TITLE, `<p>With thanks to</p>\n${ps(p.paragraphsOf(500))}`),
+      page('title.xhtml', TEMPLATE, `<h1>${esc(TITLE)}</h1>`),
+      page('text.xhtml', TEMPLATE, text),
+      page('text-2.xhtml', TEMPLATE, `<p>The harbormaster waved from the pier.</p>\n${ps(p.paragraphsOf(2000))}`),
+      page('thanks.xhtml', TEMPLATE, `<p>With thanks to</p>\n${ps(p.paragraphsOf(500))}`),
+      page('author.xhtml', TEMPLATE, `<h2>About the Author</h2>\n${ps(p.paragraphsOf(500))}`),
     ],
-    spine: [{ path: 'title.xhtml' }, { path: 'text.xhtml' }, { path: 'thanks.xhtml' }],
+    spine: ['title', 'text', 'text-2', 'thanks', 'author'].map((name) => ({ path: `${name}.xhtml` })),
     nav: [
       ...names.map((label) => ({ label, href: 'title.xhtml' })),
       { label: 'Acknowledgments', href: 'thanks.xhtml' },

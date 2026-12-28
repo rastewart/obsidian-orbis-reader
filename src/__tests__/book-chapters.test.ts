@@ -20,9 +20,11 @@ import {
   hrefAnchor,
   joinChapterLabels,
   mergeStubs,
+  numberParts,
   partCharSpans,
   partIndexAt,
   partIsLabelOnly,
+  partsNotInContents,
   partsOfChapter,
   partWordCounts,
   sectionChapterHref,
@@ -252,6 +254,13 @@ describe('frontMatterMask', () => {
     expect(mask([{}, {}])).toEqual([false, false]);
   });
 
+  // A contents that lists only the last page puts the whole text before the first row it names.
+  it('finds none when the run is far too long to be front matter', () => {
+    const before = (n: number): Row[] => [...Array.from({ length: n }, () => ({})), { named: true }];
+    expect(mask(before(30)).filter(Boolean)).toHaveLength(30);
+    expect(mask(before(31)).filter(Boolean)).toHaveLength(0);
+  });
+
   it('finds none when the very first row is named', () => {
     expect(mask([{ named: true }, { named: true }])).toEqual([false, false]);
   });
@@ -322,6 +331,62 @@ describe('groupFrontMatter', () => {
       { sectionHasOwnName: () => true, frontMatterLabel: 'Front matter' }
     );
     expect(rows(groupFrontMatter(chapterParts(named), named, () => true))).toEqual(['One', 'Two']);
+  });
+});
+
+describe('numberParts', () => {
+  const numbered = (textless: number[], toc: Array<[string, string]>, over: Partial<ChapterSource> = {}) => {
+    const src = source(['a.html', 'b.html', 'c.html', 'd.html'], toc, over);
+    return numberParts(chapterParts(src), src, (i) => !textless.includes(i));
+  };
+
+  // The recording list leaves the picture's page out, so "1 of 3" and "3 of 3" would have nothing between them.
+  it("gives a picture's page no number, and keeps it in its chapter", () => {
+    const parts = numbered([1], [['a.html', 'One']], { continues: (i) => i > 0 && i < 3 });
+    expect(rows(parts)).toEqual(['One 1 of 2', 'One', 'One 2 of 2', 'Section 4']);
+    expect(new Set(parts.slice(0, 3).map((p) => p.chapterHref)).size).toBe(1);
+  });
+
+  it('gives a chapter with one page of text no number at all', () => {
+    expect(
+      rows(
+        numbered(
+          [1],
+          [
+            ['a.html', 'One'],
+            ['c.html', 'Two'],
+          ],
+          { continues: (i) => i === 1 }
+        )
+      )[0]
+    ).toBe('One');
+  });
+
+  it('numbers a book of pictures as it was', () => {
+    const parts = numbered([0, 1, 2, 3], [], { bookLabel: 'A Book' });
+    expect(rows(parts)).toEqual(['A Book 1 of 4', 'A Book 2 of 4', 'A Book 3 of 4', 'A Book 4 of 4']);
+  });
+});
+
+describe('partsNotInContents', () => {
+  const over = { sectionHasOwnName: (i: number) => i > 0, frontMatterLabel: 'Front matter' };
+
+  it('is the front matter, the pages with no entry, and what carries on from one', () => {
+    const files = ['t.html', 'c1.html', 'c1b.html', 'after.html', 'after2.html', 'c2.html'];
+    const toc: Array<[string, string]> = [
+      ['c1.html', 'CHAPTER I'],
+      ['c2.html', 'CHAPTER II'],
+    ];
+    const src = source(files, toc, { ...over, continues: (i) => i === 2 || i === 4 });
+    const parts = groupFrontMatter(chapterParts(src), src, () => true);
+    expect(partsNotInContents(parts)).toEqual([true, false, false, true, true, false]);
+  });
+
+  // Every row would carry the note, which tells none from another.
+  it('is none in a book whose contents name nothing', () => {
+    const files = ['a.html', 'b.html', 'c.html'];
+    expect(partsNotInContents(chapterParts(source(files, [])))).toEqual([false, false, false]);
+    expect(partsNotInContents(chapterParts(source(files, [], { bookLabel: 'A Book' })))).toEqual([false, false, false]);
   });
 });
 

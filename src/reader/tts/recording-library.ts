@@ -9,7 +9,7 @@
 // notice-and-cancel lifecycle, and it wants a bigger surface than this. See docs/design/reader-architecture.md.
 
 import type { App } from 'obsidian';
-import type { ChapterPart } from '../../book-chapters';
+import { type ChapterPart, partsNotInContents } from '../../book-chapters';
 import { t } from '../../i18n';
 import type { LiveVoiceOverride } from '../TtsHost';
 import { type GenConfig, genIdentity, readGenConfig } from './gen-config';
@@ -120,6 +120,7 @@ export async function recordingStatus(ctx: RecordingLibraryCtx, viewedKey?: stri
   // One row per CHAPTER, which on a book that keeps eighty chapters in seven files is eighty rows and not seven —
   // the same breakdown the contents panel and the player's ⏭ show. See `bookChapters`.
   const chapters = ctx.chapterParts();
+  const unlisted = partsNotInContents(chapters);
   const words = ctx.chapterWords();
   const measured = ctx.chapterWordsReady();
   const MP3_BYTES_PER_SEC = 6000; // 48 kbps mono
@@ -138,6 +139,7 @@ export async function recordingStatus(ctx: RecordingLibraryCtx, viewedKey?: stri
         fileBytes: ch.fileBytes ?? 0,
         estimated: false,
         hasText,
+        unlisted: unlisted[i],
         voice: ch.voice,
       };
     }
@@ -150,6 +152,7 @@ export async function recordingStatus(ctx: RecordingLibraryCtx, viewedKey?: stri
       fileBytes: durationSec * MP3_BYTES_PER_SEC,
       estimated: true,
       hasText,
+      unlisted: unlisted[i],
     };
   });
   const totalBytes = sections.filter((s) => s.generated).reduce((sum, s) => sum + s.fileBytes, 0);
@@ -175,6 +178,7 @@ async function mixStatus(
   idx: EditionsIndex
 ): Promise<RecordingStatus> {
   const chapters = ctx.chapterParts();
+  const unlisted = partsNotInContents(chapters);
   const words = ctx.chapterWords();
   const measured = ctx.chapterWordsReady();
   const MP3_BYTES_PER_SEC = 6000;
@@ -203,6 +207,7 @@ async function mixStatus(
         fileBytes: ch.fileBytes ?? 0,
         estimated: false,
         hasText,
+        unlisted: unlisted[i],
         voice: ch.voice,
         sourceVoice: describeEditionVoice(sm?.engine.kind ?? '', ch.voice ?? sm?.engine.voice ?? ''),
         sourceKind: 'recorded',
@@ -218,6 +223,7 @@ async function mixStatus(
         fileBytes: 0,
         estimated: true,
         hasText,
+        unlisted: unlisted[i],
         sourceVoice: describeLiveVoice(c.live, false),
         sourceKind: 'live',
       });
@@ -232,6 +238,7 @@ async function mixStatus(
         fileBytes: estDuration * MP3_BYTES_PER_SEC,
         estimated: true,
         hasText,
+        unlisted: unlisted[i],
         sourceVoice: describeLiveVoice({ kind: 'default' }, false),
         sourceKind: 'live',
       });

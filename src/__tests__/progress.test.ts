@@ -745,6 +745,7 @@ describe('LocationsCache round trip', () => {
       sectionWordCounts: [50],
       sectionCharCounts: [200],
       sectionHeadings: ['CHAPTER I'],
+      sharedTitle: 'Manuscript Template',
       anchorCharOffsets: new Map([['text.xhtml#day2', 400]]),
       pages: [
         { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 120 },
@@ -755,11 +756,12 @@ describe('LocationsCache round trip', () => {
     const cache = await readLocsCache(app, file);
     expect(cache).not.toBeNull();
     expect(cache!.pageSource).toBe('The first printing, 1999');
-    expect(cache!.version).toBe(10);
+    expect(cache!.version).toBe(11);
     expect(cache!.totalLocs).toBe(100);
     expect(cache!.locNavCache).toEqual({ '1': 'epubcfi(a)' });
     expect(cache!.sectionWordCounts).toEqual([50]);
     expect(cache!.sectionHeadings).toEqual(['CHAPTER I']);
+    expect(cache!.sharedTitle).toBe('Manuscript Template');
     // Where each chapter starts inside its file — what sizes the chapters of a book that keeps many in one.
     expect(cache!.anchorCharOffsets).toEqual({ 'text.xhtml#day2': 400 });
     // A printed edition's page numbers, each where its text starts.
@@ -789,7 +791,7 @@ describe('LocationsCache round trip', () => {
     files.set(
       progressFilePath(file).replace('.orbis', '.pages.json'),
       JSON.stringify({
-        version: 10,
+        version: 11,
         totalLocs: 1,
         sectionLocInfo: [{ startLoc: 1, locCount: 1 }],
         locNavCache: {},

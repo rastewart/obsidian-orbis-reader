@@ -6,7 +6,6 @@ import {
   collectBySectionFallback,
   collectByTocAnchors,
   contentsNoteList,
-  headingOf,
   sanitizeName,
   sectionKeyOf,
   splitSectionMarkdown,
@@ -14,6 +13,7 @@ import {
   unclaimedLabelFor,
 } from '../book-extractor';
 import { ExportLinks } from '../export-links';
+import { headingOf, sectionNameOf, settleNames } from '../section-names';
 import { createTurndownService } from '../turndown-rules';
 
 // A section whose createDocument() returns a fixed, pre-built HTML document —
@@ -572,6 +572,34 @@ describe('headingOf', () => {
     expect(headingOf(packaged, 'Parts and Chapters')).toBe('');
     // With nothing to compare against it is still better than no name at all.
     expect(headingOf(packaged)).toBe('Parts and Chapters | Project Gutenberg');
+  });
+
+  // One title on every file, left by the software that made them. A page's own heading is still its name.
+  it("refuses the title most of the book's files carry, but never a heading", () => {
+    const page = (body: string) => doc(`<head><title>Manuscript Template</title></head><body>${body}</body>`);
+    expect(headingOf(page('<p>x</p>'), 'A Book', 3, 'Manuscript Template')).toBe('');
+    expect(headingOf(page('<h2>Afterword</h2>'), 'A Book', 3, 'Manuscript Template')).toBe('Afterword');
+    expect(headingOf(page('<p><img src="a.jpg"></p>'), 'A Book', 0, 'Manuscript Template')).toBe('Cover');
+    expect(headingOf(page('<p>x</p>'), 'A Book', 3, 'Another Title')).toBe('Manuscript Template');
+  });
+
+  it('settles every name once all the titles are known, with none for a page that did not open', () => {
+    const page = (title: string, body: string) => doc(`<head><title>${title}</title></head><body>${body}</body>`);
+    const names = (pages: (Document | null)[]) =>
+      settleNames(pages.map((d, i) => (d ? sectionNameOf(d, 'A Book', i) : null)));
+    const [bare, headed, colophon] = [
+      page('Manuscript Template', '<p>x</p>'),
+      page('Manuscript Template', '<h1>One</h1>'),
+      page('Colophon', '<p>x</p>'),
+    ];
+    expect(names([headed, bare, colophon, bare, null, headed])).toEqual({
+      sectionHeadings: ['One', '', 'Colophon', '', '', 'One'],
+      sharedTitle: 'Manuscript Template',
+    });
+    expect(names([headed, bare, colophon])).toEqual({
+      sectionHeadings: ['One', 'Manuscript Template', 'Colophon'],
+      sharedTitle: '',
+    });
   });
 
   it('keeps a document title that merely mentions the book', () => {

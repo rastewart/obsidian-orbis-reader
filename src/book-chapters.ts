@@ -200,6 +200,12 @@ export const sectionChapterHref = (sectionIndex: number): string => `section:${s
 export const frontMatterChapterHref = 'front-matter';
 
 /**
+ * The most pages that can be front matter, well over the longest run measured in real books. A contents that lists only
+ * the book's last pages puts all of its text before the first of them, and "Front matter 7 of 900" isn't true of it.
+ */
+const FRONT_MATTER_PAGES = 30;
+
+/**
  * The identity of the one chapter a book has when its contents name nothing usable.
  *
  * **Because there is no chapter structure to represent.** Many books name one contents entry or none, so every
@@ -210,12 +216,46 @@ export const frontMatterChapterHref = 'front-matter';
  */
 export const bookChapterHref = 'book';
 
+/**
+ * Which parts are pages the table of contents doesn't name, for the note beside their rows.
+ *
+ * **None of them, when it names nothing**: a note on every row tells no row from another. Asked by identity, which a
+ * file that continues such a page shares with it.
+ */
+export function partsNotInContents(parts: readonly ChapterPart[]): boolean[] {
+  const out = parts.map((p) => p.chapterHref === frontMatterChapterHref || /^section:\d+$/.test(p.chapterHref));
+  return out.includes(false) ? out : out.map(() => false);
+}
+
+/**
+ * Number each chapter's parts by the ones with text, once every part is known.
+ *
+ * **A picture's page takes no number**, as an empty title page takes none in the front matter. It is part of its
+ * chapter and the recording list leaves it out, so counting it left "1 of 2" with no "2 of 2" below it. A chapter
+ * that is all pictures is numbered as it was: nothing in it is left out of one list and not another.
+ */
+export function numberParts(
+  parts: readonly ChapterPart[],
+  src: ChapterSource,
+  hasText: (index: number) => boolean
+): ChapterPart[] {
+  const withText = new Set(parts.filter((_, i) => hasText(i)).map((p) => p.chapterHref));
+  return renumber(parts, src, (p, i) => hasText(i) || !withText.has(p.chapterHref));
+}
+
 /** Renumber `index`, and set `part`/`partCount`/`label` from runs of parts sharing a `chapterHref`. */
-function renumber(parts: ChapterPart[], src: ChapterSource): ChapterPart[] {
+function renumber(
+  parts: readonly ChapterPart[],
+  src: ChapterSource,
+  counted: (part: ChapterPart, index: number) => boolean = () => true
+): ChapterPart[] {
   const counts = new Map<string, number>();
-  for (const p of parts) counts.set(p.chapterHref, (counts.get(p.chapterHref) ?? 0) + 1);
+  parts.forEach((p, i) => {
+    if (counted(p, i)) counts.set(p.chapterHref, (counts.get(p.chapterHref) ?? 0) + 1);
+  });
   const seen = new Map<string, number>();
   return parts.map((p, index) => {
+    if (!counted(p, index)) return { ...p, index, part: 1, partCount: 1, label: p.baseLabel };
     const partCount = counts.get(p.chapterHref) ?? 1;
     const part = (seen.get(p.chapterHref) ?? 0) + 1;
     seen.set(p.chapterHref, part);
@@ -574,7 +614,8 @@ export function frontMatterMask<T>(
   const firstNamed = rows.findIndex((row, i) => spec.named(row, i));
   // Nothing before the first named row, or nothing named at all: no front matter either way.
   if (firstNamed <= 0) return rows.map(() => false);
-  return rows.map((row, i) => i < firstNamed && !spec.hasOwnName(row, i) && spec.hasText(row, i));
+  const mask = rows.map((row, i) => i < firstNamed && !spec.hasOwnName(row, i) && spec.hasText(row, i));
+  return mask.filter(Boolean).length > FRONT_MATTER_PAGES ? rows.map(() => false) : mask;
 }
 
 export function groupFrontMatter(

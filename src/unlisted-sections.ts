@@ -45,6 +45,27 @@ export function namesOnlyTheBook(name: string, bookTitle: string): boolean {
   return x === book || x === short || (!!book && book.startsWith(x));
 }
 
+/** The fewest files that can share a title: two files of a very short book can be one chapter under its own name. */
+const SHARED_TITLE_FILES = 3;
+
+/**
+ * The document title that most of a book's files carry, or '' when they carry no such title.
+ *
+ * **It names none of them.** Publishing software writes one `<title>` into every file it makes: the book's name spelled
+ * another way, the manuscript's file name, or a line left from the template it began as. A file with no heading was
+ * named by it, so the second half of a chapter was a page of its own under a name printed nowhere in the book.
+ *
+ * **More than half the files.** A title that names something is on the files of one chapter, or of one book in a
+ * collection, and those are a third of the files at most in the books this was measured on. One that names nothing was
+ * on more than half of them in every book.
+ */
+export function sharedTitleOf(titles: readonly string[]): string {
+  const counts = new Map<string, number>();
+  for (const title of titles) if (title) counts.set(title, (counts.get(title) ?? 0) + 1);
+  for (const [title, files] of counts) if (files >= SHARED_TITLE_FILES && files * 2 > titles.length) return title;
+  return '';
+}
+
 /**
  * The spine sections that continue the chapter before them rather than being chapters of their own.
  *
@@ -65,7 +86,9 @@ export function namesOnlyTheBook(name: string, bookTitle: string): boolean {
  *   `undefined` and nothing continues — the list is then what it always was, until the measurement lands.
  * - **At least `minChars` of text** (the recording list's `LABEL_CHARS`). A few characters with no name — a
  *   half-title, a page ornament — is page furniture, not the chapter going on: a half-title that is the book's own
- *   name in capitals would otherwise become a one-second "<NEXT CHAPTER> 2 of 2".
+ *   name in capitals would otherwise become a one-second "<NEXT CHAPTER> 2 of 2". **Unless the chapter goes on after
+ *   it**: an illustration's page or an ornament partway through is in the chapter, and a scrap left on its own there
+ *   took the text after it as its own second part, "Section 8 2 of 2".
  *
  * One answer for every list — the recording list, Save as Markdown and its dialog, and Save as PDF — so that a
  * section the export folds into a chapter is never a separate track, or the other way round.
@@ -93,20 +116,24 @@ export function continuationSections(opts: {
   const same = (a: string, b: string): boolean =>
     a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
   let chapterName = '';
+  const nameless = (heading: string, before: string | undefined): boolean =>
+    namesOnlyTheBook(heading, opts.bookTitle) ||
+    (!!chapterName && same(heading, chapterName)) ||
+    (!!before && same(heading, before));
+  /** The nameless scraps since the last section with a name. */
+  let scraps: number[] = [];
   for (let i = first; i < last; i++) {
-    if (opts.listed(i)) {
-      chapterName = opts.listedName?.(i) ?? '';
+    const heading = opts.listed(i) ? null : opts.heading(i);
+    if (heading === undefined) continue;
+    if (heading === null) chapterName = opts.listedName?.(i) ?? '';
+    if (heading === null || !nameless(heading, opts.heading(i - 1))) {
+      scraps = [];
       continue;
     }
-    const heading = opts.heading(i);
-    if (heading === undefined || opts.chars(i) < opts.minChars) continue;
-    const before = opts.heading(i - 1);
-    if (
-      namesOnlyTheBook(heading, opts.bookTitle) ||
-      (!!chapterName && same(heading, chapterName)) ||
-      (!!before && same(heading, before))
-    )
-      out.add(i);
+    scraps.push(i);
+    if (opts.chars(i) < opts.minChars) continue;
+    for (const s of scraps) out.add(s);
+    scraps = [];
   }
   return out;
 }
