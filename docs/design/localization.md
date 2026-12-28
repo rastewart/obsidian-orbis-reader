@@ -179,6 +179,14 @@ TypeScript enforces that any key present in a locale file is a valid `Translatio
 
 ---
 
+## Lists of names
+
+`nameList(names)` writes names as they read inside a sentence, such as *A and B* or *A, B and C*, from the `names.and`
+string. Use it for names in a notice or a dialog. After a label, such as **Aliases:**, join them with commas. It isn't
+`Intl.ListFormat`, which puts a comma before *and* in US English.
+
+---
+
 ## Plurals
 
 English distinguishes one/other (e.g., "1 result" vs "5 results"). Other languages have more complex plural rules. Plurals use separate keys:

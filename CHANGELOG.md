@@ -10,6 +10,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
+## [0.1.16] — Unreleased
+
+### Fixed
+
+- **Notices that name more than one device or book.** They now say *Laptop and Tablet* instead of *Laptop, Tablet*.
+
+---
+
 ## [0.1.15] — 2026-12-28
 
 ### Added

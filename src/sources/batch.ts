@@ -2,7 +2,7 @@
 //
 // See docs/design/book-sources.md.
 
-import { t } from '../i18n';
+import { nameList, t } from '../i18n';
 import type { BookSource } from '../settings';
 import {
   type DownloadBatch,
@@ -60,4 +60,9 @@ export function batchNotice(outcomes: readonly DownloadOutcome[], notTried: numb
   if (count('skipped')) parts.push(t('sources.notice_skipped', { count: String(count('skipped')) }));
   if (missed) parts.push(t('sources.notice_missed', { count: String(missed) }));
   return t(notTried ? 'sources.notice_stopped' : 'sources.notice_finished', { counts: parts.join(', ') });
+}
+
+/** The books in the download history that something failed for: *Something went wrong with “A” and “B”. Try again.* */
+export function failedNotice(titles: readonly string[]): string {
+  return t('sources.history_failed', { titles: nameList(titles.map((title) => `“${title}”`)) });
 }

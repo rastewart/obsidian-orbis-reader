@@ -20,6 +20,7 @@ import {
   renameVaultPath,
   runCommand,
   setDeviceValue,
+  setDisplay,
   setHistoryEnabled,
   setPluginSetting,
   settledPlace,
@@ -736,6 +737,21 @@ export const bookSourcesTests: E2eTest[] = [
         // Two at once, of which only one was read: the dialog says which.
         await page.run(checkInHistory, 'Sample 1');
         await page.run(checkInHistory, 'Sample 3');
+        // The devices whose older version would delete the notes are named, as a sentence names them.
+        const today = new Date().toISOString().slice(0, 10);
+        for (const key of ['orbis-multi-device', 'orbis-sync-enabled']) await page.run(setDisplay, key, 'true');
+        await page.run(setPluginSetting, 'syncDevices', [
+          { id: 'oldphone0001', name: 'Old phone', lastSeen: today },
+          { id: 'oldtablet001', name: 'Old tablet', lastSeen: today },
+        ]);
+        try {
+          await page.run(select, 'Remove download (2)');
+          const older = await page.run(answerDialog, 'Cancel');
+          expect(older.includes('update Orbis Reader on Old phone and Old tablet first.'), `it said ${older}`);
+        } finally {
+          await page.run(setPluginSetting, 'syncDevices', []);
+          for (const key of ['orbis-multi-device', 'orbis-sync-enabled']) await page.run(setDisplay, key, '');
+        }
         await page.run(select, 'Remove download (2)');
         await page.run(answerDialog, 'Remove download');
         await listed(page, 'Sample 1', 'Removed');

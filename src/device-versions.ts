@@ -11,7 +11,7 @@ import { Notice } from 'obsidian';
 import { BUILD_ID } from './build-info';
 import { deviceSetting } from './device-settings';
 import { readDeviceValue, writeDeviceValue } from './device-store';
-import { t } from './i18n';
+import { nameList, t } from './i18n';
 import { localDate } from './reading-history';
 import { compareInstalled } from './release-notes';
 import { type DeviceInfo, dayOf, type MutedDevice, nameOf } from './sync/devices';
@@ -168,7 +168,7 @@ export class DeviceVersionWatch {
       const words = WORDS[how][devices.length === 1 ? 0 : 1];
       last?.notice.hide();
       // It stays until it is selected, as the update notice does.
-      const notice = new Notice(t(words, { devices: devices.join(', '), version: this.host.version }), 0);
+      const notice = new Notice(t(words, { devices: nameList(devices), version: this.host.version }), 0);
       this.shown.set(how, { notice, ids });
     }
   }

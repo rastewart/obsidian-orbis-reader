@@ -11,12 +11,12 @@ import { actionButton, actionRow } from './controls';
 import { getOrCreateDeviceId } from './device-store';
 import { devicesBeforeHistory } from './device-versions';
 import { dateWithYear } from './history-format';
-import { t } from './i18n';
+import { nameList, t } from './i18n';
 import { orderWords } from './library/field-order';
 import { multiDeviceEnabled } from './multi-device';
 import { localDate } from './reading-history';
 import type { OrbisPluginSettings } from './settings';
-import type { DownloadGroup } from './sources/batch';
+import { type DownloadGroup, failedNotice } from './sources/batch';
 import {
   DOWNLOAD_SORTS,
   type DownloadAction,
@@ -266,7 +266,7 @@ export class DownloadHistoryList {
         t(many ? 'sources.remove_download_keeps' : 'sources.remove_download_keeps_one', {
           button: t('sources.download_again'),
         }),
-        ...(older.length ? [t('sources.remove_download_older', { devices: older.join(', ') })] : []),
+        ...(older.length ? [t('sources.remove_download_older', { devices: nameList(older) })] : []),
       ],
       confirmText: t('sources.remove_download'),
     });
@@ -339,7 +339,7 @@ export class DownloadHistoryList {
       }
     }
     await this.load();
-    this.host.done(failed.length ? t('sources.history_failed', { titles: failed.join(', ') }) : null);
+    this.host.done(failed.length ? failedNotice(failed) : null);
   }
 }
 

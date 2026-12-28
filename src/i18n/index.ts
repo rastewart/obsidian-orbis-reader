@@ -41,6 +41,12 @@ export function t(key: TranslationKey, vars?: Record<string, string | number>): 
   return raw.replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(vars[k] ?? ''));
 }
 
+/** Names as they read inside a sentence: `A`, `A and B`, `A, B and C`. After a label, a plain list of commas is enough. */
+export function nameList(names: readonly string[]): string {
+  if (names.length < 2) return names.join('');
+  return t('names.and', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] });
+}
+
 export function resolveToken(rawToken: string): string {
   return activeTokenAliases[rawToken] ?? rawToken;
 }

@@ -117,10 +117,22 @@ describe('DeviceVersionWatch', () => {
     const w = watch();
     said(w);
     roster.push(device('pad', { version: '0.1.12' }));
-    expect(said(w)).toEqual(['Update Orbis Reader on PC, PAD to get the latest features and fixes.']);
+    expect(said(w)).toEqual(['Update Orbis Reader on PC and PAD to get the latest features and fixes.']);
     onScreen = false;
     roster.push(device('phone', { version: '0.1.12' }));
     expect(said(w)).toEqual(['Update Orbis Reader on PHONE to get the latest features and fixes.']);
+  });
+
+  it('names three older devices as a sentence does', () => {
+    roster.push(device('pad', { version: '0.1.12' }), device('phone', { version: '0.1.12' }));
+    expect(said()).toEqual(['Update Orbis Reader on PC, PAD and PHONE to get the latest features and fixes.']);
+  });
+
+  it('names the devices with a different build', () => {
+    roster = [device('mac'), device('pc', { build: 'bbb' }), device('pad', { build: 'ccc' })];
+    expect(said()).toEqual([
+      'These devices have a different build of Orbis Reader 0.1.13: PC and PAD. Install the same build on every device.',
+    ]);
   });
 
   it("puts a day's notice in the place of one still on screen", () => {

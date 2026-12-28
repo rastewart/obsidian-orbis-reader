@@ -1,6 +1,6 @@
 import type { App, Setting, SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import { CHAPTER_MIN_CHOICES } from './chapters-read';
-import { t } from './i18n';
+import { nameList, t } from './i18n';
 import {
   CUTOFF_DEFAULT_SEC,
   cutoffChoices,
@@ -219,8 +219,7 @@ export function restDaysSummary(days: readonly Weekday[], firstDay: number): str
     .map((d) => d.name);
   if (!names.length) return t('history_page.rest_none');
   if (names.length === 7) return t('history_page.rest_every_day');
-  if (names.length === 1) return names[0];
-  return t('history_page.rest_days_list', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] });
+  return nameList(names);
 }
 
 /**

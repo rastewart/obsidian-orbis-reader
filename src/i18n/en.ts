@@ -1,4 +1,7 @@
 const en = {
+  // Two or more names inside a sentence, as `nameList` writes them: `A and B`, `A, B and C`.
+  'names.and': '{{list}} and {{last}}',
+
   /**
    * ── Action words ────────────────────────────────────────────────────────────────────────────────────────────────
    *
@@ -491,7 +494,6 @@ const en = {
   'history_page.mark_rest_days_desc': 'Days off, past or ahead, that keep your streaks going.',
   'history_page.rest_none': 'No rest days',
   'history_page.rest_every_day': 'Every day',
-  'history_page.rest_days_list': '{{list}} and {{last}}',
   'rest_days.weekly_title': 'Daily streak rest days',
   'rest_days.weekly_desc': 'Select the days you usually don’t read.',
   // The Mark rest days dialog, its commands and their notices.

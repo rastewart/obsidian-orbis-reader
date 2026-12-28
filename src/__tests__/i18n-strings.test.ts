@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { nameList } from '../i18n';
 import en from '../i18n/en';
 
 /**
@@ -28,5 +29,15 @@ describe('the English locale', () => {
 
   it('has no key whose value is empty or only whitespace', () => {
     expect(entries.filter(([, value]) => !value.trim()).map(([key]) => key)).toEqual([]);
+  });
+});
+
+describe('nameList', () => {
+  it('writes names as a sentence does, with no comma before the last', () => {
+    expect(nameList([])).toBe('');
+    expect(nameList(['Desk'])).toBe('Desk');
+    expect(nameList(['Desk', 'Tablet'])).toBe('Desk and Tablet');
+    expect(nameList(['Desk', 'Tablet', 'Phone'])).toBe('Desk, Tablet and Phone');
+    expect(nameList(['Desk', 'Tablet', 'Phone', 'Laptop'])).toBe('Desk, Tablet, Phone and Laptop');
   });
 });

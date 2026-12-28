@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterLastBatch, batchNotice } from '../sources/batch';
+import { afterLastBatch, batchNotice, failedNotice } from '../sources/batch';
 import type { DownloadOutcome } from '../sources/download';
 
 const saved: DownloadOutcome = { kind: 'saved', title: 'A', path: 'Books/A.epub', notePath: null };
@@ -19,6 +19,15 @@ describe('batchNotice', () => {
 
   it('says a stopped batch was stopped, and counts the books never tried as not downloaded', () => {
     expect(batchNotice([saved, failed], 3)).toBe('Downloads stopped. 1 saved, 4 not downloaded.');
+  });
+});
+
+describe('failedNotice', () => {
+  it('puts each title in quotes, as a title can have an “and” of its own', () => {
+    expect(failedNotice(['Salt and Sand'])).toBe('Something went wrong with “Salt and Sand”. Try again.');
+    expect(failedNotice(['Tides', 'Salt and Sand'])).toBe(
+      'Something went wrong with “Tides” and “Salt and Sand”. Try again.'
+    );
   });
 });
 
