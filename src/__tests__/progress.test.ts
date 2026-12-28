@@ -26,6 +26,7 @@ import {
   saveHighlights,
   saveLocation,
   saveLocsCache,
+  saveMissesChapters,
   saveNotes,
   saveReadingStats,
   updateDeviceNameInVault,
@@ -769,6 +770,26 @@ describe('LocationsCache round trip', () => {
       { label: 'xii', cfi: 'epubcfi(/6/4!/4/2/1:0)', char: 120 },
       { label: '1', cfi: 'epubcfi(/6/6!)', char: 900 },
     ]);
+  });
+
+  it('takes what a search for chapters said, until the cache is made again', async () => {
+    const { app, files } = createMockApp();
+    const file = mockFile('Sample Book', 'Books');
+    await saveMissesChapters(app, file, true);
+    expect(files.size).toBe(0); // no cache to add it to
+    const input = {
+      sectionLocInfo: [{ startLoc: 0, locCount: 100 }],
+      locNavCache: new Map([[1, 'epubcfi(a)']]),
+      totalLocs: 100,
+      sectionWordCounts: [50],
+    };
+    await saveLocsCache(app, file, input);
+    const before = await readLocsCache(app, file);
+    expect(before!.missesChapters).toBeUndefined();
+    await saveMissesChapters(app, file, false);
+    expect(await readLocsCache(app, file)).toEqual({ ...before, missesChapters: false });
+    await saveLocsCache(app, file, input);
+    expect((await readLocsCache(app, file))!.missesChapters).toBeUndefined();
   });
 
   // "Measured, no page numbers" is an answer, as an empty heading is: the array is written even when it is empty.

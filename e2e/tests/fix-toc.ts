@@ -1,6 +1,8 @@
 // Fix table of contents: the offer in the Contents tab, the dialog, the book after it and going back. See
 // docs/design/table-of-contents-repair.md.
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   jumpToContents,
   locationIndexReady,
@@ -161,10 +163,25 @@ function noteChapters(): (string | undefined)[] {
   return view.annot.notes.map((n) => n.chapter);
 }
 
+/** Waits until the open book has been searched for chapters, if it needs to be. What the search said, once it has. */
+async function searchedForChapters(timeoutMs: number): Promise<boolean | undefined> {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const [leaf] = app.workspace.getLeavesOfType('orbis-reader');
+  const toc = (leaf.view as { bookContents: { canRestore: boolean; mayMissChapters(): boolean; misses?: boolean } })
+    .bookContents;
+  if (toc.canRestore || !toc.mayMissChapters()) return undefined;
+  for (const start = Date.now(); toc.misses === undefined; ) {
+    if (Date.now() - start > timeoutMs) throw new Error('the book was not searched for chapters');
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return toc.misses;
+}
+
 async function opened({ page }: TestContext, path: string) {
   await page.run(openBook, path, 30_000);
   await dismissDialogs(page);
   expect(await page.run(locationIndexReady, 20_000), `${path}: the location index was not ready`);
+  await page.run(searchedForChapters, 20_000);
   await page.run(runCommand, 'orbis-reader:orbis-open-contents-tab');
   return page.run(contentsTab);
 }
@@ -401,6 +418,18 @@ export const fixTocTests: E2eTest[] = [
 
       const good = await opened(context, 'fixtures/parts-and-chapters.epub');
       expect(good.button === null, `a book with a good contents was offered ${good.button}`);
+
+      // Most of this one has no entry, so it's searched, once. There's nothing to find.
+      const plain = await opened(context, 'fixtures/long-chapter.epub');
+      expect((await page.run(searchedForChapters, 0)) === false, 'a book with no chapters was not searched');
+      expect(plain.button === null, `a book with no chapters to find was offered ${plain.button}`);
+      const cache = join(context.vault, 'fixtures', '!orbis-data', 'long-chapter.epub.pages.json');
+      await until(
+        async () => JSON.parse(readFileSync(cache, 'utf8')).missesChapters,
+        (kept) => kept === false,
+        10_000,
+        'what the search said was not kept'
+      );
 
       await opened(context, 'fixtures/no-contents.epub');
       const from = await page.run(noticeCount);

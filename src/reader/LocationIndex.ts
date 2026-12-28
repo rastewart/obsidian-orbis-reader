@@ -97,6 +97,8 @@ export class LocationIndex {
   private loadOrBuildInFlight: Promise<void> | null = null;
   /** Goes up when the index is reset for another book or rebuilt, which ends any load or build under way. */
   private run = 0;
+  /** The save of the index just built, for what is added to that file to wait for. */
+  saved: Promise<void> = Promise.resolve();
   /** `locNavCache` in location order, for `locAt` — made on first use, dropped whenever the map is refilled. */
   private locStarts: LocStarts | null = null;
   private isMobiFormat = false; // true for MOBI/AZW3 (sections lack resolveHref; no location.total)
@@ -346,7 +348,7 @@ export class LocationIndex {
       'index'
     );
     if (this.ctx.currentFile) {
-      void saveLocsCache(this.ctx.app, this.ctx.currentFile, {
+      this.saved = saveLocsCache(this.ctx.app, this.ctx.currentFile, {
         sectionLocInfo: this.sectionLocInfo,
         locNavCache: this.locNavCache,
         totalLocs,

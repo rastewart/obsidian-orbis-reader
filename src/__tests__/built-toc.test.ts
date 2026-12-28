@@ -257,7 +257,7 @@ describe('what .orbis holds', () => {
     expect(parseBuiltToc({ sections: 1, entries: [{ ...entry, subitems: [null] }] })).toBeNull();
   });
 
-  it('says that a book was searched when it has no entries, and the book keeps its own', async () => {
+  it('leaves the book its own when it has no entries', async () => {
     const none = { sections: 2, entries: [] };
     expect(parseBuiltToc(none)).toEqual(none);
     const own = [{ label: 'Start', cfi: '', href: 'a.xhtml' }];

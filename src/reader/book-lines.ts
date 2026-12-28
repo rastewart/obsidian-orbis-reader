@@ -89,43 +89,67 @@ export interface LinkTarget {
   anchor(doc: Document): unknown;
 }
 
+/** What `bookLinesOf` reads. */
+export interface BookLines {
+  lines: PlacedLine[];
+  leadsTo: Map<string, number>;
+  starts: number[];
+}
+
+/** Adds where `links` into one part lead to `read`, before that part's own `lines` are. `words` are those before it. */
+function addLinks(
+  read: BookLines,
+  links: ReadonlyArray<[string, LinkTarget]>,
+  doc: Document,
+  lines: PlacedLine[],
+  words: number
+): void {
+  for (const [href, target] of links) {
+    if (!lines.length) {
+      read.starts.push(words);
+      continue;
+    }
+    const at = lettersBefore(doc, target.anchor(doc));
+    const line = Math.max(
+      0,
+      lines.findLastIndex((l) => l.at <= at)
+    );
+    read.leadsTo.set(href, read.lines.length + line);
+    read.starts.push(lines[line].words);
+  }
+}
+
 /**
  * The lines of a whole book, and the line that each of `links` leads to, by its `href`. A part that can't be read has
  * no lines, and neither does a page with only a picture, so `leadsTo` leaves out a link to one. `starts` has the picture
  * too: it's how many words are before each place that a link leads to.
+ *
+ * `goOn` is asked before each part, and can wait. Reading stops there when it says false.
  */
 export async function bookLinesOf(
   sections: readonly RawSection[],
-  links: ReadonlyMap<string, LinkTarget> = new Map()
-): Promise<{ lines: PlacedLine[]; leadsTo: Map<string, number>; starts: number[] }> {
-  const lines: PlacedLine[] = [];
-  const leadsTo = new Map<string, number>();
-  const starts: number[] = [];
+  links: ReadonlyMap<string, LinkTarget> = new Map(),
+  goOn: () => Promise<boolean> = () => Promise.resolve(true)
+): Promise<BookLines> {
+  const read: BookLines = { lines: [], leadsTo: new Map(), starts: [] };
   let words = 0;
   for (const [i, section] of sections.entries()) {
+    if (!(await goOn())) break;
     const doc = await section.createDocument?.().catch(() => null);
     if (!doc) continue;
     const found = linesOf(doc, i, words);
-    const last = found[found.length - 1];
-    const before = words;
+    addLinks(
+      read,
+      [...links].filter(([, target]) => target.index === i),
+      doc,
+      found,
+      words
+    );
+    for (const line of found) read.lines.push(line); // one file can have more lines than a call can take
+    const last = found.at(-1);
     if (last) words = last.words + wordsIn(last.text);
-    for (const [href, target] of links) {
-      if (target.index !== i) continue;
-      if (!last) {
-        starts.push(before);
-        continue;
-      }
-      const at = lettersBefore(doc, target.anchor(doc));
-      const line = Math.max(
-        0,
-        found.findLastIndex((l) => l.at <= at)
-      );
-      leadsTo.set(href, lines.length + line);
-      starts.push(found[line].words);
-    }
-    for (const line of found) lines.push(line); // one file can have more lines than a call can take
   }
-  return { lines, leadsTo, starts };
+  return read;
 }
 
 /** A text node, and how many letters are before it and after its last one. */
@@ -161,20 +185,23 @@ function lettersBefore(doc: Document, target: unknown): number {
   const runs = runsOf.get(doc) ?? readRuns(doc);
   const isBefore = (run: TextRun): boolean =>
     (node.compareDocumentPosition(run.node) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
-  return runs.find((run) => !isBefore(run))?.from ?? runs.at(-1)?.to ?? 0;
+  return firstRun(runs, (run) => !isBefore(run))?.from ?? runs.at(-1)?.to ?? 0;
 }
 
-/** The run holding the letter after the first `at`. */
-function runAt(runs: readonly TextRun[], at: number): TextRun | undefined {
+/** The first run that `is` true of, when it's true of every one after it. By halves, since a file can have 100,000. */
+function firstRun(runs: readonly TextRun[], is: (run: TextRun) => boolean): TextRun | undefined {
   let low = 0;
   let high = runs.length;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if (runs[middle].to > at) high = middle;
+    if (is(runs[middle])) high = middle;
     else low = middle + 1;
   }
   return runs[low];
 }
+
+/** The run holding the letter after the first `at`. */
+const runAt = (runs: readonly TextRun[], at: number): TextRun | undefined => firstRun(runs, (run) => run.to > at);
 
 /** The block with `at` letters of its document before it, or null past the end. */
 export function blockAt(doc: Document, at: number): Element | null {

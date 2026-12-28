@@ -5,19 +5,20 @@ import { Notice, type TFile } from 'obsidian';
 import { type BuiltToc, builtTocOf, giveBuiltToc, isPlaceHref, type TocBook, tocKeyOf } from '../built-toc';
 import { actionButton } from '../controls';
 import { FixTocModal } from '../FixTocModal';
-import { findToc, missesChapters } from '../find-toc';
+import { findToc, mayMissChapters, missesChapters } from '../find-toc';
 import type { HistoryHub } from '../history-hub';
 import { t } from '../i18n';
-import { readBuiltToc, saveBuiltToc } from '../progress';
+import { readBuiltToc, readLocsCache, saveBuiltToc, saveMissesChapters } from '../progress';
 import type { BookTocItem } from '../toc-entries';
 import { setBusy } from '../ui-utils';
 import { VIEW_TYPE_ORBIS } from '../view-types';
 import type { AnnotationController } from './AnnotationController';
 import type { BookmarkController } from './BookmarkController';
-import { bookLinesOf, type LinkTarget } from './book-lines';
+import { type BookLines, bookLinesOf, type LinkTarget } from './book-lines';
 import { bookmarkLocCfi } from './bookmark-utils';
 import { type ChaptersAt, chaptersAt } from './chapters-at';
 import type { RawSection } from './foliate-view';
+import { idle } from './idle';
 import type { LocationIndex } from './LocationIndex';
 import type { ReaderContext } from './ReaderContext';
 import type { ReaderPanels } from './ReaderPanels';
@@ -42,6 +43,8 @@ interface Deps {
   hub: HistoryHub;
 }
 
+type BookSections = ReaderContext['bookSections'];
+
 /** Every entry's `href`, at every level. */
 function hrefsOf(toc: readonly BookTocItem[]): string[] {
   return toc.flatMap((item) => [
@@ -54,8 +57,8 @@ export class BookToc {
   /** The book's own table of contents, whichever is in use. */
   own: readonly BookTocItem[] = [];
   private built: BuiltToc | null = null;
-  /** The book has been searched and has no chapters to find. */
-  private searched = false;
+  /** Whether the text has chapters that the book's own table of contents leaves out. Undefined until that's known. */
+  private misses: boolean | undefined;
   private searching = false;
   /** The book whose marks are all to be put in their chapters again, once it's open. */
   private changed: string | null = null;
@@ -88,7 +91,6 @@ export class BookToc {
     this.own = book.toc ?? [];
     const kept = file.extension.toLowerCase() === 'epub' ? await readBuiltToc(this.ctx.app, file) : null;
     if (!kept) return;
-    this.searched = !kept.entries.length && kept.sections === book.sections?.length;
     if (giveBuiltToc(book, kept)) this.built = kept;
     this.ctx.debug(`built table of contents: ${kept.entries.length} entries, in use: ${this.canRestore}`, 'index');
   }
@@ -96,27 +98,84 @@ export class BookToc {
   reset(): void {
     this.own = [];
     this.built = null;
-    this.searched = false;
+    this.misses = undefined;
   }
 
   /** The location index is up, which is what says where the entries lead and what a mark's chapter is. */
   indexReady(): void {
     this.drawOffer();
     void this.refile();
+    void this.lookForChapters();
   }
 
   // ── Fixing it ──────────────────────────────────────────────────────────────
 
   /**
-   * The line and button at the top of the Contents tab, for a book whose table of contents doesn't lead to its
-   * chapters, or the button at the end for going back to the book's own. Neither in any other book.
+   * Find out whether to offer to fix the table of contents. Most books are ruled out by where their entries lead, which
+   * the index knows. The text of any other is searched quietly, once: the answer is kept with the saved index, and goes
+   * when that is made again.
+   */
+  private async lookForChapters(): Promise<void> {
+    const { app, currentFile: file, bookSections: sections } = this.ctx;
+    if (!file || this.built || !this.canFix || !this.mayMissChapters()) return;
+    await this.deps.index.saved.catch(() => undefined);
+    const kept = (await readLocsCache(app, file))?.missesChapters;
+    const misses = kept ?? (await this.searchForChapters(sections));
+    if (misses === undefined || this.ctx.bookSections !== sections) return;
+    this.misses = misses;
+    this.drawOffer();
+    if (kept !== undefined) return;
+    await saveMissesChapters(app, file, misses).catch((e) => {
+      this.ctx.debug(`saveMissesChapters error: ${String(e)}`, 'index'); // searched again at the next open
+    });
+  }
+
+  /** Whether the text has chapters that the book's own table of contents leaves out. Undefined when it closes first. */
+  private async searchForChapters(sections: BookSections): Promise<boolean | undefined> {
+    const started = Date.now();
+    const read = await this.readBook(sections, idle);
+    if (!read) return undefined;
+    const misses = missesChapters(read.lines, this.own, read.leadsTo, read.starts);
+    this.ctx.debug(`looked for chapters: misses some: ${misses}, in ${Date.now() - started}ms`, 'index');
+    return misses;
+  }
+
+  private mayMissChapters(): boolean {
+    const { index } = this.deps;
+    if (!index.totalBookChars) return false;
+    const starts = hrefsOf(this.own).flatMap((href) => {
+      const at = index.chapterStartChar(href);
+      return at === null ? [] : [at / index.totalBookChars];
+    });
+    return mayMissChapters(starts, index.totalBookWords);
+  }
+
+  /** The book's lines, and where its own entries lead. Null when it closes first. `pause` comes before each part. */
+  private async readBook(sections: BookSections, pause?: () => Promise<void>): Promise<BookLines | null> {
+    const isOpen = (): boolean => this.ctx.bookSections === sections;
+    if (!isOpen()) return null;
+    const links = new Map<string, LinkTarget>();
+    for (const href of hrefsOf(this.own)) {
+      const target = this.ctx.foliateView?.resolveNavigation(href);
+      if (target) links.set(href, target);
+    }
+    const read = await bookLinesOf(sections as unknown as readonly RawSection[], links, async () => {
+      await pause?.();
+      return isOpen();
+    });
+    return isOpen() ? read : null;
+  }
+
+  /**
+   * The line and button at the top of the Contents tab, for a book with chapters that its table of contents leaves out,
+   * or the button at the end for going back to the book's own. Neither in any other book.
    */
   drawOffer(): void {
     const pane = this.deps.panels.contentsPaneEl;
     if (!pane) return;
     pane.querySelector('.orbis-toc-offer')?.remove();
     const restores = this.canRestore;
-    if (!restores && !this.missesChapters()) return;
+    if (!restores && !this.misses) return;
     const el = createDiv({ cls: 'orbis-toc-offer' });
     if (restores) {
       actionButton(el, { label: t('contents_tab.restore'), onClick: () => void this.restore() }).addClass(
@@ -130,16 +189,6 @@ export class BookToc {
     pane.prepend(el);
   }
 
-  private missesChapters(): boolean {
-    const { index } = this.deps;
-    if (!this.canFix || this.searched || !index.isReady || !index.totalBookChars) return false;
-    const starts = hrefsOf(this.own).flatMap((href) => {
-      const at = index.chapterStartChar(href);
-      return at === null ? [] : [at / index.totalBookChars];
-    });
-    return missesChapters(starts, index.totalBookWords);
-  }
-
   /** Look for the book's chapters, and ask the reader to check them. */
   async fix(): Promise<void> {
     const file = this.ctx.currentFile;
@@ -147,25 +196,16 @@ export class BookToc {
     this.searching = true;
     const sections = this.ctx.bookSections;
     const notice = new Notice(t('fix_toc.searching'), 0);
-    const links = new Map<string, LinkTarget>();
-    for (const href of hrefsOf(this.own)) {
-      const target = this.ctx.foliateView?.resolveNavigation(href);
-      if (target) links.set(href, target);
-    }
-    const { lines, leadsTo, starts } = await bookLinesOf(sections as unknown as readonly RawSection[], links).finally(
-      () => {
-        this.searching = false;
-        notice.hide();
-      }
-    );
-    if (this.ctx.bookSections !== sections) return; // the book was closed
+    const read = await this.readBook(sections).finally(() => {
+      this.searching = false;
+      notice.hide();
+    });
+    if (!read) return;
+    const { lines, leadsTo, starts } = read;
     const found = findToc(lines, this.own, leadsTo, starts);
     this.ctx.debug(`fix table of contents: ${lines.length} lines, ${found?.entries.length ?? 0} found`, 'index');
     if (!found) {
       new Notice(t('fix_toc.none'));
-      // Kept, so that the book isn't offered a search with nothing to find each time it's opened.
-      if (!this.built && (await this.save(file, { sections: sections.length, entries: [] }))) this.searched = true;
-      this.drawOffer();
       return;
     }
     const words = lines[lines.length - 1].words || 1;

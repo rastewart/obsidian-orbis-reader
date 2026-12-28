@@ -3,8 +3,7 @@
 ← [Design docs](README.md)
 
 For an EPUB whose table of contents doesn't link to its chapters, the reader can ask Orbis to fix it. Orbis
-builds another from the book's text, and the reader checks it. Nothing is searched, added or changed until the reader
-asks. The guide covers how to use it: [Table of contents repair](../guide/reading-a-book.md#table-of-contents-repair).
+builds another from the book's text, and the reader checks it. Nothing is added or changed until the reader asks. The guide covers how to use it: [Table of contents repair](../guide/reading-a-book.md#table-of-contents-repair).
 
 ---
 
@@ -28,13 +27,24 @@ asks. The guide covers how to use it: [Table of contents repair](../guide/readin
 
 ## Which books are offered it
 
-`missesChapters` (`src/find-toc.ts`): one stretch without an entry covers more than 80% of the book, and the book has
-at least 8,000 words. By how much is covered, not by how many entries there are, since sixty entries that all lead to
-the first page are no better than none. It's asked once the location index is ready, which knows where each entry leads,
-so opening a book does no extra work.
+Two checks, in `src/find-toc.ts`. The second reads the whole book, so most books never get to it.
 
-A book that was searched and has nothing to find is kept as a built table of contents with no entries, so it isn't
-offered again. The command still works there.
+1. **`mayMissChapters`:** one stretch without an entry covers more than half of the book, and the book has at least 8,000
+   words. By how much is covered, not by how many entries there are, since sixty entries that all lead to the first page
+   are no better than none. The location index knows where each entry leads, so this costs nothing.
+2. **`missesChapters`:** the text has chapters to find, and most of them aren't in the book's own table of contents. A
+   novel without chapters has a long stretch too, and a button there would only say **No chapters found.**
+
+**The stretch has to be longer for names and parts** than for numbered chapters: 80% of the book, not half. Numbered
+chapters are the surest find. A Bible's entries can lead to a page of chapter numbers for each book, with most of the
+text in between, and a table of contents that only puts its own names in better places isn't worth offering there.
+
+**The search is quiet and runs once** (`BookToc.lookForChapters`). It starts when the index is ready and reads one part
+of the book at a time, when the page is idle, so a page turn doesn't wait for it. It stops if the book closes. The
+answer is kept with the locations cache (`missesChapters` in `<book>.pages.json`), and goes when that is made again. It
+has no setting, since most books are never searched and the rest are searched once.
+
+The command searches any EPUB, whatever the checks say.
 
 ## How chapters are found
 
@@ -50,7 +60,9 @@ line, and it comes between the entries before and after it. A page headed *Dedic
 called *Dedication*. A link to a page with only a picture isn't kept, since an entry has to start at a line. The dialog
 gives the number of names with neither.
 
-**By number otherwise.** A line that is a chapter word and a number, a number alone, or in a heading tag a number and
+**By number otherwise.** This also comes first when there are more than twice as many numbered chapters as names found,
+in a book with half of its text or more in one stretch without an entry. The names there are only what comes before the
+chapters, or a few headings that a converter picked out. A line that is a chapter word and a number, a number alone, or in a heading tag a number and
 a title. The kind with the most matches is used when all of these are true:
 
 - there are at least three, not close together like a printed contents page
@@ -60,7 +72,8 @@ a title. The kind with the most matches is used when all of these are true:
 
 A short line after the number becomes the title when at least half of the chapters have one. A sentence doesn't, and
 neither does speech, which has its punctuation inside the quotation marks. Parts hold the chapters after them. A
-prologue and an epilogue are added.
+prologue and an epilogue are added. Parts that all come after the last chapter aren't the book's: they can be the
+numbered sections of a license, or the start of another book that is advertised at the end.
 
 In a book with none of those chapters, the parts are the entries when there are at least three and they pass the same
 tests (`numberedByPart`). A poem in twelve books is an example. This is only for a book whose own table of contents
@@ -72,6 +85,9 @@ long enough to look like the book. So parts that cover less than a fifth of what
 left out (`notRepeated`). Most of them have to be the same, not all, since the text can leave out a part's heading. In a
 collection, the parts of each volume are kept, unless the volume is less than a fifth as long as another one with the
 same part numbers.
+
+**Not kept:** when the chapters come from their numbers, the book's own entries for other pages, such as a preface or a
+glossary, aren't in the new table of contents.
 
 **Not covered:** collections that list their books but not the chapters in them, headings without a number that the
 book's own table of contents doesn't name, languages other than English, and formats other than EPUB. MOBI and AZW3
@@ -101,7 +117,7 @@ A page asks for every chapter of its file at each turn, so a document's text is 
 | Field | |
 |---|---|
 | `sections` | How many files the book had. With another number, or a link to a file it doesn't have, the book was replaced, so its own table of contents is used and the offer comes back |
-| `entries` | The chapters, in the shape of `toc`. None for a book with nothing to find |
+| `entries` | The chapters, in the shape of `toc` |
 
 It is recorded per device, as the reading-records decision is, so a device that hasn't seen it can't take it away. See
 [Book annotation sync](book-annotation-sync.md). A closed book's chapters come from `keptToc`: the built one, else the

@@ -504,6 +504,10 @@ export interface LocationsCache {
   pageSource?: string;
   // Which built table of contents the chapter starts above were measured for (`tocKeyOf`); absent for the book's own.
   tocKey?: string;
+  // Whether the text has chapters that the book's own table of contents leaves out (`missesChapters` in `find-toc`), so
+  // that a book is searched for them once. Absent until then, and for a book that has no need of a search. When the
+  // rules for finding chapters change, raise the version above, or books keep the answer from the old ones.
+  missesChapters?: boolean;
 }
 
 export async function readLocsCache(app: App, bookFile: TFile): Promise<LocationsCache | null> {
@@ -525,7 +529,15 @@ export async function readLocsCache(app: App, bookFile: TFile): Promise<Location
   }
   if (data.sharedTitle !== undefined && typeof data.sharedTitle !== 'string') delete data.sharedTitle;
   if (data.pageSource !== undefined && typeof data.pageSource !== 'string') delete data.pageSource;
+  if (data.missesChapters !== undefined && typeof data.missesChapters !== 'boolean') delete data.missesChapters;
   return data as unknown as LocationsCache;
+}
+
+/** Add what a search for chapters said to the cache a book has. A new cache, made with the index, is without it. */
+export async function saveMissesChapters(app: App, bookFile: TFile, missesChapters: boolean): Promise<void> {
+  const cache = await readLocsCache(app, bookFile);
+  if (!cache) return;
+  await app.vault.adapter.write(locsCacheFilePath(bookFile), JSON.stringify({ ...cache, missesChapters }, null, 2));
 }
 
 /** What one book's measuring pass produced. Named rather than positional: five of these are optional arrays of

@@ -19,7 +19,7 @@
   "src/markdown-epub.ts": 1336,
   "src/pdf-writer.ts": 1052,
   "src/reader/AnnotationController.ts": 3025,
-  "src/reader/LocationIndex.ts": 961,
+  "src/reader/LocationIndex.ts": 963,
   "src/reader/SearchController.ts": 1286,
   "src/reader/TtsController.ts": 3616,
   "src/reader/export-format.ts": 917,

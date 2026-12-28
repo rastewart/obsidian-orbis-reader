@@ -142,7 +142,7 @@ Use `annotation-workhorse.epub` from here on.
 ---
 ## Table of contents repair
 
-- [ ] `each` Open `hidden-chapters.epub` and open the Navigator's **Contents** tab. It has one entry, **Start**. Above it is *This book's table of contents doesn't link to its chapters.* with a **Fix table of contents** button.
+- [ ] `each` Open `hidden-chapters.epub` and open the Navigator's **Contents** tab. It has one entry, **Start**. In a moment, above it is *This book's table of contents doesn't link to its chapters.* with a **Fix table of contents** button.
 
 - [ ] `each` Turn a few pages and mark a passage. Select **Fix table of contents**. The dialog says *12 entries found. Clear any you don't want.* and lists **Part One**, **Part Two** and the ten chapters in them, from **Chapter 1. The Ferry** to **Chapter 10. The Far Bank**. All are selected, each with how far into the book it is.
 
@@ -163,6 +163,8 @@ Use `annotation-workhorse.epub` from here on.
 - [ ] `once` Select **Fix**, then open **Recordings and mixes** and add a recording. **Broken Contents** and **About the Author** show **not in contents** after their length and size. **Morning** has two tracks, **1 of 2** and **2 of 2**, since its text is in two files. No track is called **Manuscript Template**. Close the dialog without recording and restore the original.
 
 - [ ] `once` Open `parts-and-chapters.epub`. The **Contents** tab has no line or button about fixing the table of contents.
+
+- [ ] `once` Open `long-chapter.epub`, which has a long stretch without an entry but no chapters to find. Wait a few seconds: the **Contents** tab has no line or button here either. Run **Fix table of contents…** from the command palette. It says *No chapters found.*
 
 ---
 ## The Navigator

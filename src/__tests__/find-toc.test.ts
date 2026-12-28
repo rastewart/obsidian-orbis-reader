@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chapterNumber } from '../chapter-number';
-import { type FoundEntry, findToc, missesChapters, type NamedEntry } from '../find-toc';
+import { type FoundEntry, findToc, mayMissChapters, missesChapters, type NamedEntry } from '../find-toc';
 import { bookLinesOf, linesOf, type PlacedLine } from '../reader/book-lines';
 
 const PROSE = `<p>${'The rain went on and nobody came to the door. '.repeat(40)}</p>`;
@@ -77,20 +77,74 @@ describe('linesOf', () => {
   });
 });
 
-describe('missesChapters', () => {
-  it('is a stretch without an entry over most of the book', () => {
-    expect(missesChapters([], 50_000)).toBe(true);
-    expect(missesChapters([0, 0.01], 50_000)).toBe(true);
-    expect(missesChapters([0, 0.95], 50_000)).toBe(true);
-    expect(missesChapters([0, 0.3, 0.6], 50_000)).toBe(false);
+describe('mayMissChapters', () => {
+  it('is a stretch without an entry over half of the book', () => {
+    expect(mayMissChapters([], 50_000)).toBe(true);
+    expect(mayMissChapters([0, 0.01], 50_000)).toBe(true);
+    expect(mayMissChapters([0, 0.95], 50_000)).toBe(true);
+    expect(mayMissChapters([0, 0.4], 50_000)).toBe(true);
+    expect(mayMissChapters([0, 0.3, 0.6], 50_000)).toBe(false);
   });
 
   it('counts many entries that lead to one place as one', () => {
-    expect(missesChapters(new Array(60).fill(0.02), 50_000)).toBe(true);
+    expect(mayMissChapters(new Array(60).fill(0.02), 50_000)).toBe(true);
   });
 
   it('leaves out a short book', () => {
-    expect(missesChapters([], 7999)).toBe(false);
+    expect(mayMissChapters([], 7999)).toBe(false);
+  });
+});
+
+describe('missesChapters', () => {
+  /** Whether chapters are missed when the book's own entries lead to these lines, by their text. */
+  const misses = (lines: readonly PlacedLine[], ...own: string[]): boolean => {
+    const at = own.map((text) => lines.findIndex((l) => l.text === text));
+    expect(at).not.toContain(-1);
+    const leadsTo = new Map(at.map((line, i) => [`${i}`, line]));
+    const toc = own.map((_, i) => ({ label: `Link ${i}`, href: `${i}` }));
+    return missesChapters(
+      lines,
+      toc,
+      leadsTo,
+      at.map((line) => lines[line].words)
+    );
+  };
+  const tenOf = (word: string): PlacedLine[] =>
+    book(chapters('Cover', ...Array.from({ length: 10 }, (_, i) => `${word} ${i + 1}`)));
+
+  it('is true for numbered chapters when half of the book has no entry', () => {
+    expect(misses(tenOf('Chapter'), 'Cover')).toBe(true);
+    expect(misses(tenOf('Chapter'), 'Cover', 'Chapter 5')).toBe(true);
+    expect(misses(tenOf('Chapter'), 'Cover', 'Chapter 3', 'Chapter 7')).toBe(false);
+  });
+
+  it('is true for parts only when most of the book has no entry', () => {
+    expect(misses(tenOf('Part'), 'Cover')).toBe(true);
+    expect(misses(tenOf('Part'), 'Cover', 'Part 5')).toBe(false);
+  });
+
+  it('is false for a book with no chapters to find', () => {
+    expect(misses(book(`<p>Cover</p>${PROSE.repeat(20)}`), 'Cover')).toBe(false);
+  });
+
+  it('is false when the table of contents already has most of what is in the text', () => {
+    const lines = book(chapters('Chapter 1', 'Chapter 2', 'Chapter 3') + PROSE.repeat(6) + chapters('Chapter 4'));
+    expect(misses(lines, 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4')).toBe(false);
+    expect(misses(lines, 'Chapter 1')).toBe(true);
+  });
+
+  it('is true for names with links that go elsewhere only when most of the book has no entry', () => {
+    const names = ['Rain', 'Sun', 'Wind', 'Snow', 'Fog', 'Hail'];
+    const lines = book(chapters(...names));
+    const linkedTo = (...at: number[]) =>
+      missesChapters(
+        lines,
+        names.map((label) => ({ label })),
+        new Map(),
+        at.map((i) => lines[i * 2].words)
+      );
+    expect(linkedTo(0)).toBe(true);
+    expect(linkedTo(0, 2)).toBe(false);
   });
 });
 
@@ -275,6 +329,32 @@ describe('findToc, by number', () => {
     expect(shown(book(chapters('Part 1', 'Part 2', 'Part 3') + PROSE.repeat(20)))).toBeNull();
   });
 
+  it('leaves out a printed list of the parts of a book with chapters', () => {
+    const page = '<p>Part 1</p><p>Part 2</p><p>Part 3</p>';
+    const text = chapters('Part 1</p><p>1', '2', 'Part 2</p><p>3', '4', 'Part 3</p><p>5', '6');
+    expect(shown(book(page + PROSE, text))).toEqual([
+      'Part 1',
+      '  1',
+      '  2',
+      'Part 2',
+      '  3',
+      '  4',
+      'Part 3',
+      '  5',
+      '  6',
+    ]);
+  });
+
+  it('takes no parts that all come after the last chapter, such as the sections of a license', () => {
+    const long = (...headings: string[]) => headings.map((h) => `<p>${h}</p>${PROSE.repeat(4)}`).join('');
+    const own = ['Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Epilogue'];
+    const license = ['Section 1. Terms', 'Section 2. Information', 'Section 3. Donations', 'Section 4. Contact'];
+    expect(shown(book(long(...own), chapters(...license)))).toEqual(own);
+    // More sections than parts, and the book's parts are still the ones kept.
+    const lines = book(long('Part 1</p><p>Chapter 1', 'Chapter 2', 'Part 2</p><p>Chapter 3'), chapters(...license));
+    expect(shown(lines)).toEqual(['Part 1', '  Chapter 1', '  Chapter 2', 'Part 2', '  Chapter 3']);
+  });
+
   it('allows a chapter that is missing or numbered wrong', () => {
     const headings = [1, 2, 3, 4, 6, 7, 8, 9].map((n) => `Chapter ${n}`);
     expect(shown(book(chapters(...headings)))).toEqual(headings);
@@ -326,6 +406,20 @@ describe('findToc, by name', () => {
     const toc = named('Chapter 1: The Storm', 'Chapter 2: The Harbor', 'Chapter 4: Home', 'The End');
     expect(shown(lines, toc)).toEqual(['Chapter 1: The Storm', 'Chapter 2: The Harbor', 'Chapter 4: Home']);
     expect(findToc(lines, toc)?.unplaced).toBe(1);
+  });
+
+  it('gives way to many more chapters by number, when its own names cover little of the book', () => {
+    const numbers = Array.from({ length: 14 }, (_, i) => `Chapter ${i + 1}`);
+    const front = ['Etymology', 'Extracts', 'Preface', 'A Note', 'Thanks'];
+    const lines = book(chapters(...front, ...numbers, 'The End'));
+    const names = [...front, 'The End'];
+    const found = (...own: string[]) => {
+      const leadsTo = new Map(own.map((text) => [text, lines.findIndex((l) => l.text === text)]));
+      const toc = names.map((label) => ({ label, href: label }));
+      return findToc(lines, toc, leadsTo)?.entries.map((e) => e.label);
+    };
+    expect(found(...names)).toEqual(numbers);
+    expect(found(...names, 'Chapter 4', 'Chapter 9')).toEqual(names);
   });
 
   it('finds a name on several lines', () => {

@@ -18,6 +18,7 @@ import {
   usableResults,
 } from '../../recall/recall-index';
 import { readRecallIndexFiles, writeRecallIndexFile } from '../../recall/recall-index-store';
+import { idle } from '../idle';
 import type { ReaderContext } from '../ReaderContext';
 import { entryAt } from '../search-utils';
 import { sha256Hex } from '../tts/asset-integrity';
@@ -40,15 +41,6 @@ type RawSection = { cfi?: string; createDocument?(): Promise<Document> };
 const START_DELAY_MS = 3000;
 /** How long after the last new result before this device's file is saved, so a run of new entries is one write. */
 const SAVE_DELAY_MS = 10_000;
-
-/** Wait for the main thread to be idle, so a section is searched between page turns, never during one. */
-function idle(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof window.requestIdleCallback === 'function')
-      window.requestIdleCallback(() => resolve(), { timeout: 2000 });
-    else window.setTimeout(resolve, 50);
-  });
-}
 
 export class RecallIndex {
   /** The book the results are for. A different book starts afresh. */

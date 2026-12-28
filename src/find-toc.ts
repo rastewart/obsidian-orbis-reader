@@ -3,7 +3,8 @@
 //
 // **By name first, then by number.** A book that names its chapters and gets the links wrong already says what to look
 // for, so each name is looked up in the text. Otherwise a chapter is a short line with a number in it: Chapter 12,
-// CHAPTER XII, 12, or a heading such as 12 The Storm.
+// CHAPTER XII, 12, or a heading such as 12 The Storm. Numbers also come first when there are many more of them than
+// names, in a book whose own names cover little of it.
 //
 // **Never by the HTML tag alone.** In books that need this, chapter titles are often ordinary paragraphs, and headings
 // are often something else.
@@ -44,12 +45,21 @@ interface FoundToc {
   entries: FoundEntry[];
   /** How many names in the book's own table of contents aren't in the text, and have no link that works. */
   unplaced: number;
+  /** How many numbered chapters are among the entries. None when they're the book's own names, or only its parts. */
+  numbered: number;
 }
 
 /** A book with fewer words than this isn't offered a table of contents. */
 const MIN_WORDS = 8000;
 /** How much of a book can be without an entry before its table of contents is no use. */
 const MAX_GAP = 0.8;
+/**
+ * The same for a book with numbered chapters in its text. Less, since those are surer than names or parts: a Bible's
+ * entries can lead to a page of chapter numbers for each book, with most of the text in between.
+ */
+const MAX_GAP_NUMBERED = 0.5;
+/** This many times more numbered chapters than names found, and the names are only what comes before the chapters. */
+const FEW_NAMES = 2;
 /** The longest line that can name a chapter, in characters. */
 const MAX_NAME = 120;
 /** The longest line that can be a chapter's title on the line after its number, in characters. */
@@ -70,18 +80,19 @@ const MIN_SPAN = 0.5;
 const LIST_SPAN = 5;
 
 /**
- * Whether a table of contents is no use for getting around: one stretch without an entry is most of the book.
+ * Whether a book is worth searching for chapters that its table of contents leaves out: one stretch without an entry is
+ * half of it or more.
  *
  * `starts` is where each entry leads, as a fraction of the book. By how much is covered, not by how many entries there
  * are: a list of sixty that all lead to the first page is no better than none.
  */
-export function missesChapters(starts: readonly number[], words: number): boolean {
-  return words >= MIN_WORDS && leavesGap(starts);
+export function mayMissChapters(starts: readonly number[], words: number): boolean {
+  return words >= MIN_WORDS && leavesGap(starts, MAX_GAP_NUMBERED);
 }
 
-function leavesGap(starts: readonly number[]): boolean {
+function leavesGap(starts: readonly number[], most: number): boolean {
   const at = [0, ...starts, 1].sort((a, b) => a - b);
-  return at.some((start, i) => i > 0 && start - at[i - 1] > MAX_GAP);
+  return at.some((start, i) => i > 0 && start - at[i - 1] > most);
 }
 
 /**
@@ -95,8 +106,32 @@ export function findToc(
   leadsTo: ReadonlyMap<string, number> = new Map(),
   starts: readonly number[] = [...leadsTo.values()].map((line) => lines[line].words)
 ): FoundToc | null {
-  return byName(lines, toc, leadsTo) ?? byNumber(lines, leavesGap(fractions(lines, starts)));
+  const own = fractions(lines, starts);
+  const named = byName(lines, toc, leadsTo);
+  if (named && !leavesGap(own, MAX_GAP_NUMBERED)) return named;
+  const found = byNumber(lines, !named && leavesGap(own, MAX_GAP));
+  return named && (found?.numbered ?? 0) <= FEW_NAMES * allOf(named.entries).length ? named : found;
 }
+
+/**
+ * Whether the text has chapters that the book's own table of contents leaves out, so that a new one is worth offering:
+ * its longest stretch without an entry is too long for what was found, and most of what was found isn't in it.
+ */
+export function missesChapters(
+  lines: readonly BookLine[],
+  toc: readonly NamedEntry[],
+  leadsTo: ReadonlyMap<string, number>,
+  starts: readonly number[]
+): boolean {
+  const found = findToc(lines, toc, leadsTo, starts);
+  if (!found || !leavesGap(fractions(lines, starts), found.numbered ? MAX_GAP_NUMBERED : MAX_GAP)) return false;
+  const entries = allOf(found.entries);
+  const left = entries.filter((e) => !starts.some((start) => Math.abs(start - lines[e.line].words) < CLOSE));
+  return left.length * 2 > entries.length;
+}
+
+/** `entries` with those under them. */
+const allOf = (entries: readonly FoundEntry[]): FoundEntry[] => entries.flatMap((e) => [e, ...allOf(e.subitems)]);
 
 /** Each of these numbers of words, as a fraction of the book. */
 function fractions(lines: readonly BookLine[], words: readonly number[]): number[] {
@@ -110,7 +145,7 @@ function coversBook(lines: readonly BookLine[], at: readonly number[]): boolean 
     lines,
     at.map((line) => lines[line].words)
   );
-  return starts[starts.length - 1] - starts[0] >= MIN_SPAN && !leavesGap(starts);
+  return starts[starts.length - 1] - starts[0] >= MIN_SPAN && !leavesGap(starts, MAX_GAP);
 }
 
 /** `items` in groups, each of them fewer than `close` words after the one before. */
@@ -243,11 +278,15 @@ function numberedBy(lines: readonly BookLine[], kind: ChapterKind): { marks: Mar
   return coversBook(lines, at) ? { marks, chapters } : null;
 }
 
-/** The parts among `marks`, by the word that names the most of them, when there are two or more in order. */
-function partsAmong(marks: readonly Mark[]): Set<Mark> {
+/**
+ * The parts among `marks`, by the word that names the most of them, when there are two or more in order. None that all
+ * come after `last`, the book's last chapter: those are the sections of a license or an appendix.
+ */
+function partsAmong(marks: readonly Mark[], last = Number.POSITIVE_INFINITY): Set<Mark> {
   const byWord = new Map<string, Mark[]>();
   for (const m of marks) if (m.kind === 'part') byWord.set(m.word, [...(byWord.get(m.word) ?? []), m]);
-  const parts = [...byWord.values()].sort((a, b) => b.length - a.length)[0] ?? [];
+  const inBook = [...byWord.values()].filter(([first]) => first.line < last);
+  const parts = inBook.sort((a, b) => b.length - a.length)[0] ?? [];
   return new Set(parts.length > 1 && inOrder(parts) ? parts : []);
 }
 
@@ -303,7 +342,7 @@ function byNumber(lines: readonly BookLine[], orParts: boolean): FoundToc | null
     .sort((a, b) => b.chapters.length - a.chapters.length);
   const best = most ?? (orParts ? numberedByPart(lines) : null);
   if (!best) return null;
-  const parts = most ? partsAmong(best.marks) : new Set(best.chapters);
+  const parts = new Set(most ? notRepeated([...partsAmong(best.marks, most.chapters.at(-1)?.line)]) : best.chapters);
   const marks = best.marks.filter((m) => m.kind !== 'part' || parts.has(m));
 
   // A title on the next line, when most chapters without one on their own line have it. A few are only short lines.
@@ -326,7 +365,7 @@ function byNumber(lines: readonly BookLine[], orParts: boolean): FoundToc | null
     else into.push(entry);
     if (m.kind === 'part') into = entry.subitems;
   });
-  return { entries, unplaced: 0 };
+  return { entries, unplaced: 0, numbered: most?.chapters.length ?? 0 };
 }
 
 // ── By name ──────────────────────────────────────────────────────────────────
@@ -473,5 +512,5 @@ function byName(
       return line === undefined ? subitems : [{ label, line, subitems }];
     });
   const entries = entriesFor(toc);
-  return { entries, unplaced: labels.length - placed.size };
+  return { entries, unplaced: labels.length - placed.size, numbered: 0 };
 }

@@ -14,7 +14,6 @@ import { type BookTocItem, tocEntriesOf } from './toc-entries';
 export interface BuiltToc {
   /** How many parts the book has. With another number, the file has been replaced and the links mean nothing. */
   sections: number;
-  /** None for a book that was searched and has no chapters to find, so it isn't offered again. */
   entries: TocEntry[];
 }
 
