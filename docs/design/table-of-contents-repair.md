@@ -3,7 +3,8 @@
 ← [Design docs](README.md)
 
 For an EPUB whose table of contents doesn't link to its chapters, the reader can ask Orbis to fix it. Orbis
-builds another from the book's text, and the reader checks it. Nothing is added or changed until the reader asks. The guide covers how to use it: [Table of contents repair](../guide/reading-a-book.md#table-of-contents-repair).
+builds another from the book's text, and the reader checks it. Nothing is added or changed until the reader asks. The
+guide covers how to use it: [Table of contents repair](../guide/reading-a-book.md#table-of-contents-repair).
 
 ---
 
@@ -39,6 +40,9 @@ Two checks, in `src/find-toc.ts`. The second reads the whole book, so most books
 chapters are the surest find. A Bible's entries can lead to a page of chapter numbers for each book, with most of the
 text in between, and a table of contents that only puts its own names in better places isn't worth offering there.
 
+Numbered chapters that start again at 1, with no parts to hold them, need the longer stretch too. They can be several
+novels in one book, and a new list wouldn't have the novels' titles.
+
 **The search is quiet and runs once** (`BookToc.lookForChapters`). It starts when the index is ready and reads one part
 of the book at a time, when the page is idle, so a page turn doesn't wait for it. It stops if the book closes. The
 answer is kept with the locations cache (`missesChapters` in `<book>.pages.json`), and goes when that is made again. It
@@ -61,9 +65,13 @@ called *Dedication*. A link to a page with only a picture isn't kept, since an e
 gives the number of names with neither.
 
 **By number otherwise.** This also comes first when there are more than twice as many numbered chapters as names found,
-in a book with half of its text or more in one stretch without an entry. The names there are only what comes before the
-chapters, or a few headings that a converter picked out. A line that is a chapter word and a number, a number alone, or in a heading tag a number and
-a title. The kind with the most matches is used when all of these are true:
+in a book with more than half of its text in one stretch without an entry. The names found must leave a stretch that
+long as well. Then they are only what comes before the chapters, or a few headings that a converter picked out. Names
+that cover the book are kept, since the numbers can be the sections of each named chapter, or start again in each novel
+of a collection.
+
+A chapter is a line that is a chapter word and a number, a number alone, or in a heading tag a number and a title. The
+kind with the most matches is used when all of these are true:
 
 - there are at least three, not close together like a printed contents page
 - at least 80% follow on from the one before or start again at 1, since books miscount

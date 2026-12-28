@@ -186,7 +186,6 @@ async function opened({ page }: TestContext, path: string) {
   return page.run(contentsTab);
 }
 
-/** The Contents tab once the book is open again with `count` entries. */
 /** The dialog as a phone draws it, scrolled to its end: whether its rows and buttons are where they should be. */
 async function phoneDialog(): Promise<Record<string, boolean>> {
   const phone = ['is-mobile', 'is-phone'];
@@ -222,6 +221,13 @@ async function phoneDialog(): Promise<Record<string, boolean>> {
   return found;
 }
 
+/** Whether the button for going back has a ring when the keyboard is on it. */
+function restoreShowsFocus(): boolean {
+  const button = document.querySelector<HTMLElement>('.orbis-toc-restore');
+  button?.focus({ focusVisible: true } as FocusOptions);
+  return !!button?.matches(':focus-visible') && getComputedStyle(button).outlineStyle === 'solid';
+}
+
 /** Selects Fix, and says what the dialog's buttons showed and how many entries the tab had as the dialog closed. */
 async function fixAndWatch(timeoutMs: number): Promise<{ buttons: string[]; rows: number }> {
   const dialog = () => document.querySelector('.orbis-fix-toc');
@@ -238,6 +244,7 @@ async function fixAndWatch(timeoutMs: number): Promise<{ buttons: string[]; rows
   };
 }
 
+/** The Contents tab once the book is open again with `count` entries. */
 async function reopened({ page }: TestContext, count: number) {
   const tab = await until(
     () => page.run(contentsTab),
@@ -294,6 +301,7 @@ export const fixTocTests: E2eTest[] = [
         .filter((name) => name !== 'Part Two'); // one with its first chapter
       expect(tracks.join(' | ') === expected.join(' | '), `the tracks are ${tracks.join(' | ')}`);
       expect(!after.above && after.button === 'Restore original', `then: ${JSON.stringify(after)}`);
+      expect(await page.run(restoreShowsFocus), 'the button for going back shows no keyboard focus');
       const now = await page.run(readingPos);
       expect(now.section === place.section && now.pos === place.pos, `it opened at ${now.section}:${now.pos}`);
       expect(now.chapter?.startsWith('Chapter ') === true, `the page's chapter is ${now.chapter}`);

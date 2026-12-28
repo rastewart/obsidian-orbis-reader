@@ -123,6 +123,19 @@ describe('missesChapters', () => {
     expect(misses(tenOf('Part'), 'Cover', 'Part 5')).toBe(false);
   });
 
+  it('is true for chapters that start again at 1 only when most of the book has no entry', () => {
+    const numbers = (count: number) => Array.from({ length: count }, (_, i) => `Chapter ${i + 1}`);
+    const novels = (one: string, two: string) =>
+      book(
+        chapters(`${one}</p><p>Chapter 1`, ...numbers(8).slice(1), `${two}</p><p>Chapter 1`, ...numbers(20).slice(1))
+      );
+    expect(misses(novels('The Island', 'The River'), 'The Island', 'The River')).toBe(false);
+    expect(misses(novels('The Island', 'The River'), 'The Island')).toBe(true);
+    expect(misses(novels('Part 1', 'Part 2'), 'Part 1', 'Part 2')).toBe(true);
+    // The first chapter of another book, at the end of this one.
+    expect(misses(book(chapters('Cover', ...numbers(10), 'Chapter 1')), 'Cover', 'Chapter 5')).toBe(true);
+  });
+
   it('is false for a book with no chapters to find', () => {
     expect(misses(book(`<p>Cover</p>${PROSE.repeat(20)}`), 'Cover')).toBe(false);
   });
@@ -420,6 +433,15 @@ describe('findToc, by name', () => {
     };
     expect(found(...names)).toEqual(numbers);
     expect(found(...names, 'Chapter 4', 'Chapter 9')).toEqual(names);
+  });
+
+  it('keeps names that cover the book, however many numbers are under them', () => {
+    const names = ['Rain', 'Sun', 'Wind', 'Snow', 'Fog', 'Hail'];
+    const sections = book(chapters(...names.flatMap((name) => [`${name}</p><p>1`, '2', '3'])));
+    expect(findToc(sections, named(...names))?.entries.map((e) => e.label)).toEqual(names);
+    const numbers = Array.from({ length: 12 }, (_, i) => `Chapter ${i + 1}`);
+    const novels = book(chapters(...names.flatMap((name) => [`${name}</p><p>Chapter 1`, ...numbers.slice(1)])));
+    expect(findToc(novels, named(...names))?.entries.map((e) => e.label)).toEqual(names);
   });
 
   it('finds a name on several lines', () => {

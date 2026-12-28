@@ -47,6 +47,8 @@ interface FoundToc {
   unplaced: number;
   /** How many numbered chapters are among the entries. None when they're the book's own names, or only its parts. */
   numbered: number;
+  /** Whether those start again at 1 with no part to hold them, as in several novels in one book. */
+  restarts: boolean;
 }
 
 /** A book with fewer words than this isn't offered a table of contents. */
@@ -108,10 +110,17 @@ export function findToc(
 ): FoundToc | null {
   const own = fractions(lines, starts);
   const named = byName(lines, toc, leadsTo);
-  if (named && !leavesGap(own, MAX_GAP_NUMBERED)) return named;
   const found = byNumber(lines, !named && leavesGap(own, MAX_GAP));
-  return named && (found?.numbered ?? 0) <= FEW_NAMES * allOf(named.entries).length ? named : found;
+  if (!named || !found) return named ?? found;
+  const names = allOf(named.entries).map((e) => lines[e.line].words);
+  const most = maxGap(found);
+  const isBetter =
+    found.numbered > FEW_NAMES * names.length && leavesGap(own, most) && leavesGap(fractions(lines, names), most);
+  return isBetter ? found : named;
 }
+
+/** How much of a book can be without an entry before what was found is better. */
+const maxGap = (found: FoundToc): number => (found.numbered && !found.restarts ? MAX_GAP_NUMBERED : MAX_GAP);
 
 /**
  * Whether the text has chapters that the book's own table of contents leaves out, so that a new one is worth offering:
@@ -124,7 +133,7 @@ export function missesChapters(
   starts: readonly number[]
 ): boolean {
   const found = findToc(lines, toc, leadsTo, starts);
-  if (!found || !leavesGap(fractions(lines, starts), found.numbered ? MAX_GAP_NUMBERED : MAX_GAP)) return false;
+  if (!found || !leavesGap(fractions(lines, starts), maxGap(found))) return false;
   const entries = allOf(found.entries);
   const left = entries.filter((e) => !starts.some((start) => Math.abs(start - lines[e.line].words) < CLOSE));
   return left.length * 2 > entries.length;
@@ -331,6 +340,10 @@ function titleAfter(lines: readonly BookLine[], at: number, taken: ReadonlySet<n
   return !next.heading && SENTENCE_END.test(next.text) ? '' : next.text;
 }
 
+/** Whether chapters start again: 1 and 2, after a later one. A 1 alone can be from another book, advertised at the end. */
+const startAgain = (chapters: readonly Mark[]): boolean =>
+  chapters.some((m, i) => i > 0 && chapters[i - 1].number > 1 && m.number === 1 && chapters[i + 1]?.number === 2);
+
 /**
  * The numbered chapters, in their parts. With no such chapters, the parts alone if `orParts`, which is for a book whose
  * own table of contents is no use: one that has the chapters is better than a few parts.
@@ -357,15 +370,20 @@ function byNumber(lines: readonly BookLine[], orParts: boolean): FoundToc | null
 
   const entries: FoundEntry[] = [];
   let into = entries;
+  /** The chapters in each part, after those before the first. */
+  const held: Mark[][] = [[]];
   const lastPart = marks.findLastIndex((m) => m.kind === 'part');
   marks.forEach((m, i) => {
     const entry: FoundEntry = { label: label(m), line: m.line, subitems: [] };
     // An epilogue after the last part belongs to the book.
     if (m.kind === 'part' || (m.kind === 'epilogue' && i > lastPart)) entries.push(entry);
     else into.push(entry);
-    if (m.kind === 'part') into = entry.subitems;
+    if (m.kind === 'part') {
+      into = entry.subitems;
+      held.push([]);
+    } else if (most?.chapters.includes(m)) held[held.length - 1].push(m);
   });
-  return { entries, unplaced: 0, numbered: most?.chapters.length ?? 0 };
+  return { entries, unplaced: 0, numbered: most?.chapters.length ?? 0, restarts: held.some(startAgain) };
 }
 
 // ── By name ──────────────────────────────────────────────────────────────────
@@ -512,5 +530,5 @@ function byName(
       return line === undefined ? subitems : [{ label, line, subitems }];
     });
   const entries = entriesFor(toc);
-  return { entries, unplaced: labels.length - placed.size, numbered: 0 };
+  return { entries, unplaced: labels.length - placed.size, numbered: 0, restarts: false };
 }

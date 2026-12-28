@@ -1687,6 +1687,7 @@ body > .tooltip {
 .orbis-ctrl-btn:focus-visible,
 .orbis-drawer-btn:focus-visible,
 .orbis-toc-btn:focus-visible,
+.orbis-toc-restore:focus-visible,
 .orbis-adv-mark-x:focus-visible,
 .orbis-tts-voice-chip:focus-visible,
 .orbis-lookup-speak:focus-visible,
