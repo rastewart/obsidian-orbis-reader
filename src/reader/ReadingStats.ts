@@ -323,7 +323,7 @@ export class ReadingStats {
     );
   }
 
-  private effectiveWpm(): number {
+  effectiveWpm(): number {
     return trimmedMeanWpm(this.wpmSamples, this.minSamples());
   }
 
@@ -539,6 +539,12 @@ export class ReadingStats {
     }
   }
 
+  /** The next place starts a new measurement: the time since the last one says nothing about how fast it was read. */
+  forgetPlace(): void {
+    this.paceTimerTs = null;
+    this.paceTimerLoc = null;
+  }
+
   /** Reset all per-book pace/progress state on book close. */
   reset(): void {
     this.chapterBoundaryCacheKey = '';
@@ -546,8 +552,7 @@ export class ReadingStats {
     this.chapterFlatHrefs = [];
     this.locMode = 0;
     this.lastFraction = null;
-    this.paceTimerTs = null;
-    this.paceTimerLoc = null;
+    this.forgetPlace();
     this.wpmSamples = [];
     this.locLabel = null;
   }

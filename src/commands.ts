@@ -13,6 +13,7 @@
 import { App, FuzzySuggestModal, Notice } from 'obsidian';
 import { openAboutDialog } from './AboutDialog';
 import { openAnnotationPresets } from './AnnotationPresetsModal';
+import { addAutoScrollTrial } from './auto-scroll-trial';
 import { openBookDataFile } from './book-data-file';
 import { isBookExtension } from './book-formats';
 import { confirmThen } from './ConfirmModal';
@@ -1428,6 +1429,7 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
   });
 
   addTocCommands(plugin);
+  addAutoScrollTrial(plugin);
   addTestFixturesCommand(plugin);
   plugin.addCommand({
     id: 'orbis-toggle-debug-button',

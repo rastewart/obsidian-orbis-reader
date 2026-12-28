@@ -14,7 +14,7 @@
   "src/annotation-presets.ts": 1582,
   "src/book-chapters.ts": 914,
   "src/book-extractor.ts": 1189,
-  "src/commands.ts": 1455,
+  "src/commands.ts": 1457,
   "src/main.ts": 2825,
   "src/markdown-epub.ts": 1336,
   "src/pdf-writer.ts": 1052,

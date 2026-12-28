@@ -419,7 +419,7 @@ export class OrbisReaderView
   private recall!: RecallController;
   /** The open book's file as read, kept so the recall index can hash it without reading it again. */
   bookBlob: Blob | null = null;
-  private stats!: ReadingStats;
+  stats!: ReadingStats;
   /** The open book's reading history, while its switch is on. See docs/design/reading-streaks-and-goals.md. */
   private history!: ReadingHistory;
   /** A finish-by goal just reached is being saved. */
