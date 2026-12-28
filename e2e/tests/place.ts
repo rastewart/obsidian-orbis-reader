@@ -6,6 +6,8 @@ import {
   openInNewTab,
   type Place,
   reloadOrbis,
+  savedPlace,
+  setDisplay,
   settledPlace,
   showBook,
   turnTo,
@@ -33,6 +35,39 @@ export const placeTests: E2eTest[] = [
       await page.run(openBook, BOOK, 30_000);
       await dismissDialogs(page);
       expectSamePlace(await page.run(settledPlace, 15_000), was, 'reopened,');
+    },
+  },
+  {
+    name: 'a book opened again and again without moving keeps its place, in both modes',
+    // Opening reports the start of the file before the place itself. The start was what got saved, so the second time
+    // the book opened there.
+    async run({ page }) {
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      try {
+        for (const flow of ['paginated', 'scrolled']) {
+          await page.run(openBook, BOOK, 30_000);
+          await dismissDialogs(page);
+          await page.run(setDisplay, 'orbis-flow', flow);
+          await page.run(settledPlace, 15_000);
+          const was = await page.run(turnTo, 5, 1);
+          await pause(1500); // the place is saved a second after the page stops
+          for (const time of ['first', 'second', 'third']) {
+            await page.run(closeBooks);
+            await page.run(openBook, BOOK, 30_000);
+            await dismissDialogs(page);
+            const now = await page.run(settledPlace, 15_000);
+            expect(
+              now.section === was.section && now.loc === was.loc,
+              `${flow}, opened a ${time} time: section ${now.section}, location ${now.loc}, not ${was.section}, ${was.loc}`
+            );
+            await pause(1500);
+            const saved = await page.run(savedPlace, BOOK);
+            expect(saved === now.cfi, `${flow}, opened a ${time} time, it saved ${saved}, not ${now.cfi}`);
+          }
+        }
+      } finally {
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
     },
   },
   {

@@ -653,8 +653,7 @@ argument `OrbisModal` makes about dialog chrome.
 A selection is created, recolored, re-marked, then deleted twenty seconds later; note text arrives a character at
 a time. Writing on each of those would put a file in the vault for every keystroke and then delete it. So the
 write happens **4 seconds after things go quiet** (`RECORDS_SETTLE_MS`) — long enough to coalesce a burst, short
-enough that a highlight is queryable by the time you go looking for it. Same pattern as the progress writer and
-`pendingCfi`.
+enough that a highlight is queryable by the time you go looking for it. Same pattern as `PlaceSaver`.
 
 No notice, because this fires while the reader is reading and a toast per highlight is worse than no feature.
 Failures go to the debug log, and a run that changed nothing logs nothing.

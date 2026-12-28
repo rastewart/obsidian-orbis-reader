@@ -178,6 +178,7 @@ The tests run in the order below. Running every command is last, because it chan
 | `books.ts` | opens EPUB, MOBI, AZW3, FB2, CBZ | The book renders, has sections, and for text formats has contents and shows text past the cover. A comic shows a page image |
 | | every fixture opens, with the contents it had before | Every book git tracks in `fixtures` opens without an error, with no garbled characters, and its title, author and contents match `fixture-contents.txt` |
 | `place.ts` | a book reopens where the reader left it | Closed and opened again, a book is at the section and location it was saved at, on a page boundary |
+| | a book opened again and again without moving keeps its place, in both modes | Opened three times in Paged mode, then in Scrolled mode. Each time it is where it was left, and that is the place it saves |
 | | a book keeps its place when Orbis reloads | Orbis turned off and on rebuilds the book's view at the same place |
 | | a book keeps its place behind another tab | The technical book's chapter with a bordered table, hidden behind a note and shown again. Without foliate patch 8 it froze Obsidian |
 | | a book left at its cover reopens on the cover page | Without foliate patch 39 the cover was shifted sideways |

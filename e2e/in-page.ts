@@ -53,7 +53,7 @@ interface ReaderView {
   tocItems: unknown[];
   /** Where the reader is, as foliate last reported it, and the place last written to the book's location file. */
   lastCfi: string | null;
-  lastSavedCfi: string | null;
+  place: { saved: string | null };
   lastLocation: { current: number; total: number } | null;
   hrefToSectionIndex(href: string): number;
   foliateView?: {
@@ -345,8 +345,8 @@ export async function turnTo(target: number | string, pages: number): Promise<Pl
     await fv.renderer.next();
     await sleep(400);
   }
-  for (let wait = 0; wait < 40 && (!view.lastCfi || view.lastSavedCfi !== view.lastCfi); wait++) await sleep(200);
-  if (view.lastSavedCfi !== view.lastCfi) throw new Error(`the place was not saved (${view.lastCfi})`);
+  for (let wait = 0; wait < 40 && (!view.lastCfi || view.place.saved !== view.lastCfi); wait++) await sleep(200);
+  if (view.place.saved !== view.lastCfi) throw new Error(`the place was not saved (${view.lastCfi})`);
   const { containerPosition, size } = fv.renderer;
   const pageAt = containerPosition / size;
   return {
@@ -393,6 +393,23 @@ export async function settledPlace(timeoutMs: number): Promise<Place> {
 export function closeBooks(): void {
   const app = (window as unknown as { app: PageApp }).app;
   for (const leaf of app.workspace.getLeavesOfType('orbis-reader')) leaf.detach();
+}
+
+/** The place this device has saved for the book at `path`, as its location file holds it. Null for none. */
+export async function savedPlace(path: string): Promise<string | null> {
+  const { adapter } = (
+    window as unknown as {
+      app: {
+        vault: {
+          adapter: { list(dir: string): Promise<{ files: string[] }>; read(path: string): Promise<string> };
+        };
+      };
+    }
+  ).app.vault;
+  const [dir, name] = [path.slice(0, path.lastIndexOf('/')), path.slice(path.lastIndexOf('/') + 1)];
+  const { files } = await adapter.list(`${dir}/!orbis-data`);
+  const file = files.find((f) => f.includes(`/${name}.location.`));
+  return file ? ((JSON.parse(await adapter.read(file)) as { location?: string }).location ?? null) : null;
 }
 
 /**

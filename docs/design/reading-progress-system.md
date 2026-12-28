@@ -60,7 +60,11 @@ Stamps `lastOpened: Date.now()` and writes (or updates) the device location file
 
 ### On relocate (`saveLocation`)
 
-Writes the new CFI to the device location file (plus `deviceId`, `deviceName`, `lastOpened: Date.now()`, `isolated`). Guarded by a `lastSavedCfi` field on `OrbisReaderView`: if the incoming CFI equals `lastSavedCfi`, the write is skipped. This prevents spurious saves when foliate fires `relocate` events on background/refocus on mobile without actual navigation.
+Writes the new CFI to the device location file (plus `deviceId`, `deviceName`, `lastOpened: Date.now()`, `isolated`). `PlaceSaver` (`src/reader/PlaceSaver.ts`) decides when, a second after the book stops moving:
+
+- **A place already saved isn't written again.** Foliate also fires `relocate` when the app comes back from the background on mobile, with no navigation.
+- **Nothing is saved while a book opens.** Laying it out reports the start of the file, and sometimes other places, before the one it opens at.
+- **A new place always drops the one waiting to be saved,** also when it's the place already saved. Before 0.1.16 it didn't. A book reopened where it was left reported the start of the file, then the saved place, and the first of them was saved. The next time, the book opened at the start of the file. Turning a page put it right, so it only showed in a book opened twice without moving.
 
 ### Cross-device sync — Device Locations modal
 

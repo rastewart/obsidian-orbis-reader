@@ -10,7 +10,7 @@ import {
   elementCharOffsets,
   hrefAnchor,
 } from '../book-chapters';
-import { readLocsCache, saveLocation, saveLocsCache } from '../progress';
+import { readLocsCache, saveLocsCache } from '../progress';
 import { type SectionName, sectionNameOf, settleNames } from '../section-names';
 import type { LocationIndexHost } from './LocationIndexHost';
 import { type LocStarts, locAtCfi, locStartsOf } from './loc-lookup';
@@ -904,10 +904,7 @@ export class LocationIndex {
         if (after == null || after >= target || after === before) break;
       }
     } finally {
-      this.host.setNavigating(false);
-      if (this.ctx.lastCfi && this.ctx.currentFile) {
-        void saveLocation(this.ctx.app, this.ctx.currentFile, this.ctx.lastCfi);
-      }
+      this.host.setNavigating(false); // which saves where it ended
     }
   }
 

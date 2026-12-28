@@ -123,6 +123,7 @@ import { NOTE_ICONS_SHOWN_EVENT } from './reader/NoteIcons';
 import { NotesExporter } from './reader/NotesExporter';
 import { watchBookChanges } from './reader/orbis-file-watch';
 import type { PanelsHost } from './reader/PanelsHost';
+import { PlaceSaver } from './reader/PlaceSaver';
 import { pageLabelAt } from './reader/page-index';
 import type { PanelTabId } from './reader/panel-utils';
 import { keepPictureAspect } from './reader/picture-aspect';
@@ -336,17 +337,13 @@ export class OrbisReaderView
   readonly allowNoFile = false as const;
 
   foliateView: FoliateViewEl | null = null;
-  private saveTimer: number | null = null;
-  /** CFI the debounced save timer is about to persist — may be a sentence CFI
-   *  from the full-screen player, distinct from the view's parked `lastCfi`. */
-  private pendingCfi: string | null = null;
+  private readonly place = new PlaceSaver(this.app, (message) => this.addDebugEntry(message, 'relocate'));
   lastCfi: string | null = null;
   /** Active book-scoped recording generation run (book-tied), or null when idle. */
   /** Shared pronunciation-dictionary store (settings-backed; recompiles + resets engines on write).
    *  Assigned in the constructor, not as a field initializer — field initializers run before the
    *  constructor body sets `this.plugin`. */
   private readonly pronStore: PronunciationStore;
-  private lastSavedCfi: string | null = null;
   /**
    * Where the book opened — the sentence listening last saved, when it was listening — until listening speaks again
    * or the reader moves (`resumeRangeOnPage`). Not the last SAVED place: opening relocates to the page and saves its
@@ -465,6 +462,7 @@ export class OrbisReaderView
   // ── LocationIndexHost ──
   setNavigating(v: boolean): void {
     this.isNavigating = v;
+    if (!v) this.persistLocation(this.lastCfi ?? '');
   }
 
   invalidateChapterBoundaries(): void {
@@ -3180,35 +3178,11 @@ export class OrbisReaderView
     }
   }
 
-  /** Debounced save of the book's last-read location (shared by the relocate handler and
-   *  listening playback, so they don't double-write). */
+  /** Save the place shortly, for the page in view and for the sentence being read aloud. */
   private persistLocation(cfi: string): void {
-    if (!cfi || !this.currentFile || this.isNavigating || cfi === this.lastSavedCfi) return;
-    if (this.saveTimer !== null) window.clearTimeout(this.saveTimer);
-    this.pendingCfi = cfi;
-    this.saveTimer = window.setTimeout(() => {
-      this.saveTimer = null;
-      this.pendingCfi = null;
-      this.lastSavedCfi = cfi;
-      this.addDebugEntry(`persist-loc: saved cfi=${cfi.slice(0, 48)}`, 'relocate');
-      void saveLocation(this.app, this.currentFile!, cfi);
-    }, 1000);
+    if (cfi && this.currentFile && !this.isNavigating) this.place.moved(this.currentFile, cfi);
   }
 
-  /** Flush a pending debounced save synchronously, before the view is torn down.
-   *  Prefers the in-flight CFI (may be a full-player sentence position) over the
-   *  view's parked page, which in the player sits at the section start. */
-  private flushPendingSave(): void {
-    if (this.saveTimer === null) return;
-    window.clearTimeout(this.saveTimer);
-    this.saveTimer = null;
-    const cfi = this.pendingCfi ?? this.lastCfi;
-    this.pendingCfi = null;
-    if (cfi && this.currentFile) {
-      this.lastSavedCfi = cfi;
-      void saveLocation(this.app, this.currentFile, cfi);
-    }
-  }
   refreshAnnotations(): void {
     if (this.foliateView) this.annot.reapplyAnnotations(this.foliateView);
   }
@@ -3452,7 +3426,7 @@ export class OrbisReaderView
    *
    * **Debounced, not immediate.** A selection is created, recoloured, re-marked, then deleted twenty seconds
    * later; note text arrives a character at a time. Writing on each of those would put a file into the vault for
-   * every keystroke and then delete it. Same pattern as the progress writer and `pendingCfi`.
+   * every keystroke and then delete it. Same pattern as `PlaceSaver`.
    *
    * Silent: no notice, because this fires while the reader is reading and a toast per highlight is worse than no
    * feature. Failures go to the debug log.
@@ -3881,7 +3855,7 @@ export class OrbisReaderView
   }
 
   private teardownForNewFile(file: TFile): void {
-    this.flushPendingSave();
+    this.place.leave();
     // While the book being left is still the one it counts.
     void this.history.close();
     // While `currentFile` is still the book being left: the pass reads it, and its lists, as it starts.
@@ -4566,7 +4540,8 @@ export class OrbisReaderView
   private async openBookWithSync(view: FoliateViewEl, book: unknown, file: TFile): Promise<void> {
     this.setLoadingStatus(t('loading_status.6_6_opening_book'));
     const savedCfi = await readSavedLocation(this.app, file);
-    this.lastSavedCfi = savedCfi ?? null;
+    this.place.opening(savedCfi);
+    this.lastCfi = null; // the last book's
     this.addDebugEntry(`sync read own — cfi:${savedCfi?.slice(0, 40) ?? 'none'}`, 'sync');
 
     // Read other device files BEFORE writing our own, so timestamps reflect actual read times.
@@ -4955,6 +4930,7 @@ export class OrbisReaderView
 
       // Apply renderer attributes now that the renderer element exists
       this.applyRenderer();
+      this.place.opened(file, this.lastCfi);
 
       // Build combined Contents / Search / Saved / Backlinks panel
       this.tocItems = toc;
@@ -5019,7 +4995,7 @@ export class OrbisReaderView
     if (this.focusMode) this.focus.toggle();
     this.panels.dispose();
     this.search.forgetAnnotations();
-    this.flushPendingSave();
+    this.place.leave();
     // Before `annot.dispose` empties the lists the pass reads — and then nothing may fire on a closed book.
     this.recordsCtl.flush();
     this.recordsCtl.dispose();
