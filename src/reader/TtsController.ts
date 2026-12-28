@@ -3554,6 +3554,10 @@ export class TtsController {
 
   dispose(): void {
     this.stop();
+    // Or a player asked for in the next book is taken for one already open, and the page is left blank.
+    if (this.textHidden) this.host.setFullPlayerActive(false);
+    this.textHidden = false;
+    this.suspended = false;
     this.lock.dispose(); // don't leak the lock's body class or touch guard if disposed locked
     // The bar and its chips are built again for the next book, so these must not keep the old ones.
     this.chipSlotObserver?.disconnect();

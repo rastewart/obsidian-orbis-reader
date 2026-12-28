@@ -13,6 +13,7 @@ import {
   runCommand,
   saveDialog,
   searchFor,
+  setSettingLive,
   settledPlace,
   turnTo,
 } from '../in-page';
@@ -69,6 +70,58 @@ async function finishAndFolder(href: string | null): Promise<{ by?: string; at?:
   if (href) await history.saveGoal(view.file, { finishBy: '2099-01-01', finishAt: { href, label: 'Start' } });
   const { finishBy, finishAt } = await history.loadGoal(view.file.path);
   return { by: finishBy, at: finishAt?.href, folder: view.recordedAudioDir() };
+}
+
+/** Starts a recording that stops before any audio, and says where it was registered and whether a run is left. */
+async function recordingRegisteredIn(): Promise<{ folder: string | null; registered: boolean; left: string | null }> {
+  type Run = { startRecording(chapters: number[], run: object): Promise<void>; buildRecordingSynth?: unknown };
+  const { app } = window as unknown as {
+    app: {
+      workspace: { getLeavesOfType(t: string): { view: unknown }[] };
+      vault: { adapter: { exists(path: string): Promise<boolean> } };
+    };
+  };
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    recordingRun: Run;
+    recordedAudioDir(): string | null;
+    activeRunKey(): string | null;
+  };
+  view.recordingRun.buildRecordingSynth = () => Promise.reject(new Error('stopped by the test'));
+  await view.recordingRun.startRecording([1], { voice: 'e2e', method: 'server' });
+  delete view.recordingRun.buildRecordingSynth;
+  const folder = view.recordedAudioDir();
+  return { folder, registered: await app.vault.adapter.exists(`${folder}/editions.json`), left: view.activeRunKey() };
+}
+
+/** Makes the open book look like one being recorded, or not. */
+function setRecording(key: string | null): void {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    recordingRun: { recordingRunKey: string | null };
+  };
+  view.recordingRun.recordingRunKey = key;
+}
+
+/** Turns focus mode on or off for the open book when `on` is given, and says whether it is on. */
+function focusMode(on: boolean | null): boolean {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    focusMode: boolean;
+    focus: { toggle(): void };
+  };
+  if (on !== null && view.focusMode !== on) view.focus.toggle();
+  return view.focusMode;
+}
+
+/** Opens the full player for the open book when `open` is given, and says whether it is showing. */
+function fullPlayer(open: boolean): boolean {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    startListening(): boolean;
+    tts: { isFullPlayerShowing(): boolean };
+  };
+  if (open) view.startListening();
+  return view.tts.isFullPlayerShowing();
 }
 
 /** The open book's tracks, which are what the recording dialog lists. */
@@ -196,6 +249,67 @@ export const fixTocTests: E2eTest[] = [
       expect(folder === set.folder, `after restoring, its recordings go in ${folder}`);
       const back = (c: (string | undefined)[]) => c.join() === 'Start';
       await until(() => page.run(noteChapters), back, 10_000, 'the note did not go back to its chapter');
+    },
+  },
+  {
+    name: 'Fix table of contents keeps the reading mode, records in its own folder, and waits for a recording',
+    async run(context) {
+      const { page } = context;
+      await opened(context, 'fixtures/hidden-chapters.epub');
+      const wait = 'This book is being recorded. Change its table of contents after the recording finishes.';
+      const refuses = async (id: string) => {
+        const from = await page.run(noticeCount);
+        await page.run(setRecording, 'e2e');
+        await page.run(runCommand, id);
+        const said = await page.run(noticesSince, from, wait, 10_000);
+        await page.run(setRecording, null);
+        expect(said.includes(wait), `${id} during a recording said ${said.join(', ')}`);
+      };
+      await refuses(FIX);
+
+      // In focus mode, with books set to open in the standard view.
+      await page.run(focusMode, true);
+      await page.run(runCommand, FIX);
+      await page.run(tocDialog);
+      await page.run(saveDialog, 10_000);
+      await reopened(context, 12);
+      await until(() => page.run(focusMode, null), Boolean, 10_000, 'fixing it left focus mode');
+
+      const recording = await page.run(recordingRegisteredIn);
+      expect(recording.folder?.includes('/toc-') === true, `it records in ${recording.folder}`);
+      expect(recording.registered, `the recording is not in ${recording.folder}`);
+      expect(recording.left === null, 'a recording that failed to start still counts as one');
+      await refuses(RESTORE);
+      expect((await page.run(contentsTab)).rows.length === 12, 'it was restored during a recording');
+
+      // The other way round.
+      await page.run(focusMode, false);
+      await page.run(setSettingLive, 'openBookMode', 'focus');
+      try {
+        await page.run(runCommand, RESTORE);
+        await reopened(context, 1);
+        expect(!(await page.run(focusMode, null)), 'restoring it went into focus mode');
+      } finally {
+        await page.run(setSettingLive, 'openBookMode', 'standard');
+      }
+
+      // And in the full player. With no voice on the device, opening it asks for one.
+      await page.run(fullPlayer, true);
+      await until(() => page.run(fullPlayer, false), Boolean, 10_000, 'the player did not open');
+      await dismissDialogs(page);
+      for (const [id, count] of [
+        [FIX, 12],
+        [RESTORE, 1],
+      ] as const) {
+        await page.run(runCommand, id);
+        if (id === FIX) {
+          await page.run(tocDialog);
+          await page.run(saveDialog, 10_000);
+        }
+        await reopened(context, count);
+        await until(() => page.run(fullPlayer, false), Boolean, 10_000, `${id} closed the player`);
+        await dismissDialogs(page);
+      }
     },
   },
   {

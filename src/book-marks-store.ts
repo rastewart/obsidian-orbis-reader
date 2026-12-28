@@ -2,8 +2,8 @@
 // rebuilt from all of them.
 //
 // A book's marks, notes, bookmarks, preset, reading-speed samples, notes sets, records decision and built table of
-// contents are recorded per device and rebuilt into its `.orbis`, so changes made on two devices while apart all survive. See docs/design/book-annotation-sync.md; the
-// rules are `sync/book-marks.ts`, and this is their file I/O.
+// contents are recorded per device and rebuilt into its `.orbis`, so changes made on two devices while apart all
+// survive. See docs/design/book-annotation-sync.md; the rules are `sync/book-marks.ts`, and this is their file I/O.
 
 import { type App, normalizePath, type TFile } from 'obsidian';
 import type { BookPreset } from './annotation-presets';

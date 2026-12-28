@@ -182,6 +182,19 @@ describe('findToc, by number', () => {
     ]);
   });
 
+  it.each(['BOOK', 'Part', 'Section'])('takes the parts of a book with no chapters: %s', (word) => {
+    const parts = ['I', 'II', 'III', 'IV'].map((n) => `${word} ${n}`);
+    expect(shown(book(chapters('Prologue', ...parts, 'Epilogue')))).toEqual(['Prologue', ...parts, 'Epilogue']);
+    const page = parts.map((p) => `<p>${p}</p>`).join('');
+    expect(findToc(book(page, chapters(...parts)), [])?.entries.map((e) => e.line)).toEqual([4, 6, 8, 10]);
+  });
+
+  it('takes no parts that are too few, in no order or all in one place', () => {
+    expect(shown(book(chapters('Part 1', 'Part 2')))).toBeNull();
+    expect(shown(book(chapters('Part 5', 'Part 2', 'Part 9', 'Part 4')))).toBeNull();
+    expect(shown(book(chapters('Part 1', 'Part 2', 'Part 3') + PROSE.repeat(20)))).toBeNull();
+  });
+
   it('allows a chapter that is missing or numbered wrong', () => {
     const headings = [1, 2, 3, 4, 6, 7, 8, 9].map((n) => `Chapter ${n}`);
     expect(shown(book(chapters(...headings)))).toEqual(headings);

@@ -351,7 +351,10 @@ export function rebuildBook(base: BookState, files: readonly DeviceMarksFile[]):
   };
 }
 
-/** One value recorded whole — the preset, the records decision, a built table of contents: its winning record, else `base` unless cleared. */
+/**
+ * One value recorded whole — the preset, the records decision, a built table of contents: its winning record, else
+ * `base` unless cleared.
+ */
 function singleValue<T>(won: SyncRecord | undefined, cut: SyncRecord | null, base: T | null): T | null {
   if (won && after(won, cut)) return won.deleted ? null : ((won.item as T) ?? null);
   return cut ? null : base;

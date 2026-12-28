@@ -12,7 +12,6 @@ import { Notice, setIcon } from 'obsidian';
 import { type ChapterPart } from '../../book-chapters';
 import { t } from '../../i18n';
 import { bookWindowFree } from '../../OrbisModal';
-import { bookAudioFolderPath } from '../../progress';
 import type { RawSection } from '../foliate-view';
 import type { ReaderContext } from '../ReaderContext';
 import { type GenConfig, genIdentity, readGenConfig } from './gen-config';
@@ -47,11 +46,12 @@ const FINISHED_RECHECK_MS = 2500;
  * What a run needs beyond `ReaderContext`, which already carries the vault, the open file, `contentEl`,
  * `bookSections`, `bookCover` and `debug`.
  *
- * Five, and they divide into two kinds: what the audio should SOUND like (the compiled respellings), and what the
+ * Three kinds: where the recording goes, what the audio should SOUND like (the compiled respellings), and what the
  * book is (its chapter shape, its word counts, its title and author for the MP3 tags).
-
  */
 export interface RecordingRunHost {
+  /** The folder this book's recordings are in, the same one playback and the dialog read. Null with no book open. */
+  recordedAudioDir(): string | null;
   pronouncer(): Pronouncer | null;
   chapterParts(): readonly ChapterPart[];
   chapterWords(): readonly number[];
@@ -128,7 +128,8 @@ export class RecordingRun {
     } = {}
   ): Promise<void> {
     const file = this.ctx.currentFile;
-    if (!file) {
+    const base = this.host.recordedAudioDir();
+    if (!file || !base) {
       new Notice(t('notices.recording_no_book'));
       return;
     }
@@ -142,7 +143,6 @@ export class RecordingRun {
     }
     // A new run supersedes the last one's result still waiting to be shown.
     this.stopWaitingForBook();
-    const base = bookAudioFolderPath(file);
     const startedAt = Date.now();
     let lastSentenceNotice = 0;
     // One edition = one voice. Register (or refresh) the edition for this voice, make it active, and
@@ -179,6 +179,8 @@ export class RecordingRun {
       synth = await this.buildRecordingSynth(voice, method, model);
     } catch (e) {
       this.ctx.debug(`[recording] synth init failed: ${String(e)}`, 'tts');
+      this.recordingRunKey = null;
+      this.recordingRunSections = null;
       new Notice(t('notices.recording_failed'));
       return;
     }

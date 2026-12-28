@@ -186,8 +186,8 @@ export class RecallIndex {
   }
 
   /**
-   * The SHA-256 hash of the book file, and which table of contents it uses when that isn't its own, made once per book from the bytes the reader already read. Null if the book
-   * cannot be read, in which case nothing is searched for.
+   * The SHA-256 hash of the book file, and which table of contents it uses when that isn't its own. Made once per book
+   * from the bytes the reader already read. Null if the book cannot be read, in which case nothing is searched for.
    */
   private hashOf(book: TFile): Promise<string | null> {
     this.hash ??= (async () => {

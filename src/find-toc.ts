@@ -1,5 +1,5 @@
 // Building a table of contents from a book's text, for a book whose own doesn't link to its chapters. The reader asks
-// for it and checks the result, so a wrong line costs a click. See docs/design/table-of-contents-repair.md.
+// for it and checks the result, so a wrong line is easy to leave out. See docs/design/table-of-contents-repair.md.
 //
 // **By name first, then by number.** A book that names its chapters and gets the links wrong already says what to look
 // for, so each name is looked up in the text. Otherwise a chapter is a short line with a number in it: Chapter 12,
@@ -239,6 +239,15 @@ function partsAmong(marks: readonly Mark[]): Set<Mark> {
   return new Set(parts.length > 1 && inOrder(parts) ? parts : []);
 }
 
+/** The parts, in a book numbered only by them, such as a poem in twelve books. Null when they don't add up. */
+function numberedByPart(lines: readonly BookLine[]): { marks: Mark[]; chapters: Mark[] } | null {
+  const marks = notListed(marksIn(lines, 'word')).filter((m) => m.kind !== 'word');
+  const chapters = [...partsAmong(marks)];
+  if (chapters.length < MIN_CHAPTERS) return null;
+  const at = chapters.map((m) => m.line);
+  return coversBook(lines, at) ? { marks, chapters } : null;
+}
+
 /** How a sentence ends, or speech, which has its punctuation inside the quotation marks. A title in them has none. */
 const SENTENCE_END = /[.,;:!]$|[.,;:!?…—–-]["”'’]+$/;
 
@@ -250,12 +259,13 @@ function titleAfter(lines: readonly BookLine[], at: number, taken: ReadonlySet<n
   return !next.heading && SENTENCE_END.test(next.text) ? '' : next.text;
 }
 
-/** The numbered chapters, in their parts. */
+/** The numbered chapters, in their parts, or the parts alone when there are no such chapters. */
 function byNumber(lines: readonly BookLine[]): FoundToc | null {
-  const [best] = (['word', 'alone', 'titled'] as const)
+  const [most] = (['word', 'alone', 'titled'] as const)
     .map((kind) => numberedBy(lines, kind))
     .filter((found) => found !== null)
     .sort((a, b) => b.chapters.length - a.chapters.length);
+  const best = most ?? numberedByPart(lines);
   if (!best) return null;
   const parts = partsAmong(best.marks);
   const marks = best.marks.filter((m) => m.kind !== 'part' || parts.has(m));

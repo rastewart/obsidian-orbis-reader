@@ -58,6 +58,9 @@ A short line after the number becomes the title when at least half of the chapte
 neither does speech, which has its punctuation inside the quotation marks. Parts hold the chapters after them. A
 prologue and an epilogue are added.
 
+In a book with none of those chapters, the parts are the entries when there are at least three and they pass the same
+tests (`numberedByPart`). A poem in twelve books is an example.
+
 **Not covered:** collections that list their books but not the chapters in them, headings without a number that the
 book's own table of contents doesn't name, languages other than English, and formats other than EPUB. MOBI and AZW3
 sections have no paths to link to.
@@ -94,7 +97,9 @@ book's own.
 
 ## What depends on which one
 
-Fixing and restoring both open the book again where it was, in every tab it's in, and then:
+Fixing and restoring both open the book again where it was, in every tab it's in, and in the mode it was in
+(`reopenBook`) rather than the one that books are set to open in. Neither starts while the book is being recorded, since
+that would stop the recording. Then:
 
 | Data | What happens |
 |---|---|

@@ -28,6 +28,8 @@ export interface BookTocHost {
   readonly bookToc: readonly BookTocItem[];
   /** Open the book again where it is. */
   reopenBook(file: TFile): Promise<void>;
+  /** The recording being made of the book, or null. */
+  activeRunKey(): string | null;
 }
 
 interface Deps {
@@ -136,7 +138,7 @@ export class BookToc {
   /** Look for the book's chapters, and ask the reader to check them. */
   async fix(): Promise<void> {
     const file = this.ctx.currentFile;
-    if (!file || !this.canFix || this.searching) return;
+    if (!file || !this.canFix || this.searching || this.isRecording(file)) return;
     this.searching = true;
     const sections = this.ctx.bookSections;
     const notice = new Notice(t('fix_toc.searching'), 0);
@@ -179,16 +181,29 @@ export class BookToc {
 
   /** Give the book another table of contents, and open it again in every tab it's in. */
   private async use(file: TFile, built: BuiltToc | null): Promise<void> {
+    if (this.isRecording(file)) return;
     const hrefs = hrefsOf(built?.entries ?? this.own);
     if (!(await this.save(file, built))) return;
     const { hub, panels } = this.deps;
     const { finishAt } = await hub.loadGoal(file.path);
     if (finishAt && !hrefs.includes(finishAt.href)) await hub.saveGoal(file, { finishAt: undefined });
-    for (const leaf of this.ctx.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS)) {
-      const other = (leaf.view as { bookContents?: BookToc }).bookContents;
-      if (other?.ctx.currentFile?.path === file.path) await other.reopen(file);
-    }
+    for (const tab of this.tabsOf(file)) await tab.reopen(file);
     panels.open('contents');
+  }
+
+  /** This, for every tab the book is open in. */
+  private tabsOf(file: TFile): BookToc[] {
+    return this.ctx.app.workspace.getLeavesOfType(VIEW_TYPE_ORBIS).flatMap((leaf) => {
+      const tab = (leaf.view as { bookContents?: BookToc }).bookContents;
+      return tab?.ctx.currentFile?.path === file.path ? [tab] : [];
+    });
+  }
+
+  /** Whether the book is being recorded, which opening it again would stop. The reader is told. */
+  private isRecording(file: TFile): boolean {
+    if (!this.tabsOf(file).some((tab) => tab.host.activeRunKey() !== null)) return false;
+    new Notice(t('fix_toc.recording'));
+    return true;
   }
 
   private async reopen(file: TFile): Promise<void> {

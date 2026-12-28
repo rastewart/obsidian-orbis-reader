@@ -485,9 +485,12 @@ export class OrbisReaderView
     this.toolbarOverflow?.layout(); // the totals the indicator keeps room for are the index's now
   }
 
-  /** `BookTocHost`: open the book again where it is. */
+  /** `BookTocHost`: open the book again where it is and as it is, whatever mode books are set to open in. */
   async reopenBook(file: TFile): Promise<void> {
     if (this.lastCfi) await saveLocation(this.app, file, this.lastCfi);
+    const bar = this.tts.isBarOpen() ? 'listen' : this.search.isBarOpen() ? 'search' : 'none';
+    const mode = this.tts.isFullPlayerShowing() ? 'listen' : this.focusMode ? 'focus' : 'standard';
+    pendingIntents.set(file.path, { mode, bar });
     await this.onLoadFile(file);
   }
 

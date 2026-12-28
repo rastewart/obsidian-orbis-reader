@@ -253,7 +253,7 @@ To go back, select **Restore original table of contents** at the end of the Cont
 **What Orbis Reader looks for**
 
 - The names in the book's own table of contents. The dialog shows how many of them it didn't find.
-- Numbered chapters, such as *Chapter 12*, *CHAPTER XII*, or *12* on a line by itself. It also finds parts, a prologue and an epilogue.
+- Numbered chapters, such as *Chapter 12*, *CHAPTER XII*, or *12* on a line by itself. It also finds parts, a prologue and an epilogue. In a book with numbered parts and no numbered chapters, such as *Book I* to *Book XII*, the parts become the entries.
 
 It works for EPUB books in English. If it finds nothing, it shows **No chapters found.** and stops showing the button in that book. The command is still available.
 
@@ -261,6 +261,7 @@ It works for EPUB books in English. If it finds nothing, it shows **No chapters 
 
 - Your passage selections, notes, bookmarks and recall entries stay where they are. Each one shows its new chapter.
 - A finish-by date stays. If its end point isn't in the new table of contents, the end point changes to the end of the book.
+- If you're recording the book, wait until the recording finishes. You can't fix or restore the table of contents during a recording.
 - Recordings belong to the table of contents that they were made with. Earlier recordings are kept, and they show again when you restore the original. To record a book, fix its table of contents first.
 - Past reading sessions don't change. Notes and exports that you already made don't change until you make them again.
 

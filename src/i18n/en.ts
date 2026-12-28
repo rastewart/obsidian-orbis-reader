@@ -205,6 +205,7 @@ const en = {
   'fix_toc.title': 'Fix table of contents',
   'fix_toc.searching': 'Looking for chapters…',
   'fix_toc.none': 'No chapters found.',
+  'fix_toc.recording': 'This book is being recorded. Change its table of contents after the recording finishes.',
   'fix_toc.found': "{{n}} entries found. Clear any you don't want.",
   // Names in the book's own table of contents.
   'fix_toc.unplaced': "{{n}} names in the original table of contents weren't found.",
