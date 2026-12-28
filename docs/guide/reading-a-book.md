@@ -234,7 +234,7 @@ If the book has no table of contents, the tab shows **No table of contents**. Se
 
 ### Table of contents repair
 
-In some EPUB books, the table of contents doesn't go to the chapters. Orbis Reader can fix it in one of two ways:
+In some EPUB books, the table of contents has one of these problems. Orbis Reader can fix both:
 
 - **The entries go to the wrong place.** Orbis Reader finds each name in the book's text and corrects its entry. If a name isn't in the text, its entry stays if it already works.
 - **The chapters are not in the table of contents.** Orbis Reader finds the chapters in the book's text and makes a new list. The new list replaces the old one.

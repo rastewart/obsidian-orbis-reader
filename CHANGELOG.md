@@ -15,7 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Added
 
 - **Paragraph indent.** Set the indent at the start of each paragraph to none, small, medium or large, or follow the book. The setting is in **Appearance** and under **More** on the display style bar's **Spacing** tab. The command *Cycle paragraph indent* also changes it.
-- **Table of contents repair.** In some EPUB books, the table of contents doesn't go to the chapters. Orbis Reader can now find the chapters in the book's text, then correct the entries or make a new list. Select **Fix table of contents** in the **Contents** tab, then check the list before it's used. The book file doesn't change, and you can restore the original at any time.
+- **Table of contents repair.** In some EPUB books, the links in the table of contents go to the wrong place, or the chapters aren't listed. Orbis Reader now checks for both after you open a book. If it can find the chapters in the text, the **Contents** tab shows **Fix table of contents**. Select it, then check the list of chapters before you apply the change. The book file doesn't change, and you can restore the original at any time.
 
 ### Changed
 
