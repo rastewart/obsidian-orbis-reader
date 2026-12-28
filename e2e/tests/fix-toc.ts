@@ -285,7 +285,8 @@ export const fixTocTests: E2eTest[] = [
       const dialog = await page.run(tocDialog);
       expect(dialog.rows.length === 12, `the dialog lists ${dialog.rows.join(', ')}`);
       expect(dialog.rows[3] === 'Chapter 3. A Borrowed Coat', `the fourth is ${dialog.rows[3]}`);
-      expect(dialog.text[0] === "12 entries found. Clear any you don't want.", `it says ${dialog.text}`);
+      const says = "12 entries found. The original has 1. Clear any you don't want.";
+      expect(dialog.text[0] === says, `it says ${dialog.text}`);
       await page.run(clearRow, 'Chapter 10.');
       const fixed = await page.run(fixAndWatch, 15_000);
       expect(fixed.buttons.join(' | ') === 'Cancel off, Fixing…', `the buttons were ${fixed.buttons.join(' | ')}`);
@@ -426,6 +427,12 @@ export const fixTocTests: E2eTest[] = [
 
       const good = await opened(context, 'fixtures/parts-and-chapters.epub');
       expect(good.button === null, `a book with a good contents was offered ${good.button}`);
+      const already = "This book's table of contents already links to its chapters.";
+      const since = await page.run(noticeCount);
+      expect(await page.run(runCommand, FIX), 'the command was not offered in a book with a good contents');
+      const told = await page.run(noticesSince, since, already, 10_000);
+      expect(told.includes(already), `with a good contents it said ${told.join(', ')}`);
+      expect(await page.run(() => !document.querySelector('.orbis-fix-toc')), 'the dialog opened for a good contents');
 
       // Most of this one has no entry, so it's searched, once. There's nothing to find.
       const plain = await opened(context, 'fixtures/long-chapter.epub');

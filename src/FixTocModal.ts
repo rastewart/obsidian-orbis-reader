@@ -11,6 +11,8 @@ import { setBusy } from './ui-utils';
 /** What was found, for the reader to check. */
 interface TocToCheck {
   entries: readonly FoundEntry[];
+  /** How many entries the book's own table of contents has. */
+  own: number;
   /** How many names in the book's own table of contents weren't found. */
   unplaced: number;
   /** How far into the book an entry is, from 0 to 1. */
@@ -42,7 +44,7 @@ export class FixTocModal extends OrbisModal {
     const { contentEl } = this;
     this.modalEl.addClass('orbis-fix-toc');
     const intro = contentEl.createEl('p', { cls: 'setting-item-description' });
-    const { unplaced } = this.found;
+    const { own, unplaced } = this.found;
     if (unplaced) {
       contentEl.createEl('p', {
         cls: 'setting-item-description',
@@ -56,7 +58,7 @@ export class FixTocModal extends OrbisModal {
       onClear: () => this.setAll(false),
     });
     this.drawRows(pickList(contentEl, { plain: true }), this.found.entries, 0);
-    intro.setText(t('fix_toc.found', { n: String(this.boxes.size) }));
+    intro.setText(t(own ? 'fix_toc.found_and_own' : 'fix_toc.found', { n: String(this.boxes.size), own: String(own) }));
     const row = actionRow(this.footer());
     this.cancel = actionButton(row, { label: t('action.cancel'), onClick: () => this.close() });
     this.fix = actionButton(row, { label: t('fix_toc.fix'), cta: true, onClick: () => void this.run() });

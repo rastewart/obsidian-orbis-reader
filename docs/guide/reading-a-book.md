@@ -242,7 +242,7 @@ Orbis Reader can fix an EPUB book's table of contents when it has one or both of
 When Orbis Reader finds chapters that the table of contents doesn't have, the Contents tab shows **Fix table of contents** at the top.
 
 1. On the Contents tab, select **Fix table of contents**. You can also run **Fix table of contents…** from the command palette.
-2. Check the list of entries. Each one shows how far into the book it is.
+2. Check the list of entries. Each one shows how far into the book it is. If the original has many more entries, select **Cancel** to keep it.
 3. Clear any that you don't want.
 4. Select **Fix**.
 
@@ -262,7 +262,7 @@ It works for EPUB books in English.
 
 After you open a book, Orbis Reader checks where its table of contents goes. If half of the book or more has no entry, it looks for chapters in the text. This happens in the background, once for each book.
 
-In a book with no chapters to find, such as a novel that has none, the button doesn't show. You can still run **Fix table of contents…** from the command palette in any EPUB book. If the links are wrong but the button doesn't show, run the command. If it finds nothing, it shows **No chapters found.**
+In a book with no chapters to find, such as a novel that has none, the button doesn't show. You can still run **Fix table of contents…** from the command palette in any EPUB book. If the links are wrong but the button doesn't show, run the command. If it finds nothing, it shows **No chapters found.** If the table of contents already has everything it finds, it says so and nothing changes.
 
 **In a book that you already started**
 

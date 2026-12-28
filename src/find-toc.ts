@@ -139,8 +139,31 @@ export function missesChapters(
   return left.length * 2 > entries.length;
 }
 
+/**
+ * Whether the book's own table of contents already has all that was found, so that a new one could only leave some out:
+ * each entry is where one of its own leads. A name has to be where its own one does, or that link is wrong. A numbered
+ * chapter doesn't, since its number can be the name of something else, such as a chapter's notes. `starts` is how many
+ * words are before the place that each `href` leads to.
+ */
+export function hasNothingNew(
+  found: FoundToc,
+  lines: readonly BookLine[],
+  toc: readonly NamedEntry[],
+  starts: ReadonlyMap<unknown, number>
+): boolean {
+  const own = allOf(toc).map((e) => ({ label: labelOf(e), words: starts.get(e.href) ?? Number.NaN }));
+  return allOf(found.entries).every((entry) => {
+    const same = found.numbered ? [] : own.filter((e) => e.label === entry.label);
+    return (same.length ? same : own).some((e) => Math.abs(e.words - lines[entry.line].words) < CLOSE);
+  });
+}
+
 /** `entries` with those under them. */
-const allOf = (entries: readonly FoundEntry[]): FoundEntry[] => entries.flatMap((e) => [e, ...allOf(e.subitems)]);
+export const allOf = <T extends { subitems?: readonly unknown[] | null }>(entries: readonly T[]): T[] =>
+  entries.flatMap((e) => [e, ...allOf((e.subitems ?? []) as readonly T[])]);
+
+/** An entry's name in the book's own table of contents, on one line. */
+const labelOf = (entry: NamedEntry): string => (entry.label ?? '').replace(/\s+/g, ' ').trim();
 
 /** Each of these numbers of words, as a fraction of the book. */
 function fractions(lines: readonly BookLine[], words: readonly number[]): number[] {
@@ -501,7 +524,7 @@ function byName(
   const links: Array<number | undefined> = [];
   const collect = (items: readonly NamedEntry[]): void => {
     for (const item of items) {
-      labels.push((item.label ?? '').replace(/\s+/g, ' ').trim());
+      labels.push(labelOf(item));
       links.push(typeof item.href === 'string' ? leadsTo.get(item.href) : undefined);
       collect((item.subitems ?? []) as NamedEntry[]);
     }

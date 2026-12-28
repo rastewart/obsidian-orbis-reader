@@ -5,7 +5,7 @@ import { Notice, type TFile } from 'obsidian';
 import { type BuiltToc, builtTocOf, giveBuiltToc, isPlaceHref, type TocBook, tocKeyOf } from '../built-toc';
 import { actionButton } from '../controls';
 import { FixTocModal } from '../FixTocModal';
-import { findToc, mayMissChapters, missesChapters } from '../find-toc';
+import { allOf, findToc, hasNothingNew, mayMissChapters, missesChapters } from '../find-toc';
 import type { HistoryHub } from '../history-hub';
 import { t } from '../i18n';
 import { readBuiltToc, readLocsCache, saveBuiltToc, saveMissesChapters } from '../progress';
@@ -135,7 +135,7 @@ export class BookToc {
     const started = Date.now();
     const read = await this.readBook(sections, idle);
     if (!read) return undefined;
-    const misses = missesChapters(read.lines, this.own, read.leadsTo, read.starts);
+    const misses = missesChapters(read.lines, this.own, read.leadsTo, [...read.starts.values()]);
     this.ctx.debug(`looked for chapters: misses some: ${misses}, in ${Date.now() - started}ms`, 'index');
     return misses;
   }
@@ -202,16 +202,21 @@ export class BookToc {
     });
     if (!read) return;
     const { lines, leadsTo, starts } = read;
-    const found = findToc(lines, this.own, leadsTo, starts);
+    const found = findToc(lines, this.own, leadsTo, [...starts.values()]);
     this.ctx.debug(`fix table of contents: ${lines.length} lines, ${found?.entries.length ?? 0} found`, 'index');
     if (!found) {
       new Notice(t('fix_toc.none'));
       return;
     }
+    // One already fixed is searched to choose other entries.
+    if (!this.built && hasNothingNew(found, lines, this.own, starts)) {
+      new Notice(t('fix_toc.same'));
+      return;
+    }
     const words = lines[lines.length - 1].words || 1;
     const dialog = new FixTocModal(
       this.ctx.app,
-      { ...found, placeOf: (entry) => lines[entry.line].words / words },
+      { ...found, own: allOf(this.own).length, placeOf: (entry) => lines[entry.line].words / words },
       async (kept) => {
         const built = builtTocOf(found.entries, lines, sections, (entry) => kept.has(entry));
         if (!(await this.use(file, built))) return false;

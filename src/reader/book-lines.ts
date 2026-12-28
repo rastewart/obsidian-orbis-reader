@@ -93,7 +93,7 @@ export interface LinkTarget {
 export interface BookLines {
   lines: PlacedLine[];
   leadsTo: Map<string, number>;
-  starts: number[];
+  starts: Map<string, number>;
 }
 
 /** Adds where `links` into one part lead to `read`, before that part's own `lines` are. `words` are those before it. */
@@ -106,7 +106,7 @@ function addLinks(
 ): void {
   for (const [href, target] of links) {
     if (!lines.length) {
-      read.starts.push(words);
+      read.starts.set(href, words);
       continue;
     }
     const at = lettersBefore(doc, target.anchor(doc));
@@ -115,14 +115,14 @@ function addLinks(
       lines.findLastIndex((l) => l.at <= at)
     );
     read.leadsTo.set(href, read.lines.length + line);
-    read.starts.push(lines[line].words);
+    read.starts.set(href, lines[line].words);
   }
 }
 
 /**
  * The lines of a whole book, and the line that each of `links` leads to, by its `href`. A part that can't be read has
  * no lines, and neither does a page with only a picture, so `leadsTo` leaves out a link to one. `starts` has the picture
- * too: it's how many words are before each place that a link leads to.
+ * too: it's how many words are before the place that each link leads to.
  *
  * `goOn` is asked before each part, and can wait. Reading stops there when it says false.
  */
@@ -131,7 +131,7 @@ export async function bookLinesOf(
   links: ReadonlyMap<string, LinkTarget> = new Map(),
   goOn: () => Promise<boolean> = () => Promise.resolve(true)
 ): Promise<BookLines> {
-  const read: BookLines = { lines: [], leadsTo: new Map(), starts: [] };
+  const read: BookLines = { lines: [], leadsTo: new Map(), starts: new Map() };
   let words = 0;
   for (const [i, section] of sections.entries()) {
     if (!(await goOn())) break;

@@ -205,8 +205,11 @@ const en = {
   'fix_toc.title': 'Fix table of contents',
   'fix_toc.searching': 'Looking for chapters…',
   'fix_toc.none': 'No chapters found.',
+  'fix_toc.same': "This book's table of contents already links to its chapters.",
   'fix_toc.recording': 'This book is being recorded. Change its table of contents after the recording finishes.',
+  // The second is for a book that has a table of contents, with how many entries that one has.
   'fix_toc.found': "{{n}} entries found. Clear any you don't want.",
+  'fix_toc.found_and_own': "{{n}} entries found. The original has {{own}}. Clear any you don't want.",
   // Names in the book's own table of contents.
   'fix_toc.unplaced': "{{n}} names in the original table of contents weren't found.",
   'fix_toc.unplaced_one': "1 name in the original table of contents wasn't found.",

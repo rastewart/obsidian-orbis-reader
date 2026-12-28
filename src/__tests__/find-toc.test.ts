@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chapterNumber } from '../chapter-number';
-import { type FoundEntry, findToc, mayMissChapters, missesChapters, type NamedEntry } from '../find-toc';
+import { type FoundEntry, findToc, hasNothingNew, mayMissChapters, missesChapters, type NamedEntry } from '../find-toc';
 import { bookLinesOf, linesOf, type PlacedLine } from '../reader/book-lines';
 
 const PROSE = `<p>${'The rain went on and nobody came to the door. '.repeat(40)}</p>`;
@@ -92,6 +92,69 @@ describe('mayMissChapters', () => {
 
   it('leaves out a short book', () => {
     expect(mayMissChapters([], 7999)).toBe(false);
+  });
+});
+
+describe('hasNothingNew', () => {
+  /** Whether the book has all that a search finds, when its own entries are these names and lead to these lines. */
+  const hasAll = (lines: readonly PlacedLine[], own: ReadonlyArray<[name: string, leadsTo?: string]>): boolean => {
+    const toc = own.map(([label], i) => ({ label, href: `${i}` }));
+    const leadsTo = new Map<string, number>();
+    own.forEach(([, text], i) => {
+      const line = lines.findIndex((l) => l.text === text);
+      expect(line >= 0).toBe(text !== undefined);
+      if (text !== undefined) leadsTo.set(`${i}`, line);
+    });
+    const starts = new Map([...leadsTo].map(([href, line]) => [href, lines[line].words]));
+    const found = findToc(lines, toc, leadsTo, [...starts.values()]);
+    return !!found && hasNothingNew(found, lines, toc, starts);
+  };
+  const names = ['Rain', 'Sun', 'Wind', 'Snow', 'Fog', 'Hail'];
+  const weather = book(chapters(...names));
+
+  it('is true when each name already leads to its place', () => {
+    expect(
+      hasAll(
+        weather,
+        names.map((name) => [name, name])
+      )
+    ).toBe(true);
+  });
+
+  it('is false when links go to the wrong place, though together they go to every place', () => {
+    const swapped = ['Sun', 'Rain', 'Wind', 'Snow', 'Fog', 'Hail'];
+    expect(
+      hasAll(
+        weather,
+        names.map((name, i) => [name, swapped[i]])
+      )
+    ).toBe(false);
+    expect(
+      hasAll(
+        weather,
+        names.map((name, i) => [name, names[Math.min(i + 1, 5)]])
+      )
+    ).toBe(false);
+  });
+
+  it.each(['Rain', 'Fog'])('is false when %s has no link that works', (unlinked) => {
+    expect(
+      hasAll(
+        weather,
+        names.map((name) => (name === unlinked ? [name] : [name, name]))
+      )
+    ).toBe(false);
+  });
+
+  it('is true when the book has more than was found, and false when it has less', () => {
+    const numbers = Array.from({ length: 10 }, (_, i) => `Chapter ${i + 1}`);
+    const lines = book(chapters('Preface', ...numbers));
+    const own = (...at: string[]) => at.map((text, i): [string, string] => [`Link ${i}`, text]);
+    expect(hasAll(lines, own('Preface', ...numbers))).toBe(true);
+    expect(hasAll(lines, own(...numbers))).toBe(true);
+    expect(hasAll(lines, own(...numbers.slice(1)))).toBe(false);
+    // An entry for something else with a chapter's name, such as its notes.
+    expect(hasAll(lines, [...own(...numbers), ['Chapter 3', 'Preface']])).toBe(true);
   });
 });
 
@@ -297,9 +360,9 @@ describe('findToc, by number', () => {
     const linked = new Map(toc.map(({ href }, i) => [href, { index: i * 2, anchor: () => 0 }]));
     const { lines, leadsTo, starts } = await bookLinesOf(sections, linked);
     expect(leadsTo.size).toBe(0);
-    expect(starts).toHaveLength(12);
-    expect(findToc(lines, toc, leadsTo, starts)).toBeNull();
-    expect(findToc(lines, toc, leadsTo, starts.slice(0, 1))?.entries).toHaveLength(3);
+    expect(starts.size).toBe(12);
+    expect(findToc(lines, toc, leadsTo, [...starts.values()])).toBeNull();
+    expect(findToc(lines, toc, leadsTo, [0])?.entries).toHaveLength(3);
   });
 
   it('takes the parts of each volume, which start again at 1', () => {
