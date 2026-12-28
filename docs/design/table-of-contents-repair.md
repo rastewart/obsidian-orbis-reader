@@ -65,8 +65,9 @@ contents that has the chapters. A link to a page with only a picture counts, sin
 
 A printed list of three parts is too short to be known as a list by itself, and one that has the chapters too can be
 long enough to look like the book. So parts that cover less than a fifth of what the same parts cover elsewhere are
-left out (`notRepeated`). Most of them have to be the same, not all, since the text can leave out a part's heading. The
-parts of each volume in a collection are all kept.
+left out (`notRepeated`). Most of them have to be the same, not all, since the text can leave out a part's heading. In a
+collection, the parts of each volume are kept, unless the volume is less than a fifth as long as another one with the
+same part numbers.
 
 **Not covered:** collections that list their books but not the chapters in them, headings without a number that the
 book's own table of contents doesn't name, languages other than English, and formats other than EPUB. MOBI and AZW3
