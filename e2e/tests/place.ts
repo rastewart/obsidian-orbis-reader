@@ -7,6 +7,7 @@ import {
   type Place,
   reloadOrbis,
   savedPlace,
+  scrollBy,
   setDisplay,
   settledPlace,
   showBook,
@@ -66,6 +67,56 @@ export const placeTests: E2eTest[] = [
           }
         }
       } finally {
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'in Scrolled mode, a scroll after the page was resized is saved, and the next resize keeps it',
+    // As a phone's keyboard resizes the page, for the command palette. Without foliate patch 45 the scroll after it was
+    // never reported, so it wasn't saved, and the next resize went back to where the reader was before it.
+    async run({ page }) {
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const book = 'fixtures/long-chapter.epub';
+      const resize = async (height: number) => {
+        await page.send('Emulation.setDeviceMetricsOverride', {
+          width: 800,
+          height,
+          deviceScaleFactor: 1,
+          mobile: false,
+        });
+        await pause(500);
+      };
+      const keyboard = async () => {
+        await resize(500);
+        await resize(800);
+      };
+      try {
+        await resize(800);
+        await page.run(openBook, book, 30_000);
+        await dismissDialogs(page);
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await page.run(settledPlace, 15_000);
+        await page.run(turnTo, 2, 1);
+        for (const time of ['first', 'second']) {
+          await keyboard();
+          const before = await page.run(savedPlace, book);
+          const from = await page.run(scrollBy, 900);
+          await pause(1800); // reported once it stops, then saved a second later
+          const { cfi } = await page.run(settledPlace, 15_000);
+          const at = await page.run(scrollBy, 0);
+          expect(at - from > 800, `the ${time} scroll went ${at - from}px, so this shows nothing`);
+          const saved = await page.run(savedPlace, book);
+          expect(saved === cfi && saved !== before, `the ${time} scroll after a resize left ${saved} saved, at ${cfi}`);
+          await keyboard();
+          const after = await page.run(scrollBy, 0);
+          expect(
+            Math.abs(after - at) < 60,
+            `resized after the ${time} scroll, the page moved ${Math.round(after - at)}px`
+          );
+        }
+      } finally {
+        await page.send('Emulation.clearDeviceMetricsOverride', {});
         await page.run(setDisplay, 'orbis-flow', 'paginated');
       }
     },

@@ -66,7 +66,7 @@
     "browser-id3-writer": "6.4.0",
     "diff": "9.0.0",
     "fflate": "0.8.3",
-    "foliate-js": "github:rastewart/foliate-js#a7521af70436226fd690c5e72bf7ea487e6e5078",
+    "foliate-js": "github:rastewart/foliate-js#5e543eccd07f3cbb3b6834040140d6e426e492a5",
     "lamejs": "link:src/vendor/lamejs",
     "onnxruntime-web": "1.18.0",
     "pdf-lib": "1.17.1",

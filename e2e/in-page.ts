@@ -395,6 +395,17 @@ export function closeBooks(): void {
   for (const leaf of app.workspace.getLeavesOfType('orbis-reader')) leaf.detach();
 }
 
+/** Scrolls the open book by `px`, all at once, in Scrolled mode. Returns where it was, in px from the section's top. */
+export function scrollBy(px: number): number {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const renderer = view?.foliateView?.renderer;
+  if (!renderer) throw new Error('no book is open');
+  const from = renderer.containerPosition;
+  if (px) renderer.containerPosition = from + px;
+  return from;
+}
+
 /** The place this device has saved for the book at `path`, as its location file holds it. Null for none. */
 export async function savedPlace(path: string): Promise<string | null> {
   const { adapter } = (

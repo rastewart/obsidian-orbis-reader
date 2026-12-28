@@ -16,6 +16,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 - **Notices that name more than one device or book.** They now say *Laptop and Tablet* instead of *Laptop, Tablet*.
 - **Your place in a book.** If you opened a book and closed it again without turning a page, the next time it could open at the start of the chapter or the start of the book. Reloading Obsidian could do the same.
+- **Your place in Scrolled mode.** After the on-screen keyboard opened or a sidebar changed the width of the page, the next scroll wasn't saved. The page could then jump back to where you were before.
 - **The debug log on phones.** Obsidian's buttons no longer cover the buttons in the debug log. The debug button and a recording's progress now stay above Obsidian's navigation bar.
 
 ---
