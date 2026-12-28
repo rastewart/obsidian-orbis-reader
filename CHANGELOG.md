@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Fixed
 
 - **Notices that name more than one device or book.** They now say *Laptop and Tablet* instead of *Laptop, Tablet*.
+- **The debug log on phones.** Obsidian's buttons no longer cover the buttons in the debug log. The debug button and a recording's progress now stay above Obsidian's navigation bar.
 
 ---
 

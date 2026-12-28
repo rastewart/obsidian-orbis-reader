@@ -119,7 +119,11 @@ read on the desktop.
 
 ## Debug panel UI
 
-The panel is an absolute overlay inside the reader host (`.orbis-debug-overlay`, in the z-index band above 99998 — see the comment in `DebugLog.ts`), shown and hidden by the chip or **Toggle debug log**. Structure:
+The panel is an absolute overlay inside the reader host (`.orbis-debug-overlay`, in the z-index band above 99998 — see the comment in `DebugLog.ts`), shown and hidden by the chip or **Toggle debug log**.
+
+On a phone it opens in `body`, marked `data-covers-native-chrome`, so Obsidian takes its own buttons away while the log is open. See [Obsidian's native interface](dialog-system.md#obsidians-native-interface). The chip and the recording chip stay above Obsidian's bar (`--orbis-phone-bar` in `styles.css`).
+
+Structure:
 
 **Header row 1:** `Debug log | Copy | Clear | Write to note | Close` — **Write to note** is highlighted while on; see
 [Writing to notes](#writing-to-notes).

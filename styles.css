@@ -52,6 +52,9 @@ body {
   /* How far the floating chips (recording, debug) sit above the bottom edge — enough to clear a listen
      bar when one is showing. Shared so the two corners can never drift apart. */
   --orbis-float-chip-bottom: 76px;
+  /* The height that Obsidian's bar takes at the bottom of a phone, which the chips also stay above. 0 where it doesn't
+     float over the page, and in focus mode, which hides it. */
+  --orbis-phone-bar: 0px;
   /* How far below the top of the window EVERY Orbis dialog opens, on every screen.
      One number for both dialog families — `createOrbisPopup` reads it inline, `.orbis-modal-pin-top` pads by it
      — because a popup confirm and a modal confirm must land at the same height. See docs/design/dialog-system.md.
@@ -104,8 +107,8 @@ body {
   position: absolute;
   left: 16px;
   /* Lifted clear of Android's navigation bar in focus mode — see `.orbis-focus-progress`. Zero everywhere else,
-     so outside focus mode this is 76px. */
-  bottom: calc(var(--orbis-float-chip-bottom) + var(--orbis-focus-bottom-inset, 0px));
+     so outside focus mode this is 76px, or just above Obsidian's bar on a phone where that is higher. */
+  bottom: calc(max(var(--orbis-float-chip-bottom), var(--orbis-phone-bar)) + var(--orbis-focus-bottom-inset, 0px));
   z-index: 20;
   display: flex;
   align-items: center;
@@ -123,6 +126,12 @@ body {
 }
 .orbis-debug-chip:hover {
   opacity: 0.9;
+}
+/* Obsidian's own size and offset for the bar, and 8px between. `--view-bottom-spacing` stops 14px short of the top of
+   the bar on Android. */
+.is-phone:is(.is-floating-nav, .auto-full-screen)
+  :is(.orbis-container:not(.orbis-focus-mode), .workspace-leaf-content[data-type="orbis-library"]) {
+  --orbis-phone-bar: calc(var(--navbar-height, 0px) + var(--navbar-bottom-offset, 0px) + 8px);
 }
 .orbis-debug-chip.is-active {
   background: var(--interactive-accent);
@@ -144,7 +153,7 @@ body {
 .orbis-recording-chip {
   position: absolute;
   right: 16px;
-  bottom: var(--orbis-float-chip-bottom);
+  bottom: max(var(--orbis-float-chip-bottom), var(--orbis-phone-bar));
   z-index: 260;
   display: flex;
   align-items: center;

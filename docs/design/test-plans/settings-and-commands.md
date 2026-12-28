@@ -108,6 +108,8 @@ In `test-vault`, on the Mac.
 
 - [ ] `once` In a book, run **Toggle debug button**: the debug log's button appears in the book (on the Mac its tooltip is **Toggle debug log**). Run it again: it goes.
 
+- [ ] `phone` In a book and in the Library, the debug log's button is above Obsidian's navigation bar. Open the log: Obsidian's buttons go, and **Copy**, **Clear**, **Write to note** and **Close** all work. Select **Close**: Obsidian's buttons come back.
+
 - [ ] `once` In a book, run **Copy link to current location**: *Link copied to clipboard*. Paste it into a note: the book's name, linked. Select the link: the book opens at that page.
 
 - [ ] `once` In a book with no passage selections, notes or bookmarks, run **Copy passage selections to clipboard**, **Copy notes to clipboard** and **Copy bookmarks to clipboard**: *No passage selections*, *No notes* and *No bookmarks*. Make one of each, run the three again — *Passage selections copied to clipboard*, *Notes copied to clipboard*, *Bookmarks copied to clipboard* — and paste each: a heading naming the chapter, then the item with a link to where it is.

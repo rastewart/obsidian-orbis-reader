@@ -52,6 +52,61 @@ import { dismissDialogs, type E2eTest, expect, type TestContext } from '../runne
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * The page dressed as a phone of one system with Obsidian's bar floating, or left as a computer for null: how far the
+ * debug button and a recording's status end above that bar, and where the debug log is while open and once closed.
+ */
+async function debugLogOnPhone(system: string | null): Promise<{
+  gap: number;
+  recordingGap: number;
+  inBody: boolean;
+  marked: boolean;
+  closeOnTop: boolean;
+  backInView: boolean;
+}> {
+  const { body } = document;
+  const view = document.querySelector<HTMLElement>('.orbis-container');
+  const chip = view?.querySelector<HTMLElement>('.orbis-debug-chip');
+  const panel = view?.querySelector<HTMLElement>('.orbis-debug-overlay');
+  if (!view || !chip || !panel) throw new Error('no debug button or log in the open book');
+  const wanted = system ? ['is-mobile', 'is-phone', 'is-floating-nav', 'has-native-chrome', system] : [];
+  const phone = wanted.filter((c) => !body.classList.contains(c));
+  body.classList.add(...phone);
+  // A phone shows only the pane marked visible, which a computer marks none of.
+  const panes: Element[] = [];
+  for (let el: Element | null = view; el && system; el = el.parentElement) {
+    if (el.matches('.workspace-split, .workspace-tabs') && !el.matches('.mod-visible')) panes.push(el);
+  }
+  for (const el of panes) el.classList.add('mod-visible');
+  // Laid out by Obsidian's own styles, where a phone's native buttons are drawn.
+  const bar = document.createElement('div');
+  bar.className = 'mobile-navbar';
+  if (system) body.append(bar);
+  const recording = document.createElement('div');
+  recording.className = 'orbis-recording-chip';
+  recording.textContent = 'Recording…';
+  view.append(recording);
+  await new Promise((r) => setTimeout(r, 400));
+  const above = (el: HTMLElement) => Math.round(bar.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
+  const seen = { gap: above(chip), recordingGap: above(recording) };
+  chip.click();
+  const close = panel.querySelector<HTMLElement>('.orbis-debug-overlay-header button:last-child');
+  const box = close?.getBoundingClientRect();
+  const top = box && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  const open = {
+    inBody: panel.parentElement === body,
+    marked: panel.dataset.coversNativeChrome === 'true',
+    closeOnTop: !!close && top === close,
+  };
+  close?.click();
+  const backInView = panel.parentElement === view && panel.getClientRects().length === 0;
+  recording.remove();
+  bar.remove();
+  for (const el of panes) el.classList.remove('mod-visible');
+  body.classList.remove(...phone);
+  return { ...seen, ...open, backInView };
+}
+
 /** Runs a display command `times` times, and returns each value it stored for `key`, in turn. */
 async function step({ page }: TestContext, command: string, key: string, times: number): Promise<string[]> {
   const seen: string[] = [];
@@ -819,6 +874,28 @@ export const displayTests: E2eTest[] = [
       await page.run(turnTo, 6, 1);
       const restored = await blank();
       expect(restored === plain, `with the buttons gone it ends ${restored}px up, not ${plain}px`);
+    },
+  },
+  {
+    name: 'on a phone the debug log covers Obsidian’s buttons, and its own button stays above them',
+    async run(context) {
+      const { page } = context;
+      try {
+        await page.run(setDeviceValue, 'showDebugButton', true);
+        await open(context, 'fixtures/parts-and-chapters.epub');
+        for (const system of ['is-ios', 'is-android']) {
+          const seen = await page.run(debugLogOnPhone, system);
+          expect(seen.gap >= 4, `${system}: the debug button ends ${seen.gap}px above Obsidian's bar`);
+          expect(seen.recordingGap >= 4, `${system}: a recording's status ends ${seen.recordingGap}px above the bar`);
+          expect(seen.inBody && seen.marked, `${system}: Obsidian doesn't look where the open log is`);
+          expect(seen.closeOnTop, `${system}: something covers Close in the log`);
+          expect(seen.backInView, `${system}: once closed, the log isn't back in the book's own view`);
+        }
+        const desktop = await page.run(debugLogOnPhone, null);
+        expect(!desktop.inBody, 'on a computer the log opens outside the book’s own pane');
+      } finally {
+        await page.run(setDeviceValue, 'showDebugButton', false);
+      }
     },
   },
   {

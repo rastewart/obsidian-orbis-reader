@@ -2,6 +2,7 @@ import { type App, Notice, normalizePath, Platform } from 'obsidian';
 import { buildLabel } from '../build-info';
 import { deviceSetting } from '../device-settings';
 import { t } from '../i18n';
+import { coverNativeChrome } from '../native-chrome';
 import { LS_DEVICE_NAME } from '../progress';
 import type { DebugCategory } from '../settings';
 import { setSvgIcon } from '../ui-utils';
@@ -222,6 +223,8 @@ export function logToLibrary(host: { app: App }, msg: string, category: DebugCat
 
 export class DebugLog {
   private panelEl: HTMLElement | null = null;
+  /** The view's own element, where the panel stays while it is closed. */
+  private home: HTMLElement | null = null;
   private listEl: HTMLElement | null = null;
   private btn: HTMLElement | null = null;
   private visible = false;
@@ -283,12 +286,26 @@ export class DebugLog {
     if (!this.panelEl) return;
     this.visible = !this.visible;
     if (this.visible) {
-      this.panelEl.show();
+      this.showPanel(this.panelEl);
       this.render();
     } else {
       this.panelEl.hide();
+      if (this.panelEl.parentElement !== this.home) this.home?.append(this.panelEl);
     }
     if (this.btn) this.btn.classList.toggle('is-active', this.visible);
+  }
+
+  /**
+   * **On a phone the panel opens in `body`.** From 1.16 Obsidian draws its buttons over the page, where they covered
+   * Close and Write to note, and it takes them away only for a marked element of `body`. See `coverNativeChrome`.
+   */
+  private showPanel(panel: HTMLElement): void {
+    const { body } = panel.ownerDocument;
+    if (body.classList.contains('is-phone')) {
+      coverNativeChrome(panel);
+      body.append(panel);
+    }
+    panel.show();
   }
 
   /**
@@ -341,13 +358,15 @@ export class DebugLog {
    * otherwise stack one panel per repaint.
    */
   buildPanel(container: HTMLElement): void {
+    this.panelEl?.remove(); // on a phone an open one is in `body`
     container.querySelectorAll('.orbis-debug-overlay').forEach((el) => el.remove());
     const panel = container.createDiv({ cls: 'orbis-debug-overlay' });
     this.panelEl = panel;
+    this.home = container;
     // Rebuilt hidden, then reopened if it was open: this runs again whenever the host view repaints, and a panel that
     // shut itself every time the Library refreshed would be a panel nobody could read a live log in.
     panel.hide();
-    if (this.visible) panel.show();
+    if (this.visible) this.showPanel(panel);
     const header = panel.createDiv({ cls: 'orbis-debug-overlay-header' });
     header.createSpan({ text: t('debug_panel.debug_log'), cls: 'orbis-debug-overlay-title' });
     const copyBtn = header.createEl('button', { text: t('debug_panel.copy'), cls: 'orbis-ctrl-btn' });
@@ -403,7 +422,9 @@ export class DebugLog {
   /** Release DOM handles on book close. Entries are intentionally retained — they belong to the plugin, not here. */
   dispose(): void {
     store(this.app).panels.delete(this);
+    this.panelEl?.remove();
     this.panelEl = null;
+    this.home = null;
     this.listEl = null;
     this.btn = null;
     this.visible = false;

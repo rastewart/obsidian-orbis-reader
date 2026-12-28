@@ -295,6 +295,7 @@ export class LibraryView extends ItemView {
     this.registerEvent(this.app.vault.on('rename', () => this.queueRepaint()));
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.catchUp()));
     this.register(() => window.clearTimeout(this.panelTimer));
+    this.register(() => this.debugLog.dispose());
     // A reading history widget follows the totals as they move, without the rest of the page.
     this.register(this.plugin.history.onChange(() => this.historyPanels.forEach((refresh) => refresh())));
     this.render();
