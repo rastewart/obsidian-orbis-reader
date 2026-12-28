@@ -13,8 +13,7 @@
 //
 // **Left as they were:** the single letter I, which is the pronoun as often as the numeral ("When George I was…");
 // V and X except after a ruler (Malcolm X); numerals with L, C, D or M, which are abbreviations as often (Sega CD,
-// Washington DC); and anything after a one-letter word, which in the library was SIX split by a decorative first
-// letter ("S IX").
+// Washington DC); and anything after a one-letter word, which can be SIX split by a decorative first letter ("S IX").
 
 /** Parse a well-formed Roman numeral to its integer, or null if malformed. */
 export function romanToArabic(s: string): number | null {
@@ -37,7 +36,7 @@ export function romanToArabic(s: string): number | null {
 /**
  * Names that take a regnal numeral — kings, queens, emperors, popes, pharaohs — as written in English. Not exhaustive
  * and not meant to be: a name missing from it is read as a number, which is no worse than before. Not Malcolm, though
- * Scotland had three: Malcolm X is in the library seventeen times and was never the tenth of anything.
+ * Scotland had three: Malcolm X is far more often meant, and was never the tenth of anything.
  */
 const RULERS = new Set(
   (
