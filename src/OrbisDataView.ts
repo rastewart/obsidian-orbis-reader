@@ -1,6 +1,7 @@
 import * as FoliateViewMod from 'foliate-js/view.js';
 import { FileView, Menu, Notice, normalizePath, TAbstractFile, TFile } from 'obsidian';
 import { isBookExtension } from './book-formats';
+import { keptToc } from './built-toc';
 import { settleChapterMin } from './chapters-read';
 import { shownDeviceName } from './device-name';
 import { deviceSetting } from './device-settings';
@@ -57,6 +58,7 @@ interface OrbisData {
   author?: string;
   coverImage?: string;
   toc?: TocEntry[];
+  builtToc?: unknown;
 }
 
 function formatDate(timestamp: number): string {
@@ -314,7 +316,7 @@ export class OrbisDataView extends FileView {
 
     const places = await this.renderHeader(container, data, file, bookFile, recall?.entries.length ?? 0);
 
-    if (bookFile) data.toc = await this.contentsOf(data.toc ?? [], bookFile);
+    if (bookFile) data.toc = await this.contentsOf(keptToc(data), bookFile);
     this.renderToc(container, data.toc ?? [], bookFile);
     this.renderSection(container, t('annotations_tab.bookmarks'), data.bookmarks ?? [], 'bookmark', bookFile);
     this.renderSection(

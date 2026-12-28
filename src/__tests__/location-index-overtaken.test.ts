@@ -68,7 +68,7 @@ function setup() {
   const open = () => {
     for (let i = 0; i < 3; i++) index.maybeBuild({ fraction: 0 });
   };
-  return { ctx, index, ready, go, open, waits };
+  return { ctx, host, index, ready, go, open, waits };
 }
 
 describe('a location index whose book goes', () => {
@@ -113,6 +113,23 @@ describe('a location index whose book goes', () => {
     expect(index.isReady).toBe(true);
     expect(index.sectionCharCounts).toHaveLength(1);
     expect(store.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses a saved index only for the table of contents it was measured for', async () => {
+    const saved = { totalLocs: 0, sectionWordCounts: [9, 9], sectionHeadings: ['x', ''], tocStartFractions: {} };
+    const loads = async (tocKey: string | undefined, savedKey: string | undefined) => {
+      store.read.mockResolvedValueOnce({ ...saved, tocKey: savedKey });
+      const { host, index, open, waits } = setup();
+      Object.assign(host, { tocKey });
+      open();
+      await tick();
+      return { loaded: index.isReady, measuring: waits.length > 0 };
+    };
+    expect(await loads(undefined, undefined)).toEqual({ loaded: true, measuring: false });
+    expect(await loads('a1', 'a1')).toEqual({ loaded: true, measuring: false });
+    expect(await loads('a1', undefined)).toEqual({ loaded: false, measuring: true });
+    expect(await loads(undefined, 'a1')).toEqual({ loaded: false, measuring: true });
+    expect(await loads('a1', 'b2')).toEqual({ loaded: false, measuring: true });
   });
 
   it('says whether a rebuild finished', async () => {

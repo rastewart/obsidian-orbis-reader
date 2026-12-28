@@ -6,6 +6,7 @@
 // open it without importing the reading history view into the reader.
 
 import { type App, Setting, TFile } from 'obsidian';
+import { keptToc } from './built-toc';
 import { actionButton, actionRow, asDateField } from './controls';
 import { type FinishAt, finishGoalPatch, type HistoryOrbis } from './finish-by';
 import { flatToc } from './finish-by-book';
@@ -13,7 +14,7 @@ import type { HistoryHub } from './history-hub';
 import { t } from './i18n';
 import { OrbisModal } from './OrbisModal';
 import { readProgressJson } from './orbis-io';
-import { progressFilePath, type TocEntry } from './progress';
+import { progressFilePath } from './progress';
 import { localDate } from './reading-history';
 
 /** A contents entry the goal can run to the end of. */
@@ -121,11 +122,10 @@ export async function openFinishByFor(app: App, hub: HistoryHub, bookPath: strin
   const file = app.vault.getAbstractFileByPath(bookPath);
   if (!(file instanceof TFile)) return;
   const raw = await readProgressJson(app, progressFilePath(file));
-  const toc = Array.isArray(raw.toc) ? (raw.toc as TocEntry[]) : [];
   await openFinishBy(
     app,
     hub,
     file,
-    flatToc(toc).map((e) => ({ href: e.href, label: e.displayLabel }))
+    flatToc(keptToc(raw)).map((e) => ({ href: e.href, label: e.displayLabel }))
   );
 }

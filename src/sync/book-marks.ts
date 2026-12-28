@@ -1,5 +1,5 @@
-// A book's marks, notes, bookmarks, preset, reading-speed samples, generated notes sets and reading-records decision,
-// kept per device and rebuilt into its `.orbis`.
+// A book's marks, notes, bookmarks, preset, reading-speed samples, generated notes sets, reading-records decision and
+// built table of contents, kept per device and rebuilt into its `.orbis`.
 //
 // Pure: records in, records out, and a book's state in, a book's state out. Nothing here touches a vault, so every
 // case in docs/design/book-annotation-sync.md is a test before it is a device test. The file I/O is `progress.ts`'s.
@@ -8,6 +8,7 @@
 // newest-wins rule and the same tombstones that dashboards and presets already travel by.
 
 import type { BookMark, BookPreset } from '../annotation-presets';
+import type { BuiltToc } from '../built-toc';
 import type { Bookmark, Highlight, Note, NotesFileSet, ReadingStats } from '../progress';
 import type { BookRecordConfig } from '../record-config';
 import { compareVersions, newestOf, type SyncRecord, type SyncVersion } from './records';
@@ -21,6 +22,7 @@ export type BookItemType =
   | 'readingStats'
   | 'notesSet'
   | 'records'
+  | 'builtToc'
   | 'clear';
 
 /** The part of `.orbis` that device files decide. Everything else in the file is left alone. */
@@ -34,6 +36,8 @@ export interface BookState {
   notesFiles: NotesFileSet[];
   /** The book's own reading-records decision; null when it has never been asked. */
   records: BookRecordConfig | null;
+  /** The table of contents built for the book, in place of its own; null when it uses its own. */
+  builtToc: BuiltToc | null;
 }
 
 /** One device's file for one book: `<book stem>.marks.<deviceId>.json`. */
@@ -51,6 +55,8 @@ const CLEAR_ID = 'book';
 const READING_STATS_ID = 'readingStats';
 /** The id the book's reading-records decision is recorded under — one value, like the preset. */
 const RECORDS_ID = 'records';
+/** The id the book's built table of contents is recorded under — one value too. */
+const BUILT_TOC_ID = 'builtToc';
 /** How many reading-speed samples the book keeps — `ReadingStats.wpmSamples`, newest last. */
 const MAX_SAMPLES = 15;
 
@@ -151,6 +157,13 @@ export function recordsChange(config: BookRecordConfig | null, device: string, v
   return config
     ? { id: RECORDS_ID, type: 'records', device, version, deleted: false, item: config }
     : { id: RECORDS_ID, type: 'records', device, version, deleted: true };
+}
+
+/** The record for the book's built table of contents. null goes back to the book's own, recorded as a deletion. */
+export function builtTocChange(built: BuiltToc | null, device: string, version: SyncVersion): SyncRecord {
+  return built
+    ? { id: BUILT_TOC_ID, type: 'builtToc', device, version, deleted: false, item: built }
+    : { id: BUILT_TOC_ID, type: 'builtToc', device, version, deleted: true };
 }
 
 /** A device's records with `changes` applied: each replaces the record it supersedes, by type and id. */
@@ -334,10 +347,11 @@ export function rebuildBook(base: BookState, files: readonly DeviceMarksFile[]):
     readingStats: combinedSamples(base.readingStats, sorted),
     notesFiles: applyWinners(base.notesFiles, winners(sorted, 'notesSet'), cut),
     records: singleValue(winners(sorted, 'records').get(RECORDS_ID), cut, base.records),
+    builtToc: singleValue(winners(sorted, 'builtToc').get(BUILT_TOC_ID), cut, base.builtToc),
   };
 }
 
-/** One value recorded whole — the preset, the records decision: its winning record, else `base` unless cleared. */
+/** One value recorded whole — the preset, the records decision, a built table of contents: its winning record, else `base` unless cleared. */
 function singleValue<T>(won: SyncRecord | undefined, cut: SyncRecord | null, base: T | null): T | null {
   if (won && after(won, cut)) return won.deleted ? null : ((won.item as T) ?? null);
   return cut ? null : base;

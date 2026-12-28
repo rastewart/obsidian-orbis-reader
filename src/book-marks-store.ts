@@ -1,12 +1,13 @@
 // A book's device files for marks: one per device, each holding only that device's own changes, and the `.orbis`
 // rebuilt from all of them.
 //
-// A book's marks, notes, bookmarks, preset, reading-speed samples, notes sets and records decision are recorded per
-// device and rebuilt into its `.orbis`, so changes made on two devices while apart all survive. See docs/design/book-annotation-sync.md; the
+// A book's marks, notes, bookmarks, preset, reading-speed samples, notes sets, records decision and built table of
+// contents are recorded per device and rebuilt into its `.orbis`, so changes made on two devices while apart all survive. See docs/design/book-annotation-sync.md; the
 // rules are `sync/book-marks.ts`, and this is their file I/O.
 
 import { type App, normalizePath, type TFile } from 'obsidian';
 import type { BookPreset } from './annotation-presets';
+import { parseBuiltToc } from './built-toc';
 import { getOrCreateDeviceId } from './device-store';
 import {
   ensureFolder,
@@ -45,6 +46,7 @@ export const DEVICE_FILE_KEYS = [
   'readingStats',
   'notesFiles',
   'records',
+  'builtToc',
 ] as const;
 
 /** One device's records for one book, beside the book's location files and named the same way. */
@@ -105,6 +107,7 @@ function stateOf(orbis: Record<string, unknown>): BookState {
     readingStats: (orbis.readingStats as ReadingStats | undefined) ?? null,
     notesFiles: listOf<NotesFileSet>(orbis.notesFiles),
     records: (orbis.records as BookRecordConfig | undefined) ?? null,
+    builtToc: parseBuiltToc(orbis.builtToc),
   };
 }
 
@@ -182,6 +185,7 @@ export function orbisKeysOf(state: BookState): Record<string, unknown> {
     readingStats: state.readingStats ?? undefined,
     notesFiles: state.notesFiles.length ? state.notesFiles : undefined,
     records: state.records ?? undefined,
+    builtToc: state.builtToc ?? undefined,
   };
 }
 

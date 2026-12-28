@@ -5,6 +5,7 @@
 // Finish by.
 
 import { type App, TFile } from 'obsidian';
+import { keptToc } from './built-toc';
 import {
   type FinishState,
   finishState,
@@ -135,7 +136,7 @@ async function readFinishState(app: App, bookFile: TFile, today: string): Promis
   ]);
   const stats = raw.readingStats as { wpmSamples?: unknown } | undefined;
   return finishFrom(goal, today, {
-    toc: listOf(raw.toc) as TocEntry[],
+    toc: keptToc(raw),
     wpmSamples: listOf(stats?.wpmSamples).filter((n): n is number => typeof n === 'number'),
     locsCache,
     latestCfi: devices[0]?.location ?? null,

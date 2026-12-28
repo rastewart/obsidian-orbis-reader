@@ -7,6 +7,7 @@ import { mobiPictureHref } from './kindle-resources';
 import { isoToday } from './library/dates';
 import { yamlString } from './library/record-note';
 import { bookTextLine } from './markdown-line';
+import { anchorElement } from './reader/book-anchor';
 import { bookElement } from './reader/book-element';
 import type { RawSection } from './reader/foliate-view';
 import { createTurndownService, imageEmbed } from './turndown-rules';
@@ -803,7 +804,7 @@ export async function collectByTocAnchors(
     for (let j = 0; j < chunks.length; j++) {
       const anchor = chunks[j].anchor;
       if (!anchor) continue;
-      const el = doc.getElementById(anchor) ?? doc.querySelector(`[name="${CSS.escape(anchor)}"]`);
+      const el = anchorElement(doc, anchor);
       if (!el) continue;
       // Made in the parsed `doc` (see bookElement).
       const span = bookElement(doc, 'span');

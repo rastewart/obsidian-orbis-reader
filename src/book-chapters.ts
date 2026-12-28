@@ -32,6 +32,7 @@
 // location index already opens (`anchorCharOffsets`). The passes run in that order and the order matters — see
 // `mergeStubs`.
 
+import { anchorElement } from './reader/book-anchor';
 import { qualifyRepeatedNames } from './unlisted-sections';
 
 /**
@@ -337,8 +338,7 @@ function qualifyPartNames(parts: ChapterPart[]): ChapterPart[] {
  * character, because that is what the location index already measures a section in — so a chapter's share of its
  * section's words is a subtraction rather than a second pass over the text.
  *
- * `name=` is accepted alongside `id=`, since older EPUBs anchor their contents with `<a name="ch1">`. An anchor
- * that resolves to nothing is simply absent from the result: the chapter it belongs to then measures from wherever
+ * An anchor that resolves to nothing is simply absent from the result: the chapter it belongs to then measures from wherever
  * the previous one ended, which is the honest answer when the book does not say.
  */
 export function anchorCharOffsets(doc: Document, anchors: readonly string[]): Map<string, number> {
@@ -348,12 +348,7 @@ export function anchorCharOffsets(doc: Document, anchors: readonly string[]): Ma
 
   const wanted = new Map<Element, string[]>();
   for (const anchor of anchors) {
-    let el: Element | null;
-    try {
-      el = doc.getElementById(anchor) ?? doc.querySelector(`[name="${anchor.replace(/["\\]/g, '\\$&')}"]`);
-    } catch {
-      el = null; // an anchor that is not a usable selector
-    }
+    const el = anchorElement(doc, anchor);
     if (!el) continue;
     const list = wanted.get(el);
     if (list) list.push(anchor);

@@ -52,6 +52,7 @@ const empty = (): BookState => ({
   readingStats: null,
   notesFiles: [],
   records: null,
+  builtToc: null,
 });
 const ids = (s: BookState) => s.highlights.map((h) => h.id);
 
@@ -109,6 +110,15 @@ describe('rebuildBook', () => {
   it('keeps an item that has no record anywhere, so an existing .orbis needs no conversion', () => {
     const base = { ...empty(), highlights: [hl('old', 1)], preset: preset('p', [['k', '#FFEB3B']]) };
     expect(rebuildBook(base, [])).toEqual(base);
+  });
+
+  it('lets the newest built table of contents win, and going back to the own one take it away', () => {
+    const toc = (label: string) => ({ sections: 2, entries: [{ label, cfi: '', href: 'a.xhtml' }] });
+    const mac = file('mac', [put('builtToc', 'builtToc', toc('One'), 'mac', at(2))]);
+    const phone = file('phone', [put('builtToc', 'builtToc', toc('Two'), 'phone', at(3))]);
+    expect(rebuildBook(empty(), [mac, phone]).builtToc).toEqual(toc('Two'));
+    const restored = file('phone', [drop('builtToc', 'builtToc', 'phone', at(4))]);
+    expect(rebuildBook({ ...empty(), builtToc: toc('One') }, [mac, restored]).builtToc).toBeNull();
   });
 
   // A device that had not yet seen a change can still write the .orbis; the records put it right.

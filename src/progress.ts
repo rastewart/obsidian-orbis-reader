@@ -11,6 +11,7 @@ import {
   recordChanges,
   rememberHad,
 } from './book-marks-store';
+import { type BuiltToc, parseBuiltToc } from './built-toc';
 import { getOrCreateDeviceId } from './device-store';
 import { type HistoryOrbis, historyOrbisOf } from './finish-by';
 import { t } from './i18n';
@@ -29,7 +30,7 @@ import {
 import type { PageStart } from './reader/page-index';
 import { type BookRecordConfig, parseBookRecordConfig } from './record-config';
 import { audioFolderName, sidecarStem, sidecarSuffix } from './sidecar-names';
-import { notesSetChanges, recordsChange } from './sync/book-marks';
+import { builtTocChange, notesSetChanges, recordsChange } from './sync/book-marks';
 import { tocHasLinks } from './toc-entries';
 
 // Where a book's files are: defined in `orbis-io.ts`, and imported from here by most of the plugin.
@@ -496,6 +497,8 @@ export interface LocationsCache {
   pages?: PageStart[];
   // The printed edition those pages are from, when the book names it (`pageSourceOf`). Optional, read defensively.
   pageSource?: string;
+  // Which built table of contents the chapter starts above were measured for (`tocKeyOf`); absent for the book's own.
+  tocKey?: string;
 }
 
 export async function readLocsCache(app: App, bookFile: TFile): Promise<LocationsCache | null> {
@@ -533,6 +536,7 @@ export interface LocsCacheInput {
   tocAnchorIds?: Map<string, string>;
   pages?: PageStart[];
   pageSource?: string;
+  tocKey?: string;
 }
 
 export async function saveLocsCache(app: App, bookFile: TFile, input: LocsCacheInput): Promise<void> {
@@ -558,6 +562,7 @@ export async function saveLocsCache(app: App, bookFile: TFile, input: LocsCacheI
   // Kept when empty, as sectionHeadings is: "measured, none" is an answer.
   if (input.pages) cache.pages = input.pages;
   if (input.pageSource) cache.pageSource = input.pageSource;
+  if (input.tocKey) cache.tocKey = input.tocKey;
   await app.vault.adapter.write(locsCacheFilePath(bookFile), JSON.stringify(cache, null, 2));
 }
 
@@ -597,6 +602,16 @@ export async function saveBookInfo(
   const held = listOf<TocEntry>(existing.toc);
   if (info.toc && (!existing.toc || (tocHasLinks(info.toc) && !tocHasLinks(held)))) patch.toc = info.toc;
   if (Object.keys(patch).length) await writeOrbisFile(app, bookFile, patch);
+}
+
+/** The table of contents built for a book, or null when it uses its own. */
+export async function readBuiltToc(app: App, bookFile: TFile): Promise<BuiltToc | null> {
+  return parseBuiltToc((await readProgressJson(app, progressFilePath(bookFile))).builtToc);
+}
+
+/** Keep a built table of contents, or go back to the book's own with null. */
+export async function saveBuiltToc(app: App, bookFile: TFile, built: BuiltToc | null): Promise<void> {
+  await writeOrbisFile(app, bookFile, {}, (_orbis, device, version) => [builtTocChange(built, device, version())]);
 }
 
 export async function readHighlights(app: App, bookFile: TFile): Promise<Highlight[]> {

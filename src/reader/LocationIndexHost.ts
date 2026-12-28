@@ -12,6 +12,8 @@ export interface LocationIndexHost {
   readonly totalBookSize: number;
   /** The book's TOC tree (for resolving chapter start fractions). */
   readonly tocItems: ReadonlyArray<StatsTocItem>;
+  /** Which built table of contents that is (`tocKeyOf`), or undefined for the book's own. */
+  readonly tocKey: string | undefined;
   /** The section reported by the most recent relocate, or null. */
   readonly lastSection: { current: number; total: number } | null;
   /** The book's own title — so a section whose only name IS the book's is read as having none. */

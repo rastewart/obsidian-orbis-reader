@@ -1,6 +1,8 @@
 // Pure search helpers, kept free of foliate-js/DOM imports so they're trivially
 // unit-testable. See SearchController for the stateful, DOM-bound search logic.
 
+import { anchorElement } from './book-anchor';
+
 /**
  * Map a spine CFI to its 0-based section index. Foliate spine CFIs look like
  * `epubcfi(/6/N…)` where N is `2 * (sectionIndex + 1)`, so section index is
@@ -55,7 +57,7 @@ export function entryAt(
       found = entry;
       continue;
     }
-    const anchor = doc.getElementById(entry.fragment);
+    const anchor = anchorElement(doc, entry.fragment);
     if (!anchor) continue;
     // The anchor is at or before the match when the match does not come before the anchor.
     const range = doc.createRange();

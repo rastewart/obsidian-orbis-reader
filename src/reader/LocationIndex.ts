@@ -357,6 +357,7 @@ export class LocationIndex {
         pageSource: this.pages.length
           ? (pageSourceOf(this.foliateBook()?.resources?.opf, this.foliateBook()?.metadata) ?? undefined)
           : undefined,
+        tocKey: this.host.tocKey,
       });
     }
     this.host.indexReady();
@@ -732,8 +733,11 @@ export class LocationIndex {
     if (this.locationIndexBuilding || this.locationIndexReady) return;
     if (this.ctx.currentFile) {
       const overtaken = this.whenOvertaken();
-      const cache = await readLocsCache(this.ctx.app, this.ctx.currentFile);
+      const saved = await readLocsCache(this.ctx.app, this.ctx.currentFile);
       if (overtaken()) return;
+      // Measured for another table of contents, it has none of this one's chapter starts. A device can be given one
+      // by another, so this is asked at every open.
+      const cache = saved?.tocKey === this.host.tocKey ? saved : null;
       // Full cache: page navigation + word counts (EPUB / formats with location.total)
       if (
         cache &&
@@ -802,7 +806,9 @@ export class LocationIndex {
         return;
       }
       const reason = !cache
-        ? 'no cache file'
+        ? saved
+          ? 'measured for another table of contents'
+          : 'no cache file'
         : totalLocs > 0 && cache.totalLocs !== totalLocs
           ? `totalLocs mismatch (cached:${cache.totalLocs} current:${totalLocs})`
           : totalLocs > 0 && !cache.sectionWordCounts?.length

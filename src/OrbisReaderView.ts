@@ -88,6 +88,7 @@ import type { AnnotationHost } from './reader/AnnotationHost';
 import { findRepairs, scanAnnotationData } from './reader/annotation-repair';
 import { BookmarkController } from './reader/BookmarkController';
 import { BookPages } from './reader/BookPages';
+import { BookToc } from './reader/BookToc';
 import { barOwnsKey } from './reader/bar-keys';
 import { tagBodyText } from './reader/body-text';
 import { fitDropCaps } from './reader/book-boxes';
@@ -222,7 +223,7 @@ import {
 import { bindRealTimeSliderInput } from './slider-input';
 import { annotationsSvg } from './system-glyphs';
 import { parseSpacing, spacingForKey, type TextSpacing, textSpacingKeys } from './text-spacing';
-import { tocEntriesOf, tocHasLinks } from './toc-entries';
+import { type BookTocItem, tocEntriesOf, tocHasLinks } from './toc-entries';
 import {
   type FlatTocChapter,
   flattenTocWithDisambiguation,
@@ -429,6 +430,7 @@ export class OrbisReaderView
   private imageViewer!: ImageViewer;
   readerDom!: ReaderDom;
   private locIndex!: LocationIndex;
+  private bookContents!: BookToc;
   /** The book's page numbers, from the location index: what the indicator, Stats, contents and Go to ask. */
   bookPages!: BookPages;
 
@@ -629,6 +631,7 @@ export class OrbisReaderView
     this.imageViewer = new ImageViewer(this);
     this.readerDom = new ReaderDom(this);
     this.locIndex = new LocationIndex(this, this);
+    this.bookContents = new BookToc(this);
     this.bookPages = new BookPages(this.locIndex);
     this.panels = new ReaderPanels(this, this, {
       search: this.search,
@@ -642,6 +645,9 @@ export class OrbisReaderView
     this.clipboardExporter = new ClipboardExporter(this);
   }
 
+  get tocKey(): string | undefined {
+    return this.bookContents.key;
+  }
   get bookToc(): TocItem[] {
     return this.tocItems;
   }
@@ -3825,6 +3831,7 @@ export class OrbisReaderView
     this.tts.dispose();
     this.recordingRun.dispose(); // book closing — stop any generation (in-flight chapter discarded), drop its chip
     this.tocItems = [];
+    this.bookContents.reset();
     this.bookChaptersCache = null;
     this.bookChaptersKey = '';
     this.tocBtn = null;
@@ -4141,6 +4148,7 @@ export class OrbisReaderView
       loadBlob?: (href: string) => Promise<Blob>;
       getCover?: () => Promise<Blob | null>;
     };
+    await this.bookContents.apply(bookObj, file);
     const toc = bookObj.toc ?? [];
     this.bookSections = bookObj.sections ?? [];
     this.locIndex.buildSectionHrefMap();
@@ -4169,7 +4177,8 @@ export class OrbisReaderView
     return { book, toc };
   }
 
-  private async cacheBookInfo(file: TFile, book: unknown, toc: TocItem[]): Promise<void> {
+  /** `toc` is the book's own, whichever is in use: a built one is kept apart (`built-toc.ts`). */
+  private async cacheBookInfo(file: TFile, book: unknown, toc: readonly BookTocItem[]): Promise<void> {
     try {
       const orbisPath = progressFilePath(file);
       let existing: Record<string, unknown> = {};
@@ -4194,9 +4203,6 @@ export class OrbisReaderView
           /* cover extraction non-critical */
         }
       }
-      // Save TOC — use this.tocItems (set by buildCombinedPanel, which runs
-      // synchronously after this IIFE starts). By the time we reach this point
-      // (after multiple awaits) it is guaranteed to be populated.
       const existingToc = (existing.toc ?? []) as TocEntry[];
       if (!tocHasLinks(existingToc) && toc.length > 0) {
         try {
@@ -4892,7 +4898,7 @@ export class OrbisReaderView
       this.tocItems = toc;
 
       // Cache cover image + metadata in .orbis file (non-blocking — errors are silently ignored).
-      void this.cacheBookInfo(file, book, toc);
+      void this.cacheBookInfo(file, book, this.bookContents.own);
 
       this.setLoadingStatus(t('loading_status.5_6_starting_reader'));
       const view = this.createFoliateView();

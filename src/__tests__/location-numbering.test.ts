@@ -66,6 +66,7 @@ async function builtIndex(kindle = false): Promise<{ index: LocationIndex; docs:
   const host: LocationIndexHost = {
     totalBookSize: bookSections.reduce((n, s) => n + s.size, 0),
     tocItems: kindle ? KINDLE_TOC : [],
+    tocKey: undefined,
     lastSection: null,
     bookTitle: () => '',
     setNavigating: () => {},

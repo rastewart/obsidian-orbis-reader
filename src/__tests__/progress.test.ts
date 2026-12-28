@@ -11,6 +11,7 @@ import {
   readBookmarks,
   readBookPreset,
   readBookRecords,
+  readBuiltToc,
   readHighlights,
   readLocsCache,
   readNotes,
@@ -21,6 +22,7 @@ import {
   saveBookmarks,
   saveBookPreset,
   saveBookRecords,
+  saveBuiltToc,
   saveHighlights,
   saveLocation,
   saveLocsCache,
@@ -377,6 +379,34 @@ describe('device files for marks', () => {
     expect(await readBookRecords(app, file)).toEqual({ enabled: true });
     await saveBookRecords(app, file, null);
     expect(await readBookRecords(app, file)).toBeNull();
+  });
+});
+
+describe('a built table of contents', () => {
+  const built = { sections: 1, entries: [{ label: 'One', cfi: '', href: 'a.xhtml#orbis-at-4' }] };
+
+  it("is kept beside the book's own, and taken out again", async () => {
+    const { app, files } = createMockApp();
+    const file = mockFile('Built Toc', 'Books');
+    const own = [{ label: 'Start', cfi: '', href: 'a.xhtml' }];
+    await saveBookInfo(app, file, { toc: own });
+    await saveBuiltToc(app, file, built);
+    expect(await readBuiltToc(app, file)).toEqual(built);
+    const kept = () => JSON.parse(files.get(progressFilePath(file)) ?? '{}') as Record<string, unknown>;
+    expect(kept().toc).toEqual(own);
+    await saveBuiltToc(app, file, null);
+    expect(await readBuiltToc(app, file)).toBeNull();
+    expect(kept()).toMatchObject({ toc: own });
+    expect('builtToc' in kept()).toBe(false);
+  });
+
+  it('comes back when a device that had not seen it overwrites the .orbis', async () => {
+    const { app, files } = createMockApp();
+    const file = mockFile('Built Toc Overwritten', 'Books');
+    await saveBuiltToc(app, file, built);
+    files.set(progressFilePath(file), JSON.stringify({}));
+    await rebuildBookFromDevices(app, file);
+    expect(await readBuiltToc(app, file)).toEqual(built);
   });
 });
 

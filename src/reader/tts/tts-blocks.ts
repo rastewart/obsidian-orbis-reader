@@ -11,6 +11,7 @@
 // Sentence splitting uses Intl.Segmenter, with a whole-block fallback where it's
 // unavailable.
 
+import { anchorElement } from '../book-anchor';
 import type { Pronouncer } from './pronunciations';
 import { romanToArabic, speakNamedNumerals } from './spoken-numerals';
 
@@ -712,17 +713,11 @@ export function unitIndexForRange(units: ReadingUnit[], pageRange: Range | null)
  * starts that chapter's MP3 at it. Two resolvers would eventually disagree, and the symptom would be an MP3 whose
  * first sentence is not the sentence the reader sees.
  *
- * `name=` is accepted alongside `id=`, since older EPUBs anchor their contents with `<a name="ch1">`. Returns -1
- * when the anchor is not in this document at all — a different file, or a contents page pointing at nothing.
+ * Returns -1 when the anchor is not in this document at all — a different file, or a contents page pointing at nothing.
  */
 export function unitIndexForAnchor(units: ReadingUnit[], doc: Document, anchor: string): number {
   if (!anchor || !units.length) return -1;
-  let el: Element | null;
-  try {
-    el = doc.getElementById(anchor) ?? doc.querySelector(`[name="${anchor.replace(/["\\]/g, '\\$&')}"]`);
-  } catch {
-    el = null;
-  }
+  const el = anchorElement(doc, anchor);
   if (!el) return -1;
   const range = doc.createRange();
   range.selectNodeContents(el);
