@@ -234,7 +234,7 @@ If the book has no table of contents, the tab shows **No table of contents**. Se
 
 ### Table of contents repair
 
-In some EPUB books, the table of contents has one of these problems. Orbis Reader can fix both:
+Orbis Reader can fix an EPUB book's table of contents when it has one or both of these problems:
 
 - **The entries go to the wrong place.** Orbis Reader finds each name in the book's text and corrects its entry. If a name isn't in the text, its entry stays if it already works.
 - **The chapters are not in the table of contents.** Orbis Reader finds the chapters in the book's text and makes a new list. The new list replaces the old one.
@@ -254,7 +254,7 @@ To go back, select **Restore original** at the end of the Contents tab. You can 
 
 - The names in the book's own table of contents. The dialog shows how many of them it didn't find.
 - Numbered chapters, such as *Chapter 12*, *CHAPTER XII*, or *12* on a line by itself. It also finds parts, a prologue and an epilogue.
-- Numbered parts, such as *Book I* to *Book XII*, when there are no numbered chapters. This is only for a book whose own table of contents doesn't go to its chapters.
+- Numbered parts, such as *Book I* to *Book XII*, when there are no numbered chapters. This is only for a book whose own table of contents has no entry for most of the book.
 
 It works for EPUB books in English.
 
@@ -262,7 +262,7 @@ It works for EPUB books in English.
 
 After you open a book, Orbis Reader checks where its table of contents goes. If half of the book or more has no entry, it looks for chapters in the text. This happens in the background, once for each book.
 
-In a book with no chapters to find, such as a novel that has none, the button doesn't show. You can still run **Fix table of contents…** from the command palette in any EPUB book. If it finds nothing, it shows **No chapters found.**
+In a book with no chapters to find, such as a novel that has none, the button doesn't show. You can still run **Fix table of contents…** from the command palette in any EPUB book. If the links are wrong but the button doesn't show, run the command. If it finds nothing, it shows **No chapters found.**
 
 **In a book that you already started**
 
