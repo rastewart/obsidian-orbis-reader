@@ -3554,7 +3554,7 @@ export class TtsController {
 
   dispose(): void {
     this.stop();
-    // Or a player asked for in the next book is taken for one already open, and the page is left blank.
+    // Or a player asked for in the next book is taken for one already open, and the page shows without it.
     if (this.textHidden) this.host.setFullPlayerActive(false);
     this.textHidden = false;
     this.suspended = false;

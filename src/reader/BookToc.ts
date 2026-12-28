@@ -147,12 +147,14 @@ export class BookToc {
       const target = this.ctx.foliateView?.resolveNavigation(href);
       if (target) links.set(href, target);
     }
-    const { lines, leadsTo } = await bookLinesOf(sections as unknown as readonly RawSection[], links).finally(() => {
-      this.searching = false;
-      notice.hide();
-    });
+    const { lines, leadsTo, starts } = await bookLinesOf(sections as unknown as readonly RawSection[], links).finally(
+      () => {
+        this.searching = false;
+        notice.hide();
+      }
+    );
     if (this.ctx.bookSections !== sections) return; // the book was closed
-    const found = findToc(lines, this.own, leadsTo);
+    const found = findToc(lines, this.own, leadsTo, starts);
     this.ctx.debug(`fix table of contents: ${lines.length} lines, ${found?.entries.length ?? 0} found`, 'index');
     if (!found) {
       new Notice(t('fix_toc.none'));

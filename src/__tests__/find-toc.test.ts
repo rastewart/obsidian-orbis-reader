@@ -61,7 +61,7 @@ describe('linesOf', () => {
     const doc = new DOMParser().parseFromString('a<br>'.repeat(150_000), 'text/html');
     const { lines } = await bookLinesOf([{ createDocument: () => Promise.resolve(doc) }]);
     expect(lines).toHaveLength(150_000);
-  });
+  }, 60_000); // 2 seconds by itself, and several times that beside the other tests
 
   it('knows which line a link to its block leads to', () => {
     const lines = book('<div><p>CHAPTER<br>1</p></div><div>text</div>');
@@ -206,6 +206,33 @@ describe('findToc, by number', () => {
       expect(shown(lines)).toEqual(parts);
       expect(findToc(lines, [])?.entries.map((e) => lines[e.line].section)).toEqual([1, 1, 1]);
     }
+  });
+
+  it.each([
+    ['the last', ['Part 1', 'Part 2', 'Part 4']],
+    ['the second', ['Part 1', 'Part 3', 'Part 4']],
+  ])('leaves out the whole of a printed list when %s of its parts has no heading', (_, parts) => {
+    const page = ['Part 1', 'Part 2', 'Part 3'].map((p) => `<p>${p}</p>`).join('');
+    const text = parts.map((p) => `<p>${p}</p>${PROSE.repeat(8)}`).join('');
+    expect(shown(book(`${page}${PROSE}`, text))).toEqual(parts);
+    expect(shown(book(`<p>Prologue</p>${PROSE}${page}${PROSE}`, text))).toEqual(['Prologue', ...parts]);
+  });
+
+  it('takes no parts in a book whose own table of contents leads to a picture before each chapter', async () => {
+    const files = Array.from({ length: 12 }, (_, i) => [
+      '<img src="title.png">',
+      `${i % 4 ? '' : `<p>Part ${i / 4 + 1}</p>`}${PROSE.repeat(4)}`,
+    ]).flat();
+    const sections = files.map((html) => ({
+      createDocument: () => Promise.resolve(new DOMParser().parseFromString(html, 'text/html')),
+    }));
+    const toc = named(...'abcdefghijkl').map((entry, i) => ({ ...entry, href: `${i}` }));
+    const linked = new Map(toc.map(({ href }, i) => [href, { index: i * 2, anchor: () => 0 }]));
+    const { lines, leadsTo, starts } = await bookLinesOf(sections, linked);
+    expect(leadsTo.size).toBe(0);
+    expect(starts).toHaveLength(12);
+    expect(findToc(lines, toc, leadsTo, starts)).toBeNull();
+    expect(findToc(lines, toc, leadsTo, starts.slice(0, 1))?.entries).toHaveLength(3);
   });
 
   it('takes the parts of each volume, which start again at 1', () => {

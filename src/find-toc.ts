@@ -86,25 +86,30 @@ function leavesGap(starts: readonly number[]): boolean {
 
 /**
  * The chapters in a book's `lines`, or null when there are too few to go by. `toc` is the book's own, and `leadsTo` is
- * the line that each `href` in it leads to.
+ * the line that each `href` in it leads to. `starts` is how many words are before each place it leads to, which can be a
+ * page with only a picture, and so no line.
  */
 export function findToc(
   lines: readonly BookLine[],
   toc: readonly NamedEntry[],
-  leadsTo: ReadonlyMap<string, number> = new Map()
+  leadsTo: ReadonlyMap<string, number> = new Map(),
+  starts: readonly number[] = [...leadsTo.values()].map((line) => lines[line].words)
 ): FoundToc | null {
-  return byName(lines, toc, leadsTo) ?? byNumber(lines, leavesGap(startsOf(lines, [...leadsTo.values()])));
+  return byName(lines, toc, leadsTo) ?? byNumber(lines, leavesGap(fractions(lines, starts)));
 }
 
-/** Where each of these lines is, as a fraction of the book. */
-function startsOf(lines: readonly BookLine[], at: readonly number[]): number[] {
+/** Each of these numbers of words, as a fraction of the book. */
+function fractions(lines: readonly BookLine[], words: readonly number[]): number[] {
   const end = lines[lines.length - 1]?.words || 1;
-  return at.map((line) => lines[line].words / end);
+  return words.map((n) => n / end);
 }
 
 /** Whether chapters at these lines, in order, cover the book: from early to late, with no gap like the one to fill. */
 function coversBook(lines: readonly BookLine[], at: readonly number[]): boolean {
-  const starts = startsOf(lines, at);
+  const starts = fractions(
+    lines,
+    at.map((line) => lines[line].words)
+  );
   return starts[starts.length - 1] - starts[0] >= MIN_SPAN && !leavesGap(starts);
 }
 
@@ -248,7 +253,8 @@ function partsAmong(marks: readonly Mark[]): Set<Mark> {
 
 /**
  * `parts` without a printed list of them. The list can have too few to be one by itself, or each part's chapters in
- * between, so it's known by the same parts being further apart elsewhere.
+ * between, so it's known by the same parts being further apart elsewhere. Most of them are enough, since the text can
+ * leave out a part's heading.
  */
 function notRepeated(parts: readonly Mark[]): Mark[] {
   const runs: Mark[][] = [];
@@ -258,10 +264,11 @@ function notRepeated(parts: readonly Mark[]): Mark[] {
     else runs.push([part]);
   }
   const span = (run: readonly Mark[]): number => run[run.length - 1].words - run[0].words;
-  return runs.flatMap((run) => {
+  const isList = (run: readonly Mark[]): boolean => {
     const longer = runs.filter((other) => span(other) > LIST_SPAN * span(run)).flat();
-    return run.length > 1 ? run.filter((part) => !longer.some((other) => same(part, other))) : run;
-  });
+    return run.length > 1 && run.filter((part) => longer.some((other) => same(part, other))).length * 2 > run.length;
+  };
+  return runs.filter((run) => !isList(run)).flat();
 }
 
 /** The parts, in a book numbered only by them, such as a poem in twelve books. Null when they don't add up. */
@@ -296,7 +303,7 @@ function byNumber(lines: readonly BookLine[], orParts: boolean): FoundToc | null
     .sort((a, b) => b.chapters.length - a.chapters.length);
   const best = most ?? (orParts ? numberedByPart(lines) : null);
   if (!best) return null;
-  const parts = partsAmong(best.marks);
+  const parts = most ? partsAmong(best.marks) : new Set(best.chapters);
   const marks = best.marks.filter((m) => m.kind !== 'part' || parts.has(m));
 
   // A title on the next line, when most chapters without one on their own line have it. A few are only short lines.

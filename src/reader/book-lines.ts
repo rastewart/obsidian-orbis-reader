@@ -91,36 +91,41 @@ export interface LinkTarget {
 
 /**
  * The lines of a whole book, and the line that each of `links` leads to, by its `href`. A part that can't be read has
- * no lines, and neither does a page with only a picture, so a link to one is left out.
+ * no lines, and neither does a page with only a picture, so `leadsTo` leaves out a link to one. `starts` has the picture
+ * too: it's how many words are before each place that a link leads to.
  */
 export async function bookLinesOf(
   sections: readonly RawSection[],
   links: ReadonlyMap<string, LinkTarget> = new Map()
-): Promise<{ lines: PlacedLine[]; leadsTo: Map<string, number> }> {
+): Promise<{ lines: PlacedLine[]; leadsTo: Map<string, number>; starts: number[] }> {
   const lines: PlacedLine[] = [];
   const leadsTo = new Map<string, number>();
+  const starts: number[] = [];
   let words = 0;
   for (const [i, section] of sections.entries()) {
     const doc = await section.createDocument?.().catch(() => null);
     if (!doc) continue;
     const found = linesOf(doc, i, words);
     const last = found[found.length - 1];
+    const before = words;
     if (last) words = last.words + wordsIn(last.text);
     for (const [href, target] of links) {
-      if (target.index !== i || !last) continue;
+      if (target.index !== i) continue;
+      if (!last) {
+        starts.push(before);
+        continue;
+      }
       const at = lettersBefore(doc, target.anchor(doc));
-      leadsTo.set(
-        href,
-        lines.length +
-          Math.max(
-            0,
-            found.findLastIndex((line) => line.at <= at)
-          )
+      const line = Math.max(
+        0,
+        found.findLastIndex((l) => l.at <= at)
       );
+      leadsTo.set(href, lines.length + line);
+      starts.push(found[line].words);
     }
     for (const line of found) lines.push(line); // one file can have more lines than a call can take
   }
-  return { lines, leadsTo };
+  return { lines, leadsTo, starts };
 }
 
 /** A text node, and how many letters are before it and after its last one. */
