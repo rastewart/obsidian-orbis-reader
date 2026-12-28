@@ -4,12 +4,15 @@ import { EPUB } from 'foliate-js/epub.js';
 import { TOCProgress } from 'foliate-js/progress.js';
 import { describe, expect, it } from 'vitest';
 import { anchorCharOffsets, anchorTextStarts } from '../book-chapters';
-import { type FoundEntry, findToc } from '../build-toc';
 import { builtTocOf, giveBuiltToc, keptToc, parseBuiltToc, tocKeyOf } from '../built-toc';
+import { type FoundEntry, findToc } from '../find-toc';
+import type { TocEntry } from '../progress';
 import { anchorElement } from '../reader/book-anchor';
-import { blockAt, linesOf, type PlacedLine } from '../reader/book-lines';
+import { blockAt, bookLinesOf, type LinkTarget, linesOf, type PlacedLine } from '../reader/book-lines';
+import type { RawSection } from '../reader/foliate-view';
 import { entryAt } from '../reader/search-utils';
 import type { BookTocItem } from '../toc-entries';
+import { markTocSections, type TocItemLike, topLevelChapters } from '../toc-utils';
 
 const PROSE = `<p>${'The rain went on and nobody came to the door. '.repeat(40)}</p>`;
 const page = (body: string): string =>
@@ -124,6 +127,36 @@ describe('giveBuiltToc', () => {
     ]);
   });
 
+  // One recording track, export row and stop for Next chapter each. All in one file, as these books often are.
+  it('has a row for each chapter in a part, and one for a chapter with its sections', async () => {
+    const { book } = await openBook();
+    const file = 'OPS/two.xhtml';
+    const entry = (label: string, at: number, subitems: TocEntry[] = []): TocEntry => ({
+      label,
+      cfi: '',
+      href: `${file}#orbis-at-${at}`,
+      ...(subitems.length ? { subitems } : {}),
+    });
+    const rowsOf = (entries: TocEntry[]): string[] => {
+      expect(giveBuiltToc(book, { sections: 2, entries })).toBe(true);
+      const toc = book.toc as TocItemLike[];
+      markTocSections(toc, () => 1);
+      return topLevelChapters(toc).map((row) => row.label);
+    };
+    expect(
+      rowsOf([
+        entry('VOLUME I', 1, [entry('CHAPTER I', 2), entry('CHAPTER II', 3)]),
+        entry('Volume II. The River', 4, [entry('CHAPTER III', 5)]),
+      ])
+    ).toEqual(['VOLUME I', 'CHAPTER I', 'CHAPTER II', 'Volume II. The River', 'CHAPTER III']);
+    expect(
+      rowsOf([
+        entry('Chapter 1. Money', 1, [entry('Saving', 2), entry('Spending', 3)]),
+        entry('A Book of Days', 4, [entry('Morning', 5), entry('Evening', 6)]),
+      ])
+    ).toEqual(['Chapter 1. Money', 'A Book of Days']);
+  });
+
   it("follows the book's own links as before", async () => {
     const { book, docs, built } = await openBook();
     giveBuiltToc(book, built);
@@ -179,6 +212,35 @@ describe('a place in a file', () => {
     ];
     const inBlock = (n: number) => doc.querySelectorAll('p')[n].firstChild as Node;
     expect([0, 1, 2].map((n) => entryAt(doc, inBlock(n), 1, entries)?.label)).toEqual(['One', 'Two', 'Two']);
+  });
+});
+
+describe("the book's own links", () => {
+  const docOf = (body: string) => async () => new DOMParser().parseFromString(`<body>${body}</body>`, 'text/html');
+  const sections = [
+    { createDocument: docOf('<p>One <b id="in">two</b></p><p><a id="empty"></a>Three</p><p id="last">Four</p>') },
+    { createDocument: docOf('<img src="map.png">') },
+    { createDocument: docOf('<img src="top.png"><p>Five</p>') },
+  ] as unknown as RawSection[];
+
+  it('lead to the line they are in or at the start of, and to none on a page without text', async () => {
+    const byId = (index: number, id: string) => ({ index, anchor: (doc: Document) => doc.getElementById(id) });
+    const links = new Map<string, LinkTarget>([
+      ['in', byId(0, 'in')],
+      ['empty', byId(0, 'empty')],
+      ['last', byId(0, 'last')],
+      ['not there', byId(0, 'gone')],
+      ['map', { index: 1, anchor: () => 0 }],
+      ['file', { index: 2, anchor: () => 0 }],
+    ]);
+    const { lines, leadsTo } = await bookLinesOf(sections, links);
+    expect(Object.fromEntries([...leadsTo].map(([href, line]) => [href, lines[line].text]))).toEqual({
+      in: 'One two',
+      empty: 'Three',
+      last: 'Four',
+      'not there': 'One two',
+      file: 'Five',
+    });
   });
 });
 

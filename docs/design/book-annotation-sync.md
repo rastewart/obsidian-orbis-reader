@@ -57,7 +57,7 @@ record shape the sync engine already uses (`src/sync/records.ts`):
 
 | Field | |
 |---|---|
-| `id` | The item's id: a highlight's, note's, bookmark's or notes set's; `preset` for the book's preset; `readingStats` for this device's samples; `records` for the reading-records decision; `builtToc` for a table of contents the reader had Orbis build |
+| `id` | The item's id: a highlight's, note's, bookmark's or notes set's; `preset` for the book's preset; `readingStats` for this device's samples; `records` for the reading-records decision; `builtToc` for a table of contents that Orbis built |
 | `kind` | `highlight`, `note`, `bookmark`, `preset`, `readingStats`, `notesSet`, `records` or `builtToc` |
 | `version` | A hybrid-logical-clock version from `src/sync/clock.ts` |
 | `device` | Who made it — the tiebreak `compareVersions` already uses |
@@ -237,7 +237,7 @@ the saves write them into the file, and the reload then reads them.
 | `highlights`, `notes`, `bookmarks`, `preset` | **Device files** | This design |
 | `notesFiles` | **Device files** | The notes Generate notes wrote, which Open notes offers — see [What counts as a change](#what-counts-as-a-change) |
 | `records` | **Device files** | The book's reading-records decision: one value, like the preset |
-| `builtToc` | **Device files** | A table of contents the reader had Orbis build: one value too. See [Build table of contents](build-table-of-contents.md) |
+| `builtToc` | **Device files** | A table of contents that Orbis built: one value too. See [Table of contents repair](table-of-contents-repair.md) |
 | `title`, `author`, `coverImage`, `toc` | Shared, as now | Read from the book, so every device writes the same thing |
 | `readingStats` | **Device files** | Reading-speed samples, added up across devices — see [The rebuild](#the-rebuild) |
 

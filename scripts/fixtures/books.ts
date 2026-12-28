@@ -929,9 +929,10 @@ export function noContents(): Built {
 }
 
 /**
- * Build table of contents, by number: ten chapters headed by plain paragraphs, "Chapter 3" and then its name, in two
- * files, with one contents entry. The second file starts partway through a chapter, and a printed contents page comes
- * before the first. Over 8,000 words, which is what a book needs to be offered it.
+ * Fix table of contents, by number: ten chapters headed by plain paragraphs, "Chapter 3" and then its name, in two
+ * parts, with one contents entry. Each part is one file, so files can't tell a part from a chapter. The second file
+ * starts partway through a chapter, and a printed contents page comes before the first. Over 8,000 words, which is
+ * what a book needs to be offered it.
  */
 function hiddenChapters(): Built {
   const p = proseFrom(1402);
@@ -958,10 +959,15 @@ function hiddenChapters(): Built {
       [
         `<p id="start">${esc(TITLE)}</p>`,
         ...names.map((name, n) => `<p>Chapter ${n + 1} ${esc(name)}</p>`),
+        '<p>Part One</p>',
         ...[0, 1, 2, 3].map(chapter),
       ].join('\n')
     ),
-    page('two.xhtml', TITLE, [ps(p.paragraphsOf(3000)), ...[4, 5, 6, 7, 8, 9].map(chapter)].join('\n')),
+    page(
+      'two.xhtml',
+      TITLE,
+      [ps(p.paragraphsOf(3000)), '<p>Part Two</p>', ...[4, 5, 6, 7, 8, 9].map(chapter)].join('\n')
+    ),
   ];
   return epub('hidden-chapters.epub', {
     version: 3,
@@ -976,8 +982,9 @@ function hiddenChapters(): Built {
 }
 
 /**
- * Build table of contents, by name: a contents that names eight chapters and links them all to the first page. Seven
- * of the names are in the text, each a plain paragraph, and one isn't.
+ * Fix table of contents, by name: a contents that names eight chapters and links them all to the first page. Seven
+ * of the names are in the text, each a plain paragraph, and one isn't. A ninth entry's link works, and its name isn't
+ * in the text: the page is headed "With thanks to".
  */
 function brokenContents(): Built {
   const p = proseFrom(1403);
@@ -1003,9 +1010,17 @@ function brokenContents(): Built {
     title: TITLE,
     creators: [AUTHOR],
     identifier: 'urn:orbis-fixture:broken-contents',
-    files: [css(), page('title.xhtml', TITLE, `<h1>${esc(TITLE)}</h1>`), page('text.xhtml', TITLE, text)],
-    spine: [{ path: 'title.xhtml' }, { path: 'text.xhtml' }],
-    nav: names.map((label) => ({ label, href: 'title.xhtml' })),
+    files: [
+      css(),
+      page('title.xhtml', TITLE, `<h1>${esc(TITLE)}</h1>`),
+      page('text.xhtml', TITLE, text),
+      page('thanks.xhtml', TITLE, `<p>With thanks to</p>\n${ps(p.paragraphsOf(500))}`),
+    ],
+    spine: [{ path: 'title.xhtml' }, { path: 'text.xhtml' }, { path: 'thanks.xhtml' }],
+    nav: [
+      ...names.map((label) => ({ label, href: 'title.xhtml' })),
+      { label: 'Acknowledgments', href: 'thanks.xhtml' },
+    ],
   });
 }
 

@@ -4071,6 +4071,10 @@
       {
         "id": "OEBPS/text.xhtml",
         "linear": true
+      },
+      {
+        "id": "OEBPS/thanks.xhtml",
+        "linear": true
       }
     ],
     "toc": [
@@ -4113,6 +4117,11 @@
         "depth": 1,
         "label": "Morning",
         "href": "OEBPS/title.xhtml"
+      },
+      {
+        "depth": 1,
+        "label": "Acknowledgments",
+        "href": "OEBPS/thanks.xhtml"
       }
     ]
   },

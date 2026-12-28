@@ -25,7 +25,7 @@ Every generated artifact carries a `version: number` (or `settingsVersion` for `
 
 | Artifact | Constant | Where |
 |---|---|---|
-| `.orbis` (`bookmarks`/`highlights`/`notes`/`notesFiles`/`readingStats`, plus the cached book metadata `title`/`author`/`coverImage`/`toc`, and `builtToc`, a table of contents the reader had Orbis build) | `ORBIS_FILE_VERSION` | `src/progress.ts`, stamped by the shared `writeOrbisFile()` helper |
+| `.orbis` (`bookmarks`/`highlights`/`notes`/`notesFiles`/`readingStats`, plus the cached book metadata `title`/`author`/`coverImage`/`toc`, and `builtToc`, a table of contents that Orbis built) | `ORBIS_FILE_VERSION` | `src/progress.ts`, stamped by the shared `writeOrbisFile()` helper |
 | `.location.<deviceId>.json` | `DEVICE_LOCATION_FILE_VERSION` | `src/progress.ts` |
 | `.pages.json` (`LocationsCache`) | `LOCS_CACHE_VERSION` | `src/progress.ts` |
 | `data.json` (`OrbisPluginSettings`) | `CURRENT_SETTINGS_VERSION` | `src/settings.ts` |

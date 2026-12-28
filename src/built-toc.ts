@@ -1,11 +1,11 @@
-// A table of contents that the reader had Orbis build (`build-toc.ts`): how it's kept, and how a book uses it in place
-// of its own. See docs/design/build-table-of-contents.md.
+// A table of contents that the reader had Orbis build (`find-toc.ts`): how it's kept, and how a book uses it in place
+// of its own. See docs/design/table-of-contents-repair.md.
 //
 // **The book file never changes, and neither does what Orbis keeps of the book's own table of contents.** The built one
 // is a value of its own in `.orbis`, so restoring the book's own is only a matter of taking it out. It's recorded per
 // device like marks are (`book-marks-store.ts`), so a device that hasn't seen it yet can't overwrite it.
 
-import type { FoundEntry } from './build-toc';
+import { type FoundEntry, isPartName } from './find-toc';
 import type { TocEntry } from './progress';
 import { anchorElement, isPlaceFragment, placeFragment } from './reader/book-anchor';
 import type { PlacedLine } from './reader/book-lines';
@@ -96,7 +96,7 @@ export function giveBuiltToc(book: TocBook, built: BuiltToc): boolean {
   if (!built.entries.length || built.sections !== sections.length || !fits(built.entries)) return false;
 
   const itemOf = ({ label, href, subitems }: TocEntry): BookTocItem =>
-    subitems?.length ? { label, href, subitems: subitems.map(itemOf) } : { label, href };
+    subitems?.length ? { label, href, subitems: subitems.map(itemOf), part: isPartName(label) } : { label, href };
   book.toc = built.entries.map(itemOf);
 
   const resolveHref = book.resolveHref?.bind(book);

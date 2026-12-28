@@ -232,16 +232,19 @@ The tab opens scrolled to the highlighted entry, in the middle of the list. On t
 
 If the book has no table of contents, the tab shows **No table of contents**. See [Format Support](format-support.md).
 
-### Build a table of contents
+### Table of contents repair
 
-In some EPUB books, the table of contents has one entry for the whole book, or all of its entries go to the same place. Orbis Reader can build a new one from the chapter headings in the book's text.
+In some EPUB books, the table of contents doesn't go to the chapters. Orbis Reader can fix it in one of two ways:
 
-When a book needs this, the Contents tab shows **Build table of contents** at the top.
+- **The entries go to the wrong place.** Orbis Reader finds each name in the book's text and corrects its entry. If a name isn't in the text, its entry stays if it already works.
+- **The chapters are not in the table of contents.** Orbis Reader finds the chapters in the book's text and makes a new list. The new list replaces the old one.
 
-1. On the Contents tab, select **Build table of contents**. You can also run **Build table of contents…** from the command palette.
-2. Check the list of chapters. Each one shows how far into the book it is.
-3. Clear any that aren't chapters.
-4. Select **Build**.
+When a book needs this, the Contents tab shows **Fix table of contents** at the top.
+
+1. On the Contents tab, select **Fix table of contents**. You can also run **Fix table of contents…** from the command palette.
+2. Check the list of entries. Each one shows how far into the book it is.
+3. Clear any that you don't want.
+4. Select **Fix**.
 
 The book opens again at the same place, with the new table of contents in the Contents tab. The book file doesn't change.
 
@@ -258,7 +261,7 @@ It works for EPUB books in English. If it finds nothing, it shows **No chapters 
 
 - Your passage selections, notes, bookmarks and recall entries stay where they are. Each one shows its new chapter.
 - A finish-by date stays. If its end point isn't in the new table of contents, the end point changes to the end of the book.
-- Recordings belong to the table of contents that they were made with. Earlier recordings are kept, and they show again when you restore the original. To record a book, build its table of contents first.
+- Recordings belong to the table of contents that they were made with. Earlier recordings are kept, and they show again when you restore the original. To record a book, fix its table of contents first.
 - Past reading sessions don't change. Notes and exports that you already made don't change until you make them again.
 
 The new table of contents syncs to your other devices with the book's reading data. A device with an earlier version of Orbis Reader shows the original.

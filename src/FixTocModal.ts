@@ -1,9 +1,9 @@
-// The Build table of contents dialog: the chapters found in the book's text, to check before they're used. See
-// docs/design/build-table-of-contents.md.
+// The Fix table of contents dialog: the chapters found in the book's text, to check before they're used. See
+// docs/design/table-of-contents-repair.md.
 
 import type { App } from 'obsidian';
-import type { FoundEntry } from './build-toc';
 import { actionButton, actionRow, type PickListHeader, pickList, pickListHeader, pickRow } from './controls';
+import type { FoundEntry } from './find-toc';
 import { t } from './i18n';
 import { OrbisModal } from './OrbisModal';
 
@@ -16,52 +16,52 @@ interface TocToCheck {
   placeOf(entry: FoundEntry): number;
 }
 
-export class BuildTocModal extends OrbisModal {
+export class FixTocModal extends OrbisModal {
   private readonly kept = new Set<FoundEntry>();
   private readonly boxes = new Map<FoundEntry, HTMLInputElement>();
   private header: PickListHeader | null = null;
-  private build: HTMLButtonElement | null = null;
+  private fix: HTMLButtonElement | null = null;
 
   constructor(
     app: App,
     private readonly found: TocToCheck,
-    private readonly onBuild: (kept: ReadonlySet<FoundEntry>) => void
+    private readonly onFix: (kept: ReadonlySet<FoundEntry>) => void
   ) {
     super(app, { fullScreenOnMobile: true });
   }
 
   protected dialogTitle(): string {
-    return t('build_toc.title');
+    return t('fix_toc.title');
   }
 
   protected renderDialog(): void {
     const { contentEl } = this;
-    this.modalEl.addClass('orbis-build-toc');
+    this.modalEl.addClass('orbis-fix-toc');
     const intro = contentEl.createEl('p', { cls: 'setting-item-description' });
     const { unplaced } = this.found;
     this.header = pickListHeader(contentEl, {
-      label: t('build_toc.chapters'),
+      label: t('fix_toc.entries'),
       count: () => ({ selected: this.kept.size, total: this.boxes.size }),
       onSelectAll: () => this.setAll(true),
       onClear: () => this.setAll(false),
     });
     this.drawRows(pickList(contentEl, { plain: true }), this.found.entries, 0);
-    intro.setText(t('build_toc.found', { n: String(this.boxes.size) }));
+    intro.setText(t('fix_toc.found', { n: String(this.boxes.size) }));
     if (unplaced) {
       contentEl.createEl('p', {
         cls: 'setting-item-description',
-        text: t(unplaced === 1 ? 'build_toc.unplaced_one' : 'build_toc.unplaced', { n: String(unplaced) }),
+        text: t(unplaced === 1 ? 'fix_toc.unplaced_one' : 'fix_toc.unplaced', { n: String(unplaced) }),
       });
     }
     const row = actionRow(this.footer());
     actionButton(row, { label: t('action.cancel'), onClick: () => this.close() });
-    this.build = actionButton(row, {
-      label: t('build_toc.build'),
+    this.fix = actionButton(row, {
+      label: t('fix_toc.fix'),
       cta: true,
       onClick: () => {
         if (!this.kept.size) return;
         this.close();
-        this.onBuild(this.kept);
+        this.onFix(this.kept);
       },
     });
     this.sync();
@@ -72,7 +72,7 @@ export class BuildTocModal extends OrbisModal {
       this.kept.add(entry);
       const { hit, check } = pickRow(list, {
         label: entry.label,
-        note: t('build_toc.place', { pct: String(Math.floor(this.found.placeOf(entry) * 100)) }),
+        note: t('fix_toc.place', { pct: String(Math.floor(this.found.placeOf(entry) * 100)) }),
         checked: true,
         onChange: (on) => {
           if (on) this.kept.add(entry);
@@ -80,7 +80,7 @@ export class BuildTocModal extends OrbisModal {
           this.sync();
         },
       });
-      hit.setCssProps({ '--orbis-build-toc-indent': `${depth * 16}px` });
+      hit.setCssProps({ '--orbis-fix-toc-indent': `${depth * 16}px` });
       this.boxes.set(entry, check);
       this.drawRows(list, entry.subitems, depth + 1);
     }
@@ -97,6 +97,6 @@ export class BuildTocModal extends OrbisModal {
 
   private sync(): void {
     this.header?.sync();
-    if (this.build) this.build.disabled = !this.kept.size;
+    if (this.fix) this.fix.disabled = !this.kept.size;
   }
 }

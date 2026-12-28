@@ -30,6 +30,8 @@ export interface TocItemLike {
    * to a section, and an entry that cannot say is never opened.
    */
   section?: number;
+  /** A part in a table of contents that Orbis built (`giveBuiltToc`). It holds chapters, whatever files they are in. */
+  part?: boolean;
 }
 
 /** Record each entry's spine section on the tree itself, so every surface that shapes chapters reads the same one. */
@@ -56,9 +58,13 @@ export function markTocSections(items: TocItemLike[], sectionOf: (href: string) 
  * whole any part that opens with an epigraph.
  *
  * One child is a heading under the entry, not a set of chapters, so it never opens.
+ *
+ * **A part in a table of contents that Orbis built always opens.** The books that need one often have all of their text
+ * in one file, where files can't tell a part from a chapter, and its name already has.
  */
 function containsChapters(node: TocItemLike): boolean {
   const kids = node.subitems ?? [];
+  if (node.part && kids.length) return true;
   if (kids.length < 2) return false;
   const sections = [node, ...kids].map((n) => n.section);
   if (sections.some((s) => s === undefined || s < 0)) return false;

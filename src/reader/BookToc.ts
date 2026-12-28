@@ -1,11 +1,11 @@
-// Which table of contents the open book uses, its own or the one the reader had Orbis build, and building one. See
-// docs/design/build-table-of-contents.md.
+// Which table of contents the open book uses, its own or the one that Orbis built, and fixing it. See
+// docs/design/table-of-contents-repair.md.
 
 import { Notice, type TFile } from 'obsidian';
-import { BuildTocModal } from '../BuildTocModal';
-import { findToc, missesChapters } from '../build-toc';
 import { type BuiltToc, builtTocOf, giveBuiltToc, isPlaceHref, type TocBook, tocKeyOf } from '../built-toc';
 import { actionButton } from '../controls';
+import { FixTocModal } from '../FixTocModal';
+import { findToc, missesChapters } from '../find-toc';
 import type { HistoryHub } from '../history-hub';
 import { t } from '../i18n';
 import { readBuiltToc, saveBuiltToc } from '../progress';
@@ -13,7 +13,7 @@ import type { BookTocItem } from '../toc-entries';
 import { VIEW_TYPE_ORBIS } from '../view-types';
 import type { AnnotationController } from './AnnotationController';
 import type { BookmarkController } from './BookmarkController';
-import { bookLinesOf } from './book-lines';
+import { bookLinesOf, type LinkTarget } from './book-lines';
 import { bookmarkLocCfi } from './bookmark-utils';
 import { type ChaptersAt, chaptersAt } from './chapters-at';
 import type { RawSection } from './foliate-view';
@@ -69,7 +69,7 @@ export class BookToc {
   }
 
   /** Only an EPUB's parts have paths to link to. */
-  get canBuild(): boolean {
+  get canFix(): boolean {
     return this.ctx.currentFile?.extension.toLowerCase() === 'epub';
   }
 
@@ -100,7 +100,7 @@ export class BookToc {
     void this.refile();
   }
 
-  // ── Building ───────────────────────────────────────────────────────────────
+  // ── Fixing it ──────────────────────────────────────────────────────────────
 
   /**
    * The line and button at the top of the Contents tab, for a book whose table of contents doesn't lead to its
@@ -119,13 +119,13 @@ export class BookToc {
       return;
     }
     if (hrefsOf(this.own).length) el.createEl('p', { text: t('contents_tab.misses_chapters') });
-    actionButton(el, { label: t('build_toc.title'), onClick: () => void this.build() });
+    actionButton(el, { label: t('fix_toc.title'), onClick: () => void this.fix() });
     pane.prepend(el);
   }
 
   private missesChapters(): boolean {
     const { index } = this.deps;
-    if (!this.canBuild || this.searched || !index.isReady || !index.totalBookChars) return false;
+    if (!this.canFix || this.searched || !index.isReady || !index.totalBookChars) return false;
     const starts = hrefsOf(this.own).flatMap((href) => {
       const at = index.chapterStartChar(href);
       return at === null ? [] : [at / index.totalBookChars];
@@ -134,28 +134,33 @@ export class BookToc {
   }
 
   /** Look for the book's chapters, and ask the reader to check them. */
-  async build(): Promise<void> {
+  async fix(): Promise<void> {
     const file = this.ctx.currentFile;
-    if (!file || !this.canBuild || this.searching) return;
+    if (!file || !this.canFix || this.searching) return;
     this.searching = true;
     const sections = this.ctx.bookSections;
-    const notice = new Notice(t('build_toc.searching'), 0);
-    const lines = await bookLinesOf(sections as unknown as readonly RawSection[]).finally(() => {
+    const notice = new Notice(t('fix_toc.searching'), 0);
+    const links = new Map<string, LinkTarget>();
+    for (const href of hrefsOf(this.own)) {
+      const target = this.ctx.foliateView?.resolveNavigation(href);
+      if (target) links.set(href, target);
+    }
+    const { lines, leadsTo } = await bookLinesOf(sections as unknown as readonly RawSection[], links).finally(() => {
       this.searching = false;
       notice.hide();
     });
     if (this.ctx.bookSections !== sections) return; // the book was closed
-    const found = findToc(lines, this.own);
-    this.ctx.debug(`build table of contents: ${lines.length} lines, ${found?.entries.length ?? 0} found`, 'index');
+    const found = findToc(lines, this.own, leadsTo);
+    this.ctx.debug(`fix table of contents: ${lines.length} lines, ${found?.entries.length ?? 0} found`, 'index');
     if (!found) {
-      new Notice(t('build_toc.none'));
+      new Notice(t('fix_toc.none'));
       // Kept, so that the book isn't offered a search with nothing to find each time it's opened.
       if (!this.built && (await this.save(file, { sections: sections.length, entries: [] }))) this.searched = true;
       this.drawOffer();
       return;
     }
     const words = lines[lines.length - 1].words || 1;
-    new BuildTocModal(
+    new FixTocModal(
       this.ctx.app,
       { ...found, placeOf: (entry) => lines[entry.line].words / words },
       (kept) =>
@@ -211,7 +216,7 @@ export class BookToc {
     const view = this.ctx.foliateView;
     const all = this.changed !== null && this.changed === this.ctx.currentFile?.path;
     this.changed = null;
-    if (!view || !this.canBuild) return;
+    if (!view || !this.canFix) return;
     const listed = new Set(hrefsOf(this.host.bookToc));
     const isStale = ({ chapterHref: href }: { chapterHref?: string }): boolean =>
       all || (!!href && !listed.has(href) && (this.canRestore || isPlaceHref(href)));

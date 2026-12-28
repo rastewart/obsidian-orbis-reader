@@ -76,7 +76,7 @@ The command that rebuilds the index is a developer command.
 
 The Contents tab shows one entry for the whole book, or its entries all go to the same place. The book was made without links to its chapters.
 
-In an EPUB book, Orbis Reader can build a table of contents from the book's text. See [Build a table of contents](reading-a-book.md#build-a-table-of-contents).
+In an EPUB book, Orbis Reader can fix the table of contents from the book's text. See [Table of contents repair](reading-a-book.md#table-of-contents-repair).
 
 ---
 

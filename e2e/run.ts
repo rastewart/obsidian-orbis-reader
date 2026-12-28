@@ -18,13 +18,13 @@ import { launchObsidian, ROOT } from './launch';
 import { dismissDialogs, type E2eTest, goldenCheck, TestFailure } from './runner';
 import { bookSourcesTests } from './tests/book-sources';
 import { bookTests } from './tests/books';
-import { buildTocTests } from './tests/build-toc';
 import { checkTests } from './tests/checks';
 import { commandTests } from './tests/commands';
 import { conversionTests } from './tests/conversions';
 import { displayTests } from './tests/display';
 import { epubTests } from './tests/epubs';
 import { existsTests } from './tests/exists';
+import { fixTocTests } from './tests/fix-toc';
 import { fontTests } from './tests/fonts';
 import { historyTests } from './tests/history';
 import { libraryTests } from './tests/library';
@@ -53,7 +53,7 @@ const ALL: E2eTest[] = [
   ...recallTests,
   ...historyTests,
   ...navigationTests,
-  ...buildTocTests,
+  ...fixTocTests,
   ...notesTests,
   ...marksTests,
   ...conversionTests,

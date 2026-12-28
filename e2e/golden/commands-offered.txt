@@ -28,7 +28,6 @@ Orbis Reader: Apply mark 7
 Orbis Reader: Apply mark 8
 Orbis Reader: Apply mark 9
 Orbis Reader: Apply no mark (note editor)
-Orbis Reader: Build table of contents…
 Orbis Reader: Choose listening voice…
 Orbis Reader: Clear navigation history
 Orbis Reader: Clear selection
@@ -50,6 +49,7 @@ Orbis Reader: Decrease listening speed
 Orbis Reader: Decrease text margins
 Orbis Reader: Delete the selected mark or note
 Orbis Reader: Extend selection by a sentence
+Orbis Reader: Fix table of contents…
 Orbis Reader: Generate notes…
 Orbis Reader: Go back
 Orbis Reader: Go forward

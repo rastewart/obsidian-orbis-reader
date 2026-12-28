@@ -1,5 +1,5 @@
-// Building a table of contents from a book's text, for a book whose own doesn't lead to its chapters. The reader asks
-// for it and checks the result, so a wrong line costs a click. See docs/design/build-table-of-contents.md.
+// Building a table of contents from a book's text, for a book whose own doesn't link to its chapters. The reader asks
+// for it and checks the result, so a wrong line costs a click. See docs/design/table-of-contents-repair.md.
 //
 // **By name first, then by number.** A book that names its chapters and gets the links wrong already says what to look
 // for, so each name is looked up in the text. Otherwise a chapter is a short line with a number in it: Chapter 12,
@@ -29,6 +29,7 @@ export interface BookLine {
 /** An entry of the book's own table of contents. */
 export interface NamedEntry {
   label?: string;
+  href?: unknown;
   subitems?: readonly unknown[] | null;
 }
 
@@ -41,7 +42,7 @@ export interface FoundEntry {
 
 interface FoundToc {
   entries: FoundEntry[];
-  /** How many names in the book's own table of contents aren't in the text. */
+  /** How many names in the book's own table of contents aren't in the text, and have no link that works. */
   unplaced: number;
 }
 
@@ -81,9 +82,16 @@ function leavesGap(starts: readonly number[]): boolean {
   return at.some((start, i) => i > 0 && start - at[i - 1] > MAX_GAP);
 }
 
-/** The chapters in a book's `lines`, or null when there are too few to go by. `toc` is the book's own. */
-export function findToc(lines: readonly BookLine[], toc: readonly NamedEntry[]): FoundToc | null {
-  return byName(lines, toc) ?? byNumber(lines);
+/**
+ * The chapters in a book's `lines`, or null when there are too few to go by. `toc` is the book's own, and `leadsTo` is
+ * the line that each `href` in it leads to.
+ */
+export function findToc(
+  lines: readonly BookLine[],
+  toc: readonly NamedEntry[],
+  leadsTo: ReadonlyMap<string, number> = new Map()
+): FoundToc | null {
+  return byName(lines, toc, leadsTo) ?? byNumber(lines);
 }
 
 /** Whether chapters at these lines, in order, cover the book: from early to late, with no gap like the one to fill. */
@@ -157,6 +165,9 @@ function named(pattern: RegExp, text: string): Omit<Said, 'kind'> | null {
   return value === null ? null : { word: word.toLowerCase(), number: value, name, title };
 }
 
+/** Whether a name is a part's, such as "Part Two" or "BOOK II. The River", and not a chapter's. */
+export const isPartName = (name: string): boolean => named(PART, name) !== null;
+
 /** What a line's text says, with chapters numbered the way `kind` says, or null for most lines. */
 function saidBy(text: string, heading: boolean, kind: ChapterKind): Said | null {
   const part = named(PART, text);
@@ -228,12 +239,15 @@ function partsAmong(marks: readonly Mark[]): Set<Mark> {
   return new Set(parts.length > 1 && inOrder(parts) ? parts : []);
 }
 
+/** How a sentence ends, or speech, which has its punctuation inside the quotation marks. A title in them has none. */
+const SENTENCE_END = /[.,;:!]$|[.,;:!?…—–-]["”'’]+$/;
+
 /** The line after a chapter's number when it reads as a title: short, and not a sentence. */
 function titleAfter(lines: readonly BookLine[], at: number, taken: ReadonlySet<number>): string {
   const next = lines[at + 1];
   if (!next || taken.has(at + 1) || next.section !== lines[at].section || next.text.length > MAX_TITLE) return '';
   if (!/^[^\p{L}]*[\p{Lu}\p{Lo}]/u.test(next.text) && !/^\d/.test(next.text)) return '';
-  return !next.heading && /[.,;:!"”'’]$/.test(next.text) ? '' : next.text;
+  return !next.heading && SENTENCE_END.test(next.text) ? '' : next.text;
 }
 
 /** The numbered chapters, in their parts. */
@@ -352,12 +366,40 @@ function placeInOrder(places: ReadonlyArray<readonly number[]>): Map<number, num
   return placed;
 }
 
-/** The book's own entries, each where its name is in the text. One that isn't there gives its place to those under it. */
-function byName(lines: readonly BookLine[], toc: readonly NamedEntry[]): FoundToc | null {
+/**
+ * Place the names that aren't in the text by the book's own links, where those work: a heading can say "Dedicated to"
+ * where the entry says "Dedication". `links` is the line that each name's link leads to.
+ *
+ * A link works when no other name's leads to the same line, and it comes between the names before and after it.
+ */
+function placeByLink(placed: Map<number, number>, links: ReadonlyArray<number | undefined>): void {
+  const uses = new Map<number, number>();
+  for (const line of links) if (line !== undefined) uses.set(line, (uses.get(line) ?? 0) + 1);
+  let before = -1;
+  links.forEach((line, i) => {
+    if (!placed.has(i) && line !== undefined && uses.get(line) === 1 && line > before) {
+      const next = links.findIndex((_, j) => j > i && placed.has(j));
+      if (line < (placed.get(next) ?? Number.POSITIVE_INFINITY)) placed.set(i, line);
+    }
+    before = placed.get(i) ?? before;
+  });
+}
+
+/**
+ * The book's own entries, each where its name is in the text, or where its link leads when that works. One with neither
+ * gives its place to those under it.
+ */
+function byName(
+  lines: readonly BookLine[],
+  toc: readonly NamedEntry[],
+  leadsTo: ReadonlyMap<string, number>
+): FoundToc | null {
   const labels: string[] = [];
+  const links: Array<number | undefined> = [];
   const collect = (items: readonly NamedEntry[]): void => {
     for (const item of items) {
       labels.push((item.label ?? '').replace(/\s+/g, ' ').trim());
+      links.push(typeof item.href === 'string' ? leadsTo.get(item.href) : undefined);
       collect((item.subitems ?? []) as NamedEntry[]);
     }
   };
@@ -374,6 +416,7 @@ function byName(lines: readonly BookLine[], toc: readonly NamedEntry[]): FoundTo
   const placed = placeInOrder(names.map((own) => own.flatMap((key) => places.get(key) ?? [])));
   const at = [...placed.values()].sort((a, b) => a - b);
   if (at.length < Math.max(MIN_CHAPTERS, labels.length / 2) || !coversBook(lines, at)) return null;
+  placeByLink(placed, links);
 
   let i = -1;
   const entriesFor = (items: readonly NamedEntry[]): FoundEntry[] =>

@@ -98,6 +98,7 @@ author: Orbis Tester
   An Old Photograph
   The Last Train
   Morning
+  Acknowledgments
 === fixtures/broken-page-list.epub
 title: Broken Page List
 author: Orbis Tester

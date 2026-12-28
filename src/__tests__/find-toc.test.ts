@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type FoundEntry, findToc, missesChapters, type NamedEntry } from '../build-toc';
 import { chapterNumber } from '../chapter-number';
+import { type FoundEntry, findToc, missesChapters, type NamedEntry } from '../find-toc';
 import { linesOf, type PlacedLine } from '../reader/book-lines';
 
 const PROSE = `<p>${'The rain went on and nobody came to the door. '.repeat(40)}</p>`;
@@ -130,6 +130,18 @@ describe('findToc, by number', () => {
     expect(shown(lines)).toEqual(['Chapter 1. The Storm', 'Chapter 2. The Harbor', 'CHAPTER 3. Home']);
   });
 
+  it('takes a title in quotation marks, and not speech', () => {
+    const next = ['The Storm', '"The Long Way Home"', '“Come in,”', '"Who is there?"', '‘Harbor Lights’', '“No—”'];
+    expect(shown(book(chapters(...next.map((line, i) => `${i + 1}</p><p>${line}`))))).toEqual([
+      '1. The Storm',
+      '2. "The Long Way Home"',
+      '3',
+      '4',
+      '5. ‘Harbor Lights’',
+      '6',
+    ]);
+  });
+
   it('takes no title from a sentence, or when few chapters have one', () => {
     const speech = book(chapters('1</p><p>“Come in.”', '2</p><p>It rained.', '3</p><p>and so it went'));
     expect(shown(speech)).toEqual(['1', '2', '3']);
@@ -249,6 +261,40 @@ describe('findToc, by name', () => {
   it('is not put off by a name that is only at the end', () => {
     const lines = book(chapters(...names, 'Thanks'));
     expect(shown(lines, named('Thanks', ...names))).toEqual(names);
+  });
+
+  // The heading says "Dedicated to" or "With thanks to", so the name isn't there, but the book's own link goes to it.
+  describe('with links of its own', () => {
+    const headings = ['Dedicated to', 'The Storm', 'The Harbor', 'A Stranger', 'Home', 'With thanks to'];
+    const lines = book(chapters(...headings));
+    const lineOf = (heading: string): number => lines.findIndex((line) => line.text === heading);
+    const linked = (...entries: [label: string, heading: string][]) => {
+      const toc = entries.map(([label], i) => ({ label, href: String(i) }));
+      const found = findToc(lines, toc, new Map(entries.map(([, heading], i) => [String(i), lineOf(heading)])));
+      return { entries: found?.entries.map((e) => [e.label, lines[e.line].text]), unplaced: found?.unplaced };
+    };
+    const broken = (label: string): [string, string] => [label, 'Dedicated to'];
+
+    it('keeps one that works, for a name that is not in the text', () => {
+      const toc = [...['The Storm', 'The Harbor', 'A Stranger', 'Home'].map(broken)];
+      expect(linked(...toc, ['Thanks', 'With thanks to'])).toEqual({
+        entries: [
+          ['The Storm', 'The Storm'],
+          ['The Harbor', 'The Harbor'],
+          ['A Stranger', 'A Stranger'],
+          ['Home', 'Home'],
+          ['Thanks', 'With thanks to'],
+        ],
+        unplaced: 0,
+      });
+    });
+
+    it('leaves out one that goes where others do, or out of order', () => {
+      const names = ['The Storm', 'The Harbor', 'A Stranger', 'Home'];
+      expect(linked(broken('Dedication'), ...names.map(broken)).unplaced).toBe(1);
+      expect(linked(['The End', 'With thanks to'], ...names.map(broken)).unplaced).toBe(1);
+      expect(linked(...names.map(broken), ['Thanks', 'The Harbor']).unplaced).toBe(1);
+    });
   });
 
   it('takes no list that still leaves most of the book out', () => {

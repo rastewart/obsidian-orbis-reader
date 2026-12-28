@@ -1,10 +1,10 @@
-# Build table of contents
+# Table of contents repair
 
 ← [Design docs](README.md)
 
-For an EPUB whose table of contents doesn't lead to its chapters, the reader can ask Orbis to build one from the
-book's text, check it and use it. Nothing is searched, added or changed until the reader asks. The guide covers how to
-use it: [Build a table of contents](../guide/reading-a-book.md#build-a-table-of-contents).
+For an EPUB whose table of contents doesn't link to its chapters, the reader can ask Orbis to fix it. Orbis
+builds another from the book's text, and the reader checks it. Nothing is searched, added or changed until the reader
+asks. The guide covers how to use it: [Table of contents repair](../guide/reading-a-book.md#table-of-contents-repair).
 
 ---
 
@@ -12,6 +12,9 @@ use it: [Build a table of contents](../guide/reading-a-book.md#build-a-table-of-
 
 - **The reader asks, and checks.** The rules can be wrong about a line, so what they find goes in a dialog first. The
   offer is a line and a button in the Contents tab, only in a book that needs it. There is no notice at a book open.
+- **One name for both repairs.** Some books list their chapters with links that go to the wrong place, and others don't
+  list them. The button is **Fix table of contents** in both, since which one it is isn't known until the text has been
+  searched.
 - **No on/off switch.** It shows only in books that need it, and does nothing until selected.
 - **The book file never changes**, and neither does what Orbis keeps of the book's own table of contents. Going back
   is a matter of taking the built one out.
@@ -21,7 +24,7 @@ use it: [Build a table of contents](../guide/reading-a-book.md#build-a-table-of-
 
 ## Which books are offered it
 
-`missesChapters` (`src/build-toc.ts`): one stretch without an entry covers more than 80% of the book, and the book has
+`missesChapters` (`src/find-toc.ts`): one stretch without an entry covers more than 80% of the book, and the book has
 at least 8,000 words. By how much is covered, not by how many entries there are, since sixty entries that all lead to
 the first page are no better than none. It's asked once the location index is ready, which knows where each entry leads,
 so opening a book does no extra work.
@@ -31,13 +34,17 @@ offered again. The command still works there.
 
 ## How chapters are found
 
-`findToc` (`src/build-toc.ts`) reads the book as lines (`linesOf` in `src/reader/book-lines.ts`): a line is the text
+`findToc` (`src/find-toc.ts`) reads the book as lines (`linesOf` in `src/reader/book-lines.ts`): a line is the text
 from the start of one block to the start or end of the next, or to a line break. It has no Obsidian or screen code.
 
 **By name first**, when the book's own table of contents has names. Each is looked for as a line, or up to four lines
 together, with or without its number. The longest run of names in the book's order is used, when at least half are
-found. A list, such as a printed contents page, is left out. Levels are kept, and the dialog gives the number of names
-not found.
+found. A list, such as a printed contents page, is left out. Levels are kept.
+
+A name that isn't in the text keeps its own link when that works (`placeByLink`): no other entry's link goes to the same
+line, and it comes between the entries before and after it. A page headed *Dedicated to* is an example, for an entry
+called *Dedication*. A link to a page with only a picture isn't kept, since an entry has to start at a line. The dialog
+gives the number of names with neither.
 
 **By number otherwise.** A line that is a chapter word and a number, a number alone, or in a heading tag a number and
 a title. The kind with the most matches is used when all of these are true:
@@ -47,8 +54,9 @@ a title. The kind with the most matches is used when all of these are true:
 - they cover at least half of the book, and leave no gap that would qualify the book again
 - numbers alone start at 1, so printed page numbers left in the text aren't chapters
 
-A short line after the number becomes the title when at least half of the chapters have one. Parts hold the chapters
-after them. A prologue and an epilogue are added.
+A short line after the number becomes the title when at least half of the chapters have one. A sentence doesn't, and
+neither does speech, which has its punctuation inside the quotation marks. Parts hold the chapters after them. A
+prologue and an epilogue are added.
 
 **Not covered:** collections that list their books but not the chapters in them, headings without a number that the
 book's own table of contents doesn't name, languages other than English, and formats other than EPUB. MOBI and AZW3
@@ -86,7 +94,7 @@ book's own.
 
 ## What depends on which one
 
-Building and restoring both open the book again where it was, in every tab it's in, and then:
+Fixing and restoring both open the book again where it was, in every tab it's in, and then:
 
 | Data | What happens |
 |---|---|
@@ -98,5 +106,12 @@ Building and restoring both open the book again where it was, in every tab it's 
 | Reading sessions, generated notes, exports | Not changed |
 
 The key is made from the links (`tocKeyOf`), so building the same chapters again finds the same recordings.
+
+**A part always holds chapters.** Elsewhere, an entry with others under it is a set of chapters only when they are in
+more than one file (`containsChapters` in `src/toc-utils.ts`), which is what tells a part from a chapter with its
+sections. The books that need this often have all of their text in one file, so a whole volume would be one chapter: a
+row in the exports, a stop for **Next chapter**, and recording tracks cut by length. So `giveBuiltToc` marks an entry
+named as a part, such as *Part Two* or *VOLUME II*, and it opens into its chapters. It goes by the name, so nothing more
+is kept. A book's own table of contents isn't marked, since its recordings are known by their number in the list.
 
 An older version of Orbis reads only `toc`, so it shows the book's own table of contents.

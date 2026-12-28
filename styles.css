@@ -922,12 +922,12 @@ body {
 }
 
 /* The chapters found: as tall as the dialog allows, since checking them is what it's for. */
-.orbis-build-toc .orbis-checklist {
+.orbis-fix-toc .orbis-checklist {
   max-height: min(50vh, 420px);
 }
 
-.orbis-build-toc .orbis-checklist-hit {
-  padding-left: var(--orbis-build-toc-indent, 0);
+.orbis-fix-toc .orbis-checklist-hit {
+  padding-left: var(--orbis-fix-toc-indent, 0);
 }
 
 /* Floating back/forward buttons — appear after following an internal link.

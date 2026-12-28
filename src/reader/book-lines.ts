@@ -1,4 +1,4 @@
-// A book's text as lines, for building a table of contents (`build-toc.ts`), and the way back from a line's place to its
+// A book's text as lines, for building a table of contents (`find-toc.ts`), and the way back from a line's place to its
 // element, for the links in one (`built-toc.ts`).
 //
 // **A place is a count of letters, not a path through the elements.** The page on screen and the copy that search and
@@ -6,7 +6,7 @@
 // its missing `<tbody>` and ends a `<p>` at a `<div>`, and it has lost its frames and scripts (`book-html-guard.ts`). A
 // path from one led to the wrong place in the other. Whitespace isn't counted, since a parser can drop some.
 
-import type { BookLine } from '../build-toc';
+import type { BookLine } from '../find-toc';
 import type { RawSection } from './foliate-view';
 
 /** The elements that start a new line. */
@@ -83,9 +83,22 @@ export function linesOf(doc: Document, section: number, words: number): PlacedLi
   return lines;
 }
 
-/** The lines of a whole book. A part that can't be read has none. */
-export async function bookLinesOf(sections: readonly RawSection[]): Promise<PlacedLine[]> {
+/** Where a link leads: a part of the book, and what in it. Null or 0 is the start of the part. */
+export interface LinkTarget {
+  index: number;
+  anchor(doc: Document): unknown;
+}
+
+/**
+ * The lines of a whole book, and the line that each of `links` leads to, by its `href`. A part that can't be read has
+ * no lines, and neither does a page with only a picture, so a link to one is left out.
+ */
+export async function bookLinesOf(
+  sections: readonly RawSection[],
+  links: ReadonlyMap<string, LinkTarget> = new Map()
+): Promise<{ lines: PlacedLine[]; leadsTo: Map<string, number> }> {
   const lines: PlacedLine[] = [];
+  const leadsTo = new Map<string, number>();
   let words = 0;
   for (const [i, section] of sections.entries()) {
     const doc = await section.createDocument?.().catch(() => null);
@@ -93,9 +106,21 @@ export async function bookLinesOf(sections: readonly RawSection[]): Promise<Plac
     const found = linesOf(doc, i, words);
     const last = found[found.length - 1];
     if (last) words = last.words + wordsIn(last.text);
+    for (const [href, target] of links) {
+      if (target.index !== i || !last) continue;
+      const at = lettersBefore(doc, target.anchor(doc));
+      leadsTo.set(
+        href,
+        lines.length +
+          Math.max(
+            0,
+            found.findLastIndex((line) => line.at <= at)
+          )
+      );
+    }
     lines.push(...found);
   }
-  return lines;
+  return { lines, leadsTo };
 }
 
 /** A text node, and how many letters are before it and after its last one. */
@@ -122,6 +147,16 @@ function readRuns(doc: Document): TextRun[] {
   }
   runsOf.set(doc, runs);
   return runs;
+}
+
+/** How many letters of its document are before what a link's anchor gives: an element, a range, or nothing. */
+function lettersBefore(doc: Document, target: unknown): number {
+  const node = ((target as Range | null)?.startContainer ?? target) as Node | null;
+  if (!node?.compareDocumentPosition) return 0;
+  const runs = runsOf.get(doc) ?? readRuns(doc);
+  const isBefore = (run: TextRun): boolean =>
+    (node.compareDocumentPosition(run.node) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+  return runs.find((run) => !isBefore(run))?.from ?? runs.at(-1)?.to ?? 0;
 }
 
 /** The run holding the letter after the first `at`. */

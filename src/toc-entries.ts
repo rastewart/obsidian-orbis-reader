@@ -8,6 +8,8 @@ export interface BookTocItem {
   label?: string;
   href?: string | number | null;
   subitems?: readonly unknown[] | null;
+  /** See `TocItemLike.part`. */
+  part?: boolean;
 }
 
 /** A section, by its id: a path in an EPUB, a number in a MOBI. */

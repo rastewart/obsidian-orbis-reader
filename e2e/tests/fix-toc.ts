@@ -1,5 +1,5 @@
-// Build table of contents: the offer in the Contents tab, the dialog, the book after it and going back. See
-// docs/design/build-table-of-contents.md.
+// Fix table of contents: the offer in the Contents tab, the dialog, the book after it and going back. See
+// docs/design/table-of-contents-repair.md.
 
 import {
   jumpToContents,
@@ -17,7 +17,7 @@ import {
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect, type TestContext, until } from '../runner';
 
-const BUILD = 'orbis-reader:orbis-build-table-of-contents';
+const FIX = 'orbis-reader:orbis-fix-table-of-contents';
 const RESTORE = 'orbis-reader:orbis-restore-original-table-of-contents';
 
 /** The Contents tab: its entries, and what is offered above or below them. */
@@ -34,10 +34,10 @@ function contentsTab(): { rows: string[]; line: string | null; button: string | 
 
 /** The open dialog's text and rows, once it has some. */
 async function tocDialog(): Promise<{ text: string[]; rows: string[] }> {
-  const rows = () => Array.from(document.querySelectorAll('.orbis-build-toc .orbis-checklist-label'));
+  const rows = () => Array.from(document.querySelectorAll('.orbis-fix-toc .orbis-checklist-label'));
   for (let wait = 0; !rows().length && wait < 50; wait++) await new Promise((r) => setTimeout(r, 200));
   return {
-    text: Array.from(document.querySelectorAll('.orbis-build-toc p'), (el) => el.textContent ?? ''),
+    text: Array.from(document.querySelectorAll('.orbis-fix-toc p'), (el) => el.textContent ?? ''),
     rows: rows().map((el) => el.textContent ?? ''),
   };
 }
@@ -47,7 +47,7 @@ function selectOffer(): void {
   document.querySelector<HTMLElement>('.orbis-toc-offer button')?.click();
 }
 function clearRow(label: string): void {
-  const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-build-toc .orbis-checklist-hit'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-fix-toc .orbis-checklist-hit'));
   rows.find((el) => (el.textContent ?? '').includes(label))?.click();
 }
 
@@ -68,6 +68,15 @@ async function finishAndFolder(href: string | null): Promise<{ by?: string; at?:
   if (href) await history.saveGoal(view.file, { finishBy: '2099-01-01', finishAt: { href, label: 'Start' } });
   const { finishBy, finishAt } = await history.loadGoal(view.file.path);
   return { by: finishBy, at: finishAt?.href, folder: view.recordedAudioDir() };
+}
+
+/** The open book's tracks, which are what the recording dialog lists. */
+function trackNames(): string[] {
+  const app = (window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: unknown }[] } } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    chapterParts(): { label: string }[];
+  };
+  return view.chapterParts().map((part) => part.label);
 }
 
 /** The chapter each of the open book's notes is in. */
@@ -100,17 +109,20 @@ async function reopened({ page }: TestContext, count: number) {
   return tab;
 }
 
+/** Which part of `hidden-chapters.epub` a chapter is in. */
+const partOf = (chapter: string) => (Number(/\d+/.exec(chapter)) < 5 ? 'One' : 'Two');
+
 const offered = async ({ page }: TestContext, id: string) => (await page.run(orbisCommands)).some((c) => c.id === id);
 
-export const buildTocTests: E2eTest[] = [
+export const fixTocTests: E2eTest[] = [
   {
-    name: 'Build table of contents finds numbered chapters, leaves out one cleared, and the original comes back',
+    name: 'Fix table of contents finds numbered chapters, leaves out one cleared, and the original comes back',
     async run(context) {
       const { page } = context;
       const before = await opened(context, 'fixtures/hidden-chapters.epub');
       expect(before.rows.join() === 'Start', `the book's own contents: ${before.rows.join(', ')}`);
-      expect(before.above && before.button === 'Build table of contents', `offered: ${JSON.stringify(before)}`);
-      expect(before.line === "This table of contents doesn't lead to the chapters.", `the line: ${before.line}`);
+      expect(before.above && before.button === 'Fix table of contents', `offered: ${JSON.stringify(before)}`);
+      expect(before.line === "This book's table of contents doesn't link to its chapters.", `the line: ${before.line}`);
       expect(!(await offered(context, RESTORE)), 'Restore was offered with nothing built');
 
       await page.run(noteParagraph, 20, 'A note', null);
@@ -123,14 +135,21 @@ export const buildTocTests: E2eTest[] = [
 
       await page.run(selectOffer);
       const dialog = await page.run(tocDialog);
-      expect(dialog.rows.length === 10, `the dialog lists ${dialog.rows.join(', ')}`);
-      expect(dialog.rows[2] === 'Chapter 3. A Borrowed Coat', `the third is ${dialog.rows[2]}`);
-      expect(dialog.text[0] === "10 chapters found. Clear any that aren't chapters.", `it says ${dialog.text}`);
+      expect(dialog.rows.length === 12, `the dialog lists ${dialog.rows.join(', ')}`);
+      expect(dialog.rows[3] === 'Chapter 3. A Borrowed Coat', `the fourth is ${dialog.rows[3]}`);
+      expect(dialog.text[0] === "12 entries found. Clear any you don't want.", `it says ${dialog.text}`);
       await page.run(clearRow, 'Chapter 10.');
       await page.run(saveDialog, 10_000);
 
-      const after = await reopened(context, 9);
-      expect(after.rows[8] === 'Chapter 9. What the Miller Saw', `the last is ${after.rows[8]}`);
+      const after = await reopened(context, 11);
+      expect(after.rows[10] === 'Chapter 9. What the Miller Saw', `the last is ${after.rows[10]}`);
+      const tracks = await page.run(trackNames);
+      // A track for each chapter, though each part is one file. Chapter 4 ends in the second file, so it has two.
+      const named = after.rows.map((row) => (row.startsWith('Part') ? row : `Part ${partOf(row)} – ${row}`));
+      const expected = named
+        .flatMap((name) => (name.includes('Chapter 4.') ? [`${name} 1 of 2`, `${name} 2 of 2`] : [name]))
+        .filter((name) => name !== 'Part Two'); // one with its first chapter
+      expect(tracks.join(' | ') === expected.join(' | '), `the tracks are ${tracks.join(' | ')}`);
       expect(!after.above && after.button === 'Restore original table of contents', `then: ${JSON.stringify(after)}`);
       const now = await page.run(readingPos);
       expect(now.section === place.section && now.pos === place.pos, `it opened at ${now.section}:${now.pos}`);
@@ -142,13 +161,13 @@ export const buildTocTests: E2eTest[] = [
       expect(left.by === '2099-01-01' && !left.at, `the finish-by date and end point: ${JSON.stringify(left)}`);
       expect(left.folder?.startsWith(`${set.folder}/toc-`) === true, `its recordings go in ${left.folder}`);
 
-      await page.run(jumpToContents, 6);
+      await page.run(jumpToContents, 8);
       await page.run(settledPlace, 15_000);
-      const seventh = await page.run(readingPos);
-      expect(seventh.chapter === 'Chapter 7. Rain at Night', `the seventh entry led to ${seventh.chapter}`);
+      const ninth = await page.run(readingPos);
+      expect(ninth.chapter === 'Chapter 7. Rain at Night', `the ninth entry led to ${ninth.chapter}`);
 
       const again = await opened(context, 'fixtures/hidden-chapters.epub');
-      expect(again.rows.length === 9, `opened again, it has ${again.rows.length} entries`);
+      expect(again.rows.length === 11, `opened again, it has ${again.rows.length} entries`);
 
       expect(await page.run(runCommand, RESTORE), 'Restore was not offered');
       const restored = await reopened(context, 1);
@@ -160,25 +179,27 @@ export const buildTocTests: E2eTest[] = [
     },
   },
   {
-    name: 'Build table of contents finds the chapters a book names, and offers nothing in a book that needs none',
+    name: 'Fix table of contents finds the chapters a book names, and offers nothing in a book that needs none',
     async run(context) {
       const { page } = context;
       const before = await opened(context, 'fixtures/broken-contents.epub');
-      expect(before.rows.length === 8 && before.above, `the book's own: ${JSON.stringify(before)}`);
-      expect(await page.run(runCommand, BUILD), 'Build table of contents was not offered');
+      expect(before.rows.length === 9 && before.above, `the book's own: ${JSON.stringify(before)}`);
+      expect(await page.run(runCommand, FIX), 'Fix table of contents was not offered');
       const dialog = await page.run(tocDialog);
-      expect(dialog.rows.length === 7, `the dialog lists ${dialog.rows.join(', ')}`);
+      // Its own link works, though its name isn't in the text.
+      expect(dialog.rows.length === 8, `the dialog lists ${dialog.rows.join(', ')}`);
+      expect(dialog.rows[7] === 'Acknowledgments', `the last is ${dialog.rows[7]}`);
       const unplaced = "1 name in the original table of contents wasn't found.";
       expect(dialog.text.includes(unplaced), `it says ${dialog.text.join(' ')}`);
       await dismissDialogs(page);
-      expect((await page.run(contentsTab)).rows.length === 8, 'closing the dialog changed the contents');
+      expect((await page.run(contentsTab)).rows.length === 9, 'closing the dialog changed the contents');
 
       const good = await opened(context, 'fixtures/parts-and-chapters.epub');
       expect(good.button === null, `a book with a good contents was offered ${good.button}`);
 
       await opened(context, 'fixtures/no-contents.epub');
       const from = await page.run(noticeCount);
-      expect(await page.run(runCommand, BUILD), 'the command was not offered');
+      expect(await page.run(runCommand, FIX), 'the command was not offered');
       const said = await page.run(noticesSince, from, 'No chapters found.', 10_000);
       expect(said.includes('No chapters found.'), `it said ${said.join(', ')}`);
     },
