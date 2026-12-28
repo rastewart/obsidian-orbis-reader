@@ -158,6 +158,33 @@ describe('hasNothingNew', () => {
   });
 });
 
+describe('hasNothingNew, for numbered chapters with a preface', () => {
+  const count = Array.from({ length: 10 }, (_, i) => i + 1);
+  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const chapterAnd = count.map((n) => `Chapter ${n}`);
+
+  it.each([
+    ['I', roman, roman.map((n) => `Chapter ${n}`)],
+    ['1. The Storm', count.map((n) => `${n}. The Storm`), chapterAnd],
+    ['Chapter 1', chapterAnd, count.map(String)],
+    ['Chapter One: Rain', ['One', 'Two', 'Three', 'Four'].map((n) => `Chapter ${n}: Rain`), ['1', '2', '3', '4']],
+  ])('is true when entries such as %s lead to their chapters, and false when each is one off', (_, own, text) => {
+    const headings = ['Preface', ...text];
+    const lines = book(chapters(...headings));
+    const toc = named('Preface', ...own).map((entry, i) => ({ ...entry, href: `${i}` }));
+    const hasAll = (off: number): boolean => {
+      const at = toc.map((__, i) => lines.findIndex((l) => l.text === headings[Math.min(i + off, own.length)]));
+      const leadsTo = new Map(at.map((line, i) => [`${i}`, line]));
+      const starts = new Map(at.map((line, i) => [`${i}`, lines[line].words]));
+      const found = findToc(lines, toc, leadsTo);
+      expect(found?.numbered).toBe(own.length);
+      return !!found && hasNothingNew(found, lines, toc, starts);
+    };
+    expect(hasAll(0)).toBe(true);
+    expect(hasAll(1)).toBe(false);
+  });
+});
+
 describe('missesChapters', () => {
   /** Whether chapters are missed when the book's own entries lead to these lines, by their text. */
   const misses = (lines: readonly PlacedLine[], ...own: string[]): boolean => {

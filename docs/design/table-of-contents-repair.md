@@ -53,7 +53,9 @@ The command searches any EPUB, whatever the checks say. Two things keep it from 
 - **A notice instead of the dialog** when the book already has all that it finds (`hasNothingNew`), since a new list
   could only leave some out. A book with sections under its chapters can have ten times as many entries as the search
   finds. Each name must be where the book's own entry of that name leads, and each numbered chapter where any of them
-  does. A book already fixed still gets the dialog, so that the reader can choose other entries.
+  does. The dialog still opens when entries with the numbers of more than half of the chapters lead somewhere else, as
+  when every link is one chapter off. A book already fixed still gets the dialog, so that the reader can choose other
+  entries.
 - **The dialog says how many entries the original has**, since a list with something new can still be shorter.
 
 ## How chapters are found

@@ -141,9 +141,9 @@ export function missesChapters(
 
 /**
  * Whether the book's own table of contents already has all that was found, so that a new one could only leave some out:
- * each entry is where one of its own leads. A name has to be where its own one does, or that link is wrong. A numbered
- * chapter doesn't, since its number can be the name of something else, such as a chapter's notes. `starts` is how many
- * words are before the place that each `href` leads to.
+ * each entry is where one of its own leads. A name has to be where its own one does, or that link is wrong. For numbered
+ * chapters, most can't be somewhere else than the entries with their numbers. A few can, since a number can also name
+ * something else, such as a chapter's notes. `starts` is how many words are before the place that each `href` leads to.
  */
 export function hasNothingNew(
   found: FoundToc,
@@ -151,11 +151,18 @@ export function hasNothingNew(
   toc: readonly NamedEntry[],
   starts: ReadonlyMap<unknown, number>
 ): boolean {
-  const own = allOf(toc).map((e) => ({ label: labelOf(e), words: starts.get(e.href) ?? Number.NaN }));
-  return allOf(found.entries).every((entry) => {
-    const same = found.numbered ? [] : own.filter((e) => e.label === entry.label);
-    return (same.length ? same : own).some((e) => Math.abs(e.words - lines[entry.line].words) < CLOSE);
+  const nameOf = (label: string): string | number | null => (found.numbered ? numberIn(label) : label);
+  const own = allOf(toc).map((e) => ({ name: nameOf(labelOf(e)), words: starts.get(e.href) ?? Number.NaN }));
+  const entries = allOf(found.entries);
+  const leadsThere = (entry: FoundEntry, from: typeof own): boolean =>
+    from.some((e) => Math.abs(e.words - lines[entry.line].words) < CLOSE);
+  const wrong = entries.filter((entry) => {
+    const name = nameOf(entry.label);
+    const same = own.filter((e) => name !== null && e.name === name);
+    return same.length > 0 && !leadsThere(entry, same);
   });
+  // With names, `numbered` is 0, so none can be wrong.
+  return wrong.length * 2 <= found.numbered && entries.every((entry) => leadsThere(entry, own));
 }
 
 /** `entries` with those under them. */
@@ -260,6 +267,15 @@ function saidBy(text: string, heading: boolean, kind: ChapterKind): Said | null 
   const m = kind === 'alone' ? ALONE.exec(text) : heading ? TITLED.exec(text) : null;
   const number = m && chapterNumber(m[1].replace(/^0/, ''));
   return m && number ? { kind, word: '', number, name: m[1], title: kind === 'titled' ? m[3] : '' } : null;
+}
+
+/** The chapter number in an entry's name, however it's written, or null. A part's isn't one. */
+function numberIn(name: string): number | null {
+  for (const kind of ['word', 'alone', 'titled'] as const) {
+    const said = saidBy(name, true, kind);
+    if (said?.kind === kind) return said.number;
+  }
+  return null;
 }
 
 /** The lines that can start a chapter numbered the way `kind` says, or a part. */
