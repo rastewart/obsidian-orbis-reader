@@ -8,6 +8,7 @@
 
 import { Notice, Platform } from 'obsidian';
 import { deviceSetting } from './device-settings';
+import { readDeviceValue, writeDeviceValue } from './device-store';
 import type OrbisReaderPlugin from './main';
 import type { OrbisReaderView } from './OrbisReaderView';
 import type { ScrolledRenderer } from './reader/scrolled-end';
@@ -16,7 +17,11 @@ type Way = 'smooth' | 'lines';
 /** Foliate's paginator, with where it has scrolled to in pixels. */
 type Renderer = HTMLElement & ScrolledRenderer & { containerPosition: number };
 
-const WPM = { start: 200, step: 25, min: 50, max: 800 };
+/** Not the reader's measured speed, which paging quickly through a book raises: one started at 566. */
+const WPM = { start: 250, step: 50, min: 50, max: 800 };
+/** The speed last set, on this device. */
+const WPM_KEY = 'orbis-auto-scroll-trial-wpm';
+const speedSet = (): number => Number(readDeviceValue(WPM_KEY)) || WPM.start;
 /** How long a line takes to move. The rest after it has to be longer than Foliate's 250 ms. */
 const LINE_MS = 250;
 /** A frame after a pause, such as a window put behind another, moves the text no further than this much time would. */
@@ -201,7 +206,6 @@ class Run {
 
 let run: Run | null = null;
 let lastWay: Way = 'smooth';
-let wpm = 0;
 
 function start(view: OrbisReaderView, way: Way): void {
   const doc = view.currentSectionDoc();
@@ -214,13 +218,13 @@ function start(view: OrbisReaderView, way: Way): void {
   was?.stop('by you');
   if (was?.way === way) return;
   lastWay = way;
-  wpm ||= Math.round(view.stats.effectiveWpm()) || WPM.start;
-  run = new Run(view, doc, way, wpm);
+  run = new Run(view, doc, way, speedSet());
 }
 
 /** A new speed, for the run going on or, when the command itself stopped it, for one like it. */
 function change(view: OrbisReaderView, by: number): void {
-  wpm = Math.min(WPM.max, Math.max(WPM.min, (wpm || WPM.start) + by));
+  const wpm = Math.min(WPM.max, Math.max(WPM.min, speedSet() + by));
+  writeDeviceValue(WPM_KEY, String(wpm));
   // i18n-audit-disable-next-line -- dev-only trial notice
   new Notice(`Auto-scroll: ${wpm} words a minute`);
   if (run && !run.over) run.wpm = wpm;

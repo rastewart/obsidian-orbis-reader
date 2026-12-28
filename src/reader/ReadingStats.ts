@@ -323,7 +323,7 @@ export class ReadingStats {
     );
   }
 
-  effectiveWpm(): number {
+  private effectiveWpm(): number {
     return trimmedMeanWpm(this.wpmSamples, this.minSamples());
   }
 
