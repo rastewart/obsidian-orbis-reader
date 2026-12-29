@@ -806,16 +806,23 @@ const en = {
     'Enable Orbis Reader configuration sharing in the vault so a sync tool can share it with your other devices.',
   'settings_pages.toolbar_desc': "Choose the buttons on the reader's toolbar and their order.",
   // The Toolbar page. The menu by its name, not a glyph: it is ⋯ on a desktop and ⋮ on Android.
+  'toolbar_page.intro':
+    'Choose the buttons on the toolbar and their order. The preview shows how it will look on this device.',
   // The preview: the indicator as it might read, then the menu's buttons after the menu's name, or `none`.
+  'toolbar_page.preview': 'Preview',
   'toolbar_page.sample': '📖 45%',
   'toolbar_page.menu_has': 'More options:',
   'toolbar_page.menu_has_none': 'none',
   // `page` is a link to Reading behavior.
   'toolbar_page.progress_elsewhere': 'To move or hide the reading progress indicator, go to {{page}}.',
+  // Over the list, which has a line named `middle`. Not "of the list": buttons that are off don't count.
   'toolbar_page.middle_first':
-    "When there isn't room for every button, the ones in the middle of the list move to More options first.",
+    "Buttons that don't fit move to More options, starting with the ones closest to the middle.",
+  'toolbar_page.middle': 'Middle',
+  // Under the name of a button that is on and has no room.
+  'toolbar_page.no_room': "Doesn't fit",
   'toolbar_page.menu_heading': 'In the More options menu',
-  'toolbar_page.menu_desc': 'Buttons that are off the toolbar. Turn one off here to hide it completely.',
+  'toolbar_page.menu_desc': 'Buttons that you turned off above. Turn one off here to hide it completely.',
   /**
    * **"Setup", not "Getting started".** The page has two jobs and only one is onboarding: the other happens a year
    * in, when a reader decides to try Listening and wants to know what turning it on involves. "Getting started" says

@@ -1823,6 +1823,29 @@ export function pressSettingsControl(key: string): void {
   control.click();
 }
 
+/** Drags a row of a list on the open settings page to the place of another, by its handle. Both by their focus keys. */
+export function dragInSettings(key: string, onto: string): void {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const doc = app.setting.modalEl.ownerDocument;
+  const rowOf = (k: string) => doc.querySelector(`[data-orbis-focus="${k}"]`)?.closest<HTMLElement>('.orbis-drag-row');
+  const target = rowOf(onto);
+  const handle = rowOf(key)?.querySelector<HTMLElement>('.orbis-drag-handle');
+  if (!handle || !target) throw new Error(`the settings page has no row to drag from ${key} to ${onto}`);
+  handle.setPointerCapture = () => {}; // which refuses a pointer that isn't real
+  const from = handle.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const clientX = from.left + from.width / 2;
+  const at = (type: string, clientY: number) =>
+    handle.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'touch', clientX, clientY })
+    );
+  at('pointerdown', from.top + from.height / 2);
+  // Over the far half of the row it replaces.
+  const y = to.top < from.top ? to.top + 4 : to.bottom - 4;
+  at('pointermove', y);
+  at('pointerup', y);
+}
+
 /** Chooses an option of a dropdown on the open settings page, by its row's name. */
 export function chooseInSettings(row: string, value: string): void {
   const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
@@ -1847,6 +1870,48 @@ export function toolbarPreview(): { bar: string; menu: string } {
       .map((el) => el.getAttribute('aria-label') ?? '*')
       .join();
   return { bar: names('bar'), menu: names('menu') };
+}
+
+/**
+ * The Toolbar page's list of buttons in order, with `*` for the line at the middle and `!` after a button that doesn't
+ * fit, and the text over the list.
+ */
+export function toolbarList(): { rows: string; text: string } {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const list = app.setting.modalEl.ownerDocument.querySelector<HTMLElement>('.orbis-toolbar-list');
+  if (!list) throw new Error('the Toolbar page is not open');
+  const rows = [...list.querySelectorAll<HTMLElement>('.setting-item, .orbis-toolbar-middle')].map((el) => {
+    if (el.matches('.orbis-toolbar-middle')) return '*';
+    const glyph = el.querySelector('.setting-item-name svg')?.textContent ?? ''; // one glyph is text
+    const name = (el.querySelector('.setting-item-name')?.textContent ?? '').slice(glyph.length);
+    return `${name}${el.querySelector('.setting-item-description')?.textContent ? '!' : ''}`;
+  });
+  return { rows: rows.join(), text: list.querySelector('.orbis-reorder-note')?.textContent ?? '' };
+}
+
+/**
+ * Whether the Toolbar page's title is on top of what is around it, with a phone's cover over the rows that scroll behind
+ * it: at the top of the page, and scrolled.
+ */
+export async function toolbarPageTitleShows(): Promise<boolean[]> {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const doc = app.setting.modalEl.ownerDocument;
+  const page = doc.querySelector('.orbis-toolbar-preview')?.closest('.vertical-tab-content');
+  const title = page?.querySelector<HTMLElement>('.setting-page-titlebar');
+  if (!page || !title) throw new Error('the Toolbar page is not open');
+  const shows: boolean[] = [];
+  doc.body.addClass('is-phone');
+  title.setCssProps({ display: 'flex' }); // where a phone has it in 1.16
+  for (const to of [0, 200]) {
+    page.scrollTo(0, to);
+    await new Promise((r) => setTimeout(r, 100));
+    const { left, right, bottom } = title.getBoundingClientRect();
+    shows.push(title.contains(doc.elementFromPoint((left + right) / 2, bottom - 4)));
+  }
+  title.style.removeProperty('display');
+  doc.body.removeClass('is-phone');
+  page.scrollTo(0, 0);
+  return shows;
 }
 
 /** Scrolls the Toolbar page, and answers whether the preview is still in view, under the page's title bar. */

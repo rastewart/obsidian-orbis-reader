@@ -6,6 +6,7 @@
 import {
   chooseInSettings,
   closeSettings,
+  dragInSettings,
   focusIndicator,
   followToolbarPageLink,
   gapInButtons,
@@ -26,6 +27,8 @@ import {
   setReaderWidth,
   settingsRowNamesAt,
   swipeIgnored,
+  toolbarList,
+  toolbarPageTitleShows,
   toolbarPreview,
   toolbarShows,
 } from '../in-page';
@@ -227,6 +230,64 @@ export const toolbarTests: E2eTest[] = [
         );
       }
       await page.run(closeSettings);
+    },
+  },
+  {
+    name: 'the list in settings names the buttons that do not fit, and has a line at the middle',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await open(page);
+      await page.run(setReaderWidth, 300);
+      const off = OFF.split(',');
+      try {
+        for (const place of ['center', 'left', 'right', 'off']) {
+          await page.run(settingsRowNamesAt, ['Reading behavior']);
+          await page.run(chooseInSettings, 'On the toolbar', place);
+          await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
+          const check = async (when: string) => {
+            const { rows, text } = await page.run(toolbarList);
+            const { menu } = await page.run(toolbarPreview);
+            const listed = rows.split(',');
+            const marked = listed.filter((row) => row.endsWith('!')).map((row) => row.slice(0, -1));
+            const missing = menu.split(',').filter((name) => !off.includes(name));
+            expect(
+              marked.join() === missing.join(),
+              `${when}, ${marked} did not fit, and the preview's menu had ${menu}`
+            );
+            // Of the buttons that are on, as many before the line as after it, or one more.
+            const on = listed.filter((row) => !off.includes(row));
+            const at = on.indexOf('*');
+            expect(at === Math.ceil((on.length - 1) / 2), `${when}, the list was ${rows}`);
+            // The ones that did not fit are the closest to the line: together, on both sides of it or next to it.
+            const buttons = on.filter((row) => row !== '*');
+            const first = buttons.findIndex((row) => row.endsWith('!'));
+            const after = buttons.findLastIndex((row) => row.endsWith('!')) + 1;
+            const closest = !marked.length || (after - first === marked.length && first <= at && at <= after);
+            expect(closest, `${when}, the ones that did not fit were not the closest to the line: ${rows}`);
+            expect(text.endsWith('closest to the middle.'), `${when}, the text over the list was "${text}"`);
+            return marked;
+          };
+          const marked = await check(place);
+          // With the indicator off there is room for the buttons that are on by default.
+          expect(marked.length > 0 === (place !== 'off'), `${place}, at 300px these did not fit: ${marked}`);
+          if (place !== 'center') continue;
+          // Moved past the line, a button changes places with one on the other side of it.
+          for (let i = 0; i < 4; i++) await page.run(pressSettingsControl, 'order-down:listen');
+          await check('Listen moved down');
+          await page.run(dragInSettings, 'order-up:display-style', 'order-down:navigator');
+          await check('Display style dragged to the top');
+          const { rows } = await page.run(toolbarList);
+          expect(rows.startsWith('Display style,Navigator,'), `dragged to the top, Display style was not: ${rows}`);
+          await page.run(pressSettingsControl, 'enabled:navigator');
+          off.push('Navigator');
+          await check('Navigator off');
+        }
+        const shows = await page.run(toolbarPageTitleShows);
+        expect(shows.every(Boolean), `the page's title was covered: at the top and scrolled, it showed ${shows}`);
+      } finally {
+        await page.run(setReaderWidth, null);
+        await page.run(closeSettings);
+      }
     },
   },
   {

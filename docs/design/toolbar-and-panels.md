@@ -69,7 +69,7 @@ are off.
   the right. The list looked as if the indicator could go between any two buttons, and settings had two switches for it.
 - **Each is kept as two values**, whether it's shown and its side, so its command brings it back where it was:
   `showProgressIndicator` and `progressIndicatorSide`, `showFocusProgressIndicator` and `focusProgressIndicatorSide`.
-- The Toolbar page shows it in the preview, so a line under the preview leads to its setting.
+- The Toolbar page shows it and has no control for it, so a sentence under the list leads to its setting.
 - **It can be selected well beyond its text.** At the cycle's blank stop there was 32px by 16px to hit. On the toolbar it
   is now as wide as the room kept for its widest label, or 120px, and as tall as the toolbar, at every stop
   (`indicatorWidth`). It takes only room that is empty, so no button moves. A wide toolbar's whole gap would be too much:
@@ -91,6 +91,17 @@ covers the book on a phone, so without it a moved button that didn't fit looked 
 - **It stays at the top** while the list scrolls, under Obsidian's own header, which it measures: the page is laid out
   differently on a phone in Obsidian 1.15 and 1.16. It is painted again after each change, and when its width changes.
 - **It is a picture.** Each glyph has a name, and none of it can be selected.
+- **The rows say the same** (`painted`). A button that is on and has no room says **Doesn't fit** under its name, since the
+  preview has only its glyph. The text over the list says which go first: the ones closest to the middle.
+- **The list has a line at the middle** (`rowAfterMiddle`), since nobody could tell where that was: it is the middle of
+  the buttons that are on, and the ones that are off don't count. Among those, the line is as near to halfway down as it
+  can be. It has no switch, arrows or handle, and moves by itself when a button is moved past it or turned off.
+- **The line is there wherever the indicator is**, and is named **Middle**. It was tried only with the indicator in the
+  center, named for it. Then the text over the list and the line both changed with a setting on another page, although
+  the same buttons go first at every place.
+- **On a phone, a cover hides the rows that scroll behind Obsidian's header** (`.orbis-toolbar-cover`), once the preview
+  has stopped there. From 1.16 the page's title is in the page and not in the header, and the cover hid that too. So the
+  page's layers are its own (`isolation`), under the title.
 
 ### Buttons that do not fit
 

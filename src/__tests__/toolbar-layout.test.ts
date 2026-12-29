@@ -2,7 +2,14 @@
 // src/reader/toolbar-layout.ts.
 
 import { describe, expect, it } from 'vitest';
-import { buttonsThatFit, fitToolbar, indicatorWidth, toolbarSides, withoutRoom } from '../reader/toolbar-layout';
+import {
+  buttonsThatFit,
+  fitToolbar,
+  indicatorWidth,
+  rowAfterMiddle,
+  toolbarSides,
+  withoutRoom,
+} from '../reader/toolbar-layout';
 
 describe('buttonsThatFit', () => {
   it('is the same number on each side with the indicator in the center, and all the room there is elsewhere', () => {
@@ -97,6 +104,41 @@ describe('withoutRoom', () => {
         for (const side of [left, right])
           expect(side.filter((b) => !moved.includes(b)).length).toBeLessThanOrEqual(perSide);
         expect(moved.length).toBe(Math.max(0, n - 2 * perSide));
+      }
+    }
+  });
+});
+
+describe('rowAfterMiddle', () => {
+  const list = (rows: string) => [...rows].map((row) => row === '1');
+
+  it('has as many buttons that are on over the line as under it, or one more', () => {
+    expect(rowAfterMiddle(list('11111111'))).toBe(4);
+    expect(rowAfterMiddle(list('111111111'))).toBe(5);
+    expect(rowAfterMiddle(list('1111110000'))).toBe(3); // the ones that are off don't count
+    expect(rowAfterMiddle(list('0000111111'))).toBe(7);
+  });
+
+  it('is as near to halfway as it can be among buttons that are off', () => {
+    expect(rowAfterMiddle(list('1111001111'))).toBe(5);
+    expect(rowAfterMiddle(list('1100000011'))).toBe(5);
+    expect(rowAfterMiddle(list('1100100000'))).toBe(4); // halfway is under the last that is on
+    expect(rowAfterMiddle(list('0000001001'))).toBe(7); // and here it is over the first
+  });
+
+  it('is nowhere when there are no two buttons for it to be between', () => {
+    expect(rowAfterMiddle([])).toBeNull();
+    expect(rowAfterMiddle(list('0000'))).toBeNull();
+    expect(rowAfterMiddle(list('0100'))).toBeNull();
+  });
+
+  it('touches the buttons that have no room, for every number of them, wherever the indicator is', () => {
+    for (let n = 2; n <= 10; n++) {
+      const all = Array.from({ length: n }, (_, i) => i);
+      const middle = rowAfterMiddle(all.map(() => true)) as number;
+      for (let room = 0; room < n; room++) {
+        const moved = withoutRoom(all, room);
+        expect(moved.includes(middle) || moved.includes(middle - 1)).toBe(true);
       }
     }
   });

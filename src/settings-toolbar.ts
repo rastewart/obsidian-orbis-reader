@@ -30,7 +30,7 @@ import {
   type ToolbarItemId,
   toolbarOrder,
 } from './reader/toolbar-items';
-import { fitToolbar, type ToolbarMeasure, toolbarSides, withoutRoom } from './reader/toolbar-layout';
+import { fitToolbar, rowAfterMiddle, type ToolbarMeasure, toolbarSides, withoutRoom } from './reader/toolbar-layout';
 import { HISTORY_PROGRESS_MODES, PROGRESS_MODE_DISPLAY_ORDER } from './settings';
 import { type ReorderRow, renderReorderList } from './settings-list';
 import { openSettingsPage } from './settings-nav';
@@ -97,7 +97,7 @@ function phoneMeasure(el: HTMLElement, historyOn: boolean): ToolbarMeasure | nul
  * header over the page. Measured, because the space for that header is the page's own padding in Obsidian 1.15, where a
  * sticky element stops, and isn't in 1.16. The one that isn't shown has no height.
  */
-function stopUnderHeader(box: HTMLElement): void {
+function stopUnderHeader(el: HTMLElement, box: HTMLElement): void {
   const page = box.closest('.vertical-tab-content');
   if (!page) return;
   const top = page.getBoundingClientRect().top;
@@ -107,7 +107,7 @@ function stopUnderHeader(box: HTMLElement): void {
     ...headers.map((el) => el?.getBoundingClientRect()).map((r) => (r?.height ? r.bottom - top : 0))
   );
   const padding = Number.parseFloat(getComputedStyle(page).paddingTop);
-  box.setCssProps({
+  el.setCssProps({
     '--orbis-preview-top': `${Math.max(0, over - padding)}px`,
     '--orbis-preview-above': `${Math.max(over, padding)}px`,
   });
@@ -133,8 +133,14 @@ function drawToScale(bar: HTMLElement, measure: ToolbarMeasure): void {
  *
  * Laid out by the toolbar's own rules (`toolbar-layout.ts`) for the width of the last one shown. A picture, not a
  * control: each glyph is named, and nothing in it can be selected.
+ *
+ * `painted` hears which buttons have no room each time, for the rows of the list to say the same.
  */
-function buildPreview(el: HTMLElement, historyOn: boolean): () => void {
+function buildPreview(
+  el: HTMLElement,
+  historyOn: boolean,
+  painted: (noRoom: readonly ToolbarItem[]) => void
+): () => void {
   const box = el.createDiv({ cls: 'orbis-toolbar-preview' });
   const bar = box.createDiv({ cls: 'orbis-toolbar-preview-bar' });
   const menu = box.createDiv({ cls: 'orbis-toolbar-preview-menu' });
@@ -152,9 +158,9 @@ function buildPreview(el: HTMLElement, historyOn: boolean): () => void {
     const on = order().filter(isOn);
     const measure = lastToolbarMeasure() ?? phoneMeasure(box, historyOn);
     if (measure) drawToScale(bar, measure);
-    const moved = withoutRoom(on, measure ? fitToolbar(measure, place).room : Number.POSITIVE_INFINITY);
+    const noRoom = withoutRoom(on, measure ? fitToolbar(measure, place).room : Number.POSITIVE_INFINITY);
     const { left, right } = toolbarSides(on, place);
-    const stays = (item: ToolbarItem) => !moved.includes(item);
+    const stays = (item: ToolbarItem) => !noRoom.includes(item);
 
     bar.empty();
     bar.dataset.orbisProgress = place;
@@ -167,9 +173,10 @@ function buildPreview(el: HTMLElement, historyOn: boolean): () => void {
 
     menu.empty();
     menu.createSpan({ text: t('toolbar_page.menu_has') });
-    const inMenu = order().filter((item) => (isOn(item) ? moved.includes(item) : isInMenuWhenOff(item)));
+    const inMenu = order().filter((item) => (isOn(item) ? noRoom.includes(item) : isInMenuWhenOff(item)));
     if (inMenu.length) draw(menu, inMenu);
     else menu.createSpan({ text: t('toolbar_page.menu_has_none') });
+    painted(noRoom);
   };
   // Again once the page is on screen, since nothing can be measured before, and when a phone is turned. By its width
   // only: painting can change its height.
@@ -180,7 +187,7 @@ function buildPreview(el: HTMLElement, historyOn: boolean): () => void {
       if (box.offsetWidth === width) return;
       width = box.offsetWidth;
       if (!width) return;
-      stopUnderHeader(box);
+      stopUnderHeader(el, box);
       paint();
     }).observe(box);
   return paint;
@@ -201,25 +208,48 @@ function buildProgressLink(el: HTMLElement, host: ToolbarPageHost): void {
   descEl.appendText(after ?? '');
 }
 
-/** A row of either list: the button's glyph and name, and its switch. */
-function buttonRow(item: ToolbarItem, key: string, value: boolean, onChange: (on: boolean) => void): ReorderRow {
+/** A row of either list: the button's glyph and name, and its switch. `drawn` hears of the row once it is there. */
+function buttonRow(
+  item: ToolbarItem,
+  key: string,
+  value: boolean,
+  onChange: (on: boolean) => void,
+  drawn?: (row: Setting) => void
+): ReorderRow {
   const { name, svg } = ROWS[item.id];
   return {
     key,
     name: t(name),
-    decorate: ({ nameEl }) => {
+    decorate: (row) => {
+      const { nameEl } = row;
       nameEl.addClass('orbis-label-row');
       const glyph = nameEl.createSpan({ cls: 'orbis-icon-opacity' });
       setSvgIcon(glyph, svg);
       nameEl.prepend(glyph);
+      drawn?.(row);
     },
     toggle: { value, onChange },
   };
 }
 
 export function buildToolbarPage(el: HTMLElement, host: ToolbarPageHost): void {
-  const paintPreview = buildPreview(el, host.historyOn);
-  buildProgressLink(el, host);
+  el.addClass('orbis-toolbar-page');
+  el.createDiv({ cls: 'orbis-toolbar-cover' });
+  el.createDiv({ cls: 'orbis-toolbar-intro', text: t('toolbar_page.intro') });
+  el.createDiv({ cls: 'orbis-toolbar-preview-heading', text: t('toolbar_page.preview') });
+  const rows = new Map<ToolbarItemId, Setting>();
+  const line = el.createDiv({ cls: 'orbis-toolbar-middle', text: t('toolbar_page.middle') });
+  /**
+   * What the preview shows, on the rows: which buttons don't fit, by name, and a line at the middle, where they go from.
+   * The line isn't a row, so it has nothing to move it by, and the list doesn't count it.
+   */
+  const paintPreview = buildPreview(el, host.historyOn, (noRoom) => {
+    for (const [id, row] of rows) row.setDesc(noRoom.some((item) => item.id === id) ? t('toolbar_page.no_room') : '');
+    const items = order();
+    const after = rowAfterMiddle(items.map(isOn));
+    if (after === null) line.remove();
+    else rows.get(items[after].id)?.settingEl.before(line);
+  });
   const changed = (): void => {
     host.refreshViews(); // before the preview: a book open beside settings measures its toolbar again
     paintPreview();
@@ -228,11 +258,17 @@ export function buildToolbarPage(el: HTMLElement, host: ToolbarPageHost): void {
   const list = renderReorderList(el, {
     desc: t('toolbar_page.middle_first'),
     rows: order().map((item) =>
-      buttonRow(item, item.id, isOn(item), (on) => {
-        setDeviceSetting(item.setting, on);
-        changed();
-        buildMenuList();
-      })
+      buttonRow(
+        item,
+        item.id,
+        isOn(item),
+        (on) => {
+          setDeviceSetting(item.setting, on);
+          changed();
+          buildMenuList();
+        },
+        (row) => rows.set(item.id, row)
+      )
     ),
     move: (from, to) => {
       setDeviceSetting('toolbarOrder', movedOrder(order(), from, to));
@@ -241,6 +277,7 @@ export function buildToolbarPage(el: HTMLElement, host: ToolbarPageHost): void {
     },
   });
   list.addClass('orbis-toolbar-list');
+  buildProgressLink(el, host);
 
   /**
    * The buttons that are off, each with a switch that takes it out of the ⋯ menu too. A second list, not a third choice

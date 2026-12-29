@@ -67,6 +67,18 @@ export function toolbarSides<T>(shown: readonly T[], place: ProgressPlace): { le
   return { left: shown.slice(0, half), right: shown.slice(half) };
 }
 
+/**
+ * The row of the settings list that its line for the middle goes above: as many buttons that are on are over the line as
+ * under it, or one more. Rows that are off don't count, so when some of them are there, the line goes among them where
+ * it is nearest to halfway down the list. None when there are no two buttons for it to be between.
+ */
+export function rowAfterMiddle(on: readonly boolean[]): number | null {
+  const rows = on.flatMap((isOn, row) => (isOn ? [row] : []));
+  const half = Math.ceil(rows.length / 2);
+  if (half >= rows.length) return null;
+  return Math.min(rows[half], Math.max(rows[half - 1] + 1, Math.round(on.length / 2)));
+}
+
 /** The buttons there is no room for: the middle of the list, so both of its ends stay on the toolbar. */
 export function withoutRoom<T>(shown: readonly T[], room: number): T[] {
   if (shown.length <= room) return [];

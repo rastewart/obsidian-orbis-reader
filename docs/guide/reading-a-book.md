@@ -43,7 +43,7 @@ On a phone or tablet, start a swipe on the toolbar's buttons to open Obsidian's 
 
 The page lists the buttons from left to right. The preview at the top shows the toolbar on this device, and the buttons that are in the **More options** menu instead. An open book changes at once. Each device has its own buttons and its own order.
 
-The first half of the buttons is on the left of the progress indicator, and the rest is on the right. If you put the progress indicator at the left or right edge, all the buttons are together at the other edge.
+The **Middle** line in the list marks the middle of the buttons that are on. Buttons that are off don't count. The buttons above the line are on the left of the progress indicator, and the ones below it are on the right. If you move a button past the line, another button moves to the other side, so that both sides stay even. If you put the progress indicator at the left or right edge, all the buttons are together at the other edge.
 
 On a computer, the preview has the width of the last book that you had open. In a narrower pane, the toolbar can have fewer buttons. On a phone, the preview can also show fewer buttons than fit until you open a book.
 
@@ -56,7 +56,7 @@ A button that is not on the toolbar is in the reader's **More options** menu, at
 
 In the menu, these buttons are in the same order as the list on the **Toolbar** page. To change their order, drag them in that list. This also works for a button that is turned off.
 
-When there isn't room for every button, the ones in the middle of the list move to the menu first. To keep a button on the toolbar, move it to the top or the bottom of the list on the **Toolbar** page.
+The toolbar fills from both ends of the list. The first button goes on the far left and the last on the far right, then the next one in from each end, until there is no more room. The buttons that are left, closest to the **Middle** line, are in the menu. On the **Toolbar** page they say **Doesn't fit**. To keep a button on the toolbar, move it to the top or the bottom of the list.
 
 To hide a button completely, turn it off, then turn it off again under **In the More options menu**, at the end of the page. You can still run its command from the command palette.
 

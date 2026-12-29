@@ -10931,15 +10931,37 @@ body:not(.is-mobile) .orbis-sources-footer {
   background: var(--settings-background, var(--background-primary));
 }
 /* On a phone the page scrolls behind Obsidian's header, which has no ground of its own. This covers what is above the
-   preview, where rows would show again. */
-.is-phone .orbis-toolbar-preview::before {
+   preview once that has stopped there, where rows would show again. It has no height, so it takes no room, and stops
+   where the preview does. The page's layers are its own (`isolation`): from 1.16 the header's title is in the page, one
+   layer up, and the cover hid it. */
+.orbis-toolbar-page {
+  isolation: isolate;
+}
+.orbis-toolbar-cover {
+  position: sticky;
+  top: var(--orbis-preview-top, 0);
+  z-index: 1;
+}
+.is-phone .orbis-toolbar-cover::before {
   content: "";
   position: absolute;
   right: 0;
-  bottom: 100%;
+  bottom: 0;
   left: 0;
   height: var(--orbis-preview-above, 0);
-  background: inherit;
+  background: var(--settings-background, var(--background-primary));
+}
+/* These two scroll away, and the preview stays. */
+.orbis-toolbar-intro {
+  padding: 0 var(--size-4-2) var(--size-4-3);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: var(--line-height-tight);
+}
+.orbis-toolbar-preview-heading {
+  padding: 0 var(--size-4-2);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
 }
 /* As wide as the toolbar where there is room, with its spacing (`drawToScale`): a gap here is a gap there. */
 .orbis-toolbar-preview-bar {
@@ -10997,7 +11019,7 @@ body:not(.is-mobile) .orbis-sources-footer {
 }
 .orbis-toolbar-progress-link.setting-item:not(#orbis#important) {
   margin: 0;
-  padding: 0 var(--size-4-2) var(--size-4-3);
+  padding: var(--size-4-3) var(--size-4-2) 0;
   border: none;
   background: none;
 }
@@ -11011,6 +11033,28 @@ body:not(.is-mobile) .orbis-sources-footer {
 }
 .orbis-toolbar-list .orbis-icon-opacity {
   width: 15px; /* the glyphs are 14 and 15px wide, and the names line up */
+}
+.orbis-toolbar-list .setting-item:not(.setting-item-heading) .setting-item-description {
+  padding-left: 22px; /* under the name: the glyph and the gap after it */
+}
+/* The middle of the buttons that are on, where the ones that don't fit go from. Unlike a row, as it can't be moved. */
+.orbis-toolbar-middle {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) var(--size-4-5);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+/* In place of the one Obsidian draws between two rows. */
+.orbis-toolbar-list .orbis-toolbar-middle + .setting-item:not(.setting-item-heading)::before {
+  display: none;
+}
+.orbis-toolbar-middle::before,
+.orbis-toolbar-middle::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--background-modifier-border-hover);
 }
 .orbis-toolbar-list .setting-item:not(.setting-item-heading) {
   align-items: center;
