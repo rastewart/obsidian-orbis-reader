@@ -28,6 +28,12 @@ vi.mock('../reader/SecondaryBar', () => ({
 augmentDom();
 const { AutoScroll } = await import('../reader/AutoScroll');
 
+const sectionOf = (tag: 'p' | 'img', text = ''): Document => {
+  const doc = document.implementation.createHTMLDocument();
+  doc.body.appendChild(doc.createElement(tag)).textContent = text;
+  return doc;
+};
+
 describe('Play on the last screen of a section', () => {
   let section: Document;
   let renderer: { start: number; scrolled: boolean; atEnd: boolean };
@@ -42,10 +48,10 @@ describe('Play on the last screen of a section', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     made.length = 0;
-    section = document.implementation.createHTMLDocument();
+    section = sectionOf('p', 'Some words');
     renderer = { start: 900, scrolled: true, atEnd: true };
     next.mockImplementation(async () => {
-      section = document.implementation.createHTMLDocument();
+      section = sectionOf('p', 'Some words');
       renderer.start = 0;
     });
     const ctx = {
@@ -91,6 +97,33 @@ describe('Play on the last screen of a section', () => {
     await playOrPause();
     expect(next).not.toHaveBeenCalled();
     expect(made[1].past ?? 0).toBe(0);
+  });
+
+  it('starts from the text in view when the page got shorter since, and there is more to scroll', async () => {
+    await playOrPause();
+    await playOrPause();
+    renderer.atEnd = false; // the top line is where it was
+    await playOrPause();
+    expect(next).not.toHaveBeenCalled();
+    expect(made[1].past ?? 0).toBe(0);
+  });
+
+  it('goes straight on from a cover, which has no words, and shows a picture it comes to', async () => {
+    const plate = sectionOf('img');
+    section = sectionOf('img');
+    next.mockImplementationOnce(async () => {
+      section = plate;
+    });
+    await playOrPause();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(made.map((m) => m.doc)).toEqual([plate]);
+  });
+
+  it('scrolls a picture taller than the screen', async () => {
+    section = sectionOf('img');
+    renderer.atEnd = false;
+    await playOrPause();
+    expect(next).not.toHaveBeenCalled();
   });
 
   it('goes to the next section once the screen has had its time, and starts at its top', async () => {

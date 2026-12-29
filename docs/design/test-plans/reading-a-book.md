@@ -119,6 +119,8 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `each` Go to near the end of the chapter and select **Play**. When the last line is in view the text stops, and the play button still shows **Pause**. Pause and select **Play** again: the same screen stays. After about the time it takes to read that screen it pauses. Select **Play**: the next chapter opens and moves.
 
+- [ ] `once` Go to the cover of `volumes.epub` and select **Play**. The next section opens at once.
+
 - [ ] `each` Select **Play** for a minute, then close the book without pausing. Open it again: it opens within a line or two of where you were.
 
 - [ ] `each` Set the speed to **250 wpm**, close the book and open another in **Scrolled mode**. Open auto-scroll: it is paused at **250 wpm**. Open the listening bar: the auto-scroll bar closes. Set the speed back to **200 wpm**.

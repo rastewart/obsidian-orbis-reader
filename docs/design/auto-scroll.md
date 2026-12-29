@@ -62,7 +62,9 @@ another swipe. So none of them has to know about auto-scroll.
 **The last screen.** The text stops when its end is in view, with a whole screen still to read. The position goes on
 past the end by one screen at the same speed, and then it pauses. Only after that does **Play** go to the next section.
 Paused before, it goes on with what was left of the screen (`pastEnd`), or with all of it if the text was moved
-meanwhile. A section that fits on one screen gets its time too.
+meanwhile. In a window made shorter the end is no longer in view, so it scrolls on from there. A section that fits on one
+screen gets its time too, except one without words, such as a cover: nothing would move for 15 seconds, so **Play** goes
+to the next section at once. A picture that **Play** goes on to is shown for its time.
 
 ---
 

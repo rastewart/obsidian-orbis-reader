@@ -31,7 +31,9 @@ function page(opts: { wholePixels?: boolean; vertical?: boolean } = {}): Page {
     containerPosition: {
       get: () => state.at,
       set: (to: number) => {
-        state.at = opts.wholePixels ? Math.trunc(to) : to;
+        const end = state.height - SCREEN;
+        const inside = opts.vertical ? Math.max(-end, Math.min(0, to)) : Math.max(0, Math.min(end, to));
+        state.at = opts.wholePixels ? Math.trunc(inside) : inside;
       },
     },
     next: {
@@ -167,6 +169,20 @@ describe('moving the text', () => {
     expect(p.at).toBe(HEIGHT - SCREEN);
     seconds(3);
     expect(ended).toEqual(['end']);
+  });
+
+  it('does not take a screen that scrolls by parts of a pixel for an iPhone, on the last screen after a pause', () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    try {
+      const p = page();
+      p.at = HEIGHT - SCREEN;
+      play(p, 200);
+      seconds(1);
+      expect(p.renderer.style.transform).toBe('');
+      expect(p.at).toBe(HEIGHT - SCREEN);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('reports the place every few seconds, by a turn of the page only while there is text to come', () => {

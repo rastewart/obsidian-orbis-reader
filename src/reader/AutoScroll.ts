@@ -8,7 +8,7 @@ import { Notice, setIcon } from 'obsidian';
 import { deviceSetting, setDeviceSetting } from '../device-settings';
 import { t } from '../i18n';
 import { setSvgIcon } from '../ui-utils';
-import { AUTO_SCROLL_WPM, settleWpm } from './auto-scroll-speed';
+import { AUTO_SCROLL_WPM, settleWpm, wordsIn } from './auto-scroll-speed';
 import type { ReaderContext } from './ReaderContext';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
 import { ScreenLock } from './screen-lock';
@@ -32,6 +32,9 @@ interface AutoScrollHost {
 
 /** The click a browser makes from a tap comes within this long of it. */
 const CLICK_AFTER_TAP_MS = 700;
+
+/** A cover or a plate. Play goes on from it, as nothing would move while it had its time. */
+const isWordless = (doc: Document | undefined): boolean => !!doc && wordsIn(doc.body.textContent ?? '') === 0;
 
 const swallow = (e: Event): void => {
   if (e.cancelable) e.preventDefault();
@@ -193,8 +196,9 @@ export class AutoScroll {
     this.setPlaying(true);
     if (this.turning) return; // the play that is turning goes on with this
     let doc = this.host.currentSectionDoc();
-    let left = this.leftIn(doc);
-    if (left?.done && atSectionEnd(view.renderer)) {
+    const atEnd = atSectionEnd(view.renderer);
+    let left = atEnd ? this.leftIn(doc) : null;
+    if (left?.done || (atEnd && isWordless(doc))) {
       const before = doc;
       this.turning = true;
       await view.next().finally(() => {
@@ -228,7 +232,10 @@ export class AutoScroll {
     this.movingIn = doc;
   }
 
-  /** What `left` says about `doc`, unless the text has been moved since. */
+  /**
+   * What `left` says about `doc`, unless the text has been moved since. Only for a section whose end is in view: in a
+   * window made shorter there is more to scroll, and Play skipped as much of it as had been read of the last screen.
+   */
   private leftIn(doc: Document | undefined): AutoScroll['left'] {
     const { left } = this;
     return left && left.doc === doc && Math.abs(left.at - this.textAt()) <= 1 ? left : null;
