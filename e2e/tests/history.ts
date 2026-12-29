@@ -1824,6 +1824,19 @@ async function openBookChip(page: Page): Promise<string> {
   return (await page.run(readerShows)).chip;
 }
 
+/**
+ * Leaves the book closed in the middle of its longest chapter. A page with a chapter's end on it counts as a session
+ * once it has been up for half a second, so a test that counts sessions would depend on how fast it runs.
+ */
+async function leaveInMidChapter(page: Page): Promise<void> {
+  await openBookChip(page);
+  const [longest] = (await page.run(chaptersNow)).sort((a, b) => b.last - b.first - (a.last - a.first));
+  expect(!!longest, 'the book has no chapters');
+  await page.run(goToLocation, String(Math.round((longest.first + longest.last) / 2)));
+  await page.run(closeEveryTab);
+  await sleep(500);
+}
+
 /** Steps the progress chip on to the Today mode, and answers what it shows there. */
 async function chipToToday(page: Page, from: string): Promise<string> {
   let chip = from;
@@ -2262,6 +2275,7 @@ export const historyTests: E2eTest[] = [
       const orbisWas = await page.run(fileText, ORBIS);
       const libraryWas = await page.run(pluginSettingNow, 'libraryEnabled');
       await page.run(setPluginSetting, 'libraryEnabled', false);
+      await leaveInMidChapter(page);
       // Two sessions earlier today, before the switch goes on, so turning it on builds the rollup from them.
       const seeded = await page.run(seedHistoryFile, BOOK);
       await page.run(setHistoryEnabled, true);
