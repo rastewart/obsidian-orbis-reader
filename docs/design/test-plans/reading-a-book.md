@@ -26,7 +26,7 @@ Every step carries one tag.
 
 - [ ] `once` In `test-vault/fixtures/!orbis-data/`, delete every file whose name starts with `First-Open.epub`, so the book opens as if for the first time. On a device synced from the Mac, check they have gone there too.
 
-- [ ] `once` In **Settings → Orbis Reader → Appearance → Toolbar**, every button is on. In **Reading behavior**, **Turn pages with the keyboard** and **Link preview** are on, every mode under **Reading progress indicator** is on, **Page numbers or locations** is **Page numbers**, and **Show page breaks in the text** is off.
+- [ ] `once` In **Settings → Orbis Reader → Appearance → Toolbar**, every button is on except **Auto-scroll** and **Go to location**, in their first order. In **Reading behavior**, **Turn pages with the keyboard** and **Link preview** are on, every mode under **Reading progress indicator** is on, **Page numbers or locations** is **Page numbers**, and **Show page breaks in the text** is off.
 
 - [ ] `once` In **Display style → Layout**, **Mode** is **Paged mode** and the two-column button is off. The steps below start from there.
 
@@ -123,7 +123,7 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `each` Set the speed to **250 wpm**, close the book and open another in **Scrolled mode**. Open auto-scroll: it is paused at **250 wpm**. Open the listening bar: the auto-scroll bar closes. Set the speed back to **200 wpm**.
 
-- [ ] `once` In **Appearance → Toolbar**, turn on **Show auto-scroll button**. The button is next to **Listen**, and is no longer in the **More options** menu. Turn it off again.
+- [ ] `once` In **Appearance → Toolbar**, turn on **Auto-scroll**. The button is next to **Listen**, and is no longer in the **More options** menu. Turn it off again.
 
 - [ ] `once` Open `sample-comic.cbz` and run **Toggle auto-scroll**. A notice says it isn't available for this book.
 
@@ -284,7 +284,13 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `desktop` Open **Search in book** and the display style bar, then reach the toolbar from the keyboard. The down arrow moves row by row: the Display style tabs, the open tab's controls, then the search bar. The up arrow climbs back, landing on **Search in book** from the search bar and on **Display style** from the tabs.
 
-- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three and **Auto-scroll** first, in toolbar order, and each does what its button does. Turn them back on.
+- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three, **Auto-scroll** and **Go to location** first, in toolbar order, and each does what its button does. Turn them back on.
+
+- [ ] `each` In **Appearance → Toolbar**, drag **Focus mode** to the top of the list by its handle. With a book open, it is now the first button on the left. Move **Reading progress indicator** up one row with its arrow: the button that was above it is now on the right. Close the book and open it again: the order is the same. The other devices keep their own order. Put both rows back.
+
+- [ ] `phone` In **Appearance → Toolbar**, each row is one line, and the text at the top says how many buttons fit on each side. That many are on each side of the toolbar, and the rest are in the **More options** menu. Move **Listen** to the top of the list: it is on the toolbar now. Turn **Reading progress indicator** off: the number goes up or stays the same. Turn it on again and put **Listen** back.
+
+- [ ] `once` Turn on **Go to location** in **Appearance → Toolbar**. Its button opens the Go to bar, and selecting it again closes the bar. Turn it off again.
 
 - [ ] `phone` With Obsidian 1.16 or later, turn several pages in **Paged mode**, in portrait and in landscape. The last line of text ends above Obsidian's buttons at the bottom of the screen. In **Scrolled mode**, scroll to the end of a chapter. The last line is above the buttons too. Enter and exit Focus mode. The page is the same as before.
 

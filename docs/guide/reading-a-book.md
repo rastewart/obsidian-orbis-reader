@@ -16,7 +16,7 @@ For what you can do in a book, see [Marks and Notes](marks-and-notes.md), [Look-
 
 ## The toolbar
 
-The toolbar is at the top of the reader. To show or hide a button, go to **Settings → Orbis Reader → Appearance → Toolbar**.
+The toolbar is at the top of the reader. The buttons are listed here in the order that they have at first. To change the order, see [Choose and order the buttons](#choose-and-order-the-buttons).
 
 | Button | What it does |
 |---|---|
@@ -25,6 +25,7 @@ The toolbar is at the top of the reader. To show or hide a button, go to **Setti
 | **Bookmark this location** | Creates a bookmark, anchored to the sentence at the top of the page. If the page has a bookmark, the button removes it |
 | **Listen** | Opens the listening bar. See [Listening](listening.md) |
 | **Auto-scroll** | Opens the auto-scroll bar, in Scrolled mode. This button is hidden by default. See [Auto-scroll](#auto-scroll) |
+| **Go to location** | Opens the Go to bar. This button is hidden by default. See [Go to a page, a location or a percentage](#go-to-a-page-a-location-or-a-percentage) |
 | Progress indicator | Shows your progress, in the middle of the toolbar. Select it to change what it shows. See [Reading Progress](reading-progress.md) |
 | **Toggle note icons** | Shows or hides the note icon beside each annotation note, in the margin or between two columns |
 | **Display style** | Opens the display style bar, for fonts, reader theme, size and layout. See [Display Settings](display-settings.md) |
@@ -33,14 +34,24 @@ The toolbar is at the top of the reader. To show or hide a button, go to **Setti
 
 On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panels or command palette, not on a bar under it.
 
+### Choose and order the buttons
+
+1. Go to **Settings → Orbis Reader → Appearance → Toolbar**.
+2. To show or hide a button, turn its switch on or off.
+3. To move a button, drag it by its handle or select its arrows.
+
+The page lists the buttons from left to right. **Reading progress indicator** is in the list too. The buttons above it are on the left of the toolbar, and the buttons below it are on the right.
+
+An open book changes at once. Each device has its own buttons and its own order.
+
 ### Buttons that are not on the toolbar
 
 A button that is not on the toolbar is in the reader's **More options** menu, at the top. That includes:
 
-- A button that is hidden in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll** is hidden until you show it.
+- A button that is hidden in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll** and **Go to location** are hidden until you show them.
 - A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
 
-On a narrow screen, each side of the toolbar keeps the same number of buttons, and the buttons next to the progress indicator move first. To keep a button on the toolbar, hide another one. The hidden button stays in the **More options** menu.
+On a narrow screen, there is room for the same number of buttons on each side of the toolbar. The **Toolbar** page says how many fit. The buttons next to the progress indicator move to the menu first. To keep a button on the toolbar, move it to the top or the bottom of the list on that page.
 
 ---
 
@@ -106,7 +117,7 @@ For more about the Contents tab, see [The Contents tab](#the-contents-tab). For 
 
 ## Go to a page, a location or a percentage
 
-1. Run **Go to location** from the command palette.
+1. In the reader's **More options** menu, select **Go to location**. You can also run **Go to location** from the command palette.
 2. In the Go to bar, type a location number or a percentage, for example `47` or `34%`.
 3. Select **Go**.
 
@@ -209,7 +220,7 @@ In Scrolled mode, auto-scroll moves the text up slowly while you read, so you do
 4. To change the speed, select **−** or **+**.
 5. To stop, select **×**.
 
-To keep an **Auto-scroll** button on the toolbar, enable **Show auto-scroll button** in **Settings → Orbis Reader → Appearance → Toolbar**.
+To keep an **Auto-scroll** button on the toolbar, turn on **Auto-scroll** in **Settings → Orbis Reader → Appearance → Toolbar**.
 
 The speed is in words per minute (wpm). It starts at 200, and each device keeps the speed that you set.
 

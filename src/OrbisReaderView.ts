@@ -1034,12 +1034,6 @@ export class OrbisReaderView
     const show = (el: HTMLElement | null, visible: boolean) => {
       el?.toggle(visible);
     };
-    show(this.tocBtn, d.showTocButton);
-    show(this.search.toolbarButton, d.showSearchButton);
-    show(this.bookmarkCtl.button, d.showBookmarkButton);
-    show(this.displayStyleBtn, d.showDisplayStyleButton);
-    show(this.annotationsBtn, d.showAnnotationsButton);
-    show(this.annot.noteIcons.toggleButton, d.showNoteIconsButton);
     // Not display:none: the toolbar is a 3-column CSS grid (left / progress
     // label / right) and locLabel is the middle grid item. display:none would
     // drop it out of grid auto-placement entirely, so toolbarRight — the next
@@ -1048,16 +1042,13 @@ export class OrbisReaderView
     // pulling the right-side icons toward center. visibility:hidden keeps it
     // occupying its grid column (still non-interactive, still invisible).
     this.stats.setChipHidden(!d.showProgressIndicator);
-    show(this.focusBtn, d.showFocusButton);
-    show(this.tts.toolbarButton, d.showTtsButton);
-    show(this.autoScroll.toolbarButton, d.showAutoScrollButton);
     // A floating chip over the page rather than a toolbar button, but this is the pass that runs when
     // settings change, so its visibility belongs here with the rest.
     show(this.debugLog.chip, d.showDebugButton);
     // Faded out rather than removed: a hidden arrow still turns the page from where it was. See `.orbis-nav-hidden`.
     this.prevBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
     this.nextBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
-    this.toolbarOverflow?.layout(); // what fits beside the indicator follows what is shown
+    this.toolbarOverflow?.layout(); // the buttons: which ones, their order, and what fits beside the indicator
   }
 
   toggleDisplayMenu() {
@@ -3900,11 +3891,9 @@ export class OrbisReaderView
   }
 
   private buildToolbar(): void {
-    // Toolbar — three grid columns so the progress label stays centered
-    // regardless of how many buttons are shown on either side: content
-    // actions (TOC, Search, Bookmark) on the left, view/presentation toggles
-    // (NoteIcons, DisplayStyle, Focus, Debug) on the right — Focus kept
-    // rightmost for easy reach — and the progress label centered between them.
+    // Toolbar — three grid columns so the progress label stays centered regardless of how many buttons are shown on
+    // either side. The buttons are built here in any order: `ToolbarOverflow` puts them in the reader's. By default the
+    // content actions are on the left and the view toggles on the right, Focus rightmost for easy reach.
     const toolbar = this.contentEl.createDiv({ cls: 'orbis-toolbar' });
     this.toolbarEl = toolbar;
 
@@ -3992,6 +3981,7 @@ export class OrbisReaderView
           this.search.toolbarButton,
           this.tts.toolbarButton,
           this.autoScroll.toolbarButton,
+          this.goToBar?.toolbarButton,
           this.displayStyleBtn,
           this.annotationsBtn,
         ];
@@ -4007,14 +3997,20 @@ export class OrbisReaderView
       toolbar,
       this.stats,
       {
-        left: () => [
-          this.tocBtn,
-          this.search.toolbarButton,
-          this.bookmarkCtl.button,
-          this.tts.toolbarButton,
-          this.autoScroll.toolbarButton,
-        ],
-        right: () => [this.annot.noteIcons.toggleButton, this.displayStyleBtn, this.annotationsBtn, this.focusBtn],
+        left: toolbarLeft,
+        right: toolbarRight,
+        buttons: () => ({
+          navigator: this.tocBtn,
+          search: this.search.toolbarButton,
+          bookmark: this.bookmarkCtl.button,
+          listen: this.tts.toolbarButton,
+          'auto-scroll': this.autoScroll.toolbarButton,
+          'go-to': this.goToBar?.toolbarButton,
+          'note-icons': this.annot.noteIcons.toggleButton,
+          'display-style': this.displayStyleBtn,
+          marks: this.annotationsBtn,
+          focus: this.focusBtn,
+        }),
       },
       (msg) => this.addDebugEntry(msg, 'display')
     );
@@ -4123,7 +4119,7 @@ export class OrbisReaderView
 
     this.annot.buildDrawer(overlayContainer);
     this.goToBar = new GoToBar(this, this.barRegistry, this);
-    this.goToBar.build(overlayContainer);
+    this.goToBar.build(overlayContainer, this.toolbarEl!);
     this.tts.buildBar(overlayContainer, this.filterWrapperEl);
     this.tts.refreshSkipLabels(); // bar + player skip buttons carry no number; labels state the amount
     this.autoScroll.buildBar(overlayContainer);

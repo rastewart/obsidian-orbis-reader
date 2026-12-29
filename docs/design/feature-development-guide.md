@@ -90,8 +90,8 @@ Work through these in order. Items marked **C only** are typically only needed f
 - [ ] **C only**: New file extensions registered via `registerExtensions()` if the feature adds format support
 
 ### OrbisReaderView.ts
-- [ ] New toolbar elements added in the correct position (see [Toolbar & Content Panel](toolbar-and-panels.md) for ordering)
-- [ ] `applyToolbarVisibility()` updated for any new toolbar button with a matching `showXxxButton` setting
+- [ ] A new toolbar button is in `TOOLBAR_ITEMS` (`src/reader/toolbar-items.ts`), where its default place is set, with a matching `showXxxButton` device setting (see [Toolbar & Content Panel](toolbar-and-panels.md#the-buttons-and-their-order))
+- [ ] It is in the buttons handed to `ToolbarOverflow`, and has a row in `src/settings-toolbar.ts`
 - [ ] New panel tab added to `buildCombinedPanel()` and `ALL_PANEL_TAB_IDS` if this is a new tab
 - [ ] New foliate-js event listeners registered (inside the `iframe.contentWindow` postMessage handler)
 - [ ] `onload()` / `onunload()`: any new DOM listeners, MutationObservers, ResizeObservers, or timers are registered and cleaned up

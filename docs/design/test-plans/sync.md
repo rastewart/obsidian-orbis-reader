@@ -102,7 +102,7 @@ On the Mac and Android, both sharing configuration. Nothing in this section asks
 
 - [ ] `once` On the Mac, in **Appearance → Reader theme manager**, switch on **Midnight** and make a theme of your own named **Sync theme**. Move **Midnight** to the top of the list. On Android, the Reader theme manager's list starts with **Midnight**, switched on, and ends with **Sync theme**, switched on, and the **Reader theme** list follows that order. Choose **Sync theme** on Android, then change its background on the Mac: the book open on Android repaints without being reopened. Choose your usual theme again on Android.
 
-- [ ] `once` Each device's own **This device** display style, the one it started with, never appears on the other. In **Settings → Orbis Reader → Appearance → Toolbar** on the Mac, turn off **Show search button**: Android's toolbar still has it. Put it back.
+- [ ] `once` Each device's own **This device** display style, the one it started with, never appears on the other. In **Settings → Orbis Reader → Appearance → Toolbar** on the Mac, turn off **Search in book** and move **Listen** to the top: Android's toolbar still has both where they were. Put them back.
 
 - [ ] `once` On Android, add **esker** to the pronunciation glossary (**Settings → Orbis Reader → Listening → Pronunciation glossary → Manage glossary**). On the Mac, the glossary lists **esker**.
 

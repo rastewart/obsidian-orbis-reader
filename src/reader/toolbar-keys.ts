@@ -106,7 +106,7 @@ const READER_ROWS: readonly { row: string; opens?: string; entry?: string }[] = 
   { row: '.orbis-level2-toolbar', opens: 'display', entry: '[aria-selected="true"]' },
   { row: '.orbis-level3-drawer' },
   { row: '.orbis-secondary-bar.orbis-search-bar', opens: 'search' },
-  { row: '.orbis-secondary-bar.orbis-goto-bar' },
+  { row: '.orbis-secondary-bar.orbis-goto-bar', opens: 'go-to' },
   { row: '.orbis-tts-bar', opens: 'listen' },
   { row: '.orbis-secondary-bar.orbis-auto-scroll-bar', opens: 'auto-scroll' },
 ];

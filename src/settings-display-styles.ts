@@ -53,7 +53,6 @@ import {
   STORAGE_KEY_TEXT_ALIGN,
   STORAGE_KEY_THEME,
 } from './settings';
-import { PAGE_I18N_KEYS } from './settings-rows';
 import { bindRealTimeSliderInput, isSliderDragging } from './slider-input';
 import {
   parseSpacing,
@@ -70,14 +69,14 @@ import { sliderStart } from './ui-utils';
 /**
  * What the Display styles page needs from the settings tab.
  *
- * `toolbarItems` and `styleLabel` are asked for rather than copied: the toolbar rows render inside this page, and
- * a style's display name is printed in three places that have to agree.
+ * `styleLabel` is asked for rather than copied: a style's display name is printed in three places that have to agree.
  */
 export interface DisplayStylesPageHost {
   readonly app: App;
   readonly plugin: IOrbisReaderPlugin;
   renderSettings(): void;
-  toolbarItems(): SettingDefinitionItem[];
+  /** The Toolbar page's entry — see `settings-toolbar.ts`. */
+  toolbarPage(): SettingDefinitionItem;
   /** The Theme manager's entry — see `settings-themes.ts`. */
   themeManagerPage(): SettingDefinitionItem;
   /** The Fonts page's entry — see `settings-fonts.ts`. */
@@ -145,7 +144,7 @@ export class DisplayStylesPage {
     // still lets its slider and every other field update; `bindRealTimeSliderInput`'s blur handler reconciles it.
     return [
       /**
-       * **The toolbar's own page, first.** Eight switches is a thin thing to give a top-level category to, and one
+       * **The toolbar's own page, first.** One list is a thin thing to give a top-level category to, and one
        * would sit between Annotations and Library — with everything above it about reading and everything below
        * about your collection. It belongs with how the reading view looks; it just is not part of the book, which is
        * why this page is *Appearance* rather than *Book appearance*.
@@ -154,12 +153,7 @@ export class DisplayStylesPage {
        * sample already make this the longest page in settings. Sub-page links come first here, as they do on
        * Listening.
        */
-      {
-        type: 'page',
-        name: t(PAGE_I18N_KEYS.Toolbar),
-        desc: t('settings_pages.toolbar_desc'),
-        items: this.host.toolbarItems(),
-      },
+      this.host.toolbarPage(),
       /**
        * **The Theme manager, the second sub-page**, with the Toolbar for the reason the Toolbar is first: sub-page
        * links lead a page. Its line names what it is for, so a reader looking at the Theme row below knows where the

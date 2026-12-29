@@ -804,10 +804,11 @@ const en = {
    */
   'settings_pages.devices_desc':
     'Enable Orbis Reader configuration sharing in the vault so a sync tool can share it with your other devices.',
-  'settings_pages.toolbar_desc': "Choose which buttons appear on the reader's toolbar.",
+  'settings_pages.toolbar_desc': "Choose the buttons on the reader's toolbar and their order.",
   // The Toolbar page's lead. The menu by its name, not a glyph: it is ⋯ on a desktop and ⋮ on Android.
-  'toolbar_page.hidden_in_menu':
-    "Buttons that are hidden or do not fit on a narrow screen are in the reader's More options menu.",
+  'toolbar_page.sides':
+    'Buttons above the reading progress indicator are on the left of the toolbar, and buttons below it are on the right.',
+  'toolbar_page.hidden_in_menu': "Buttons that are off or don't fit are in the reader's More options menu.",
   /**
    * **"Setup", not "Getting started".** The page has two jobs and only one is onboarding: the other happens a year
    * in, when a reader decides to try Listening and wants to know what turning it on involves. "Getting started" says
@@ -3219,8 +3220,6 @@ const en = {
   'appearance_page.arial': 'Arial',
   'appearance_page.verdana': 'Verdana',
   'appearance_page.trebuchet_ms': 'Trebuchet MS',
-  'toolbar_page.show_navigator': 'Show Navigator',
-  'toolbar_page.show_search_button': 'Show search button',
   'toolbar_page.last_progress_mode': 'The indicator needs at least one mode.',
   // The six modes of the progress indicator, as rows in settings. The emoji say book or chapter at a glance.
   'progress_modes.book_percent': '📖 Book % complete',
@@ -3245,11 +3244,11 @@ const en = {
   'toolbar_page.page_numbers_heading': 'Page numbers',
   // Names the palette because this block stays put when the toolbar button is turned off, and the reader is then
   // owed a word about how the panel opens at all.
-  'toolbar_page.show_bookmark_button': 'Show bookmark button',
-  'toolbar_page.show_display_style_button': 'Show display style button',
-  'toolbar_page.show_note_icons_button': 'Show note icons button',
-  'toolbar_page.show_annotations_button': 'Show annotation marks button',
-  'toolbar_page.annotations_desc': "Opens the marks this book's selections and notes are drawn with.",
+  'toolbar_page.bookmark': 'Bookmark',
+  'toolbar_page.note_icons': 'Note icons',
+  // Beside `hidden_in_menu`, on a screen too narrow for every button.
+  'toolbar_page.room': 'On this screen, {{count}} buttons fit on each side.',
+  'toolbar_page.room_one': 'On this screen, 1 button fits on each side.',
   'toolbar_page.show_reading_progress_indicator': 'Show reading progress indicator',
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
@@ -3297,11 +3296,6 @@ const en = {
   // the other places that name this say modes, and one word for one thing.
   'toolbar_page.progress_cycle_desc':
     'Select it to cycle through the modes below. At least one must stay on. 📖 = book, 📑 = chapter.',
-  'toolbar_page.show_focus_mode_button': 'Show focus mode button',
-  'toolbar_page.show_read_aloud_button': 'Show listen button',
-  'toolbar_page.show_auto_scroll_button': 'Show auto-scroll button',
-  'toolbar_page.auto_scroll_desc': 'Moves the text up as you read, in Scrolled mode.',
-  'toolbar_page.focus_mode_desc': 'Expands the reader to full screen and hides navigation.',
   'notes_styles_page.heading': 'Notes styles',
   // Not "from your marks and notes": that is one of the two things a style can produce. With "Include chapters
   // without annotations" on — the default — it outlines the whole book whether or not anything is annotated.

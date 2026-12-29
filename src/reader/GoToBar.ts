@@ -9,10 +9,12 @@ import { Notice } from 'obsidian';
 import { deviceSetting } from '../device-settings';
 import { pageNumberOf, parseGoToInput } from '../goto-parser';
 import { t } from '../i18n';
+import { setSvgIcon } from '../ui-utils';
 import type { BookPages } from './BookPages';
 import { pageDestination } from './page-index';
 import type { ReaderContext } from './ReaderContext';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
+import { GO_TO_GLYPH } from './toolbar-icons';
 
 /** What the bar asks of the reader. */
 export interface GoToHost {
@@ -30,6 +32,8 @@ export interface GoToHost {
 
 export class GoToBar {
   private bar: SecondaryBar | null = null;
+  /** Its button on the main toolbar, hidden until the reader turns it on. `ToolbarOverflow` puts it in its place. */
+  toolbarButton: HTMLElement | null = null;
   private input: HTMLInputElement | null = null;
   private hint: HTMLElement | null = null;
   /** **Page** or **Location**, shown only for a book with page numbers — see `open`. */
@@ -41,10 +45,18 @@ export class GoToBar {
     private readonly host: GoToHost
   ) {}
 
-  build(container: HTMLElement): void {
+  build(container: HTMLElement, toolbar: HTMLElement): void {
+    const button = toolbar.createEl('button', { cls: 'orbis-ctrl-btn', attr: { 'data-orbis-opens': 'go-to' } });
+    button.setAttribute('aria-label', t('go_to.go_to_location'));
+    setSvgIcon(button, GO_TO_GLYPH);
+    button.addEventListener('click', () => (this.isOpen() ? this.close() : this.open()));
+    this.toolbarButton = button;
+
     this.bar = new SecondaryBar(this.ctx, this.registry, {
       cls: 'orbis-goto-bar',
+      onOpen: () => button.addClass('is-active'),
       onClose: () => {
+        button.removeClass('is-active');
         if (this.input) this.input.value = '';
         this.resetHint();
       },
@@ -120,6 +132,7 @@ export class GoToBar {
   dispose(): void {
     this.bar?.dispose();
     this.bar = null;
+    this.toolbarButton = null;
     this.input = null;
     this.hint = null;
     this.kind = null;

@@ -14,21 +14,39 @@ Because both side columns are equal `1fr` tracks, the centering holds even if a 
 
 | Order | Element | Setting flag | Default | Notes |
 |---|---|---|---|---|
-| 1 | ☰ Contents button | `showTocButton` | true | Toggles the content panel (opens to last active tab) |
+| 1 | Navigator button | `showTocButton` | true | Toggles the content panel (opens to last active tab) |
 | 2 | Search button | `showSearchButton` | true | Toggles the standalone search bar |
 | 3 | Bookmark button | `showBookmarkButton` | true | Toggles bookmark on current page; shows filled/outline state |
 | 4 | Listen button | `showTtsButton` | true | Opens the listening bar. See [Text to speech](text-to-speech.md) |
 | 5 | Auto-scroll button | `showAutoScrollButton` | false | Opens the auto-scroll bar. See [Auto-scroll](auto-scroll.md) |
-| — | *(centered)* Progress label | `showProgressIndicator` | true | Displays current progress mode; click cycles to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md). |
-| 6 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
-| 7 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
-| 8 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
-| 9 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome); kept rightmost intentionally, for easy reach |
-| 10 | DBG button | `showDebugButton` | false | Toggles the debug log panel |
+| 6 | Go to location button | `showGoToButton` | false | Opens and closes the Go to bar |
+| 7 | *(centered)* Progress label | `showProgressIndicator` | true | Displays current progress mode; click cycles to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md). |
+| 8 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
+| 9 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
+| 10 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
+| 11 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
 
-Buttons are grouped by kind: content actions (Contents, Search, Bookmark, Listen, Auto-scroll) on the left; view/presentation toggles (Notes, Display Style, Annotation marks, Focus, Debug) on the right.
+The debug button (`showDebugButton`, off by default) floats over the page and isn't part of the toolbar.
 
-All flags live in `OrbisPluginSettings` (synced via `data.json`) and are applied by `applyToolbarVisibility()`, which toggles direct element references (`this.tocBtn`, `this.focusBtn`, etc.) — unaffected by which grid group a given button's element lives in.
+### The buttons and their order
+
+`src/reader/toolbar-items.ts` lists everything on the toolbar in the order above. The **Toolbar** page in settings
+(`src/settings-toolbar.ts`) shows that list with a switch and arrows on each row, on the shared reorderable list.
+
+- **The progress indicator is a row in it.** The buttons above it are on the left, and the buttons below it are on the
+  right. So one list sets the order and the side, and the indicator stays in the middle of the toolbar.
+- **By default** the content actions are on the left and the view toggles on the right. Focus is rightmost, for easy
+  reach. A new button goes in this order, off by default when it would move the others.
+- **Each device has its own**, in `device-settings.ts`: a phone and a desktop have room for different toolbars. The
+  flags are the ones each device had before the order could be changed. `toolbarOrder` is empty until a row is moved.
+- **A saved order is settled when it's read** (`toolbarOrder()`). A button added in a later version goes after the one
+  it follows by default, and one this version doesn't have is left out.
+- **The view builds the buttons in any order**, and `ToolbarOverflow.layout()` puts them in the reader's, shows and
+  hides them, then works out what fits. It moves a button only when its place has changed, because a moved one loses
+  the keyboard. The toolbar's arrow keys follow the order on screen.
+- **The rows have no descriptions**, so eleven rows fit on a phone's screen, each on one line. The text at the top says
+  how many buttons fit on each side, when they don't all fit. It comes from the last toolbar laid out on the device.
+- Settings search finds the page by its name, not its rows. That is the price of a list that can be reordered.
 
 ### Buttons that do not fit
 
@@ -48,15 +66,14 @@ label. The buttons that do not fit move to the ⋯ menu.
   each side, it is trimmed (`.orbis-location-tight`). On a 367px Android phone, `📖 loc. 531 of 531` is 134px of text:
   with 20px of padding there was room for 2 a side, with 4px for 3. Each layout writes its numbers to the debug log
   (`toolbar: …`).
-- **Nearest the label first.** A side keeps its buttons from the outer edge in, so Listen and Note icons go first:
-  that is the room the label grows into. The order is fixed; there is no reordering. A reader who wants a button kept
-  hides another, which stays in the ⋯ menu.
+- **Nearest the label first.** A side keeps its buttons from the outer edge in: the label grows into the room beside
+  it. A reader who wants a button kept moves it to an end of the list, or hides another.
 - **Everything not on the toolbar is in the ⋯ menu**, first in it, in toolbar order: moved for room, or hidden in
   settings. Each item clicks its button (`el.click()`), so it does exactly what the button does; a toggle (Note icons)
   shows its state with a check, and Bookmark's label already says add or remove.
 - **A class, not inline display** (`.orbis-toolbar-overflowed`), so it and the settings toggles never undo each
   other. Laid out by a `ResizeObserver` on the toolbar, by `applyToolbarVisibility`, and when the index is up.
-- With the indicator hidden, nothing is kept for it, and all eight fit on a phone.
+- With the indicator hidden, nothing is kept for it, and four a side fit on a phone.
 
 ### Display Style menu
 

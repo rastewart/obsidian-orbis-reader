@@ -54,6 +54,10 @@ export interface DeviceSettings {
   showTtsButton: boolean;
   /** Off by default: few readers want it, and a hidden button is in the ⋯ menu. */
   showAutoScrollButton: boolean;
+  /** Off by default too: *Go to location* is a command, and few readers want it beside the page. */
+  showGoToButton: boolean;
+  /** The toolbar's order, as ids (`toolbar-items.ts`), once the reader has changed it. Empty is Orbis's own order. */
+  toolbarOrder: string[];
   showDebugButton: boolean;
   /**
    * How the book behaves under your hands, and how listening sounds.
@@ -196,6 +200,8 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   showFocusButton: true,
   showTtsButton: true,
   showAutoScrollButton: false,
+  showGoToButton: false,
+  toolbarOrder: [],
   showDebugButton: false,
   keyboardPageTurn: true,
   showPageArrows: true,

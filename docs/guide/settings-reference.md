@@ -124,19 +124,21 @@ The display style bar in the reader has the same controls. A change in one place
 
 ### Toolbar
 
-These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. Each setting shows or hides one button on the reader's toolbar. Each row shows the icon of its button. All are enabled by default except **Show auto-scroll button**.
+These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. The page lists the buttons of the reader's toolbar from left to right. Each row has a switch that shows or hides its button. To move a button, drag its row by the handle or select the arrows. All are on by default except **Auto-scroll** and **Go to location**.
 
-| Setting | What it does |
+| Row | What it shows or hides |
 |---|---|
-| **Show Navigator** | Shows the **Navigator** button |
-| **Show search button** | Shows the **Search in book** button |
-| **Show bookmark button** | Shows the **Bookmark this location** button |
-| **Show listen button** | Shows the **Listen** button |
-| **Show auto-scroll button** | Shows the **Auto-scroll** button, which opens the auto-scroll bar in Scrolled mode. See [Auto-scroll](reading-a-book.md#auto-scroll). Disabled by default |
-| **Show note icons button** | Shows the **Toggle note icons** button |
-| **Show display style button** | Shows the **Display style** button |
-| **Show annotation marks button** | Shows the **Annotation marks** button, which opens the marks for this book's passage selections and notes |
-| **Show focus mode button** | Shows the **Focus mode** button, which turns Focus mode on and off |
+| **Navigator** | The **Navigator** button |
+| **Search in book** | The **Search in book** button |
+| **Bookmark** | The **Bookmark this location** button |
+| **Listen** | The **Listen** button |
+| **Auto-scroll** | The **Auto-scroll** button, which opens the auto-scroll bar in Scrolled mode. See [Auto-scroll](reading-a-book.md#auto-scroll). Off by default |
+| **Go to location** | The **Go to location** button, which opens the Go to bar. See [Go to a page, a location or a percentage](reading-a-book.md#go-to-a-page-a-location-or-a-percentage). Off by default |
+| **Reading progress indicator** | The progress indicator, in the middle of the toolbar. The buttons above this row are on its left, and the buttons below it are on its right. It is the same setting as **Show reading progress indicator** in [Reading behavior](#reading-behavior) |
+| **Note icons** | The **Toggle note icons** button |
+| **Display style** | The **Display style** button |
+| **Annotation marks** | The **Annotation marks** button, which opens the marks for this book's passage selections and notes |
+| **Focus mode** | The **Focus mode** button, which turns Focus mode on and off |
 
 If you hide a button, it is in the reader's **More options** menu, and you can still run its command from the command palette. A button that does not fit on a narrow screen is in the **More options** menu too. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
 

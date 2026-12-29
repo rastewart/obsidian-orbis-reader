@@ -70,7 +70,7 @@ while doing either.
 Setup ...................... N of 9
 
 Appearance
-   ├ Toolbar ............. which buttons appear · content panel tabs
+   ├ Toolbar ............. one list: order · on/off, on this device   [our own list]
    ├ Theme manager ...... one list: order · on/off · copy · your own   [our own list]
    style list — shared styles sync; one device default per device
    brightness · reading mode · two-column · text margins
@@ -262,7 +262,7 @@ leaves the saved order disagreeing with the screen, which is worse than either.
 So a page with a reorderable list is **imperative**, and its list is built by `renderReorderList`
 (`src/settings-list.ts`) inside Obsidian's own `SettingGroup`: real rows, in a card, in a page nothing else rebuilds.
 Moving a row moves the element among its siblings and reports the positions the DOM gives; nothing repaints, so there
-is no focus to restore. Look-up, Book sources and the Library dashboards use it.
+is no focus to restore. Look-up, Book sources, the Theme manager, the Library dashboards and the Toolbar page use it.
 
 ### The last one that must stay on is locked, not refused
 
@@ -605,8 +605,8 @@ nothing else.
 
 **Rows and controls:**
 
-- **Icons force `render`.** A declarative row's `name` is a plain string with no icon slot, and toolbar rows carry
-  the glyph of the button they govern. `render` keeps them and stays indexed for search; it gives up the automatic
+- **Icons force `render`.** A declarative row's `name` is a plain string with no icon slot, and some rows carry
+  the glyph of what they set. `render` keeps them and stays indexed for search; it gives up the automatic
   save, `validate`, and the `disabled` predicate. The rule: `control` for text, number and dropdown rows and for
   anything whose value can change from outside settings; `render` freely for toggles, custom layout and icons.
 - **Grids are ordinary rows**, which is what makes "backlinks" and "time remaining" findable.

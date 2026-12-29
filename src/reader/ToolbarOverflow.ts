@@ -10,38 +10,15 @@
 // book or the settings do.
 //
 // **Equal on both sides, nearest the indicator first.** Each side keeps the same number of buttons, counted from its
-// outer edge, so the ones beside the indicator go first: that is the room the indicator grows into. The order is fixed;
-// a reader who wants a button kept hides another in settings, and the hidden one stays in the ⋯ menu.
+// outer edge, so the ones beside the indicator go first: that is the room the indicator grows into. The order, and
+// which side each button is on, are the reader's own (`toolbar-items.ts`).
 //
 // **Everything not on the toolbar is in the ⋯ menu**, moved for room or hidden in settings, in toolbar order. Each item
 // clicks its button, so the menu does exactly what the button does.
 
 import type { Menu } from 'obsidian';
-import { type DeviceSettings, deviceSetting } from '../device-settings';
-import { ANNOTATIONS_ICON_ID } from '../system-glyphs';
-
-/** One toolbar button: its device setting, and its icon in the ⋯ menu (shown on mobile). */
-interface Slot {
-  setting: keyof DeviceSettings;
-  icon: string;
-  /** A toggle shows its state with a check in the menu, as `is-active` shows it on the toolbar. */
-  toggle?: boolean;
-}
-
-/** The left group, from the outer edge in, then the right group, from the indicator out, as the toolbar builds them. */
-const LEFT: Slot[] = [
-  { setting: 'showTocButton', icon: 'list' },
-  { setting: 'showSearchButton', icon: 'search' },
-  { setting: 'showBookmarkButton', icon: 'bookmark' },
-  { setting: 'showTtsButton', icon: 'volume-2' },
-  { setting: 'showAutoScrollButton', icon: 'chevrons-down', toggle: true },
-];
-const RIGHT: Slot[] = [
-  { setting: 'showNoteIconsButton', icon: 'pencil', toggle: true },
-  { setting: 'showDisplayStyleButton', icon: 'palette' },
-  { setting: 'showAnnotationsButton', icon: ANNOTATIONS_ICON_ID },
-  { setting: 'showFocusButton', icon: 'scan' },
-];
+import { deviceSetting } from '../device-settings';
+import { type ToolbarItem, type ToolbarItemId, toolbarOrder, toolbarSides } from './toolbar-items';
 
 const OVERFLOWED = 'orbis-toolbar-overflowed';
 /** The chip with its side padding trimmed (`.orbis-location-tight`), and that padding, both sides together. */
@@ -75,10 +52,11 @@ export function fitToolbar(
   return tight > full ? { keep: tight, tight: true } : { keep: full, tight: false };
 }
 
-/** The toolbar's buttons, as the view holds them: the left group and the right group, in the order they are built. */
-export interface ToolbarButtons {
-  left(): ReadonlyArray<HTMLElement | null>;
-  right(): ReadonlyArray<HTMLElement | null>;
+/** The toolbar's two groups, and its buttons as the view holds them. One that isn't built yet is null or left out. */
+interface ToolbarParts {
+  left: HTMLElement;
+  right: HTMLElement;
+  buttons(): Partial<Record<ToolbarItemId, HTMLElement | null>>;
 }
 
 /** The progress indicator (`ReadingStats`): its chip, and the widest label it can show in this book. */
@@ -88,8 +66,17 @@ export interface IndicatorLabels {
 }
 
 interface Placed {
-  slot: Slot;
+  item: ToolbarItem;
   el: HTMLElement;
+}
+
+const shown = (p: Placed): boolean => deviceSetting(p.item.setting) === true;
+
+let lastRoom: number | null = null;
+
+/** How many buttons fit on each side of the last toolbar laid out here, for the Toolbar page. Null before there is one. */
+export function toolbarRoom(): number | null {
+  return lastRoom;
 }
 
 export class ToolbarOverflow {
@@ -111,7 +98,7 @@ export class ToolbarOverflow {
   constructor(
     private readonly toolbar: HTMLElement,
     private readonly indicator: IndicatorLabels,
-    private readonly buttons: ToolbarButtons,
+    private readonly parts: ToolbarParts,
     private readonly log: (msg: string) => void = () => {}
   ) {
     const RO = toolbar.ownerDocument.defaultView?.ResizeObserver;
@@ -126,28 +113,50 @@ export class ToolbarOverflow {
     this.observer = null;
   }
 
-  /** Each button with its slot: left from the outer edge in, right from the indicator out. */
+  /** Each button with its item, in the reader's order: left from the outer edge in, right from the indicator out. */
   private placed(): { left: Placed[]; right: Placed[] } {
-    const pair = (slots: Slot[], els: ReadonlyArray<HTMLElement | null>) =>
-      slots.flatMap((slot, i) => {
-        const el = els[i];
-        return el ? [{ slot, el }] : [];
+    const els = this.parts.buttons();
+    const pair = (items: ToolbarItem[]) =>
+      items.flatMap((item) => {
+        const el = els[item.id];
+        return el ? [{ item, el }] : [];
       });
-    return { left: pair(LEFT, this.buttons.left()), right: pair(RIGHT, this.buttons.right()) };
+    const { left, right } = toolbarSides(toolbarOrder(deviceSetting('toolbarOrder')));
+    return { left: pair(left), right: pair(right) };
   }
 
-  /** Move the buttons that do not fit to the ⋯ menu, and back when they do. */
-  layout(): void {
-    if (!this.toolbar.isConnected) return;
+  /** Put a side's buttons in it, in order. Nothing moves when they are there already: moving one drops the keyboard. */
+  private arrange(side: HTMLElement, buttons: readonly Placed[]): void {
+    if (buttons.some((p, i) => side.children[i] !== p.el)) side.append(...buttons.map((p) => p.el));
+  }
+
+  /** Put the buttons in the reader's order, and hide the ones turned off in settings. Answers the rest, by side. */
+  private showInOrder(): { left: Placed[]; right: Placed[] } {
     const { left, right } = this.placed();
-    const shown = (p: Placed) => deviceSetting(p.slot.setting) === true;
-    for (const p of [...left, ...right]) p.el.removeClass(OVERFLOWED);
-    for (const p of [...left, ...right].filter(shown)) {
-      const style = getComputedStyle(p.el);
+    this.arrange(this.parts.left, left);
+    this.arrange(this.parts.right, right);
+    for (const p of [...left, ...right]) {
+      p.el.toggle(shown(p));
+      p.el.removeClass(OVERFLOWED);
+    }
+    return { left: left.filter(shown), right: right.filter(shown) };
+  }
+
+  /** Keep the width of the widest button, its margins included. */
+  private measureButtons(buttons: readonly Placed[]): void {
+    for (const { el } of buttons) {
+      const style = getComputedStyle(el);
       const width =
-        p.el.getBoundingClientRect().width + Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);
+        el.getBoundingClientRect().width + Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight);
       if (width > 0) this.buttonWidth = Math.max(this.buttonWidth, width);
     }
+  }
+
+  /** Show the buttons in order, then move the ones that do not fit to the ⋯ menu, or back when they do. */
+  layout(): void {
+    const { left, right } = this.showInOrder();
+    if (!this.toolbar.isConnected) return;
+    this.measureButtons([...left, ...right]);
     const bar = getComputedStyle(this.toolbar);
     const width = this.toolbar.clientWidth - Number.parseFloat(bar.paddingLeft) - Number.parseFloat(bar.paddingRight);
     const labels = this.indicator.widestLabels();
@@ -155,10 +164,10 @@ export class ToolbarOverflow {
     const { text, padding } = this.labelWidth(labels);
     const { keep, tight } = fitToolbar(width, text, padding, this.buttonWidth);
     this.indicator.chipElement?.toggleClass(TIGHT, tight);
-    const outerFirst = [left.filter(shown), right.filter(shown).reverse()];
-    for (const side of outerFirst) for (const p of side.slice(keep)) p.el.addClass(OVERFLOWED);
+    for (const p of [...left.slice(keep), ...right.reverse().slice(keep)]) p.el.addClass(OVERFLOWED); // outer first
     const reserve = text > 0 ? text + (tight ? TIGHT_PADDING : padding) : 0;
     this.lastLayout = { width, reserve, button: this.buttonWidth, keep, tight, labels };
+    if (Number.isFinite(keep)) lastRoom = keep; // not from a tab that isn't on screen, which has no width
     this.log(
       `toolbar: ${Math.round(width)}px, label ${Math.round(text)}px + ${tight ? TIGHT_PADDING : Math.round(padding)}px ` +
         `padding${tight ? ' (trimmed)' : ''} for "${labels.join('" "')}", button ${Math.round(this.buttonWidth)}px → ` +
@@ -200,11 +209,11 @@ export class ToolbarOverflow {
   notOnToolbar(): Array<{ title: string; icon: string; checked?: boolean; el: HTMLElement }> {
     const { left, right } = this.placed();
     return [...left, ...right]
-      .filter((p) => deviceSetting(p.slot.setting) !== true || p.el.hasClass(OVERFLOWED))
+      .filter((p) => !shown(p) || p.el.hasClass(OVERFLOWED))
       .map((p) => ({
         title: p.el.getAttribute('aria-label') ?? '',
-        icon: p.slot.icon,
-        checked: p.slot.toggle ? p.el.hasClass('is-active') : undefined,
+        icon: p.item.icon,
+        checked: p.item.toggle ? p.el.hasClass('is-active') : undefined,
         el: p.el,
       }));
   }

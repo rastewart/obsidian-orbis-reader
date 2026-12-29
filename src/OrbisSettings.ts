@@ -9,7 +9,6 @@ import {
   type SettingDefinition,
   type SettingDefinitionItem,
   type SettingDefinitionPage,
-  type SettingDefinitionRender,
   SettingPage,
   setIcon,
   TextComponent,
@@ -73,15 +72,6 @@ import { dictionaryName, totalDictionaryMb } from './reader/lookup/DictionarySer
 import type { DictionarySource } from './reader/lookup/dictionary-sources';
 import { allBooksBaseRoot } from './reader/record-paths';
 import { positionModeOf } from './reader/stats-math';
-import {
-  AUTO_SCROLL_GLYPH,
-  BOOKMARK_GLYPH,
-  DISPLAY_STYLE_GLYPH,
-  FOCUS_GLYPH,
-  NOTE_ICONS_GLYPH,
-  SEARCH_GLYPH,
-  TOC_GLYPH,
-} from './reader/toolbar-icons';
 import { downloadFailedMessage } from './reader/tts/asset-integrity';
 import { orbisVoiceAsker } from './reader/tts/FirstVoiceModal';
 import {
@@ -150,6 +140,7 @@ import { openOnce } from './settings-row-tap';
 import { leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
 import { featureSwitchRow, NOTE_ICONS_SWITCH, RECALL_SWITCH, watchFeatureSwitches } from './settings-switches';
 import { buildThemeManagerPage } from './settings-themes';
+import { buildToolbarPage } from './settings-toolbar';
 import {
   resolveSetupItems,
   SETUP_ITEMS,
@@ -162,7 +153,6 @@ import { setupProbe } from './setup-probe';
 import { openSetupVoiceDialog } from './setup-voice-dialog';
 import { forgetCredential } from './sources/sources';
 import { syncEnabled, syncSetupDone } from './sync/enabled';
-import { annotationsSvg, HEADPHONES_SVG } from './system-glyphs';
 import { watchTooltipElement } from './tooltip-gap';
 import { liveDialogTitles, rebuildKeepingFocus, setSvgIcon } from './ui-utils';
 import { openWhatsNew } from './WhatsNewModal';
@@ -3795,69 +3785,11 @@ export class OrbisSettings extends PluginSettingTab {
     );
   }
 
-  toolbarItems(): SettingDefinitionItem[] {
-    return [
-      leadRow(t('toolbar_page.hidden_in_menu')), // where a hidden button goes — see `ToolbarOverflow`
-      this.buttonToggle('showTocButton', t('toolbar_page.show_navigator'), TOC_GLYPH),
-      this.buttonToggle('showSearchButton', t('toolbar_page.show_search_button'), SEARCH_GLYPH),
-      this.buttonToggle('showBookmarkButton', t('toolbar_page.show_bookmark_button'), BOOKMARK_GLYPH),
-      // The reader's Listen button shows this glyph, and so do the two recordings dialogs. A row here with no glyph
-      // would read as an oversight beside seven rows that have one.
-      this.buttonToggle('showTtsButton', t('toolbar_page.show_read_aloud_button'), HEADPHONES_SVG),
-      this.buttonToggle(
-        'showAutoScrollButton',
-        t('toolbar_page.show_auto_scroll_button'),
-        AUTO_SCROLL_GLYPH,
-        t('toolbar_page.auto_scroll_desc')
-      ),
-      this.buttonToggle('showNoteIconsButton', t('toolbar_page.show_note_icons_button'), NOTE_ICONS_GLYPH),
-      this.buttonToggle('showDisplayStyleButton', t('toolbar_page.show_display_style_button'), DISPLAY_STYLE_GLYPH),
-      this.buttonToggle(
-        'showAnnotationsButton',
-        t('toolbar_page.show_annotations_button'),
-        annotationsSvg(),
-        t('toolbar_page.annotations_desc')
-      ),
-      this.buttonToggle(
-        'showFocusButton',
-        t('toolbar_page.show_focus_mode_button'),
-        FOCUS_GLYPH,
-        t('toolbar_page.focus_mode_desc')
-      ),
-    ];
-  }
-
-  /** One toolbar-button row: the button's own glyph, then a toggle that saves and refreshes open readers. */
-  private buttonToggle(key: string, name: string, svg: string, desc?: string): SettingDefinitionRender {
-    return this.glyphToggle({ key, name, svg, desc });
-  }
-
-  /**
-   * A row that shows the glyph of the thing it turns on, then the toggle.
-   *
-   * A `render` row rather than a `control` one because the two are mutually exclusive in the API and only `render`
-   * can reach `nameEl` — so `disabled` has to be applied by hand here (`setSettingDisabled` marks the row the way
-   * Obsidian's own does) rather than declared.
-   */
-  private glyphToggle(o: { key: string; name: string; svg: string; desc?: string }): SettingDefinitionRender {
-    return {
-      name: o.name,
-      desc: o.desc,
-      render: (setting) => {
-        setting.nameEl.addClass('orbis-label-row');
-        const glyph = setting.nameEl.createSpan({ cls: 'orbis-icon-opacity' });
-        setSvgIcon(glyph, o.svg);
-        setting.nameEl.prepend(glyph);
-        setting.descEl.addClass('orbis-icon-indent');
-        setting.addToggle((toggle) =>
-          // Through `getControlValue`, not `readSettingKey`: the key may name a device setting rather than one that
-          // travels, and the row should not have to know which.
-          toggle.setValue(this.getControlValue(o.key) as boolean).onChange(async (value) => {
-            await this.setControlValue(o.key, value);
-          })
-        );
-      },
-    };
+  /** The Toolbar page, on Appearance. Imperative, because its list reorders — see `renderReorderList`. */
+  toolbarPage(): SettingDefinitionItem {
+    return this.subPage(t(PAGE_I18N_KEYS.Toolbar), t('settings_pages.toolbar_desc'), (el) =>
+      buildToolbarPage(el, () => this.plugin.refreshViews())
+    );
   }
 
   /**

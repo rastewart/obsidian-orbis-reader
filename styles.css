@@ -5566,9 +5566,6 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   display: flex;
   align-items: center;
 }
-.orbis-icon-indent {
-  padding-left: 21px; /* icon width (14px) + orbis-label-row gap (7px) */
-}
 /**
  * The style selector's control area: the dropdown, then its three icon buttons.
  *
@@ -10862,6 +10859,30 @@ body:not(.is-mobile) .orbis-sources-footer {
 .is-phone .orbis-reorder-list .setting-item:not(.setting-item-heading) .setting-item-control {
   justify-content: flex-end;
   margin-top: var(--size-2-2);
+}
+/* The Toolbar page's list is long and its rows are only a name, so a row is one line, on a phone too. */
+.orbis-toolbar-list .orbis-reorder-note {
+  padding-bottom: var(--size-4-3);
+}
+.orbis-toolbar-list .orbis-icon-opacity {
+  width: 15px; /* the glyphs are 14 and 15px wide, and the names line up */
+}
+.orbis-toolbar-list .setting-item:not(.setting-item-heading) {
+  align-items: center;
+  padding-top: var(--size-4-2);
+  padding-bottom: var(--size-4-2);
+}
+.is-phone .orbis-reorder-list.orbis-toolbar-list .setting-item:not(.setting-item-heading) {
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+.is-phone .orbis-reorder-list.orbis-toolbar-list .setting-item:not(.setting-item-heading) .setting-item-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.is-phone .orbis-reorder-list.orbis-toolbar-list .setting-item:not(.setting-item-heading) .setting-item-control {
+  flex: 0 0 auto;
+  margin-top: 0;
 }
 /* A row that opens into itself: the body is a THIRD child of the row, so the row has to wrap. Inside the row rather
    than beside it because every list here reorders by moving the row element among its siblings — a body left outside

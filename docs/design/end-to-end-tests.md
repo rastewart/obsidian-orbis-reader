@@ -246,6 +246,10 @@ The tests run in the order below. Running every command is last, because it chan
 | | a slider on a one-line tab is long enough to set, and a tab without the room for one stacks | Wide, Theme, Spacing and Font are each on one line with no slider under 180px; at 700px, where the Font tab fit on one line with a 100px slider, it stacks |
 | | the Two-column layout switch turns two columns on and off, and follows a change made elsewhere | Selecting the switch stores one column and then two; after a change made outside the bar, the switch shows it |
 | | Obsidian's swipe is off on the secondary bars and the page buttons, and on in the rest of the reader | The display style bar's tabs and sliders, the search, Go to and listening bars, the marks bar and the ‹ › page buttons are inside a `data-ignore-swipe`; the primary toolbar, the page, the Navigator and the full-screen player are not |
+| `toolbar.ts` | on a narrow screen the toolbar keeps the outer buttons, the same number on each side, and the ⋯ menu has the rest | At 300px, with and without a phone's styling, no button is under the progress indicator. Widened again, all are back |
+| | a button hidden in settings is in the ⋯ menu | Bookmark hidden, and Auto-scroll shown |
+| | the toolbar follows the order in settings, at once, and what is above the indicator is on the left | Navigator and Note icons moved by their arrows on the Toolbar page, with the book open. Then a saved order after a restart, wide and at 300px |
+| | the Go to location button opens and closes its bar | |
 | `fonts.ts` | a font put in the fonts folder is offered in the Font list and draws the book | Four faces written into the vault, as sync or an import writes them |
 | | a face that arrives after its font reaches the chapter already open | Regular, then Bold, with the book open. The chapter has both weights |
 | | a font in use that is not in the vault is offered as not on this device | |

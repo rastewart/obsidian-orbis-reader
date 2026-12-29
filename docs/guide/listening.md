@@ -19,7 +19,7 @@ You can listen with an Orbis voice, which downloads to your device and works off
 3. If the **Listen needs a voice** dialog opens, select a voice. See [Choose a voice when this device has none](#choose-a-voice-when-this-device-has-none).
 4. In the listening bar, select **Play**.
 
-You can also run **Toggle listening bar** from the command palette. The command opens the listening bar when the **Listen** button is hidden with **Settings → Orbis Reader → Appearance → Toolbar → Show listen button**.
+You can also run **Toggle listening bar** from the command palette. The command opens the listening bar when the **Listen** button is hidden in **Settings → Orbis Reader → Appearance → Toolbar**.
 
 The listening bar does not start playback when it opens. Two exceptions are **Download and listen** and **Use a system voice** in the **Listen needs a voice** dialog. Both start playback immediately.
 

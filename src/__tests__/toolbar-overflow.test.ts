@@ -83,6 +83,7 @@ describe('widestLocLabels', () => {
 describe('the ⋯ menu', () => {
   function toolbar() {
     const bar = document.body.createDiv();
+    const sides = { left: bar.createDiv(), right: bar.createDiv() };
     const button = (label: string) => {
       const b = bar.createEl('button');
       b.setAttribute('aria-label', label);
@@ -93,12 +94,27 @@ describe('the ⋯ menu', () => {
     const overflow = new ToolbarOverflow(
       bar,
       { chipElement: null, widestLabels: () => [] },
-      { left: () => left, right: () => right }
+      {
+        ...sides,
+        buttons: () => ({
+          navigator: left[0],
+          search: left[1],
+          bookmark: left[2],
+          listen: left[3],
+          'go-to': null, // not built yet
+          'note-icons': right[0],
+          'display-style': right[1],
+          marks: right[2],
+          focus: right[3],
+        }),
+      }
     );
-    return { left, right, overflow };
+    const names = (side: HTMLElement) => Array.from(side.children).map((b) => b.getAttribute('aria-label'));
+    return { left, right, overflow, shows: () => ({ left: names(sides.left), right: names(sides.right) }) };
   }
 
   beforeEach(() => {
+    settings.toolbarOrder = [];
     for (const key of [
       'showTocButton',
       'showSearchButton',
@@ -119,6 +135,32 @@ describe('the ⋯ menu', () => {
     right[0].addClass('orbis-toolbar-overflowed');
     expect(overflow.notOnToolbar().map((i) => i.title)).toEqual(['Bookmark this location', 'Note icons']);
     expect(overflow.notOnToolbar()[0].el).toBe(left[2]);
+  });
+
+  it("puts the buttons in the reader's order, on the side of the indicator they are on in it", () => {
+    const { left, right, overflow, shows } = toolbar();
+    overflow.layout();
+    expect(shows()).toEqual({
+      left: ['Navigator', 'Search', 'Bookmark this location', 'Read aloud'],
+      right: ['Note icons', 'Display style', 'Annotation marks', 'Focus mode'],
+    });
+    settings.toolbarOrder = ['focus', 'search', 'progress', 'navigator', 'display-style'];
+    settings.showSearchButton = false;
+    overflow.layout();
+    expect(shows()).toEqual({
+      left: ['Focus mode', 'Search', 'Bookmark this location', 'Read aloud'],
+      right: ['Note icons', 'Navigator', 'Display style', 'Annotation marks'],
+    });
+    expect(left[1].style.display).toBe('none');
+    expect(overflow.notOnToolbar().map((i) => i.title)).toEqual(['Search']);
+
+    // Laid out again with nothing changed, as at every resize, no button moves: a moved one loses the keyboard.
+    right[3].focus();
+    const moved = vi.spyOn(Element.prototype, 'append');
+    overflow.layout();
+    expect(moved).not.toHaveBeenCalled();
+    moved.mockRestore();
+    expect(document.activeElement).toBe(right[3]);
   });
 
   it('checks a toggle that is on, and clicks the button when an item is chosen', () => {

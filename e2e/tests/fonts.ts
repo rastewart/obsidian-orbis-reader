@@ -9,6 +9,7 @@ import {
   bookFontState,
   bookFontWeights,
   closeOtherWindows,
+  closeSettings,
   deleteVaultFolder,
   fontListShown,
   getDisplay,
@@ -18,6 +19,7 @@ import {
   pluginSetting,
   renameVaultPath,
   setDisplay,
+  settingsRowNamesAt,
   writeVaultBinary,
 } from '../in-page';
 import { ROOT } from '../launch';
@@ -43,44 +45,6 @@ export function katexFonts(): string {
   const pkg = readdirSync(store).find((name) => name.startsWith('katex@'));
   if (!pkg) throw new Error('KaTeX is not installed: run pnpm install');
   return join(store, pkg, 'node_modules', 'katex', 'dist', 'fonts');
-}
-
-/**
- * Opens Orbis's settings tab, then the pages named in `path` in turn, by their rows. Answers the names of the rows
- * shown at the end, in order, or null if a row on the way was not there. Self-contained: it runs in the page.
- */
-async function settingsRowNamesAt(path: string[]): Promise<string[] | null> {
-  const app = (
-    window as unknown as {
-      app: { setting: { open(): void; openTabById(id: string): void; activeTab?: { containerEl?: HTMLElement } } };
-    }
-  ).app;
-  app.setting.open();
-  app.setting.openTabById('orbis-reader');
-  await new Promise((r) => setTimeout(r, 500));
-  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
-  const shown = () =>
-    [...(doc?.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item') ?? [])].filter(
-      (el) => el.offsetParent !== null
-    );
-  for (const name of path) {
-    const row = shown().find((el) => el.querySelector('.setting-item-name')?.textContent === name);
-    if (!row) return null;
-    row.click();
-    // The page before stays for most of a second, and from 1.16 slides out beside the new one. So wait for its row to
-    // go.
-    for (let i = 0; i < 50 && row.isConnected && row.offsetParent !== null; i++) {
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    for (let i = 0; i < 30 && doc?.querySelector('.is-sliding'); i++) await new Promise((r) => setTimeout(r, 100));
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  return shown().map((el) => el.querySelector('.setting-item-name')?.textContent ?? '');
-}
-
-/** Closes the settings window. */
-function closeSettings(): void {
-  (window as unknown as { app: { setting: { close(): void } } }).app.setting.close();
 }
 
 export const fontTests: E2eTest[] = [

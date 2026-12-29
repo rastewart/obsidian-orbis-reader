@@ -302,9 +302,9 @@ For more about the links that **Copy link to current location** and **Copy link 
 | **Settings → Orbis Reader → Reading behavior → Show note icons** | Shows the note icon beside each annotation note |
 | **Settings → Orbis Reader → Reading behavior → Confirm before deleting notes** | Shows the **Delete note** dialog before a note is deleted |
 | **Settings → Orbis Reader → Reading behavior → Flash book text for navigation and search results** | Flashes the text when you go to an annotation, a link or a search result |
-| **Settings → Orbis Reader → Appearance → Toolbar → Show bookmark button** | Shows the bookmark button on the toolbar |
-| **Settings → Orbis Reader → Appearance → Toolbar → Show note icons button** | Shows the **Toggle note icons** button on the toolbar |
-| **Settings → Orbis Reader → Appearance → Toolbar → Show annotation marks button** | Shows the **Annotation marks** button on the toolbar |
+| **Settings → Orbis Reader → Appearance → Toolbar → Bookmark** | Shows the **Bookmark this location** button on the toolbar |
+| **Settings → Orbis Reader → Appearance → Toolbar → Note icons** | Shows the **Toggle note icons** button on the toolbar |
+| **Settings → Orbis Reader → Appearance → Toolbar → Annotation marks** | Shows the **Annotation marks** button on the toolbar |
 
 ---
 

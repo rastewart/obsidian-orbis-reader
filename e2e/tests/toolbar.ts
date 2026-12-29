@@ -1,14 +1,28 @@
 // The toolbar on a narrow screen: the buttons that do not fit beside the progress indicator move to the ⋯ menu, the
 // same number on each side and nearest the indicator first, and the buttons hidden in settings are there too. See
-// src/reader/ToolbarOverflow.ts and docs/design/toolbar-and-panels.md.
+// src/reader/ToolbarOverflow.ts and docs/design/toolbar-and-panels.md. And the order of the buttons, which is the
+// reader's own.
 
-import { openBook, pageNumbers, setDeviceValue, setMobileStyling, setReaderWidth, toolbarShows } from '../in-page';
+import {
+  closeSettings,
+  goToBarState,
+  openBook,
+  pageNumbers,
+  pressSettingsControl,
+  pressToolbarButton,
+  setDeviceValue,
+  setMobileStyling,
+  setReaderWidth,
+  settingsRowNamesAt,
+  toolbarShows,
+} from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/page-numbers.epub';
 const LEFT = ['Navigator', 'Search in book', 'Bookmark this location', 'Listen'];
-/** Every button, of which Auto-scroll is off the toolbar by default. */
-const ALL = 9;
+/** Every button, of which two are off the toolbar by default. */
+const ALL = 10;
+const OFF = 'Auto-scroll,Go to location';
 
 async function open(page: Parameters<E2eTest['run']>[0]['page']): Promise<void> {
   await page.run(openBook, BOOK, 30_000);
@@ -27,7 +41,7 @@ export const toolbarTests: E2eTest[] = [
         wide.left.length === 4 && wide.right.length === 4,
         `wide, the toolbar showed ${wide.left} | ${wide.right}`
       );
-      expect(wide.menu.join() === 'Auto-scroll', `wide, the ⋯ menu offered ${wide.menu.join(', ')}`);
+      expect(wide.menu.join() === OFF, `wide, the ⋯ menu offered ${wide.menu.join(', ')}`);
 
       await page.run(setReaderWidth, 300);
       const narrow = await page.run(toolbarShows);
@@ -68,7 +82,7 @@ export const toolbarTests: E2eTest[] = [
 
       await page.run(setReaderWidth, null);
       const back = await page.run(toolbarShows);
-      expect(back.menu.join() === 'Auto-scroll', `widened again, the ⋯ menu still offered ${back.menu.join(', ')}`);
+      expect(back.menu.join() === OFF, `widened again, the ⋯ menu still offered ${back.menu.join(', ')}`);
     },
   },
   {
@@ -78,12 +92,77 @@ export const toolbarTests: E2eTest[] = [
       await open(page);
       const shows = await page.run(toolbarShows);
       expect(!shows.left.includes('Bookmark this location'), 'the hidden bookmark button was on the toolbar');
-      expect(shows.menu.join() === 'Bookmark this location,Auto-scroll', `the ⋯ menu offered ${shows.menu.join(', ')}`);
+      expect(shows.menu.join() === `Bookmark this location,${OFF}`, `the ⋯ menu offered ${shows.menu.join(', ')}`);
 
       await page.run(setDeviceValue, 'showAutoScrollButton', true);
       await open(page);
       const on = await page.run(toolbarShows);
       expect(on.left.at(-1) === 'Auto-scroll', `turned on in settings, the left of the toolbar was ${on.left}`);
+    },
+  },
+  {
+    name: 'the toolbar follows the order in settings, at once, and what is above the indicator is on the left',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await open(page);
+      const rows = await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
+      expect(
+        rows?.filter(Boolean).join() ===
+          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Go to location,Reading progress indicator,' +
+            'Note icons,Display style,AaAnnotation marks,Focus mode', // the marks button's glyph is drawn text
+        `the Toolbar page listed ${rows}`
+      );
+      await page.run(pressSettingsControl, 'order-down:navigator');
+      const moved = await page.run(toolbarShows);
+      expect(
+        moved.left.slice(0, 2).join() === 'Search in book,Navigator',
+        `Navigator moved down, it was ${moved.left}`
+      );
+      // Past the indicator, it changes sides.
+      await page.run(pressSettingsControl, 'order-up:note-icons');
+      const crossed = await page.run(toolbarShows);
+      expect(
+        crossed.left.at(-1) === 'Toggle note icons' && crossed.right.length === 3 && !crossed.overlap,
+        `Note icons moved above the indicator, it was ${crossed.left} | ${crossed.right}`
+      );
+      await page.run(closeSettings);
+
+      // On a narrow screen the outer buttons stay, whichever they are, and the order is there after a restart.
+      const order = ['focus', 'listen', 'note-icons', 'navigator', 'progress', 'search', 'bookmark', 'display-style'];
+      await page.run(setDeviceValue, 'toolbarOrder', order);
+      await open(page);
+      const wide = await page.run(toolbarShows);
+      expect(
+        wide.left.join() === 'Focus mode,Listen,Toggle note icons,Navigator' &&
+          wide.right.join() === 'Search in book,Bookmark this location,Display style,Annotation marks',
+        `reopened, it was ${wide.left} | ${wide.right}`
+      );
+      await page.run(setReaderWidth, 300);
+      try {
+        const narrow = await page.run(toolbarShows);
+        const { length } = narrow.left;
+        expect(length > 0 && length < 4 && narrow.right.length === length, `narrow: ${narrow.left} | ${narrow.right}`);
+        expect(
+          narrow.left.join() === wide.left.slice(0, length).join() &&
+            narrow.right.join() === wide.right.slice(-length).join(),
+          `at 300px it kept ${narrow.left} | ${narrow.right}, not the outer buttons`
+        );
+        expect(narrow.menu.length === ALL - 2 * length, `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`);
+      } finally {
+        await page.run(setReaderWidth, null);
+      }
+    },
+  },
+  {
+    name: 'the Go to location button opens and closes its bar',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'showGoToButton', true);
+      await open(page);
+      for (const open of [true, false]) {
+        await page.run(pressToolbarButton, 'Go to location');
+        const state = await page.run(goToBarState);
+        expect(state.open === open && state.active === open, `selected, the bar was ${JSON.stringify(state)}`);
+      }
     },
   },
 ];

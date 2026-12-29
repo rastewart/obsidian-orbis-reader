@@ -1782,6 +1782,64 @@ export async function setSettingLive(key: string, value: unknown): Promise<void>
 }
 
 /**
+ * Opens Orbis's settings tab, then the pages named in `path` in turn, by their rows. Answers the names of the rows
+ * shown at the end, in order, or null if a row on the way was not there. Self-contained: it runs in the page.
+ */
+export async function settingsRowNamesAt(path: string[]): Promise<string[] | null> {
+  const app = (
+    window as unknown as {
+      app: { setting: { open(): void; openTabById(id: string): void; activeTab?: { containerEl?: HTMLElement } } };
+    }
+  ).app;
+  app.setting.open();
+  app.setting.openTabById('orbis-reader');
+  await new Promise((r) => setTimeout(r, 500));
+  const doc = app.setting.activeTab?.containerEl?.ownerDocument;
+  const shown = () =>
+    [...(doc?.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item') ?? [])].filter(
+      (el) => el.offsetParent !== null
+    );
+  for (const name of path) {
+    const row = shown().find((el) => el.querySelector('.setting-item-name')?.textContent === name);
+    if (!row) return null;
+    row.click();
+    // The page before stays for most of a second, and from 1.16 slides out beside the new one. So wait for its row to
+    // go.
+    for (let i = 0; i < 50 && row.isConnected && row.offsetParent !== null; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    for (let i = 0; i < 30 && doc?.querySelector('.is-sliding'); i++) await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return shown().map((el) => el.querySelector('.setting-item-name')?.textContent ?? '');
+}
+
+/** Presses a control on the open settings page, by its focus key: `order-down:search` is Search's down arrow. */
+export function pressSettingsControl(key: string): void {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  // Settings can have a window of its own.
+  const control = app.setting.modalEl.ownerDocument.querySelector<HTMLElement>(`[data-orbis-focus="${key}"]`);
+  if (!control) throw new Error(`the settings page has no ${key}`);
+  control.click();
+}
+
+/** Selects the toolbar's button with this name. */
+export function pressToolbarButton(name: string): void {
+  const button = document.querySelector<HTMLElement>(`.orbis-toolbar button[aria-label="${name}"]`);
+  if (!button?.getClientRects().length) throw new Error(`${name} is not on the toolbar`);
+  button.click();
+}
+
+/** Whether the Go to bar is open, and whether its button shows that it is. */
+export function goToBarState(): { open: boolean; active: boolean } {
+  const bar = document.querySelector('.orbis-goto-bar');
+  return {
+    open: !!bar && bar.getClientRects().length > 0,
+    active: !!document.querySelector('.orbis-toolbar [data-orbis-opens="go-to"].is-active'),
+  };
+}
+
+/**
  * The page breaks drawn in the book's text, in the sections on screen: each marker's label, what its `::before`
  * draws and how, and the text of each section, which the markers must leave as it was.
  */
