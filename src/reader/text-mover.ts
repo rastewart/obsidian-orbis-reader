@@ -210,7 +210,8 @@ export class TextMover {
     const { renderer, sign } = this;
     if (this.win.devicePixelRatio <= 1 || (renderer.viewSize ?? 0) - (renderer.size ?? 0) <= END_PX) return false;
     const was = renderer.containerPosition;
-    // From where the text is, not `at`: past the end, the browser would stop it at the end, a whole pixel anywhere.
+    // From where the text is, not `at`. Past the end, the browser stops at the end, which can be a whole pixel on any
+    // screen.
     renderer.containerPosition = sign * (Math.max(0, Math.floor(this.put) - 1) + 0.5);
     const whole = Number.isInteger(renderer.containerPosition);
     renderer.containerPosition = was;
