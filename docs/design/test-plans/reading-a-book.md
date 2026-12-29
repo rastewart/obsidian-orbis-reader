@@ -86,6 +86,8 @@ Use `annotation-workhorse.epub` from here on.
 
 - [ ] `once` Run **Toggle scrolled mode** from the command palette: the book scrolls. Run it again: back to pages.
 
+- [ ] `phone` In **Scrolled mode**, scroll to the middle of a chapter. Open the command palette and wait two seconds with the keyboard up. Run **Reload app without saving**. The book opens where you were, not at the start of the chapter. Do the same in **Paged mode**.
+
 - [ ] `desktop` Turn the **Two-column layout** switch on, with the reader pane wide. The page shows two columns of text. Narrow the pane until it is too small for two: it falls back to one. Widen it again, then turn the switch off to go back to one column.
 
 - [ ] `phone` Turn the **Two-column layout** switch on in portrait: one column still shows, since a phone is too narrow. Rotate to landscape: two columns, and the **Layout** tab's three rows fit above Obsidian's toolbar. Rotate back, and turn the switch off.

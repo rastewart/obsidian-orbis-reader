@@ -2,11 +2,13 @@
 
 import {
   closeBooks,
+  countReportsWithoutText,
   linesInView,
   openBook,
   openInNewTab,
   type Place,
   reloadOrbis,
+  reportsWithoutText,
   runCommand,
   savedPlace,
   scrollBy,
@@ -117,6 +119,56 @@ export const placeTests: E2eTest[] = [
             `resized after the ${time} scroll, the page moved ${Math.round(after - at)}px`
           );
         }
+      } finally {
+        await page.send('Emulation.clearDeviceMetricsOverride', {});
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'a page too short to show text, as with the keyboard up, keeps the place, also through a reload',
+    // The command palette on a phone. foliate named the whole section, which was saved, and *Reload app without saving*
+    // then opened the book at its start.
+    async run({ page }) {
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const book = 'fixtures/long-chapter.epub';
+      const resize = async (height: number) => {
+        await page.send('Emulation.setDeviceMetricsOverride', {
+          width: 800,
+          height,
+          deviceScaleFactor: 1,
+          mobile: false,
+        });
+        await pause(450);
+      };
+      try {
+        await resize(800);
+        await page.run(openBook, book, 30_000);
+        await dismissDialogs(page);
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await page.run(settledPlace, 15_000);
+        await page.run(turnTo, 2, 1);
+        await page.run(scrollBy, 2000);
+        await page.run(countReportsWithoutText);
+        // Whether text is in view depends on what is in the middle of the page: a line, or the space between two.
+        for (let i = 0; i < 20 && !(await page.run(reportsWithoutText)); i++) {
+          await resize(800);
+          await page.run(scrollBy, 37);
+          await pause(400);
+          await resize(160);
+        }
+        expect((await page.run(reportsWithoutText)) > 0, 'text was in view every time, so this shows nothing');
+        await pause(1500);
+        const saved = await page.run(savedPlace, book);
+        expect(!!saved && /!\/4.*\/\d+/.test(saved), `with the page too short it saved ${saved}`);
+        const at = await page.run(scrollBy, 0);
+
+        expect(await page.run(reloadOrbis, 30_000), 'the book was not shown again after Orbis reloaded');
+        await resize(800);
+        await dismissDialogs(page);
+        await page.run(settledPlace, 15_000);
+        const after = await page.run(scrollBy, 0);
+        expect(Math.abs(after - at) < 100, `reloaded, it was at ${Math.round(after)}px, not ${Math.round(at)}px`);
       } finally {
         await page.send('Emulation.clearDeviceMetricsOverride', {});
         await page.run(setDisplay, 'orbis-flow', 'paginated');

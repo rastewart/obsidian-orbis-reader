@@ -65,6 +65,7 @@ Writes the new CFI to the device location file (plus `deviceId`, `deviceName`, `
 - **A place already saved isn't written again.** Foliate also fires `relocate` when the app comes back from the background on mobile, with no navigation.
 - **Nothing is saved while a book opens.** Laying it out reports the start of the file, and sometimes other places, before the one it opens at.
 - **A new place always drops the one waiting to be saved,** also when it's the place already saved. Before 0.1.16 it didn't. A book reopened where it was left reported the start of the file, then the saved place, and the first of them was saved. The next time, the book opened at the start of the file. Turning a page put it right, so it only showed in a book opened twice without moving.
+- **A page without text in view keeps the last place that had some** (`src/reader/place-in-view.ts`). Foliate names the place by the text in view, less a margin. With a phone's keyboard up, as for the command palette, the page can be too short to leave any. Foliate then names the whole section. Before 0.1.16 that was saved, so a reload from the palette opened the book at the start of the section. At the top of a section the whole section is the right place, as for a cover.
 
 ### Cross-device sync — Device Locations modal
 

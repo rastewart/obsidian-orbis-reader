@@ -129,6 +129,7 @@ import { pageLabelAt } from './reader/page-index';
 import { PageKeys } from './reader/page-keys';
 import type { PanelTabId } from './reader/panel-utils';
 import { keepPictureAspect } from './reader/picture-aspect';
+import { keepPlaceWithoutText } from './reader/place-in-view';
 import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext';
 import { ReaderDom } from './reader/ReaderDom';
 import { ReaderPanels } from './reader/ReaderPanels';
@@ -4375,6 +4376,7 @@ export class OrbisReaderView
 
     this.autoScroll.listenTo(view);
 
+    keepPlaceWithoutText(view, (message) => this.addDebugEntry(message, 'relocate'));
     view.addEventListener('relocate', (e: Event) => {
       type RelocateDetail = {
         cfi?: string;

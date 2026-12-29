@@ -451,6 +451,21 @@ export function linesInView(): { at: number; size: number; whole: string[]; last
   };
 }
 
+/** Counts foliate's reports with no text in view from here on, for `reportsWithoutText`. */
+export function countReportsWithoutText(): void {
+  const view = document.querySelector('foliate-view') as unknown as { renderer: EventTarget };
+  const counted = window as unknown as { orbisE2eNoText: number };
+  counted.orbisE2eNoText = 0;
+  view.renderer.addEventListener('relocate', (e) => {
+    const { range } = (e as CustomEvent<{ range?: Range }>).detail;
+    if (range?.collapsed && range.startContainer === range.startContainer.ownerDocument?.body) counted.orbisE2eNoText++;
+  });
+}
+
+export function reportsWithoutText(): number {
+  return (window as unknown as { orbisE2eNoText: number }).orbisE2eNoText;
+}
+
 /** Auto-scroll as it stands: its bar, whether the text moves, and how far down which section the text is. */
 export function autoScrollState(): {
   open: boolean;

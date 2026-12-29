@@ -180,6 +180,7 @@ The tests run in the order below. Running every command is last, because it chan
 | `place.ts` | a book reopens where the reader left it | Closed and opened again, a book is at the section and location it was saved at, on a page boundary |
 | | a book opened again and again without moving keeps its place, in both modes | Opened three times in Paged mode, then in Scrolled mode. Each time it is where it was left, and that is the place it saves |
 | | in Scrolled mode, a scroll after the page was resized is saved, and the next resize keeps it | Resized twice, as a phone's keyboard does, then scrolled: the new place is saved, and resizing again doesn't move the page. Without foliate patch 45 the page jumped back by the whole scroll |
+| | a page too short to show text, as with the keyboard up, keeps the place, also through a reload | The page is made 160 px high until foliate reports no text in view. The place saved then is still a paragraph, and the book is there after Orbis reloads |
 | | in Scrolled mode, Space and Page Down keep the last lines in view, and Space held goes once | Real key presses. The line at the bottom of the screen, cut off or not, is whole near the top after each, also below an open search bar. The text slides, and Page Up goes back |
 | | a book keeps its place when Orbis reloads | Orbis turned off and on rebuilds the book's view at the same place |
 | | a book keeps its place behind another tab | The technical book's chapter with a bordered table, hidden behind a note and shown again. Without foliate patch 8 it froze Obsidian |
