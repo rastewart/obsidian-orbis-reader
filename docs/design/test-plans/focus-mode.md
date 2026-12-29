@@ -64,6 +64,8 @@ Every step carries one tag.
 
 - [ ] `each` Select the progress indicator: it cycles its modes, through the blank stop and back, as it does on the toolbar. Its text never overlaps the last line of the page, at **Font size** 100% and at 200%, in **Paged mode** and in **Scrolled mode**.
 
+- [ ] `mobile` In Focus mode, select the progress indicator until it shows nothing. Tap near the bottom left corner of the screen: the indicator comes back. Tap there again: nothing changes. Make it blank again, then select a word on the last line of the page: the word is selected and the indicator stays blank. Swipe sideways and down on the indicator, blank and not: no side panel and no command palette opens. Do the same on the toolbar's indicator, set to **Left**, **Center** and **Right**: with nothing showing, a tap about a finger's width to either side of where the text was brings it back, and the buttons beside it still work.
+
 - [ ] `phone` With **Reading streaks and goals** on and a daily goal of 20 minutes, select the progress indicator until it shows **⏱** and today's minutes. It is on one line and centered.
 
 - [ ] `each` Select **←**: the book goes back, and **→** appears. Select **←** again until it disappears: **→** stays exactly where it was, and **←** never shifted while **→** came and went.

@@ -1891,6 +1891,55 @@ export function focusIndicator(): { place: string; inside: boolean } {
   return { place, inside: before >= 0 && after >= 0 && bottom <= page.bottom };
 }
 
+/**
+ * How much of the screen selects the progress indicator, in pixels across and down from its middle, and the toolbar's
+ * buttons that it covers. Read from what is under each point, so an area that something else covers does not count.
+ */
+export function indicatorArea(where: 'toolbar' | 'focus'): {
+  text: string;
+  across: number;
+  down: number;
+  page: number;
+  covers: string[];
+} {
+  const [bar, name] =
+    where === 'toolbar' ? ['.orbis-toolbar', '.orbis-loc-label'] : ['.orbis-focus-overlay', '.orbis-focus-progress'];
+  const page = document.querySelector(bar)?.getBoundingClientRect();
+  const chip = document.querySelector<HTMLElement>(`${bar} ${name}`);
+  if (!page || !chip) throw new Error(`no progress indicator in ${bar}`);
+  const box = chip.getBoundingClientRect();
+  const [x, y] = [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+  const hits = (px: number, py: number) => document.elementFromPoint(px, py) === chip;
+  let [across, down] = [0, 0];
+  for (let px = Math.ceil(page.left); px < page.right; px++) if (hits(px, y)) across++;
+  for (let py = Math.floor(box.top) - 20; py < page.bottom; py++) if (hits(x, py)) down++;
+  const covers = [...document.querySelectorAll<HTMLElement>('.orbis-toolbar button')]
+    .filter((b) => where === 'toolbar' && b.getClientRects().length)
+    .filter((b) => {
+      const r = b.getBoundingClientRect();
+      return [r.left + 1, r.right - 1].some((px) => !b.contains(document.elementFromPoint(px, (r.top + r.bottom) / 2)));
+    })
+    .map((b) => b.getAttribute('aria-label') ?? '');
+  return { text: chip.textContent ?? '', across, down, page: page.width, covers };
+}
+
+/** Selects the progress indicator until it shows nothing, then answers what a screen reader calls it. */
+export function selectUntilBlank(where: 'toolbar' | 'focus'): string {
+  const chip = document.querySelector<HTMLElement>(
+    where === 'toolbar' ? '.orbis-toolbar .orbis-loc-label' : '.orbis-focus-progress'
+  );
+  for (let i = 0; i < 12 && chip?.textContent; i++) chip.click();
+  if (!chip || chip.textContent) throw new Error('the progress indicator never went blank');
+  return chip.getAttribute('aria-label') ?? '';
+}
+
+/** Selects whatever is at this point of the page in Focus mode, in pixels in from its bottom left corner. */
+export function selectInFocusMode(fromLeft: number, fromBottom: number): void {
+  const page = document.querySelector('.orbis-focus-overlay')?.getBoundingClientRect();
+  if (!page) throw new Error('not in Focus mode');
+  (document.elementFromPoint(page.left + fromLeft, page.bottom - fromBottom) as HTMLElement | null)?.click();
+}
+
 /** Selects the toolbar's button with this name. */
 export function pressToolbarButton(name: string): void {
   const button = document.querySelector<HTMLElement>(`.orbis-toolbar button[aria-label="${name}"]`);

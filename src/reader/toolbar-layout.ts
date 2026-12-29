@@ -43,6 +43,20 @@ export function fitToolbar(m: ToolbarMeasure, place: ProgressPlace): { room: num
   return tight > full ? { room: tight, tight: true } : { room: full, tight: false };
 }
 
+/** The indicator is at least this wide where there is room, so a finger finds it without aiming. */
+const TAP_WIDTH = 120;
+
+/**
+ * The indicator's least width beside this many buttons, for tapping. Its text is often much narrower than its widest
+ * label, and at the cycle's blank stop there is none, which left 32px to hit. The room it keeps for that label is empty
+ * until then, so it takes that, or `TAP_WIDTH`, and never any of a button's. Nothing moves: it had the room already.
+ */
+export function indicatorWidth(m: ToolbarMeasure, place: ProgressPlace, buttons: number): number {
+  if (place === 'off') return 0;
+  const beside = place === 'center' ? 2 * Math.ceil(buttons / 2) : buttons;
+  return Math.max(0, Math.min(m.width - beside * m.button, Math.max(TAP_WIDTH, m.label + m.padding)));
+}
+
 /**
  * The buttons on each side, both from left to right. With the indicator at an edge they are all together at the other
  * one: its width changes as you read, and a button beside it would move every time. Otherwise the first half is on the

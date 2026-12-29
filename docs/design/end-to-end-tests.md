@@ -252,6 +252,7 @@ The tests run in the order below. Running every command is last, because it chan
 | | the progress indicator is on the left, in the center, on the right or off, with the buttons away from it | Chosen in Reading behavior with the book open, wide and at 300px. The arrow keys go in the order on screen |
 | | with the progress indicator off, a phone has room for every button, and the preview has the same gap | All ten turned on, at 412px, 384px and 340px with a phone's styling. At 340px two don't fit |
 | | in Focus mode the progress indicator has a place of its own, and each command changes one of the two | Chosen in Reading behavior with the book in Focus mode, wide and at 360px. A command for the one that isn't on screen shows a notice |
+| | the progress indicator is easy to select when it is blank, and a swipe on it is not one of Obsidian's | At 412px with a phone's styling. On the toolbar, at each place, its area is at least 100px by 40px, blank or not, and covers no button. In Focus mode it is the full width while blank, and only around the text otherwise. Both are inside a `data-ignore-swipe` |
 | | the Go to location button opens and closes its bar | |
 | `fonts.ts` | a font put in the fonts folder is offered in the Font list and draws the book | Four faces written into the vault, as sync or an import writes them |
 | | a face that arrives after its font reaches the chapter already open | Regular, then Bold, with the book open. The chapter has both weights |

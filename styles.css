@@ -153,7 +153,8 @@ body {
 .orbis-recording-chip {
   position: absolute;
   right: 16px;
-  bottom: max(var(--orbis-float-chip-bottom), var(--orbis-phone-bar));
+  /* Over the progress indicator's strip in focus mode, as the debug chip is. */
+  bottom: calc(max(var(--orbis-float-chip-bottom), var(--orbis-phone-bar)) + var(--orbis-focus-bottom-inset, 0px));
   z-index: 260;
   display: flex;
   align-items: center;
@@ -237,20 +238,35 @@ body {
   color: var(--text-muted);
   white-space: nowrap;
   cursor: var(--cursor);
-  /* Padding (not just a min-width) widens the actual tappable/clickable box
-     well beyond the text itself, in every mode — not just the blank one,
-     where there's no text at all to click on. The toolbar's centered grid
-     column is `auto`-sized, so it simply grows to fit; centering (equal 1fr
-     tracks on either side) is unaffected.
-
-     10px: with eight buttons in the toolbar the right-hand group has nowhere
+  /* 10px: with eight buttons in the toolbar the right-hand group has nowhere
      left to go on a phone, and more padding here would overlap it with this
-     chip. The tap target is still comfortably past the 44px guideline —
-     min-width 32px plus 20px of padding — and trimming here is preferable to
-     shrinking the text, which reads well at the inherited UI size. */
+     chip. Trimming here is preferable to shrinking the text, which reads well
+     at the inherited UI size. */
   padding: 8px 10px;
   min-width: 32px;
   min-height: 1em;
+}
+/* On the toolbar it is as wide as the room kept for it (`indicatorWidth`) and as tall as the toolbar, whatever its text,
+   so it can be tapped at the cycle's blank stop too. The text stays where it was, at the edge or in the center. */
+.orbis-toolbar > .orbis-location:not(.orbis-toolbar-probe) {
+  display: flex;
+  position: relative;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  min-width: max(32px, var(--orbis-indicator-width, 0px));
+}
+.orbis-toolbar.is-progress-left > .orbis-location {
+  justify-content: flex-start;
+}
+.orbis-toolbar.is-progress-right > .orbis-location {
+  justify-content: flex-end;
+}
+/* The toolbar's own padding above and below. */
+.orbis-toolbar > .orbis-location::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 /* Hides the progress indicator without display:none, which would drop it out
@@ -6528,12 +6544,17 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
      `:not(#orbis#important)` for the same reason the exit/back/forward buttons need it:
      community themes can set their own color on generic elements. */
   background: transparent;
-  /* Widens the tappable box well beyond the text, same as .orbis-location —
-     matters most in the blank mode, where there's no text to tap on at all. */
+  /* Widens the tappable box well beyond the text, same as .orbis-location. */
   padding: 8px 14px;
-  min-width: 32px;
+  min-width: 120px;
   min-height: 1em;
   border-radius: 0;
+}
+/* And down, where there is nothing else to tap. */
+.orbis-focus-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -12px;
 }
 /* At an edge, 8px in and its own padding, clear of a phone's rounded corners and of the Dynamic Island in landscape. */
 .orbis-focus-progress.is-progress-left {
@@ -6550,6 +6571,17 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 /* On a computer Obsidian's status bar is in that corner, 27px high. The page's own margin has 8px to spare for this. */
 body:not(.is-mobile) .orbis-focus-progress.is-progress-right {
   bottom: 26px;
+}
+/* At the cycle's blank stop, the whole strip under the page: from the bottom of the screen up to where the text above
+   ends, 50px over the inset — see `FOCUS_PAGE_MARGIN`. */
+.orbis-focus-progress.is-blank:not(#orbis#important) {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: calc(var(--orbis-focus-bottom-inset, env(safe-area-inset-bottom, 0px)) + 50px);
+  transform: none;
 }
 .orbis-focus-progress:not(#orbis#important) {
   color: var(--orbis-host-fg, var(--text-muted));
@@ -11208,6 +11240,12 @@ body .orbis-focus-mode .orbis-debug-chip {
   position: fixed;
   /* Beside the page, which keeps out of the side insets — see `.orbis-focus-mode .orbis-host`. */
   left: calc(env(safe-area-inset-left, 0px) + 16px);
+}
+/* The recording chip too, in the other corner. It has to clear the progress indicator's strip, which would take its
+   taps. */
+body .orbis-focus-mode .orbis-recording-chip {
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
 }
 
 /* ── Focus-mode inset diagnostic (dev command: "Show focus-mode insets (dev)") ──────────────────────────────

@@ -10,6 +10,7 @@ import {
   followToolbarPageLink,
   gapInButtons,
   goToBarState,
+  indicatorArea,
   noticeCount,
   noticesSince,
   openBook,
@@ -18,10 +19,13 @@ import {
   pressToolbarButton,
   previewStays,
   runCommand,
+  selectInFocusMode,
+  selectUntilBlank,
   setDeviceValue,
   setMobileStyling,
   setReaderWidth,
   settingsRowNamesAt,
+  swipeIgnored,
   toolbarPreview,
   toolbarShows,
 } from '../in-page';
@@ -305,6 +309,56 @@ export const toolbarTests: E2eTest[] = [
       const other = await command(FOCUS);
       expect(other === 'Focus mode progress indicator: off', `Focus mode's, out of Focus mode, said "${other}"`);
       expect((await toolbar()) === 'on', "Focus mode's command took the indicator off the toolbar");
+    },
+  },
+  {
+    name: "the progress indicator is easy to select when it is blank, and a swipe on it is not one of Obsidian's",
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-percent');
+      await open(page);
+      await page.run(setMobileStyling, true);
+      await page.run(setReaderWidth, 412);
+      try {
+        // As wide blank as with text, at least a finger's height, and never over a button.
+        for (const place of ['center', 'left', 'right']) {
+          await page.run(settingsRowNamesAt, ['Reading behavior']);
+          await page.run(chooseInSettings, 'On the toolbar', place);
+          await page.run(closeSettings);
+          const buttons = (await page.run(toolbarShows)).across;
+          await page.run(selectUntilBlank, 'toolbar');
+          const blank = await page.run(indicatorArea, 'toolbar');
+          await page.run(runCommand, 'orbis-reader:orbis-cycle-reading-progress-display');
+          const shown = await page.run(indicatorArea, 'toolbar');
+          for (const is of [blank, shown]) {
+            const good = is.across >= 100 && is.down >= 40 && !is.covers.length;
+            expect(good, `on the toolbar, ${place}, "${is.text}": ${JSON.stringify(is)}`);
+          }
+          expect(!blank.text && !!shown.text, `it was "${blank.text}", then "${shown.text}"`);
+          const after = (await page.run(toolbarShows)).across;
+          expect(after === buttons, `${place}, the buttons went from ${buttons} to ${after}`);
+        }
+
+        // In Focus mode, the whole width while it is blank, and only around the text otherwise.
+        await page.run(runCommand, 'orbis-reader:orbis-toggle-focus-mode');
+        const name = await page.run(selectUntilBlank, 'focus');
+        expect(name === 'Select to cycle progress mode', `blank, a screen reader called it "${name}"`);
+        const blank = await page.run(indicatorArea, 'focus');
+        expect(blank.across >= blank.page - 2 && blank.down >= 44, `blank in Focus mode: ${JSON.stringify(blank)}`);
+        await page.run(selectInFocusMode, 12, 12);
+        const shown = await page.run(indicatorArea, 'focus');
+        const around = shown.across >= 118 && shown.across < shown.page / 2 && shown.down >= 40;
+        expect(!!shown.text && around, `selected at the corner, in Focus mode: ${JSON.stringify(shown)}`);
+        await page.run(selectInFocusMode, 12, 12);
+        const still = await page.run(indicatorArea, 'focus');
+        expect(still.text === shown.text, `the corner changed it from "${shown.text}" to "${still.text}"`);
+
+        const ignored = await page.run(swipeIgnored, ['.orbis-loc-label', '.orbis-focus-progress']);
+        expect(Object.values(ignored).every(Boolean), `Obsidian's swipe was on: ${JSON.stringify(ignored)}`);
+        await page.run(runCommand, 'orbis-reader:orbis-toggle-focus-mode');
+      } finally {
+        await page.run(setMobileStyling, false);
+        await page.run(setReaderWidth, null);
+      }
     },
   },
   {

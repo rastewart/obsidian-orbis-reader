@@ -33,7 +33,7 @@ The toolbar is at the top of the reader. The buttons are listed here in the orde
 
 The progress indicator shows your progress, in the middle of the toolbar. Select it to change what it shows. You can also put it at the left or right edge, or hide it. See [Reading Progress](reading-progress.md).
 
-On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panels or command palette, not on a bar under it or in the Navigator.
+On a phone or tablet, start a swipe on the toolbar's buttons to open Obsidian's side panels or command palette. A swipe on the progress indicator, on a bar under the toolbar or in the Navigator does not open them.
 
 ### Choose and order the buttons
 

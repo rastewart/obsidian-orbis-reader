@@ -4,7 +4,7 @@ import { hideNativeBars, nativeBarsHidden, showNativeBars } from '../native-chro
 import type { ProgressPlace } from '../progress-place';
 import type { DebugCategory } from '../settings';
 import { hintTooltip } from '../tooltip-gap';
-import { onActivate, setSvgIcon } from '../ui-utils';
+import { ignoreObsidianSwipe, onActivate, setSvgIcon } from '../ui-utils';
 import { FOCUS_PAGE_MARGIN, setReaderBottomSpace } from './top-space';
 import { bottomClearance, rememberedSystemBar, sampleViewport } from './viewport-insets';
 
@@ -157,9 +157,17 @@ export class FocusMode {
 
   /** Update the floating progress chip text — the view calls this on each relocate. */
   setProgressText(text: string): void {
-    if (!this.progressEl) return;
-    this.progressEl.textContent = text;
-    this.progressEl.setAttribute('aria-label', text);
+    if (this.progressEl) this.showProgress(this.progressEl, text);
+  }
+
+  /**
+   * At the cycle's blank stop there is nothing to aim at, so the whole strip under the page brings it back
+   * (`.is-blank`). Only then: a thumb rests there while reading, and with the text showing it would change the mode.
+   */
+  private showProgress(el: HTMLElement, text: string): void {
+    el.textContent = text;
+    el.setAttribute('aria-label', text || t('toolbar.select_to_cycle_progress_mode'));
+    el.toggleClass('is-blank', !text);
   }
 
   /** Has the progress indicator where the setting puts it, or not at all. The view calls this when settings change. */
@@ -178,13 +186,13 @@ export class FocusMode {
 
   private buildProgress(overlay: HTMLElement): HTMLElement {
     const prog = overlay.createSpan({ cls: 'orbis-focus-progress' });
-    prog.textContent = this.host.formatLocLabel();
     // As the toolbar's chip: named by what it shows, with a tooltip that says what selecting it does.
-    prog.setAttribute('aria-label', prog.textContent);
+    this.showProgress(prog, this.host.formatLocLabel());
     hintTooltip(prog, t('toolbar.select_to_cycle_progress_mode'));
     prog.setAttribute('aria-live', 'polite');
     // The readout cycles what it shows, so it is a control, and a keyboard has to be able to reach it.
     onActivate(prog, () => this.host.cycleProgressMode());
+    ignoreObsidianSwipe(prog);
     return prog;
   }
 

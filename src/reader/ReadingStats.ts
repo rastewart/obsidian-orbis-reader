@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import { saveReadingStats } from '../progress';
 import { PROGRESS_MODE_DISPLAY_ORDER, type ProgressMode } from '../settings';
 import { hintTooltip } from '../tooltip-gap';
-import { onActivate } from '../ui-utils';
+import { ignoreObsidianSwipe, onActivate } from '../ui-utils';
 import { chapterPage } from './page-index';
 import type { ReaderContext } from './ReaderContext';
 import type { StatsHost } from './StatsHost';
@@ -72,6 +72,7 @@ export class ReadingStats {
     this.locLabel.setAttribute('aria-live', 'polite');
     // Tapping it cycles between pages, locations and percentage, which makes it a control rather than a readout.
     onActivate(this.locLabel, () => this.cycleProgressMode());
+    ignoreObsidianSwipe(this.locLabel); // a tap that slides a little is still meant for the indicator
   }
 
   /** Overwrite the chip text (loading states). */
@@ -431,7 +432,9 @@ export class ReadingStats {
       this.locLabel.textContent = text;
       // The words spelled out where the chip abbreviates them (`spokenLocLabel`); the text itself otherwise. Always
       // set, since its tooltip is a hint and Obsidian hides a tooltip only on a labeled element (`hintTooltip`).
-      this.locLabel.setAttribute('aria-label', spokenLocLabel(mode, state) || text);
+      // At the blank stop there is nothing to name it by but what selecting it does.
+      const name = spokenLocLabel(mode, state) || text || t('toolbar.select_to_cycle_progress_mode');
+      this.locLabel.setAttribute('aria-label', name);
     }
     this.host.setFocusProgressText(text);
     if (this.host.isStatsPaneOpen()) this.renderStatsPane();

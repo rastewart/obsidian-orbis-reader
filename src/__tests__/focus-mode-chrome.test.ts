@@ -119,6 +119,20 @@ describe('the progress indicator in focus mode', () => {
     focus.toggle();
     expect(shown()).toEqual([]);
   });
+
+  it('has the strip under the page to select while it is blank, and a name for a screen reader', () => {
+    const { focus, host, contentEl } = setup();
+    (host as { focusProgressPlace: string }).focusProgressPlace = 'center';
+    focus.toggle();
+    const chip = contentEl.querySelector<HTMLElement>('.orbis-focus-progress');
+    const is = () => [chip?.hasClass('is-blank'), chip?.getAttribute('aria-label')];
+    expect(is()).toEqual([false, '45%']);
+    focus.setProgressText('');
+    expect(is()).toEqual([true, 'Select to cycle progress mode']);
+    focus.setProgressText('46%');
+    expect(is()).toEqual([false, '46%']);
+    expect(chip?.dataset.ignoreSwipe).toBeTruthy();
+  });
 });
 
 describe('focus mode on a phone or tablet', () => {

@@ -54,7 +54,7 @@ For the modes and their order in the cycle, see [Progress modes](#progress-modes
 
 ## Hide the progress indicator for a short time
 
-Select the progress indicator until it shows nothing. This is the blank stop. To show the progress indicator again, select the empty space where it was.
+Select the progress indicator until it shows nothing. This is the blank stop. To show the progress indicator again, select the empty space where it was. In Focus mode, you can select anywhere along the bottom of the screen, below the text.
 
 The blank stop is always in the cycle. You cannot disable it.
 

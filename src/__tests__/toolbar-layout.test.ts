@@ -2,7 +2,7 @@
 // src/reader/toolbar-layout.ts.
 
 import { describe, expect, it } from 'vitest';
-import { buttonsThatFit, fitToolbar, toolbarSides, withoutRoom } from '../reader/toolbar-layout';
+import { buttonsThatFit, fitToolbar, indicatorWidth, toolbarSides, withoutRoom } from '../reader/toolbar-layout';
 
 describe('buttonsThatFit', () => {
   it('is the same number on each side with the indicator in the center, and all the room there is elsewhere', () => {
@@ -35,6 +35,26 @@ describe('fitToolbar', () => {
 
   it('keeps no room for an indicator that is off', () => {
     expect(fitToolbar(phone, 'off')).toEqual({ room: 10, tight: false }); // every button there is
+  });
+});
+
+describe('indicatorWidth', () => {
+  const phone = { width: 368, label: 90, padding: 20, button: 33 };
+
+  it('is wide enough for a finger, and as wide as its widest label when that is wider', () => {
+    expect(indicatorWidth(phone, 'center', 6)).toBe(120);
+    expect(indicatorWidth({ ...phone, label: 134 }, 'left', 6)).toBe(154);
+  });
+
+  it('never takes room from a button', () => {
+    expect(indicatorWidth(phone, 'center', 8)).toBe(104);
+    expect(indicatorWidth(phone, 'center', 7)).toBe(104); // the shorter side is as wide as the longer one
+    expect(indicatorWidth(phone, 'left', 7)).toBe(120);
+    expect(indicatorWidth({ ...phone, width: 100 }, 'left', 4)).toBe(0);
+  });
+
+  it('is nothing for an indicator that is off', () => {
+    expect(indicatorWidth(phone, 'off', 0)).toBe(0);
   });
 });
 

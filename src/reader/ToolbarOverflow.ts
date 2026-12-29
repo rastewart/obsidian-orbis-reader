@@ -16,7 +16,14 @@ import type { Menu } from 'obsidian';
 import { deviceSetting } from '../device-settings';
 import { type ProgressPlace, progressPlace } from '../progress-place';
 import { isInMenuWhenOff, isOn, type ToolbarItem, type ToolbarItemId, toolbarOrder } from './toolbar-items';
-import { fitToolbar, TIGHT_PADDING, type ToolbarMeasure, toolbarSides, withoutRoom } from './toolbar-layout';
+import {
+  fitToolbar,
+  indicatorWidth,
+  TIGHT_PADDING,
+  type ToolbarMeasure,
+  toolbarSides,
+  withoutRoom,
+} from './toolbar-layout';
 
 const OVERFLOWED = 'orbis-toolbar-overflowed';
 /** The chip with its side padding trimmed to `TIGHT_PADDING`. */
@@ -168,6 +175,7 @@ export class ToolbarOverflow {
     };
     const { room, tight } = fitToolbar(measure, place);
     chip?.toggleClass(TIGHT, tight);
+    chip?.setCssProps({ '--orbis-indicator-width': `${indicatorWidth(measure, place, Math.min(on.length, room))}px` });
     for (const p of withoutRoom(on, room)) p.el.addClass(OVERFLOWED);
     this.lastLayout = { ...measure, place, room, tight, labels };
     if (Number.isFinite(room)) lastMeasure = measure; // not from a tab that isn't on screen, which has no width
