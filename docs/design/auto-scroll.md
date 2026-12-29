@@ -26,6 +26,8 @@ In Scrolled mode the text can move up by itself while someone reads. A bar under
 - **No on/off switch.** It's a small feature. Its toolbar button is off by default instead, which puts it in the ⋯ menu.
 - **A tap pauses, and does nothing else.** Without that rule a reader who only wants the text to stop would open the
   link or the highlight under their finger. A drag moves the text, and it goes on once the finger lifts.
+  A finger is placed on the screen, not in the section. The section goes with the finger, so a drag would look like a
+  tap.
 - **Space plays and pauses while the bar is open**, also with **Turn pages with the keyboard** off.
 - **It pauses at the end of a section.** foliate shows one section at a time, so going on would replace the text while
   its last lines are still being read. **Play** goes on into the next.
@@ -47,9 +49,15 @@ without spaces between words counts two characters to a word.
 part of a pixel left over is a `transform` on the renderer. Whether a device does this is found by setting half a
 pixel and reading it back.
 
+**Nothing about the page changes under a finger**, so the `transform` stays as it is until the text goes on. It used to
+come off as soon as a finger moved the text. On an iPhone most swipes then moved the text a little, and by the log it
+stopped before the finger lifted. The likely reason is that taking it off rebuilds the page's layers, and iOS drops the
+drag.
+
 **Anything else that scrolls the text goes first.** A drag and its glide, a wheel, a page key, a jump and foliate's own
 scroll after a change of height all leave the text somewhere this didn't put it. It takes over that position once the
-text has been still for a quarter of a second. So none of them has to know about auto-scroll.
+text has been still for a quarter of a second. After a finger lifts it waits 0.6 seconds, as the finger may be back for
+another swipe. So none of them has to know about auto-scroll.
 
 **The last screen.** The text stops when its end is in view, with a whole screen still to read. The position goes on
 past the end by one screen at the same speed, and then it pauses.

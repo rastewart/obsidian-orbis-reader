@@ -111,6 +111,19 @@ describe('moving the text', () => {
     expect(p.at).toBeLessThan(521);
   });
 
+  it('leaves the text alone between two swipes', () => {
+    const p = page();
+    play(p);
+    for (let i = 1; i <= 5; i++) {
+      mover.hold(true);
+      p.at = i * 100;
+      seconds(0.15);
+      mover.hold(false);
+      seconds(0.45);
+      expect(p.at).toBe(i * 100);
+    }
+  });
+
   it('leaves the text to anything else that scrolls it until it is still', () => {
     const p = page();
     play(p);
@@ -201,6 +214,21 @@ describe('moving the text', () => {
       }
       expect(p.at).toBeGreaterThan(5);
       expect(shifted).toBeGreaterThan(40);
+      // An iPhone drops a drag when the shift is taken off under the finger, so nothing about the page may change.
+      const { transform } = p.renderer.style;
+      expect(transform).not.toBe('');
+      mover.hold(true);
+      for (let i = 1; i <= 10; i++) {
+        p.at += 20;
+        vi.advanceTimersByTime(16);
+        expect(p.renderer.style.transform).toBe(transform);
+      }
+      mover.hold(false);
+      vi.advanceTimersByTime(500);
+      expect(p.renderer.style.transform).toBe(transform);
+      const from = p.at;
+      vi.advanceTimersByTime(500);
+      expect(p.at).toBeGreaterThan(from);
       mover.stop();
       expect(p.renderer.style.transform).toBe('');
     } finally {

@@ -51,6 +51,9 @@ export class AutoScroll {
   private readonly screen = new ScreenLock();
   private readonly tap = new TapTracker();
   private tappedAt = Number.NEGATIVE_INFINITY;
+  /** Where the finger and the text were as it came down, then how far each had gone as it lifted, for the log. */
+  private down = { y: 0, text: 0 };
+  private drag: { finger: number; text: number; at: number } | null = null;
   /** Undo what listens only while it plays. */
   private unlisten: (() => void) | null = null;
 
@@ -236,12 +239,25 @@ export class AutoScroll {
     const { foliateView, lastCfi } = this.ctx;
     if (lastCfi) foliateView?.history.replaceState(lastCfi);
     this.host.stillReading();
+    if (!this.drag) return;
+    const { finger, text, at } = this.drag;
+    this.drag = null;
+    const glide = Math.round(this.textAt() - at);
+    this.ctx.debug(`auto-scroll: a finger went ${finger}px, the text ${text}px, then ${glide}px once it lifted`, 'nav');
+  }
+
+  /** How far down the section the text is. */
+  private textAt(): number {
+    return this.ctx.foliateView?.renderer.start ?? 0;
   }
 
   /**
    * The page as a control, while the text moves. A tap pauses it and does nothing else, so nothing else that listens
    * may see it. A drag moves the text, which waits for it. `page` is the window of a section, where this hears a tap
    * before the section's document does, or the book's element, for the margins beside the text.
+   *
+   * **A finger is placed on the screen, not in the section,** which goes with the finger as it's dragged. By its place
+   * in the section, a finger that dragged the text never moved, and lifting it was a tap.
    */
   listenTo(page: Window | HTMLElement): void {
     const on = (type: string, heard: (e: TouchEvent) => void, passive = true) =>
@@ -250,16 +266,22 @@ export class AutoScroll {
       if (!this.playing || e.touches.length > 0) return;
       this.mover?.hold(false);
       const touch = e.changedTouches[0];
-      if (e.type === 'touchcancel' || !this.tap.isTap(touch.clientX, touch.clientY)) return;
+      const at = this.textAt();
+      if (e.type === 'touchcancel' || !this.tap.isTap(touch.screenX, touch.screenY) || this.tap.turnedPage(at)) {
+        this.drag = { finger: Math.round(this.down.y - touch.screenY), text: Math.round(at - this.down.text), at };
+        return;
+      }
       if (this.host.currentSectionDoc()?.getSelection()?.type === 'Range') return; // a long press on a word
+      this.ctx.debug('auto-scroll: paused by a tap', 'nav');
       this.pause();
       this.tappedAt = performance.now();
       swallow(e);
     };
     on('touchstart', (e) => {
       const touch = e.touches[0];
-      this.tap.down(touch.clientX, touch.clientY, e.touches.length);
       this.mover?.hold(true);
+      this.tap.down(touch.screenX, touch.screenY, e.touches.length, this.textAt());
+      if (e.touches.length === 1) this.down = { y: touch.screenY, text: this.textAt() };
     });
     on('touchend', lifted, false);
     on('touchcancel', lifted);

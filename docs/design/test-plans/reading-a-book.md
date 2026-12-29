@@ -105,7 +105,7 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `mobile` While the text moves, tap the page. It pauses, and nothing else happens. Tap **Play**, then tap in the margin beside the text: it pauses there too. Highlight a sentence, select **Play** and tap the highlight: it pauses, and the marks bar does not open. Tap the highlight again: the marks bar opens.
 
-- [ ] `mobile` While the text moves, drag it down a few lines and lift your finger. The text goes on from there. Flick it: it goes on once the glide ends. Put a finger down and keep it still for a moment: the text waits.
+- [ ] `mobile` While the text moves, drag it down a few lines and lift your finger. The text goes on from there. Flick it: it goes on once the glide ends. Swipe ten times in a row, slowly and then quickly: every swipe moves the text as far as with auto-scroll paused. Put a finger down and keep it still for a moment: the text waits.
 
 - [ ] `desktop` While the text moves, scroll with the wheel or trackpad: it goes on from there. Press **Space**: it pauses. Press **Space** again: it plays. Click the page: it pauses. Press **Escape**: the bar closes.
 

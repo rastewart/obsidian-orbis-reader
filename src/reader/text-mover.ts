@@ -1,7 +1,8 @@
 // Moves the text up by itself in Scrolled mode, from auto-scroll's Play until something ends it.
 //
 // **It scrolls a little on every frame.** An iPhone scrolls by whole pixels only, though its screen shows finer steps.
-// There the part of a pixel left over moves the whole page instead, or the text would go in jerks.
+// There the part of a pixel left over moves the whole page instead, or the text would go in jerks. That shift stays as it
+// is while a finger has the text: taking it off rebuilds the layers under the finger, and an iPhone then drops the drag.
 //
 // **Anything else that scrolls the text goes first**: a drag and the glide after it, a wheel, a page key, a jump to
 // another place, and foliate's own scroll when the text's height changes. Each leaves the text somewhere this didn't
@@ -41,6 +42,8 @@ const REPORT_MS = 3000;
 const CHECK_MS = 250;
 /** How long the text has to be still, after something else scrolled it. */
 const STILL_MS = 250;
+/** And after a finger lifts, which may be back for another swipe. */
+const LIFTED_MS = 600;
 /** Further than this from where it was put, something else scrolled it. */
 const MOVED_PX = 1;
 /** A late frame moves the text no further than this much time would. */
@@ -62,8 +65,9 @@ export class TextMover {
   private readonly wholePixels: boolean;
   /** How far down the section the text should be. Goes on past the end by a screen, while that is read. */
   private at: number;
-  /** Where scrolling there left it. */
+  /** Where scrolling there left it, and the part of a pixel it fell short, where the page is shifted by that. */
   private put: number;
+  private shift = 0;
   private frame: number;
   private last: number;
   private stillAt = 0;
@@ -89,7 +93,7 @@ export class TextMover {
   /** A finger is on the page, or was. The text waits for it. */
   hold(on: boolean): void {
     this.held = on;
-    if (!on) this.stillAt = this.win.performance.now() + STILL_MS;
+    if (!on) this.stillAt = this.win.performance.now() + LIFTED_MS;
   }
 
   stop(): void {
@@ -137,10 +141,10 @@ export class TextMover {
   private waits(now: number): boolean {
     const start = this.renderer.start ?? 0;
     if (Math.abs(start - this.put) > MOVED_PX) {
-      this.at = this.put = start;
-      this.stillAt = now + STILL_MS;
+      this.put = start;
+      this.at = start + this.shift;
+      this.stillAt = Math.max(this.stillAt, now + STILL_MS);
       this.reportedAt = 0; // report the new place as soon as the text goes on
-      this.renderer.style.removeProperty('transform');
     }
     return this.held || now < this.stillAt;
   }
@@ -150,8 +154,8 @@ export class TextMover {
     renderer.containerPosition = sign * to;
     this.put = renderer.start ?? 0;
     if (!this.wholePixels) return;
-    const left = to - this.put;
-    renderer.style.transform = sign < 0 ? `translateX(${left}px)` : `translateY(${-left}px)`;
+    this.shift = to - this.put;
+    renderer.style.transform = sign < 0 ? `translateX(${this.shift}px)` : `translateY(${-this.shift}px)`;
   }
 
   /**
