@@ -125,6 +125,7 @@ import { watchBookChanges } from './reader/orbis-file-watch';
 import type { PanelsHost } from './reader/PanelsHost';
 import { PlaceSaver } from './reader/PlaceSaver';
 import { pageLabelAt } from './reader/page-index';
+import { PageKeys } from './reader/page-keys';
 import type { PanelTabId } from './reader/panel-utils';
 import { keepPictureAspect } from './reader/picture-aspect';
 import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext';
@@ -337,6 +338,7 @@ export class OrbisReaderView
   readonly allowNoFile = false as const;
 
   foliateView: FoliateViewEl | null = null;
+  private readonly pageKeys = new PageKeys();
   private readonly place = new PlaceSaver(this.app, (message) => this.addDebugEntry(message, 'relocate'));
   lastCfi: string | null = null;
   /** Active book-scoped recording generation run (book-tied), or null when idle. */
@@ -1467,14 +1469,12 @@ export class OrbisReaderView
   /**
    * A page forward or back, whatever the flow.
    *
-   * foliate's own `next`/`prev` already mean the right thing in both: a column in paginated mode, a screenful in
-   * scrolled, rolling into the adjacent section at either end. The toolbar arrows deliberately jump a whole FILE in
-   * scrolled mode instead — the stretch foliate loads and scrolls through — because an on-screen arrow you tap is a
-   * coarser instrument than a key you hold. Which is why these are their own methods rather than a call into the
-   * button handlers.
+   * A column in paginated mode and most of a screen in scrolled (`PageKeys`), rolling into the adjacent section at
+   * either end. The page arrows deliberately jump a whole FILE in scrolled mode instead, the stretch foliate loads and
+   * scrolls through, because an on-screen arrow is a coarser instrument than a key.
    */
-  turnPage(direction: 1 | -1): void {
-    void (direction === 1 ? this.foliateView?.next() : this.foliateView?.prev());
+  turnPage(direction: 1 | -1, key?: KeyboardEvent): void {
+    void this.pageKeys.turn(this.foliateView, () => this.currentSectionDoc(), direction, key);
   }
 
   /**

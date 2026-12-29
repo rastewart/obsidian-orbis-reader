@@ -123,9 +123,23 @@ export class Page {
     return res.result.value as R;
   }
 
-  /** A real key press, as a person's would arrive: Obsidian closes a dialog on Escape this way. */
+  /**
+   * A real key press, as a person's would arrive: Obsidian closes a dialog on Escape this way. `held` is how many times
+   * the key repeats before it's let go, 90 ms apart.
+   */
   async press(
-    key: 'Escape' | 'Enter' | 'ArrowRight' | 'ArrowLeft' | 'ArrowUp' | 'ArrowDown' | 'Tab' | ' '
+    key:
+      | 'Escape'
+      | 'Enter'
+      | 'ArrowRight'
+      | 'ArrowLeft'
+      | 'ArrowUp'
+      | 'ArrowDown'
+      | 'Tab'
+      | ' '
+      | 'PageDown'
+      | 'PageUp',
+    held = 0
   ): Promise<void> {
     const codes = {
       Escape: 27,
@@ -136,9 +150,15 @@ export class Page {
       ArrowDown: 40,
       Tab: 9,
       ' ': 32,
+      PageDown: 34,
+      PageUp: 33,
     } as const;
     const base = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: codes[key] };
     await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base });
+    for (let i = 0; i < held; i++) {
+      await new Promise((r) => setTimeout(r, 90));
+      await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, autoRepeat: true });
+    }
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
   }
 

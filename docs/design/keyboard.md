@@ -42,6 +42,12 @@ way to discover it wants configuring first. It claims no modifier, applies only 
 a setting turns it off. `↑` `↓` are left out on purpose: in a scrolled book they scroll, which is what a reader
 wants from them.
 
+**In Scrolled mode these keys go most of a screen, not all of it** (`src/reader/page-keys.ts`), and so do **Go to next
+page** and **Go to previous page**. The last two lines stay in view, below any open bar that covers the text, and the
+text slides, unless the device asks for less motion. foliate's own move is a whole screen at once: a line cut off at the
+bottom was cut off at the top as well, and nothing showed how far the text had gone. Space goes once however long it's
+held, since a slightly long press went three screens. A press made while the text slides goes after it.
+
 ---
 
 ## Focus, which is most of the difficulty

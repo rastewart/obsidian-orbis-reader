@@ -21,8 +21,9 @@ export interface FoliateViewEl extends HTMLElement {
   /** Where each section starts in the book, 0 to 1, with the book's end last. */
   getSectionFractions(): number[];
   close(): void;
-  next(): Promise<void>;
-  prev(): Promise<void>;
+  /** A page on or back. `distance` is how many pixels that is in Scrolled mode, the height of the view if left out. */
+  next(distance?: number): Promise<void>;
+  prev(distance?: number): Promise<void>;
   history: FoliateHistory;
   renderer: HTMLElement & ScrolledRenderer;
   addAnnotation(annotation: { value: string; [key: string]: unknown }): Promise<void>;

@@ -2,10 +2,12 @@
 
 import {
   closeBooks,
+  linesInView,
   openBook,
   openInNewTab,
   type Place,
   reloadOrbis,
+  runCommand,
   savedPlace,
   scrollBy,
   setDisplay,
@@ -117,6 +119,51 @@ export const placeTests: E2eTest[] = [
         }
       } finally {
         await page.send('Emulation.clearDeviceMetricsOverride', {});
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'in Scrolled mode, Space and Page Down keep the last lines in view, and Space held goes once',
+    async run({ page }) {
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      try {
+        await page.run(openBook, 'fixtures/long-chapter.epub', 30_000);
+        await dismissDialogs(page);
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await page.run(settledPlace, 15_000);
+        await page.run(turnTo, 2, 1);
+        await pause(500);
+        for (const [key, held, bar] of [
+          [' ', 0, false],
+          ['PageDown', 0, false],
+          [' ', 6, false],
+          ['PageDown', 0, true],
+        ] as const) {
+          const name = `${key === ' ' ? 'Space' : key}${held ? ', held' : ''}${bar ? ', with the search bar open' : ''}`;
+          if (bar) await page.run(runCommand, 'orbis-reader:orbis-open-search');
+          if (bar) await pause(400);
+          const before = await page.run(linesInView);
+          await page.press(key, held);
+          await pause(120);
+          const midway = (await page.run(linesInView)).at;
+          await pause(700);
+          const after = await page.run(linesInView);
+          const moved = after.at - before.at;
+          expect(
+            moved > before.size * 0.7 && moved < before.size - 20,
+            `${name} moved ${Math.round(moved)}px of a ${Math.round(before.size)}px screen`
+          );
+          expect(before.last !== '' && after.whole.includes(before.last), `${name} left "${before.last}" cut off`);
+          if (!held)
+            expect(midway < after.at, `${name} jumped: it was at ${midway} of ${after.at} before the slide's end`);
+        }
+        const from = await page.run(linesInView);
+        await page.press('PageUp');
+        await pause(800);
+        const back = await page.run(linesInView);
+        expect(back.at < from.at - from.size * 0.7, `Page Up went from ${from.at} to ${back.at}`);
+      } finally {
         await page.run(setDisplay, 'orbis-flow', 'paginated');
       }
     },

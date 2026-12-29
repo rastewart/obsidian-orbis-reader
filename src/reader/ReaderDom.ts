@@ -141,7 +141,7 @@ export class ReaderDom {
      * focus is, and from nowhere it resumes at the FIRST link in the chapter. Keeping it means Tab carries on
      * from where the reader was.
      */
-    this.ctx.turnPage(direction);
+    this.ctx.turnPage(direction, e);
     return true;
   }
 

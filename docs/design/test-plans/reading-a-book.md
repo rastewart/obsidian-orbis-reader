@@ -69,6 +69,8 @@ Use `annotation-workhorse.epub` from here on.
 
 - [ ] `desktop` Right arrow, **Space** and **Page Down** each turn forward; left arrow and **Page Up** turn back. Up and down arrows do not turn the page.
 
+- [ ] `desktop` In **Scrolled mode**, press **Space**. The text slides up, and the last two lines you could see are now at the top. Press **Page Up**: it slides back. Hold **Space** for a second: it moves once. Open the search bar, select the page and press **Page Down**: the last lines are just below the bar, not behind it. Set **Mode** back to **Paged mode**.
+
 - [ ] `desktop` Turn **Turn pages with the keyboard** off in **Settings → Orbis Reader → Reading behavior**. None of the five keys above turns the page now — the arrows, **Space**, **Page Up** or **Page Down** — and a hotkey you have bound to one of them runs instead. Turn it back on.
 
 - [ ] `once` Run **Go to next chapter** and **Go to previous chapter** from the command palette. Each lands at the start of the next or previous chapter. Run **Go to next page** and **Go to previous page**: each turns one page.

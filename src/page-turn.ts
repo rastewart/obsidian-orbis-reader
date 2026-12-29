@@ -27,10 +27,15 @@ export function parsePageTurn(v: string | null | undefined): PageTurn {
  * jumps, since the next chapter is a new document.
  *
  * **Paged mode only**: a scrolled book has no pages to slide, so the setting is hidden there and the attribute kept
- * off. **Not where the device asks for less motion** (`prefers-reduced-motion`), whatever the setting says.
+ * off, but for the moment a page key slides the text (`reader/page-keys.ts`). **Not where the device asks for less
+ * motion** (`prefers-reduced-motion`), whatever the setting says.
  */
 export function applyPageTurn(renderer: Element | null | undefined, pageTurn: PageTurn, flow: string): void {
   if (!renderer) return;
-  const lessMotion = renderer.win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  renderer.toggleAttribute('animated', pageTurn === 'slide' && flow !== 'scrolled' && !lessMotion);
+  renderer.toggleAttribute('animated', pageTurn === 'slide' && flow !== 'scrolled' && !asksForLessMotion(renderer));
+}
+
+/** Whether the device asks for less motion, in the window `el` is in. */
+export function asksForLessMotion(el: Element): boolean {
+  return el.win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }

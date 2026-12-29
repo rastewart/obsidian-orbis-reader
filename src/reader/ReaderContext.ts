@@ -155,8 +155,8 @@ export interface ReaderContext {
   readonly confirmDeleteNote: boolean;
   /** Whether the reading keys turn the page inside the book without being bound (plugin setting). */
   readonly keyboardPageTurn: boolean;
-  /** Turn a page from inside the book, in whichever flow is current. */
-  turnPage(direction: 1 | -1): void;
+  /** Turn a page from inside the book, in whichever flow is current. `key` is the key that asked for it. */
+  turnPage(direction: 1 | -1, key?: KeyboardEvent): void;
   /** Grow or shrink the selection by a character or a line. Returns false when there is nothing to refine. */
   extendSelection(key: string): boolean;
   /** Drop the selection, and the annotation bar with it. Returns whether there was one to drop. */

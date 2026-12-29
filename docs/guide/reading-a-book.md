@@ -81,7 +81,7 @@ When you select a toolbar button, the keyboard focus goes back to the book, and 
 
 - To turn a page, select the left or right edge of the page. The ‹ and › arrows show where to select.
 - On a touch screen, you can also swipe. In a CBZ book or a fixed-layout EPUB that reads right to left, such as manga, a swipe turns the page in the book's own direction.
-- On a keyboard, press the left or right arrow, Space, Page Up or Page Down.
+- On a keyboard, press the left or right arrow, Space, Page Up or Page Down. In Scrolled mode, these keys slide the text by most of a screen and keep the last two lines in view.
 
 To slide the page across as it turns, set **Page turn** to **Slide** on the **Layout** tab of the display style bar. See [Display Settings](display-settings.md#options-and-settings).
 

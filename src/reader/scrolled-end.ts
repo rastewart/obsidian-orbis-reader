@@ -7,6 +7,8 @@ export interface ScrolledRenderer {
   /** The height of the view, and of the whole section in it, in pixels. */
   size?: number;
   viewSize?: number;
+  /** How far down the section the top of the view is, in pixels. */
+  start?: number;
 }
 
 /**

@@ -406,6 +406,51 @@ export function scrollBy(px: number): number {
   return from;
 }
 
+/**
+ * The lines at the edges of the screen in Scrolled mode: the text of the last one that is at least partly in view, and
+ * of each one wholly in view, with how far down the section the screen is and how high it is.
+ */
+export function linesInView(): { at: number; size: number; whole: string[]; last: string } {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as
+    | (ReaderView & { currentSectionDoc(): Document | undefined; focusReader(): void })
+    | undefined;
+  const renderer = view?.foliateView?.renderer;
+  const doc = view?.currentSectionDoc();
+  if (!view || !renderer || !doc) throw new Error('no book is open');
+  view.focusReader();
+  const { containerPosition: at, size } = renderer;
+  // The page has room above the text, so a line is placed by where it is on the screen, not in the book's document.
+  const frame = doc.defaultView?.frameElement?.getBoundingClientRect().top ?? 0;
+  const foot = (renderer as unknown as Element).getBoundingClientRect().bottom - frame;
+  // Outside Focus mode an open bar covers the first of it.
+  const bars = document.querySelector('.orbis-overlay-container')?.getBoundingClientRect().bottom ?? 0;
+  const head = Math.max(foot - size, bars - frame);
+  const lines: { top: number; bottom: number; text: string }[] = [];
+  const range = doc.createRange();
+  for (const p of doc.querySelectorAll('p')) {
+    const box = p.getBoundingClientRect();
+    if (box.bottom < head || box.top > foot) continue;
+    const words = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    for (let node = words.nextNode(); node; node = words.nextNode()) {
+      for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        const { top, bottom } = range.getBoundingClientRect();
+        const line = lines.at(-1);
+        if (line && Math.abs(line.top - top) < 4) line.text += ` ${word[0]}`;
+        else lines.push({ top, bottom, text: word[0] });
+      }
+    }
+  }
+  return {
+    at,
+    size,
+    whole: lines.filter((l) => l.top >= head && l.bottom <= foot).map((l) => l.text),
+    last: lines.findLast((l) => l.top < foot - 1)?.text ?? '',
+  };
+}
+
 /** The place this device has saved for the book at `path`, as its location file holds it. Null for none. */
 export async function savedPlace(path: string): Promise<string | null> {
   const { adapter } = (
