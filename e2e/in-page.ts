@@ -1823,6 +1823,74 @@ export function pressSettingsControl(key: string): void {
   control.click();
 }
 
+/** Chooses an option of a dropdown on the open settings page, by its row's name. */
+export function chooseInSettings(row: string, value: string): void {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const rows = [...app.setting.modalEl.ownerDocument.querySelectorAll<HTMLElement>('.setting-item')];
+  const select = rows
+    .find((el) => el.offsetParent !== null && el.querySelector('.setting-item-name')?.textContent === row)
+    ?.querySelector('select');
+  if (!select) throw new Error(`the settings page has no dropdown named ${row}`);
+  select.value = value;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/** The Toolbar page's preview: its buttons from left to right, with `*` for the indicator, and the ⋯ menu's. */
+export function toolbarPreview(): { bar: string; menu: string } {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const names = (part: string) =>
+    [
+      ...app.setting.modalEl.ownerDocument.querySelectorAll<HTMLElement>(
+        `.orbis-toolbar-preview-${part} :is([data-orbis-button], .orbis-toolbar-preview-progress)`
+      ),
+    ]
+      .map((el) => el.getAttribute('aria-label') ?? '*')
+      .join();
+  return { bar: names('bar'), menu: names('menu') };
+}
+
+/** Scrolls the Toolbar page, and answers whether the preview is still in view, under the page's title bar. */
+export async function previewStays(): Promise<{ scrolled: number; top: number; titleBottom: number }> {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const preview = app.setting.modalEl.ownerDocument.querySelector('.orbis-toolbar-preview');
+  const page = preview?.closest('.vertical-tab-content');
+  if (!preview || !page) throw new Error('the Toolbar page is not open');
+  page.scrollTo(0, 200);
+  await new Promise((r) => setTimeout(r, 100));
+  const { top } = preview.getBoundingClientRect();
+  const titleBottom = page.querySelector('.setting-page-titlebar')?.getBoundingClientRect().bottom ?? 0;
+  const scrolled = page.scrollTop;
+  page.scrollTo(0, 0);
+  return { scrolled, top, titleBottom };
+}
+
+/** Selects the Toolbar page's link to Reading behavior, and answers with the page it opens: its title and rows. */
+export async function followToolbarPageLink(): Promise<string[]> {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const doc = app.setting.modalEl.ownerDocument;
+  doc.querySelector<HTMLElement>('.orbis-toolbar-progress-link a')?.click();
+  const names = () =>
+    [...doc.querySelectorAll<HTMLElement>('.vertical-tab-content .setting-item-name')]
+      .filter((el) => el.offsetParent !== null)
+      .map((el) => el.textContent ?? '');
+  for (let i = 0; i < 30 && !names().includes('On the toolbar'); i++) {
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return names();
+}
+
+/** Where Focus mode's progress indicator is in the page, `off` when it isn't there, and whether all of it is in view. */
+export function focusIndicator(): { place: string; inside: boolean } {
+  const chip = document.querySelector<HTMLElement>('.orbis-focus-overlay .orbis-focus-progress');
+  const page = document.querySelector('.orbis-focus-overlay')?.getBoundingClientRect();
+  if (!page) throw new Error('not in Focus mode');
+  if (!chip?.textContent || !chip.getClientRects().length) return { place: 'off', inside: true };
+  const { left, right, bottom } = chip.getBoundingClientRect();
+  const [before, after] = [left - page.left, page.right - right];
+  const place = Math.abs(before - after) < 4 ? 'center' : before < after ? 'left' : 'right';
+  return { place, inside: before >= 0 && after >= 0 && bottom <= page.bottom };
+}
+
 /** Selects the toolbar's button with this name. */
 export function pressToolbarButton(name: string): void {
   const button = document.querySelector<HTMLElement>(`.orbis-toolbar button[aria-label="${name}"]`);
@@ -1898,14 +1966,17 @@ export function toolbarShows(): {
   right: string[];
   menu: string[];
   overlap: boolean;
-  room: { width: number; reserve: number; button: number; keep: number; labels: string[] } | null;
+  /** Everything on the toolbar as it is on screen, with `*` for the indicator, and the arrow keys' order. */
+  across: string;
+  tabOrder: string;
+  room: { width: number; label: number; button: number; room: number; labels: string[] } | null;
 } {
   const app = (window as unknown as { app: PageApp }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
     contentEl: HTMLElement;
     toolbarOverflow: {
       notOnToolbar(): { title: string }[];
-      lastLayout: { width: number; reserve: number; button: number; keep: number; labels: string[] } | null;
+      lastLayout: { width: number; label: number; button: number; room: number; labels: string[] } | null;
     } | null;
   };
   if (!view) throw new Error('no book is open');
@@ -1914,7 +1985,9 @@ export function toolbarShows(): {
     Array.from(view.contentEl.querySelectorAll(`.orbis-toolbar-${side} > button`))
       .filter(onScreen)
       .map((b) => b.getAttribute('aria-label') ?? '');
-  const chip = view.contentEl.querySelector('.orbis-toolbar .orbis-loc-label')?.getBoundingClientRect();
+  const label = view.contentEl.querySelector('.orbis-toolbar .orbis-loc-label');
+  // Off, it is only made invisible, and the buttons can be over where it is.
+  const chip = label && getComputedStyle(label).visibility !== 'hidden' ? label.getBoundingClientRect() : null;
   const overlap = Array.from(
     view.contentEl.querySelectorAll('.orbis-toolbar-left > button, .orbis-toolbar-right > button')
   )
@@ -1923,11 +1996,20 @@ export function toolbarShows(): {
       const r = b.getBoundingClientRect();
       return !!chip && r.left < chip.right - 0.5 && r.right > chip.left + 0.5;
     });
+  const all = Array.from(
+    view.contentEl.querySelectorAll(
+      '.orbis-toolbar-left > button, .orbis-toolbar-right > button, .orbis-toolbar > .orbis-loc-label'
+    )
+  ).filter((el) => onScreen(el) && getComputedStyle(el).visibility !== 'hidden');
+  const named = (els: Element[]) =>
+    els.map((el) => (el.matches('.orbis-loc-label') ? '*' : el.getAttribute('aria-label'))).join();
   return {
     left: names('left'),
     right: names('right'),
     menu: view.toolbarOverflow?.notOnToolbar().map((i) => i.title) ?? [],
     overlap,
+    across: named(all.toSorted((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)),
+    tabOrder: named(all),
     room: view.toolbarOverflow?.lastLayout ?? null,
   };
 }

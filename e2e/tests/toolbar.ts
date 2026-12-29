@@ -1,19 +1,27 @@
-// The toolbar on a narrow screen: the buttons that do not fit beside the progress indicator move to the ⋯ menu, the
-// same number on each side and nearest the indicator first, and the buttons hidden in settings are there too. See
-// src/reader/ToolbarOverflow.ts and docs/design/toolbar-and-panels.md. And the order of the buttons, which is the
-// reader's own.
+// The toolbar: the buttons that do not fit beside the progress indicator move to the ⋯ menu, from the middle of the
+// list, and the buttons that are off are there too, unless they are taken out of it. The order of the buttons and the
+// place of the indicator are the reader's own, and settings has a preview. See src/reader/ToolbarOverflow.ts,
+// src/settings-toolbar.ts and docs/design/toolbar-and-panels.md.
 
 import {
+  chooseInSettings,
   closeSettings,
+  focusIndicator,
+  followToolbarPageLink,
   goToBarState,
+  noticeCount,
+  noticesSince,
   openBook,
   pageNumbers,
   pressSettingsControl,
   pressToolbarButton,
+  previewStays,
+  runCommand,
   setDeviceValue,
   setMobileStyling,
   setReaderWidth,
   settingsRowNamesAt,
+  toolbarPreview,
   toolbarShows,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
@@ -24,7 +32,19 @@ const LEFT = ['Navigator', 'Search in book', 'Bookmark this location', 'Listen']
 const ALL = 10;
 const OFF = 'Auto-scroll,Go to location';
 
-async function open(page: Parameters<E2eTest['run']>[0]['page']): Promise<void> {
+type Page = Parameters<E2eTest['run']>[0]['page'];
+
+/** The preview in settings has what the toolbar has, in the same places, and what the ⋯ menu has. */
+async function previewMatches(page: Page, when: string): Promise<void> {
+  const preview = await page.run(toolbarPreview);
+  const shows = await page.run(toolbarShows);
+  // Two buttons' names say what selecting them does.
+  const short = (names: string) => names.replace('Bookmark this location', 'Bookmark').replace('Toggle n', 'N');
+  expect(preview.bar === short(shows.across), `${when}, the preview had ${preview.bar}, the toolbar ${shows.across}`);
+  expect(preview.menu === short(shows.menu.join()), `${when}, its menu had ${preview.menu}, the ⋯ menu ${shows.menu}`);
+}
+
+async function open(page: Page): Promise<void> {
   await page.run(openBook, BOOK, 30_000);
   await dismissDialogs(page);
   await page.run(pageNumbers, 30_000);
@@ -101,56 +121,152 @@ export const toolbarTests: E2eTest[] = [
     },
   },
   {
-    name: 'the toolbar follows the order in settings, at once, and what is above the indicator is on the left',
+    name: 'the toolbar and its preview follow the list in settings, at once and after a restart',
     async run({ page }) {
       await page.run(setDeviceValue, 'progressMode', 'book-locs');
       await open(page);
       const rows = await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
       expect(
         rows?.filter(Boolean).join() ===
-          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Go to location,Reading progress indicator,' +
-            'Note icons,Display style,AaAnnotation marks,Focus mode', // the marks button's glyph is drawn text
+          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Go to location,Note icons,Display style,' +
+            'AaAnnotation marks,Focus mode,In the More options menu,Auto-scroll,Go to location', // the glyph is text
         `the Toolbar page listed ${rows}`
+      );
+      await previewMatches(page, 'to begin with');
+      const stays = await page.run(previewStays);
+      expect(
+        stays.scrolled > 0 && Math.abs(stays.top - stays.titleBottom) < 2,
+        `scrolled, the preview was not just under the page's title: ${JSON.stringify(stays)}`
       );
       await page.run(pressSettingsControl, 'order-down:navigator');
       const moved = await page.run(toolbarShows);
       expect(
-        moved.left.slice(0, 2).join() === 'Search in book,Navigator',
-        `Navigator moved down, it was ${moved.left}`
+        moved.left.join() === 'Search in book,Navigator,Bookmark this location,Listen',
+        `Navigator moved down, the left was ${moved.left}`
       );
-      // Past the indicator, it changes sides.
-      await page.run(pressSettingsControl, 'order-up:note-icons');
-      const crossed = await page.run(toolbarShows);
-      expect(
-        crossed.left.at(-1) === 'Toggle note icons' && crossed.right.length === 3 && !crossed.overlap,
-        `Note icons moved above the indicator, it was ${crossed.left} | ${crossed.right}`
-      );
+      await previewMatches(page, 'Navigator moved down');
+
+      // Off, it is in the ⋯ menu, and off in the second list it is in neither. The others share the sides again.
+      await page.run(pressSettingsControl, 'enabled:bookmark');
+      const off = await page.run(toolbarShows);
+      expect(off.left.length === 4 && off.right.length === 3, `Bookmark off, it was ${off.left} | ${off.right}`);
+      expect(off.menu.join() === `Bookmark this location,${OFF}`, `Bookmark off, the ⋯ menu had ${off.menu}`);
+      await previewMatches(page, 'Bookmark off');
+      await page.run(pressSettingsControl, 'enabled:menu-bookmark');
+      const gone = await page.run(toolbarShows);
+      expect(gone.menu.join() === OFF, `taken out of the ⋯ menu, it had ${gone.menu}`);
+      await previewMatches(page, 'Bookmark taken out of the menu');
+      const linked = await page.run(followToolbarPageLink);
+      expect(linked.includes('On the toolbar'), `the link led to ${linked}`);
       await page.run(closeSettings);
 
-      // On a narrow screen the outer buttons stay, whichever they are, and the order is there after a restart.
-      const order = ['focus', 'listen', 'note-icons', 'navigator', 'progress', 'search', 'bookmark', 'display-style'];
+      // On a narrow screen both ends of the list stay, whatever they are, and the order is there after a restart.
+      const order = ['focus', 'listen', 'note-icons', 'navigator', 'search', 'bookmark', 'display-style'];
       await page.run(setDeviceValue, 'toolbarOrder', order);
       await open(page);
       const wide = await page.run(toolbarShows);
       expect(
-        wide.left.join() === 'Focus mode,Listen,Toggle note icons,Navigator' &&
-          wide.right.join() === 'Search in book,Bookmark this location,Display style,Annotation marks',
-        `reopened, it was ${wide.left} | ${wide.right}`
+        wide.across === 'Focus mode,Listen,Toggle note icons,Navigator,*,Search in book,Display style,Annotation marks',
+        `reopened, it was ${wide.across}`
       );
       await page.run(setReaderWidth, 300);
       try {
         const narrow = await page.run(toolbarShows);
         const { length } = narrow.left;
-        expect(length > 0 && length < 4 && narrow.right.length === length, `narrow: ${narrow.left} | ${narrow.right}`);
+        expect(length > 0 && length < 4 && narrow.right.length <= length, `narrow: ${narrow.across}`);
         expect(
           narrow.left.join() === wide.left.slice(0, length).join() &&
-            narrow.right.join() === wide.right.slice(-length).join(),
-          `at 300px it kept ${narrow.left} | ${narrow.right}, not the outer buttons`
+            narrow.right.join() === wide.right.slice(-narrow.right.length).join(),
+          `at 300px it kept ${narrow.across}, not the ends of the list`
         );
-        expect(narrow.menu.length === ALL - 2 * length, `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`);
+        await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
+        await previewMatches(page, 'at 300px');
+        await page.run(closeSettings);
       } finally {
         await page.run(setReaderWidth, null);
       }
+    },
+  },
+  {
+    name: 'the progress indicator is on the left, in the center, on the right or off, with the buttons away from it',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await open(page);
+      const buttons = (await page.run(toolbarShows)).across.split(',').filter((name) => name !== '*');
+      await page.run(settingsRowNamesAt, ['Reading behavior']);
+      const half = buttons.length / 2;
+      const expected: Record<string, string[]> = {
+        left: ['*', ...buttons],
+        right: [...buttons, '*'],
+        off: buttons,
+        center: [...buttons.slice(0, half), '*', ...buttons.slice(half)],
+      };
+      for (const [place, across] of Object.entries(expected)) {
+        await page.run(chooseInSettings, 'On the toolbar', place);
+        const wide = await page.run(toolbarShows);
+        expect(wide.across === across.join(), `${place}, the toolbar was ${wide.across}`);
+        expect(wide.tabOrder === wide.across, `${place}, the arrow keys went ${wide.tabOrder}`);
+        expect(!wide.overlap, `${place}, the indicator overlapped a button`);
+        await page.run(setReaderWidth, 300);
+        const narrow = await page.run(toolbarShows);
+        await page.run(setReaderWidth, null);
+        const kept = narrow.left.length + narrow.right.length;
+        expect(kept === narrow.room?.room && kept < buttons.length, `${place}, at 300px it kept ${narrow.across}`);
+        expect(
+          narrow.across.startsWith(place === 'left' ? '*,Navigator' : 'Navigator') &&
+            narrow.across.endsWith(place === 'right' ? 'Focus mode,*' : 'Focus mode') &&
+            !narrow.overlap,
+          `${place}, at 300px it was ${narrow.across}`
+        );
+      }
+    },
+  },
+  {
+    name: 'in Focus mode the progress indicator has a place of its own, and each command changes one of the two',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await open(page);
+      const toolbar = async () => ((await page.run(toolbarShows)).across.includes('*') ? 'on' : 'off');
+      const command = async (id: string) => {
+        const from = await page.run(noticeCount);
+        await page.run(runCommand, `orbis-reader:orbis-${id}`);
+        return (await page.run(noticesSince, from, 'progress indicator', 500)).join();
+      };
+      const TOOLBAR = 'toggle-reading-progress-indicator';
+      const FOCUS = 'toggle-focus-mode-progress-indicator';
+      const FOCUS_MODE = 'orbis-reader:orbis-toggle-focus-mode';
+
+      // With the book in Focus mode, a choice in settings shows at once, and an edge stays an edge on a phone's width.
+      await page.run(runCommand, FOCUS_MODE);
+      await page.run(settingsRowNamesAt, ['Reading behavior']);
+      for (const place of ['left', 'center', 'off', 'right']) {
+        await page.run(chooseInSettings, 'In Focus mode', place);
+        for (const width of [null, 360]) {
+          await page.run(setReaderWidth, width);
+          const is = await page.run(focusIndicator);
+          expect(is.place === place && is.inside, `${place}, ${width ?? 'wide'}: it was ${JSON.stringify(is)}`);
+        }
+        await page.run(setReaderWidth, null);
+      }
+      await page.run(closeSettings);
+
+      // The one on screen changes without a notice. The other one says what changed.
+      const quiet = await command(FOCUS);
+      const hidden = await page.run(focusIndicator);
+      expect(hidden.place === 'off' && !quiet, `turned off, it was ${hidden.place}, with the notice "${quiet}"`);
+      await command(FOCUS);
+      const said = await command(TOOLBAR);
+      expect(said === 'Toolbar progress indicator: off', `the toolbar's, in Focus mode, said "${said}"`);
+      const back = await page.run(focusIndicator);
+      expect(back.place === 'right', `turned on again, it was ${back.place}`);
+
+      await page.run(runCommand, FOCUS_MODE);
+      expect((await toolbar()) === 'off', 'out of Focus mode, the indicator was still on the toolbar');
+      const again = await command(TOOLBAR);
+      expect((await toolbar()) === 'on' && !again, `turned on again, it was off, or a notice said "${again}"`);
+      const other = await command(FOCUS);
+      expect(other === 'Focus mode progress indicator: off', `Focus mode's, out of Focus mode, said "${other}"`);
+      expect((await toolbar()) === 'on', "Focus mode's command took the indicator off the toolbar");
     },
   },
   {

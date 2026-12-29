@@ -83,6 +83,7 @@ import {
   TocEntry,
   writeLocationOnOpen,
 } from './progress';
+import { type ProgressPlace, progressPlace } from './progress-place';
 import { RecordingsModal } from './RecordingsModal';
 import { AnnotationController, type SelectionAction } from './reader/AnnotationController';
 import type { AnnotationHost } from './reader/AnnotationHost';
@@ -712,8 +713,8 @@ export class OrbisReaderView
     return this.focus.isActive;
   }
 
-  get showProgressIndicator(): boolean {
-    return deviceSetting('showProgressIndicator');
+  get focusProgressPlace(): ProgressPlace {
+    return progressPlace('focus');
   }
 
   onFocusModeChanged(active: boolean): void {
@@ -1034,21 +1035,17 @@ export class OrbisReaderView
     const show = (el: HTMLElement | null, visible: boolean) => {
       el?.toggle(visible);
     };
-    // Not display:none: the toolbar is a 3-column CSS grid (left / progress
-    // label / right) and locLabel is the middle grid item. display:none would
-    // drop it out of grid auto-placement entirely, so toolbarRight — the next
-    // item in DOM order — would slide into the now-vacant middle `auto`
-    // column instead of staying in its own right-hand `1fr` column, visually
-    // pulling the right-side icons toward center. visibility:hidden keeps it
-    // occupying its grid column (still non-interactive, still invisible).
+    // Not display:none: the toolbar is a 3-column CSS grid (left / progress label / right), and without its middle item
+    // the right-hand buttons would slide into the middle column. visibility:hidden keeps it in its column.
     this.stats.setChipHidden(!d.showProgressIndicator);
+    this.focus.placeProgress();
     // A floating chip over the page rather than a toolbar button, but this is the pass that runs when
     // settings change, so its visibility belongs here with the rest.
     show(this.debugLog.chip, d.showDebugButton);
     // Faded out rather than removed: a hidden arrow still turns the page from where it was. See `.orbis-nav-hidden`.
     this.prevBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
     this.nextBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
-    this.toolbarOverflow?.layout(); // the buttons: which ones, their order, and what fits beside the indicator
+    this.toolbarOverflow?.layout(); // the buttons and the indicator: which ones, where, and what fits
   }
 
   toggleDisplayMenu() {
@@ -3892,8 +3889,8 @@ export class OrbisReaderView
 
   private buildToolbar(): void {
     // Toolbar — three grid columns so the progress label stays centered regardless of how many buttons are shown on
-    // either side. The buttons are built here in any order: `ToolbarOverflow` puts them in the reader's. By default the
-    // content actions are on the left and the view toggles on the right, Focus rightmost for easy reach.
+    // either side. The buttons are built here in any order: `ToolbarOverflow` puts them in the reader's, on their sides,
+    // and the label where settings have it. By default the content actions come first and Focus last, for easy reach.
     const toolbar = this.contentEl.createDiv({ cls: 'orbis-toolbar' });
     this.toolbarEl = toolbar;
 

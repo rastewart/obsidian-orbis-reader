@@ -120,11 +120,11 @@ In `test-vault`, on the Mac.
 
 See [Palette Commands](../palette-commands.md).
 
-- [ ] `once` With no book open, the palette lists **Cycle page numbers or locations**, **Toggle page breaks in the text**, **Toggle reading progress indicator**, **Toggle page arrows** and **Show what's new**, and not **Toggle bold text**, **Switch reader theme** or **Play or pause listening**, which need a book. Run **Show what's new**: the same dialog as **What's new** on the Settings page.
+- [ ] `once` With no book open, the palette lists **Cycle page numbers or locations**, **Toggle page breaks in the text**, **Toggle toolbar progress indicator**, **Toggle focus mode progress indicator**, **Toggle page arrows** and **Show what's new**, and not **Toggle bold text**, **Switch reader theme** or **Play or pause listening**, which need a book. Run **Show what's new**: the same dialog as **What's new** on the Settings page.
 
 - [ ] `each` In `fixtures/page-numbers.epub`, go to **Chapter One**. Run **Toggle page breaks in the text**: `| p. 1 ›` and the other page breaks show in the text. Run **Cycle page numbers or locations**: *Page numbers or locations: Locations*, the progress indicator shows `loc.` and the page breaks go. Run it again: *Page numbers or locations: Both*. Again: *Page numbers or locations: Page numbers*. With **Locations** set, run **Toggle page breaks in the text** twice: the second time, a notice says page breaks do not show while it is set to **Locations**.
 
-- [ ] `once` In a book, run **Toggle reading progress indicator**: the progress indicator goes. Again: it is back. **Toggle page arrows**: the ‹ and › go, and selecting either edge still turns the page. Again: they are back. **Settings → Reading behavior** shows each change.
+- [ ] `once` In a book, run **Toggle toolbar progress indicator**: the progress indicator goes. Again: it is back in the same place. Run **Toggle focus mode progress indicator** twice: the toolbar does not change, and notices say *Focus mode progress indicator: off*, then *on*. **Toggle page arrows**: the ‹ and › go, and selecting either edge still turns the page. Again: they are back. **Settings → Reading behavior** shows each change.
 
 - [ ] `once` In a book, run **Toggle bold text**: the text is heavier. Again: it is not. **Cycle paragraph indent**, five times: *Paragraph indent: None*, *Small*, *Medium*, *Large*, then *Follow the book*. **Cycle hyphenation**: *Hyphenation: On*, then *Off*, then *Follow the book*. On a device that cannot hyphenate words, the *On* notice says so. **Toggle page turn animation**: *Page turn: Slide*, and the next page slides in. Switch to **Scrolled mode**: **Toggle page turn animation** is not in the palette. Switch back.
 

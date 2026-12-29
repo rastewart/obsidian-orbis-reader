@@ -2,8 +2,8 @@
  * The toolbar buttons' glyphs, in one place.
  *
  * The toolbar draws each one on its button, and the Toolbar settings page draws the same one beside the button's
- * switch. One copy means a settings row cannot show a different picture from the button it hides or shows. The
- * Listen and Annotations buttons take theirs from `system-glyphs.ts`, which their dialogs share.
+ * switch and in its preview. One copy means settings cannot show a different picture from the button it hides or
+ * shows. The Annotations button takes its own from `system-glyphs.ts`, which its dialog shares.
  */
 
 /** Navigator. Three plain bars, distinct from the bulleted list on the panel's own Contents tab. */
@@ -13,6 +13,10 @@ export const TOC_GLYPH =
 /** Search. Also badges the Advanced search dialog, which belongs to the same feature. */
 export const SEARCH_GLYPH =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>';
+
+/** Listen. A speaker, where the bar it opens and the recordings dialogs have headphones. */
+export const LISTEN_GLYPH =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
 
 /** Bookmark, outlined. No bookmark at this location. */
 export const BOOKMARK_GLYPH =
@@ -29,10 +33,6 @@ export const AUTO_SCROLL_GLYPH =
 /** Go to location: Lucide's `map-pin`, which the ⋯ menu shows by its name. */
 export const GO_TO_GLYPH =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
-
-/** The progress indicator, on the Toolbar settings page only: on the toolbar it is text. */
-export const PROGRESS_GLYPH =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>';
 
 /** Play and Pause, on the listening bar and the auto-scroll bar. */
 export const PLAY_SVG =

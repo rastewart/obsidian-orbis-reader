@@ -53,8 +53,8 @@ function addBook() {
     toolbarEl,
     foliateRenderer: null,
     focusBtn: null,
-    showProgressIndicator: false,
-    formatLocLabel: () => '',
+    focusProgressPlace: 'off',
+    formatLocLabel: () => '45%',
     cycleProgressMode: () => undefined,
     clearActiveSelectionAndAnnotationUI: () => undefined,
     onFocusModeChanged: () => undefined,
@@ -65,7 +65,7 @@ function addBook() {
     debug: () => undefined,
     releaseMobileHeightLock: () => undefined,
   } as unknown as FocusModeHost;
-  return { focus: new FocusMode(host), viewHeader, contentEl, toolbarEl };
+  return { host, focus: new FocusMode(host), viewHeader, contentEl, toolbarEl };
 }
 
 /** Whether the device's status bar shows, by the last book that asked. */
@@ -94,6 +94,30 @@ describe('focus mode on a desktop', () => {
     expect(contentEl.hasClass('orbis-focus-in-pane')).toBe(false);
     expect(contentEl.hasClass('orbis-focus-mode')).toBe(false);
     expect(hidden(toolbarEl)).toBe(false);
+  });
+});
+
+describe('the progress indicator in focus mode', () => {
+  it('is where the setting puts it, at once when that changes, and gone when it is off', () => {
+    const { focus, host, contentEl } = setup();
+    const shown = () => {
+      const all = contentEl.querySelectorAll('.orbis-focus-progress');
+      return [...all].map((el) => `${el.textContent} ${el.className.match(/is-progress-\w+/)?.[0] ?? 'center'}`);
+    };
+    const place = (to: string) => {
+      (host as { focusProgressPlace: string }).focusProgressPlace = to;
+      focus.placeProgress();
+      return shown();
+    };
+    expect(place('left')).toEqual([]); // not in focus mode yet
+    focus.toggle();
+    expect(shown()).toEqual(['45% is-progress-left']);
+    focus.setProgressText('46%');
+    expect(place('right')).toEqual(['46% is-progress-right']);
+    expect(place('off')).toEqual([]);
+    expect(place('center')).toEqual(['45% center']);
+    focus.toggle();
+    expect(shown()).toEqual([]);
   });
 });
 

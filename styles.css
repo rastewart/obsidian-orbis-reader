@@ -222,6 +222,15 @@ body {
   justify-content: flex-end;
 }
 
+/* The indicator at an edge, with all the buttons together at the other — see `toolbarSides`. The toolbar's children are
+   in the order they are on screen, and one of the button groups is empty. */
+.orbis-toolbar.is-progress-left {
+  grid-template-columns: auto auto 1fr;
+}
+.orbis-toolbar.is-progress-right {
+  grid-template-columns: 1fr auto auto;
+}
+
 .orbis-location {
   display: inline-block;
   font-size: var(--orbis-font-12);
@@ -6524,6 +6533,22 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   min-height: 1em;
   border-radius: 0;
 }
+/* At an edge, 8px in and its own padding, clear of a phone's rounded corners and of the Dynamic Island in landscape. */
+.orbis-focus-progress.is-progress-left {
+  left: calc(env(safe-area-inset-left, 0px) + 8px);
+  transform: none;
+  text-align: left;
+}
+.orbis-focus-progress.is-progress-right {
+  left: auto;
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  transform: none;
+  text-align: right;
+}
+/* On a computer Obsidian's status bar is in that corner, 27px high. The page's own margin has 8px to spare for this. */
+body:not(.is-mobile) .orbis-focus-progress.is-progress-right {
+  bottom: 26px;
+}
 .orbis-focus-progress:not(#orbis#important) {
   color: var(--orbis-host-fg, var(--text-muted));
 }
@@ -10860,7 +10885,89 @@ body:not(.is-mobile) .orbis-sources-footer {
   justify-content: flex-end;
   margin-top: var(--size-2-2);
 }
-/* The Toolbar page's list is long and its rows are only a name, so a row is one line, on a phone too. */
+/* The Toolbar page's preview: the reader's toolbar in small, and what the ⋯ menu has. It stays at the top while the list
+   scrolls under it, on the page's own ground and under Obsidian's header (`stopUnderHeader`). */
+.orbis-toolbar-preview {
+  position: sticky;
+  top: var(--orbis-preview-top, 0);
+  z-index: 1;
+  padding: var(--size-4-2) 0;
+  background: var(--background-primary);
+}
+.is-mobile .orbis-toolbar-preview {
+  background: var(--settings-background, var(--background-primary));
+}
+/* On a phone the page scrolls behind Obsidian's header, which has no ground of its own. This covers what is above the
+   preview, where rows would show again. */
+.is-phone .orbis-toolbar-preview::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--orbis-preview-above, 0);
+  background: inherit;
+}
+.orbis-toolbar-preview-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--size-4-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  color: var(--text-muted);
+}
+.orbis-toolbar-preview-bar[data-orbis-progress="off"] {
+  grid-template-columns: 1fr auto;
+}
+.orbis-toolbar-preview-bar[data-orbis-progress="left"] {
+  grid-template-columns: auto auto 1fr;
+}
+.orbis-toolbar-preview-bar[data-orbis-progress="right"] {
+  grid-template-columns: 1fr auto auto;
+}
+.orbis-toolbar-preview-side {
+  display: flex;
+}
+.orbis-toolbar-preview-side:last-of-type {
+  justify-content: flex-end;
+}
+.orbis-toolbar-preview-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+.orbis-toolbar-preview-progress {
+  padding: 0 var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+.orbis-toolbar-preview-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 28px;
+  padding: var(--size-2-1) var(--size-4-2) 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.orbis-toolbar-preview-menu > span:first-child {
+  margin-right: var(--size-4-1);
+}
+.orbis-toolbar-progress-link.setting-item:not(#orbis#important) {
+  margin: 0;
+  padding: 0 var(--size-4-2) var(--size-4-3);
+  border: none;
+  background: none;
+}
+/* The second list is in a container of its own, so the space Obsidian puts between two cards is ours to add. */
+.orbis-toolbar-menu-list > .setting-group {
+  margin-top: var(--size-4-6);
+}
+/* The Toolbar page's lists are long and their rows are only a name, so a row is one line, on a phone too. */
 .orbis-toolbar-list .orbis-reorder-note {
   padding-bottom: var(--size-4-3);
 }
@@ -11223,7 +11330,7 @@ body.orbis-inset-debug .orbis-focus-progress {
   left: 0;
   top: 0;
 }
-/* The chip with its side padding trimmed, when that keeps one more toolbar button on each side — see `fitToolbar`. The
+/* The chip with its side padding trimmed, when that keeps another toolbar button — see `fitToolbar`. The
    padding only widens the tap area, and the label keeps its height; the buttons beside it have empty padding of their
    own, so the text still has clear space around it. */
 .orbis-toolbar .orbis-location.orbis-location-tight {

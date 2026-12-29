@@ -1,6 +1,7 @@
 import { Platform } from 'obsidian';
 import { t } from '../i18n';
 import { hideNativeBars, nativeBarsHidden, showNativeBars } from '../native-chrome';
+import type { ProgressPlace } from '../progress-place';
 import type { DebugCategory } from '../settings';
 import { hintTooltip } from '../tooltip-gap';
 import { onActivate, setSvgIcon } from '../ui-utils';
@@ -26,7 +27,7 @@ export interface FocusModeHost {
   /** The reading mode set, Paged or Scrolled. */
   readonly flow: string;
   readonly focusBtn: HTMLButtonElement | null;
-  readonly showProgressIndicator: boolean;
+  readonly focusProgressPlace: ProgressPlace;
   formatLocLabel(): string;
   cycleProgressMode(): void;
   clearActiveSelectionAndAnnotationUI(): void;
@@ -159,6 +160,32 @@ export class FocusMode {
     if (!this.progressEl) return;
     this.progressEl.textContent = text;
     this.progressEl.setAttribute('aria-label', text);
+  }
+
+  /** Has the progress indicator where the setting puts it, or not at all. The view calls this when settings change. */
+  placeProgress(): void {
+    if (!this.overlayEl) return;
+    const place = this.host.focusProgressPlace;
+    if (place === 'off') {
+      this.progressEl?.remove();
+      this.progressEl = null;
+      return;
+    }
+    this.progressEl ??= this.buildProgress(this.overlayEl);
+    this.progressEl.toggleClass('is-progress-left', place === 'left');
+    this.progressEl.toggleClass('is-progress-right', place === 'right');
+  }
+
+  private buildProgress(overlay: HTMLElement): HTMLElement {
+    const prog = overlay.createSpan({ cls: 'orbis-focus-progress' });
+    prog.textContent = this.host.formatLocLabel();
+    // As the toolbar's chip: named by what it shows, with a tooltip that says what selecting it does.
+    prog.setAttribute('aria-label', prog.textContent);
+    hintTooltip(prog, t('toolbar.select_to_cycle_progress_mode'));
+    prog.setAttribute('aria-live', 'polite');
+    // The readout cycles what it shows, so it is a control, and a keyboard has to be able to reach it.
+    onActivate(prog, () => this.host.cycleProgressMode());
+    return prog;
   }
 
   /**
@@ -485,17 +512,7 @@ export class FocusMode {
       this.exit();
     });
 
-    if (this.host.showProgressIndicator) {
-      const prog = overlay.createSpan({ cls: 'orbis-focus-progress' });
-      prog.textContent = this.host.formatLocLabel();
-      // As the toolbar's chip: named by what it shows, with a tooltip that says what selecting it does.
-      prog.setAttribute('aria-label', prog.textContent);
-      hintTooltip(prog, t('toolbar.select_to_cycle_progress_mode'));
-      prog.setAttribute('aria-live', 'polite');
-      // The readout cycles what it shows, so it is a control, and a keyboard has to be able to reach it.
-      onActivate(prog, () => this.host.cycleProgressMode());
-      this.progressEl = prog;
-    }
+    this.placeProgress();
 
     // On mobile this chip is bottom-anchored in a fixed overlay, so when the keyboard
     // opens it rides up to sit above the keyboard instead of staying at the screen

@@ -32,7 +32,7 @@ export const VOICE_RECORDED_SVG =
  * Live — two arcs each side, radiating. Sound leaving a source, which is what "on air" has looked like since
  * radio.
  *
- * **The arcs are `SPEAKER_SVG`'s own**, the volume glyph already on this toolbar, mirrored — so the live marker is
+ * **The arcs are `LISTEN_GLYPH`'s own**, the volume glyph already on this toolbar, mirrored — so the live marker is
  * the house speaker with its cone removed and its waves made symmetrical. That is why it belongs here rather than
  * looking borrowed.
  *

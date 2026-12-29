@@ -1,5 +1,6 @@
-// The toolbar on a narrow screen: how many buttons each side keeps, the indicator's widest label, and the ⋯ menu's
-// buttons. See src/reader/ToolbarOverflow.ts. Layout itself needs a real browser and is in e2e/tests/toolbar.ts.
+// The toolbar's elements in their places, the indicator's widest label, and the ⋯ menu's buttons. See
+// src/reader/ToolbarOverflow.ts. What fits needs a real browser and is in e2e/tests/toolbar.ts, and the rules for it are
+// in toolbar-layout.test.ts.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { augmentDom } from './dom-augment';
@@ -18,38 +19,8 @@ vi.mock('../device-settings', () => ({ deviceSetting: (key: string) => settings[
 
 augmentDom();
 
-const { buttonsPerSide, fitToolbar, ToolbarOverflow } = await import('../reader/ToolbarOverflow');
+const { ToolbarOverflow } = await import('../reader/ToolbarOverflow');
 const { widestLocLabels } = await import('../reader/stats-math');
-
-describe('buttonsPerSide', () => {
-  it('keeps as many as fit in half of what the indicator leaves', () => {
-    expect(buttonsPerSide(410, 150, 33)).toBe(3);
-    expect(buttonsPerSide(410, 0, 33)).toBe(6);
-    expect(buttonsPerSide(900, 200, 33)).toBe(10);
-  });
-
-  it('keeps none when the indicator alone fills the toolbar, and all when there is nothing to measure', () => {
-    expect(buttonsPerSide(200, 260, 33)).toBe(0);
-    expect(buttonsPerSide(410, 150, 0)).toBe(Number.POSITIVE_INFINITY);
-    expect(buttonsPerSide(0, 150, 33)).toBe(Number.POSITIVE_INFINITY);
-  });
-});
-
-describe('fitToolbar', () => {
-  it('trims the chip padding when that keeps one more button a side, as on a 367px Android phone', () => {
-    // From the phone's debug log: 367px, `📖 loc. 531 of 531` 134px of text and 20px of padding, 37px buttons.
-    expect(fitToolbar(367, 134, 20, 37)).toEqual({ keep: 3, tight: true });
-  });
-
-  it('leaves the padding when trimming it would not keep another button', () => {
-    expect(fitToolbar(900, 134, 20, 37)).toEqual({ keep: 10, tight: false }); // room to spare
-    expect(fitToolbar(330, 134, 20, 37)).toEqual({ keep: 2, tight: false }); // 2 a side either way
-  });
-
-  it('keeps no room for a hidden indicator', () => {
-    expect(fitToolbar(367, 0, 20, 37)).toEqual({ keep: 4, tight: false });
-  });
-});
 
 describe('widestLocLabels', () => {
   const book = { locTotal: 531, pageTotal: null, longestPageLabel: null, pageDisplay: 'pages' as const };
@@ -80,10 +51,11 @@ describe('widestLocLabels', () => {
   });
 });
 
-describe('the ⋯ menu', () => {
+describe('the toolbar and the ⋯ menu', () => {
   function toolbar() {
     const bar = document.body.createDiv();
     const sides = { left: bar.createDiv(), right: bar.createDiv() };
+    const chip = bar.createSpan({ text: 'chip' });
     const button = (label: string) => {
       const b = bar.createEl('button');
       b.setAttribute('aria-label', label);
@@ -93,7 +65,7 @@ describe('the ⋯ menu', () => {
     const right = ['Note icons', 'Display style', 'Annotation marks', 'Focus mode'].map(button);
     const overflow = new ToolbarOverflow(
       bar,
-      { chipElement: null, widestLabels: () => [] },
+      { chipElement: chip, widestLabels: () => [] },
       {
         ...sides,
         buttons: () => ({
@@ -110,11 +82,21 @@ describe('the ⋯ menu', () => {
       }
     );
     const names = (side: HTMLElement) => Array.from(side.children).map((b) => b.getAttribute('aria-label'));
-    return { left, right, overflow, shows: () => ({ left: names(sides.left), right: names(sides.right) }) };
+    const at = (el: Element) => (el === chip ? 'indicator' : el === sides.left ? 'left' : 'right');
+    return {
+      left,
+      right,
+      overflow,
+      shows: () => ({ left: names(sides.left), right: names(sides.right) }),
+      across: () => Array.from(bar.children).map(at),
+    };
   }
 
   beforeEach(() => {
     settings.toolbarOrder = [];
+    settings.toolbarNotInMenu = [];
+    settings.showProgressIndicator = true;
+    settings.progressIndicatorSide = 'center';
     for (const key of [
       'showTocButton',
       'showSearchButton',
@@ -137,19 +119,32 @@ describe('the ⋯ menu', () => {
     expect(overflow.notOnToolbar()[0].el).toBe(left[2]);
   });
 
-  it("puts the buttons in the reader's order, on the side of the indicator they are on in it", () => {
-    const { left, right, overflow, shows } = toolbar();
+  it('leaves out a button that is off and taken out of the menu too, but not one that is on and does not fit', () => {
+    const { left, right, overflow } = toolbar();
+    settings.showBookmarkButton = false;
+    settings.showNoteIconsButton = false;
+    settings.toolbarNotInMenu = ['note-icons', 'listen'];
+    left[3].addClass('orbis-toolbar-overflowed');
+    expect(overflow.notOnToolbar().map((i) => i.title)).toEqual(['Bookmark this location', 'Read aloud']);
+    settings.showNoteIconsButton = true;
+    right[0].addClass('orbis-toolbar-overflowed');
+    expect(overflow.notOnToolbar().map((i) => i.title)).toContain('Note icons');
+  });
+
+  it("puts the buttons in the reader's order, half on each side, and the ones that are off out of the way", () => {
+    const { left, right, overflow, shows, across } = toolbar();
     overflow.layout();
     expect(shows()).toEqual({
       left: ['Navigator', 'Search', 'Bookmark this location', 'Read aloud'],
       right: ['Note icons', 'Display style', 'Annotation marks', 'Focus mode'],
     });
-    settings.toolbarOrder = ['focus', 'search', 'progress', 'navigator', 'display-style'];
+    expect(across()).toEqual(['left', 'indicator', 'right']);
+    settings.toolbarOrder = ['focus', 'search', 'navigator', 'display-style'];
     settings.showSearchButton = false;
     overflow.layout();
     expect(shows()).toEqual({
-      left: ['Focus mode', 'Search', 'Bookmark this location', 'Read aloud'],
-      right: ['Note icons', 'Navigator', 'Display style', 'Annotation marks'],
+      left: ['Focus mode', 'Bookmark this location', 'Read aloud', 'Note icons', 'Search'],
+      right: ['Navigator', 'Display style', 'Annotation marks'],
     });
     expect(left[1].style.display).toBe('none');
     expect(overflow.notOnToolbar().map((i) => i.title)).toEqual(['Search']);
@@ -161,6 +156,24 @@ describe('the ⋯ menu', () => {
     expect(moved).not.toHaveBeenCalled();
     moved.mockRestore();
     expect(document.activeElement).toBe(right[3]);
+  });
+
+  it('puts the indicator at an edge with all the buttons together at the other, and back', () => {
+    const { overflow, shows, across } = toolbar();
+    for (const [side, order] of [
+      ['left', ['indicator', 'left', 'right']],
+      ['right', ['left', 'right', 'indicator']],
+      ['left', ['indicator', 'left', 'right']],
+      ['center', ['left', 'indicator', 'right']],
+    ] as const) {
+      settings.progressIndicatorSide = side;
+      overflow.layout();
+      expect(across()).toEqual(order);
+      const { left, right } = shows();
+      expect([left.length, right.length]).toEqual(side === 'left' ? [0, 8] : side === 'right' ? [8, 0] : [4, 4]);
+      expect([...left, ...right][0]).toBe('Navigator');
+      expect([...left, ...right][7]).toBe('Focus mode');
+    }
   });
 
   it('checks a toggle that is on, and clicks the button when an item is chosen', () => {

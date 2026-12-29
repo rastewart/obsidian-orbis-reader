@@ -132,7 +132,7 @@ the owning collaborator. Add the display string to `src/i18n/en.ts`. See the
 
 Toolbar buttons are built in the view's toolbar builder, in any order. Add the button to
 `TOOLBAR_ITEMS` in `src/reader/toolbar-items.ts` with its `showXxxButton` device setting, to
-the buttons the view hands `ToolbarOverflow`, and to the rows in `src/settings-toolbar.ts`.
+the buttons the view hands `ToolbarOverflow`, and to `ROWS` in `src/settings-toolbar.ts`.
 Its glyph goes in `src/reader/toolbar-icons.ts`, so its row there draws the same one. A new **panel tab** goes through `ReaderPanels`
 (`src/reader/ReaderPanels.ts`), `panel-utils.ts` (`PanelTabId`, `ALL_PANEL_TAB_IDS`) and a
 glyph in `panel-tab-icons.ts`. Every tab is always shown, and there is no switch to hide one.

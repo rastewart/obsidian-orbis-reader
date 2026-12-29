@@ -26,11 +26,12 @@ The toolbar is at the top of the reader. The buttons are listed here in the orde
 | **Listen** | Opens the listening bar. See [Listening](listening.md) |
 | **Auto-scroll** | Opens the auto-scroll bar, in Scrolled mode. This button is hidden by default. See [Auto-scroll](#auto-scroll) |
 | **Go to location** | Opens the Go to bar. This button is hidden by default. See [Go to a page, a location or a percentage](#go-to-a-page-a-location-or-a-percentage) |
-| Progress indicator | Shows your progress, in the middle of the toolbar. Select it to change what it shows. See [Reading Progress](reading-progress.md) |
 | **Toggle note icons** | Shows or hides the note icon beside each annotation note, in the margin or between two columns |
 | **Display style** | Opens the display style bar, for fonts, reader theme, size and layout. See [Display Settings](display-settings.md) |
 | **Annotation marks** | Opens the **Marks manager** for this book. See [Annotations and Presets](annotations-and-presets.md) |
 | **Focus mode** | Hides the toolbar. See [Focus mode](#focus-mode) |
+
+The progress indicator shows your progress, in the middle of the toolbar. Select it to change what it shows. You can also put it at the left or right edge, or hide it. See [Reading Progress](reading-progress.md).
 
 On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panels or command palette, not on a bar under it.
 
@@ -40,18 +41,22 @@ On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panel
 2. To show or hide a button, turn its switch on or off.
 3. To move a button, drag it by its handle or select its arrows.
 
-The page lists the buttons from left to right. **Reading progress indicator** is in the list too. The buttons above it are on the left of the toolbar, and the buttons below it are on the right.
+The page lists the buttons from left to right. The preview at the top shows the toolbar on this device, and the buttons that are in the **More options** menu instead. An open book changes at once. Each device has its own buttons and its own order.
 
-An open book changes at once. Each device has its own buttons and its own order.
+The first half of the buttons is on the left of the progress indicator, and the rest is on the right. If you put the progress indicator at the left or right edge, all the buttons are together at the other edge.
+
+On a computer, the preview has the width of the last book that you had open. In a narrower pane, the toolbar can have fewer buttons. On a phone, the preview can also show fewer buttons than fit until you open a book.
 
 ### Buttons that are not on the toolbar
 
 A button that is not on the toolbar is in the reader's **More options** menu, at the top. That includes:
 
-- A button that is hidden in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll** and **Go to location** are hidden until you show them.
+- A button that is turned off in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll** and **Go to location** are off until you turn them on.
 - A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
 
-On a narrow screen, there is room for the same number of buttons on each side of the toolbar. The **Toolbar** page says how many fit. The buttons next to the progress indicator move to the menu first. To keep a button on the toolbar, move it to the top or the bottom of the list on that page.
+When there isn't room for every button, the ones in the middle of the list move to the menu first. To keep a button on the toolbar, move it to the top or the bottom of the list on the **Toolbar** page.
+
+To hide a button completely, turn it off, then turn it off again under **In the More options menu**, at the end of the page. You can still run its command from the command palette.
 
 ---
 
@@ -372,7 +377,7 @@ These controls stay on the screen, over the page:
 
 - The exit button, in the top-right corner.
 - The back and forward buttons, beside the exit button, after a jump.
-- The progress indicator, at the bottom in the middle. Select it to change what it shows.
+- The progress indicator, at the bottom in the middle. Select it to change what it shows. You can also put it on the left or right, or hide it. See [Move or hide the progress indicator](reading-progress.md#move-or-hide-the-progress-indicator).
 
 All other features work in Focus mode. You can select text, apply marks, write notes, search and listen. If the search bar, the listening bar or the auto-scroll bar is open when you start Focus mode, it stays open.
 

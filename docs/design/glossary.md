@@ -839,7 +839,7 @@ Patterns that apply across many terms, reported once here rather than in each en
 - **Variants:** readout (5); progress readout (1)
 - **Definition:** The readout centered in the toolbar showing where you are; selecting it cycles through the modes you have turned on.
 - **Files:** README.md, command-reference.md, getting-started.md, marks-and-notes.md, reading-a-book.md, reading-progress.md, settings-reference.md, sync-and-devices.md, troubleshooting.md
-- **Issues:** "progress readout" and "readout" in reading-a-book.md and getting-started.md; the toolbar table calls the button **Reading progress**; the setting is **Show reading progress indicator**.
+- **Issues:** "progress readout" and "readout" in reading-a-book.md and getting-started.md; the toolbar table calls the button **Reading progress**; the settings are **On the toolbar** and **In Focus mode**, under **Reading progress indicator**.
 - **Approved term:** progress indicator
 - **Notes:**
 

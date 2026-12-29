@@ -46,7 +46,8 @@ You can run these commands when no book is open, except where the table gives a 
 | Switch font | Opens a list of the fonts that the **Font** list offers, which you can search. Available when a book is open in any pane |
 | Cycle page numbers or locations | Changes **Page numbers or locations** to the next value: **Page numbers**, **Locations**, then **Both**. A notice shows the new value. See [Page numbers](reading-progress.md#page-numbers) |
 | Toggle page breaks in the text | Enables or disables **Show page breaks in the text**. Page breaks do not show when **Page numbers or locations** is set to **Locations**, and a notice is displayed |
-| Toggle reading progress indicator | Shows or hides the progress indicator on the toolbar |
+| Toggle toolbar progress indicator | Shows or hides the progress indicator on the toolbar. In Focus mode, a notice shows the change |
+| Toggle focus mode progress indicator | Shows or hides the progress indicator in Focus mode. Outside Focus mode, a notice shows the change |
 | Toggle page arrows | Shows or hides the ‹ and › at the edges of the page |
 | Toggle link preview | Enables or disables Link preview on this device. When it is enabled, selecting a link to another place in the book shows a preview first |
 | Manage annotation presets… | Opens the **Marks manager** on the **Presets** tab |

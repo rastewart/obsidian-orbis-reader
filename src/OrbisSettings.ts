@@ -64,6 +64,7 @@ import { PronunciationsModal } from './PronunciationsModal';
 import { downloadPdfFonts, FONT_DOWNLOAD_MB } from './pdf-fonts';
 import { pdfFontRow } from './pdf-text-font';
 import { LS_DEVICE_NAME, LS_IGNORE_OTHERS } from './progress';
+import { progressHomeOf, progressPlace, progressPlaceRows, progressShown, setProgressPlace } from './progress-place';
 import { applyRecordsDestination, openRecordsDestinationDialog, recordsDestinationOf } from './RecordsDestinationModal';
 import { openRestDays } from './RestDaysModal';
 import { logToLibrary } from './reader/DebugLog';
@@ -475,7 +476,7 @@ export class OrbisSettings extends PluginSettingTab {
       },
       {
         type: 'page',
-        name: t('settings_pages.reading'),
+        name: t(PAGE_I18N_KEYS.Reading),
         desc: t('settings_pages.reading_desc'),
         items: this.readingItems(),
       },
@@ -573,6 +574,8 @@ export class OrbisSettings extends PluginSettingTab {
     // Narrowed on the way out as well as in: a value no control offers any more (Read ahead's `paragraph`) would
     // show as an empty dropdown.
     if (isDeviceSettingField(key)) return coerceSettingValue(key, readDeviceSettingKey(key));
+    const home = progressHomeOf(key);
+    if (home) return progressPlace(home);
     return readSettingKey(this.plugin.settings, key);
   }
 
@@ -599,11 +602,10 @@ export class OrbisSettings extends PluginSettingTab {
       this.renderSettings(); // the Recorded voice entry names the preferred engine's voice
       return;
     }
-    if (isDeviceSettingField(key)) {
+    if (isDeviceSettingField(key) || progressHomeOf(key)) {
       // No settings save: this never reaches `data.json`, so there is nothing to write and nothing to publish. The
       // open readers still have to be told, since what they are showing is what just changed.
-      if (isDeviceSettingKey(key)) setDeviceSettingValue(key, coerceSettingValue(key, value));
-      else writeDeviceSettingKey(key, coerceSettingValue(key, value));
+      this.writeDeviceControl(key, value);
       if (key.startsWith('progressModes.')) this.keepProgressModeReachable();
       this.plugin.refreshViews();
       // A visibility array's last visible member disables its own row, which is a DESCRIPTION change — see the
@@ -635,6 +637,13 @@ export class OrbisSettings extends PluginSettingTab {
     // is built in `getSettingDefinitions()`, so those rebuild.
     if (key.includes('.')) this.renderSettings();
     else this.refreshDomState();
+  }
+
+  private writeDeviceControl(key: string, value: unknown): void {
+    const home = progressHomeOf(key);
+    if (home) setProgressPlace(home, value);
+    else if (isDeviceSettingKey(key)) setDeviceSettingValue(key, coerceSettingValue(key, value));
+    else writeDeviceSettingKey(key, coerceSettingValue(key, value));
   }
 
   /**
@@ -3720,9 +3729,8 @@ export class OrbisSettings extends PluginSettingTab {
       /**
        * **The indicator and its modes are one thing, so they are one group.**
        *
-       * Split into a toggle among the page's other rows and a separate headed card of modes, they would draw a line
-       * through the middle of a single decision. The switch carries no toolbar glyph: it would be the only iconed row
-       * on a page with no other icons, implying it was one of the buttons rather than the readout it governs.
+       * Its place on the toolbar is here, not on the Toolbar page, which leads here: Focus mode's is beside it, and
+       * the modes under them are for both.
        *
        * One card, no sub-heading. The six modes follow a line that names them, so a second heading between the
        * two would be another divider in the thing being undivided.
@@ -3731,14 +3739,11 @@ export class OrbisSettings extends PluginSettingTab {
         type: 'group',
         heading: t('toolbar_page.progress_heading'),
         items: [
-          {
-            name: t('toolbar_page.show_reading_progress_indicator'),
-            // Carries the "at least one" rule, rather than a `desc` on the GROUP — a property
-            // `SettingDefinitionGroup` does not have (it has `heading`), so it would never render. It would still
-            // type-check, because excess-property checking against a union accepts anything one member declares.
-            desc: t('toolbar_page.progress_cycle_desc'),
-            control: { type: 'toggle', key: 'showProgressIndicator' },
-          },
+          ...progressPlaceRows(),
+          // Carries the "at least one" rule, rather than a `desc` on the GROUP — a property
+          // `SettingDefinitionGroup` does not have (it has `heading`), so it would never render. It would still
+          // type-check, because excess-property checking against a union accepts anything one member declares.
+          { ...leadRow(t('toolbar_page.progress_cycle_desc')), visible: progressShown },
           ...modeIds.map((id) => {
             // The last one left locks on, and says why: Obsidian marks a disabled row without dimming it, and a
             // sentence beats a gray toggle — gray leaves the reader to work out the rule for themselves.
@@ -3749,10 +3754,10 @@ export class OrbisSettings extends PluginSettingTab {
               name: t(PROGRESS_MODE_GRID_LABELS[id].main),
               desc: locked ? t('toolbar_page.last_progress_mode') : t(PROGRESS_MODE_GRID_LABELS[id].sub),
               control: { type: 'toggle' as const, key: `progressModes.${id}`, disabled: locked },
-              // Each mode goes when the indicator is off — there is nothing to choose about a readout that is
+              // Each mode goes when both indicators are off — there is nothing to choose about a readout that is
               // not shown, and dimming six rows says less than removing them. Per row rather than on the group,
-              // since the switch shares the group and has to stay.
-              visible: () => deviceSetting('showProgressIndicator'),
+              // since the indicators' own rows share the group and have to stay.
+              visible: progressShown,
             };
           }),
           // Reading history's Today, after the six: shown only while history is on, the one time it can appear.
@@ -3760,7 +3765,7 @@ export class OrbisSettings extends PluginSettingTab {
             name: t(PROGRESS_MODE_GRID_LABELS[id].main),
             desc: t(PROGRESS_MODE_GRID_LABELS[id].sub),
             control: { type: 'toggle' as const, key: `progressModes.${id}` },
-            visible: () => deviceSetting('showProgressIndicator') && this.plugin.settings.historyEnabled === true,
+            visible: () => progressShown() && this.plugin.settings.historyEnabled === true,
           })),
         ],
       },
@@ -3788,7 +3793,12 @@ export class OrbisSettings extends PluginSettingTab {
   /** The Toolbar page, on Appearance. Imperative, because its list reorders — see `renderReorderList`. */
   toolbarPage(): SettingDefinitionItem {
     return this.subPage(t(PAGE_I18N_KEYS.Toolbar), t('settings_pages.toolbar_desc'), (el) =>
-      buildToolbarPage(el, () => this.plugin.refreshViews())
+      buildToolbarPage(el, {
+        app: this.app,
+        pluginId: this.plugin.manifest.id,
+        historyOn: this.plugin.settings.historyEnabled === true,
+        refreshViews: () => this.plugin.refreshViews(),
+      })
     );
   }
 

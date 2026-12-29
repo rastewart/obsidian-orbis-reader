@@ -50,6 +50,26 @@ describe('device settings', () => {
     expect(deviceSetting('showSearchButton')).toBe(true);
   });
 
+  // One switch was for both until 0.1.16, and an update must not bring back an indicator that was turned off.
+  it('has Focus mode’s progress indicator off where the one switch was off, until it has an answer of its own', () => {
+    const app = fakeVault();
+    app.saveLocalStorage('orbis-device-settings', JSON.stringify({ showProgressIndicator: false }));
+    use(app);
+    expect(deviceSetting('showFocusProgressIndicator')).toBe(false);
+    setDeviceSetting('showProgressIndicator', true);
+    forgetDeviceSettings();
+    expect(deviceSetting('showFocusProgressIndicator')).toBe(false);
+    setDeviceSetting('showFocusProgressIndicator', true);
+    setDeviceSetting('showProgressIndicator', false);
+    forgetDeviceSettings();
+    expect(deviceSetting('showFocusProgressIndicator')).toBe(true);
+  });
+
+  it('has Focus mode’s progress indicator off for a switch carried out of data.json too', () => {
+    migrateDeviceSettings({ showProgressIndicator: false });
+    expect(deviceSetting('showFocusProgressIndicator')).toBe(false);
+  });
+
   it('survives a reload from storage', () => {
     const app = fakeVault();
     use(app);

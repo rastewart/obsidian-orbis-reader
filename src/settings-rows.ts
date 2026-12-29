@@ -22,6 +22,7 @@ export const PAGE_I18N_KEYS = {
   Listening: 'settings_pages.listening',
   Lookup: 'settings_pages.lookup',
   Toolbar: 'settings_pages.toolbar',
+  Reading: 'settings_pages.reading',
   Devices: 'settings_pages.devices',
 } as const satisfies Record<string, TranslationKey>;
 

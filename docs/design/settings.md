@@ -70,7 +70,7 @@ while doing either.
 Setup ...................... N of 9
 
 Appearance
-   ├ Toolbar ............. one list: order · on/off, on this device   [our own list]
+   ├ Toolbar ............. preview · order · on/off · in the ⋯ menu, on this device   [our own list]
    ├ Theme manager ...... one list: order · on/off · copy · your own   [our own list]
    style list — shared styles sync; one device default per device
    brightness · reading mode · two-column · text margins
@@ -80,8 +80,8 @@ Appearance
 Reading behavior
    turn pages with the keyboard · show page arrows · link preview · flash book text for results
    show note icons (this device) · show recall entries (this device) · confirm before deleting notes
-   ── Reading progress indicator ──   the switch and the six modes, one group, and Today and Finish by with reading
-                                      history on
+   ── Reading progress indicator ──   its place on the toolbar and in Focus mode, or off, and the six modes, one group,
+                                      and Today with reading history on
    ── Opening a book ──               how the book opens · open with
    └ Read in Orbis Reader ........... its own opening settings · type for new books
 

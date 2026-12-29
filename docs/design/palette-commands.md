@@ -2,7 +2,7 @@
 
 ← [Design Docs](README.md)
 
-Twenty-one commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
+Twenty-two commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
 display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions,
 auto-scroll's bar, and listening's play, skip and speed. The code is in `src/palette-commands.ts`, and the command reference is in the guide
 ([Command Reference](../guide/command-reference.md)). Its status is in the [Roadmap](roadmap.md).
@@ -36,7 +36,8 @@ style menu, the marks bar, listening's transport and a few reading settings.
 | Cycle paragraph indent | Sets **Paragraph indent** to the next value, in the order Follow the book, None, Small, Medium, Large. A notice names the new value | A book is open |
 | Cycle hyphenation | Sets **Hyphenation** to the next value, in the order Follow the book, On, Off. A notice names the new value, and says when this device cannot hyphenate | A book is open |
 | Toggle page turn animation | Switches **Page turn** between None and Slide. A notice names the new value | A book is open, in **Paged mode** |
-| Toggle reading progress indicator | **Show reading progress indicator** on or off | Always |
+| Toggle toolbar progress indicator | The progress indicator **On the toolbar** off, or on again in the same place. In Focus mode, or with no book open, a notice says which | Always |
+| Toggle focus mode progress indicator | The same for the one **In Focus mode**, with the notice outside Focus mode | Always |
 | Toggle page arrows | **Show page arrows** on or off | Always |
 | Switch reader theme | A searchable list of the reader themes the **Reader theme** list offers | A book is open in any tab |
 | Switch font | A searchable list of the fonts the **Font** list offers | A book is open in any tab |
@@ -124,6 +125,8 @@ A command is hidden when it cannot do anything (`checkCallback` returns false), 
 ## Left out
 
 - **One command per progress indicator mode.** **Cycle reading progress display** covers them.
+- **One command for both progress indicators.** Changing whichever one is on screen would make a hotkey do two things,
+  and changing both would undo a choice made for one of them.
 - **Toolbar button visibility.** The More options menu holds every hidden button.
 - **Character, word and paragraph spacing.** Six commands for settings rarely changed while reading. Added if asked.
 - **Turning pages with the keyboard.** Rarely needed.

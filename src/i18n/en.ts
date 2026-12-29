@@ -805,10 +805,17 @@ const en = {
   'settings_pages.devices_desc':
     'Enable Orbis Reader configuration sharing in the vault so a sync tool can share it with your other devices.',
   'settings_pages.toolbar_desc': "Choose the buttons on the reader's toolbar and their order.",
-  // The Toolbar page's lead. The menu by its name, not a glyph: it is ⋯ on a desktop and ⋮ on Android.
-  'toolbar_page.sides':
-    'Buttons above the reading progress indicator are on the left of the toolbar, and buttons below it are on the right.',
-  'toolbar_page.hidden_in_menu': "Buttons that are off or don't fit are in the reader's More options menu.",
+  // The Toolbar page. The menu by its name, not a glyph: it is ⋯ on a desktop and ⋮ on Android.
+  // The preview: the indicator as it might read, then the menu's buttons after the menu's name, or `none`.
+  'toolbar_page.sample': '📖 45%',
+  'toolbar_page.menu_has': 'More options:',
+  'toolbar_page.menu_has_none': 'none',
+  // `page` is a link to Reading behavior.
+  'toolbar_page.progress_elsewhere': 'To move or hide the reading progress indicator, go to {{page}}.',
+  'toolbar_page.middle_first':
+    "When there isn't room for every button, the ones in the middle of the list move to More options first.",
+  'toolbar_page.menu_heading': 'In the More options menu',
+  'toolbar_page.menu_desc': 'Buttons that are off the toolbar. Turn one off here to hide it completely.',
   /**
    * **"Setup", not "Getting started".** The page has two jobs and only one is onboarding: the other happens a year
    * in, when a reader decides to try Listening and wants to know what turning it on involves. "Getting started" says
@@ -3238,7 +3245,7 @@ const en = {
   // Reading history's mode, shown while it's on, with a goal or without.
   'progress_modes.today': '⏱ Today',
   'progress_modes.today_desc': 'your reading time today, this week or this month, compared to your goal if set',
-  // One heading over the switch and the modes together, because they are one decision. “Options” is not in it:
+  // One heading over the indicator's two places and the modes together, because they are one decision. “Options” is not in it:
   // every heading in settings is options.
   'toolbar_page.progress_heading': 'Reading progress indicator',
   'toolbar_page.page_numbers_heading': 'Page numbers',
@@ -3246,10 +3253,13 @@ const en = {
   // owed a word about how the panel opens at all.
   'toolbar_page.bookmark': 'Bookmark',
   'toolbar_page.note_icons': 'Note icons',
-  // Beside `hidden_in_menu`, on a screen too narrow for every button.
-  'toolbar_page.room': 'On this screen, {{count}} buttons fit on each side.',
-  'toolbar_page.room_one': 'On this screen, 1 button fits on each side.',
-  'toolbar_page.show_reading_progress_indicator': 'Show reading progress indicator',
+  // Under the heading "Reading progress indicator", each a list of the four below.
+  'toolbar_page.progress_on_toolbar': 'On the toolbar',
+  'toolbar_page.progress_in_focus_mode': 'In Focus mode',
+  'toolbar_page.progress_off': 'Off',
+  'toolbar_page.progress_left': 'Left',
+  'toolbar_page.progress_center': 'Center',
+  'toolbar_page.progress_right': 'Right',
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
   'toolbar_page.page_numbers_lead':
@@ -3295,7 +3305,7 @@ const en = {
   // The lead line for the whole group, so it carries the rule the modes obey. “Modes” rather than “readouts”:
   // the other places that name this say modes, and one word for one thing.
   'toolbar_page.progress_cycle_desc':
-    'Select it to cycle through the modes below. At least one must stay on. 📖 = book, 📑 = chapter.',
+    'Select the indicator to cycle through the modes below. At least one mode must stay on. 📖 = book, 📑 = chapter.',
   'notes_styles_page.heading': 'Notes styles',
   // Not "from your marks and notes": that is one of the two things a style can produce. With "Include chapters
   // without annotations" on — the default — it outlines the whole book whether or not anything is annotated.
@@ -3521,7 +3531,8 @@ const en = {
   // The commands that stand in for a menu or a settings page. See docs/design/palette-commands.md.
   'command_palette.cycle_page_numbers_or_locations': 'Cycle page numbers or locations',
   'command_palette.toggle_page_breaks': 'Toggle page breaks in the text',
-  'command_palette.toggle_reading_progress_indicator': 'Toggle reading progress indicator',
+  'command_palette.toggle_toolbar_progress_indicator': 'Toggle toolbar progress indicator',
+  'command_palette.toggle_focus_mode_progress_indicator': 'Toggle focus mode progress indicator',
   'command_palette.toggle_page_arrows': 'Toggle page arrows',
   'command_palette.show_whats_new': "Show what's new",
   'command_palette.toggle_bold_text': 'Toggle bold text',
@@ -4491,6 +4502,11 @@ const en = {
   // After Cycle text alignment: which of the three it landed on, in the Alignment dropdown's own words.
   'notices.text_alignment_now': 'Text alignment: {{align}}',
   'notices.page_numbers_now': 'Page numbers or locations: {{value}}',
+  // Shown when the indicator that was turned on or off isn't on screen.
+  'notices.toolbar_progress_on': 'Toolbar progress indicator: on',
+  'notices.toolbar_progress_off': 'Toolbar progress indicator: off',
+  'notices.focus_progress_on': 'Focus mode progress indicator: on',
+  'notices.focus_progress_off': 'Focus mode progress indicator: off',
   'notices.page_breaks_hidden_by_locations':
     'Page breaks are on. They do not show while Page numbers or locations is set to Locations.',
   'notices.paragraph_indent_now': 'Paragraph indent: {{value}}',

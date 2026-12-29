@@ -1,10 +1,10 @@
-// What is on the reader's toolbar and in what order, on this device.
+// The buttons on the reader's toolbar and their order, on this device.
 //
-// One list, with the progress indicator in it: what comes before the indicator is on the toolbar's left, and what comes
-// after it on the right. The Toolbar page in settings shows the same list, and the ⋯ menu lists what isn't on the
-// toolbar in the same order. See docs/design/toolbar-and-panels.md ("The buttons and their order").
+// The Toolbar page in settings shows the same list, and the ⋯ menu lists what isn't on the toolbar in the same order.
+// Which side each is on, and which ones fit, is worked out from the order (`toolbar-layout.ts`). See
+// docs/design/toolbar-and-panels.md ("The buttons and their order").
 
-import type { DeviceSettings } from '../device-settings';
+import { type DeviceSettings, deviceSetting } from '../device-settings';
 import { ANNOTATIONS_ICON_ID } from '../system-glyphs';
 
 export type ToolbarItemId =
@@ -14,7 +14,6 @@ export type ToolbarItemId =
   | 'listen'
   | 'auto-scroll'
   | 'go-to'
-  | 'progress'
   | 'note-icons'
   | 'display-style'
   | 'marks'
@@ -23,14 +22,14 @@ export type ToolbarItemId =
 export interface ToolbarItem {
   id: ToolbarItemId;
   /** The device setting that shows it. */
-  setting: Extract<keyof DeviceSettings, `show${string}Button` | 'showProgressIndicator'>;
+  setting: Extract<keyof DeviceSettings, `show${string}Button`>;
   /** Its icon in the ⋯ menu (shown on mobile). */
   icon: string;
   /** A toggle shows its state with a check in the menu, as `is-active` shows it on the toolbar. */
   toggle?: boolean;
 }
 
-/** Everything on the toolbar, in the order it has until the reader changes it. */
+/** Every button, in the order they have until the reader changes it. */
 export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'navigator', setting: 'showTocButton', icon: 'list' },
   { id: 'search', setting: 'showSearchButton', icon: 'search' },
@@ -38,7 +37,6 @@ export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'listen', setting: 'showTtsButton', icon: 'volume-2' },
   { id: 'auto-scroll', setting: 'showAutoScrollButton', icon: 'chevrons-down', toggle: true },
   { id: 'go-to', setting: 'showGoToButton', icon: 'map-pin' },
-  { id: 'progress', setting: 'showProgressIndicator', icon: 'percent' },
   { id: 'note-icons', setting: 'showNoteIconsButton', icon: 'pencil', toggle: true },
   { id: 'display-style', setting: 'showDisplayStyleButton', icon: 'palette' },
   { id: 'marks', setting: 'showAnnotationsButton', icon: ANNOTATIONS_ICON_ID },
@@ -59,11 +57,14 @@ export function toolbarOrder(saved: unknown): ToolbarItem[] {
   return order;
 }
 
-/** The buttons on each side of the progress indicator, both from left to right. */
-export function toolbarSides(order: readonly ToolbarItem[]): { left: ToolbarItem[]; right: ToolbarItem[] } {
-  const middle = order.findIndex((item) => item.id === 'progress');
-  return { left: order.slice(0, middle), right: order.slice(middle + 1) };
-}
+/** Whether the button is on the toolbar, as far as settings go: there may be no room for it. */
+export const isOn = (item: ToolbarItem): boolean => deviceSetting(item.setting) === true;
+
+/**
+ * Whether a button that is off is in the ⋯ menu, as it is until the reader takes it out. One that is on and doesn't fit
+ * is always there: it was asked for.
+ */
+export const isInMenuWhenOff = (item: ToolbarItem): boolean => !deviceSetting('toolbarNotInMenu').includes(item.id);
 
 /** The order after the item at `from` moves to `to`, as the ids that are saved. */
 export function movedOrder(order: readonly ToolbarItem[], from: number, to: number): ToolbarItemId[] {

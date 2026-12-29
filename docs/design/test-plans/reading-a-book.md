@@ -234,7 +234,7 @@ Back in `annotation-workhorse.epub`.
 
 In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition: roman front matter, pages 1 to 41 with no page 17, a chapter that starts partway down page 24, and an index on pages 40 and 41.
 
-- [ ] `once` Open **Settings → Orbis Reader → Reading behavior**. **Page numbers** comes before **Reading progress indicator**, and opens with *Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations.* Turn off **Show reading progress indicator**: **Page numbers** keeps both its rows. Turn it back on.
+- [ ] `once` Open **Settings → Orbis Reader → Reading behavior**. **Page numbers** comes before **Reading progress indicator**, and opens with *Some books have the page numbers of their printed edition. Choose how Orbis Reader shows them. Books without page numbers show locations.* Set **On the toolbar** to **Off**: the modes stay. Set **In Focus mode** to **Off** too: the modes and the line above them are hidden, and **Page numbers** keeps both its rows. Set both back to **Center**.
 
 - [ ] `each` Open `page-numbers.epub` and, on the **Contents** tab, select **Chapter Three: The Ferry Timetable**. With the indicator on book position, it reads `📖 p. 24 of 41`, and on chapter position `📑 p. 1 of 8`. On the **Stats** tab, **Page** reads **24 of 41** and **Chapter page** **1 of 8**.
 
@@ -284,11 +284,23 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `desktop` Open **Search in book** and the display style bar, then reach the toolbar from the keyboard. The down arrow moves row by row: the Display style tabs, the open tab's controls, then the search bar. The up arrow climbs back, landing on **Search in book** from the search bar and on **Display style** from the tabs.
 
-- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three, **Auto-scroll** and **Go to location** first, in toolbar order, and each does what its button does. Turn them back on.
+- [ ] `once` In **Appearance → Toolbar**, turn off three buttons. They leave the toolbar at once, and the progress indicator stays centered with three buttons on its left and two on its right. The book's **More options** menu now lists those three, **Auto-scroll** and **Go to location** first, in toolbar order, and each does what its button does. Turn them back on.
 
-- [ ] `each` In **Appearance → Toolbar**, drag **Focus mode** to the top of the list by its handle. With a book open, it is now the first button on the left. Move **Reading progress indicator** up one row with its arrow: the button that was above it is now on the right. Close the book and open it again: the order is the same. The other devices keep their own order. Put both rows back.
+- [ ] `each` In **Appearance → Toolbar**, drag **Focus mode** to the top of the list by its handle. The preview at the top of the page has it first on the left, and so does the toolbar of an open book. Close the book and open it again: the order is the same. The other devices keep their own order. Put it back.
 
-- [ ] `phone` In **Appearance → Toolbar**, each row is one line, and the text at the top says how many buttons fit on each side. That many are on each side of the toolbar, and the rest are in the **More options** menu. Move **Listen** to the top of the list: it is on the toolbar now. Turn **Reading progress indicator** off: the number goes up or stays the same. Turn it on again and put **Listen** back.
+- [ ] `each` In **Appearance → Toolbar**, the preview has the same buttons as the toolbar of the book you last had open, in the same places. Its second line has the same buttons as the top of the book's **More options** menu. Scroll the page: the preview stays at the top, and no row shows above it or through it.
+
+- [ ] `phone` In **Appearance → Toolbar**, move **Listen** to the top of the list. In the preview it joins the toolbar, and **Bookmark** drops to the second line. The book's toolbar is the same. Turn the phone sideways: the preview has more buttons. Turn it back and put **Listen** back.
+
+- [ ] `phone` Quit Obsidian and open it on a note, with no book open. In **Appearance → Toolbar**, the preview has fewer buttons than the list, not all of them.
+
+- [ ] `each` Turn off **Note icons** in **Appearance → Toolbar**. It is on the preview's second line, in a row under **In the More options menu** and in the book's **More options** menu. Turn that row off: it leaves the preview and the menu. **Toggle note icons** still works from the command palette. Turn both back on.
+
+- [ ] `each` Under the preview, select **Reading behavior**. That page opens. Set **On the toolbar** to **Left**: the indicator is at the left edge of the toolbar, and all the buttons are together at the right. **Right** is the other way round. Select the indicator through its modes: no button moves. **Off** hides it, and Focus mode still has one. Run **Toggle toolbar progress indicator**: it is back on the right. Set it to **Center**.
+
+- [ ] `each` In **Reading behavior**, set **In Focus mode** to **Left** and start Focus mode. The indicator is at the bottom on the left, all of it in view. Select it through its modes. Run **Toggle focus mode progress indicator**: it goes. Again: it is back on the left. Run **Toggle toolbar progress indicator**: nothing on the page changes, and a notice says *Toolbar progress indicator: off*. Exit Focus mode: the toolbar has no indicator. Do the same with **Right**, then set both to **Center**.
+
+- [ ] `phone` With **In Focus mode** set to **Left**, then **Right**, turn the phone sideways in Focus mode. The indicator is clear of the rounded corners and the camera.
 
 - [ ] `once` Turn on **Go to location** in **Appearance → Toolbar**. Its button opens the Go to bar, and selecting it again closes the bar. Turn it off again.
 
@@ -296,7 +308,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` In portrait, with the indicator on, the toolbar keeps three buttons on each side, and the progress indicator overlaps none of them. The ones next to the indicator, **Listen** and **Toggle note icons**, are in the **More options** menu instead. Turn the phone sideways: all eight come back.
 
-- [ ] `phone` Turn off **Show reading progress indicator**. All eight buttons fit. Turn it back on.
+- [ ] `phone` In **Reading behavior**, set **On the toolbar** to **Off**. All eight buttons fit. Set it back to **Center**.
 
 - [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button but **Auto-scroll** on the toolbar, **Auto-scroll** comes first. The other Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
 

@@ -6,11 +6,13 @@
 
 The toolbar is a `div.orbis-toolbar` rendered at the top of `OrbisReaderView.contentEl`, laid out as a 3-column CSS grid (`grid-template-columns: 1fr auto 1fr`) so the progress label stays centered no matter how many buttons are visible on either side:
 
-- **`div.orbis-toolbar-left`** (column 1, `1fr`) — content actions, left-aligned (default `justify-content`).
+- **`div.orbis-toolbar-left`** (column 1, `1fr`) — the first half of the buttons, left-aligned (default `justify-content`).
 - **`span.orbis-loc-label`** (column 2, `auto`) — the progress indicator; a direct child of the toolbar (not inside either group div) so it lands in the centered column.
-- **`div.orbis-toolbar-right`** (column 3, `1fr`) — view/presentation toggles, right-aligned (`justify-content: flex-end`).
+- **`div.orbis-toolbar-right`** (column 3, `1fr`) — the rest, right-aligned (`justify-content: flex-end`).
 
-Because both side columns are equal `1fr` tracks, the centering holds even if a user disables some buttons on one side via settings — it doesn't depend on both groups having the same number of visible buttons.
+Because both side columns are equal `1fr` tracks, the centering holds with a different number of buttons on each side.
+
+With the progress indicator at the left or right edge, its element comes first or last, all the buttons are in the group at the other edge, and that group's column takes the room (`.is-progress-left`, `.is-progress-right`). See [The progress indicator's place](#the-progress-indicators-place).
 
 | Order | Element | Setting flag | Default | Notes |
 |---|---|---|---|---|
@@ -20,33 +22,67 @@ Because both side columns are equal `1fr` tracks, the centering holds even if a 
 | 4 | Listen button | `showTtsButton` | true | Opens the listening bar. See [Text to speech](text-to-speech.md) |
 | 5 | Auto-scroll button | `showAutoScrollButton` | false | Opens the auto-scroll bar. See [Auto-scroll](auto-scroll.md) |
 | 6 | Go to location button | `showGoToButton` | false | Opens and closes the Go to bar |
-| 7 | *(centered)* Progress label | `showProgressIndicator` | true | Displays current progress mode; click cycles to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md). |
-| 8 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
-| 9 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
-| 10 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
-| 11 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
+| 7 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
+| 8 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
+| 9 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
+| 10 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
+
+The progress label (`showProgressIndicator`, on by default) shows the current progress mode. Selecting it goes to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md).
 
 The debug button (`showDebugButton`, off by default) floats over the page and isn't part of the toolbar.
 
 ### The buttons and their order
 
-`src/reader/toolbar-items.ts` lists everything on the toolbar in the order above. The **Toolbar** page in settings
+`src/reader/toolbar-items.ts` lists the buttons in the order above. The **Toolbar** page in settings
 (`src/settings-toolbar.ts`) shows that list with a switch and arrows on each row, on the shared reorderable list.
+`src/reader/toolbar-layout.ts` works out from it which side each button is on and which ones fit. It only does
+arithmetic, so the toolbar and its preview in settings can't disagree.
 
-- **The progress indicator is a row in it.** The buttons above it are on the left, and the buttons below it are on the
-  right. So one list sets the order and the side, and the indicator stays in the middle of the toolbar.
-- **By default** the content actions are on the left and the view toggles on the right. Focus is rightmost, for easy
-  reach. A new button goes in this order, off by default when it would move the others.
+- **By default** the content actions come first and the view toggles after them. Focus is last, for easy reach. A new
+  button goes in this order, off by default when it would move the others.
+- **The sides are worked out, not chosen.** With the indicator in the center, the first half of the buttons that are on
+  is on its left, with the odd one, and the rest is on its right. Turning a button off can move another across. The
+  other way was a list for each side, which is more to manage, and it wastes room on a phone when one is longer.
 - **Each device has its own**, in `device-settings.ts`: a phone and a desktop have room for different toolbars. The
   flags are the ones each device had before the order could be changed. `toolbarOrder` is empty until a row is moved.
 - **A saved order is settled when it's read** (`toolbarOrder()`). A button added in a later version goes after the one
   it follows by default, and one this version doesn't have is left out.
 - **The view builds the buttons in any order**, and `ToolbarOverflow.layout()` puts them in the reader's, shows and
   hides them, then works out what fits. It moves a button only when its place has changed, because a moved one loses
-  the keyboard. The toolbar's arrow keys follow the order on screen.
-- **The rows have no descriptions**, so eleven rows fit on a phone's screen, each on one line. The text at the top says
-  how many buttons fit on each side, when they don't all fit. It comes from the last toolbar laid out on the device.
+  the keyboard. The indicator is moved among the groups too, so the toolbar's arrow keys follow the order on screen.
+- **The rows have no descriptions**, so each is one line on a phone and most of the list is on the screen at once.
 - Settings search finds the page by its name, not its rows. That is the price of a list that can be reordered.
+
+### The progress indicator's place
+
+Two rows in **Reading behavior**, with the modes under them: **On the toolbar** and **In Focus mode**. Each is one choice
+of **Off**, **Left**, **Center** or **Right** (`src/progress-place.ts`). The modes are for both, and are hidden when both
+are off.
+
+- **Focus mode has its own**, so the indicator can be on the toolbar and not over the page. Until 0.1.16 one switch was
+  for both, so a device that had it off starts with both off (`focusIndicatorBefore` in `device-settings.ts`).
+- **The rows are named by the place**, and the group's heading names the indicator. Settings search shows a row without
+  its heading, so the heading is an alias of each.
+- **At an edge, the buttons are all at the other one.** The indicator's width changes as you read and as you select it,
+  and a button beside it would move every time.
+- **It isn't a row among the buttons.** That was tried: the buttons above the row were on the left and those below it on
+  the right. The list looked as if the indicator could go between any two buttons, and settings had two switches for it.
+- **Each is kept as two values**, whether it's shown and its side, so its command brings it back where it was:
+  `showProgressIndicator` and `progressIndicatorSide`, `showFocusProgressIndicator` and `focusProgressIndicatorSide`.
+- The Toolbar page shows it in the preview, so a line under the preview leads to its setting.
+
+### The preview in settings
+
+At the top of the Toolbar page, the toolbar as it will be on this device, and under it what the ⋯ menu has. Settings
+covers the book on a phone, so without it a moved button that didn't fit looked lost.
+
+- **Laid out by the toolbar's own rules**, for what the last toolbar on this device measured (`lastToolbarMeasure()`).
+  On a computer that is the pane of the last book, and a narrower pane shows fewer.
+- **Before a book has been open**, a phone's is worked out from the width of the screen, with room for a location of
+  four digits. It can show fewer buttons than fit. Elsewhere it shows them all.
+- **It stays at the top** while the list scrolls, under Obsidian's own header, which it measures: the page is laid out
+  differently on a phone in Obsidian 1.15 and 1.16. It is painted again after each change, and when its width changes.
+- **It is a picture.** Each glyph has a name, and none of it can be selected.
 
 ### Buttons that do not fit
 
@@ -59,21 +95,25 @@ label. The buttons that do not fit move to the ⋯ menu.
   label. The toolbar keeps room for the widest, measured in the chip's own font and padding. Measured against the
   current label, buttons would come and go as the numbers grew and as the reader tapped through the modes; this way
   the toolbar changes only with the window, the book (when its index comes up) or the settings.
-- **Equal on both sides.** The label is centered, so each side has half of what it leaves. Each side keeps
-  `buttonsPerSide(width, reserve, button)` buttons.
+- **Equal on both sides with the label in the center**, since each side has half of what it leaves. At an edge, or off,
+  the buttons share all of it (`buttonsThatFit`).
 - **The chip's padding gives way before a button does** (`fitToolbar`). Its 10px of side padding only widens the tap
-  area, and the buttons beside it have empty padding of their own, so when trimming it to 2px keeps one more button on
-  each side, it is trimmed (`.orbis-location-tight`). On a 367px Android phone, `📖 loc. 531 of 531` is 134px of text:
-  with 20px of padding there was room for 2 a side, with 4px for 3. Each layout writes its numbers to the debug log
-  (`toolbar: …`).
-- **Nearest the label first.** A side keeps its buttons from the outer edge in: the label grows into the room beside
-  it. A reader who wants a button kept moves it to an end of the list, or hides another.
-- **Everything not on the toolbar is in the ⋯ menu**, first in it, in toolbar order: moved for room, or hidden in
+  area, and the buttons beside it have empty padding of their own, so when trimming it to 2px keeps another button, it
+  is trimmed (`.orbis-location-tight`). On a 367px Android phone, `📖 loc. 531 of 531` is 134px of text: with 20px of
+  padding there was room for 2 a side, with 4px for 3. Each layout writes its numbers to the debug log (`toolbar: …`).
+- **The middle of the list goes first** (`withoutRoom`), wherever the indicator is, so both ends stay. With the
+  indicator in the center those are the buttons next to it. Taking them from the end of the list would be easier to
+  explain, but **Focus mode** and **Annotation marks** would be the first to go on every phone. A reader who wants a
+  button kept moves it to an end of the list, or turns another off.
+- **Everything not on the toolbar is in the ⋯ menu**, first in it, in the reader's order: moved for room, or off in
   settings. Each item clicks its button (`el.click()`), so it does exactly what the button does; a toggle (Note icons)
   shows its state with a check, and Bookmark's label already says add or remove.
+- **A button that is off can be taken out of the menu too** (`toolbarNotInMenu`), with the Toolbar page's second list,
+  **In the More options menu**. Off alone keeps its meaning, since readers rely on it and the menu is where the buttons
+  that start off are found. A third choice on each row wouldn't fit beside a name on a phone. A button that is on and
+  doesn't fit is always in the menu: it was asked for.
 - **A class, not inline display** (`.orbis-toolbar-overflowed`), so it and the settings toggles never undo each
   other. Laid out by a `ResizeObserver` on the toolbar, by `applyToolbarVisibility`, and when the index is up.
-- With the indicator hidden, nothing is kept for it, and four a side fit on a phone.
 
 ### Display Style menu
 
@@ -321,7 +361,7 @@ The **`FocusMode`** collaborator (`src/reader/FocusMode.ts`) manages a reading m
    - **Top band** (`div.orbis-focus-topband`) — fills `--orbis-focus-top-strip`, the host's own `top` offset, in the dimmed book color. The band carries its own paint rather than relying on `.orbis-focus-mode`'s gap fill. No z-index, so the topbar's 100002 keeps the buttons above it, and it never takes a touch — which is the point of the strip.
    - **Topbar** (`div.orbis-focus-topbar`) — a fixed flex row at `top: var(--orbis-focus-chrome-top); right: calc(env(safe-area-inset-right) + 14px)`, `gap: 10px`, `z-index: 100002`, holding the back/forward pair (step 9) and the exit button, so a real `gap` separates all three buttons. Its children re-enable pointer events.
    - **Exit button** (`button.orbis-focus-exit-btn`), the topbar's last item — near where the focus button lives on the toolbar so the user knows where to tap. Its background is `var(--orbis-host-bg, var(--interactive-normal))`, icon color `var(--orbis-host-fg, var(--text-normal))`, plus `filter: var(--orbis-host-filter, none)` — the same book-theme colors and brightness treatment as the floating back/forward buttons, so it blends into the page instead of standing out. `--orbis-host-bg`, `--orbis-host-fg`, and `--orbis-host-filter` are all set on `contentEl` by `applyHostBg()` so this button (outside the `orbis-filter-wrapper` subtree) can inherit the same values.
-   - **Progress chip** (`span.orbis-focus-progress`, only when `showProgressIndicator` is on): transparent background, monospace text color `var(--orbis-host-fg, var(--text-muted)) !important` (matches the book theme, not Obsidian's own muted-text color, since it sits on the theme-matched gap background from step 6), positioned in the reserved strip below the host, horizontally centered, as wide as its text up to the screen less 32px, 20px above the bottom inset. Tapping cycles the progress mode. Kept in sync via `focusProgressEl`, which `updateLocLabel()` writes to alongside the toolbar label.
+   - **Progress chip** (`span.orbis-focus-progress`, unless **In Focus mode** is **Off**; `placeProgress()` also runs when settings change): transparent background, monospace text color `var(--orbis-host-fg, var(--text-muted)) !important` (matches the book theme, not Obsidian's own muted-text color, since it sits on the theme-matched gap background from step 6), positioned in the reserved strip below the host, at the left, in the center or at the right as the setting says, as wide as its text up to the screen less 32px, 20px above the bottom inset. Tapping cycles the progress mode. Kept in sync via `focusProgressEl`, which `updateLocLabel()` writes to alongside the toolbar label.
 
 9. **Back/forward buttons** — `.orbis-history-nav` is moved into the topbar, before the exit button, and flows in its flex row. Button order is unchanged from normal mode — `←` back, then `→` forward — so forward sits closest to the exit button. It is moved rather than switched to `position: fixed` in place inside `filterWrapperEl`, because `filterWrapperEl` has `overflow: hidden` and can carry an active CSS `filter` (brightness), either of which hijacks a `position: fixed` descendant's containing block away from the true viewport. Moved back into `filterWrapperEl` on exit, before the overlay is removed.
 

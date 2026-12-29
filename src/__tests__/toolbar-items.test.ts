@@ -1,7 +1,7 @@
-// The toolbar's order: settling a saved one, which side each button is on, and moving a row.
+// The toolbar's order: settling a saved one, and moving a row.
 
 import { describe, expect, it } from 'vitest';
-import { movedOrder, TOOLBAR_ITEMS, toolbarOrder, toolbarSides } from '../reader/toolbar-items';
+import { movedOrder, TOOLBAR_ITEMS, toolbarOrder } from '../reader/toolbar-items';
 
 const ids = (saved: unknown) => toolbarOrder(saved).map((item) => item.id);
 const DEFAULT = TOOLBAR_ITEMS.map((item) => item.id);
@@ -28,25 +28,12 @@ describe('toolbarOrder', () => {
   });
 });
 
-describe('toolbarSides', () => {
-  it('splits the buttons at the progress indicator, which is on neither side', () => {
-    const sides = (saved: string[]) => {
-      const { left, right } = toolbarSides(toolbarOrder(saved));
-      return [left.map((item) => item.id), right.map((item) => item.id)];
-    };
-    expect(sides([])).toEqual([DEFAULT.slice(0, 6), DEFAULT.slice(7)]);
-    const buttons = DEFAULT.filter((id) => id !== 'progress');
-    expect(sides(['progress', ...buttons])).toEqual([[], buttons]);
-    expect(sides([...buttons, 'progress'])).toEqual([buttons, []]);
-  });
-});
-
 describe('movedOrder', () => {
   it('moves one item, either way, and leaves the order it was given alone', () => {
-    const order = toolbarOrder(['focus', 'search', 'progress', ...DEFAULT]);
+    const order = toolbarOrder(['focus', 'search', 'listen', ...DEFAULT]);
     const before = order.map((item) => item.id);
-    expect(movedOrder(order, 0, 2).slice(0, 3)).toEqual(['search', 'progress', 'focus']);
-    expect(movedOrder(order, 2, 0).slice(0, 3)).toEqual(['progress', 'focus', 'search']);
+    expect(movedOrder(order, 0, 2).slice(0, 3)).toEqual(['search', 'listen', 'focus']);
+    expect(movedOrder(order, 2, 0).slice(0, 3)).toEqual(['listen', 'focus', 'search']);
     expect(order.map((item) => item.id)).toEqual(before);
   });
 });

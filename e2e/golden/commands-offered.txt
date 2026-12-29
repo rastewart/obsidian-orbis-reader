@@ -9,10 +9,11 @@ Orbis Reader: Show pronunciation glossary…
 Orbis Reader: Show what's new
 Orbis Reader: Toggle debug button
 Orbis Reader: Toggle developer options
+Orbis Reader: Toggle focus mode progress indicator
 Orbis Reader: Toggle link preview
 Orbis Reader: Toggle page arrows
 Orbis Reader: Toggle page breaks in the text
-Orbis Reader: Toggle reading progress indicator
+Orbis Reader: Toggle toolbar progress indicator
 Orbis Reader: Toggle writing the debug log to a note
 === with a book in front
 Orbis Reader: About Orbis Reader
@@ -106,6 +107,7 @@ Orbis Reader: Toggle debug button
 Orbis Reader: Toggle debug log
 Orbis Reader: Toggle developer options
 Orbis Reader: Toggle focus mode
+Orbis Reader: Toggle focus mode progress indicator
 Orbis Reader: Toggle full-screen audio player
 Orbis Reader: Toggle link preview
 Orbis Reader: Toggle listening bar
@@ -113,7 +115,7 @@ Orbis Reader: Toggle note icons
 Orbis Reader: Toggle page arrows
 Orbis Reader: Toggle page breaks in the text
 Orbis Reader: Toggle page turn animation
-Orbis Reader: Toggle reading progress indicator
 Orbis Reader: Toggle scrolled mode
+Orbis Reader: Toggle toolbar progress indicator
 Orbis Reader: Toggle writing the debug log to a note
 Orbis Reader: Write this book's reading record…

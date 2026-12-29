@@ -35,7 +35,7 @@ When **Page numbers or locations** is set to **Both**, the cycle shows locations
 
 ## Show a different progress mode
 
-Select the progress indicator in the toolbar. It shows the next enabled mode. You can also run **Cycle reading progress display** from the command palette.
+Select the progress indicator on the toolbar or in Focus mode. It shows the next enabled mode. You can also run **Cycle reading progress display** from the command palette.
 
 The mode that you select applies to every book that you open on this device. It is not stored for each book. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
@@ -60,12 +60,18 @@ The blank stop is always in the cycle. You cannot disable it.
 
 ---
 
-## Disable the progress indicator
+## Move or hide the progress indicator
 
 1. Go to **Settings → Orbis Reader → Reading behavior → Reading progress indicator**.
-2. Disable **Show reading progress indicator**.
+2. For **On the toolbar**, choose **Left**, **Center**, **Right** or **Off**.
+3. For **In Focus mode**, choose where the progress indicator is at the bottom of the page.
 
-When the progress indicator is disabled, the mode switches are hidden.
+With **Left** or **Right** on the toolbar, all the buttons are together at the other edge. Both places show the same progress mode. When both are **Off**, the mode switches are hidden.
+
+You can also run a command from the command palette. Each one turns a progress indicator off, or on again in the same place:
+
+- **Toggle toolbar progress indicator**
+- **Toggle focus mode progress indicator**
 
 ---
 
@@ -203,7 +209,8 @@ These settings are in **Settings → Orbis Reader → Reading behavior**, under 
 |---|---|
 | **Page numbers or locations** | Under **Page numbers**. What the position modes and the contents show for a book with page numbers: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](#page-numbers) |
 | **Show page breaks in the text** | Under **Page numbers**. Shows a small, muted page number where each page of the printed edition begins. Off by default. See [Show page breaks in the text](#show-page-breaks-in-the-text) |
-| **Show reading progress indicator** | Shows the progress indicator in the toolbar. When it is disabled, the mode switches are hidden. Enabled by default |
+| **On the toolbar** | Where the progress indicator is on the toolbar: **Left**, **Center** (the default) or **Right**. **Off** hides it |
+| **In Focus mode** | Where the progress indicator is at the bottom of the page in Focus mode: **Left**, **Center** (the default) or **Right**. **Off** hides it |
 | **📖 Book % complete**, **📑 Chapter % complete**, **📖 Book position**, **📑 Chapter position**, **📖 Book time remaining**, **📑 Chapter time remaining** | Adds each mode to the cycle when it is enabled. All six are enabled by default. At least one must stay enabled |
 | **⏱ Today** | Adds the mode to the cycle. Enabled by default. Shown only while Reading streaks and goals is turned on. See [Reading Streaks and Goals](reading-streaks-and-goals.md) |
 

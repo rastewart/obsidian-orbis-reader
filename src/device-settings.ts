@@ -58,6 +58,8 @@ export interface DeviceSettings {
   showGoToButton: boolean;
   /** The toolbar's order, as ids (`toolbar-items.ts`), once the reader has changed it. Empty is Orbis's own order. */
   toolbarOrder: string[];
+  /** The buttons the reader has taken out of the ⋯ menu too, as ids. It counts while the button is off. */
+  toolbarNotInMenu: string[];
   showDebugButton: boolean;
   /**
    * How the book behaves under your hands, and how listening sounds.
@@ -96,6 +98,11 @@ export interface DeviceSettings {
    * which store it walks.
    */
   showProgressIndicator: boolean;
+  /** Where it is on the toolbar while it's shown. Read with the switch above, through `progressPlace()`. */
+  progressIndicatorSide: 'left' | 'center' | 'right';
+  /** The same two for the one at the bottom of the page in Focus mode. */
+  showFocusProgressIndicator: boolean;
+  focusProgressIndicatorSide: 'left' | 'center' | 'right';
   progressMode: ProgressStop;
   progressModes: ProgressModeConfig[];
   /**
@@ -202,6 +209,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   showAutoScrollButton: false,
   showGoToButton: false,
   toolbarOrder: [],
+  toolbarNotInMenu: [],
   showDebugButton: false,
   keyboardPageTurn: true,
   showPageArrows: true,
@@ -218,6 +226,9 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   autoScrollWpm: AUTO_SCROLL_WPM.start,
   ttsRate: 1,
   showProgressIndicator: true,
+  progressIndicatorSide: 'center',
+  showFocusProgressIndicator: true,
+  focusProgressIndicatorSide: 'center',
   progressMode: 'book-percent',
   progressModes: DEFAULT_PROGRESS_MODES.map((mode) => ({ ...mode })),
   pageNumbersOrLocations: 'pages',
@@ -251,6 +262,13 @@ export function isDeviceSettingKey(key: string): key is DeviceSettingKey {
 }
 
 /**
+ * Focus mode's indicator had no switch of its own before 0.1.16: the toolbar's hid it there too. A device that had it
+ * off keeps it off, until it has an answer of its own.
+ */
+const focusIndicatorBefore = (held: { showProgressIndicator?: unknown }): Partial<DeviceSettings> =>
+  held.showProgressIndicator === false ? { showFocusProgressIndicator: false } : {};
+
+/**
  * Cached, because these are read on every toolbar repaint and a JSON parse per icon is a parse per icon.
  *
  * Dropped on write, and by `forgetDeviceSettings` when the store's `app` changes underneath us — which happens in
@@ -266,10 +284,11 @@ export function deviceSettings(): DeviceSettings {
     return cache;
   }
   try {
-    const held = JSON.parse(raw) as Partial<DeviceSettings>;
+    const parsed = JSON.parse(raw) as Partial<DeviceSettings>;
+    const held = parsed && typeof parsed === 'object' ? parsed : {};
     // Merged over the defaults rather than trusted: a key added in a later version is missing from a blob written by
     // an earlier one, and `undefined` reaching a `toggle(visible)` hides a button nobody asked to hide.
-    cache = { ...DEFAULT_DEVICE_SETTINGS, ...(held && typeof held === 'object' ? held : {}) };
+    cache = { ...DEFAULT_DEVICE_SETTINGS, ...focusIndicatorBefore(held), ...held };
   } catch {
     cache = { ...DEFAULT_DEVICE_SETTINGS };
   }
@@ -304,7 +323,7 @@ export function forgetDeviceSettings(): void {
 export function migrateDeviceSettings(raw: Record<string, unknown>): DeviceSettingKey[] {
   if (readDeviceValue(KEY) !== null) return [];
   const moved: DeviceSettingKey[] = [];
-  const next = { ...DEFAULT_DEVICE_SETTINGS } as Record<string, unknown>;
+  const next = { ...DEFAULT_DEVICE_SETTINGS, ...focusIndicatorBefore(raw) } as Record<string, unknown>;
   const defaults = DEFAULT_DEVICE_SETTINGS as unknown as Record<string, unknown>;
   for (const key of Object.keys(DEFAULT_DEVICE_SETTINGS) as DeviceSettingKey[]) {
     const held = raw[key];

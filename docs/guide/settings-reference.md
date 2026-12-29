@@ -124,7 +124,9 @@ The display style bar in the reader has the same controls. A change in one place
 
 ### Toolbar
 
-These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. The page lists the buttons of the reader's toolbar from left to right. Each row has a switch that shows or hides its button. To move a button, drag its row by the handle or select the arrows. All are on by default except **Auto-scroll** and **Go to location**.
+These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. A preview at the top shows the toolbar on this device, and the buttons that are in the reader's **More options** menu instead.
+
+Under the preview, the page lists the buttons from left to right. Each row has a switch that shows or hides its button. To move a button, drag its row by the handle or select the arrows. All are on by default except **Auto-scroll** and **Go to location**.
 
 | Row | What it shows or hides |
 |---|---|
@@ -134,13 +136,16 @@ These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. 
 | **Listen** | The **Listen** button |
 | **Auto-scroll** | The **Auto-scroll** button, which opens the auto-scroll bar in Scrolled mode. See [Auto-scroll](reading-a-book.md#auto-scroll). Off by default |
 | **Go to location** | The **Go to location** button, which opens the Go to bar. See [Go to a page, a location or a percentage](reading-a-book.md#go-to-a-page-a-location-or-a-percentage). Off by default |
-| **Reading progress indicator** | The progress indicator, in the middle of the toolbar. The buttons above this row are on its left, and the buttons below it are on its right. It is the same setting as **Show reading progress indicator** in [Reading behavior](#reading-behavior) |
 | **Note icons** | The **Toggle note icons** button |
 | **Display style** | The **Display style** button |
 | **Annotation marks** | The **Annotation marks** button, which opens the marks for this book's passage selections and notes |
 | **Focus mode** | The **Focus mode** button, which turns Focus mode on and off |
 
-If you hide a button, it is in the reader's **More options** menu, and you can still run its command from the command palette. A button that does not fit on a narrow screen is in the **More options** menu too. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
+A button that is off is in the reader's **More options** menu. To take it out of the menu too, turn it off under **In the More options menu**, at the end of the page. That list has only the buttons that are off. You can still run a hidden button's command from the command palette.
+
+A button that is on but does not fit on a narrow screen is always in the **More options** menu. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
+
+To move or hide the progress indicator, see [Reading progress indicator](#reading-progress-indicator).
 
 ### Fonts
 
@@ -252,11 +257,12 @@ Some books have the page numbers of their printed edition. Choose how Orbis Read
 
 ### Reading progress indicator
 
-The progress indicator is in the center of the toolbar. Select it to go to the next mode that is enabled. After the last mode, the progress indicator is blank.
+The progress indicator is on the toolbar, and at the bottom of the page in Focus mode. Select it to go to the next mode that is enabled. After the last mode, the progress indicator is blank.
 
 | Setting | What it does |
 |---|---|
-| **Show reading progress indicator** | Shows the progress indicator on the toolbar. When it is disabled, the modes below are hidden. Enabled by default |
+| **On the toolbar** | Where the progress indicator is on the toolbar: **Left**, **Center** (the default) or **Right**. **Off** hides it |
+| **In Focus mode** | Where the progress indicator is at the bottom of the page in Focus mode: **Left**, **Center** (the default) or **Right**. **Off** hides it |
 | **📖 Book % complete** | Shows how much of the book you have read, based on your current location |
 | **📑 Chapter % complete** | Shows how much of the chapter you have read, based on your current location |
 | **📖 Book position** | Shows your page number and the highest page number in the book. In a book without page numbers, shows your location and the total number of locations |
@@ -265,7 +271,7 @@ The progress indicator is in the center of the toolbar. Select it to go to the n
 | **📑 Chapter time remaining** | Shows the estimated time to finish the chapter, based on your reading speed |
 | **⏱ Today** | Shows your minutes today, against the daily goal if one is set. With no daily goal, it shows your time this week against the weekly goal, or this month against the monthly goal. Shown only while Reading streaks and goals is turned on. See [Reading Streaks and Goals](reading-streaks-and-goals.md#today-in-the-progress-indicator) |
 
-The first six modes are enabled by default, and at least one of them must stay enabled. **⏱ Today** shows while Reading streaks and goals is on.
+The modes apply to both places. When both are **Off**, the modes are hidden. The first six modes are enabled by default, and at least one of them must stay enabled. **⏱ Today** shows while Reading streaks and goals is on.
 
 ---
 

@@ -40,6 +40,7 @@ vi.mock('../WhatsNewModal', () => ({
 const { HYPHENATIONS, nextOf, PAGE_DISPLAYS, registerPaletteCommands } = await import('../palette-commands');
 
 interface ViewStub {
+  focusMode: boolean;
   pressSelectionButton: ReturnType<typeof vi.fn>;
   playOrPauseListening: ReturnType<typeof vi.fn>;
   listeningStarted: () => boolean;
@@ -49,6 +50,7 @@ interface ViewStub {
 
 function viewStub(over: Partial<ViewStub> = {}): ViewStub {
   return {
+    focusMode: false,
     pressSelectionButton: vi.fn(() => 'pressed'),
     playOrPauseListening: vi.fn(),
     listeningStarted: () => false,
@@ -109,6 +111,7 @@ beforeEach(() => {
     pageNumbersOrLocations: 'pages',
     showPageBreaks: false,
     showProgressIndicator: true,
+    showFocusProgressIndicator: true,
     showPageArrows: true,
   });
   hyphenates = true;
@@ -125,9 +128,9 @@ describe('nextOf', () => {
 });
 
 describe('the commands', () => {
-  it('registers twenty-one, none with a default hotkey', () => {
+  it('registers twenty-two, none with a default hotkey', () => {
     const { commands } = setup();
-    expect(commands.size).toBe(21);
+    expect(commands.size).toBe(22);
     expect([...commands.values()].filter((c) => c.hotkeys)).toEqual([]);
   });
 });
@@ -166,12 +169,43 @@ describe('page numbers and the reading settings', () => {
     expect(notices).toEqual([]);
   });
 
+  it('toggles each progress indicator on its own, with a notice when that one is not on screen', () => {
+    const TOOLBAR = 'toggle-reading-progress-indicator';
+    const FOCUS = 'toggle-focus-mode-progress-indicator';
+    const cases = [
+      { view: viewStub({ focusMode: true }), quiet: FOCUS, notes: { [TOOLBAR]: 'Toolbar' } },
+      { view: viewStub(), quiet: TOOLBAR, notes: { [FOCUS]: 'Focus mode' } },
+      { view: null, quiet: null, notes: { [TOOLBAR]: 'Toolbar', [FOCUS]: 'Focus mode' } },
+    ];
+    for (const { view, quiet, notes } of cases) {
+      const { run } = setup(view);
+      notices.length = 0;
+      if (quiet) {
+        run(quiet);
+        run(quiet);
+      }
+      expect(notices).toEqual([]);
+      for (const [id, name] of Object.entries(notes)) {
+        run(id);
+        run(id);
+        expect(notices.splice(0)).toEqual([`${name} progress indicator: off`, `${name} progress indicator: on`]);
+      }
+    }
+    const { run } = setup();
+    run(TOOLBAR);
+    expect(device).toMatchObject({ showProgressIndicator: false, showFocusProgressIndicator: true });
+    run(FOCUS);
+    run(TOOLBAR);
+    expect(device).toMatchObject({ showProgressIndicator: true, showFocusProgressIndicator: false });
+  });
+
   it('offers the device settings and What’s new with no book open', () => {
     const { offered, run } = setup(null);
     for (const id of [
       'cycle-page-numbers-or-locations',
       'toggle-page-breaks-in-the-text',
       'toggle-reading-progress-indicator',
+      'toggle-focus-mode-progress-indicator',
       'toggle-page-arrows',
       'show-whats-new',
     ])

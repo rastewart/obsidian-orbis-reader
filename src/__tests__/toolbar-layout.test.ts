@@ -1,0 +1,83 @@
+// Where the toolbar's buttons go: how many fit, their sides, and which leave for the ⋯ menu. See
+// src/reader/toolbar-layout.ts.
+
+import { describe, expect, it } from 'vitest';
+import { buttonsThatFit, fitToolbar, toolbarSides, withoutRoom } from '../reader/toolbar-layout';
+
+describe('buttonsThatFit', () => {
+  it('is the same number on each side with the indicator in the center, and all the room there is elsewhere', () => {
+    expect(buttonsThatFit(410, 150, 33, 'center')).toBe(6); // 260px has room for 7, and 3 a side
+    expect(buttonsThatFit(410, 150, 33, 'left')).toBe(7);
+    expect(buttonsThatFit(410, 150, 33, 'right')).toBe(7);
+    expect(buttonsThatFit(410, 0, 33, 'off')).toBe(12);
+  });
+
+  it('is none when the indicator alone fills the toolbar, and all when there is nothing to measure', () => {
+    expect(buttonsThatFit(200, 260, 33, 'center')).toBe(0);
+    expect(buttonsThatFit(410, 150, 0, 'center')).toBe(Number.POSITIVE_INFINITY);
+    expect(buttonsThatFit(0, 150, 33, 'left')).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe('fitToolbar', () => {
+  // From an Android phone's debug log: 367px, `📖 loc. 531 of 531` 134px of text and 20px of padding, 37px buttons.
+  const phone = { width: 367, label: 134, padding: 20, button: 37 };
+
+  it('trims the chip padding when that keeps more buttons, as on a 367px Android phone', () => {
+    expect(fitToolbar(phone, 'center')).toEqual({ room: 6, tight: true });
+    expect(fitToolbar(phone, 'left')).toEqual({ room: 6, tight: true });
+  });
+
+  it('leaves the padding when trimming it would not keep another button', () => {
+    expect(fitToolbar({ ...phone, width: 900 }, 'center')).toEqual({ room: 20, tight: false }); // room to spare
+    expect(fitToolbar({ ...phone, width: 330 }, 'center')).toEqual({ room: 4, tight: false }); // 2 a side either way
+  });
+
+  it('keeps no room for an indicator that is off', () => {
+    expect(fitToolbar(phone, 'off')).toEqual({ room: 9, tight: false });
+  });
+});
+
+describe('toolbarSides', () => {
+  const nine = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+  it('puts the first half on the left, with the odd one, when the indicator is in the center or off', () => {
+    for (const place of ['center', 'off'] as const) {
+      expect(toolbarSides(nine, place)).toEqual({ left: [1, 2, 3, 4, 5], right: [6, 7, 8, 9] });
+      expect(toolbarSides([], place)).toEqual({ left: [], right: [] });
+    }
+  });
+
+  it('puts all of them at the other edge from the indicator', () => {
+    expect(toolbarSides(nine, 'left')).toEqual({ left: [], right: nine });
+    expect(toolbarSides(nine, 'right')).toEqual({ left: nine, right: [] });
+  });
+});
+
+describe('withoutRoom', () => {
+  const nine = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+  it('is the middle of the list, so both ends stay', () => {
+    expect(withoutRoom(nine, 6)).toEqual([4, 5, 6]);
+    expect(withoutRoom(nine, 7)).toEqual([5, 6]);
+    expect(withoutRoom(nine, 0)).toEqual(nine);
+  });
+
+  it('is nothing when they all fit', () => {
+    expect(withoutRoom(nine, 9)).toEqual([]);
+    expect(withoutRoom(nine, Number.POSITIVE_INFINITY)).toEqual([]);
+  });
+
+  it('leaves as many on each side as there is room for, however many there are', () => {
+    for (let n = 0; n <= 10; n++) {
+      const all = Array.from({ length: n }, (_, i) => i);
+      for (let perSide = 0; perSide <= 6; perSide++) {
+        const moved = withoutRoom(all, 2 * perSide);
+        const { left, right } = toolbarSides(all, 'center');
+        for (const side of [left, right])
+          expect(side.filter((b) => !moved.includes(b)).length).toBeLessThanOrEqual(perSide);
+        expect(moved.length).toBe(Math.max(0, n - 2 * perSide));
+      }
+    }
+  });
+});

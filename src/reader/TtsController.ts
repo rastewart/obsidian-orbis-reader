@@ -9,7 +9,7 @@ import type { FoliateViewEl } from './foliate-view';
 import type { ReaderContext } from './ReaderContext';
 import { ScreenLock } from './screen-lock';
 import type { LiveVoiceOverride, TtsHost } from './TtsHost';
-import { PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
+import { LISTEN_GLYPH, PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
 import { setReaderTopSpace } from './top-space';
 import { bookSecondsAfter } from './tts/book-left';
 import { type EntryStart, entrySpanAt, normalizeEntryStarts, type UnitSpan } from './tts/entry-span';
@@ -74,8 +74,6 @@ function sameSpan(a: Range, b: Range): boolean {
   }
 }
 
-const SPEAKER_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
 // Chevron-down — collapse the player back to read-along (show text).
 const CHEVRON_DOWN_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
@@ -436,7 +434,7 @@ export class TtsController {
   buildToolbarButton(container: HTMLElement): void {
     this.toolbarBtn = container.createEl('button', { cls: 'orbis-ctrl-btn', attr: { 'data-orbis-opens': 'listen' } });
     this.toolbarBtn.setAttribute('aria-label', t('toolbar.read_aloud'));
-    setSvgIcon(this.toolbarBtn, SPEAKER_SVG);
+    setSvgIcon(this.toolbarBtn, LISTEN_GLYPH);
     // A mouse click leaves the keyboard on the book (`toolbar-keys.ts`); Enter or Space — `detail` 0 — takes it into the bar.
     this.toolbarBtn.addEventListener('click', (e) => this.toggle(e.detail === 0));
   }

@@ -31,6 +31,7 @@ import {
   parseParagraphIndent,
   STORAGE_KEY_PARAGRAPH_INDENT,
 } from './paragraph-indent';
+import { type ProgressHome, toggleProgress } from './progress-place';
 import type { SelectionAction } from './reader/AnnotationController';
 import { formatRate } from './reader/TtsController';
 import { resolveThemeId, type ThemeChoice, themeChoices } from './reader-themes';
@@ -143,10 +144,26 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
+  // One command for each indicator, so a hotkey always does the same thing. Focus mode hides the toolbar, so one of the
+  // two is never on screen, and with no book open neither is: then a notice says what changed.
+  const toggleIndicator = (home: ProgressHome, onNotice: TranslationKey, offNotice: TranslationKey) => () => {
+    const on = toggleProgress(home);
+    plugin.refreshViews();
+    const view = plugin.getActiveView();
+    if (!view || view.focusMode !== (home === 'focus')) new Notice(t(on ? onNotice : offNotice));
+  };
+
+  // The id is from when one command was for both, kept for the hotkeys set on it.
   plugin.addCommand({
     id: 'orbis-toggle-reading-progress-indicator',
-    name: t('command_palette.toggle_reading_progress_indicator'),
-    callback: () => setDevice(plugin, 'showProgressIndicator', !deviceSetting('showProgressIndicator')),
+    name: t('command_palette.toggle_toolbar_progress_indicator'),
+    callback: toggleIndicator('toolbar', 'notices.toolbar_progress_on', 'notices.toolbar_progress_off'),
+  });
+
+  plugin.addCommand({
+    id: 'orbis-toggle-focus-mode-progress-indicator',
+    name: t('command_palette.toggle_focus_mode_progress_indicator'),
+    callback: toggleIndicator('focus', 'notices.focus_progress_on', 'notices.focus_progress_off'),
   });
 
   plugin.addCommand({
