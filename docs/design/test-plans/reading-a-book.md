@@ -302,7 +302,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` In **Appearance → Toolbar**, turn on every button. The ones on the preview's second line say **Doesn't fit** under their names in the list, next to the **Middle** line, and no others do. Scroll the page: its title stays at the top. Turn off the ones that you turned on.
 
-- [ ] `each` Under the list of buttons, select **Reading behavior**. That page opens. Set **On the toolbar** to **Left**: the indicator is at the left edge of the toolbar, and all the buttons are together at the right. **Right** is the other way round. Select the indicator through its modes: no button moves. **Off** hides it, and Focus mode still has one. Run **Toggle toolbar progress indicator**: it is back on the right. Set it to **Center**.
+- [ ] `each` Under the list of buttons, select **Reading behavior**. That page opens. Set **On the toolbar** to **Left**: the indicator is at the left edge of the toolbar, and all the buttons are together at the right. **Right** is the other way around. Select the indicator through its modes: no button moves. **Off** hides it, and Focus mode still has one. Run **Toggle toolbar progress indicator**: it is back on the right. Set it to **Center**.
 
 - [ ] `each` In **Reading behavior**, set **In Focus mode** to **Left** and start Focus mode. The indicator is at the bottom on the left, all of it in view. Select it through its modes. Run **Toggle focus mode progress indicator**: it goes. Again: it is back on the left. Run **Toggle toolbar progress indicator**: nothing on the page changes, and a notice says *Toolbar progress indicator: off*. Exit Focus mode: the toolbar has no indicator. Do the same with **Right**, then set both to **Center**.
 

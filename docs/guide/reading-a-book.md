@@ -56,7 +56,7 @@ A button that is not on the toolbar is in the reader's **More options** menu, at
 
 In the menu, these buttons are in the same order as the list on the **Toolbar** page. To change their order, drag them in that list. This also works for a button that is turned off.
 
-The toolbar fills from both ends of the list. The first button goes on the far left and the last on the far right, then the next one in from each end, until there is no more room. The buttons that are left, closest to the **Middle** line, are in the menu. On the **Toolbar** page they say **Doesn't fit**. To keep a button on the toolbar, move it to the top or the bottom of the list.
+The toolbar keeps the buttons at both ends of the list. It adds the first and the last, then the next one in from each end, until there is no more room. The buttons that are left, closest to the **Middle** line, are in the menu. On the **Toolbar** page they say **Doesn't fit**. To keep a button on the toolbar, move it to the top or the bottom of the list.
 
 To hide a button completely, turn it off, then turn it off again under **In the More options menu**, at the end of the page. You can still run its command from the command palette.
 

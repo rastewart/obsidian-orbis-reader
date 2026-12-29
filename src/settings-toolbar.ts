@@ -134,7 +134,7 @@ function drawToScale(bar: HTMLElement, measure: ToolbarMeasure): void {
  * Laid out by the toolbar's own rules (`toolbar-layout.ts`) for the width of the last one shown. A picture, not a
  * control: each glyph is named, and nothing in it can be selected.
  *
- * `painted` hears which buttons have no room each time, for the rows of the list to say the same.
+ * `painted` is called each time with the buttons that have no room, so that the rows of the list say the same.
  */
 function buildPreview(
   el: HTMLElement,
@@ -208,7 +208,7 @@ function buildProgressLink(el: HTMLElement, host: ToolbarPageHost): void {
   descEl.appendText(after ?? '');
 }
 
-/** A row of either list: the button's glyph and name, and its switch. `drawn` hears of the row once it is there. */
+/** A row of either list: the button's glyph and name, and its switch. `drawn` is called with the row. */
 function buttonRow(
   item: ToolbarItem,
   key: string,

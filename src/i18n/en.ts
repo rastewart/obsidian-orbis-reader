@@ -807,7 +807,7 @@ const en = {
   'settings_pages.toolbar_desc': "Choose the buttons on the reader's toolbar and their order.",
   // The Toolbar page. The menu by its name, not a glyph: it is ⋯ on a desktop and ⋮ on Android.
   'toolbar_page.intro':
-    'Choose the buttons on the toolbar and their order. The preview shows how it will look on this device.',
+    'Choose the buttons on the toolbar and their order. The preview shows the toolbar on this device.',
   // The preview: the indicator as it might read, then the menu's buttons after the menu's name, or `none`.
   'toolbar_page.preview': 'Preview',
   'toolbar_page.sample': '📖 45%',
