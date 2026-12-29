@@ -54,6 +54,8 @@ A button that is not on the toolbar is in the reader's **More options** menu, at
 - A button that is turned off in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll** and **Go to location** are off until you turn them on.
 - A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
 
+In the menu, these buttons are in the same order as the list on the **Toolbar** page. To change their order, drag them in that list. This also works for a button that is turned off.
+
 When there isn't room for every button, the ones in the middle of the list move to the menu first. To keep a button on the toolbar, move it to the top or the bottom of the list on the **Toolbar** page.
 
 To hide a button completely, turn it off, then turn it off again under **In the More options menu**, at the end of the page. You can still run its command from the command palette.

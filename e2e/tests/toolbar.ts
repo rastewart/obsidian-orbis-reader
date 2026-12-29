@@ -161,7 +161,8 @@ export const toolbarTests: E2eTest[] = [
       await page.run(closeSettings);
 
       // On a narrow screen both ends of the list stay, whatever they are, and the order is there after a restart.
-      const order = ['focus', 'listen', 'note-icons', 'navigator', 'search', 'bookmark', 'display-style'];
+      // The buttons that are off follow it too, in the ⋯ menu: Go to location is before Auto-scroll.
+      const order = ['go-to', 'focus', 'listen', 'note-icons', 'navigator', 'search', 'bookmark', 'display-style'];
       await page.run(setDeviceValue, 'toolbarOrder', order);
       await open(page);
       const wide = await page.run(toolbarShows);
@@ -169,6 +170,7 @@ export const toolbarTests: E2eTest[] = [
         wide.across === 'Focus mode,Listen,Toggle note icons,Navigator,*,Search in book,Display style,Annotation marks',
         `reopened, it was ${wide.across}`
       );
+      expect(wide.menu.join() === 'Go to location,Auto-scroll', `reopened, the ⋯ menu had ${wide.menu}`);
       await page.run(setReaderWidth, 300);
       try {
         const narrow = await page.run(toolbarShows);

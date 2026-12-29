@@ -294,7 +294,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` Quit Obsidian and open it on a note, with no book open. In **Appearance → Toolbar**, the preview has fewer buttons than the list, not all of them.
 
-- [ ] `each` Turn off **Note icons** in **Appearance → Toolbar**. It is on the preview's second line, in a row under **In the More options menu** and in the book's **More options** menu. Turn that row off: it leaves the preview and the menu. **Toggle note icons** still works from the command palette. Turn both back on.
+- [ ] `each` Turn off **Note icons** in **Appearance → Toolbar**. It is on the preview's second line, in a row under **In the More options menu** and in the book's **More options** menu. In **Appearance → Toolbar**, drag **Note icons** to the top of the list: it is first in the menu too. Drag it back. Turn its row off under **In the More options menu**: it leaves the preview and the menu. **Toggle note icons** still works from the command palette. Turn both back on.
 
 - [ ] `each` Under the preview, select **Reading behavior**. That page opens. Set **On the toolbar** to **Left**: the indicator is at the left edge of the toolbar, and all the buttons are together at the right. **Right** is the other way round. Select the indicator through its modes: no button moves. **Off** hides it, and Focus mode still has one. Run **Toggle toolbar progress indicator**: it is back on the right. Set it to **Center**.
 

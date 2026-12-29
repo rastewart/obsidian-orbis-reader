@@ -143,7 +143,7 @@ Under the preview, the page lists the buttons from left to right. Each row has a
 
 A button that is off is in the reader's **More options** menu. To take it out of the menu too, turn it off under **In the More options menu**, at the end of the page. That list has only the buttons that are off. You can still run a hidden button's command from the command palette.
 
-A button that is on but does not fit on a narrow screen is always in the **More options** menu. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
+The order of the list also sets the order of these buttons in the **More options** menu. A button that is on but does not fit on a narrow screen is always in the menu. See [Buttons that are not on the toolbar](reading-a-book.md#buttons-that-are-not-on-the-toolbar).
 
 To move or hide the progress indicator, see [Reading progress indicator](#reading-progress-indicator).
 
