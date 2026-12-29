@@ -306,9 +306,9 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` With Obsidian 1.16 or later, turn several pages in **Paged mode**, in portrait and in landscape. The last line of text ends above Obsidian's buttons at the bottom of the screen. In **Scrolled mode**, scroll to the end of a chapter. The last line is above the buttons too. Enter and exit Focus mode. The page is the same as before.
 
-- [ ] `phone` In portrait, with the indicator on, the toolbar keeps three buttons on each side, and the progress indicator overlaps none of them. The ones next to the indicator, **Listen** and **Toggle note icons**, are in the **More options** menu instead. Turn the phone sideways: all eight come back.
+- [ ] `phone` In portrait, with the indicator on, the toolbar keeps three buttons on each side, or four on a wide phone in a short book, and the progress indicator overlaps none of them. With three, the ones next to the indicator, **Listen** and **Toggle note icons**, are in the **More options** menu instead. Turn the phone sideways: all eight come back.
 
-- [ ] `phone` In **Reading behavior**, set **On the toolbar** to **Off**. All eight buttons fit. Set it back to **Center**.
+- [ ] `phone` In **Appearance → Toolbar**, turn on **Auto-scroll** and **Go to location**. In **Reading behavior**, set **On the toolbar** to **Off**. All ten buttons fit on a phone 384 px wide or more, and the preview has the same gap in the middle as the toolbar. Turn both buttons off again and set the indicator back to **Center**.
 
 - [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button but **Auto-scroll** on the toolbar, **Auto-scroll** comes first. The other Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
 

@@ -1,6 +1,6 @@
 // Where the toolbar's buttons go: how many fit, which side each is on, and which leave for the ⋯ menu.
 //
-// Only arithmetic, so the toolbar (`ToolbarOverflow`) and its preview in settings (`settings-toolbar-preview.ts`) can't
+// Only arithmetic, so the toolbar (`ToolbarOverflow`) and its preview in settings (`settings-toolbar.ts`) can't
 // disagree. See docs/design/toolbar-and-panels.md ("The buttons and their order", "Buttons that do not fit").
 
 import type { ProgressPlace } from '../progress-place';
@@ -33,8 +33,8 @@ export function buttonsThatFit(width: number, reserve: number, button: number, p
 /**
  * How many buttons fit, and whether the chip's side padding is trimmed to make room for them. The padding only widens
  * the label's tap area, and the buttons have empty padding of their own beside it, so trimming it is better than moving
- * a button: it is trimmed when that keeps another one, and not otherwise. On a 367px phone, `📖 loc. 531 of 531` (134px
- * of text) with its 20px of padding left room for 4; with 4px, for 6.
+ * a button: it is trimmed when that keeps another one, and not otherwise. On a phone with 340px, `📖 loc. 531 of 531`
+ * (134px of text) with its 20px of padding leaves room for 4; with 4px, for 6.
  */
 export function fitToolbar(m: ToolbarMeasure, place: ProgressPlace): { room: number; tight: boolean } {
   if (place === 'off' || m.label <= 0) return { room: buttonsThatFit(m.width, 0, m.button, place), tight: false };

@@ -113,6 +113,20 @@ function stopUnderHeader(box: HTMLElement): void {
   });
 }
 
+/** The narrowest a button is in the preview, where its glyph still has space around it. */
+const PREVIEW_BUTTON = 28;
+
+/**
+ * Give the preview the toolbar's own width and spacing, or smaller in proportion where the page is narrower. With closer
+ * buttons, it showed room for one that didn't fit.
+ */
+function drawToScale(bar: HTMLElement, measure: ToolbarMeasure): void {
+  const edges = bar.offsetWidth - measureInside(bar, bar.clientWidth);
+  bar.setCssProps({ '--orbis-preview-width': `${measure.width + edges}px` });
+  const scale = Math.min(1, measureInside(bar, bar.clientWidth) / measure.width);
+  bar.setCssProps({ '--orbis-preview-button': `${Math.max(PREVIEW_BUTTON, measure.button * scale)}px` });
+}
+
 /**
  * The toolbar as it will be on this device, and what the ⋯ menu has instead: the answer to "where did my button go",
  * on a phone especially, where settings covers the book. It stays at the top while the list scrolls under it.
@@ -137,6 +151,7 @@ function buildPreview(el: HTMLElement, historyOn: boolean): () => void {
     const place = progressPlace('toolbar');
     const on = order().filter(isOn);
     const measure = lastToolbarMeasure() ?? phoneMeasure(box, historyOn);
+    if (measure) drawToScale(bar, measure);
     const moved = withoutRoom(on, measure ? fitToolbar(measure, place).room : Number.POSITIVE_INFINITY);
     const { left, right } = toolbarSides(on, place);
     const stays = (item: ToolbarItem) => !moved.includes(item);

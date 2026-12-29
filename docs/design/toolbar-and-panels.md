@@ -78,6 +78,8 @@ covers the book on a phone, so without it a moved button that didn't fit looked 
 
 - **Laid out by the toolbar's own rules**, for what the last toolbar on this device measured (`lastToolbarMeasure()`).
   On a computer that is the pane of the last book, and a narrower pane shows fewer.
+- **With the toolbar's width and spacing** (`drawToScale`), in proportion where the page is narrower. With closer
+  buttons it had a gap wide enough for a button that didn't fit.
 - **Before a book has been open**, a phone's is worked out from the width of the screen, with room for a location of
   four digits. It can show fewer buttons than fit. Elsewhere it shows them all.
 - **It stays at the top** while the list scrolls, under Obsidian's own header, which it measures: the page is laid out
@@ -99,8 +101,11 @@ label. The buttons that do not fit move to the ⋯ menu.
   the buttons share all of it (`buttonsThatFit`).
 - **The chip's padding gives way before a button does** (`fitToolbar`). Its 10px of side padding only widens the tap
   area, and the buttons beside it have empty padding of their own, so when trimming it to 2px keeps another button, it
-  is trimmed (`.orbis-location-tight`). On a 367px Android phone, `📖 loc. 531 of 531` is 134px of text: with 20px of
-  padding there was room for 2 a side, with 4px for 3. Each layout writes its numbers to the debug log (`toolbar: …`).
+  is trimmed (`.orbis-location-tight`). On a 384px phone the toolbar has 340px, and `📖 loc. 531 of 531` is 134px of text:
+  with 20px of padding there is room for 2 a side, with 4px for 3. Each layout writes its numbers to the debug log
+  (`toolbar: …`).
+- **Every button counts as the widest**, its margin included, so they all have the same margin. **Navigator** had 4px
+  more, from when it was always first, and a phone with the indicator off showed nine buttons with room for ten.
 - **The middle of the list goes first** (`withoutRoom`), wherever the indicator is, so both ends stay. With the
   indicator in the center those are the buttons next to it. Taking them from the end of the list would be easier to
   explain, but **Focus mode** and **Annotation marks** would be the first to go on every phone. A reader who wants a

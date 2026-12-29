@@ -20,21 +20,21 @@ describe('buttonsThatFit', () => {
 });
 
 describe('fitToolbar', () => {
-  // From an Android phone's debug log: 367px, `📖 loc. 531 of 531` 134px of text and 20px of padding, 37px buttons.
-  const phone = { width: 367, label: 134, padding: 20, button: 37 };
+  // A 384px phone's toolbar: `📖 loc. 531 of 531` is 134px of text and 20px of padding, and a button is 33px.
+  const phone = { width: 340, label: 134, padding: 20, button: 33 };
 
-  it('trims the chip padding when that keeps more buttons, as on a 367px Android phone', () => {
+  it('trims the chip padding when that keeps more buttons, as on a phone', () => {
     expect(fitToolbar(phone, 'center')).toEqual({ room: 6, tight: true });
     expect(fitToolbar(phone, 'left')).toEqual({ room: 6, tight: true });
   });
 
   it('leaves the padding when trimming it would not keep another button', () => {
-    expect(fitToolbar({ ...phone, width: 900 }, 'center')).toEqual({ room: 20, tight: false }); // room to spare
+    expect(fitToolbar({ ...phone, width: 900 }, 'center')).toEqual({ room: 22, tight: false }); // room to spare
     expect(fitToolbar({ ...phone, width: 330 }, 'center')).toEqual({ room: 4, tight: false }); // 2 a side either way
   });
 
   it('keeps no room for an indicator that is off', () => {
-    expect(fitToolbar(phone, 'off')).toEqual({ room: 9, tight: false });
+    expect(fitToolbar(phone, 'off')).toEqual({ room: 10, tight: false }); // every button there is
   });
 });
 

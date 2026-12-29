@@ -2014,6 +2014,21 @@ export function toolbarShows(): {
   };
 }
 
+/** The gap between the two groups of buttons, in buttons, on the toolbar or in settings' preview of it. */
+export function gapInButtons(where: 'toolbar' | 'preview'): number {
+  const { app } = window as unknown as { app: { setting: { modalEl: HTMLElement } } };
+  const [doc, buttons] =
+    where === 'toolbar'
+      ? [document, ':is(.orbis-toolbar-left, .orbis-toolbar-right) > button']
+      : [app.setting.modalEl.ownerDocument, '.orbis-toolbar-preview-bar .orbis-toolbar-preview-glyph'];
+  const lefts = [...doc.querySelectorAll(buttons)]
+    .filter((el) => el.getClientRects().length)
+    .map((el) => el.getBoundingClientRect())
+    .map((r) => (r.left + r.right) / 2);
+  const steps = lefts.slice(1).map((x, i) => x - lefts[i]);
+  return Math.max(...steps) / Math.min(...steps);
+}
+
 /** Sends a key press to the book's page, as a keyboard does with the book focused. */
 export function pressInBook(key: string): void {
   const app = (window as unknown as { app: PageApp }).app;

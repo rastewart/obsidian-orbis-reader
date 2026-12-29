@@ -8,6 +8,7 @@ import {
   closeSettings,
   focusIndicator,
   followToolbarPageLink,
+  gapInButtons,
   goToBarState,
   noticeCount,
   noticesSince,
@@ -220,6 +221,41 @@ export const toolbarTests: E2eTest[] = [
             !narrow.overlap,
           `${place}, at 300px it was ${narrow.across}`
         );
+      }
+      await page.run(closeSettings);
+    },
+  },
+  {
+    name: 'with the progress indicator off, a phone has room for every button, and the preview has the same gap',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'progressMode', 'book-locs');
+      await open(page);
+      await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
+      for (const id of ['auto-scroll', 'go-to']) await page.run(pressSettingsControl, `enabled:${id}`);
+      await page.run(settingsRowNamesAt, ['Reading behavior']);
+      await page.run(chooseInSettings, 'On the toolbar', 'off');
+      await page.run(setMobileStyling, true);
+      try {
+        // At 340px one of them doesn't fit, and the gap must not look as if it did.
+        for (const [width, fit] of [
+          [412, ALL],
+          [384, ALL],
+          [340, ALL - 2],
+        ]) {
+          await page.run(setReaderWidth, width);
+          const shows = await page.run(toolbarShows);
+          const count = shows.left.length + shows.right.length;
+          expect(count === fit, `at ${width}px it had ${count}: ${shows.across}, ${JSON.stringify(shows.room)}`);
+          await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
+          await previewMatches(page, `at ${width}px`);
+          const [real, drawn] = [await page.run(gapInButtons, 'toolbar'), await page.run(gapInButtons, 'preview')];
+          expect(Math.abs(real - drawn) < 0.5, `at ${width}px the gap was ${real} buttons, the preview's ${drawn}`);
+          if (fit < ALL) expect(drawn < 2, `at ${width}px the preview had room for another button: ${drawn}`);
+        }
+      } finally {
+        await page.run(setMobileStyling, false);
+        await page.run(setReaderWidth, null);
+        await page.run(closeSettings); // its window would keep the focus from the tests after this one
       }
     },
   },

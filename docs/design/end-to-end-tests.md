@@ -250,6 +250,7 @@ The tests run in the order below. Running every command is last, because it chan
 | | a button hidden in settings is in the ⋯ menu | Bookmark hidden, and Auto-scroll shown |
 | | the toolbar and its preview follow the list in settings, at once and after a restart | With the book open: Navigator moved by its arrow, Bookmark turned off, then taken out of the ⋯ menu. The link leads to Reading behavior. Then a saved order after a restart, wide and at 300px, which the buttons that are off follow in the ⋯ menu. The preview has what the toolbar has each time, and stays under the page's title as the page scrolls |
 | | the progress indicator is on the left, in the center, on the right or off, with the buttons away from it | Chosen in Reading behavior with the book open, wide and at 300px. The arrow keys go in the order on screen |
+| | with the progress indicator off, a phone has room for every button, and the preview has the same gap | All ten turned on, at 412px, 384px and 340px with a phone's styling. At 340px two don't fit |
 | | in Focus mode the progress indicator has a place of its own, and each command changes one of the two | Chosen in Reading behavior with the book in Focus mode, wide and at 360px. A command for the one that isn't on screen shows a notice |
 | | the Go to location button opens and closes its bar | |
 | `fonts.ts` | a font put in the fonts folder is offered in the Font list and draws the book | Four faces written into the vault, as sync or an import writes them |

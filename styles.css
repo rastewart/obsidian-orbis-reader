@@ -803,7 +803,9 @@ body {
   line-height: 1;
   padding: 4px 8px;
   border-radius: 4px;
-  margin-right: 6px;
+  /* As .orbis-ctrl-btn, whose neighbor it can be anywhere on the toolbar. The widest button counts for all of them when
+     the toolbar works out how many fit, so 4px more here cost a phone one of its buttons. */
+  margin-right: 2px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -10908,10 +10910,12 @@ body:not(.is-mobile) .orbis-sources-footer {
   height: var(--orbis-preview-above, 0);
   background: inherit;
 }
+/* As wide as the toolbar where there is room, with its spacing (`drawToScale`): a gap here is a gap there. */
 .orbis-toolbar-preview-bar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  max-width: var(--orbis-preview-width, none);
   min-height: 36px;
   padding: 0 var(--size-4-2);
   border: 1px solid var(--background-modifier-border);
@@ -10939,6 +10943,9 @@ body:not(.is-mobile) .orbis-sources-footer {
   justify-content: center;
   width: 28px;
   height: 28px;
+}
+.orbis-toolbar-preview-bar .orbis-toolbar-preview-glyph {
+  width: var(--orbis-preview-button, 28px);
 }
 .orbis-toolbar-preview-progress {
   padding: 0 var(--size-4-2);
