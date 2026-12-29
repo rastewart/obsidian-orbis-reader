@@ -3245,8 +3245,8 @@ const en = {
   // Reading history's mode, shown while it's on, with a goal or without.
   'progress_modes.today': '⏱ Today',
   'progress_modes.today_desc': 'your reading time today, this week or this month, compared to your goal if set',
-  // One heading over the indicator's two places and the modes together, because they are one decision. “Options” is not in it:
-  // every heading in settings is options.
+  // One heading over the indicator's two places and the modes together, because they are one decision. “Options” is not
+  // in it: every heading in settings is options.
   'toolbar_page.progress_heading': 'Reading progress indicator',
   'toolbar_page.page_numbers_heading': 'Page numbers',
   // Names the palette because this block stays put when the toolbar button is turned off, and the reader is then

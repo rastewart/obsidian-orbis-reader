@@ -117,7 +117,7 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `mobile` Set the device to turn its screen off after 30 seconds. Select **Play** and leave it for a minute: the screen stays on. Pause, and leave it again: the screen turns off.
 
-- [ ] `each` Go to near the end of the chapter and select **Play**. When the last line is in view the text stops, and the play button still shows **Pause**. After about the time it takes to read that screen it pauses. Select **Play**: the next chapter opens and moves.
+- [ ] `each` Go to near the end of the chapter and select **Play**. When the last line is in view the text stops, and the play button still shows **Pause**. Pause and select **Play** again: the same screen stays. After about the time it takes to read that screen it pauses. Select **Play**: the next chapter opens and moves.
 
 - [ ] `each` Select **Play** for a minute, then close the book without pausing. Open it again: it opens within a line or two of where you were.
 

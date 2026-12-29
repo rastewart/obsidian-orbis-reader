@@ -57,9 +57,14 @@ export class PlaceSaver {
     this.timer = window.setTimeout(() => this.saveWaiting(), moving ? SAVE_MOVING_MS : SAVE_AFTER_MS);
   }
 
+  /** Save what is waiting now: the app was put away, and the device may close it before the timer runs. */
+  saveNow(): void {
+    if (this.waiting) this.saveWaiting();
+  }
+
   /** The book closes, or another takes its place: save what is waiting now, and nothing more until one has opened. */
   leave(): void {
-    if (this.waiting) this.saveWaiting();
+    this.saveNow();
     this.open = false;
   }
 

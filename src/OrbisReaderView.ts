@@ -344,7 +344,6 @@ export class OrbisReaderView
   private readonly pageKeys = new PageKeys();
   private readonly place = new PlaceSaver(this.app, (message) => this.addDebugEntry(message, 'relocate'));
   lastCfi: string | null = null;
-  /** Active book-scoped recording generation run (book-tied), or null when idle. */
   /** Shared pronunciation-dictionary store (settings-backed; recompiles + resets engines on write).
    *  Assigned in the constructor, not as a field initializer — field initializers run before the
    *  constructor body sets `this.plugin`. */
@@ -649,6 +648,7 @@ export class OrbisReaderView
       inFront: () => this.history.inFront(),
       stillReading: () => this.history.stillReading(),
       focusReader: () => this.focusReader(),
+      putAway: () => this.place.saveNow(),
     });
     this.linkPreview = new LinkPreview(this, this);
     this.linkCheck = new LinkCheck(this, (msg) => this.addDebugEntry(msg, 'display'));

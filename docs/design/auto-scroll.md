@@ -60,7 +60,9 @@ text has been still for a quarter of a second. After a finger lifts it waits 0.6
 another swipe. So none of them has to know about auto-scroll.
 
 **The last screen.** The text stops when its end is in view, with a whole screen still to read. The position goes on
-past the end by one screen at the same speed, and then it pauses.
+past the end by one screen at the same speed, and then it pauses. Only after that does **Play** go to the next section.
+Paused before, it goes on with what was left of the screen (`pastEnd`), or with all of it if the text was moved
+meanwhile. A section that fits on one screen gets its time too.
 
 ---
 
@@ -78,7 +80,8 @@ It hasn't been measured on a phone.
   `reported` does it.
 - **A change of height** puts the text back at the place last reported, at most about 3 seconds of reading.
 - **Saving.** `PlaceSaver` normally saves a second after the text stops. While auto-scroll plays it saves every 30
-  seconds, since each save is a write that syncs, then a second after it pauses and when the book closes.
+  seconds, since each save is a write that syncs, then a second after it pauses and when the book closes. When the app
+  is put away it saves at once, since a phone may close it before the second is up.
 - **Reading time** counts, by the rule for scrolling a little at a time. Each report also counts as the reader being
   there, or the idle cut-off would end the session on the last screen.
 - **Reading speed** isn't measured while it plays: that would measure auto-scroll.

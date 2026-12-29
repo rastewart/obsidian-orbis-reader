@@ -80,6 +80,20 @@ describe('saving the place in a book', () => {
     expect(written()).toEqual(['one.epub two']);
   });
 
+  it('saves at once when the app is put away while auto-scroll moves the text, and goes on after', () => {
+    place.opening('start');
+    place.opened(book, 'start');
+    place.moved(book, 'one', true);
+    place.moved(book, 'two', true);
+    place.saveNow();
+    expect(written()).toEqual(['one.epub two']);
+    vi.advanceTimersByTime(60_000);
+    expect(written()).toHaveLength(1);
+    place.moved(book, 'three');
+    vi.advanceTimersByTime(1000);
+    expect(written()).toEqual(['one.epub two', 'one.epub three']);
+  });
+
   it('saves at once when the book closes, and nothing it reports as it goes', () => {
     place.opening('page 9');
     place.opened(book, 'page 9');

@@ -235,6 +235,13 @@ export const autoScrollTests: E2eTest[] = [
         await pause(2500);
         const last = await page.run(autoScrollState);
         expect(last.playing && last.section === 2, `on the last screen: ${JSON.stringify(last)}`);
+        // Paused before the screen had its time, Play stays on it.
+        await page.run(pressAutoScroll, 'Pause');
+        await pause(600);
+        await page.run(pressAutoScroll, 'Play');
+        await pause(1000);
+        const again = await page.run(autoScrollState);
+        expect(again.playing && again.section === 2, `Play again on the last screen: ${JSON.stringify(again)}`);
         const { size } = await page.run(() => {
           const el = document.querySelector('foliate-view') as unknown as { renderer: { size: number } };
           return { size: el.renderer.size };
@@ -309,6 +316,24 @@ export const autoScrollTests: E2eTest[] = [
             expect(Math.abs(words) < (800 / 60) * 4 + 15, `${change} moved the text by ${Math.round(words)} words`);
           }
 
+          // Put away, it pauses and saves the place at once.
+          await pause(3500);
+          const away = await page.run(() => {
+            const view = (
+              window as unknown as {
+                app: {
+                  workspace: { getLeavesOfType(t: string): { view: { lastCfi: string; place: { saved: string } } }[] };
+                };
+              }
+            ).app.workspace.getLeavesOfType('orbis-reader')[0].view;
+            document.dispatchEvent(new Event('visibilitychange'));
+            return { last: view.lastCfi, saved: view.place.saved };
+          });
+          expect(away.saved === away.last, `put away at ${away.last}, the place saved was ${away.saved}`);
+          await expectPlaying(page, false, 'with the app put away');
+
+          await page.run(pressAutoScroll, 'Play');
+          await pause(1000);
           await page.run(pressAutoScroll, 'Pause');
           await pause(2000); // reported once the text is still, then saved a second later
           const { cfi } = await page.run(settledPlace, 15_000);

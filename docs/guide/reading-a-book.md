@@ -233,7 +233,7 @@ The speed is in words per minute (wpm). It starts at 200, and each device keeps 
 
 While the text moves:
 
-- To pause, tap or click the page. The tap does nothing else, so it does not open a link or a highlight.
+- To pause, select anywhere on the page. This does nothing else, so it does not open a link or a highlight.
 - To go back or ahead, drag the text or scroll. Auto-scroll continues from there.
 - On a keyboard, press Space to pause or play. This works while the auto-scroll bar is open.
 - The screen stays on.

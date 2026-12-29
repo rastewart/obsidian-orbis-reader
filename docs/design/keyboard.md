@@ -77,8 +77,8 @@ so installing it per load would stack a listener for every book opened in the pa
 ### The toolbars are a grid
 
 `reader/toolbar-keys.ts`. The main toolbar, the Display style tabs, the open tab's controls, the search or Go to
-bar, the Listen bar and the auto-scroll bar are **rows**, top to bottom as they are on screen, and none of them gives its keys to the
-book: an arrow on a toolbar control never turns the page.
+bar, the Listen bar and the auto-scroll bar are **rows**, top to bottom as they are on screen, and none of them gives
+its keys to the book: an arrow on a toolbar control never turns the page.
 
 - **Left and right** move along a row, wrapping; **Home** and **End** go to its ends. **Up** lands on the button
   that opened the row being left (`opener`); **down** lands on the row's starting point (`entry` — the open tab) or

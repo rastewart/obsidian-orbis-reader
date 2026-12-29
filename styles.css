@@ -6140,11 +6140,10 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 .orbis-ctrl-btn.orbis-sb-close {
   display: none;
 }
-/* **Except auto-scroll, whose toolbar icon is off by default, and Go To, which has none.** Go To opens from the command
-   palette only, so "tap its icon again" — the reason the × is hidden above — describes something that does not exist
-   for it. Hidden in normal mode, it would have no way out at all but submitting a location or opening another bar:
-   Escape works only while the input holds focus, and a phone has no Escape. Shown in both modes, so the focus-mode
-   rule below is not what it depends on. */
+/* **Except auto-scroll and Go To, whose toolbar icons are off by default.** They open from the ⋯ menu or the command
+   palette then, and there is no icon to select again, which is the reason the × is hidden above. With it hidden in
+   normal mode, a phone would have no way to close them but opening another bar, since it has no Escape. Shown in both
+   modes, so the focus-mode rule below is not what it depends on. */
 .orbis-goto-bar .orbis-ctrl-btn.orbis-sb-close,
 .orbis-auto-scroll-bar .orbis-ctrl-btn.orbis-sb-close {
   display: inline-flex;

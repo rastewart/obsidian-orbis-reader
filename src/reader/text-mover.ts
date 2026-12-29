@@ -79,15 +79,24 @@ export class TextMover {
   constructor(
     private readonly renderer: ScrollingRenderer,
     private readonly doc: Document,
-    private readonly calls: MoverCalls
+    private readonly calls: MoverCalls,
+    /** How much of the last screen was read before a pause, as `pastEnd` gave it. */
+    past = 0
   ) {
     this.win = renderer.win;
     this.words = wordsIn(doc.body.textContent ?? '');
     this.sign = renderer.scrollProp === 'scrollLeft' ? -1 : 1;
-    this.at = this.put = renderer.start ?? 0;
+    this.put = renderer.start ?? 0;
+    this.at = this.put + past;
     this.wholePixels = this.scrollsByWholePixels();
     this.last = this.checkedAt = this.reportedAt = this.win.performance.now();
     this.frame = this.win.requestAnimationFrame(this.step);
+  }
+
+  /** How far past the end of the section the position is: how much of the last screen there was time to read. */
+  get pastEnd(): number {
+    const { viewSize = 0, size = 0 } = this.renderer;
+    return Math.max(0, this.at - Math.max(0, viewSize - size));
   }
 
   /** A finger is on the page, or was. The text waits for it. */

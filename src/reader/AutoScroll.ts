@@ -26,6 +26,8 @@ interface AutoScrollHost {
   /** Someone is reading, though nothing is touched. */
   stillReading(): void;
   focusReader(): void;
+  /** The app was put away, and the device may close it: save the place now. */
+  putAway(): void;
 }
 
 /** The click a browser makes from a tap comes within this long of it. */
@@ -45,9 +47,16 @@ export class AutoScroll {
   private faster: HTMLButtonElement | null = null;
   private speed: HTMLElement | null = null;
   private mover: TextMover | null = null;
+  /** The section it moves. */
+  private movingIn: Document | null = null;
   private playing = false;
   /** Going to the next section, which has to load before the text can move. */
   private turning = false;
+  /**
+   * Where the text was as it paused, how much of the last screen had been read, and whether that was all of it. Without
+   * this, Play on a last screen half read went to the next section.
+   */
+  private left: { doc: Document; at: number; past: number; done: boolean } | null = null;
   private readonly screen = new ScreenLock();
   private readonly tap = new TapTracker();
   private tappedAt = Number.NEGATIVE_INFINITY;
@@ -184,7 +193,8 @@ export class AutoScroll {
     this.setPlaying(true);
     if (this.turning) return; // the play that is turning goes on with this
     let doc = this.host.currentSectionDoc();
-    if (atSectionEnd(view.renderer)) {
+    let left = this.leftIn(doc);
+    if (left?.done && atSectionEnd(view.renderer)) {
       const before = doc;
       this.turning = true;
       await view.next().finally(() => {
@@ -192,6 +202,7 @@ export class AutoScroll {
       });
       if (!this.playing) return;
       doc = this.host.currentSectionDoc();
+      left = null;
       if (doc === before) {
         this.pause();
         new Notice(t('auto_scroll.end_of_book'));
@@ -203,18 +214,30 @@ export class AutoScroll {
       return;
     }
     this.ctx.debug(`auto-scroll: playing section ${this.ctx.currentSectionIndex} at ${this.wpm()} wpm`, 'nav');
-    this.mover = new TextMover(view.renderer as ScrollingRenderer, doc, {
+    const calls = {
       wpm: () => this.wpm(),
       mayGoOn: () => !this.host.covered() && this.host.inFront(),
       reported: () => this.reported(),
-      ended: (why) => {
+      ended: (why: string) => {
         this.ctx.debug(`auto-scroll: paused by itself, ${why}`, 'nav');
         this.pause();
+        if (this.left) this.left.done = why === 'end';
       },
-    });
+    };
+    this.mover = new TextMover(view.renderer as ScrollingRenderer, doc, calls, left?.past);
+    this.movingIn = doc;
+  }
+
+  /** What `left` says about `doc`, unless the text has been moved since. */
+  private leftIn(doc: Document | undefined): AutoScroll['left'] {
+    const { left } = this;
+    return left && left.doc === doc && Math.abs(left.at - this.textAt()) <= 1 ? left : null;
   }
 
   private pause(): void {
+    if (this.mover && this.movingIn)
+      this.left = { doc: this.movingIn, at: this.textAt(), past: this.mover.pastEnd, done: false };
+    this.movingIn = null;
     this.mover?.stop();
     this.mover = null;
     if (this.playing) this.setPlaying(false);
@@ -229,7 +252,10 @@ export class AutoScroll {
     if (!on) return;
     // No frame comes while the page is hidden, so the mover can't see it. Back in view, it would have gone on.
     const { doc } = this.ctx.contentEl;
-    const onHidden = () => this.pause();
+    const onHidden = () => {
+      this.pause();
+      this.host.putAway();
+    };
     doc.addEventListener('visibilitychange', onHidden);
     this.unlisten = () => doc.removeEventListener('visibilitychange', onHidden);
   }
@@ -322,6 +348,7 @@ export class AutoScroll {
   /** The book closes. */
   dispose(): void {
     this.pause();
+    this.left = null;
     this.bar?.dispose();
     this.bar = null;
     this.button = this.playBtn = this.slower = this.faster = null;

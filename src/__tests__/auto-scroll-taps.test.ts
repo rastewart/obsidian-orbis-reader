@@ -58,6 +58,7 @@ describe('a finger on the page while auto-scroll plays', () => {
       inFront: () => true,
       stillReading: () => undefined,
       focusReader: () => undefined,
+      putAway: () => undefined,
     });
     auto.buildBar(document.body);
     auto.listenTo(section);

@@ -49,13 +49,14 @@ describe('moving the text', () => {
   let wpm: number;
   let mayGoOn: boolean;
   let mover: TextMover;
-  const play = (p: Page): void => {
-    mover = new TextMover(p.renderer, document, {
+  const play = (p: Page, past?: number): void => {
+    const calls = {
       wpm: () => wpm,
       mayGoOn: () => mayGoOn,
       reported: () => reports++,
-      ended: (why) => ended.push(why),
-    });
+      ended: (why: string) => ended.push(why),
+    };
+    mover = new TextMover(p.renderer, document, calls, past);
   };
   const seconds = (n: number) => vi.advanceTimersByTime(n * 1000);
 
@@ -149,6 +150,22 @@ describe('moving the text', () => {
     seconds(54);
     expect(ended).toEqual([]);
     seconds(5);
+    expect(ended).toEqual(['end']);
+  });
+
+  it('goes on with what was left of the last screen after a pause', () => {
+    const p = page();
+    p.at = HEIGHT - SCREEN;
+    play(p);
+    seconds(40);
+    mover.stop();
+    expect(mover.pastEnd).toBeGreaterThan(390);
+    expect(mover.pastEnd).toBeLessThan(401);
+    play(p, mover.pastEnd);
+    seconds(19);
+    expect(ended).toEqual([]);
+    expect(p.at).toBe(HEIGHT - SCREEN);
+    seconds(3);
     expect(ended).toEqual(['end']);
   });
 
