@@ -15,7 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Added
 
 - **Auto-scroll.** In Scrolled mode, the text can now move up by itself while you read. Select **Auto-scroll** in the book's **More options** menu, or run *Toggle auto-scroll*, then select **Play**. Select anywhere on the page to pause, and use **−** and **+** to change the speed. To add a button to the toolbar, turn on **Auto-scroll** in **Appearance → Toolbar**.
-- **Order the toolbar's buttons.** In **Appearance → Toolbar**, drag the buttons into the order you want. A preview shows the toolbar on this device and which buttons are in the **More options** menu instead. A button that is on but has no room says **Doesn't fit**, and a line marks the middle of the list, where buttons move to the menu first. Each device has its own order. You can also add a **Go to location** button.
+- **Order the toolbar's buttons.** In **Appearance → Toolbar**, drag the buttons into the order you want. A preview shows the toolbar on this device and which buttons are in the **More options** menu instead. A button that is on but has no room says **Doesn't fit**. Buttons closest to the **Middle** line move to the menu first. Each device has its own order. You can also add a **Go to location** button.
 - **Hide a button completely.** A button that you turn off is still in the book's **More options** menu. You can now take it out of the menu too, at the end of the same page.
 - **Move the progress indicator.** In **Reading behavior**, choose **Left**, **Center**, **Right** or **Off** for the indicator on the toolbar and for the one in Focus mode. The new command *Toggle focus mode progress indicator* turns that one on and off.
 
