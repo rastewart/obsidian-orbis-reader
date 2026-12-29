@@ -4,7 +4,7 @@ import { positionLabel } from '../position-label';
 import { scanBacklinks } from '../progress';
 import type { TocItemLike } from '../toc-utils';
 import { hintTooltip } from '../tooltip-gap';
-import { applyMarkPreview, claimFocusSoon, onActivate, setSvgIcon, trapTab } from '../ui-utils';
+import { applyMarkPreview, claimFocusSoon, ignoreObsidianSwipe, onActivate, setSvgIcon, trapTab } from '../ui-utils';
 import type { AnnotationController } from './AnnotationController';
 import type { BookmarkController } from './BookmarkController';
 import { markCfi } from './cfi-sort';
@@ -368,6 +368,8 @@ export class ReaderPanels {
     this.tocBackdrop.addEventListener('click', () => this.close());
 
     this.tocPanel = host.createDiv({ cls: 'orbis-toc-panel' });
+    // A swipe down scrolls the list. At its top, Obsidian would take the same swipe and pull down the command palette.
+    ignoreObsidianSwipe(this.tocPanel);
     // The panel is a place you are in until you leave it: Tab wraps inside it, Escape closes it, and closing returns
     // focus to whatever opened it. Without the wrap, Tab walks from the last row straight into Obsidian's sidebar.
     trapTab(this.tocPanel);

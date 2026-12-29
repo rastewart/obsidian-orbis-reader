@@ -30,6 +30,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - **Your place in a book.** If you opened a book and closed it again without turning a page, the next time it could open at the start of the chapter or the start of the book. Reloading Obsidian could do the same, most often from the command palette on a phone.
 - **Your place in Scrolled mode.** After the on-screen keyboard opened or a sidebar changed the width of the page, the next scroll wasn't saved. The page could then jump back to where you were before.
 - **Page keys in Scrolled mode.** Space, Page Up, Page Down and the left and right arrows now slide the text and keep the last two lines in view. Before, the text jumped a whole screen. Holding Space moves it only once.
+- **Swiping in the Navigator.** On a phone or tablet, a swipe down in the Navigator now only scrolls it. Before, it could open Obsidian's command palette. A sideways swipe there no longer opens Obsidian's side panels either.
 - **The debug log on phones.** Obsidian's buttons no longer cover the buttons in the debug log. The debug button and a recording's progress now stay above Obsidian's navigation bar.
 
 ---

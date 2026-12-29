@@ -310,6 +310,8 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` In **Appearance → Toolbar**, turn on **Auto-scroll** and **Go to location**. In **Reading behavior**, set **On the toolbar** to **Off**. All ten buttons fit on a phone 384 px wide or more, and the preview has the same gap in the middle as the toolbar. Turn both buttons off again and set the indicator back to **Center**.
 
+- [ ] `mobile` Open the Navigator on the **Contents** tab in a book with a long table of contents. Swipe up, then down past the top of the list, several times. The list scrolls and stops at the top, and Obsidian's command palette does not open. Swipe down on each of the other tabs: the palette does not open there either. A sideways swipe in the Navigator does not open a side panel. Close it and swipe down from the toolbar: the palette opens.
+
 - [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button but **Auto-scroll** on the toolbar, **Auto-scroll** comes first. The other Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
 
 - [ ] `once` On a book with no marks, **Save annotations as PDF…** is grayed out.
