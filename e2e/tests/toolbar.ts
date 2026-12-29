@@ -7,6 +7,8 @@ import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/page-numbers.epub';
 const LEFT = ['Navigator', 'Search in book', 'Bookmark this location', 'Listen'];
+/** Every button, of which Auto-scroll is off the toolbar by default. */
+const ALL = 9;
 
 async function open(page: Parameters<E2eTest['run']>[0]['page']): Promise<void> {
   await page.run(openBook, BOOK, 30_000);
@@ -25,7 +27,7 @@ export const toolbarTests: E2eTest[] = [
         wide.left.length === 4 && wide.right.length === 4,
         `wide, the toolbar showed ${wide.left} | ${wide.right}`
       );
-      expect(wide.menu.length === 0, `wide, the ⋯ menu offered ${wide.menu.join(', ')}`);
+      expect(wide.menu.join() === 'Auto-scroll', `wide, the ⋯ menu offered ${wide.menu.join(', ')}`);
 
       await page.run(setReaderWidth, 300);
       const narrow = await page.run(toolbarShows);
@@ -44,7 +46,7 @@ export const toolbarTests: E2eTest[] = [
       expect(!narrow.overlap, 'at 300px the progress indicator overlapped a button');
       expect(narrow.menu.includes('Listen'), `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`);
       expect(
-        narrow.menu.length === 8 - narrow.left.length - narrow.right.length,
+        narrow.menu.length === ALL - narrow.left.length - narrow.right.length,
         `at 300px the ⋯ menu offered ${narrow.menu.join(', ')}`
       );
 
@@ -57,7 +59,7 @@ export const toolbarTests: E2eTest[] = [
           `with mobile styling the toolbar showed ${phone.left} | ${phone.right}, not ${narrow.left} | ${narrow.right}`
         );
         expect(
-          phone.menu.length === 8 - phone.left.length - phone.right.length,
+          phone.menu.length === ALL - phone.left.length - phone.right.length,
           `with mobile styling the ⋯ menu offered ${phone.menu.join(', ')}, some of them still on the toolbar`
         );
       } finally {
@@ -66,7 +68,7 @@ export const toolbarTests: E2eTest[] = [
 
       await page.run(setReaderWidth, null);
       const back = await page.run(toolbarShows);
-      expect(back.menu.length === 0, `widened again, the ⋯ menu still offered ${back.menu.join(', ')}`);
+      expect(back.menu.join() === 'Auto-scroll', `widened again, the ⋯ menu still offered ${back.menu.join(', ')}`);
     },
   },
   {
@@ -76,7 +78,12 @@ export const toolbarTests: E2eTest[] = [
       await open(page);
       const shows = await page.run(toolbarShows);
       expect(!shows.left.includes('Bookmark this location'), 'the hidden bookmark button was on the toolbar');
-      expect(shows.menu.join() === 'Bookmark this location', `the ⋯ menu offered ${shows.menu.join(', ')}`);
+      expect(shows.menu.join() === 'Bookmark this location,Auto-scroll', `the ⋯ menu offered ${shows.menu.join(', ')}`);
+
+      await page.run(setDeviceValue, 'showAutoScrollButton', true);
+      await open(page);
+      const on = await page.run(toolbarShows);
+      expect(on.left.at(-1) === 'Auto-scroll', `turned on in settings, the left of the toolbar was ${on.left}`);
     },
   },
 ];

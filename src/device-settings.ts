@@ -21,6 +21,7 @@
 // See docs/design/multi-device-sync.md §Making `data.json` fit to sync directly.
 
 import { readDeviceValue, writeDeviceValue } from './device-store';
+import { AUTO_SCROLL_WPM } from './reader/auto-scroll-speed';
 import {
   DEFAULT_PROGRESS_MODES,
   type PageDisplay,
@@ -51,6 +52,8 @@ export interface DeviceSettings {
   showDisplayStyleButton: boolean;
   showFocusButton: boolean;
   showTtsButton: boolean;
+  /** Off by default: few readers want it, and a hidden button is in the ⋯ menu. */
+  showAutoScrollButton: boolean;
   showDebugButton: boolean;
   /**
    * How the book behaves under your hands, and how listening sounds.
@@ -77,6 +80,8 @@ export interface DeviceSettings {
   readAhead: ReadAhead;
   keepScreenAwakeWhileListening: boolean;
   playbackSource: 'recorded' | 'live';
+  /** Auto-scroll's speed in words a minute, read through `settleWpm`. What suits a phone is too fast for a desktop. */
+  autoScrollWpm: number;
   ttsRate: number;
   /**
    * The progress readouts: whether the chip is shown, which readout it is showing, and which ones it cycles through.
@@ -190,6 +195,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   showDisplayStyleButton: true,
   showFocusButton: true,
   showTtsButton: true,
+  showAutoScrollButton: false,
   showDebugButton: false,
   keyboardPageTurn: true,
   showPageArrows: true,
@@ -203,6 +209,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   readAhead: 'sentence',
   keepScreenAwakeWhileListening: false,
   playbackSource: 'recorded',
+  autoScrollWpm: AUTO_SCROLL_WPM.start,
   ttsRate: 1,
   showProgressIndicator: true,
   progressMode: 'book-percent',

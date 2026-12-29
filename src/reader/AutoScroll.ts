@@ -1,0 +1,308 @@
+// Auto-scroll: the bar with Play, Pause and the speed, its toolbar button, and the page as a control while it plays.
+// `TextMover` moves the text. See docs/design/auto-scroll.md.
+//
+// Scrolled mode only, as a page in Paged mode has nothing to scroll. It opens paused, and pauses by itself when words
+// are selected, when something covers the book or another pane comes to the front, and at the end of a section.
+
+import { Notice, setIcon } from 'obsidian';
+import { deviceSetting, setDeviceSetting } from '../device-settings';
+import { t } from '../i18n';
+import { setSvgIcon } from '../ui-utils';
+import { AUTO_SCROLL_WPM, settleWpm } from './auto-scroll-speed';
+import type { ReaderContext } from './ReaderContext';
+import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
+import { ScreenLock } from './screen-lock';
+import { TapTracker } from './tap';
+import { atSectionEnd, type ScrollingRenderer, TextMover } from './text-mover';
+import { AUTO_SCROLL_GLYPH, PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
+
+/** What auto-scroll asks of the reader. */
+interface AutoScrollHost {
+  currentSectionDoc(): Document | undefined;
+  /** A panel, a dialog or a note is over the book. */
+  covered(): boolean;
+  /** The book is in front, by the rule that counts reading time. */
+  inFront(): boolean;
+  /** Someone is reading, though nothing is touched. */
+  stillReading(): void;
+  focusReader(): void;
+}
+
+/** The click a browser makes from a tap comes within this long of it. */
+const CLICK_AFTER_TAP_MS = 700;
+
+const swallow = (e: Event): void => {
+  if (e.cancelable) e.preventDefault();
+  e.stopImmediatePropagation();
+};
+
+export class AutoScroll {
+  private bar: SecondaryBar | null = null;
+  private button: HTMLButtonElement | null = null;
+  private playBtn: HTMLButtonElement | null = null;
+  private playIcon: HTMLElement | null = null;
+  private slower: HTMLButtonElement | null = null;
+  private faster: HTMLButtonElement | null = null;
+  private speed: HTMLElement | null = null;
+  private mover: TextMover | null = null;
+  private playing = false;
+  /** Going to the next section, which has to load before the text can move. */
+  private turning = false;
+  private readonly screen = new ScreenLock();
+  private readonly tap = new TapTracker();
+  private tappedAt = Number.NEGATIVE_INFINITY;
+  /** Undo what listens only while it plays. */
+  private unlisten: (() => void) | null = null;
+
+  constructor(
+    private readonly ctx: ReaderContext,
+    private readonly registry: SecondaryBarRegistry,
+    private readonly host: AutoScrollHost
+  ) {}
+
+  get toolbarButton(): HTMLButtonElement | null {
+    return this.button;
+  }
+
+  buildToolbarButton(container: HTMLElement): void {
+    const button = container.createEl('button', { cls: 'orbis-ctrl-btn', attr: { 'data-orbis-opens': 'auto-scroll' } });
+    button.setAttribute('aria-label', t('toolbar.auto_scroll'));
+    setSvgIcon(button, AUTO_SCROLL_GLYPH);
+    // As the Listen button does: a mouse click leaves the keyboard on the book, and Enter or Space takes it to the bar.
+    button.addEventListener('click', (e) => this.toggle(e.detail === 0));
+    this.button = button;
+  }
+
+  buildBar(container: HTMLElement): void {
+    this.bar = new SecondaryBar(this.ctx, this.registry, {
+      cls: 'orbis-auto-scroll-bar',
+      reserveFocusSpace: true,
+      onOpen: () => this.button?.addClass('is-active'),
+      onClose: () => {
+        this.pause();
+        this.button?.removeClass('is-active');
+      },
+    });
+    const bar = this.bar.build(container);
+    bar.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      this.closeToBook();
+    });
+    const button = (label: string, act: () => void): { btn: HTMLButtonElement; icon: HTMLElement } => {
+      const btn = bar.createEl('button', { cls: 'orbis-ctrl-btn orbis-auto-scroll-btn' });
+      btn.setAttribute('aria-label', label);
+      btn.addEventListener('click', act);
+      return { btn, icon: btn.createSpan({ cls: 'orbis-tts-icon' }) };
+    };
+    const play = button(t('tts.play'), () => this.playOrPause());
+    this.playBtn = play.btn;
+    this.playIcon = play.icon;
+    const slower = button(t('auto_scroll.slower'), () => this.changeSpeed(-1));
+    setIcon(slower.icon, 'minus');
+    this.slower = slower.btn;
+    this.speed = bar.createSpan({ cls: 'orbis-auto-scroll-speed', attr: { 'aria-live': 'polite' } });
+    const faster = button(t('auto_scroll.faster'), () => this.changeSpeed(1));
+    setIcon(faster.icon, 'plus');
+    this.faster = faster.btn;
+    const close = bar.createEl('button', { cls: 'orbis-ctrl-btn orbis-sb-close', text: '×' });
+    close.setAttribute('aria-label', t('auto_scroll.close'));
+    close.addEventListener('click', () => this.closeToBook());
+    this.showPlaying();
+    this.showSpeed();
+  }
+
+  isOpen(): boolean {
+    return this.bar?.isOpen() ?? false;
+  }
+
+  isPlaying(): boolean {
+    return this.playing;
+  }
+
+  /** Open the bar, paused, or close it. `focusBar`: whether the keyboard goes to it. */
+  toggle(focusBar = false): void {
+    if (this.isOpen()) {
+      this.close();
+      return;
+    }
+    const renderer = this.ctx.foliateView?.renderer;
+    if (!renderer || !this.bar) return;
+    // A fixed-layout book has no Scrolled mode to switch to.
+    if (renderer.scrolled === undefined) {
+      new Notice(t('auto_scroll.not_this_book'));
+      return;
+    }
+    if (this.ctx.flow !== 'scrolled') {
+      new Notice(t('auto_scroll.scrolled_only'));
+      return;
+    }
+    this.ctx.closePanel();
+    this.showSpeed();
+    this.bar.open();
+    if (focusBar) this.playBtn?.focus();
+  }
+
+  close(): void {
+    if (this.isOpen()) this.bar?.close();
+  }
+
+  /** Close the bar and put the keyboard on the book, as it was on a control that is gone. */
+  private closeToBook(): void {
+    this.close();
+    this.host.focusReader();
+  }
+
+  /** The reading mode was set: the bar has no use outside Scrolled mode. */
+  flowChanged(): void {
+    if (this.ctx.flow !== 'scrolled') this.close();
+  }
+
+  onFocusModeToggled(active: boolean): void {
+    this.bar?.onFocusModeToggled(active);
+  }
+
+  /** Space plays and pauses while the bar is open, once however long it's pressed. Whether the key was for this. */
+  playKey(e: Pick<KeyboardEvent, 'key' | 'repeat'>): boolean {
+    if (e.key !== ' ' || !this.isOpen()) return false;
+    if (!e.repeat) this.playOrPause();
+    return true;
+  }
+
+  private playOrPause(): void {
+    if (this.playing) this.pause();
+    else void this.play();
+  }
+
+  private async play(): Promise<void> {
+    const view = this.ctx.foliateView;
+    if (!view || this.playing) return;
+    this.ctx.clearSelection();
+    this.setPlaying(true);
+    if (this.turning) return; // the play that is turning goes on with this
+    let doc = this.host.currentSectionDoc();
+    if (atSectionEnd(view.renderer)) {
+      const before = doc;
+      this.turning = true;
+      await view.next().finally(() => {
+        this.turning = false;
+      });
+      if (!this.playing) return;
+      doc = this.host.currentSectionDoc();
+      if (doc === before) {
+        this.pause();
+        new Notice(t('auto_scroll.end_of_book'));
+        return;
+      }
+    }
+    if (!doc) {
+      this.pause();
+      return;
+    }
+    this.ctx.debug(`auto-scroll: playing section ${this.ctx.currentSectionIndex} at ${this.wpm()} wpm`, 'nav');
+    this.mover = new TextMover(view.renderer as ScrollingRenderer, doc, {
+      wpm: () => this.wpm(),
+      mayGoOn: () => !this.host.covered() && this.host.inFront(),
+      reported: () => this.reported(),
+      ended: (why) => {
+        this.ctx.debug(`auto-scroll: paused by itself, ${why}`, 'nav');
+        this.pause();
+      },
+    });
+  }
+
+  private pause(): void {
+    this.mover?.stop();
+    this.mover = null;
+    if (this.playing) this.setPlaying(false);
+  }
+
+  private setPlaying(on: boolean): void {
+    this.playing = on;
+    this.showPlaying();
+    void this.screen.keepOn(on);
+    this.unlisten?.();
+    this.unlisten = null;
+    if (!on) return;
+    // No frame comes while the page is hidden, so the mover can't see it. Back in view, it would have gone on.
+    const { doc } = this.ctx.contentEl;
+    const onHidden = () => this.pause();
+    doc.addEventListener('visibilitychange', onHidden);
+    this.unlisten = () => doc.removeEventListener('visibilitychange', onHidden);
+  }
+
+  /** The place moved on: it's where going back leads from here, and reading time goes on without a touch. */
+  private reported(): void {
+    const { foliateView, lastCfi } = this.ctx;
+    if (lastCfi) foliateView?.history.replaceState(lastCfi);
+    this.host.stillReading();
+  }
+
+  /**
+   * The page as a control, while the text moves. A tap pauses it and does nothing else, so nothing else that listens
+   * may see it. A drag moves the text, which waits for it. `page` is the window of a section, where this hears a tap
+   * before the section's document does, or the book's element, for the margins beside the text.
+   */
+  listenTo(page: Window | HTMLElement): void {
+    const on = (type: string, heard: (e: TouchEvent) => void, passive = true) =>
+      page.addEventListener(type, heard as (e: Event) => void, { capture: true, passive });
+    const lifted = (e: TouchEvent) => {
+      if (!this.playing || e.touches.length > 0) return;
+      this.mover?.hold(false);
+      const touch = e.changedTouches[0];
+      if (e.type === 'touchcancel' || !this.tap.isTap(touch.clientX, touch.clientY)) return;
+      if (this.host.currentSectionDoc()?.getSelection()?.type === 'Range') return; // a long press on a word
+      this.pause();
+      this.tappedAt = performance.now();
+      swallow(e);
+    };
+    on('touchstart', (e) => {
+      const touch = e.touches[0];
+      this.tap.down(touch.clientX, touch.clientY, e.touches.length);
+      this.mover?.hold(true);
+    });
+    on('touchend', lifted, false);
+    on('touchcancel', lifted);
+    page.addEventListener(
+      'click',
+      (e) => {
+        // A key on a link in the text makes a click too, which counts none.
+        if ((e as MouseEvent).detail === 0) return;
+        if (this.playing) this.pause();
+        else if (performance.now() - this.tappedAt > CLICK_AFTER_TAP_MS) return;
+        swallow(e);
+      },
+      { capture: true }
+    );
+  }
+
+  private wpm(): number {
+    return settleWpm(deviceSetting('autoScrollWpm'));
+  }
+
+  private changeSpeed(direction: 1 | -1): void {
+    setDeviceSetting('autoScrollWpm', settleWpm(this.wpm() + direction * AUTO_SCROLL_WPM.step));
+    this.showSpeed();
+  }
+
+  private showSpeed(): void {
+    const wpm = this.wpm();
+    this.speed?.setText(t('stats_tab.n_wpm', { n: String(wpm) }));
+    this.slower?.toggleAttribute('disabled', wpm <= AUTO_SCROLL_WPM.min);
+    this.faster?.toggleAttribute('disabled', wpm >= AUTO_SCROLL_WPM.max);
+  }
+
+  private showPlaying(): void {
+    this.playBtn?.setAttribute('aria-label', this.playing ? t('tts.pause') : t('tts.play'));
+    if (this.playIcon) setSvgIcon(this.playIcon, this.playing ? PAUSE_SVG : PLAY_SVG);
+  }
+
+  /** The book closes. */
+  dispose(): void {
+    this.pause();
+    this.bar?.dispose();
+    this.bar = null;
+    this.button = this.playBtn = this.slower = this.faster = null;
+    this.playIcon = this.speed = null;
+  }
+}

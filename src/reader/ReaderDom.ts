@@ -108,10 +108,15 @@ export class ReaderDom {
    */
   turnPageFor(e: KeyboardEvent): boolean {
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
-    // The setting is about turning pages, not about letting go: an arrow still ends a selection either way.
-    if (!this.ctx.keyboardPageTurn && !e.key.startsWith('Arrow')) return false;
     const target = e.target as HTMLElement | null;
     if (target?.isContentEditable || /^(input|textarea|select)$/i.test(target?.tagName ?? '')) return false;
+    // Before the setting, which is about turning pages, and before a selection, which playing lets go of.
+    if (this.ctx.playKey(e)) {
+      e.preventDefault();
+      return true;
+    }
+    // The setting is about turning pages, not about letting go: an arrow still ends a selection either way.
+    if (!this.ctx.keyboardPageTurn && !e.key.startsWith('Arrow')) return false;
     const direction = PAGE_KEYS[e.key];
     // Up and down are not page keys — in a scrolled book they scroll — but they are still arrows, and an arrow
     // without Shift ends a selection whichever way it points.

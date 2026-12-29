@@ -95,6 +95,37 @@ Use `annotation-workhorse.epub` from here on.
 - [ ] `once` Run **Toggle column layout** from the command palette. It turns the two-column preference on, and running it again turns it off.
 
 ---
+## Auto-scroll
+
+Use `long-chapter.epub`, and go to **Chapter Two**.
+
+- [ ] `each` In **Paged mode**, open the book's **More options** menu and select **Auto-scroll**. A notice says it is only available in **Scrolled mode**. Set **Mode** to **Scrolled mode** and select it again: a bar opens under the toolbar with a play button, **200 wpm** between **−** and **+**, and **×**. The text does not move.
+
+- [ ] `each` Select **Play**. The text moves up smoothly, without jerks or jumps, for at least a minute. The progress indicator changes as it goes. Select **−** and **+**: the speed changes by 25 at once, and **+** stays in the same place under the pointer.
+
+- [ ] `mobile` While the text moves, tap the page. It pauses, and nothing else happens. Tap **Play**, then tap in the margin beside the text: it pauses there too. Highlight a sentence, select **Play** and tap the highlight: it pauses, and the marks bar does not open. Tap the highlight again: the marks bar opens.
+
+- [ ] `mobile` While the text moves, drag it down a few lines and lift your finger. The text goes on from there. Flick it: it goes on once the glide ends. Put a finger down and keep it still for a moment: the text waits.
+
+- [ ] `desktop` While the text moves, scroll with the wheel or trackpad: it goes on from there. Press **Space**: it pauses. Press **Space** again: it plays. Click the page: it pauses. Press **Escape**: the bar closes.
+
+- [ ] `each` While the text moves, select a word. It pauses, and the marks bar opens. Select **Play**: the selection clears and the text goes on. Open the Navigator, then a dialog: each pauses it, and the bar is still there afterward.
+
+- [ ] `each` Go to another tab and come back, then to another app and come back. Each time auto-scroll is paused where you left it.
+
+- [ ] `mobile` Set the device to turn its screen off after 30 seconds. Select **Play** and leave it for a minute: the screen stays on. Pause, and leave it again: the screen turns off.
+
+- [ ] `each` Go to near the end of the chapter and select **Play**. When the last line is in view the text stops, and the play button still shows **Pause**. After about the time it takes to read that screen it pauses. Select **Play**: the next chapter opens and moves.
+
+- [ ] `each` Select **Play** for a minute, then close the book without pausing. Open it again: it opens within a line or two of where you were.
+
+- [ ] `each` Set the speed to **250 wpm**, close the book and open another in **Scrolled mode**. Open auto-scroll: it is paused at **250 wpm**. Open the listening bar: the auto-scroll bar closes. Set the speed back to **200 wpm**.
+
+- [ ] `once` In **Appearance → Toolbar**, turn on **Show auto-scroll button**. The button is next to **Listen**, and is no longer in the **More options** menu. Turn it off again.
+
+- [ ] `once` Open `sample-comic.cbz` and run **Toggle auto-scroll**. A notice says it isn't available for this book.
+
+---
 ## Jumping and coming back
 
 - [ ] `each` Open the Navigator with **☰**. The **Contents** tab lists the book's chapters, and the current one is highlighted. Close the Navigator, turn pages into the next chapter, and open it again: the highlight has moved.
@@ -243,7 +274,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 ---
 ## The toolbar and the More options menu
 
-- [ ] `each` The toolbar shows, left to right: **Navigator**, **Search in book**, **Bookmark this location** and **Listen**; the progress indicator in the middle; then **Toggle note icons**, **Display style**, **Annotation marks** and **Focus mode**. On the Mac each name is the button's tooltip.
+- [ ] `each` The toolbar shows, left to right: **Navigator**, **Search in book**, **Bookmark this location** and **Listen**; the progress indicator in the middle; then **Toggle note icons**, **Display style**, **Annotation marks** and **Focus mode**. **Auto-scroll** is off, so it is in the book's **More options** menu. On the Mac each name is the button's tooltip.
 
 - [ ] `desktop` Press Shift+Tab from the book until a toolbar button has the keyboard. The left and right arrows move along the toolbar, wrapping at the ends, and **Home** and **End** go to its first and last buttons. No page turns. **Escape** puts the keyboard back on the book: the right arrow turns the page again.
 
@@ -251,7 +282,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `desktop` Open **Search in book** and the display style bar, then reach the toolbar from the keyboard. The down arrow moves row by row: the Display style tabs, the open tab's controls, then the search bar. The up arrow climbs back, landing on **Search in book** from the search bar and on **Display style** from the tabs.
 
-- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three first, in toolbar order, and each does what its button does. Turn them back on.
+- [ ] `once` In **Appearance → Toolbar**, turn off one button on the left and two on the right. They leave the toolbar at once, and the progress indicator stays centered. The book's **More options** menu now lists those three and **Auto-scroll** first, in toolbar order, and each does what its button does. Turn them back on.
 
 - [ ] `phone` With Obsidian 1.16 or later, turn several pages in **Paged mode**, in portrait and in landscape. The last line of text ends above Obsidian's buttons at the bottom of the screen. In **Scrolled mode**, scroll to the end of a chapter. The last line is above the buttons too. Enter and exit Focus mode. The page is the same as before.
 
@@ -259,7 +290,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` Turn off **Show reading progress indicator**. All eight buttons fit. Turn it back on.
 
-- [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button on the toolbar, its Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
+- [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button but **Auto-scroll** on the toolbar, **Auto-scroll** comes first. The other Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
 
 - [ ] `once` On a book with no marks, **Save annotations as PDF…** is grayed out.
 

@@ -162,6 +162,32 @@ export class Page {
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
   }
 
+  /** A real mouse click at a place on the screen. */
+  async click(x: number, y: number): Promise<void> {
+    const at = { x, y, button: 'left', clickCount: 1 };
+    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at });
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at });
+  }
+
+  /** A real finger, down at a place on the screen, moved `by` px up over half a second, then lifted after `restMs`. */
+  async touch(x: number, y: number, by = 0, restMs = 0): Promise<void> {
+    const send = (type: string, points: { x: number; y: number }[]) =>
+      this.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await this.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    try {
+      await send('touchStart', [{ x, y }]);
+      for (let i = 1; by && i <= 10; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        await send('touchMove', [{ x, y: y - (by * i) / 10 }]);
+      }
+      await new Promise((r) => setTimeout(r, restMs));
+      await send('touchEnd', []);
+      await new Promise((r) => setTimeout(r, 100));
+    } finally {
+      await this.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  }
+
   /** Whether the page still runs script. One that froze, as a layout that never ends does, answers nothing. */
   async responsive(ms: number): Promise<boolean> {
     return within(

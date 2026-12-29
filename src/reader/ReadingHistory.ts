@@ -181,7 +181,7 @@ export class ReadingHistory {
     this.listened = new ListenedText();
     this.endHeard = false;
     const now = Date.now();
-    recorder.start(now, this.isActive(), this.host.isPlaying());
+    recorder.start(now, this.inFront(), this.host.isPlaying());
     this.listen();
     this.unlisten.push(this.host.onChaptersMarked((path, marks) => path === file.path && this.marked(marks)));
     for (const doc of this.host.loadedDocs()) this.sectionLoaded(doc);
@@ -419,6 +419,11 @@ export class ReadingHistory {
     return done;
   }
 
+  /** Someone is reading with nothing to touch, as while auto-scroll plays. */
+  stillReading(): void {
+    this.onInput();
+  }
+
   /** The switch changed: start counting the open book, or stop. */
   setEnabled(on: boolean): void {
     if (on && !this.recorder && this.ctx.currentFile) void this.open(this.ctx.currentFile);
@@ -506,7 +511,7 @@ export class ReadingHistory {
     const recorder = this.recorder;
     if (!recorder) return;
     const now = Date.now();
-    const active = this.isActive();
+    const active = this.inFront();
     recorder.setActive(now, active, this.host.isPlaying());
     this.tellEndHeard();
     // Put away: what has counted goes to the file now, as the device may not come back.
@@ -522,8 +527,8 @@ export class ReadingHistory {
     return (this.recorder?.unwrittenSec(date) ?? 0) + (this.inFlight.get(date) ?? 0);
   }
 
-  /** Visible, and on a desktop the window has focus and the pane is the active one. */
-  private isActive(): boolean {
+  /** Visible, and on a desktop the window has focus and the pane is the active one. Time counts only while it is. */
+  inFront(): boolean {
     const doc = this.host.rootEl().ownerDocument;
     if (doc.visibilityState === 'hidden') return false;
     if (Platform.isDesktop && !doc.hasFocus()) return false;
@@ -535,7 +540,7 @@ export class ReadingHistory {
     if (!recorder) return;
     const now = Date.now();
     recorder.setCutoff(now, this.host.cutoffSec());
-    recorder.setActive(now, this.isActive(), this.host.isPlaying());
+    recorder.setActive(now, this.inFront(), this.host.isPlaying());
     const yesterday = this.tickDate;
     this.tickDate = localDate(now);
     // Midnight: the day before is done, so it is written now and its daily-note line with it.

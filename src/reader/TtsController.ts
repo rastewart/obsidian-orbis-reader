@@ -7,7 +7,9 @@ import { annotationsSvg, HEADPHONES_SVG } from '../system-glyphs';
 import { setSvgIcon, setTintedSvgIcon } from '../ui-utils';
 import type { FoliateViewEl } from './foliate-view';
 import type { ReaderContext } from './ReaderContext';
+import { ScreenLock } from './screen-lock';
 import type { LiveVoiceOverride, TtsHost } from './TtsHost';
+import { PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
 import { setReaderTopSpace } from './top-space';
 import { bookSecondsAfter } from './tts/book-left';
 import { type EntryStart, entrySpanAt, normalizeEntryStarts, type UnitSpan } from './tts/entry-span';
@@ -72,10 +74,6 @@ function sameSpan(a: Range, b: Range): boolean {
   }
 }
 
-const PLAY_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-const PAUSE_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const SPEAKER_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>';
 // Chevron-down — collapse the player back to read-along (show text).
@@ -271,8 +269,8 @@ export class TtsController {
   private textHidden = false;
   private coverContainer: HTMLElement | null = null;
   private playerEl: HTMLElement | null = null;
-  /** Screen wake lock held while playing (Settings → Listening); null when not held. */
-  private wakeLock: WakeLockSentinel | null = null;
+  /** The screen kept on while playing (Settings → Listening). */
+  private readonly screen = new ScreenLock();
   /** Re-acquire the wake lock when the app returns to the foreground (the sentinel auto-releases
    *  when the page is hidden). Registered once; removed on dispose. */
   private onVisibilityChange: (() => void) | null = null;
@@ -282,7 +280,7 @@ export class TtsController {
   private readonly lock = new PocketLock(
     (on) => {
       this.host.setListeningBlackout(on);
-      void this.updateWakeLock(); // Pocket mode holds the screen on — see `updateWakeLock`
+      this.updateWakeLock(); // Pocket mode holds the screen on — see `updateWakeLock`
     },
     () => this.pocket.unlock()
   );
@@ -2765,7 +2763,7 @@ export class TtsController {
       this.playerPlayBtn.setAttribute('aria-label', label);
     }
     this.updateMediaPlaybackState(); // mirror play/pause to the OS media controls
-    void this.updateWakeLock(); // hold/release the screen wake lock with the play state
+    this.updateWakeLock(); // hold/release the screen wake lock with the play state
     this.host.playingChanged();
   }
 
@@ -2773,13 +2771,13 @@ export class TtsController {
 
   /** Acquire the wake lock when the setting is on and audio is playing, or while Pocket mode is locked; release
    *  otherwise. The sentinel auto-releases when the page is hidden, so `onVisibilityChange` re-runs this on return to
-   *  foreground. Feature-detected — a no-op where `wakeLock` is unavailable. When it is wanted: `wantsScreenOn`. */
-  private async updateWakeLock(): Promise<void> {
+   *  foreground. When it is wanted: `wantsScreenOn`. */
+  private updateWakeLock(): void {
     if (!this.onVisibilityChange && typeof document !== 'undefined') {
       const doc = this.ctx.contentEl.doc;
       this.visibilityDoc = doc;
       this.onVisibilityChange = () => {
-        if (doc.visibilityState === 'visible') void this.updateWakeLock();
+        if (doc.visibilityState === 'visible') this.updateWakeLock();
         else if (Platform.isIosApp && this.state === 'playing') {
           // iOS stops our audio whenever the page is hidden — the screen off, the side button, another app — and says
           // nothing, so the button went on showing Pause over silence. Pausing here keeps the position and tells the
@@ -2790,31 +2788,12 @@ export class TtsController {
       };
       doc.addEventListener('visibilitychange', this.onVisibilityChange);
     }
-    const want =
-      'wakeLock' in navigator &&
-      wantsScreenOn({
-        keepScreenAwake: this.host.keepScreenAwake(),
-        playing: this.state === 'playing',
-        pocketLocked: this.lock.isLocked(),
-      });
-    if (want && !this.wakeLock) {
-      try {
-        this.wakeLock = await navigator.wakeLock.request('screen');
-        this.wakeLock.addEventListener('release', () => {
-          this.wakeLock = null;
-        });
-      } catch {
-        /* rejected (page not visible, low battery, unsupported) — leave it unheld */
-      }
-    } else if (!want && this.wakeLock) {
-      const sentinel = this.wakeLock;
-      this.wakeLock = null;
-      try {
-        await sentinel.release();
-      } catch {
-        /* already released */
-      }
-    }
+    const want = wantsScreenOn({
+      keepScreenAwake: this.host.keepScreenAwake(),
+      playing: this.state === 'playing',
+      pocketLocked: this.lock.isLocked(),
+    });
+    void this.screen.keepOn(want);
   }
 
   /** The speed on the chips — `ChipSpeeds` decides when the bar's shows. */
@@ -3570,8 +3549,7 @@ export class TtsController {
     this.chipAria = null;
     this.pocket.reset(); // nothing to put back in the next book
     this.media.clear();
-    void this.wakeLock?.release();
-    this.wakeLock = null;
+    void this.screen.keepOn(false);
     if (this.onVisibilityChange) {
       this.visibilityDoc?.removeEventListener('visibilitychange', this.onVisibilityChange);
       this.onVisibilityChange = null;

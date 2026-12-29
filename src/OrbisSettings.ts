@@ -74,6 +74,7 @@ import type { DictionarySource } from './reader/lookup/dictionary-sources';
 import { allBooksBaseRoot } from './reader/record-paths';
 import { positionModeOf } from './reader/stats-math';
 import {
+  AUTO_SCROLL_GLYPH,
   BOOKMARK_GLYPH,
   DISPLAY_STYLE_GLYPH,
   FOCUS_GLYPH,
@@ -3803,6 +3804,12 @@ export class OrbisSettings extends PluginSettingTab {
       // The reader's Listen button shows this glyph, and so do the two recordings dialogs. A row here with no glyph
       // would read as an oversight beside seven rows that have one.
       this.buttonToggle('showTtsButton', t('toolbar_page.show_read_aloud_button'), HEADPHONES_SVG),
+      this.buttonToggle(
+        'showAutoScrollButton',
+        t('toolbar_page.show_auto_scroll_button'),
+        AUTO_SCROLL_GLYPH,
+        t('toolbar_page.auto_scroll_desc')
+      ),
       this.buttonToggle('showNoteIconsButton', t('toolbar_page.show_note_icons_button'), NOTE_ICONS_GLYPH),
       this.buttonToggle('showDisplayStyleButton', t('toolbar_page.show_display_style_button'), DISPLAY_STYLE_GLYPH),
       this.buttonToggle(

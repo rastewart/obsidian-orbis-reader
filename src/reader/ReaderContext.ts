@@ -157,6 +157,8 @@ export interface ReaderContext {
   readonly keyboardPageTurn: boolean;
   /** Turn a page from inside the book, in whichever flow is current. `key` is the key that asked for it. */
   turnPage(direction: 1 | -1, key?: KeyboardEvent): void;
+  /** Space plays and pauses auto-scroll while its bar is open. Returns whether the key was for that. */
+  playKey(e: KeyboardEvent): boolean;
   /** Grow or shrink the selection by a character or a line. Returns false when there is nothing to refine. */
   extendSelection(key: string): boolean;
   /** Drop the selection, and the annotation bar with it. Returns whether there was one to drop. */

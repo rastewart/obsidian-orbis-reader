@@ -84,10 +84,18 @@ const en = {
   'toolbar.select_to_cycle_progress_mode': 'Select to cycle progress mode',
   'toolbar.focus_mode': 'Focus mode',
   'toolbar.read_aloud': 'Listen',
+  'toolbar.auto_scroll': 'Auto-scroll',
   'tts.play': 'Play',
   'tts.pause': 'Pause',
   'tts.speed': 'Speed',
   'tts.close': 'Close listen',
+  'auto_scroll.slower': 'Slower',
+  'auto_scroll.faster': 'Faster',
+  'auto_scroll.close': 'Close auto-scroll',
+  'auto_scroll.scrolled_only': 'Auto-scroll is only available in Scrolled mode.',
+  // A fixed-layout book, such as a comic: its pages have no Scrolled mode.
+  'auto_scroll.not_this_book': "Auto-scroll isn't available for this book.",
+  'auto_scroll.end_of_book': "You're at the end of the book.",
   // The chip's accessible name. It carries the REASON sentence because the chip's glyph carries live-or-recorded,
   // and a shape says nothing to a screen reader. "Source" is labeled rather than joined with "from": the name is
   // sometimes what you are hearing and sometimes what you are NOT hearing (a coverage gap), and the reason line
@@ -3291,6 +3299,8 @@ const en = {
     'Select it to cycle through the modes below. At least one must stay on. 📖 = book, 📑 = chapter.',
   'toolbar_page.show_focus_mode_button': 'Show focus mode button',
   'toolbar_page.show_read_aloud_button': 'Show listen button',
+  'toolbar_page.show_auto_scroll_button': 'Show auto-scroll button',
+  'toolbar_page.auto_scroll_desc': 'Moves the text up as you read, in Scrolled mode.',
   'toolbar_page.focus_mode_desc': 'Expands the reader to full screen and hides navigation.',
   'notes_styles_page.heading': 'Notes styles',
   // Not "from your marks and notes": that is one of the two things a style can produce. With "Include chapters
@@ -3616,6 +3626,7 @@ const en = {
   'command_palette.toggle_focus_mode': 'Toggle focus mode',
   'command_palette.lock_listening_controls': 'Lock listening controls',
   'command_palette.toggle_listening_bar': 'Toggle listening bar',
+  'command_palette.toggle_auto_scroll': 'Toggle auto-scroll',
   'command_palette.toggle_full_screen_audio_player': 'Toggle full-screen audio player',
   'command_palette.manage_recordings_and_mixes': 'Manage recordings and mixes…',
   'command_palette.choose_listening_voice': 'Choose listening voice…',

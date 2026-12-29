@@ -77,7 +77,7 @@ so installing it per load would stack a listener for every book opened in the pa
 ### The toolbars are a grid
 
 `reader/toolbar-keys.ts`. The main toolbar, the Display style tabs, the open tab's controls, the search or Go to
-bar and the Listen bar are **rows**, top to bottom as they are on screen, and none of them gives its keys to the
+bar, the Listen bar and the auto-scroll bar are **rows**, top to bottom as they are on screen, and none of them gives its keys to the
 book: an arrow on a toolbar control never turns the page.
 
 - **Left and right** move along a row, wrapping; **Home** and **End** go to its ends. **Up** lands on the button
@@ -191,7 +191,8 @@ reader is still building, and a second never leaves highlighted words with no wa
 `Clear selection` command too, for anyone who wants their own key.
 
 With nothing selected, Escape in the book closes the **Display style** toolbar if it is open, and the Listen bar if
-nothing is playing or paused (`closesOnEscape`). Opened with the mouse, either leaves the keyboard on the book (§The
+nothing is playing or paused (`closesOnEscape`). It closes the auto-scroll bar too, whether or not the text is moving,
+since nothing is lost by that. Opened with the mouse, any of them leaves the keyboard on the book (§The
 toolbars are a grid), so the book is where the press arrives. A Listen bar with audio in it stays: closing it stops
 playback, and Escape is too easy a key for that.
 

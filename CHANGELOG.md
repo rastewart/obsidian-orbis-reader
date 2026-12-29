@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ## [0.1.16] — Unreleased
 
+### Added
+
+- **Auto-scroll.** In Scrolled mode, the text can now move up by itself while you read. Select **Auto-scroll** in the book's **More options** menu, or run *Toggle auto-scroll*, then select **Play**. Tap the page to pause, and use **−** and **+** to change the speed. To add a button to the toolbar, turn on **Show auto-scroll button** in **Appearance → Toolbar**.
+
 ### Fixed
 
 - **Notices that name more than one device or book.** They now say *Laptop and Tablet* instead of *Laptop, Tablet*.

@@ -3,6 +3,8 @@ import { saveLocation } from '../progress';
 
 /** How long the reader stays before the place is saved. */
 const SAVE_AFTER_MS = 1000;
+/** How often it's saved while auto-scroll moves the text, which never stays. Each save is a write, and synced. */
+const SAVE_MOVING_MS = 30_000;
 
 /**
  * Saves the reader's place in the open book, a second after it stops moving.
@@ -16,6 +18,8 @@ const SAVE_AFTER_MS = 1000;
  */
 export class PlaceSaver {
   private timer: number | null = null;
+  /** The timer runs from the first place of a stretch of auto-scroll, not from the last. */
+  private moving = false;
   /** What the timer is about to save. It can be a sentence from the full-screen player, not the page in view. */
   private waiting: { file: TFile; cfi: string } | null = null;
   private open = false;
@@ -39,13 +43,18 @@ export class PlaceSaver {
     if (cfi) this.moved(file, cfi);
   }
 
-  /** The reader, or the sentence being read aloud, is at `cfi`. */
-  moved(file: TFile, cfi: string): void {
+  /** The reader, or the sentence being read aloud, is at `cfi`. `moving`: auto-scroll is taking the text on from it. */
+  moved(file: TFile, cfi: string, moving = false): void {
     if (!this.open) return;
+    if (moving && this.moving && this.timer !== null) {
+      this.waiting = { file, cfi };
+      return;
+    }
     this.stopTimer();
     if (cfi === this.saved) return;
+    this.moving = moving;
     this.waiting = { file, cfi };
-    this.timer = window.setTimeout(() => this.saveWaiting(), SAVE_AFTER_MS);
+    this.timer = window.setTimeout(() => this.saveWaiting(), moving ? SAVE_MOVING_MS : SAVE_AFTER_MS);
   }
 
   /** The book closes, or another takes its place: save what is waiting now, and nothing more until one has opened. */

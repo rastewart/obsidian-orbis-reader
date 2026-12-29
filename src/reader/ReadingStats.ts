@@ -172,7 +172,12 @@ export class ReadingStats {
     this.ctx.debug(`readingStats load — samples:${this.wpmSamples.length}`, 'pace');
   }
 
-  recordWpmSample(currentLoc: number): void {
+  /** `autoScrolled`: how fast auto-scroll goes says nothing about how fast the reader reads. */
+  recordWpmSample(currentLoc: number, autoScrolled = false): void {
+    if (autoScrolled) {
+      this.forgetPlace();
+      return;
+    }
     const now = Date.now();
     if (this.paceTimerTs !== null && this.paceTimerLoc !== null) {
       const elapsed = (now - this.paceTimerTs) / 1000;

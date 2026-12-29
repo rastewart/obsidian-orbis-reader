@@ -2,9 +2,9 @@
 
 ← [Design Docs](README.md)
 
-Twenty commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
-display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions, and
-listening's play, skip and speed. The code is in `src/palette-commands.ts`, and the command reference is in the guide
+Twenty-one commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
+display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions,
+auto-scroll's bar, and listening's play, skip and speed. The code is in `src/palette-commands.ts`, and the command reference is in the guide
 ([Command Reference](../guide/command-reference.md)). Its status is in the [Roadmap](roadmap.md).
 
 ---
@@ -50,6 +50,7 @@ style menu, the marks bar, listening's transport and a few reading settings.
 | Toggle recall entries in the book | The Recall list tab's **Show recall entries in the book**, the same switch as the Reading behavior page's setting | A book is open |
 | Copy selected text | The marks bar's **Copy text** | A book is open |
 | Copy link to selection | The marks bar's **Copy link to selection** | A book is open |
+| Toggle auto-scroll | Opens the auto-scroll bar, paused, or closes it. In Paged mode, a notice says it needs Scrolled mode | A book is open |
 | Play or pause listening | Plays or pauses. With the listening bar closed, opens it and plays | A book is open |
 | Skip back | Back by the **Rewind button** distance | Audio is playing or paused |
 | Skip forward | Forward by the **Forward button** distance | Audio is playing or paused |

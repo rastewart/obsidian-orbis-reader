@@ -58,6 +58,28 @@ describe('saving the place in a book', () => {
     expect(written()).toEqual(['one.epub cover']);
   });
 
+  it('saves every half a minute while auto-scroll moves the text, and a second after it stops', () => {
+    place.opening('start');
+    place.opened(book, 'start');
+    for (let s = 3; s <= 60; s += 3) {
+      vi.advanceTimersByTime(3000);
+      place.moved(book, `after ${s} s`, true);
+    }
+    expect(written()).toEqual(['one.epub after 30 s']);
+    place.moved(book, 'paused');
+    vi.advanceTimersByTime(1000);
+    expect(written()).toEqual(['one.epub after 30 s', 'one.epub paused']);
+  });
+
+  it('saves the last place of auto-scroll when the book closes', () => {
+    place.opening('start');
+    place.opened(book, 'start');
+    place.moved(book, 'one', true);
+    place.moved(book, 'two', true);
+    place.leave();
+    expect(written()).toEqual(['one.epub two']);
+  });
+
   it('saves at once when the book closes, and nothing it reports as it goes', () => {
     place.opening('page 9');
     place.opened(book, 'page 9');

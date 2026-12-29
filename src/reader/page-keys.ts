@@ -31,7 +31,7 @@ function heightInView(view: FoliateViewEl): number {
 }
 
 /** The height of a line of the paragraph at the bottom of the screen. */
-function lineHeight(doc: Document | undefined, renderer: ScrolledRenderer): number {
+export function lineHeight(doc: Document | undefined, renderer: ScrolledRenderer): number {
   if (!doc) return 0;
   const end = (renderer.start ?? 0) + (renderer.size ?? 0);
   const cut = [...doc.querySelectorAll('p')].find((p) => p.getBoundingClientRect().bottom >= end);

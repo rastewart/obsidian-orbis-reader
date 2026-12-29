@@ -34,6 +34,7 @@ const LEFT: Slot[] = [
   { setting: 'showSearchButton', icon: 'search' },
   { setting: 'showBookmarkButton', icon: 'bookmark' },
   { setting: 'showTtsButton', icon: 'volume-2' },
+  { setting: 'showAutoScrollButton', icon: 'chevrons-down', toggle: true },
 ];
 const RIGHT: Slot[] = [
   { setting: 'showNoteIconsButton', icon: 'pencil', toggle: true },

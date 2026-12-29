@@ -93,6 +93,8 @@ Every step carries one tag.
 
 - [ ] `each` Open the listening bar with **Toggle listening bar** from the command palette while in Focus mode. It shows and works. Close it the same way.
 
+- [ ] `each` In **Scrolled mode**, open the auto-scroll bar and select **Play**, then enter Focus mode. The bar stays, below the **×**, with the text below it, and the text keeps moving. Its buttons are in the book's colors. Tap the page: it pauses, and the bar stays. Leave Focus mode: the bar is still open.
+
 ---
 ## Marking passages in Focus mode
 

@@ -22,6 +22,16 @@ export const BOOKMARK_GLYPH =
 export const BOOKMARK_FILLED_GLYPH =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a1 1 0 0 1 1 1v17l-8-3.5L4 21V4a1 1 0 0 1 1-1z"/></svg>';
 
+/** Auto-scroll: Lucide's `chevrons-down`, which the ⋯ menu shows by its name. */
+export const AUTO_SCROLL_GLYPH =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
+
+/** Play and Pause, on the listening bar and the auto-scroll bar. */
+export const PLAY_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+export const PAUSE_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+
 /** Note icons. */
 export const NOTE_ICONS_GLYPH =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';

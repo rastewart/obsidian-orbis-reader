@@ -128,6 +128,7 @@ These commands are available only when a book is open in the active pane. They d
 | Clear navigation history | Clears the book's back and forward history for this session, and hides the back and forward buttons |
 | Go to location | Opens the Go to bar, where you enter a location number or a percentage of the book. In a book with page numbers, you can enter a page number |
 | Toggle scrolled mode | Switches between **Paged mode** and **Scrolled mode** |
+| Toggle auto-scroll | Opens or closes the auto-scroll bar, which moves the text up while you read. Works in **Scrolled mode**. Opening the bar does not start the text. See [Auto-scroll](reading-a-book.md#auto-scroll) |
 
 **Go to location** accepts a location number only after the location index is made. A percentage works at any time.
 

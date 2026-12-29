@@ -16,7 +16,7 @@ For what you can do in a book, see [Marks and Notes](marks-and-notes.md), [Look-
 
 ## The toolbar
 
-The toolbar is at the top of the reader. To hide a button, go to **Settings → Orbis Reader → Appearance → Toolbar**.
+The toolbar is at the top of the reader. To show or hide a button, go to **Settings → Orbis Reader → Appearance → Toolbar**.
 
 | Button | What it does |
 |---|---|
@@ -24,6 +24,7 @@ The toolbar is at the top of the reader. To hide a button, go to **Settings → 
 | **Search in book** | Opens the search bar. See [Search](search.md) |
 | **Bookmark this location** | Creates a bookmark, anchored to the sentence at the top of the page. If the page has a bookmark, the button removes it |
 | **Listen** | Opens the listening bar. See [Listening](listening.md) |
+| **Auto-scroll** | Opens the auto-scroll bar, in Scrolled mode. This button is hidden by default. See [Auto-scroll](#auto-scroll) |
 | Progress indicator | Shows your progress, in the middle of the toolbar. Select it to change what it shows. See [Reading Progress](reading-progress.md) |
 | **Toggle note icons** | Shows or hides the note icon beside each annotation note, in the margin or between two columns |
 | **Display style** | Opens the display style bar, for fonts, reader theme, size and layout. See [Display Settings](display-settings.md) |
@@ -36,7 +37,7 @@ On a phone or tablet, start a swipe on the toolbar to open Obsidian's side panel
 
 A button that is not on the toolbar is in the reader's **More options** menu, at the top. That includes:
 
-- A button that you hide in **Settings → Orbis Reader → Appearance → Toolbar**.
+- A button that is hidden in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll** is hidden until you show it.
 - A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
 
 On a narrow screen, each side of the toolbar keeps the same number of buttons, and the buttons next to the progress indicator move first. To keep a button on the toolbar, hide another one. The hidden button stays in the **More options** menu.
@@ -63,7 +64,7 @@ The Library group shows only when [Library Dashboards](library-dashboards.md) is
 
 ## Using the toolbar from the keyboard
 
-The toolbar and the bars under it work as rows. The bars are the display style bar, the search bar, the Go to bar and the listening bar.
+The toolbar and the bars under it work as rows. The bars are the display style bar, the search bar, the Go to bar, the listening bar and the auto-scroll bar.
 
 When a row has the keyboard focus, the arrow keys move between controls. They do not turn the page.
 
@@ -198,6 +199,41 @@ For what Focus mode hides on each device, see [Focus mode](#focus-mode).
 
 ---
 
+## Auto-scroll
+
+In Scrolled mode, auto-scroll moves the text up slowly while you read, so you do not have to scroll.
+
+1. Set the mode to **Scrolled mode**.
+2. In the reader's **More options** menu, select **Auto-scroll**. You can also run **Toggle auto-scroll** from the command palette. The auto-scroll bar opens under the toolbar.
+3. Select **Play**.
+4. To change the speed, select **−** or **+**.
+5. To stop, select **×**.
+
+To keep an **Auto-scroll** button on the toolbar, enable **Show auto-scroll button** in **Settings → Orbis Reader → Appearance → Toolbar**.
+
+The speed is in words per minute (wpm). It starts at 200, and each device keeps the speed that you set.
+
+While the text moves:
+
+- To pause, tap or click the page. The tap does nothing else, so it does not open a link or a highlight.
+- To go back or ahead, drag the text or scroll. Auto-scroll continues from there.
+- On a keyboard, press Space to pause or play. This works while the auto-scroll bar is open.
+- The screen stays on.
+
+Auto-scroll also pauses when you:
+
+- Select text.
+- Open the Navigator, a menu or a dialog.
+- Go to another tab or app.
+
+A book is made of sections, and Scrolled mode shows one section at a time. At the end of a section, auto-scroll waits until you have had time to read the last screen, and then it pauses. Select **Play** to continue with the next section.
+
+Your progress, your reading location and your reading time update while the text moves. Auto-scroll does not change your reading speed, which Orbis Reader uses to estimate the time left.
+
+Auto-scroll is not available in Paged mode, or in books with a fixed layout, such as CBZ books.
+
+---
+
 ## The Navigator
 
 The Navigator opens on the left of the reader. To open it, select the **Navigator** button (☰). You can also run a command that opens one of its tabs: **Open Contents tab**, **Open Annotations tab**, **Open Linked vault notes tab**, **Open Stats tab** or **Open Recall list tab**.
@@ -327,7 +363,7 @@ These controls stay on the screen, over the page:
 - The back and forward buttons, beside the exit button, after a jump.
 - The progress indicator, at the bottom in the middle. Select it to change what it shows.
 
-All other features work in Focus mode. You can select text, apply marks, write notes, search and listen. If the search bar or the listening bar is open when you start Focus mode, it stays open.
+All other features work in Focus mode. You can select text, apply marks, write notes, search and listen. If the search bar, the listening bar or the auto-scroll bar is open when you start Focus mode, it stays open.
 
 On a phone, the marks bar opens at the bottom of the screen in Focus mode. When you start or exit Focus mode, the text selection is cleared and the marks bar closes.
 

@@ -4059,6 +4059,26 @@ input.orbis-readonly-field:hover {
   color: var(--orbis-host-fg, var(--text-normal));
   border: 1px solid var(--orbis-host-fg, var(--background-modifier-border)); /* the whole frame — see the search field */
 }
+/* ── Auto-scroll bar ──────────────────────────────────────────────────────
+   A secondary bar: Play and Pause, the speed between its − and +, and × at the far end. */
+.orbis-auto-scroll-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* The size and shape are the listening bar's Play button's, below. */
+.orbis-auto-scroll-btn:first-child {
+  margin-right: 12px;
+}
+/* As wide as its widest speed, so + stays put as it's selected. */
+.orbis-auto-scroll-speed {
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.orbis-focus-mode .orbis-auto-scroll-speed:not(#orbis#important) {
+  color: var(--orbis-host-fg, var(--text-normal));
+}
 /* ── Read-aloud (TTS) control bar ─────────────────────────────────────────
    A secondary bar sharing the top overlay slot with search + Go To. */
 .orbis-tts-bar {
@@ -4095,7 +4115,8 @@ input.orbis-readonly-field:hover {
   align-items: center;
   justify-content: center;
 }
-.orbis-tts-bar .orbis-tts-play {
+.orbis-tts-bar .orbis-tts-play,
+.orbis-auto-scroll-bar .orbis-auto-scroll-btn {
   width: 30px;
   height: 30px;
   padding: 0;
@@ -4109,7 +4130,8 @@ input.orbis-readonly-field:hover {
   width: 34px;
   height: 34px;
 }
-.is-mobile .orbis-tts-bar .orbis-tts-play {
+.is-mobile .orbis-tts-bar .orbis-tts-play,
+.is-mobile .orbis-auto-scroll-bar .orbis-auto-scroll-btn {
   width: 38px;
   height: 38px;
 }
@@ -6094,14 +6116,17 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 .orbis-ctrl-btn.orbis-sb-close {
   display: none;
 }
-/* **Except Go To, which has no toolbar icon to toggle.** It opens from the command
-   palette only, so "tap its icon again" — the reason the × is hidden above — describes
-   something that does not exist for this one bar. Hidden in normal mode, it would have
-   no way out at all but submitting a location or opening another bar: Escape works only
-   while the input holds focus, and a phone has no Escape. Shown in both modes, so the
-   focus-mode rule below is not what it depends on. */
-.orbis-goto-bar .orbis-ctrl-btn.orbis-sb-close {
+/* **Except auto-scroll, whose toolbar icon is off by default, and Go To, which has none.** Go To opens from the command
+   palette only, so "tap its icon again" — the reason the × is hidden above — describes something that does not exist
+   for it. Hidden in normal mode, it would have no way out at all but submitting a location or opening another bar:
+   Escape works only while the input holds focus, and a phone has no Escape. Shown in both modes, so the focus-mode
+   rule below is not what it depends on. */
+.orbis-goto-bar .orbis-ctrl-btn.orbis-sb-close,
+.orbis-auto-scroll-bar .orbis-ctrl-btn.orbis-sb-close {
   display: inline-flex;
+}
+.orbis-auto-scroll-bar .orbis-ctrl-btn.orbis-sb-close {
+  margin-left: auto;
 }
 .orbis-focus-mode .orbis-ctrl-btn.orbis-sb-close {
   display: inline-flex;

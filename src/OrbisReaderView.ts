@@ -86,6 +86,7 @@ import {
 import { RecordingsModal } from './RecordingsModal';
 import { AnnotationController, type SelectionAction } from './reader/AnnotationController';
 import type { AnnotationHost } from './reader/AnnotationHost';
+import { AutoScroll } from './reader/AutoScroll';
 import { findRepairs, scanAnnotationData } from './reader/annotation-repair';
 import { BookmarkController } from './reader/BookmarkController';
 import { BookPages } from './reader/BookPages';
@@ -525,6 +526,7 @@ export class OrbisReaderView
   private readonly barRegistry = new SecondaryBarRegistry();
   private displayMenuBar: ClosableBar | null = null;
   private goToBar: GoToBar | null = null;
+  private autoScroll!: AutoScroll;
   private search!: SearchController;
   private tts!: TtsController;
   /** Range at the current page's start, from the last relocate (for read-aloud). */
@@ -638,6 +640,14 @@ export class OrbisReaderView
       endRead: () => this.finishRead(),
       daysDone: (file, title, dates) => void writeDailyNoteLines(this.plugin, file, title, dates),
     });
+    this.autoScroll = new AutoScroll(this, this.barRegistry, {
+      currentSectionDoc: () => this.currentSectionDoc(),
+      covered: () =>
+        this.panels.isOpen || !!this.contentEl.doc.querySelector('.orbis-popup-close-btn, .modal-container, .menu'),
+      inFront: () => this.history.inFront(),
+      stillReading: () => this.history.stillReading(),
+      focusReader: () => this.focusReader(),
+    });
     this.linkPreview = new LinkPreview(this, this);
     this.linkCheck = new LinkCheck(this, (msg) => this.addDebugEntry(msg, 'display'));
     this.imageViewer = new ImageViewer(this);
@@ -708,6 +718,7 @@ export class OrbisReaderView
   onFocusModeChanged(active: boolean): void {
     this.search.onFocusModeToggled(active);
     this.tts.onFocusModeToggled(active);
+    this.autoScroll.onFocusModeToggled(active);
   }
 
   debug(msg: string, category: DebugCategory): void {
@@ -786,6 +797,7 @@ export class OrbisReaderView
     if (this.search.isBarOpen()) open.push('search');
     if (this.goToBar?.isOpen()) open.push('go-to');
     if (this.tts.isBarOpen()) open.push('listen');
+    if (this.autoScroll.isOpen()) open.push('auto-scroll');
     if (this.displayMenuBar?.isOpen()) open.push('display');
     if (this.contentEl.doc.body.querySelector('.modal-container')) open.push('dialog');
     return open;
@@ -1037,6 +1049,7 @@ export class OrbisReaderView
     this.stats.setChipHidden(!d.showProgressIndicator);
     show(this.focusBtn, d.showFocusButton);
     show(this.tts.toolbarButton, d.showTtsButton);
+    show(this.autoScroll.toolbarButton, d.showAutoScrollButton);
     // A floating chip over the page rather than a toolbar button, but this is the pass that runs when
     // settings change, so its visibility belongs here with the rest.
     show(this.debugLog.chip, d.showDebugButton);
@@ -1324,6 +1337,7 @@ export class OrbisReaderView
     // focus mode narrows it on the way in and clears it on the way out. See `FOCUS_PAGE_MARGIN`.
     setPageGap(r, this.settings.margins, this.settings.flow);
     applyPageTurn(r, this.settings.pageTurn, this.settings.flow);
+    this.autoScroll.flowChanged();
   }
 
   // Map a TOC item href (may include #anchor) to a spine section index — AZW3 `kindle:pos:` and MOBI `filepos:`
@@ -1923,6 +1937,13 @@ export class OrbisReaderView
   /** Toggle the read-aloud (TTS) control bar. Invoked by the command palette. */
   toggleTts(): void {
     this.tts.toggle();
+  }
+
+  toggleAutoScroll(): void {
+    this.autoScroll.toggle();
+  }
+  playKey(e: KeyboardEvent): boolean {
+    return this.autoScroll.playKey(e);
   }
 
   /** Enter listen mode (open the bar, show the full player, start playing) or exit it. */
@@ -3180,7 +3201,8 @@ export class OrbisReaderView
 
   /** Save the place shortly, for the page in view and for the sentence being read aloud. */
   private persistLocation(cfi: string): void {
-    if (cfi && this.currentFile && !this.isNavigating) this.place.moved(this.currentFile, cfi);
+    if (cfi && this.currentFile && !this.isNavigating)
+      this.place.moved(this.currentFile, cfi, this.autoScroll.isPlaying());
   }
 
   refreshAnnotations(): void {
@@ -3838,6 +3860,7 @@ export class OrbisReaderView
     this.bookMeta = { title: '', author: '', publisher: '', language: '', pubdate: '', description: '' };
     this.search.dispose();
     this.tts.dispose();
+    this.autoScroll.dispose();
     this.recordingRun.dispose(); // book closing — stop any generation (in-flight chapter discarded), drop its chip
     this.tocItems = [];
     this.bookContents.reset();
@@ -3908,6 +3931,7 @@ export class OrbisReaderView
 
     // Read aloud (TTS) — a "consume the book" action, grouped with the content actions.
     this.tts.buildToolbarButton(toolbarLeft);
+    this.autoScroll.buildToolbarButton(toolbarLeft);
 
     // Progress label — centered grid column
     this.stats.buildChip(toolbar);
@@ -3966,6 +3990,7 @@ export class OrbisReaderView
           this.tocBtn,
           this.search.toolbarButton,
           this.tts.toolbarButton,
+          this.autoScroll.toolbarButton,
           this.displayStyleBtn,
           this.annotationsBtn,
         ];
@@ -3981,7 +4006,13 @@ export class OrbisReaderView
       toolbar,
       this.stats,
       {
-        left: () => [this.tocBtn, this.search.toolbarButton, this.bookmarkCtl.button, this.tts.toolbarButton],
+        left: () => [
+          this.tocBtn,
+          this.search.toolbarButton,
+          this.bookmarkCtl.button,
+          this.tts.toolbarButton,
+          this.autoScroll.toolbarButton,
+        ],
         right: () => [this.annot.noteIcons.toggleButton, this.displayStyleBtn, this.annotationsBtn, this.focusBtn],
       },
       (msg) => this.addDebugEntry(msg, 'display')
@@ -4066,6 +4097,9 @@ export class OrbisReaderView
             this.tts.closeBar();
             this.focusReader(); // closing hands the keyboard to the Listen button
             e.preventDefault();
+          } else if (this.autoScroll.isOpen()) {
+            this.autoScroll.close();
+            e.preventDefault();
           }
         }
       });
@@ -4091,6 +4125,7 @@ export class OrbisReaderView
     this.goToBar.build(overlayContainer);
     this.tts.buildBar(overlayContainer, this.filterWrapperEl);
     this.tts.refreshSkipLabels(); // bar + player skip buttons carry no number; labels state the amount
+    this.autoScroll.buildBar(overlayContainer);
     this.wireBarMutualExclusion();
 
     this.prevBtn = this.filterWrapperEl.createEl('button', { cls: 'orbis-nav orbis-nav-prev', text: '‹' });
@@ -4334,8 +4369,11 @@ export class OrbisReaderView
         this.tts.onSectionLoaded(doc, sIdx);
         this.recall.sectionLoaded(doc, sIdx);
         this.history.sectionLoaded(doc);
+        if (doc.defaultView) this.autoScroll.listenTo(doc.defaultView);
       }
     });
+
+    this.autoScroll.listenTo(view);
 
     view.addEventListener('relocate', (e: Event) => {
       type RelocateDetail = {
@@ -4383,7 +4421,7 @@ export class OrbisReaderView
         // addBookmark() uses this to detect stale lastLocation (cfi drifted without
         // a new location event — foliate sometimes fires relocate with cfi but no location).
         this.lastLocationCfi = cfi;
-        this.stats.recordWpmSample(current);
+        this.stats.recordWpmSample(current, this.autoScroll.isPlaying());
         const ends = this.foliateView?.getSectionFractions() ?? [];
         const to = endOfView(this.foliateView?.renderer, ends, this.currentSectionIndex, fraction, detail.fraction);
         this.atSectionEnd = endsSection(ends, this.currentSectionIndex, to);

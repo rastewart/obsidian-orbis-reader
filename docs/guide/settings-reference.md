@@ -124,7 +124,7 @@ The display style bar in the reader has the same controls. A change in one place
 
 ### Toolbar
 
-These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. Each setting shows or hides one button on the reader's toolbar. Each row shows the icon of its button. All are enabled by default.
+These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. Each setting shows or hides one button on the reader's toolbar. Each row shows the icon of its button. All are enabled by default except **Show auto-scroll button**.
 
 | Setting | What it does |
 |---|---|
@@ -132,6 +132,7 @@ These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. 
 | **Show search button** | Shows the **Search in book** button |
 | **Show bookmark button** | Shows the **Bookmark this location** button |
 | **Show listen button** | Shows the **Listen** button |
+| **Show auto-scroll button** | Shows the **Auto-scroll** button, which opens the auto-scroll bar in Scrolled mode. See [Auto-scroll](reading-a-book.md#auto-scroll). Disabled by default |
 | **Show note icons button** | Shows the **Toggle note icons** button |
 | **Show display style button** | Shows the **Display style** button |
 | **Show annotation marks button** | Shows the **Annotation marks** button, which opens the marks for this book's passage selections and notes |

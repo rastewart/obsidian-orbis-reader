@@ -108,6 +108,7 @@ const READER_ROWS: readonly { row: string; opens?: string; entry?: string }[] = 
   { row: '.orbis-secondary-bar.orbis-search-bar', opens: 'search' },
   { row: '.orbis-secondary-bar.orbis-goto-bar' },
   { row: '.orbis-tts-bar', opens: 'listen' },
+  { row: '.orbis-secondary-bar.orbis-auto-scroll-bar', opens: 'auto-scroll' },
 ];
 
 /** The reader's rows under `root`, top to bottom as they are in the document. */

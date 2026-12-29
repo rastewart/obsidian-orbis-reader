@@ -9,6 +9,8 @@ export interface FoliateHistory extends EventTarget {
   canGoForward: boolean;
   back(): void;
   forward(): void;
+  /** Where going back to the current entry leads. */
+  replaceState(cfi: string): void;
   clear(): void;
 }
 

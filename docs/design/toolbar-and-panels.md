@@ -17,13 +17,16 @@ Because both side columns are equal `1fr` tracks, the centering holds even if a 
 | 1 | ☰ Contents button | `showTocButton` | true | Toggles the content panel (opens to last active tab) |
 | 2 | Search button | `showSearchButton` | true | Toggles the standalone search bar |
 | 3 | Bookmark button | `showBookmarkButton` | true | Toggles bookmark on current page; shows filled/outline state |
+| 4 | Listen button | `showTtsButton` | true | Opens the listening bar. See [Text to speech](text-to-speech.md) |
+| 5 | Auto-scroll button | `showAutoScrollButton` | false | Opens the auto-scroll bar. See [Auto-scroll](auto-scroll.md) |
 | — | *(centered)* Progress label | `showProgressIndicator` | true | Displays current progress mode; click cycles to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md). |
-| 4 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
-| 5 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
-| 6 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome); kept rightmost intentionally, for easy reach |
-| 7 | DBG button | `showDebugButton` | false | Toggles the debug log panel |
+| 6 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
+| 7 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
+| 8 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
+| 9 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome); kept rightmost intentionally, for easy reach |
+| 10 | DBG button | `showDebugButton` | false | Toggles the debug log panel |
 
-Buttons are grouped by kind: content actions (Contents, Search, Bookmark) on the left; view/presentation toggles (Notes, Display Style, Focus, Debug) on the right.
+Buttons are grouped by kind: content actions (Contents, Search, Bookmark, Listen, Auto-scroll) on the left; view/presentation toggles (Notes, Display Style, Annotation marks, Focus, Debug) on the right.
 
 All flags live in `OrbisPluginSettings` (synced via `data.json`) and are applied by `applyToolbarVisibility()`, which toggles direct element references (`this.tocBtn`, `this.focusBtn`, etc.) — unaffected by which grid group a given button's element lives in.
 
@@ -115,7 +118,7 @@ The bar contains `<input>`, Go, ‹ Prev, result count, › Next, and ×. Its in
 
 **Focus mode**: like the highlight drawer, the bar lives in `.orbis-overlay-container`, which deliberately floats over the host *without* taking up layout space, so opening it doesn't trigger repagination. That tradeoff is fine for the highlight drawer (small, appears briefly right at a text selection) but not for the search bar in focus mode: it's full-width and can stay open indefinitely while the reader works through results, so as a pure overlay it would permanently hide a line or two of text behind it.
 
-Space for it is reserved by `setReaderTopSpace()` (`src/reader/top-space.ts`), which writes `padding-top` on Foliate's renderer element. The search bar, the Go To bar and the listening bar are all `SecondaryBar`s; one opened with `reserveFocusSpace` reserves space on `open()` when `ctx.focusMode` is true, releases it on `close()`, and re-checks on `onFocusModeToggled()` — which `FocusMode.enter()`/`exit()` trigger through `onFocusModeChanged`, so a bar already open when focus mode starts or ends gets its reservation set or cleared. A non-reserving bar (Go To) always clears, so it never inherits a stale reservation.
+Space for it is reserved by `setReaderTopSpace()` (`src/reader/top-space.ts`), which writes `padding-top` on Foliate's renderer element. The search bar, the Go To bar and the auto-scroll bar are all `SecondaryBar`s, and the listening bar follows the same rules; one opened with `reserveFocusSpace` reserves space on `open()` when `ctx.focusMode` is true, releases it on `close()`, and re-checks on `onFocusModeToggled()` — which `FocusMode.enter()`/`exit()` trigger through `onFocusModeChanged`, so a bar already open when focus mode starts or ends gets its reservation set or cleared. A non-reserving bar (Go To) always clears, so it never inherits a stale reservation.
 
 **Why the renderer's `padding-top`, and not `hostEl`'s own position.** `.orbis-overlay-container` is `position: absolute` *relative to `filterWrapperEl`*, not the viewport — and so is the box Foliate paginates text into. Moving `hostEl` shifts the bar and the text together, so it can never separate them; what's needed is to shrink the box Foliate paginates *into*. Foliate's own `margin` attribute would reserve space above *and below* the content row, and the bottom is already excluded from Foliate's layout by `hostEl`'s own `bottom` (the progress chip's strip), so a second bottom reservation would shrink every page for nothing. `padding-top` is one-sided: `paginator.js`'s shadow DOM sets `:host { box-sizing: border-box; width: 100%; height: 100% }`, so external padding shrinks its own content box (where pagination happens) without touching the bottom or changing its outer footprint.
 
@@ -143,7 +146,7 @@ The pair (`historyNavEl`) is shown/hidden as a whole via `display` — visible o
 
 The buttons' background is `var(--orbis-host-bg, var(--background-secondary))` and their arrow color is `var(--orbis-host-fg, var(--text-normal))` — the current book theme's background and text color (not generic Obsidian UI colors) — so they blend into the page instead of standing out as an obvious overlay, and stay legible against it (e.g. sepia's dark-brown text, rather than a pale Obsidian UI gray that washes out against sepia's light background). Both `--orbis-host-bg` and `--orbis-host-fg` are set by `applyHostBg()`, from `themeColors()` (`reader-themes.ts`), on `contentEl` (a shared ancestor of the reader host and the focus-mode overlay, so these buttons and the focus-exit button below can all read the same values via CSS inheritance).
 
-**Bar interaction**: `.orbis-bar-open` is set on the host while any secondary bar (search, Go To, listening) is open — derived from `SecondaryBarRegistry.anyOpen()` — and `.orbis-bar-open .orbis-history-nav { display: none; }` hides the pair then, since in normal mode the bar would otherwise sit on top of them. In focus mode this rule doesn't match — see the re-parenting note above — so the pair stays visible, with no separate override rule needed.
+**Bar interaction**: `.orbis-bar-open` is set on the host while any secondary bar (search, Go To, listening, auto-scroll) is open — derived from `SecondaryBarRegistry.anyOpen()` — and `.orbis-bar-open .orbis-history-nav { display: none; }` hides the pair then, since in normal mode the bar would otherwise sit on top of them. In focus mode this rule doesn't match — see the re-parenting note above — so the pair stays visible, with no separate override rule needed.
 
 **Clearing history**: the `orbis-clear-navigation-history` command (`clearNavigationHistory()`) calls `foliateView.history.clear()` to empty foliate's in-session history stack, for users who'd rather not see either button at all after following a link. `clear()` doesn't dispatch its own event, so the method manually dispatches `index-change` on the same `history` object afterward — the existing listener that drives both buttons' visibility is wired to that event, so they disappear immediately rather than waiting for the next real navigation.
 

@@ -98,6 +98,7 @@ Orbis Reader: Shrink selection by a sentence
 Orbis Reader: Switch display style
 Orbis Reader: Switch font
 Orbis Reader: Switch reader theme
+Orbis Reader: Toggle auto-scroll
 Orbis Reader: Toggle bold text
 Orbis Reader: Toggle bookmark on current location
 Orbis Reader: Toggle column layout

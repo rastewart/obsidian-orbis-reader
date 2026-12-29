@@ -451,6 +451,71 @@ export function linesInView(): { at: number; size: number; whole: string[]; last
   };
 }
 
+/** Auto-scroll as it stands: its bar, whether the text moves, and how far down which section the text is. */
+export function autoScrollState(): {
+  open: boolean;
+  playing: boolean;
+  speed: string;
+  at: number;
+  /** How far down the section its last screen starts. */
+  end: number;
+  section: number;
+  /** Pixels a second that the bar's speed comes to, for a section of text alone. */
+  expected: number;
+  /** About how many of the section's words are above the screen, for the same. */
+  wordsAbove: number;
+} {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as ReaderView & {
+    contentEl: HTMLElement;
+    autoScroll: { isPlaying(): boolean };
+  };
+  const renderer = view?.foliateView?.renderer as unknown as
+    | { getContents(): { doc: Document; index: number }[]; start: number; size: number; viewSize: number }
+    | undefined;
+  const shown = renderer?.getContents()[0];
+  if (!renderer || !shown) throw new Error('no book is open');
+  const bar = view.contentEl.querySelector<HTMLElement>('.orbis-auto-scroll-bar');
+  const speed = bar?.querySelector('.orbis-auto-scroll-speed')?.textContent ?? '';
+  const words = (shown.doc.body.textContent ?? '').split(/\s+/).filter(Boolean).length;
+  return {
+    open: !!bar?.getClientRects().length,
+    playing: view.autoScroll.isPlaying(),
+    speed,
+    at: renderer.start,
+    end: renderer.viewSize - renderer.size,
+    section: shown.index,
+    expected: ((renderer.viewSize / words) * Number.parseInt(speed, 10)) / 60,
+    wordsAbove: (renderer.start / renderer.viewSize) * words,
+  };
+}
+
+/** Selects a button on the auto-scroll bar, by its name. */
+export function pressAutoScroll(label: 'Play' | 'Pause' | 'Slower' | 'Faster' | 'Close auto-scroll'): void {
+  const button = document.querySelector<HTMLElement>(`.orbis-auto-scroll-bar button[aria-label="${label}"]`);
+  if (!button?.getClientRects().length) throw new Error(`the auto-scroll bar shows no ${label} button`);
+  button.click();
+}
+
+/** Where on the screen the middle of the `nth` paragraph's first line is, and the margin beside it. */
+export function paragraphOnScreen(nth: number): { x: number; y: number; margin: number } {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as ReaderView | undefined;
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  const p = doc?.querySelectorAll('p')[nth];
+  if (!view || !doc || !p) throw new Error('no such paragraph is on screen');
+  const frame = doc.defaultView?.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 };
+  const range = doc.createRange();
+  range.selectNodeContents(p);
+  const line = range.getClientRects()[0];
+  const book = (view.foliateView as unknown as Element).getBoundingClientRect();
+  return {
+    x: frame.left + line.left + 40,
+    y: frame.top + line.top + line.height / 2,
+    margin: book.left + 3,
+  };
+}
+
 /** The place this device has saved for the book at `path`, as its location file holds it. Null for none. */
 export async function savedPlace(path: string): Promise<string | null> {
   const { adapter } = (
