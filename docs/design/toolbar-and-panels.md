@@ -21,11 +21,12 @@ With the progress indicator at the left or right edge, its element comes first o
 | 3 | Bookmark button | `showBookmarkButton` | true | Toggles bookmark on current page; shows filled/outline state |
 | 4 | Listen button | `showTtsButton` | true | Opens the listening bar. See [Text to speech](text-to-speech.md) |
 | 5 | Auto-scroll button | `showAutoScrollButton` | false | Opens the auto-scroll bar. See [Auto-scroll](auto-scroll.md) |
-| 6 | Go to location button | `showGoToButton` | false | Opens and closes the Go to bar |
-| 7 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
-| 8 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
-| 9 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
-| 10 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
+| 6 | Reading ruler button | `showReadingRulerButton` | false | Turns the reading ruler on and off. See [Reading ruler](reading-ruler.md) |
+| 7 | Go to location button | `showGoToButton` | false | Opens and closes the Go to bar |
+| 8 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
+| 9 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
+| 10 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
+| 11 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
 
 The progress label (`showProgressIndicator`, on by default) shows the current progress mode. Selecting it goes to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md).
 

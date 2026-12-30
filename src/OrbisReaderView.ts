@@ -136,6 +136,7 @@ import type { AudioBookmarkTarget, ReaderContext } from './reader/ReaderContext'
 import { ReaderDom } from './reader/ReaderDom';
 import { ReaderPanels } from './reader/ReaderPanels';
 import { type ActiveChapter, ReadingHistory } from './reader/ReadingHistory';
+import { ReadingRuler } from './reader/ReadingRuler';
 import { ReadingStats } from './reader/ReadingStats';
 import { RecordsController } from './reader/RecordsController';
 import type { RecallPlace } from './reader/recall/new-entry';
@@ -531,6 +532,7 @@ export class OrbisReaderView
   private goToBar: GoToBar | null = null;
   private autoScroll!: AutoScroll;
   private nextSectionBtn!: NextSectionButton;
+  private ruler!: ReadingRuler;
   private search!: SearchController;
   private tts!: TtsController;
   /** Range at the current page's start, from the last relocate (for read-aloud). */
@@ -653,7 +655,15 @@ export class OrbisReaderView
         this.focusReader();
       },
     });
+    this.ruler = new ReadingRuler(this, {
+      nextSection: this.nextSectionBtn,
+      currentSectionDoc: () => this.currentSectionDoc(),
+      moving: () => this.autoScroll.isPlaying(),
+      setAside: () => this.tts.isPlaying() || this.search.isBarOpen(),
+      changed: () => this.plugin.refreshViews(),
+    });
     this.autoScroll = new AutoScroll(this, this.barRegistry, {
+      ruler: this.ruler,
       nextSection: this.nextSectionBtn,
       currentSectionDoc: () => this.currentSectionDoc(),
       covered: () =>
@@ -1059,6 +1069,7 @@ export class OrbisReaderView
     this.prevBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
     this.nextBtn?.toggleClass('orbis-nav-hidden', !d.showPageArrows);
     this.toolbarOverflow?.layout(); // the buttons and the indicator: which ones, where, and what fits
+    this.ruler.refresh(); // its height and dimming, and whether it's on
   }
 
   toggleDisplayMenu() {
@@ -1340,6 +1351,7 @@ export class OrbisReaderView
     setPageGap(r, this.settings.margins, this.settings.flow);
     applyPageTurn(r, this.settings.pageTurn, this.settings.flow);
     this.autoScroll.flowChanged();
+    this.ruler.refresh();
   }
 
   // Map a TOC item href (may include #anchor) to a spine section index — AZW3 `kindle:pos:` and MOBI `filepos:`
@@ -1953,6 +1965,9 @@ export class OrbisReaderView
 
   toggleAutoScroll(): void {
     this.autoScroll.toggle();
+  }
+  toggleReadingRuler(): void {
+    this.ruler.toggle();
   }
   playKey(e: KeyboardEvent): boolean {
     return this.autoScroll.playKey(e);
@@ -2963,6 +2978,7 @@ export class OrbisReaderView
 
   playingChanged(): void {
     this.history.playingChanged();
+    this.ruler.refresh();
   }
 
   /** Build an indirection range CFI for a DOM range within a spine section. */
@@ -3280,8 +3296,9 @@ export class OrbisReaderView
      */
     this.barRegistry.onChanged = () => {
       this.syncBarOpenClass();
-      // A bar or menu closed: the marks bar put aside for it may come back.
+      // A bar or menu closed: the marks bar put aside for it may come back, and the ruler after a search.
       this.annot.bringBarBack();
+      this.ruler.refresh();
     };
     this.syncBarOpenClass();
   }
@@ -3328,6 +3345,9 @@ export class OrbisReaderView
     r.setAttribute('flow', alt);
     this.contentEl.win.requestAnimationFrame(() => {
       r.setAttribute('flow', current);
+      // Back in Scrolled mode, foliate measures the section while its frame is still as wide as all of its pages, so
+      // the end is cut off. It measures again only when the text's size changes, and a new theme leaves that the same.
+      if (current === 'scrolled') r.render?.();
     });
   }
 
@@ -3874,6 +3894,7 @@ export class OrbisReaderView
     this.tts.dispose();
     this.autoScroll.dispose();
     this.nextSectionBtn.dispose();
+    this.ruler.dispose();
     this.recordingRun.dispose(); // book closing — stop any generation (in-flight chapter discarded), drop its chip
     this.tocItems = [];
     this.bookContents.reset();
@@ -3943,6 +3964,7 @@ export class OrbisReaderView
     // Read aloud (TTS) — a "consume the book" action, grouped with the content actions.
     this.tts.buildToolbarButton(toolbarLeft);
     this.autoScroll.buildToolbarButton(toolbarLeft);
+    this.ruler.buildToolbarButton(toolbarLeft);
 
     // Progress label — centered grid column
     this.stats.buildChip(toolbar);
@@ -4026,6 +4048,7 @@ export class OrbisReaderView
           bookmark: this.bookmarkCtl.button,
           listen: this.tts.toolbarButton,
           'auto-scroll': this.autoScroll.toolbarButton,
+          'reading-ruler': this.ruler.toolbarButton,
           'go-to': this.goToBar?.toolbarButton,
           'note-icons': this.annot.noteIcons.toggleButton,
           'display-style': this.displayStyleBtn,
@@ -4162,6 +4185,7 @@ export class OrbisReaderView
     ignoreObsidianSwipe(this.nextBtn);
     this.annot.noteIcons.buildColumn(this.filterWrapperEl);
     this.recall.buildLayer(this.filterWrapperEl);
+    this.ruler.buildLayer(this.filterWrapperEl, overlayContainer);
 
     /**
      * Debug log panel — on contentEl, not `host`, because focus mode makes `host` `position: fixed`, and that
@@ -4699,6 +4723,7 @@ export class OrbisReaderView
     this.recall.follow(view.renderer);
     this.nextSectionBtn.follow(view.renderer);
     this.autoScroll.follow(view.renderer);
+    this.ruler.follow(view.renderer);
     this.addDebugEntry(`resume: init lastLocation cfi=${savedCfi?.slice(0, 56) ?? 'none'}`, 'relocate');
     this.openedAtCfi = savedCfi ?? null;
     await view.init({ lastLocation: savedCfi, showTextStart: !savedCfi });

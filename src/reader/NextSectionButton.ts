@@ -56,11 +56,15 @@ export class NextSectionButton {
     return scroller && button?.isConnected ? scroller.scrollHeight - scroller.clientHeight : undefined;
   }
 
+  /** Where the button is on the screen, or null with none there. */
+  box(): DOMRect | null {
+    return this.button?.isConnected ? this.button.getBoundingClientRect() : null;
+  }
+
   /** Whether a point on the screen is on it. Its events come from the book's element, as the scroller is closed off. */
   isAt(x: number, y: number): boolean {
-    if (!this.button?.isConnected) return false;
-    const { left, right, top, bottom } = this.button.getBoundingClientRect();
-    return x >= left && x <= right && y >= top && y <= bottom;
+    const box = this.box();
+    return !!box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
   }
 
   private inScrollerOf(doc: Document): void {

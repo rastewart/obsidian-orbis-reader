@@ -26,7 +26,7 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 ### Read: make the reader your own
 
 - Combine fonts, reader themes (built-in, matched to Obsidian or your own), spacing and layout into display styles.
-- Read in pages, as one scroll or in two columns. Auto-scroll moves the text for you.
+- Read in pages, as one scroll or in two columns. Auto-scroll moves the text for you, and a reading ruler dims all but a few lines.
 - Import your own fonts, or download fonts made for easier reading, such as OpenDyslexic and Atkinson Hyperlegible.
 - Hide everything but the book with Focus mode.
 - Move around quickly: jump to a chapter, a location or a percentage, go back after a jump, preview footnotes and zoom into images.

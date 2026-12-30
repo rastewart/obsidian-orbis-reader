@@ -22,6 +22,7 @@
 
 import { readDeviceValue, writeDeviceValue } from './device-store';
 import { AUTO_SCROLL_WPM } from './reader/auto-scroll-speed';
+import type { RulerDimming, RulerLines } from './reader/ruler-place';
 import {
   DEFAULT_PROGRESS_MODES,
   type PageDisplay,
@@ -54,6 +55,8 @@ export interface DeviceSettings {
   showTtsButton: boolean;
   /** Off by default: few readers want it, and a hidden button is in the ⋯ menu. */
   showAutoScrollButton: boolean;
+  /** Off by default, as auto-scroll's is. */
+  showReadingRulerButton: boolean;
   /** Off by default too: *Go to location* is a command, and few readers want it beside the page. */
   showGoToButton: boolean;
   /** The toolbar's order, as ids (`toolbar-items.ts`), once the reader has changed it. Empty is Orbis's own order. */
@@ -88,6 +91,10 @@ export interface DeviceSettings {
   playbackSource: 'recorded' | 'live';
   /** Auto-scroll's speed in words a minute, read through `settleWpm`. What suits a phone is too fast for a desktop. */
   autoScrollWpm: number;
+  /** The reading ruler: whether it's on, how many lines it keeps clear, and how much it dims the others. */
+  readingRuler: boolean;
+  readingRulerLines: RulerLines;
+  readingRulerDimming: RulerDimming;
   ttsRate: number;
   /**
    * The progress readouts: whether the chip is shown, which readout it is showing, and which ones it cycles through.
@@ -207,6 +214,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   showFocusButton: true,
   showTtsButton: true,
   showAutoScrollButton: false,
+  showReadingRulerButton: false,
   showGoToButton: false,
   toolbarOrder: [],
   toolbarNotInMenu: [],
@@ -224,6 +232,9 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   keepScreenAwakeWhileListening: false,
   playbackSource: 'recorded',
   autoScrollWpm: AUTO_SCROLL_WPM.start,
+  readingRuler: false,
+  readingRulerLines: 3,
+  readingRulerDimming: 'medium',
   ttsRate: 1,
   showProgressIndicator: true,
   progressIndicatorSide: 'center',

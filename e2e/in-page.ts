@@ -505,6 +505,81 @@ export function autoScrollState(): {
   };
 }
 
+/**
+ * The reading ruler over the page: whether it shows, and the lines it leaves clear, wholly and in part. Measured from
+ * its two dimmed parts and the lines on the screen, not from what the ruler says of itself.
+ */
+export function readingRuler(): {
+  shown: boolean;
+  /** The clear lines' text, and how many lines have an edge of the band through them. */
+  clear: string[];
+  cut: number;
+  /** Where the band's top and middle are, as a share of the page, 0 to 1. */
+  top: number;
+  middle: number;
+  /** The first and last line of the whole section. */
+  first: string;
+  last: string;
+  /** A place in the dimmed part that has text, and what a click there reaches. */
+  dimmed: { x: number; y: number; reaches: string };
+  dimming: number;
+  /** Whether the Next section button is dimmed. */
+  buttonDimmed: boolean;
+} {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as ReaderView & {
+    contentEl: HTMLElement;
+    nextSectionBtn: { button: HTMLButtonElement | null };
+  };
+  const renderer = view?.foliateView?.renderer;
+  const doc = renderer?.getContents()[0]?.doc;
+  if (!renderer || !doc) throw new Error('no book is open');
+  const part = (name: string) => {
+    const el = view.contentEl.querySelector<HTMLElement>(`.orbis-reading-ruler-${name}`);
+    if (!el) throw new Error('the reader has no reading ruler');
+    return el;
+  };
+  const layer = view.contentEl.querySelector<HTMLElement>('.orbis-reading-ruler')?.getBoundingClientRect();
+  const top = part('above').getBoundingClientRect().bottom;
+  const bottom = part('below').getBoundingClientRect().top;
+  const frame = doc.defaultView?.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 };
+  const lines: { top: number; bottom: number; left: number; text: string }[] = [];
+  const range = doc.createRange();
+  const texts = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+    for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+      range.setStart(node, word.index);
+      range.setEnd(node, word.index + word[0].length);
+      const box = range.getBoundingClientRect();
+      const line = lines.at(-1);
+      if (line && Math.abs(line.top - frame.top - box.top) < 4) line.text += ` ${word[0]}`;
+      else
+        lines.push({
+          top: box.top + frame.top,
+          bottom: box.bottom + frame.top,
+          left: box.left + frame.left,
+          text: word[0],
+        });
+    }
+  }
+  const page = (renderer as unknown as Element).getBoundingClientRect();
+  const under = lines.find((l) => l.top > bottom + 40);
+  const at = { x: (under?.left ?? page.left) + 12, y: under ? (under.top + under.bottom) / 2 : page.bottom - 40 };
+  const button = view.nextSectionBtn.button?.getBoundingClientRect();
+  return {
+    shown: !!layer?.height,
+    clear: lines.filter((l) => l.top >= top - 0.5 && l.bottom <= bottom + 0.5).map((l) => l.text),
+    cut: lines.filter((l) => [top, bottom].some((edge) => l.top < edge - 0.5 && l.bottom > edge + 0.5)).length,
+    top: (top - page.top) / page.height,
+    middle: ((top + bottom) / 2 - page.top) / page.height,
+    first: lines[0]?.text ?? '',
+    last: lines.at(-1)?.text ?? '',
+    dimmed: { ...at, reaches: document.elementFromPoint(at.x, at.y)?.tagName ?? '' },
+    dimming: Number(getComputedStyle(part('below')).opacity),
+    buttonDimmed: !!button && !!layer && button.top < layer.bottom && button.bottom > bottom,
+  };
+}
+
 /** Selects a button on the auto-scroll bar, by its name. */
 export function pressAutoScroll(
   label: 'Play' | 'Pause' | 'Next section' | 'Slower' | 'Faster' | 'Close auto-scroll'

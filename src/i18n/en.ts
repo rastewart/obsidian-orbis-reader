@@ -85,6 +85,7 @@ const en = {
   'toolbar.focus_mode': 'Focus mode',
   'toolbar.read_aloud': 'Listen',
   'toolbar.auto_scroll': 'Auto-scroll',
+  'toolbar.reading_ruler': 'Reading ruler',
   // The button after the last line in Scrolled mode, which shows one section of a book at a time, and the auto-scroll
   // bar's Play button there.
   'reader.next_section': 'Next section',
@@ -99,6 +100,10 @@ const en = {
   // A fixed-layout book, such as a comic: its pages have no Scrolled mode.
   'auto_scroll.not_this_book': "Auto-scroll isn't available for this book.",
   'auto_scroll.end_of_book': "You're at the end of the book.",
+  'reading_ruler.scrolled_only': 'The reading ruler is only available in Scrolled mode.',
+  'reading_ruler.not_this_book': "The reading ruler isn't available for this book.",
+  // Only where the page doesn't show it, as in a section that fits on the screen.
+  'reading_ruler.on': 'Reading ruler: on',
   // The chip's accessible name. It carries the REASON sentence because the chip's glyph carries live-or-recorded,
   // and a shape says nothing to a screen reader. "Source" is labeled rather than joined with "from": the name is
   // sometimes what you are hearing and sometimes what you are NOT hearing (a coverage gap), and the reason line
@@ -3270,6 +3275,16 @@ const en = {
   'toolbar_page.progress_left': 'Left',
   'toolbar_page.progress_center': 'Center',
   'toolbar_page.progress_right': 'Right',
+  // The reading ruler's two settings, under the heading "Reading ruler". It has no switch here: the book turns it on.
+  'ruler_settings.lead':
+    "In Scrolled mode, the reading ruler dims all but a few lines of the page. To turn it on, use the book's More options menu.",
+  'ruler_settings.height': 'Height',
+  'ruler_settings.one_line': '1 line',
+  'ruler_settings.n_lines': '{{n}} lines',
+  'ruler_settings.dimming': 'Dimming',
+  'ruler_settings.light': 'Light',
+  'ruler_settings.medium': 'Medium',
+  'ruler_settings.strong': 'Strong',
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
   'toolbar_page.page_numbers_lead':
@@ -3642,6 +3657,7 @@ const en = {
   'command_palette.lock_listening_controls': 'Lock listening controls',
   'command_palette.toggle_listening_bar': 'Toggle listening bar',
   'command_palette.toggle_auto_scroll': 'Toggle auto-scroll',
+  'command_palette.toggle_reading_ruler': 'Toggle reading ruler',
   'command_palette.toggle_full_screen_audio_player': 'Toggle full-screen audio player',
   'command_palette.manage_recordings_and_mixes': 'Manage recordings and mixes…',
   'command_palette.choose_listening_voice': 'Choose listening voice…',

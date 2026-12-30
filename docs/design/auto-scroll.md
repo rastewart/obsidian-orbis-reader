@@ -49,7 +49,8 @@ frame moves the text no further than 100 ms would, so a pause in drawing never m
 
 **Speed.** Pixels to a word is the section's height, less its large pictures, over its words. A word counts as at most
 half a line, or a title page would fly past. It's measured again when the section's height changes. Text written
-without spaces between words counts two characters to a word.
+without spaces between words counts two characters to a word. While the [reading ruler](reading-ruler.md) moves down the
+page too, the text goes slower by its share.
 
 **An iPhone scrolls by whole pixels only**, though its screen shows finer steps, and the text would go in jerks. The
 part of a pixel left over is a `transform` on the renderer. Whether a device does this is found by setting half a

@@ -36,9 +36,9 @@ import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/page-numbers.epub';
 const LEFT = ['Navigator', 'Search in book', 'Bookmark this location', 'Listen'];
-/** Every button, of which two are off the toolbar by default. */
-const ALL = 10;
-const OFF = 'Auto-scroll,Go to location';
+/** Every button, of which three are off the toolbar by default. */
+const ALL = 11;
+const OFF = 'Auto-scroll,Reading ruler,Go to location';
 
 type Page = Parameters<E2eTest['run']>[0]['page'];
 
@@ -136,8 +136,8 @@ export const toolbarTests: E2eTest[] = [
       const rows = await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
       expect(
         rows?.filter(Boolean).join() ===
-          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Go to location,Note icons,Display style,' +
-            'AaAnnotation marks,Focus mode,In the More options menu,Auto-scroll,Go to location', // the glyph is text
+          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Reading ruler,Go to location,Note icons,Display style,' +
+            'AaAnnotation marks,Focus mode,In the More options menu,Auto-scroll,Reading ruler,Go to location', // the glyph is text
         `the Toolbar page listed ${rows}`
       );
       await previewMatches(page, 'to begin with');
@@ -178,7 +178,7 @@ export const toolbarTests: E2eTest[] = [
         wide.across === 'Focus mode,Listen,Toggle note icons,Navigator,*,Search in book,Display style,Annotation marks',
         `reopened, it was ${wide.across}`
       );
-      expect(wide.menu.join() === 'Go to location,Auto-scroll', `reopened, the ⋯ menu had ${wide.menu}`);
+      expect(wide.menu.join() === 'Go to location,Auto-scroll,Reading ruler', `reopened, the ⋯ menu had ${wide.menu}`);
       await page.run(setReaderWidth, 300);
       try {
         const narrow = await page.run(toolbarShows);
@@ -291,7 +291,7 @@ export const toolbarTests: E2eTest[] = [
     },
   },
   {
-    name: 'with the progress indicator off, a phone has room for every button, and the preview has the same gap',
+    name: 'with the progress indicator off, a phone has room for ten buttons, and the preview has the same gap',
     async run({ page }) {
       await page.run(setDeviceValue, 'progressMode', 'book-locs');
       await open(page);
@@ -303,9 +303,9 @@ export const toolbarTests: E2eTest[] = [
       try {
         // At 340px one of them doesn't fit, and the gap must not look as if it did.
         for (const [width, fit] of [
-          [412, ALL],
-          [384, ALL],
-          [340, ALL - 2],
+          [412, 10],
+          [384, 10],
+          [340, 8],
         ]) {
           await page.run(setReaderWidth, width);
           const shows = await page.run(toolbarShows);
@@ -315,7 +315,7 @@ export const toolbarTests: E2eTest[] = [
           await previewMatches(page, `at ${width}px`);
           const [real, drawn] = [await page.run(gapInButtons, 'toolbar'), await page.run(gapInButtons, 'preview')];
           expect(Math.abs(real - drawn) < 0.5, `at ${width}px the gap was ${real} buttons, the preview's ${drawn}`);
-          if (fit < ALL) expect(drawn < 2, `at ${width}px the preview had room for another button: ${drawn}`);
+          if (fit < 10) expect(drawn < 2, `at ${width}px the preview had room for another button: ${drawn}`);
         }
       } finally {
         await page.run(setMobileStyling, false);

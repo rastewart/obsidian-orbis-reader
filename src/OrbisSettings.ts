@@ -105,6 +105,7 @@ import { createPiperVoiceProvider, describeEditionVoice, shortVoiceLabel } from 
 import { onVoiceReadinessChanged } from './reader/tts/voice-readiness';
 import { onVoicesChanged, WebSpeechEngine } from './reader/tts/WebSpeechEngine';
 import type { RecordsMode } from './record-config';
+import { rulerGroup } from './ruler-settings';
 import { renameThisDevice, runSyncSetup } from './SyncSetupModal';
 import {
   DEFAULT_RECORDS_FOLDER,
@@ -3726,6 +3727,7 @@ export class OrbisSettings extends PluginSettingTab {
           },
         ],
       },
+      rulerGroup(),
       /**
        * **The indicator and its modes are one thing, so they are one group.**
        *

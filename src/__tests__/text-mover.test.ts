@@ -53,11 +53,15 @@ describe('moving the text', () => {
   let furthest: number | undefined;
   let reports: number;
   let wpm: number;
+  let pace: number;
+  let unread: number | undefined;
   let mayGoOn: boolean;
   let mover: TextMover;
   const play = (p: Page): void => {
     const calls = {
       wpm: () => wpm,
+      pace: () => pace,
+      unread: () => unread,
       mayGoOn: () => mayGoOn,
       reported: () => reports++,
       furthest: () => furthest,
@@ -78,6 +82,8 @@ describe('moving the text', () => {
     furthest = undefined;
     reports = 0;
     wpm = 200;
+    pace = 1;
+    unread = undefined;
     mayGoOn = true;
     document.body.replaceChildren();
     const p = document.createElement('p');
@@ -100,6 +106,19 @@ describe('moving the text', () => {
     const from = p.at;
     seconds(10);
     expect(p.at - from).toBeCloseTo(200, -1);
+  });
+
+  it('goes slower by the share that the reading ruler takes, and leaves only its lines to read at the end', () => {
+    pace = 0.5;
+    unread = 100;
+    const p = page();
+    play(p);
+    seconds(10);
+    expect(p.at).toBeCloseTo(50, -1);
+    pace = 1;
+    seconds(600);
+    expect(ended).toEqual(['end']);
+    expect(screenMs).toBeCloseTo(10_000, -2);
   });
 
   it('goes the other way in a book set in vertical lines', () => {

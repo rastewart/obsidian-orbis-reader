@@ -22,7 +22,7 @@ describe('toolbarOrder', () => {
     const saved: string[] = [...DEFAULT].reverse().filter((id) => id !== 'go-to' && id !== 'navigator');
     const order = ids(saved);
     expect(order[0]).toBe('navigator'); // the first by default
-    expect(order.indexOf('go-to')).toBe(order.indexOf('auto-scroll') + 1);
+    expect(order.indexOf('go-to')).toBe(order.indexOf('reading-ruler') + 1);
     expect([...order].sort()).toEqual([...DEFAULT].sort());
     expect(order.filter((id) => saved.includes(id))).toEqual(saved);
   });

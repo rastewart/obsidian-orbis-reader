@@ -13,6 +13,7 @@ export type ToolbarItemId =
   | 'bookmark'
   | 'listen'
   | 'auto-scroll'
+  | 'reading-ruler'
   | 'go-to'
   | 'note-icons'
   | 'display-style'
@@ -36,6 +37,7 @@ export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'bookmark', setting: 'showBookmarkButton', icon: 'bookmark' },
   { id: 'listen', setting: 'showTtsButton', icon: 'volume-2' },
   { id: 'auto-scroll', setting: 'showAutoScrollButton', icon: 'chevrons-down', toggle: true },
+  { id: 'reading-ruler', setting: 'showReadingRulerButton', icon: 'gallery-vertical', toggle: true },
   { id: 'go-to', setting: 'showGoToButton', icon: 'map-pin' },
   { id: 'note-icons', setting: 'showNoteIconsButton', icon: 'pencil', toggle: true },
   { id: 'display-style', setting: 'showDisplayStyleButton', icon: 'palette' },

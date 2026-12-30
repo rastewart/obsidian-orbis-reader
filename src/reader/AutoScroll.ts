@@ -12,6 +12,7 @@ import { setSvgIcon } from '../ui-utils';
 import { AUTO_SCROLL_WPM, settleWpm } from './auto-scroll-speed';
 import type { NextSectionButton } from './NextSectionButton';
 import type { ReaderContext } from './ReaderContext';
+import type { ReadingRuler } from './ReadingRuler';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
 import { ScreenLock } from './screen-lock';
 import { TapTracker } from './tap';
@@ -20,6 +21,7 @@ import { AUTO_SCROLL_GLYPH, PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
 
 /** What auto-scroll asks of the reader. */
 interface AutoScrollHost {
+  ruler: Pick<ReadingRuler, 'pace' | 'unread' | 'refresh'>;
   nextSection: Pick<NextSectionButton, 'goesOn' | 'furthest' | 'isAt'>;
   currentSectionDoc(): Document | undefined;
   /** A panel, a dialog or a note is over the book. */
@@ -237,6 +239,8 @@ export class AutoScroll {
     this.ctx.debug(`auto-scroll: playing section ${this.ctx.currentSectionIndex} at ${this.wpm()} wpm`, 'nav');
     const calls = {
       wpm: () => this.wpm(),
+      pace: () => this.host.ruler.pace(),
+      unread: () => this.host.ruler.unread(),
       mayGoOn: () => this.mayGoOn(),
       furthest: () => this.host.nextSection.furthest(),
       reported: () => this.reported(),
@@ -283,6 +287,7 @@ export class AutoScroll {
   private setPlaying(on: boolean): void {
     this.playing = on;
     this.showPlaying();
+    this.host.ruler.refresh(); // its band moves with the text, or has whole lines in it once that is still
     void this.screen.keepOn(on);
     this.unlisten?.();
     this.unlisten = null;

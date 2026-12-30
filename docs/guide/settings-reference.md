@@ -126,7 +126,7 @@ The display style bar in the reader has the same controls. A change in one place
 
 These settings are in **Settings → Orbis Reader → Appearance → Toolbar**. A preview at the top shows the toolbar on this device, and the buttons that are in the reader's **More options** menu instead.
 
-Under the preview, the page lists the buttons from left to right. Each row has a switch that shows or hides its button. To move a button, drag its row by the handle or select the arrows. All are on by default except **Auto-scroll** and **Go to location**.
+Under the preview, the page lists the buttons from left to right. Each row has a switch that shows or hides its button. To move a button, drag its row by the handle or select the arrows. All are on by default except **Auto-scroll**, **Reading ruler** and **Go to location**.
 
 | Row | What it shows or hides |
 |---|---|
@@ -135,6 +135,7 @@ Under the preview, the page lists the buttons from left to right. Each row has a
 | **Bookmark** | The **Bookmark this location** button |
 | **Listen** | The **Listen** button |
 | **Auto-scroll** | The **Auto-scroll** button, which opens the auto-scroll bar in Scrolled mode. See [Auto-scroll](reading-a-book.md#auto-scroll). Off by default |
+| **Reading ruler** | The **Reading ruler** button, which turns the reading ruler on and off in Scrolled mode. See [Reading ruler](reading-a-book.md#reading-ruler). Off by default |
 | **Go to location** | The **Go to location** button, which opens the Go to bar. See [Go to a page, a location or a percentage](reading-a-book.md#go-to-a-page-a-location-or-a-percentage). Off by default |
 | **Note icons** | The **Toggle note icons** button |
 | **Display style** | The **Display style** button |
@@ -254,6 +255,15 @@ Some books have the page numbers of their printed edition. Choose how Orbis Read
 |---|---|
 | **Page numbers or locations** | What the progress indicator, the contents and the Go to bar show: **Page numbers** (the default), **Locations** or **Both**. See [Page numbers](reading-progress.md#page-numbers) |
 | **Show page breaks in the text** | Shows a small, muted page number, such as `\| p. 13 ›`, where each page of the printed edition begins. Off by default. Not shown with **Locations**. See [Show page breaks in the text](reading-progress.md#show-page-breaks-in-the-text) |
+
+### Reading ruler
+
+In Scrolled mode, the reading ruler keeps a few lines clear and dims the rest of the page. To turn it on, select **Reading ruler** in the book's **More options** menu. These settings are set on each device. See [Reading ruler](reading-a-book.md#reading-ruler).
+
+| Setting | What it does |
+|---|---|
+| **Height** | Sets how many lines are clear: **1 line**, **3 lines** (the default) or **5 lines** |
+| **Dimming** | Sets how much the rest of the page is dimmed: **Light**, **Medium** (the default) or **Strong** |
 
 ### Reading progress indicator
 

@@ -36,6 +36,7 @@ import { notesTests } from './tests/notes';
 import { pageNumberTests } from './tests/page-numbers';
 import { paletteCommandTests } from './tests/palette-commands';
 import { placeTests } from './tests/place';
+import { readingRulerTests } from './tests/reading-ruler';
 import { recallTests } from './tests/recall';
 import { recordsTests } from './tests/records';
 import { resilienceTests } from './tests/resilience';
@@ -49,6 +50,7 @@ const ALL: E2eTest[] = [
   ...bookTests,
   ...placeTests,
   ...autoScrollTests,
+  ...readingRulerTests,
   ...pageNumberTests,
   ...toolbarTests,
   ...paletteCommandTests,

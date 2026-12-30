@@ -128,9 +128,9 @@ describe('nextOf', () => {
 });
 
 describe('the commands', () => {
-  it('registers twenty-two, none with a default hotkey', () => {
+  it('registers twenty-three, none with a default hotkey', () => {
     const { commands } = setup();
-    expect(commands.size).toBe(22);
+    expect(commands.size).toBe(23);
     expect([...commands.values()].filter((c) => c.hotkeys)).toEqual([]);
   });
 });

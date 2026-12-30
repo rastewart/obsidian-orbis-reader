@@ -1,5 +1,6 @@
 // The commands that stand in for a menu or a settings page: page numbers, What's new, the display style settings, the
-// reader theme and font, the marks bar's actions, auto-scroll's bar, and listening's play, skip and speed.
+// reader theme and font, the marks bar's actions, auto-scroll's bar, the reading ruler, and listening's play, skip and
+// speed.
 //
 // See docs/design/palette-commands.md. **Each goes through the path its control uses**, so the book and every other
 // open surface follow it: a device setting is written and the readers refreshed, as the settings page's
@@ -282,6 +283,12 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     id: 'orbis-toggle-auto-scroll',
     name: t('command_palette.toggle_auto_scroll'),
     checkCallback: withBook(() => plugin.getActiveView()?.toggleAutoScroll()),
+  });
+
+  plugin.addCommand({
+    id: 'orbis-toggle-reading-ruler',
+    name: t('command_palette.toggle_reading_ruler'),
+    checkCallback: withBook(() => plugin.getActiveView()?.toggleReadingRuler()),
   });
 
   plugin.addCommand({

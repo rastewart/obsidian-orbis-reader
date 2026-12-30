@@ -347,6 +347,44 @@ body {
   }
 }
 
+/* The reading ruler: two sheets of the page's own color over the text, above the clear band and below it. Under the page
+   arrows. */
+.orbis-reading-ruler {
+  position: absolute;
+  top: 0;
+  left: var(--orbis-ruler-left);
+  z-index: 5;
+  width: var(--orbis-ruler-width);
+  height: var(--orbis-ruler-end);
+  max-height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.orbis-reading-ruler-above,
+.orbis-reading-ruler-below {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: var(--orbis-host-bg, var(--background-primary));
+  opacity: var(--orbis-ruler-dimming);
+}
+.orbis-reading-ruler-above {
+  top: 0;
+  height: 100vh;
+  transform: translateY(calc(var(--orbis-ruler-top) - 100%));
+}
+.orbis-reading-ruler-below {
+  top: 0;
+  transform: translateY(var(--orbis-ruler-bottom));
+}
+/* Once the text is still, the band moves a few pixels to have whole lines in it. */
+@media (prefers-reduced-motion: no-preference) {
+  .orbis-reading-ruler.is-settling > * {
+    transition: transform 0.15s ease-out;
+  }
+}
+
 /* Note icons column — narrow strip between epub content and right nav button */
 .orbis-notes-col {
   position: absolute;

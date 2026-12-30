@@ -115,6 +115,7 @@ Orbis Reader: Toggle note icons
 Orbis Reader: Toggle page arrows
 Orbis Reader: Toggle page breaks in the text
 Orbis Reader: Toggle page turn animation
+Orbis Reader: Toggle reading ruler
 Orbis Reader: Toggle scrolled mode
 Orbis Reader: Toggle toolbar progress indicator
 Orbis Reader: Toggle writing the debug log to a note

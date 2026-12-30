@@ -99,6 +99,7 @@ How to read the tables:
 | search bar | The bar for a search query and its results | — | search toolbar |
 | listening bar | The bar with the basic listening controls | — | Listen bar; listen toolbar; listening toolbar; read-along bar |
 | auto-scroll bar | The bar with **Play**, **Pause** and the speed of auto-scroll | — | auto-scroll toolbar; scroll bar |
+| reading ruler | The lines kept clear in Scrolled mode while the rest of the page is dimmed | ruler | reading band; line guide; focus line |
 | display style bar | The bar that the **Display style** button opens | — | display toolbar; display menu; display style toolbar; Display styles bar |
 | Go to bar | The bar for going to a location number or a percentage | — | Go to location bar |
 | **Navigator** | The area with the Contents, Search, Annotations, Linked vault notes and Stats tabs | — | content panel; contents panel |

@@ -13,6 +13,8 @@ export interface ScrolledRenderer {
   containerPosition?: number;
   /** `anchor` gives how far down the section to go, 0 to 1. */
   goTo?(target: { index: number; anchor: () => number }): Promise<void>;
+  /** Lays the section out again, at the same place. */
+  render?(): void;
 }
 
 /**

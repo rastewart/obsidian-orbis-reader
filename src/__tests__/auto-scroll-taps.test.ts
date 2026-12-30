@@ -55,6 +55,7 @@ describe('a finger on the page while auto-scroll plays', () => {
       debug: () => undefined,
     } as unknown as ReaderContext;
     auto = new AutoScroll(ctx, {} as never, {
+      ruler: { pace: () => 1, unread: () => undefined, refresh: () => undefined },
       nextSection: { goesOn: () => true, furthest: () => undefined, isAt },
       currentSectionDoc: () => document,
       covered: () => false,

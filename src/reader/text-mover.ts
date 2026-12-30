@@ -31,6 +31,10 @@ type Ending = 'end' | 'left' | 'selection' | 'stopped';
 interface MoverCalls {
   /** Words a minute, asked on every frame. */
   wpm(): number;
+  /** The share of that speed for the text, asked on every frame. The reading ruler's band can take some of it. */
+  pace(): number;
+  /** The height of the text still to read when the text stops at the end, if that isn't all of it in view. */
+  unread(): number | undefined;
   /** Whether the book can still be read, asked a few times a second. */
   mayGoOn(): boolean;
   /** The furthest down it can scroll, if that isn't the section's end: the Next section button is after it. */
@@ -112,7 +116,7 @@ export class TextMover {
   private end(why: Ending): void {
     this.stop();
     const { viewSize = 0, size = 0 } = this.renderer;
-    this.calls.ended(why, Math.min(size, viewSize) / this.pixelsAMs());
+    this.calls.ended(why, Math.min(this.calls.unread() ?? size, viewSize) / this.pixelsAMs());
   }
 
   private readonly step = (now: number): void => {
@@ -140,7 +144,7 @@ export class TextMover {
     if (!renderer.scrolled || !renderer.size || this.waits(now)) return;
     const { viewSize = 0, size } = renderer;
     const furthest = Math.max(0, this.calls.furthest() ?? viewSize - size);
-    this.at = Math.min(this.at + this.pixelsAMs() * passed, furthest);
+    this.at = Math.min(this.at + this.pixelsAMs() * this.calls.pace() * passed, furthest);
     this.scrollTo(this.at);
     if (now - this.reportedAt >= REPORT_MS) this.report(now);
     this.endSince = this.at < furthest ? null : (this.endSince ?? now);

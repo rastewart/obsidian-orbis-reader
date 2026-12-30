@@ -42,6 +42,7 @@ lives in one place: [Roadmap](roadmap.md)** — a design doc carries no status o
 | Document | Description |
 |---|---|
 | [Auto-scroll](auto-scroll.md) | The text moving by itself in Scrolled mode: the bar, the speed, what pauses it, and how the place and reading time are kept |
+| [Reading ruler](reading-ruler.md) | The lines kept clear in Scrolled mode while the rest of the page is dimmed: where they are, how whole lines are found, and how it works with auto-scroll |
 | [Reading with the keyboard](keyboard.md) | Driving the reader without a mouse: forwarding keystrokes out of the book's iframe, page/chapter commands, focus after navigating, Tab seeding from the visible page, and selection by sentence and paragraph |
 | [Palette Commands](palette-commands.md) | The commands that stand in for a menu or a settings page: page numbers, What's new, display style settings, reader theme and font, the marks bar's actions, and listening's play, skip and speed. Which path each goes through, when each is offered, and when it says what it did |
 | [Annotations](annotations.md) | Highlights, notes, and bookmarks — data model, foliate-js overlay events, create/edit/delete flows, note margin icons |

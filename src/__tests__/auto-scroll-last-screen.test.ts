@@ -52,6 +52,7 @@ describe('the end of a section', () => {
   const next = vi.fn();
   const putAway = vi.fn();
   const stillReading = vi.fn();
+  const rulerFollows = vi.fn();
   const space = async () => {
     auto.playKey({ key: ' ', repeat: false });
     await vi.advanceTimersByTimeAsync(0);
@@ -86,6 +87,7 @@ describe('the end of a section', () => {
       debug: () => undefined,
     } as unknown as ReaderContext;
     auto = new AutoScroll(ctx, {} as never, {
+      ruler: { pace: () => 1, unread: () => undefined, refresh: rulerFollows },
       nextSection: { goesOn: () => goesOn, furthest: () => undefined, isAt: () => false },
       currentSectionDoc: () => section,
       covered: () => covered,
@@ -133,6 +135,13 @@ describe('the end of a section', () => {
     expect(auto.isPlaying()).toBe(true);
     expect(made.at(-1)?.doc).toBe(section);
     expect(button()).toBe('Pause');
+  });
+
+  it('tells the reading ruler when the text starts to move and when it is still', async () => {
+    await space();
+    expect(rulerFollows).toHaveBeenCalledTimes(1);
+    await space();
+    expect(rulerFollows).toHaveBeenCalledTimes(2);
   });
 
   it('does not take a press meant to pause the text for one to go on', async () => {
