@@ -30,7 +30,10 @@ export class NextSectionButton {
 
   constructor(private readonly host: NextSectionHost) {}
 
-  /** Before the first section loads. foliate reports a place after every layout, so a change of mode is heard too. */
+  /**
+   * Before the first section loads. foliate reports a place after every layout, so this also runs after a change of
+   * mode.
+   */
   follow(renderer: HTMLElement): void {
     this.renderer = renderer as ScrollingRenderer;
     renderer.addEventListener('load', (e) => {

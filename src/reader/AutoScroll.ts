@@ -206,6 +206,8 @@ export class AutoScroll {
   /** The end of the section comes into view, and goes, by scrolling and by a new layout. */
   follow(renderer: HTMLElement): void {
     for (const moved of ['scroll', 'relocate']) renderer.addEventListener(moved, () => this.showPlaying());
+    // Another section opened, by a page arrow or the Navigator, so the last screen of the one before isn't being read.
+    renderer.addEventListener('load', () => this.endRest());
   }
 
   private async play(): Promise<void> {

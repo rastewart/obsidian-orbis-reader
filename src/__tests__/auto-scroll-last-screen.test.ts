@@ -171,6 +171,7 @@ describe('the end of a section', () => {
 
   it.each([
     ['the bar closes', () => auto.close()],
+    ['another section opens', () => renderer.dispatchEvent(new Event('load'))],
     [
       'something covers the book',
       () => {
