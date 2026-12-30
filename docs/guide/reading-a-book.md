@@ -266,7 +266,7 @@ Auto-scroll is not available in Paged mode, or in books with a fixed layout, suc
 
 ## Reading ruler
 
-In Scrolled mode, the reading ruler keeps a few lines clear and dims the rest of the page. It helps you keep your place as the text moves. It is named after the plastic strip that some people lay across a printed page to keep their place.
+In Scrolled mode, the reading ruler keeps a few lines clear and dims the rest of the page. It helps you keep your place as the text moves. It is named after the plastic strip that some people lay across a printed page.
 
 1. Set the mode to **Scrolled mode**.
 2. In the reader's **More options** menu, select **Reading ruler**. You can also run **Toggle reading ruler** from the command palette.
