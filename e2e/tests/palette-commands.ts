@@ -52,6 +52,16 @@ function pressLast(selector: string, label: string): boolean {
   return !!button;
 }
 
+/** Runs the first command that `text` finds in Obsidian's own palette, as a person does. */
+async function fromPalette(page: Page, text: string): Promise<void> {
+  await page.run(runCommand, 'command-palette:open');
+  await sleep(500); // auto-scroll looks for what is over the book four times a second
+  await page.send('Input.insertText', { text });
+  await sleep(300);
+  await page.press('Enter');
+  await sleep(500);
+}
+
 /** Runs a command and answers the notices it showed. */
 async function run(page: Page, name: string, waitFor = ''): Promise<string[]> {
   const from = await page.run(noticeCount);
@@ -155,6 +165,19 @@ export const paletteCommandTests: E2eTest[] = [
       await run(page, 'play-or-pause-auto-scroll');
       const paused = await page.run(autoScrollState);
       expect(paused.open && !paused.playing, `run again, it left ${JSON.stringify(paused)}`);
+      await run(page, 'toggle-auto-scroll');
+
+      for (const [text, playing] of [
+        ['Play or pause auto-scroll', true],
+        ['Increase auto-scroll speed', true],
+        ['Play or pause auto-scroll', false],
+        ['Play or pause auto-scroll', true],
+        ['Play or pause auto-scroll', false],
+      ] as const) {
+        await fromPalette(page, text);
+        const after = await page.run(autoScrollState);
+        expect(after.playing === playing, `${text} from the palette left ${JSON.stringify(after)}`);
+      }
       await run(page, 'toggle-auto-scroll');
 
       await run(page, 'toggle-reading-ruler');

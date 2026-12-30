@@ -3,7 +3,8 @@
 //
 // Scrolled mode only, as a page in Paged mode has nothing to scroll. It opens paused, and pauses by itself when words
 // are selected, when something covers the book or another pane comes to the front, and at the end of a section. There
-// its Play button is a Next section button, as the one under the text is (`NextSectionButton`).
+// its Play button is a Next section button, as the one under the text is (`NextSectionButton`). While the command
+// palette is open the text waits, and then goes on.
 
 import { Notice, setIcon } from 'obsidian';
 import { deviceSetting, setDeviceSetting } from '../device-settings';
@@ -11,12 +12,13 @@ import { t } from '../i18n';
 import { setSvgIcon } from '../ui-utils';
 import { AUTO_SCROLL_WPM, settleWpm } from './auto-scroll-speed';
 import type { NextSectionButton } from './NextSectionButton';
+import { paletteOver } from './over-the-book';
 import type { ReaderContext } from './ReaderContext';
 import type { ReadingRuler } from './ReadingRuler';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
 import { ScreenLock } from './screen-lock';
 import { TapTracker } from './tap';
-import { atSectionEnd, type ScrollingRenderer, TextMover } from './text-mover';
+import { atSectionEnd, type MayGoOn, type ScrollingRenderer, TextMover } from './text-mover';
 import { AUTO_SCROLL_GLYPH, PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
 
 /** What auto-scroll asks of the reader. */
@@ -24,7 +26,7 @@ interface AutoScrollHost {
   ruler: Pick<ReadingRuler, 'pace' | 'unread' | 'refresh'>;
   nextSection: Pick<NextSectionButton, 'goesOn' | 'furthest' | 'isAt'>;
   currentSectionDoc(): Document | undefined;
-  /** A panel, a dialog or a note is over the book. */
+  /** A panel, a dialog or a note is over the book. Not the command palette, which the text waits for. */
   covered(): boolean;
   /** The book is in front, by the rule that counts reading time. */
   inFront(): boolean;
@@ -42,8 +44,6 @@ const PLAY_LABELS = { play: 'tts.play', pause: 'tts.pause', next: 'reader.next_s
 
 /** Right after the text stopped at the end of a section, a press meant to pause it doesn't go to the next one. */
 const JUST_ENDED_MS = 700;
-/** On a phone the command palette slides away, and is still over the book for part of this after a command is run. */
-const PALETTE_GONE_MS = 1000;
 /** How often the last screen counts as still being read. */
 const REST_MS = 3000;
 
@@ -65,8 +65,6 @@ export class AutoScroll {
   /** Going to the next section, which has to load before the text can move. */
   private turning = false;
   private endedAt = Number.NEGATIVE_INFINITY;
-  /** Until then, what is over the book can be the palette that the command to play was run from. */
-  private paletteUntil = Number.NEGATIVE_INFINITY;
   /** While the last screen is read, after the text stopped at the end of a section. */
   private resting: number | null = null;
   /** What the Play button shows. */
@@ -200,9 +198,7 @@ export class AutoScroll {
   playOrPauseAnywhere(): void {
     if (this.isOpen()) this.ctx.closePanel();
     else this.toggle();
-    if (!this.isOpen()) return;
-    this.paletteUntil = performance.now() + PALETTE_GONE_MS;
-    this.playOrPause();
+    if (this.isOpen()) this.playOrPause();
   }
 
   private playOrPause(): void {
@@ -266,8 +262,9 @@ export class AutoScroll {
     this.mover = new TextMover(view.renderer as ScrollingRenderer, doc, calls);
   }
 
-  private mayGoOn(): boolean {
-    return (performance.now() < this.paletteUntil || !this.host.covered()) && this.host.inFront();
+  private mayGoOn(): MayGoOn {
+    if (this.host.covered() || !this.host.inFront()) return 'no';
+    return paletteOver(this.ctx.contentEl.doc) ? 'wait' : 'yes';
   }
 
   /**
@@ -278,7 +275,7 @@ export class AutoScroll {
     this.endedAt = performance.now();
     void this.screen.keepOn(true);
     this.resting = window.setInterval(() => {
-      if (performance.now() - this.endedAt < screenMs && this.mayGoOn()) this.reported();
+      if (performance.now() - this.endedAt < screenMs && this.mayGoOn() !== 'no') this.reported();
       else this.endRest();
     }, REST_MS);
   }

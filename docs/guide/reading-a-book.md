@@ -241,7 +241,7 @@ To keep an **Auto-scroll** button on the toolbar, turn on **Auto-scroll** in **S
 
 The speed is in words per minute (wpm). It starts at 200, and each device keeps the speed that you set.
 
-You can also use the commands **Play or pause auto-scroll**, **Increase auto-scroll speed** and **Decrease auto-scroll speed**. Opening the command palette pauses the text. To use the commands while the text moves, set hotkeys for them in **Settings → Hotkeys**.
+You can also use the commands **Play or pause auto-scroll**, **Increase auto-scroll speed** and **Decrease auto-scroll speed**. The text stops while the command palette is open and continues when it closes.
 
 While the text moves:
 

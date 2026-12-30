@@ -157,8 +157,9 @@ A command is hidden when it cannot do anything (`checkCallback` returns false), 
 - `commands-hotkeys.test.ts`: no default hotkeys, the new commands included.
 - e2e `commands.ts` runs every command the palette offers with a book open. **Play or pause listening** is skipped,
   as the full-screen audio player is: it starts reading aloud.
-- `auto-scroll-command.test.ts`: **Play or pause auto-scroll** with the bar closed, with a panel open and while the
-  palette is still over the book, and the speed's limits.
+- `auto-scroll-command.test.ts`: **Play or pause auto-scroll** with the bar closed, with a panel open and with the
+  palette over the book, and the speed's limits.
 - e2e `palette-commands.ts`: the page-numbers and display commands change what the book shows, the auto-scroll and
-  reading ruler commands change the open book, and the selection commands act on a selection.
+  reading ruler commands change the open book, and the selection commands act on a selection. Auto-scroll's are also run
+  from Obsidian's own palette.
 - Manual: the [Settings and commands](test-plans/settings-and-commands.md) test plan.

@@ -28,6 +28,9 @@ export type ScrollingRenderer = HTMLElement &
 /** Why the text stopped: the end of the section is in view, it was left, words were selected, or `mayGoOn` said no. */
 type Ending = 'end' | 'left' | 'selection' | 'stopped';
 
+/** Whether the text can move: it waits for what is over the book for a moment, and stops for anything else. */
+export type MayGoOn = 'yes' | 'wait' | 'no';
+
 interface MoverCalls {
   /** Words a minute, asked on every frame. */
   wpm(): number;
@@ -35,8 +38,8 @@ interface MoverCalls {
   pace(): number;
   /** The height of the text still to read when the text stops at the end, if that isn't all of it in view. */
   unread(): number | undefined;
-  /** Whether the book can still be read, asked a few times a second. */
-  mayGoOn(): boolean;
+  /** Asked a few times a second. */
+  mayGoOn(): MayGoOn;
   /** The furthest down it can scroll, if that isn't the section's end: the Next section button is after it. */
   furthest(): number | undefined;
   /** The place was reported, or would have been: near the end of the section it isn't. */
@@ -47,6 +50,8 @@ interface MoverCalls {
 
 const REPORT_MS = 3000;
 const CHECK_MS = 250;
+/** It waits no longer than this, since the screen stays on for as long as it does. */
+const LONGEST_WAIT_MS = 60_000;
 /** How long the text has to be still, after something else scrolled it. */
 const STILL_MS = 250;
 /** And after a finger lifts, which may be back for another swipe. */
@@ -83,6 +88,7 @@ export class TextMover {
   private held = false;
   private checkedAt: number;
   private reportedAt: number;
+  private waitingSince: number | null = null;
   /** Since when there has been nothing left to scroll. */
   private endSince: number | null = null;
   private perWord = { viewSize: -1, px: 0 };
@@ -133,12 +139,9 @@ export class TextMover {
       this.end('selection');
       return;
     }
-    if (now - this.checkedAt >= CHECK_MS) {
-      this.checkedAt = now;
-      if (!this.calls.mayGoOn()) {
-        this.end('stopped');
-        return;
-      }
+    if (this.hasToStop(now)) {
+      this.end('stopped');
+      return;
     }
     // Not scrolled for the one frame in which a change of font or theme is taken up.
     if (!renderer.scrolled || !renderer.size || this.waits(now)) return;
@@ -151,11 +154,19 @@ export class TextMover {
     if (this.endSince !== null && now - this.endSince >= AT_END_MS) this.end('end');
   };
 
+  private hasToStop(now: number): boolean {
+    if (now - this.checkedAt < CHECK_MS) return false;
+    this.checkedAt = now;
+    const may = this.calls.mayGoOn();
+    this.waitingSince = may === 'wait' ? (this.waitingSince ?? now) : null;
+    return may === 'no' || now - (this.waitingSince ?? now) > LONGEST_WAIT_MS;
+  }
+
   private pixelsAMs(): number {
     return (this.pixelsAWord() * this.calls.wpm()) / 60_000;
   }
 
-  /** Whether something else has the text: a finger, or whatever scrolled it since the last frame. */
+  /** Whether something else has the text: the command palette, a finger, or whatever scrolled it since the last frame. */
   private waits(now: number): boolean {
     const start = this.renderer.start ?? 0;
     if (Math.abs(start - this.put) > MOVED_PX) {
@@ -164,7 +175,7 @@ export class TextMover {
       this.stillAt = Math.max(this.stillAt, now + STILL_MS);
       this.reportedAt = 0; // report the new place as soon as the text goes on
     }
-    return this.held || now < this.stillAt;
+    return this.waitingSince !== null || this.held || now < this.stillAt;
   }
 
   private scrollTo(to: number): void {

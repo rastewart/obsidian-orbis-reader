@@ -16,12 +16,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 - **Reading ruler.** In Scrolled mode, a reading ruler can keep a few lines clear and dim the rest of the page. To turn it on, select **Reading ruler** in the book's **More options** menu or run *Toggle reading ruler* from the command palette. It works with auto-scroll or without it. To move the ruler up or down the page, drag the handle beside it. In **Reading behavior**, choose from 1 to 9 lines, how much the rest is dimmed, and whether the handle is on the left, on the right or off. To add the **Reading ruler** button to the toolbar, turn it on in **Appearance → Toolbar**.
 - **A Scrolled mode button.** To change between Paged mode and Scrolled mode, select **Scrolled mode** in the book's **More options** menu. To add the button to the toolbar, turn it on in **Appearance → Toolbar**.
-- **Commands for auto-scroll.** *Play or pause auto-scroll* also opens the auto-scroll bar if it's closed. *Increase auto-scroll speed* and *Decrease auto-scroll speed* change the speed. To use them while the text moves, set hotkeys for them.
+- **Commands for auto-scroll.** *Play or pause auto-scroll* also opens the auto-scroll bar if it's closed. *Increase auto-scroll speed* and *Decrease auto-scroll speed* change the speed. When you open the command palette, the text now stops until you close it. Before, you had to select **Play** again.
 
 ### Fixed
 
 - **Changing the reader theme in Scrolled mode.** The end of the section could be cut off until you went to another section or changed the size of the text or the page.
 - **Toggle scrolled mode in books with a fixed layout.** The command changed the mode for your other books. Now it shows a notice and changes nothing.
+- **Escape in a dialog.** Closing a dialog, such as What's new, with Escape could also close the auto-scroll bar.
 
 ---
 

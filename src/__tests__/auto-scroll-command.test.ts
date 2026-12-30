@@ -1,16 +1,18 @@
 // Play or pause auto-scroll as a command, which works with the bar closed and from the command palette, and the speed's
-// steps. What the commands say is in palette-commands.test.ts.
+// steps. What the commands say is in palette-commands.test.ts. With Obsidian's own palette: e2e/tests/palette-commands.ts.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { dialogOver, paletteOver } from '../reader/over-the-book';
 import type { ReaderContext } from '../reader/ReaderContext';
+import type { MayGoOn } from '../reader/text-mover';
 import { augmentDom } from './dom-augment';
 
-let mayGoOn: () => boolean = () => false;
+let mayGoOn: () => MayGoOn = () => 'no';
 vi.mock('../reader/text-mover', () => ({
   atSectionEnd: () => false,
   TextMover: class {
     stop = () => undefined;
-    constructor(_renderer: unknown, _doc: unknown, calls: { mayGoOn: () => boolean }) {
+    constructor(_renderer: unknown, _doc: unknown, calls: { mayGoOn: () => MayGoOn }) {
       mayGoOn = calls.mayGoOn;
     }
   },
@@ -38,14 +40,12 @@ const { AutoScroll } = await import('../reader/AutoScroll');
 
 let auto: InstanceType<typeof AutoScroll>;
 let ctx: { flow: string };
-let covered: boolean;
 const closePanel = vi.fn();
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['performance'] });
   vi.clearAllMocks();
   document.body.replaceChildren();
-  bar.open = covered = false;
+  bar.open = false;
   device.autoScrollWpm = 200;
   ctx = { flow: 'scrolled' };
   const reader = Object.assign(ctx, {
@@ -60,17 +60,22 @@ beforeEach(() => {
     ruler: { pace: () => 1, unread: () => undefined, refresh: () => undefined },
     nextSection: { goesOn: () => true, furthest: () => undefined, isAt: () => false },
     currentSectionDoc: () => document,
-    covered: () => covered,
+    covered: () => dialogOver(document),
     inFront: () => true,
     stillReading: () => undefined,
     focusReader: () => undefined,
     putAway: () => undefined,
   });
   auto.buildBar(document.body);
-  return () => {
-    vi.useRealTimers();
-  };
 });
+
+/** Obsidian's own elements, as far as they are looked at. */
+const put = (html: 'palette' | 'dialog'): HTMLElement => {
+  const container = document.body.appendChild(document.createElement('div'));
+  container.className = 'modal-container';
+  container.appendChild(document.createElement('div')).className = html === 'palette' ? 'prompt' : 'modal';
+  return container;
+};
 
 describe('Play or pause auto-scroll', () => {
   it('opens the bar and plays, then pauses and leaves the bar open', () => {
@@ -93,22 +98,30 @@ describe('Play or pause auto-scroll', () => {
     expect([auto.isOpen(), auto.isPlaying()]).toEqual([false, false]);
   });
 
-  it('goes on while the palette it was run from slides away, and not for what is over the book after that', () => {
-    covered = true;
+  it('pauses from the command palette, since the text only waited for it', () => {
     auto.playOrPauseAnywhere();
-    vi.advanceTimersByTime(500);
-    expect(mayGoOn()).toBe(true);
-    vi.advanceTimersByTime(600);
-    expect(mayGoOn()).toBe(false);
-    covered = false;
-    expect(mayGoOn()).toBe(true);
+    const palette = put('palette');
+    expect(mayGoOn()).toBe('wait');
+    palette.remove();
+    auto.playOrPauseAnywhere();
+    expect(auto.isPlaying()).toBe(false);
   });
 
-  it('gives the bar’s own button no such time', () => {
-    bar.open = covered = true;
-    auto.playKey({ key: ' ', repeat: false });
-    expect(auto.isPlaying()).toBe(true);
-    expect(mayGoOn()).toBe(false);
+  it('plays from the palette while that is still on the page, as on a phone', () => {
+    const palette = put('palette');
+    auto.playOrPauseAnywhere();
+    expect([auto.isPlaying(), mayGoOn()]).toEqual([true, 'wait']);
+    palette.remove();
+    expect(mayGoOn()).toBe('yes');
+  });
+
+  it('does not go on under a dialog, also one that the palette opened', () => {
+    auto.playOrPauseAnywhere();
+    const palette = put('palette');
+    put('dialog');
+    expect([paletteOver(document), dialogOver(document), mayGoOn()]).toEqual([true, true, 'no']);
+    palette.remove();
+    expect([paletteOver(document), dialogOver(document), mayGoOn()]).toEqual([false, true, 'no']);
   });
 });
 

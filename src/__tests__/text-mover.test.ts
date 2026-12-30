@@ -2,7 +2,7 @@
 // should. The page is a stand-in for foliate's; the real one is in e2e/tests/auto-scroll.ts.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type ScrollingRenderer, TextMover } from '../reader/text-mover';
+import { type MayGoOn, type ScrollingRenderer, TextMover } from '../reader/text-mover';
 
 const SCREEN = 600;
 /** 1,000 words in 3,000 px is 3 px a word, so 200 words a minute is 10 px a second. */
@@ -55,7 +55,7 @@ describe('moving the text', () => {
   let wpm: number;
   let pace: number;
   let unread: number | undefined;
-  let mayGoOn: boolean;
+  let mayGoOn: MayGoOn;
   let mover: TextMover;
   const play = (p: Page): void => {
     const calls = {
@@ -84,7 +84,7 @@ describe('moving the text', () => {
     wpm = 200;
     pace = 1;
     unread = undefined;
-    mayGoOn = true;
+    mayGoOn = 'yes';
     document.body.replaceChildren();
     const p = document.createElement('p');
     p.textContent = 'word '.repeat(WORDS);
@@ -243,16 +243,47 @@ describe('moving the text', () => {
     document.getSelection()?.removeAllRanges();
 
     play(page());
-    mayGoOn = false;
+    mayGoOn = 'no';
     seconds(0.5);
     expect(ended).toEqual(['selection', 'stopped']);
-    mayGoOn = true;
+    mayGoOn = 'yes';
 
     const gone = page();
     play(gone);
     gone.renderer.remove();
     seconds(0.1);
     expect(ended).toEqual(['selection', 'stopped', 'left']);
+  });
+
+  it('waits while the command palette is open and goes on from the same place', () => {
+    const p = page();
+    play(p);
+    seconds(10);
+    mayGoOn = 'wait';
+    seconds(0.5);
+    const { at } = p;
+    seconds(30);
+    expect(p.at).toBe(at);
+    expect(ended).toEqual([]);
+    mayGoOn = 'yes';
+    seconds(10);
+    expect(p.at - at).toBeGreaterThan(90);
+    expect(p.at - at).toBeLessThan(101);
+  });
+
+  it('stops when it has waited for a minute, counted from the last time it went on', () => {
+    const p = page();
+    play(p);
+    for (let i = 0; i < 2; i++) {
+      mayGoOn = 'wait';
+      seconds(40);
+      mayGoOn = 'yes';
+      seconds(1);
+    }
+    expect(ended).toEqual([]);
+    mayGoOn = 'wait';
+    seconds(61);
+    expect(ended).toEqual(['stopped']);
   });
 
   it('waits out the frame in which a change of font is taken up', () => {

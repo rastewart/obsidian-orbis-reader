@@ -122,14 +122,16 @@ It hasn't been measured on a phone.
 | **Pause**, Space, **Play or pause auto-scroll**, **×**, Escape, another bar, Paged mode | Directly |
 | A tap or a click on the page | Heard on the section's window, before anything in its document, and on the book's element for the margins |
 | Selected words | The selection, on every frame |
-| The Navigator, a menu, a dialog or a note over the book | Looked for four times a second |
+| The Navigator, a menu, a dialog or a note over the book, but not the command palette | Looked for four times a second |
 | Another tab, or another window on a desktop | The rule that decides whether reading time counts, four times a second |
 | The app put away | `visibilitychange`, as no frame is drawn then |
 | The end of the section | The text can't scroll any further |
 
 A change of font or theme turns Scrolled mode off for one frame. The mover skips frames without it and doesn't pause.
 
-**The command palette is a dialog over the book too**, so opening it pauses the text, and **Play or pause auto-scroll**
-run from there always plays. A hotkey does both. On a phone the palette slides away, which took 0.4 seconds when
-measured. The first look a quarter of a second after the text started found it, and paused. For a second after the
-command, what is over the book doesn't count.
+**The text waits for the command palette, and then goes on.** The palette is a dialog over the book too, and it used to
+pause the text as any other does. **Play or pause auto-scroll** run from there then always played, and a new speed left
+the text paused. On a phone the palette slides away after a command is run, which took 0.4 seconds when measured, so
+the command to play also paused itself. Obsidian's other searchable lists, such as **Switch reader theme**, look the
+same and are waited for too. After a minute it pauses, since the screen stays on while it waits. The code that tells
+them apart is in `src/reader/over-the-book.ts`.

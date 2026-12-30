@@ -125,6 +125,7 @@ import { NextSectionButton } from './reader/NextSectionButton';
 import { NOTE_ICONS_SHOWN_EVENT } from './reader/NoteIcons';
 import { NotesExporter } from './reader/NotesExporter';
 import { watchBookChanges } from './reader/orbis-file-watch';
+import { dialogOver } from './reader/over-the-book';
 import type { PanelsHost } from './reader/PanelsHost';
 import { PlaceSaver } from './reader/PlaceSaver';
 import { pageLabelAt } from './reader/page-index';
@@ -668,8 +669,7 @@ export class OrbisReaderView
       ruler: this.ruler,
       nextSection: this.nextSectionBtn,
       currentSectionDoc: () => this.currentSectionDoc(),
-      covered: () =>
-        this.panels.isOpen || !!this.contentEl.doc.querySelector('.orbis-popup-close-btn, .modal-container, .menu'),
+      covered: () => this.panels.isOpen || dialogOver(this.contentEl.doc),
       inFront: () => this.history.inFront(),
       stillReading: () => this.history.stillReading(),
       focusReader: () => this.focusReader(),
@@ -1659,6 +1659,8 @@ export class OrbisReaderView
     if (this.app.workspace.getActiveViewOfType(OrbisReaderView) !== this) return false;
     const target = e.target as HTMLElement | null;
     if (target?.isContentEditable || /^(input|textarea|select)$/i.test(target?.tagName ?? '')) return false;
+    // The Escape that closed one of Obsidian's dialogs comes from a button that is no longer on the page.
+    if (target && !target.isConnected) return false;
     /**
      * **Any dialog of ours takes the keyboard**, tested from the DOM rather than from where the event came.
      *

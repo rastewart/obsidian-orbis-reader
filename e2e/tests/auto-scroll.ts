@@ -188,12 +188,23 @@ export const autoScrollTests: E2eTest[] = [
 
         await play();
         await expectPlaying(page, true, 'after Play, which lets go of a selection');
+        await page.run(runCommand, 'orbis-reader:orbis-show-whats-new');
+        await pause(500);
+        await expectPlaying(page, false, 'with a dialog open');
+        await page.press('Escape');
+        await pause(500);
+        expect((await page.run(autoScrollState)).open, 'the dialog closed the bar');
+        await expectPlaying(page, false, 'after the dialog');
+
+        await play();
         await page.run(runCommand, 'command-palette:open');
         await pause(500);
-        await expectPlaying(page, false, 'with the command palette open');
+        expect((await moves(page, 700)) === 0, 'the text moved with the command palette open');
         await page.press('Escape');
-        await pause(300);
-        expect((await page.run(autoScrollState)).open, 'the command palette closed the bar');
+        await pause(500);
+        await expectPlaying(page, true, 'after the command palette');
+        expect((await moves(page, 700)) > 0, 'the text did not go on after the command palette');
+        await page.run(pressAutoScroll, 'Pause');
 
         // In Focus mode the bar stays, and so does the text's place.
         await play();
