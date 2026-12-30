@@ -68,9 +68,10 @@ style menu, the marks bar, listening's transport and a few reading settings.
 
 ### Names
 
-The palette's existing verbs: **Toggle** for on and off, **Cycle** for three values or more, **Switch …** for a searchable
-list, as **Switch display style** is, with no ellipsis, as it has none. No command name includes "Orbis Reader", because Obsidian puts the plugin's name
-in front of each one. **Show what's new** is not a toggle: it opens a dialog, as **About Orbis Reader** does.
+The palette's existing verbs: **Toggle** for on and off, **Cycle** for three values or more, **Switch …** for a
+searchable list, as **Switch display style** is, with no ellipsis, as it has none. No command name includes "Orbis
+Reader", because Obsidian puts the plugin's name in front of each one. **Show what's new** is not a toggle: it opens a
+dialog, as **About Orbis Reader** does.
 
 **Toggle page turn animation**, not "Toggle page turn". **Toggle scrolled mode** already switches between Paged and
 Scrolled mode, and "page turn" alone could be read as that.
@@ -109,8 +110,9 @@ command cannot drift from the control it stands in for.
 A command says what it did **when the page does not show it**: a value with three settings or more (page numbers,
 paragraph indent, hyphenation, the reading ruler's settings), a change that shows only on the next page turn (page
 turn), a speed, and page breaks set while **Locations** hides them. The ruler can be off or hidden while its settings
-change, and a small page has fewer lines clear than are set. A change you can see on the page (bold text, page arrows, the progress indicator, a
-theme, a font) has no notice, as **Toggle scrolled mode** has none, except in a book that has pages only.
+change, and a small page has fewer lines clear than are set. A change you can see on the page (bold text, page arrows,
+the progress indicator, a theme, a font) has no notice, as **Toggle scrolled mode** has none, except in a book that has
+pages only.
 
 A selection command with nothing selected says so: *Select a passage first.* One the selection does not offer says
 *Not available for this selection.* A command that quietly does nothing is indistinguishable from one that never ran.
