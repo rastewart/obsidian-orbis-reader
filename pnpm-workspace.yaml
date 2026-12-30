@@ -22,3 +22,6 @@ overrides:
   # fixed in 6.3.2 and 7.8.6. It never ships.
   semver@6: ^6.3.2
   semver@7: ^7.8.6
+  # js-yaml 4 comes in through stylelint and is slow on a specially written YAML file (GHSA-2xrw-5p2q-h55j), fixed in
+  # 4.3.3. It never ships.
+  js-yaml@4: ^4.3.3
