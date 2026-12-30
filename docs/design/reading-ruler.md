@@ -2,7 +2,7 @@
 
 ← [Design Docs](README.md)
 
-In Scrolled mode the reading ruler keeps a band of 1, 3 or 5 lines clear and dims the rest of the page. The band stays
+In Scrolled mode the reading ruler keeps a band of 1, 3, 5, 7 or 9 lines clear and dims the rest of the page. The band stays
 still and the text moves through it. The guide describes it in
 [Reading a Book](../guide/reading-a-book.md#reading-ruler).
 
@@ -36,6 +36,10 @@ still and the text moves through it. The guide describes it in
 
 **It rests with its middle a third of the way down** the part of the page that nothing covers, until the reader moves
 it. So most of what is in view is still to come.
+
+**It takes up two thirds of the page at most** (`linesWithRoom`). A line on a phone has about five words, so a reader
+there may want seven or nine. On its side, the same phone shows about seven, and with all of them clear the ruler would
+seem to be off. It has as many as there is room for, and all of them again on a page that is tall enough.
 
 **At the start and the end of a section it moves.** The text can't scroll far enough to bring the first and last lines
 to it. So it starts on the first line and goes down half as far as the text goes up, until it's in its place. At the
@@ -71,6 +75,9 @@ The reader drags it to move the band, and where it's dropped is where the band r
 - **It's beside the text, in the strip that has the page arrow**, so it never covers a word, a link, the scrollbar or a
   note icon. Beside an arrow, the outer part of the strip is the arrow's and the inner part is the handle's.
   The handle is as wide as the strip, 50 px. With the note icons off, the scrollbar is right beside it.
+- **It's as tall as the clear lines, up to three of them**, and 44 px at least. Beside nine lines it would
+  take up a third of the edge of the page, and a thumb that swipes there would move the ruler by accident. The rest of
+  the strip does nothing with a swipe: the text scrolls only from the text itself.
 - **On the right on a computer too**, although the scrollbar is on that side. The two are about 11 px apart at the
   closest. Keeping the note icons' column with the icons off would make more room, but the text would wrap again each
   time the ruler is turned on or off.

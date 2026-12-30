@@ -6,6 +6,7 @@ import {
   closeGap,
   type Extent,
   linesFrom,
+  linesWithRoom,
   onPage,
   type RulerLayout,
   rateWithGap,
@@ -109,6 +110,16 @@ describe('where the reader puts it', () => {
 
 const line = (top: number, height = 18): Extent => ({ top, bottom: top + height });
 
+describe('the lines there is room for', () => {
+  it('are those that are set, or as many as two thirds of the page has', () => {
+    expect(([1, 3, 9] as const).map((set) => linesWithRoom(set, 600, 24))).toEqual([1, 3, 9]);
+    // A phone on its side, then with large text.
+    expect(([1, 3, 5, 7, 9] as const).map((set) => linesWithRoom(set, 187, 24))).toEqual([1, 3, 5, 5, 5]);
+    expect(([1, 3, 9] as const).map((set) => linesWithRoom(set, 187, 41))).toEqual([1, 3, 3]);
+    expect(linesWithRoom(9, 20, 24)).toBe(1);
+  });
+});
+
 describe('the lines on the page', () => {
   it('puts the pieces of one line together, a raised number too', () => {
     expect(linesFrom([line(100), line(98, 12), line(100), line(124)])).toEqual([
@@ -152,7 +163,7 @@ describe('whole lines in the band', () => {
 
 describe('the stored settings', () => {
   it('are a choice the settings page has', () => {
-    expect([1, '5', 4, undefined, 'x'].map(settleRulerLines)).toEqual([1, 5, 3, 3, 3]);
+    expect([1, '5', 9, 4, undefined, 'x'].map(settleRulerLines)).toEqual([1, 5, 9, 3, 3, 3]);
     expect(['light', 'strong', 'dark', undefined, 'toString'].map(settleRulerDimming)).toEqual([
       'light',
       'strong',

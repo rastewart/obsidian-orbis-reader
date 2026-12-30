@@ -263,7 +263,7 @@ In Scrolled mode, the reading ruler keeps a few lines clear and dims the rest of
 
 | Setting | What it does |
 |---|---|
-| **Height** | Sets how many lines are clear: **1 line**, **3 lines** (the default) or **5 lines** |
+| **Height** | Sets how many lines are clear: **1 line**, **3 lines** (the default), **5 lines**, **7 lines** or **9 lines**. On a small page, the ruler can have fewer |
 | **Dimming** | Sets how much the rest of the page is dimmed: **Light**, **Medium** (the default) or **Strong** |
 | **Handle** | Sets the side of the page that has the ruler's handle: **Left** or **Right** (the default). Drag the handle to move the ruler up or down the page. **Off** hides the handle, and the ruler stays where you put it |
 

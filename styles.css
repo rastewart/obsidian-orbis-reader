@@ -378,12 +378,17 @@ body {
   top: 0;
   transform: translateY(var(--orbis-ruler-bottom));
 }
-/* As tall as the clear lines, or as a fingertip, in the strip beside the text that has the page arrow. No `transform`: it
+/* As tall as the clear lines up to three, and at least as a fingertip, in the strip beside the text that has the page
+   arrow. Any taller, and a thumb that swipes beside the text would often move the ruler by accident. No `transform`: it
    would keep the two parts below in one layer. All of the strip takes a drag, under the arrow, and the part next to the
    text also takes one over the arrow's edge. The arrow's glyph is never covered, and the note icons are further in.
    The width is the strip's own, `NAV_BTN_WIDTH` in `NoteIcons.ts`: any wider, and it's over the scrollbar. */
 .orbis-reading-ruler-handle {
-  --orbis-ruler-grip: max(44px, calc(var(--orbis-ruler-bottom) - var(--orbis-ruler-top)));
+  --orbis-ruler-grip: clamp(
+    44px,
+    calc(var(--orbis-ruler-bottom) - var(--orbis-ruler-top)),
+    calc(3 * var(--orbis-ruler-line))
+  );
   position: absolute;
   top: max(
     var(--orbis-ruler-handle-top),

@@ -575,6 +575,7 @@ export function readingRuler(): {
     top: (top - page.top) / page.height,
     middle: ((top + bottom) / 2 - page.top) / page.height,
     height: page.height,
+    bandHeight: bottom - top,
     first: lines[0]?.text ?? '',
     last: lines.at(-1)?.text ?? '',
     dimmed: { ...at, reaches: document.elementFromPoint(at.x, at.y)?.tagName ?? '' },
@@ -588,6 +589,7 @@ export function rulerHandle(): {
   side: 'left' | 'right' | 'off';
   x: number;
   y: number;
+  height: number;
   /** How many pixels of the book's width it covers, its scrollbar included. */
   overBook: number;
   /** Whether a press on the middle of each page arrow still reaches the arrow. */
@@ -608,6 +610,7 @@ export function rulerHandle(): {
     side: !box.height ? 'off' : isLeft ? 'left' : 'right',
     x: (glyph.left + glyph.right) / 2,
     y: (box.top + box.bottom) / 2,
+    height: box.height,
     overBook: Math.max(0, Math.min(box.right, scroller.right) - Math.max(box.left, scroller.left)),
     arrowsFree: Array.from(view.contentEl.querySelectorAll('.orbis-nav')).every((arrow) => {
       const r = arrow.getBoundingClientRect();

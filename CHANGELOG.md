@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Reading ruler.** In Scrolled mode, a reading ruler can keep a few lines clear and dim the rest of the page. To turn it on, select **Reading ruler** in the book's **More options** menu or run *Toggle reading ruler* from the command palette. It works with auto-scroll or without it. To move the ruler up or down the page, drag the handle beside it. In **Reading behavior**, choose 1, 3 or 5 lines, how much the rest is dimmed, and whether the handle is on the left, on the right or off. To add the **Reading ruler** button to the toolbar, turn it on in **Appearance → Toolbar**.
+- **Reading ruler.** In Scrolled mode, a reading ruler can keep a few lines clear and dim the rest of the page. To turn it on, select **Reading ruler** in the book's **More options** menu or run *Toggle reading ruler* from the command palette. It works with auto-scroll or without it. To move the ruler up or down the page, drag the handle beside it. In **Reading behavior**, choose from 1 to 9 lines, how much the rest is dimmed, and whether the handle is on the left, on the right or off. To add the **Reading ruler** button to the toolbar, turn it on in **Appearance → Toolbar**.
 - **A Scrolled mode button.** To change between Paged mode and Scrolled mode, select **Scrolled mode** in the book's **More options** menu. To add the button to the toolbar, turn it on in **Appearance → Toolbar**.
 
 ### Fixed

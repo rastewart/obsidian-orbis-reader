@@ -162,7 +162,9 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `each` Open the search bar: nothing is dimmed. Close it: the ruler is back. Select **Play** on the listening bar: nothing is dimmed. Pause: the ruler is back.
 
-- [ ] `each` In **Reading behavior**, under **Reading ruler**, set **Height** to **1 line**, then **5 lines**, and **Dimming** to **Light**, then **Strong**. The open book changes each time. Set them back to **3 lines** and **Medium**.
+- [ ] `each` In **Reading behavior**, under **Reading ruler**, set **Height** to **1 line**, then **9 lines**, and **Dimming** to **Light**, then **Strong**. The open book changes each time. Set them back to **3 lines** and **Medium**.
+
+- [ ] `phone` Set **Height** to **9 lines**. Swipe up and down on the right edge of the page, beside the clear lines but above and below the handle: the ruler stays where it is. Turn the phone sideways: there are fewer clear lines, and the rest of the page is still dimmed. Turn it back: there are nine again. Set **Height** back to **3 lines**.
 
 - [ ] `each` With the ruler on, change **Reader theme** to a light one, a dark one and **Match Obsidian's theme**. The dimmed text fades into the page each time. Scroll to the end of the chapter: all of it is there, with **Next section** below the last line. Change **Font size** and **Line spacing**: three whole lines are clear.
 

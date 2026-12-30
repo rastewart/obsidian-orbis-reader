@@ -317,6 +317,25 @@ describe('the reading ruler', () => {
     }
   });
 
+  it('has fewer lines than are set on a page with no room for them, and all of them again once there is', () => {
+    device.readingRulerLines = 9;
+    ruler.toggle();
+    scrollTo(1000);
+    report();
+    const lines = () => (band()[1] - band()[0]) / LINE;
+    expect(lines()).toBeCloseTo(9);
+    renderer.size = 192;
+    renderer.getBoundingClientRect = () => rect(0, 192);
+    report();
+    expect(lines()).toBeCloseTo(5);
+    expect(band()[0]).toBeGreaterThanOrEqual(0);
+    expect(band()[1]).toBeLessThanOrEqual(192);
+    renderer.size = PAGE;
+    renderer.getBoundingClientRect = () => rect(0, PAGE);
+    report();
+    expect(lines()).toBeCloseTo(9);
+  });
+
   it('takes its share of the speed only while it moves, and has its own lines left at the end', () => {
     expect(ruler.unread()).toBeUndefined();
     ruler.toggle();

@@ -10,7 +10,7 @@
 // All in pixels, down from the top of the ruler's own layer.
 
 /** How many lines the band can keep clear, and how much of the text outside it goes. */
-export const RULER_LINES = [1, 3, 5] as const;
+export const RULER_LINES = [1, 3, 5, 7, 9] as const;
 export type RulerLines = (typeof RULER_LINES)[number];
 export const RULER_DIMMING = { light: 0.4, medium: 0.6, strong: 0.8 } as const;
 export type RulerDimming = keyof typeof RULER_DIMMING;
@@ -19,6 +19,12 @@ export const settleRulerLines = (stored: unknown): RulerLines =>
   RULER_LINES.find((lines) => lines === Number(stored)) ?? 3;
 export const settleRulerDimming = (stored: unknown): RulerDimming =>
   Object.keys(RULER_DIMMING).includes(stored as string) ? (stored as RulerDimming) : 'medium';
+
+/** The most of the page that the band takes up. On a phone on its side, nine lines would leave nothing to dim. */
+const MOST_OF_PAGE = 2 / 3;
+/** How many of the lines that the reader set there is room for. */
+export const linesWithRoom = (set: RulerLines, page: number, lineHeight: number): number =>
+  Math.max(1, Math.min(set, Math.floor((page * MOST_OF_PAGE) / lineHeight)));
 
 /** The side of the page that the handle is on, or none. */
 const RULER_HANDLES = ['off', 'left', 'right'] as const;

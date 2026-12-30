@@ -282,6 +282,7 @@ To change the handle, how many lines are clear or how dark the rest is, go to **
 - You can still select text, links and highlights in the dimmed part of the page.
 - You can use it with [auto-scroll](#auto-scroll) or without it.
 - It is hidden while the search bar is open and while audio plays.
+- The clear lines take up two thirds of the page at most. On a phone on its side, or with large text, there can be fewer lines than you set.
 - A section that fits on the screen, or almost fits, is not dimmed.
 
 The reading ruler is not available in Paged mode, or in books with a fixed layout, such as CBZ books.

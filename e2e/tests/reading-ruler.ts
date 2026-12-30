@@ -118,7 +118,7 @@ export const readingRulerTests: E2eTest[] = [
         await page.run(settingsRowNamesAt, ['Reading behavior']);
         for (const [lines, dimming, opacity] of [
           ['1', 'light', 0.4],
-          ['5', 'strong', 0.8],
+          ['9', 'strong', 0.8],
         ] as const) {
           await page.run(chooseInSettings, 'Height', lines);
           await page.run(chooseInSettings, 'Dimming', dimming);
@@ -129,6 +129,33 @@ export const readingRulerTests: E2eTest[] = [
             `with ${lines} and ${dimming}: ${JSON.stringify(now)}`
           );
         }
+        await page.run(closeSettings);
+        // No taller than three of the nine lines, or a swipe beside the text would often move the ruler by accident.
+        const [ruler, handle] = [await page.run(readingRuler), await page.run(rulerHandle)];
+        const inARow = handle.height / (ruler.bandHeight / 9);
+        expect(inARow > 1.5 && inARow < 3.2, `beside nine lines the handle was as tall as ${inARow} of them`);
+
+        // As on a phone on its side: nine lines would fill the page, so there are fewer.
+        try {
+          await page.send('Emulation.setDeviceMetricsOverride', {
+            width: 900,
+            height: 420,
+            deviceScaleFactor: 1,
+            mobile: false,
+          });
+          await pause(900);
+          const small = await page.run(readingRuler);
+          const share = small.bandHeight / small.height;
+          expect(
+            small.clear.length > 1 && small.clear.length < 9 && small.cut === 0 && share < 0.85,
+            `on a small page: ${JSON.stringify(small)}`
+          );
+        } finally {
+          await page.send('Emulation.clearDeviceMetricsOverride');
+          await pause(500);
+        }
+        const again = await page.run(readingRuler);
+        expect(again.clear.length === 9, `on the larger page again it had ${again.clear.length} lines`);
       }),
   },
   {

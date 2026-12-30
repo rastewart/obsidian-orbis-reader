@@ -21,6 +21,7 @@ import {
   closeGap,
   type Extent,
   linesFrom,
+  linesWithRoom,
   onPage,
   RULER_DIMMING,
   type RulerLayout,
@@ -315,7 +316,7 @@ export class ReadingRuler {
     const page = this.layer?.parentElement;
     const nav = side === 'right' ? page?.querySelector('.orbis-history-nav')?.getBoundingClientRect() : null;
     const under = nav?.height ? nav.bottom - page!.getBoundingClientRect().top : 0;
-    this.handle?.setCssProps({ '--orbis-ruler-handle-top': `${under}px` });
+    this.handle?.setCssProps({ '--orbis-ruler-handle-top': `${under}px`, '--orbis-ruler-line': `${measured.line}px` });
     this.handle?.setAttribute('aria-valuenow', String(Math.round(measured.restsAt * 100)));
   }
 
@@ -348,7 +349,8 @@ export class ReadingRuler {
     const origin = frame.getBoundingClientRect().top - from + start;
     const button = host.nextSection.box();
     const line = lineHeight(doc, renderer);
-    const count = settleRulerLines(deviceSetting('readingRulerLines'));
+    const top = Math.max(bottom - size, bars - from);
+    const count = linesWithRoom(settleRulerLines(deviceSetting('readingRulerLines')), bottom - top, line);
     const blank = (l: Extent) => Math.max(0, (line - (l.bottom - l.top)) / 2);
     // Over the text only. A scrollbar beside it would be dimmed in part, as if it were text.
     if (scroller) {
@@ -357,7 +359,7 @@ export class ReadingRuler {
     }
     return {
       doc,
-      top: Math.max(bottom - size, bars - from),
+      top,
       bottom,
       first: origin + first.top - blank(first),
       last: origin + last.bottom + blank(last),
