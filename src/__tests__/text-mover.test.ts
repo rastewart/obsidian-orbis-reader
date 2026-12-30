@@ -271,6 +271,21 @@ describe('moving the text', () => {
     expect(p.at - at).toBeLessThan(101);
   });
 
+  it('does not move before the palette that started it has gone', () => {
+    mayGoOn = 'wait';
+    const p = page();
+    play(p);
+    const { at } = p;
+    seconds(0.2);
+    expect(p.at).toBe(at);
+    seconds(0.2);
+    expect(p.at).toBe(at);
+    mayGoOn = 'yes';
+    seconds(10);
+    expect(p.at - at).toBeGreaterThan(90);
+    expect(ended).toEqual([]);
+  });
+
   it('stops when it has waited for a minute, counted from the last time it went on', () => {
     const p = page();
     play(p);

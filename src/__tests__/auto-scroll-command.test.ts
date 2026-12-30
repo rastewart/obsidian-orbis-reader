@@ -1,5 +1,6 @@
 // Play or pause auto-scroll as a command, which works with the bar closed and from the command palette, and the speed's
-// steps. What the commands say is in palette-commands.test.ts. With Obsidian's own palette: e2e/tests/palette-commands.ts.
+// steps. What the commands say is in palette-commands.test.ts. With Obsidian's own palette:
+// e2e/tests/palette-commands.ts.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dialogOver, paletteOver } from '../reader/over-the-book';

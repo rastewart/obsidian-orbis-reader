@@ -38,7 +38,7 @@ interface MoverCalls {
   pace(): number;
   /** The height of the text still to read when the text stops at the end, if that isn't all of it in view. */
   unread(): number | undefined;
-  /** Asked a few times a second. */
+  /** Asked at the start, when only `wait` counts, and then a few times a second. */
   mayGoOn(): MayGoOn;
   /** The furthest down it can scroll, if that isn't the section's end: the Next section button is after it. */
   furthest(): number | undefined;
@@ -105,6 +105,8 @@ export class TextMover {
     this.at = this.put;
     this.wholePixels = this.scrollsByWholePixels();
     this.last = this.checkedAt = this.reportedAt = this.win.performance.now();
+    // On a phone the palette that started it is still sliding away. Without this the text would move, stop and go on.
+    if (calls.mayGoOn() === 'wait') this.waitingSince = this.last;
     this.frame = this.win.requestAnimationFrame(this.step);
   }
 
@@ -166,7 +168,9 @@ export class TextMover {
     return (this.pixelsAWord() * this.calls.wpm()) / 60_000;
   }
 
-  /** Whether something else has the text: the command palette, a finger, or whatever scrolled it since the last frame. */
+  /**
+   * Whether something else has the text: the command palette, a finger, or whatever scrolled it since the last frame.
+   */
   private waits(now: number): boolean {
     const start = this.renderer.start ?? 0;
     if (Math.abs(start - this.put) > MOVED_PX) {
