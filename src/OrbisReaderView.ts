@@ -142,6 +142,7 @@ import { RecordsController } from './reader/RecordsController';
 import type { RecallPlace } from './reader/recall/new-entry';
 import { type RecallAtMark, RecallController } from './reader/recall/RecallController';
 import { restampLocs } from './reader/restamp-locs';
+import { ScrolledModeButton } from './reader/ScrolledModeButton';
 import { SearchController } from './reader/SearchController';
 import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
 import { SentenceSelection } from './reader/SentenceSelection';
@@ -533,6 +534,7 @@ export class OrbisReaderView
   private autoScroll!: AutoScroll;
   private nextSectionBtn!: NextSectionButton;
   private ruler!: ReadingRuler;
+  private scrolledMode = new ScrolledModeButton(this, (flow) => this.saveSetting('flow', flow));
   private search!: SearchController;
   private tts!: TtsController;
   /** Range at the current page's start, from the last relocate (for read-aloud). */
@@ -1351,6 +1353,7 @@ export class OrbisReaderView
     setPageGap(r, this.settings.margins, this.settings.flow);
     applyPageTurn(r, this.settings.pageTurn, this.settings.flow);
     this.autoScroll.flowChanged();
+    this.scrolledMode.refresh();
     this.ruler.refresh();
   }
 
@@ -1968,6 +1971,9 @@ export class OrbisReaderView
   }
   toggleReadingRuler(): void {
     this.ruler.toggle();
+  }
+  toggleScrolledMode(): void {
+    this.scrolledMode.toggle();
   }
   playKey(e: KeyboardEvent): boolean {
     return this.autoScroll.playKey(e);
@@ -3973,6 +3979,7 @@ export class OrbisReaderView
 
     // Note icons (SVG pencil)
     this.annot.noteIcons.buildToggle(toolbarRight);
+    this.scrolledMode.buildToolbarButton(toolbarRight);
 
     this.displayStyleBtn = toolbarRight.createEl('button', {
       cls: 'orbis-ctrl-btn',
@@ -4051,6 +4058,7 @@ export class OrbisReaderView
           'reading-ruler': this.ruler.toolbarButton,
           'go-to': this.goToBar?.toolbarButton,
           'note-icons': this.annot.noteIcons.toggleButton,
+          'scrolled-mode': this.scrolledMode.toolbarButton,
           'display-style': this.displayStyleBtn,
           marks: this.annotationsBtn,
           focus: this.focusBtn,

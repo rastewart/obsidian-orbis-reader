@@ -100,7 +100,7 @@ command cannot drift from the control it stands in for.
 A command says what it did **when the page does not show it**: a value with three settings or more (page numbers,
 paragraph indent, hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks
 set while **Locations** hides them. A change you can see on the page (bold text, page arrows, the progress indicator, a
-theme, a font) has no notice, as **Toggle scrolled mode** has none.
+theme, a font) has no notice, as **Toggle scrolled mode** has none, except in a book that has pages only.
 
 A selection command with nothing selected says so: *Select a passage first.* One the selection does not offer says
 *Not available for this selection.* A command that quietly does nothing is indistinguishable from one that never ran.

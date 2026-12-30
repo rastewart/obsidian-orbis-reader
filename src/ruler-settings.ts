@@ -37,5 +37,19 @@ export const rulerGroup = () => ({
         },
       },
     },
+    {
+      name: t('ruler_settings.handle'),
+      desc: t('ruler_settings.handle_desc'),
+      aliases: [t('toolbar.reading_ruler')],
+      control: {
+        type: 'dropdown' as const,
+        key: 'readingRulerHandle',
+        options: {
+          off: t('ruler_settings.handle_off'),
+          left: t('ruler_settings.handle_left'),
+          right: t('ruler_settings.handle_right'),
+        },
+      },
+    },
   ],
 });

@@ -347,14 +347,13 @@ body {
   }
 }
 
-/* The reading ruler: two sheets of the page's own color over the text, above the clear band and below it. Under the page
-   arrows. */
+/* The reading ruler: two sheets of the page's own color over the text, above the clear band and below it, and a handle
+   beside it. All under the page arrows. */
 .orbis-reading-ruler {
   position: absolute;
   top: 0;
-  left: var(--orbis-ruler-left);
-  z-index: 5;
-  width: var(--orbis-ruler-width);
+  left: 0;
+  right: 0;
   height: var(--orbis-ruler-end);
   max-height: 100%;
   overflow: hidden;
@@ -363,8 +362,9 @@ body {
 .orbis-reading-ruler-above,
 .orbis-reading-ruler-below {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: var(--orbis-ruler-left);
+  z-index: 5;
+  width: var(--orbis-ruler-width);
   height: 100%;
   background: var(--orbis-host-bg, var(--background-primary));
   opacity: var(--orbis-ruler-dimming);
@@ -378,10 +378,70 @@ body {
   top: 0;
   transform: translateY(var(--orbis-ruler-bottom));
 }
+/* As tall as the clear lines, or as a fingertip, in the strip beside the text that has the page arrow. No `transform`: it
+   would keep the two parts below in one layer. All of the strip takes a drag, under the arrow, and the part next to the
+   text also takes one over the arrow's edge. The arrow's glyph is never covered, and the note icons are further in.
+   The width is the strip's own, `NAV_BTN_WIDTH` in `NoteIcons.ts`: any wider, and it's over the scrollbar. */
+.orbis-reading-ruler-handle {
+  --orbis-ruler-grip: max(44px, calc(var(--orbis-ruler-bottom) - var(--orbis-ruler-top)));
+  position: absolute;
+  top: max(
+    var(--orbis-ruler-handle-top),
+    calc((var(--orbis-ruler-top) + var(--orbis-ruler-bottom) - var(--orbis-ruler-grip)) / 2)
+  );
+  right: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 50px;
+  height: var(--orbis-ruler-grip);
+  padding: 0 4px;
+  color: color-mix(in srgb, var(--orbis-host-fg, var(--text-normal)) 45%, transparent);
+  cursor: ns-resize;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.orbis-reading-ruler-handle.is-left {
+  right: auto;
+  left: 0;
+  justify-content: flex-end;
+}
+.orbis-reading-ruler-handle::before,
+.orbis-reading-ruler-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
+.orbis-reading-ruler-handle::after {
+  right: 28px;
+  z-index: 11;
+}
+.orbis-reading-ruler-handle.is-left::after {
+  right: 0;
+  left: 28px;
+}
+.orbis-reading-ruler-handle.is-dragged,
+.orbis-reading-ruler-handle:focus-visible {
+  color: var(--orbis-host-fg, var(--text-normal));
+}
+.orbis-reading-ruler-handle:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .orbis-reading-ruler-handle:hover {
+    color: color-mix(in srgb, var(--orbis-host-fg, var(--text-normal)) 75%, transparent);
+  }
+}
 /* Once the text is still, the band moves a few pixels to have whole lines in it. */
 @media (prefers-reduced-motion: no-preference) {
   .orbis-reading-ruler.is-settling > * {
-    transition: transform 0.15s ease-out;
+    transition:
+      transform 0.15s ease-out,
+      top 0.15s ease-out;
   }
 }
 

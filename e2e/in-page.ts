@@ -517,6 +517,8 @@ export function readingRuler(): {
   /** Where the band's top and middle are, as a share of the page, 0 to 1. */
   top: number;
   middle: number;
+  /** The page's height in pixels. */
+  height: number;
   /** The first and last line of the whole section. */
   first: string;
   last: string;
@@ -572,11 +574,45 @@ export function readingRuler(): {
     cut: lines.filter((l) => [top, bottom].some((edge) => l.top < edge - 0.5 && l.bottom > edge + 0.5)).length,
     top: (top - page.top) / page.height,
     middle: ((top + bottom) / 2 - page.top) / page.height,
+    height: page.height,
     first: lines[0]?.text ?? '',
     last: lines.at(-1)?.text ?? '',
     dimmed: { ...at, reaches: document.elementFromPoint(at.x, at.y)?.tagName ?? '' },
     dimming: Number(getComputedStyle(part('below')).opacity),
     buttonDimmed: !!button && !!layer && button.top < layer.bottom && button.bottom > bottom,
+  };
+}
+
+/** The reading ruler's handle: which side it's on, where to pick it up, and what it's over or under. */
+export function rulerHandle(): {
+  side: 'left' | 'right' | 'off';
+  x: number;
+  y: number;
+  /** How many pixels of the book's width it covers, its scrollbar included. */
+  overBook: number;
+  /** Whether a press on the middle of each page arrow still reaches the arrow. */
+  arrowsFree: boolean;
+} {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as ReaderView & {
+    contentEl: HTMLElement;
+  };
+  const handle = view?.contentEl.querySelector<HTMLElement>('.orbis-reading-ruler-handle');
+  const doc = view?.foliateView?.renderer.getContents()[0]?.doc;
+  const scroller = doc?.defaultView?.frameElement?.parentElement?.parentElement?.getBoundingClientRect();
+  if (!handle || !scroller) throw new Error('no book is open');
+  const box = handle.getBoundingClientRect();
+  const isLeft = handle.classList.contains('is-left');
+  const glyph = handle.querySelector('svg')?.getBoundingClientRect() ?? box;
+  return {
+    side: !box.height ? 'off' : isLeft ? 'left' : 'right',
+    x: (glyph.left + glyph.right) / 2,
+    y: (box.top + box.bottom) / 2,
+    overBook: Math.max(0, Math.min(box.right, scroller.right) - Math.max(box.left, scroller.left)),
+    arrowsFree: Array.from(view.contentEl.querySelectorAll('.orbis-nav')).every((arrow) => {
+      const r = arrow.getBoundingClientRect();
+      return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2) === arrow;
+    }),
   };
 }
 
@@ -2127,6 +2163,21 @@ export function pressToolbarButton(name: string): void {
   const button = document.querySelector<HTMLElement>(`.orbis-toolbar button[aria-label="${name}"]`);
   if (!button?.getClientRects().length) throw new Error(`${name} is not on the toolbar`);
   button.click();
+}
+
+/** The reading mode: what the book is in, what this device keeps, what the button shows, and the first words in view. */
+export function readingMode(): { scrolled: boolean; saved: string; active: boolean; starts: string } {
+  const app = (window as unknown as { app: PageApp & { loadLocalStorage(key: string): string | null } }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
+    foliateView: { renderer: { scrolled?: boolean }; lastLocation?: { range?: Range } };
+  };
+  if (!view) throw new Error('no book is open');
+  return {
+    scrolled: view.foliateView.renderer.scrolled === true,
+    saved: app.loadLocalStorage('orbis-flow') ?? 'paginated',
+    active: !!document.querySelector('.orbis-toolbar button[aria-label="Scrolled mode"].is-active'),
+    starts: (view.foliateView.lastLocation?.range?.toString() ?? '').replace(/\s+/g, ' ').trim().slice(0, 30),
+  };
 }
 
 /** Whether the Go to bar is open, and whether its button shows that it is. */

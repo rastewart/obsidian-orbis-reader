@@ -3,11 +3,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   bandPlace,
+  closeGap,
   type Extent,
   linesFrom,
+  onPage,
   type RulerLayout,
+  rateWithGap,
+  restsAt,
   settleRulerDimming,
+  settleRulerHandle,
   settleRulerLines,
+  settleRulerPlace,
   wholeLines,
 } from '../reader/ruler-place';
 
@@ -19,6 +25,7 @@ const layout = (over: Partial<RulerLayout> = {}): RulerLayout => ({
   last: 2950,
   furthest: 2400,
   band: 72,
+  restsAt: 1 / 3,
   ...over,
 });
 /** A third of the way down 600px, with 36px of the band above that. */
@@ -65,6 +72,38 @@ describe('where the band is', () => {
   it('stays at the ends where the text is pulled past them', () => {
     expect(bandPlace(layout(), -80)?.top).toBe(50);
     expect(bandPlace(layout(), 2480)?.top).toBe(478);
+  });
+});
+
+describe('where the reader puts it', () => {
+  it('stays that far down the page, whatever its height is', () => {
+    const at = restsAt(layout(), 300);
+    expect(at).toBeCloseTo(336 / 600);
+    expect(bandPlace(layout({ restsAt: at }), 1200)?.top).toBeCloseTo(300);
+    expect(bandPlace(layout({ restsAt: at }), 1200)?.rate).toBe(0);
+    expect(bandPlace(layout({ restsAt: at, band: 24 }), 1200)?.top).toBeCloseTo(324);
+    // Still from the first line, and to the last.
+    expect(bandPlace(layout({ restsAt: at }), 0)?.top).toBe(50);
+    expect(bandPlace(layout({ restsAt: at }), 2400)?.top).toBe(478);
+  });
+
+  it('is on the page, all of it, under a bar too', () => {
+    expect([-90, 20, 590].map((at) => onPage(layout(), at))).toEqual([0, 20, 528]);
+    expect(onPage(layout({ top: 40 }), 0)).toBe(40);
+    expect(bandPlace(layout({ restsAt: 0 }), 1200)?.top).toBe(0);
+    expect(bandPlace(layout({ restsAt: 1 }), 1200)?.top).toBe(528);
+  });
+
+  it('waits there for its own place to come to it, and otherwise goes to that by a pixel more than the text', () => {
+    // 100px lower than its own place, which goes down by 20px as the text goes up by 40.
+    expect(closeGap(100, 40, 20)).toBe(80);
+    expect(closeGap(100, -40, -20)).toBe(60);
+    // 100px higher, as at the end of a section, where the last line would never come to it.
+    expect(closeGap(-100, 40, 20)).toBe(-60);
+    expect(closeGap(-100, -40, -20)).toBe(-80);
+    expect(closeGap(30, 100, 0)).toBe(0);
+    expect(closeGap(0, 100, 50)).toBe(0);
+    expect([100, -100, 0].map((gap) => rateWithGap(0.5, gap))).toEqual([0, 1.5, 0.5]);
   });
 });
 
@@ -120,6 +159,12 @@ describe('the stored settings', () => {
       'medium',
       'medium',
       'medium',
+    ]);
+    expect(['off', 'left', 'center', undefined].map(settleRulerHandle)).toEqual(['off', 'left', 'right', 'right']);
+    expect([0, 0.8, 1.2, -1, Number.NaN, '0.5', undefined].map(settleRulerPlace)).toEqual([
+      0,
+      0.8,
+      ...Array.from({ length: 5 }, () => 1 / 3),
     ]);
   });
 });

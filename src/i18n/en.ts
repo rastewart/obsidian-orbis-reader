@@ -104,6 +104,10 @@ const en = {
   'reading_ruler.not_this_book': "The reading ruler isn't available for this book.",
   // Only where the page doesn't show it, as in a section that fits on the screen.
   'reading_ruler.on': 'Reading ruler: on',
+  // The handle beside the ruler's clear lines.
+  'reading_ruler.move': 'Move reading ruler',
+  // A fixed-layout book again.
+  'reader.no_scrolled_mode': "Scrolled mode isn't available for this book.",
   // The chip's accessible name. It carries the REASON sentence because the chip's glyph carries live-or-recorded,
   // and a shape says nothing to a screen reader. "Source" is labeled rather than joined with "from": the name is
   // sometimes what you are hearing and sometimes what you are NOT hearing (a coverage gap), and the reason line
@@ -3275,9 +3279,9 @@ const en = {
   'toolbar_page.progress_left': 'Left',
   'toolbar_page.progress_center': 'Center',
   'toolbar_page.progress_right': 'Right',
-  // The reading ruler's two settings, under the heading "Reading ruler". It has no switch here: the book turns it on.
+  // The reading ruler's settings, under the heading "Reading ruler". It has no switch here: the book turns it on.
   'ruler_settings.lead':
-    "In Scrolled mode, the reading ruler dims all but a few lines of the page. To turn it on, use the book's More options menu.",
+    "In Scrolled mode, the reading ruler dims all but a few lines of the page. To turn it on, select Reading ruler on the toolbar or in the book's More options menu.",
   'ruler_settings.height': 'Height',
   'ruler_settings.one_line': '1 line',
   'ruler_settings.n_lines': '{{n}} lines',
@@ -3285,6 +3289,11 @@ const en = {
   'ruler_settings.light': 'Light',
   'ruler_settings.medium': 'Medium',
   'ruler_settings.strong': 'Strong',
+  'ruler_settings.handle': 'Handle',
+  'ruler_settings.handle_desc': 'Drag the handle to move the ruler up or down the page.',
+  'ruler_settings.handle_off': 'Off',
+  'ruler_settings.handle_left': 'Left',
+  'ruler_settings.handle_right': 'Right',
   // A printed edition's page numbers, or the book's own locations. See docs/design/page-numbers.md.
   'toolbar_page.page_numbers_or_locations': 'Page numbers or locations',
   'toolbar_page.page_numbers_lead':

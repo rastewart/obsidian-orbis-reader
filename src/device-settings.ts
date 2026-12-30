@@ -22,7 +22,7 @@
 
 import { readDeviceValue, writeDeviceValue } from './device-store';
 import { AUTO_SCROLL_WPM } from './reader/auto-scroll-speed';
-import type { RulerDimming, RulerLines } from './reader/ruler-place';
+import { RULER_RESTS_AT, type RulerDimming, type RulerHandle, type RulerLines } from './reader/ruler-place';
 import {
   DEFAULT_PROGRESS_MODES,
   type PageDisplay,
@@ -57,6 +57,8 @@ export interface DeviceSettings {
   showAutoScrollButton: boolean;
   /** Off by default, as auto-scroll's is. */
   showReadingRulerButton: boolean;
+  /** Off by default: the Layout tab of the display style bar has it too. */
+  showScrolledModeButton: boolean;
   /** Off by default too: *Go to location* is a command, and few readers want it beside the page. */
   showGoToButton: boolean;
   /** The toolbar's order, as ids (`toolbar-items.ts`), once the reader has changed it. Empty is Orbis's own order. */
@@ -95,6 +97,9 @@ export interface DeviceSettings {
   readingRuler: boolean;
   readingRulerLines: RulerLines;
   readingRulerDimming: RulerDimming;
+  /** Its handle's side, and how far down the page the ruler is, from 0 to 1. It stays there with the handle off. */
+  readingRulerHandle: RulerHandle;
+  readingRulerPlace: number;
   ttsRate: number;
   /**
    * The progress readouts: whether the chip is shown, which readout it is showing, and which ones it cycles through.
@@ -215,6 +220,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   showTtsButton: true,
   showAutoScrollButton: false,
   showReadingRulerButton: false,
+  showScrolledModeButton: false,
   showGoToButton: false,
   toolbarOrder: [],
   toolbarNotInMenu: [],
@@ -235,6 +241,8 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   readingRuler: false,
   readingRulerLines: 3,
   readingRulerDimming: 'medium',
+  readingRulerHandle: 'right',
+  readingRulerPlace: RULER_RESTS_AT,
   ttsRate: 1,
   showProgressIndicator: true,
   progressIndicatorSide: 'center',

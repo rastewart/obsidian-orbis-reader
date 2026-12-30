@@ -24,9 +24,10 @@ With the progress indicator at the left or right edge, its element comes first o
 | 6 | Reading ruler button | `showReadingRulerButton` | false | Turns the reading ruler on and off. See [Reading ruler](reading-ruler.md) |
 | 7 | Go to location button | `showGoToButton` | false | Opens and closes the Go to bar |
 | 8 | Note icons button | `showNoteIconsButton` | true | Shows/hides margin note icons; state in `localStorage('orbis-notes-visible')` |
-| 9 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
-| 10 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
-| 11 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
+| 9 | Scrolled mode button | `showScrolledModeButton` | false | Goes between Paged and Scrolled mode, highlighted in Scrolled mode (`ScrolledModeButton`). In a fixed-layout book it says there is no such mode |
+| 10 | Display style button | `showDisplayStyleButton` | true | Opens the Display Style menu — see below |
+| 11 | Annotation marks button | `showAnnotationsButton` | true | Opens the **Marks manager** for the book |
+| 12 | Focus button | `showFocusButton` | true | Toggles focus mode (hides Obsidian UI chrome) |
 
 The progress label (`showProgressIndicator`, on by default) shows the current progress mode. Selecting it goes to the next enabled mode, plus an always-present 7th "blank" stop. See [Reading Progress & Sync](reading-progress-system.md).
 
@@ -172,7 +173,7 @@ Most toolbar buttons have corresponding keyboard commands registered in `main.ts
 
 | Command ID | Toolbar equivalent |
 |---|---|
-| `orbis-toggle-scrolled-mode` | (no button; keyboard only) |
+| `orbis-toggle-scrolled-mode` | Scrolled mode button, off by default, and Display Style menu → Layout tab (Mode dropdown) |
 | `orbis-toggle-column-layout` | Display Style menu → Layout tab (two-column checkbox) |
 | `orbis-increase-font-size` / `orbis-decrease-font-size` | Display Style menu → Font tab (size slider) |
 | `orbis-increase-brightness` / `orbis-decrease-brightness` | Display Style menu → Theme tab (brightness slider) |

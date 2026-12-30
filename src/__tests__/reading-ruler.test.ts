@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReaderContext } from '../reader/ReaderContext';
-import { augmentDom } from './dom-augment';
+import { augmentDom, pointer } from './dom-augment';
 
 const device: Record<string, unknown> = {};
 vi.mock('../device-settings', () => ({
@@ -208,6 +208,113 @@ describe('the reading ruler', () => {
     expect(layer().isShown()).toBe(false);
     report();
     expect(layer().isShown()).toBe(true);
+  });
+
+  const handle = () => document.querySelector<HTMLElement>('.orbis-reading-ruler-handle')!;
+  /** Drags the handle by `by` pixels and lets it go, or has the system take the touch away. */
+  const drag = (by: number, end = 'pointerup') => {
+    const at = (type: string, y: number) => Object.assign(pointer(type, y), { isPrimary: true });
+    for (const e of [at('pointerdown', 200), at('pointermove', 200 + by / 2), at('pointermove', 200 + by)])
+      handle().dispatchEvent(e);
+    if (end) handle().dispatchEvent(at(end, 200 + by));
+  };
+
+  it('is dragged by its handle, and stays that far down the page, on whole lines', () => {
+    ruler.toggle();
+    scrollTo(1000);
+    report();
+    const [before] = band();
+    drag(100, '');
+    expect(band()).toEqual([before + 100, before + 100 + 3 * LINE]);
+    expect(device.readingRulerPlace).toBeUndefined();
+    handle().dispatchEvent(pointer('pointerup', 300));
+    const [top] = band();
+    expect(Math.abs(top - before - 100)).toBeLessThanOrEqual(LINE / 2);
+    expect((top + 1000 - 48) % LINE).toBeCloseTo(0);
+    expect(device.readingRulerPlace).toBeCloseTo((before + 100 + 1.5 * LINE) / PAGE);
+    expect(changed).toHaveBeenCalledTimes(2);
+
+    scrollTo(1700);
+    report();
+    expect(Math.abs(band()[0] - top)).toBeLessThanOrEqual(LINE);
+    drag(-2000);
+    expect(band()[0]).toBeGreaterThanOrEqual(0);
+    expect(device.readingRulerPlace).toBeCloseTo((1.5 * LINE) / PAGE);
+  });
+
+  it('moves by a line for an arrow key on its handle, which the book does not get', () => {
+    ruler.toggle();
+    scrollTo(1000);
+    report();
+    const [before] = band();
+    const heard = vi.fn();
+    document.body.addEventListener('keydown', heard);
+    const press = (key: string) => handle().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    press('ArrowDown');
+    press('ArrowDown');
+    expect(band()[0]).toBeCloseTo(before + 2 * LINE);
+    press('ArrowUp');
+    expect(band()[0]).toBeCloseTo(before + LINE);
+    expect(heard).not.toHaveBeenCalled();
+    press('Escape');
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays where it was with a hand that is not still, or a touch that the system takes', () => {
+    ruler.toggle();
+    scrollTo(1000);
+    report();
+    const before = band();
+    drag(2);
+    drag(150, 'pointercancel');
+    expect(band()).toEqual(before);
+    expect(device.readingRulerPlace).toBeUndefined();
+  });
+
+  it('put lower at the start of a section, waits there for the text, and is on the first line there again later', () => {
+    ruler.toggle();
+    drag(200);
+    const [put] = band();
+    expect(put).toBeGreaterThan(48 + 190);
+    expect(ruler.pace()).toBe(1);
+    for (const at of [50, 150, 350, 450]) {
+      scrollTo(at);
+      expect(Math.abs(band()[0] - put)).toBeLessThanOrEqual(LINE);
+    }
+    scrollTo(0);
+    report();
+    expect(band()[0]).toBe(48);
+  });
+
+  it('put higher at the end of a section, gets to the last line when the text comes back there', () => {
+    ruler.toggle();
+    const end = renderer.viewSize - PAGE;
+    scrollTo(end);
+    report();
+    drag(-250);
+    expect(band()[1]).toBeLessThan(PAGE - 48 - 200);
+    expect(ruler.unread()).toBeUndefined();
+    scrollTo(end - 400);
+    scrollTo(end);
+    report();
+    expect(band()[1]).toBe(PAGE - 48);
+    expect(ruler.unread()).toBe(3 * LINE);
+  });
+
+  it('has its handle on the side that is set, or none, and stays where it was put', () => {
+    ruler.toggle();
+    scrollTo(1000);
+    report();
+    drag(120);
+    const put = band();
+    const shows = () => (handle().style.display === 'none' ? 'off' : handle().hasClass('is-left') ? 'left' : 'right');
+    expect(shows()).toBe('right');
+    for (const side of ['left', 'off', 'right']) {
+      device.readingRulerHandle = side;
+      ruler.refresh();
+      expect(shows()).toBe(side);
+      expect(band()).toEqual(put);
+    }
   });
 
   it('takes its share of the speed only while it moves, and has its own lines left at the end', () => {

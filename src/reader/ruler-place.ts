@@ -4,6 +4,9 @@
 // scroll any further, so there the band goes to meet the first and the last line. It moves half as far as the text
 // does, or a turn of the wheel would take twice as many lines through it.
 //
+// **The reader can put it anywhere**, and that is where it stays from then on. Where it would be somewhere else, at the
+// start or the end of a section, there is a `gap` between the two, which closes as the text moves.
+//
 // All in pixels, down from the top of the ruler's own layer.
 
 /** How many lines the band can keep clear, and how much of the text outside it goes. */
@@ -17,6 +20,17 @@ export const settleRulerLines = (stored: unknown): RulerLines =>
 export const settleRulerDimming = (stored: unknown): RulerDimming =>
   Object.keys(RULER_DIMMING).includes(stored as string) ? (stored as RulerDimming) : 'medium';
 
+/** The side of the page that the handle is on, or none. */
+const RULER_HANDLES = ['off', 'left', 'right'] as const;
+export type RulerHandle = (typeof RULER_HANDLES)[number];
+export const settleRulerHandle = (stored: unknown): RulerHandle =>
+  RULER_HANDLES.find((side) => side === stored) ?? 'right';
+
+/** How far down the page the middle of the band is, as a share of it, until the reader moves it. */
+export const RULER_RESTS_AT = 1 / 3;
+export const settleRulerPlace = (stored: unknown): number =>
+  typeof stored === 'number' && stored >= 0 && stored <= 1 ? stored : RULER_RESTS_AT;
+
 /** A section of the book as it's laid out, and what of it is in view. */
 export interface RulerLayout {
   /** The part of the page that nothing covers. */
@@ -27,8 +41,9 @@ export interface RulerLayout {
   last: number;
   /** How far the text can scroll. */
   furthest: number;
-  /** The height of the band. */
+  /** The height of the band, and how far down the page its middle is, as a share of it. */
   band: number;
+  restsAt: number;
 }
 
 /** The band's top edge, and how far it goes for each pixel that the text scrolls. */
@@ -37,19 +52,39 @@ export interface BandPlace {
   rate: number;
 }
 
-/** How far down the page the middle of the band is. */
-const RESTS_AT = 1 / 3;
 const RATE = 0.5;
 /** In a section that scrolls so little that the band would go faster than this, there is no band. */
 const FASTEST = 3;
+
+/** The top edge of a band, moved to where all of it is on the page. */
+export const onPage = ({ top, bottom, band }: RulerLayout, at: number): number =>
+  Math.max(top, Math.min(bottom - band, at));
+
+/** Where a band with its top edge at `at` rests, as a share of the page. */
+export const restsAt = ({ top, bottom, band }: RulerLayout, at: number): number =>
+  settleRulerPlace((at + band / 2 - top) / (bottom - top));
+
+/**
+ * What is left of the gap between the band and its own place, once the text went `text` further and that place `place`.
+ *
+ * Where its own place comes to it, the band waits there. Where that goes away from it, the band follows by a pixel more
+ * for each of the text's, so it's there within a screen.
+ */
+export function closeGap(gap: number, text: number, place: number): number {
+  const closes = gap * place > 0 ? Math.abs(place) : Math.abs(text);
+  return Math.sign(gap) * Math.max(0, Math.abs(gap) - closes);
+}
+
+/** How far the band goes for each pixel of the text's while the text goes on and there is a gap. */
+export const rateWithGap = (rate: number, gap: number): number => (gap > 0 ? 0 : gap < 0 ? rate + 1 : rate);
 
 /**
  * The band with the text scrolled down by `at`. Null where the text can't move through one: a section that fits on the
  * screen, or nearly does.
  */
 export function bandPlace(layout: RulerLayout, at: number): BandPlace | null {
-  const { top, bottom, first, last, furthest, band } = layout;
-  const rests = Math.max(top, top + (bottom - top) * RESTS_AT - band / 2);
+  const { top, first, last, bottom, furthest, band } = layout;
+  const rests = onPage(layout, top + (bottom - top) * layout.restsAt - band / 2);
   // A first line further down than that, as below a picture, comes up to the band by itself.
   const starts = Math.min(rests, Math.max(top, first));
   const ends = Math.max(rests, Math.min(bottom, last - furthest) - band);

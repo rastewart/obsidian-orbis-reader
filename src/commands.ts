@@ -48,7 +48,6 @@ import {
   parseTextAlign,
   STORAGE_KEY_BRIGHTNESS,
   STORAGE_KEY_COLUMNS,
-  STORAGE_KEY_FLOW,
   STORAGE_KEY_FONT_SIZE,
   STORAGE_KEY_LINE_HEIGHT,
   STORAGE_KEY_MARGINS,
@@ -274,14 +273,7 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
     checkCallback: (checking) => {
       const view = plugin.getActiveView();
       if (!view) return false;
-      if (!checking) {
-        const next =
-          ((plugin.app.loadLocalStorage(STORAGE_KEY_FLOW) as string | null) ?? 'paginated') === 'scrolled'
-            ? 'paginated'
-            : 'scrolled';
-        plugin.app.saveLocalStorage(STORAGE_KEY_FLOW, next);
-        plugin.app.workspace.trigger('orbis:settings-change', STORAGE_KEY_FLOW, next);
-      }
+      if (!checking) view.toggleScrolledMode();
       return true;
     },
   });

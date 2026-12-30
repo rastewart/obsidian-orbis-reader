@@ -19,26 +19,30 @@ import {
   pressSettingsControl,
   pressToolbarButton,
   previewStays,
+  readingMode,
   runCommand,
   selectInFocusMode,
   selectUntilBlank,
   setDeviceValue,
+  setDisplay,
   setMobileStyling,
   setReaderWidth,
   settingsRowNamesAt,
+  settledPlace,
   swipeIgnored,
   toolbarList,
   toolbarPageTitleShows,
   toolbarPreview,
   toolbarShows,
+  turnTo,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
 const BOOK = 'fixtures/page-numbers.epub';
 const LEFT = ['Navigator', 'Search in book', 'Bookmark this location', 'Listen'];
-/** Every button, of which three are off the toolbar by default. */
-const ALL = 11;
-const OFF = 'Auto-scroll,Reading ruler,Go to location';
+/** Every button, of which four are off the toolbar by default. */
+const ALL = 12;
+const OFF = 'Auto-scroll,Reading ruler,Go to location,Scrolled mode';
 
 type Page = Parameters<E2eTest['run']>[0]['page'];
 
@@ -136,8 +140,8 @@ export const toolbarTests: E2eTest[] = [
       const rows = await page.run(settingsRowNamesAt, ['Appearance', 'Toolbar']);
       expect(
         rows?.filter(Boolean).join() ===
-          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Reading ruler,Go to location,Note icons,Display style,' +
-            'AaAnnotation marks,Focus mode,In the More options menu,Auto-scroll,Reading ruler,Go to location', // the glyph is text
+          'Navigator,Search in book,Bookmark,Listen,Auto-scroll,Reading ruler,Go to location,Note icons,Scrolled mode,' +
+            `Display style,AaAnnotation marks,Focus mode,In the More options menu,${OFF}`, // the glyph is text
         `the Toolbar page listed ${rows}`
       );
       await previewMatches(page, 'to begin with');
@@ -178,7 +182,8 @@ export const toolbarTests: E2eTest[] = [
         wide.across === 'Focus mode,Listen,Toggle note icons,Navigator,*,Search in book,Display style,Annotation marks',
         `reopened, it was ${wide.across}`
       );
-      expect(wide.menu.join() === 'Go to location,Auto-scroll,Reading ruler', `reopened, the ⋯ menu had ${wide.menu}`);
+      const others = 'Go to location,Auto-scroll,Reading ruler,Scrolled mode';
+      expect(wide.menu.join() === others, `reopened, the ⋯ menu had ${wide.menu}`);
       await page.run(setReaderWidth, 300);
       try {
         const narrow = await page.run(toolbarShows);
@@ -419,6 +424,34 @@ export const toolbarTests: E2eTest[] = [
       } finally {
         await page.run(setMobileStyling, false);
         await page.run(setReaderWidth, null);
+      }
+    },
+  },
+  {
+    name: 'the Scrolled mode button changes the mode and back at the same place, and a comic has no such mode',
+    async run({ page }) {
+      await page.run(setDeviceValue, 'showScrolledModeButton', true);
+      await open(page);
+      await page.run(turnTo, 3, 1);
+      const before = await page.run(readingMode);
+      expect(!before.scrolled && !before.active, `in Paged mode: ${JSON.stringify(before)}`);
+      try {
+        for (const scrolled of [true, false, true, false]) {
+          await page.run(pressToolbarButton, 'Scrolled mode');
+          await page.run(settledPlace, 15_000);
+          const now = await page.run(readingMode);
+          expect(now.scrolled === scrolled && now.active === scrolled, `selected, it was ${JSON.stringify(now)}`);
+          expect(now.starts === before.starts, `the page started at "${now.starts}", not "${before.starts}"`);
+        }
+        await page.run(openBook, 'fixtures/sample-comic.cbz', 30_000);
+        await dismissDialogs(page);
+        const from = await page.run(noticeCount);
+        await page.run(pressToolbarButton, 'Scrolled mode');
+        const said = await page.run(noticesSince, from, 'Scrolled mode');
+        expect(said.includes("Scrolled mode isn't available for this book."), `a comic said ${JSON.stringify(said)}`);
+        expect((await page.run(readingMode)).saved === 'paginated', 'in a comic the button changed the mode');
+      } finally {
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
       }
     },
   },

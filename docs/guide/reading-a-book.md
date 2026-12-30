@@ -28,6 +28,7 @@ The toolbar is at the top of the reader. The buttons are listed here in the orde
 | **Reading ruler** | Turns the reading ruler on or off, in Scrolled mode. This button is hidden by default. See [Reading ruler](#reading-ruler) |
 | **Go to location** | Opens the Go to bar. This button is hidden by default. See [Go to a page, a location or a percentage](#go-to-a-page-a-location-or-a-percentage) |
 | **Toggle note icons** | Shows or hides the note icon beside each annotation note, in the margin or between two columns |
+| **Scrolled mode** | Changes between Paged mode and Scrolled mode. This button is hidden by default. See [Paged mode and Scrolled mode](#paged-mode-and-scrolled-mode) |
 | **Display style** | Opens the display style bar, for fonts, reader theme, size and layout. See [Display Settings](display-settings.md) |
 | **Annotation marks** | Opens the **Marks manager** for this book. See [Annotations and Presets](annotations-and-presets.md) |
 | **Focus mode** | Hides the toolbar. See [Focus mode](#focus-mode) |
@@ -52,7 +53,7 @@ On a computer, the preview has the width of the last book that you had open. In 
 
 A button that is not on the toolbar is in the reader's **More options** menu, at the top. That includes:
 
-- A button that is turned off in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll**, **Reading ruler** and **Go to location** are off until you turn them on.
+- A button that is turned off in **Settings → Orbis Reader → Appearance → Toolbar**. **Auto-scroll**, **Reading ruler**, **Go to location** and **Scrolled mode** are off until you turn them on.
 - A button that does not fit beside the progress indicator on a narrow screen, such as a phone.
 
 In the menu, these buttons are in the same order as the list on the **Toolbar** page. To change their order, drag them in that list. This also works for a button that is turned off.
@@ -216,7 +217,11 @@ For what Focus mode hides on each device, see [Focus mode](#focus-mode).
 
 The **›** arrow also goes to the start of the next section, from anywhere in the text. The **‹** arrow goes back to the end of the previous section.
 
-To change the mode, use the **Layout** tab of the display style bar. You can also run **Toggle scrolled mode** from the command palette.
+To change the mode, select **Scrolled mode** in the reader's **More options** menu. Select it again to go back to Paged mode. You can also use the **Layout** tab of the display style bar, or run **Toggle scrolled mode** from the command palette.
+
+To keep a **Scrolled mode** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**. The button is highlighted in Scrolled mode.
+
+The mode is for all books on the device, and is part of the display style. Books with a fixed layout, such as CBZ books, do not have Scrolled mode.
 
 **Two-column layout** is available only in Paged mode. When it is enabled, and the screen is big enough, each page shows two columns. Its switch is hidden in Scrolled mode. See [Display Settings](display-settings.md).
 
@@ -264,12 +269,16 @@ In Scrolled mode, the reading ruler keeps a few lines clear and dims the rest of
 1. Set the mode to **Scrolled mode**.
 2. In the reader's **More options** menu, select **Reading ruler**. You can also run **Toggle reading ruler** from the command palette.
 3. Scroll the text. The clear lines stay about a third of the way down the page.
+4. To move them up or down the page, drag the handle beside them.
 
 To turn it off, select **Reading ruler** again. It stays on or off for all books on the device.
 
-To change how many lines are clear or how dark the rest is, go to **Settings → Orbis Reader → Reading behavior → Reading ruler**. To keep a **Reading ruler** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**.
+The ruler stays where you put it, in all books on the device. You can put the handle on the left or the right side of the page, or turn it off. With the handle off, the ruler stays where it is. On a keyboard, press Tab until the handle is selected, then press the up or down arrow.
+
+To change the handle, how many lines are clear or how dark the rest is, go to **Settings → Orbis Reader → Reading behavior → Reading ruler**. To keep a **Reading ruler** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**.
 
 - At the start and the end of a section, the ruler moves down the page as you scroll. It starts on the first line and ends on the last line.
+- If you move the ruler at the start of a section, it stays there and the text comes to it.
 - You can still select text, links and highlights in the dimmed part of the page.
 - You can use it with [auto-scroll](#auto-scroll) or without it.
 - It is hidden while the search bar is open and while audio plays.

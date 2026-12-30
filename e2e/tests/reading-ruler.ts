@@ -11,6 +11,7 @@ import {
   openBook,
   pressAutoScroll,
   readingRuler,
+  rulerHandle,
   runCommand,
   scrollBy,
   searchFor,
@@ -26,6 +27,7 @@ type Page = Parameters<E2eTest['run']>[0]['page'];
 
 const LONG = 'fixtures/long-chapter.epub';
 const TOGGLE = 'orbis-reader:orbis-toggle-reading-ruler';
+const NOTE_ICONS = 'orbis-reader:orbis-toggle-note-icons';
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The long chapter's second section in Scrolled mode, from its start, with the ruler on. */
@@ -48,8 +50,21 @@ async function withRulerOffAfter(page: Page, run: () => Promise<void>): Promise<
     await page.run(setDisplay, 'orbis-flow', 'paginated');
     await page.run(setDeviceValue, 'readingRulerLines', 3);
     await page.run(setDeviceValue, 'readingRulerDimming', 'medium');
+    await page.run(setDeviceValue, 'readingRulerHandle', 'right');
+    await page.run(setDeviceValue, 'readingRulerPlace', 1 / 3);
     await page.run(setDeviceValue, 'readingRuler', false);
   }
+}
+
+/** Drags the ruler's handle by `by` pixels, as a mouse does. */
+async function dragHandle(page: Page, by: number): Promise<void> {
+  const { x, y } = await page.run(rulerHandle);
+  const mouse = (type: string, to: number, buttons = 1) =>
+    page.send('Input.dispatchMouseEvent', { type, x, y: to, button: 'left', buttons, clickCount: 1 });
+  await mouse('mousePressed', y);
+  for (let i = 1; i <= 5; i++) await mouse('mouseMoved', y + (by * i) / 5);
+  await mouse('mouseReleased', y + by, 0);
+  await pause(500);
 }
 
 export const readingRulerTests: E2eTest[] = [
@@ -183,6 +198,74 @@ export const readingRulerTests: E2eTest[] = [
           expect((await page.run(readingRuler)).shown, `it did not come back after the search${mode}`);
         }
         await page.run(runCommand, 'orbis-reader:orbis-toggle-focus-mode');
+      }),
+  },
+  {
+    name: 'the reading ruler is moved by its handle, and stays there after another section and without the handle',
+    run: ({ page }) =>
+      withRulerOffAfter(page, async () => {
+        await openWithRuler(page);
+        // At a section's start it's on the first line. Moved from there, it waits for the text.
+        await dragHandle(page, 200);
+        const put = await page.run(readingRuler);
+        expect(put.clear.length === 3 && put.cut === 0, `dragged, it had ${JSON.stringify(put)}`);
+        expect(put.clear[0] !== put.first, 'dragged from the first line, it was still there');
+        // The book still has the keyboard: Space moves the text.
+        await page.press(' ');
+        await pause(900);
+        expect((await page.run(autoScrollState)).at > 100, 'after the drag, Space did not move the text');
+        await page.run(scrollBy, 700);
+        await pause(700);
+        const later = await page.run(readingRuler);
+        expect(Math.abs(later.middle - put.middle) < 0.06, `put at ${put.middle}, it was at ${later.middle} later`);
+
+        // In the middle of the page it's beside an arrow, on either side, and never over the book.
+        for (const side of ['right', 'left'] as const) {
+          await page.run(settingsRowNamesAt, ['Reading behavior']);
+          await page.run(chooseInSettings, 'Handle', side);
+          await page.run(closeSettings);
+          await pause(300);
+          await dragHandle(page, 1000);
+          const low = await page.run(readingRuler);
+          expect(low.clear.length === 3 && low.middle > 0.85, `at the bottom: ${JSON.stringify(low)}`);
+          for (let i = 0; i < 2; i++)
+            await dragHandle(page, (0.5 - (await page.run(readingRuler)).middle) * low.height);
+          const handle = await page.run(rulerHandle);
+          expect(handle.side === side && handle.arrowsFree && !handle.overBook, `${side}: ${JSON.stringify(handle)}`);
+        }
+
+        // Without the note icons, the scrollbar and the text come closest to it.
+        await page.run(runCommand, NOTE_ICONS);
+        try {
+          for (const side of ['right', 'left'] as const) {
+            await page.run(setDeviceValue, 'readingRulerHandle', side);
+            await pause(500);
+            const { overBook } = await page.run(rulerHandle);
+            expect(!overBook, `without note icons, on the ${side}, it covered ${overBook}px of the book`);
+          }
+        } finally {
+          await page.run(runCommand, NOTE_ICONS);
+          await pause(500);
+        }
+
+        const middle = (await page.run(readingRuler)).middle;
+        await page.run(settingsRowNamesAt, ['Reading behavior']);
+        await page.run(chooseInSettings, 'Handle', 'off');
+        await page.run(closeSettings);
+        await page.run(turnTo, 3, 0);
+        await pause(500);
+        const start = await page.run(readingRuler);
+        expect(start.clear[0] === start.first, `in the next section it began at ${start.clear[0]}`);
+        // Back in the long one: the next is so short that the ruler moves all the way through it.
+        await page.run(turnTo, 2, 0);
+        await page.run(scrollBy, 3000);
+        await pause(700);
+        const other = await page.run(readingRuler);
+        expect((await page.run(rulerHandle)).side === 'off', 'turned off, the handle still showed');
+        expect(
+          Math.abs(other.middle - middle) < 0.06,
+          `from ${middle}, it was at ${other.middle} after another section`
+        );
       }),
   },
   {

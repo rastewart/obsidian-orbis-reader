@@ -7,7 +7,7 @@
 // worth testing is the walking, not the mounting. See docs/design/settings.md.
 
 import { settleChapterMin } from './chapters-read';
-import { settleRulerDimming, settleRulerLines } from './reader/ruler-place';
+import { settleRulerDimming, settleRulerHandle, settleRulerLines } from './reader/ruler-place';
 import { settleCutoff } from './reading-history';
 import { asReadAhead, asReadingHighlightMode, asSkipSeconds } from './settings';
 
@@ -66,6 +66,7 @@ export function coerceSettingValue(key: string, value: unknown): unknown {
   if (key === 'historyChapterMinWords') return settleChapterMin(value);
   if (key === 'readingRulerLines') return settleRulerLines(value);
   if (key === 'readingRulerDimming') return settleRulerDimming(value);
+  if (key === 'readingRulerHandle') return settleRulerHandle(value);
   return value;
 }
 

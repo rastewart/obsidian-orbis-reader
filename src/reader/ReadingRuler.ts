@@ -2,7 +2,7 @@
 // docs/design/reading-ruler.md. Where the band goes is worked out in `ruler-place.ts`.
 //
 // **It's drawn over the book, in a layer of Orbis's own.** Nothing in the book's text changes, and a touch, a click or
-// a wheel goes through it to the page.
+// a wheel goes through it to the page. Only its handle, beside the text, takes any (`ruler-handle.ts`).
 //
 // It is measured when the text is still, which foliate reports, and while the text moves only the band's place is
 // worked out again. The section's layout is the same until the next report.
@@ -14,15 +14,22 @@ import { setSvgIcon } from '../ui-utils';
 import type { NextSectionButton } from './NextSectionButton';
 import { lineHeight } from './page-keys';
 import type { ReaderContext } from './ReaderContext';
+import { buildRulerHandle } from './ruler-handle';
 import {
   type BandPlace,
   bandPlace,
+  closeGap,
   type Extent,
   linesFrom,
+  onPage,
   RULER_DIMMING,
   type RulerLayout,
+  rateWithGap,
+  restsAt,
   settleRulerDimming,
+  settleRulerHandle,
   settleRulerLines,
+  settleRulerPlace,
   wholeLines,
 } from './ruler-place';
 import type { ScrollingRenderer } from './text-mover';
@@ -78,6 +85,7 @@ function outermostLine(doc: Document, from: 'start' | 'end'): Extent | null {
 export class ReadingRuler {
   private button: HTMLButtonElement | null = null;
   private layer: HTMLElement | null = null;
+  private handle: HTMLElement | null = null;
   private renderer: ScrollingRenderer | null = null;
   private resized: ResizeObserver | null = null;
   private measured: Measured | null = null;
@@ -87,6 +95,12 @@ export class ReadingRuler {
   private shift = 0;
   /** How much taller than its own height the band was made for them, and where the text was then. */
   private stretch = { by: 0, at: 0 };
+  /** How far the band is from its own place, once the reader has moved it, and where the text was then. */
+  private gap = { by: 0, at: 0 };
+  /** The band as it's drawn, and its top edge while the reader drags it: now, and as it was picked up. */
+  private drawn: Extent = { top: 0, bottom: 0 };
+  private held: number | null = null;
+  private grabbed: number | null = null;
 
   constructor(
     private readonly ctx: ReaderContext,
@@ -107,9 +121,14 @@ export class ReadingRuler {
 
   /** Build the layer over the book, in the element that holds it. `bars` covers the top of the page. */
   buildLayer(parent: HTMLElement, bars: HTMLElement): void {
-    this.layer = parent.createDiv({ cls: 'orbis-reading-ruler', attr: { 'aria-hidden': 'true' } });
-    this.layer.createDiv({ cls: 'orbis-reading-ruler-above' });
-    this.layer.createDiv({ cls: 'orbis-reading-ruler-below' });
+    this.layer = parent.createDiv({ cls: 'orbis-reading-ruler' });
+    this.layer.createDiv({ cls: 'orbis-reading-ruler-above', attr: { 'aria-hidden': 'true' } });
+    this.layer.createDiv({ cls: 'orbis-reading-ruler-below', attr: { 'aria-hidden': 'true' } });
+    this.handle = buildRulerHandle(this.layer, {
+      dragged: (by) => this.drag(by),
+      dropped: (kept) => this.drop(kept),
+      stepped: (lines) => this.step(lines),
+    });
     this.layer.hide();
     const RO = parent.ownerDocument.defaultView?.ResizeObserver;
     if (!RO) return;
@@ -150,6 +169,41 @@ export class ReadingRuler {
     if (on && !this.shown()) new Notice(t('reading_ruler.on'));
   }
 
+  /** The handle was dragged to `by` pixels from where it was. The band goes with it, and has whole lines once dropped. */
+  private drag(by: number): void {
+    const { measured, layer } = this;
+    if (!measured || !layer) return;
+    layer.removeClass('is-settling');
+    this.grabbed ??= this.drawn.top;
+    this.held = onPage(measured, this.grabbed + by);
+    this.draw({ top: this.held, bottom: this.held + measured.band });
+  }
+
+  private drop(kept: boolean): void {
+    const { held } = this;
+    this.held = this.grabbed = null;
+    if (kept && held !== null) this.put(held);
+    else this.settle();
+  }
+
+  private step(lines: number): void {
+    const { measured } = this;
+    const place = this.place();
+    if (measured && place) this.put(onPage(measured, place.top + lines * measured.line));
+  }
+
+  /** The reader put the band's top edge at `top`: it stays that far down the page, on this device. */
+  private put(top: number): void {
+    const { measured } = this;
+    if (!measured) return;
+    measured.restsAt = restsAt(measured, top);
+    const at = this.renderer?.start ?? 0;
+    const by = top - (bandPlace(measured, at)?.top ?? top);
+    this.gap = { by: Math.abs(by) < 0.5 ? 0 : by, at }; // the share it's kept as isn't exact
+    setDeviceSetting('readingRulerPlace', measured.restsAt);
+    this.host.changed();
+  }
+
   /** A setting or the reading mode changed, or audio or auto-scroll started or stopped. */
   refresh(): void {
     this.showButton();
@@ -167,7 +221,7 @@ export class ReadingRuler {
 
   /** The height of the text still to read when auto-scroll stops, if that isn't the whole screen. */
   unread(): number | undefined {
-    return this.shown() ? this.measured?.band : undefined;
+    return this.shown() && !this.gap.by ? this.measured?.band : undefined;
   }
 
   private shown(): boolean {
@@ -179,7 +233,8 @@ export class ReadingRuler {
   }
 
   private hide(): void {
-    this.measured = null;
+    this.measured = this.held = this.grabbed = null;
+    this.gap = { by: 0, at: 0 };
     this.layer?.hide();
   }
 
@@ -191,7 +246,16 @@ export class ReadingRuler {
   }
 
   private place(): BandPlace | null {
-    return this.measured && bandPlace(this.measured, this.renderer?.start ?? 0);
+    const own = this.measured && bandPlace(this.measured, this.renderer?.start ?? 0);
+    return own && { top: own.top + this.gap.by, rate: rateWithGap(own.rate, this.gap.by) };
+  }
+
+  /** The text moved, which closes the gap that the reader left between the band and its own place. */
+  private closeGap(): void {
+    const { measured, gap } = this;
+    const at = this.renderer?.start ?? 0;
+    const [from, to] = measured && gap.by ? [bandPlace(measured, gap.at), bandPlace(measured, at)] : [];
+    this.gap = { by: from && to ? closeGap(gap.by, at - gap.at, to.top - from.top) : 0, at };
   }
 
   /**
@@ -200,8 +264,9 @@ export class ReadingRuler {
    */
   private move(): void {
     const { measured, layer } = this;
+    this.closeGap();
     const place = this.place();
-    if (!measured || !layer || !place) return;
+    if (!measured || !layer || !place || this.held !== null) return;
     layer.removeClass('is-settling');
     const top = Math.max(measured.top, place.top + this.shift);
     const { by, at } = this.stretch;
@@ -211,9 +276,12 @@ export class ReadingRuler {
 
   /** The text is still, or was laid out again: measure it, and put whole lines in the band. */
   private settle(): void {
-    const { layer } = this;
+    const { layer, measured: before } = this;
     this.measured = layer && this.isWanted() ? this.measure(layer) : null;
     const { measured } = this;
+    // On a page of another size, where the reader put it is somewhere else.
+    if (before && measured && (before.top !== measured.top || before.bottom !== measured.bottom)) this.gap.by = 0;
+    this.closeGap();
     const place = this.place();
     if (!measured || !layer || !place) {
       this.hide();
@@ -223,6 +291,8 @@ export class ReadingRuler {
     const dimming = RULER_DIMMING[settleRulerDimming(deviceSetting('readingRulerDimming'))];
     layer.setCssProps({ '--orbis-ruler-dimming': String(dimming) });
     layer.show();
+    this.showHandle(measured);
+    if (this.held !== null) return;
     if (this.host.moving()) {
       this.move();
       return;
@@ -237,7 +307,20 @@ export class ReadingRuler {
     this.draw(lines ?? { top: place.top, bottom: place.top + measured.band });
   }
 
+  private showHandle(measured: Measured): void {
+    const side = settleRulerHandle(deviceSetting('readingRulerHandle'));
+    this.handle?.toggle(side !== 'off');
+    this.handle?.toggleClass('is-left', side === 'left');
+    // Under the back and forward buttons, which are at the top on the right.
+    const page = this.layer?.parentElement;
+    const nav = side === 'right' ? page?.querySelector('.orbis-history-nav')?.getBoundingClientRect() : null;
+    const under = nav?.height ? nav.bottom - page!.getBoundingClientRect().top : 0;
+    this.handle?.setCssProps({ '--orbis-ruler-handle-top': `${under}px` });
+    this.handle?.setAttribute('aria-valuenow', String(Math.round(measured.restsAt * 100)));
+  }
+
   private draw(band: Extent): void {
+    this.drawn = band;
     const end = (this.measured?.end ?? 0) - (this.renderer?.start ?? 0);
     this.layer?.setCssProps({
       '--orbis-ruler-top': `${band.top}px`,
@@ -257,7 +340,9 @@ export class ReadingRuler {
     const { size = 0, viewSize = 0, start = 0 } = renderer;
     if (!first || !last || !size) return null;
     const { top: from, left } = parent.getBoundingClientRect();
-    const bottom = renderer.getBoundingClientRect().bottom - from;
+    // The part that scrolls: in Focus mode, and over a phone's own buttons, the page ends above the renderer's edge.
+    const scroller = frame.parentElement?.parentElement;
+    const bottom = (scroller ?? renderer).getBoundingClientRect().bottom - from;
     const bars =
       parent.parentElement?.querySelector('.orbis-overlay-container')?.getBoundingClientRect().bottom ?? from;
     const origin = frame.getBoundingClientRect().top - from + start;
@@ -266,7 +351,6 @@ export class ReadingRuler {
     const count = settleRulerLines(deviceSetting('readingRulerLines'));
     const blank = (l: Extent) => Math.max(0, (line - (l.bottom - l.top)) / 2);
     // Over the text only. A scrollbar beside it would be dimmed in part, as if it were text.
-    const scroller = frame.parentElement?.parentElement;
     if (scroller) {
       const text = scroller.getBoundingClientRect().left - left;
       layer.setCssProps({ '--orbis-ruler-left': `${text}px`, '--orbis-ruler-width': `${scroller.clientWidth}px` });
@@ -279,6 +363,7 @@ export class ReadingRuler {
       last: origin + last.bottom + blank(last),
       furthest: host.nextSection.furthest() ?? Math.max(0, viewSize - size),
       band: count * line,
+      restsAt: settleRulerPlace(deviceSetting('readingRulerPlace')),
       origin,
       end: button ? button.top - from + start - ABOVE_BUTTON : origin + viewSize,
       line,
@@ -294,6 +379,8 @@ export class ReadingRuler {
     const down = origin - (renderer?.start ?? 0);
     const center = place.top + band / 2;
     const near = band + 2 * line;
+    // The reader can put the band at the edge of the page, which cuts lines off.
+    const inPage = (r: Extent) => r.top > measured.top - 1 && r.bottom < measured.bottom + 1;
     const pieces: Extent[] = [];
     const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
     walker.currentNode = inView.startContainer;
@@ -301,7 +388,7 @@ export class ReadingRuler {
     for (let i = 0; node && i < MOST_NODES; i++, node = walker.nextNode()) {
       if (isBlank(node)) continue;
       const found = piecesOf(node).map((r) => ({ top: r.top + down, bottom: r.bottom + down }));
-      pieces.push(...found.filter((r) => r.bottom > center - near && r.top < center + near));
+      pieces.push(...found.filter((r) => r.bottom > center - near && r.top < center + near && inPage(r)));
       if (found.length && found[0].top > measured.bottom) break;
     }
     return wholeLines(linesFrom(pieces), count, center, line);
@@ -311,8 +398,10 @@ export class ReadingRuler {
   dispose(): void {
     this.resized?.disconnect();
     this.resized = null;
-    this.measured = this.inView = this.renderer = this.layer = this.button = null;
+    this.measured = this.inView = this.renderer = this.layer = this.handle = this.button = null;
+    this.held = this.grabbed = null;
     this.shift = 0;
     this.stretch = { by: 0, at: 0 };
+    this.gap = { by: 0, at: 0 };
   }
 }

@@ -26,7 +26,7 @@ Every step carries one tag.
 
 - [ ] `once` In `test-vault/fixtures/!orbis-data/`, delete every file whose name starts with `First-Open.epub`, so the book opens as if for the first time. On a device synced from the Mac, check they have gone there too.
 
-- [ ] `once` In **Settings → Orbis Reader → Appearance → Toolbar**, every button is on except **Auto-scroll**, **Reading ruler** and **Go to location**, in their first order. In **Reading behavior**, **Turn pages with the keyboard** and **Link preview** are on, every mode under **Reading progress indicator** is on, **Page numbers or locations** is **Page numbers**, and **Show page breaks in the text** is off.
+- [ ] `once` In **Settings → Orbis Reader → Appearance → Toolbar**, every button is on except **Auto-scroll**, **Reading ruler**, **Go to location** and **Scrolled mode**, in their first order. In **Reading behavior**, **Turn pages with the keyboard** and **Link preview** are on, every mode under **Reading progress indicator** is on, **Page numbers or locations** is **Page numbers**, and **Show page breaks in the text** is off.
 
 - [ ] `once` In **Display style → Layout**, **Mode** is **Paged mode** and the two-column button is off. The steps below start from there.
 
@@ -85,6 +85,12 @@ Use `annotation-workhorse.epub` from here on.
 - [ ] `each` Set **Mode** back to **Paged mode**. The book returns to pages at about the place you had scrolled to, and the two-column button is back.
 
 - [ ] `once` Run **Toggle scrolled mode** from the command palette: the book scrolls. Run it again: back to pages.
+
+- [ ] `each` In the book's **More options** menu, select **Scrolled mode**: the book scrolls, at the same place. Open the menu again: **Scrolled mode** has a check. Select it: the book is back on the same page.
+
+- [ ] `once` In **Appearance → Toolbar**, turn on **Scrolled mode**. The button is before **Display style**, and is highlighted in **Scrolled mode** only. Select it a few times: the place stays the same. Change **Mode** on the **Layout** tab: the button follows. Turn it off again.
+
+- [ ] `once` Open `sample-comic.cbz` and run **Toggle scrolled mode**. A notice says that Scrolled mode isn't available for this book. Open another book: its mode has not changed.
 
 - [ ] `phone` In **Scrolled mode**, scroll to the middle of a chapter. Open the command palette and wait two seconds with the keyboard up. Run **Reload app without saving**. The book opens where you were, not at the start of the chapter. Do the same in **Paged mode**.
 
@@ -161,6 +167,14 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 - [ ] `each` With the ruler on, change **Reader theme** to a light one, a dark one and **Match Obsidian's theme**. The dimmed text fades into the page each time. Scroll to the end of the chapter: all of it is there, with **Next section** below the last line. Change **Font size** and **Line spacing**: three whole lines are clear.
 
 - [ ] `each` Start Focus mode. The ruler stays on, with whole lines clear, and the controls over the page are not dimmed. Exit Focus mode. On a phone, turn it sideways and back.
+
+- [ ] `each` Drag the handle beside the clear lines, on the right, up and down the page. The clear lines go with it, and settle on whole lines when you let go. Nothing else happens: no side panel opens and the text does not move. Scroll on: the ruler stays where you put it.
+
+- [ ] `each` Go to the start of a chapter. The first lines are clear. Drag the ruler to the middle of the page and scroll slowly: it stays there. Scroll to the end: the last line is clear. Go to the next chapter: its first lines are clear, and further on the ruler is in the middle again.
+
+- [ ] `each` In **Reading behavior**, under **Reading ruler**, set **Handle** to **Left**. The handle is on the left, and covers no text. Drag the ruler beside the **‹** arrow: both can be used. Set **Handle** to **Off**: the handle is gone and the ruler stays. Reload Obsidian: the ruler is still there. Set **Handle** to **Right**.
+
+- [ ] `each` In Focus mode, drag the ruler to the top and the bottom of the page and back. At the top on the right, the handle is below the **←** button when that shows.
 
 - [ ] `each` Close the book and open another in **Scrolled mode**: the ruler is on there too. Turn it off, and reload Obsidian: it is still off. The other devices keep their own setting.
 
@@ -321,7 +335,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 ---
 ## The toolbar and the More options menu
 
-- [ ] `each` The toolbar shows, left to right: **Navigator**, **Search in book**, **Bookmark this location** and **Listen**; the progress indicator in the middle; then **Toggle note icons**, **Display style**, **Annotation marks** and **Focus mode**. **Auto-scroll** and **Reading ruler** are off, so they are in the book's **More options** menu. On the Mac each name is the button's tooltip.
+- [ ] `each` The toolbar shows, left to right: **Navigator**, **Search in book**, **Bookmark this location** and **Listen**; the progress indicator in the middle; then **Toggle note icons**, **Display style**, **Annotation marks** and **Focus mode**. **Auto-scroll**, **Reading ruler**, **Go to location** and **Scrolled mode** are off, so they are in the book's **More options** menu. On the Mac each name is the button's tooltip.
 
 - [ ] `desktop` Press Shift+Tab from the book until a toolbar button has the keyboard. The left and right arrows move along the toolbar, wrapping at the ends, and **Home** and **End** go to its first and last buttons. No page turns. **Escape** puts the keyboard back on the book: the right arrow turns the page again.
 
@@ -329,7 +343,7 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `desktop` Open **Search in book** and the display style bar, then reach the toolbar from the keyboard. The down arrow moves row by row: the Display style tabs, the open tab's controls, then the search bar. The up arrow climbs back, landing on **Search in book** from the search bar and on **Display style** from the tabs.
 
-- [ ] `once` In **Appearance → Toolbar**, turn off three buttons. They leave the toolbar at once, and the progress indicator stays centered with three buttons on its left and two on its right. The book's **More options** menu now lists those three, **Auto-scroll**, **Reading ruler** and **Go to location** first, in toolbar order, and each does what its button does. Turn them back on.
+- [ ] `once` In **Appearance → Toolbar**, turn off three buttons. They leave the toolbar at once, and the progress indicator stays centered with three buttons on its left and two on its right. The book's **More options** menu now lists those three, **Auto-scroll**, **Reading ruler**, **Go to location** and **Scrolled mode** first, in toolbar order, and each does what its button does. Turn them back on.
 
 - [ ] `each` In **Appearance → Toolbar**, drag **Focus mode** to the top of the list by its handle. The preview at the top of the page has it first on the left, and so does the toolbar of an open book. Close the book and open it again: the order is the same. The other devices keep their own order. Put it back.
 
@@ -357,11 +371,11 @@ In `fixtures/page-numbers.epub`, which has the page numbers of a printed edition
 
 - [ ] `phone` In portrait, with the indicator on, the toolbar keeps three buttons on each side, or four on a wide phone in a short book, and the progress indicator overlaps none of them. With three, the ones next to the indicator, **Listen** and **Toggle note icons**, are in the **More options** menu instead. Turn the phone sideways: all eight come back.
 
-- [ ] `phone` In **Appearance → Toolbar**, turn on **Auto-scroll** and **Go to location**, but not **Reading ruler**. In **Reading behavior**, set **On the toolbar** to **Off**. The ten buttons fit on a phone 384 px wide or more, and the preview has the same gap in the middle as the toolbar. Turn both buttons off again and set the indicator back to **Center**.
+- [ ] `phone` In **Appearance → Toolbar**, turn on **Auto-scroll** and **Go to location**, but not **Reading ruler** or **Scrolled mode**. In **Reading behavior**, set **On the toolbar** to **Off**. The ten buttons fit on a phone 384 px wide or more, and the preview has the same gap in the middle as the toolbar. Turn both buttons off again and set the indicator back to **Center**.
 
 - [ ] `mobile` Open the Navigator on the **Contents** tab in a book with a long table of contents. Swipe up, then down past the top of the list, several times. The list scrolls and stops at the top, and Obsidian's command palette does not open. Swipe down on each of the other tabs: the palette does not open there either. A sideways swipe in the Navigator does not open a side panel. Close it and swipe down from the toolbar: the palette opens.
 
-- [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. With every toolbar button but **Auto-scroll** and **Reading ruler** on the toolbar, those two come first. The other Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
+- [ ] `each` Open the book's **More options** menu, **⋯** on a computer or an iPhone and **⋮** on Android. The toolbar buttons that are off come first: **Auto-scroll**, **Reading ruler**, **Go to location** and **Scrolled mode**. The other Orbis Reader items come in five groups, separated by lines: **Show reading data**; the library's **Open title note** or **Catalog this book**, **Set reading status…** and **Rate this book…**; **Manage recordings and mixes…**; **Open notes**, **Generate notes…**, **Save annotations as PDF…** and **Reading record settings…**; then **Save as Markdown…** and **Save as PDF…**. The library group appears only when the Library is on.
 
 - [ ] `once` On a book with no marks, **Save annotations as PDF…** is grayed out.
 

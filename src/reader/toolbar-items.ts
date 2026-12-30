@@ -16,6 +16,7 @@ export type ToolbarItemId =
   | 'reading-ruler'
   | 'go-to'
   | 'note-icons'
+  | 'scrolled-mode'
   | 'display-style'
   | 'marks'
   | 'focus';
@@ -40,6 +41,7 @@ export const TOOLBAR_ITEMS: readonly ToolbarItem[] = [
   { id: 'reading-ruler', setting: 'showReadingRulerButton', icon: 'gallery-vertical', toggle: true },
   { id: 'go-to', setting: 'showGoToButton', icon: 'map-pin' },
   { id: 'note-icons', setting: 'showNoteIconsButton', icon: 'pencil', toggle: true },
+  { id: 'scrolled-mode', setting: 'showScrolledModeButton', icon: 'scroll-text', toggle: true },
   { id: 'display-style', setting: 'showDisplayStyleButton', icon: 'palette' },
   { id: 'marks', setting: 'showAnnotationsButton', icon: ANNOTATIONS_ICON_ID },
   { id: 'focus', setting: 'showFocusButton', icon: 'scan' },

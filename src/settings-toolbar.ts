@@ -20,6 +20,7 @@ import {
   LISTEN_GLYPH,
   NOTE_ICONS_GLYPH,
   READING_RULER_GLYPH,
+  SCROLLED_MODE_GLYPH,
   SEARCH_GLYPH,
   TOC_GLYPH,
 } from './reader/toolbar-icons';
@@ -58,6 +59,7 @@ const ROWS: Record<ToolbarItemId, { name: TranslationKey; svg: string }> = {
   'reading-ruler': { name: 'toolbar.reading_ruler', svg: READING_RULER_GLYPH },
   'go-to': { name: 'go_to.go_to_location', svg: GO_TO_GLYPH },
   'note-icons': { name: 'toolbar_page.note_icons', svg: NOTE_ICONS_GLYPH },
+  'scrolled-mode': { name: 'display_menu.scrolled_mode', svg: SCROLLED_MODE_GLYPH },
   'display-style': { name: 'toolbar.display_style', svg: DISPLAY_STYLE_GLYPH },
   marks: { name: 'toolbar.annotation_presets', svg: annotationsSvg() },
   focus: { name: 'toolbar.focus_mode', svg: FOCUS_GLYPH },
