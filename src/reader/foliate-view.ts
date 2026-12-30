@@ -11,6 +11,8 @@ export interface FoliateHistory extends EventTarget {
   forward(): void;
   /** Where going back to the current entry leads. */
   replaceState(cfi: string): void;
+  /** A new entry, from which going back leads to the one before. */
+  pushState(cfi: string): void;
   clear(): void;
 }
 
@@ -28,6 +30,8 @@ export interface FoliateViewEl extends HTMLElement {
   prev(distance?: number): Promise<void>;
   history: FoliateHistory;
   renderer: HTMLElement & ScrolledRenderer;
+  /** The place last reported. */
+  lastLocation?: { cfi?: string } | null;
   addAnnotation(annotation: { value: string; [key: string]: unknown }): Promise<void>;
   deleteAnnotation(annotation: { value: string }): Promise<void>;
   /** Resolve a CFI (or href) to its section index + an `anchor(doc)` that yields the

@@ -211,7 +211,11 @@ For what Focus mode hides on each device, see [Focus mode](#focus-mode).
 
 **Paged mode** is the default. It shows the book as screen-sized pages.
 
-**Scrolled mode** shows the current section of the book as one long scroll. To change the mode, use the **Layout** tab of the display style bar. You can also run **Toggle scrolled mode** from the command palette.
+**Scrolled mode** shows the current section of the book as one long scroll. A section is often a chapter, but it can also be a cover, a title page or part of a chapter. After the last line, select **Next section** to go on. The last section of the book does not have this button.
+
+The **›** arrow also goes to the start of the next section, from anywhere in the text. The **‹** arrow goes back to the end of the previous section.
+
+To change the mode, use the **Layout** tab of the display style bar. You can also run **Toggle scrolled mode** from the command palette.
 
 **Two-column layout** is available only in Paged mode. When it is enabled, and the screen is big enough, each page shows two columns. Its switch is hidden in Scrolled mode. See [Display Settings](display-settings.md).
 
@@ -244,7 +248,7 @@ Auto-scroll also pauses when you:
 - Open the Navigator, a menu or a dialog.
 - Go to another tab or app.
 
-A book is made of sections, and Scrolled mode shows one section at a time. At the end of a section, auto-scroll waits until you have had time to read the last screen, and then it pauses. Select **Play** to continue with the next section.
+At the end of a section, auto-scroll pauses. When you have read the last screen, select **Next section** below the text. The next section opens and auto-scroll continues. The **Play** button on the auto-scroll bar also changes to **Next section**, and you can press Space.
 
 Your progress, your reading location and your reading time update while the text moves. Auto-scroll does not change your reading speed, which Orbis Reader uses to estimate the time left.
 

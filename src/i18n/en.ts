@@ -85,6 +85,9 @@ const en = {
   'toolbar.focus_mode': 'Focus mode',
   'toolbar.read_aloud': 'Listen',
   'toolbar.auto_scroll': 'Auto-scroll',
+  // The button after the last line in Scrolled mode, which shows one section of a book at a time, and the auto-scroll
+  // bar's Play button there.
+  'reader.next_section': 'Next section',
   'tts.play': 'Play',
   'tts.pause': 'Pause',
   'tts.speed': 'Speed',

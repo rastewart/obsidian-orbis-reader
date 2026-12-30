@@ -506,10 +506,52 @@ export function autoScrollState(): {
 }
 
 /** Selects a button on the auto-scroll bar, by its name. */
-export function pressAutoScroll(label: 'Play' | 'Pause' | 'Slower' | 'Faster' | 'Close auto-scroll'): void {
+export function pressAutoScroll(
+  label: 'Play' | 'Pause' | 'Next section' | 'Slower' | 'Faster' | 'Close auto-scroll'
+): void {
   const button = document.querySelector<HTMLElement>(`.orbis-auto-scroll-bar button[aria-label="${label}"]`);
   if (!button?.getClientRects().length) throw new Error(`the auto-scroll bar shows no ${label} button`);
   button.click();
+}
+
+/**
+ * The Next section button under the text, if there is one: where its middle is on the screen, and whether it's in view
+ * whole. Also what the section says without it, for a test that it changes nothing about the book.
+ */
+export function nextSectionButton(): {
+  at: { x: number; y: number } | null;
+  inView: boolean;
+  viewSize: number;
+  viewSizeWithout: number;
+  inText: boolean;
+} {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as ReaderView & {
+    nextSectionBtn: { button: HTMLButtonElement | null };
+  };
+  const renderer = view?.foliateView?.renderer as unknown as HTMLElement & {
+    getContents(): { doc: Document }[];
+    viewSize: number;
+  };
+  const { button } = view.nextSectionBtn;
+  const { viewSize } = renderer;
+  const inText = /Next section/.test(renderer.getContents()[0].doc.documentElement.textContent ?? '');
+  const scroller = button?.parentElement;
+  if (!button || !scroller) return { at: null, inView: false, viewSize, viewSizeWithout: viewSize, inText };
+  const box = button.getBoundingClientRect();
+  const page = renderer.getBoundingClientRect();
+  const position = scroller.scrollTop;
+  button.remove();
+  const viewSizeWithout = renderer.viewSize;
+  scroller.appendChild(button);
+  scroller.scrollTop = position;
+  return {
+    at: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+    inView: box.height > 0 && box.top >= page.top && box.bottom <= page.bottom,
+    viewSize,
+    viewSizeWithout,
+    inText,
+  };
 }
 
 /** Where on the screen the middle of the `nth` paragraph's first line is, and the margin beside it. */

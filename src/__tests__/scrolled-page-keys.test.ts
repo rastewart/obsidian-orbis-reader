@@ -6,7 +6,13 @@ import { PageKeys, scrolledPage } from '../reader/page-keys';
 const book = (scrolled: boolean, lessMotion = false) => {
   const turns: { by: number | undefined; slid: boolean }[] = [];
   const slides: (() => void)[] = [];
-  const renderer = Object.assign(document.createElement('div'), { scrolled, size: 800, start: 0, viewSize: 9000 });
+  const renderer = Object.assign(document.createElement('div'), {
+    scrolled,
+    size: 800,
+    start: 0,
+    viewSize: 9000,
+    containerPosition: 0,
+  });
   Object.defineProperty(renderer, 'win', { value: { matchMedia: () => ({ matches: lessMotion }) } });
   const go = (sign: number) => (distance?: number) => {
     turns.push({ by: distance === undefined ? undefined : sign * distance, slid: renderer.hasAttribute('animated') });
@@ -15,7 +21,10 @@ const book = (scrolled: boolean, lessMotion = false) => {
   const view = Object.assign(document.createElement('div'), { renderer, next: go(1), prev: go(-1) });
   document.body.append(view);
   const text = document.implementation.createHTMLDocument();
-  Object.defineProperty(text, 'defaultView', { value: { getComputedStyle: () => ({ lineHeight: '30px' }) } });
+  Object.defineProperty(text, 'defaultView', {
+    configurable: true,
+    value: { getComputedStyle: () => ({ lineHeight: '30px' }) },
+  });
   const keys = new PageKeys();
   const finish = async () => {
     slides.shift()?.();
@@ -23,7 +32,7 @@ const book = (scrolled: boolean, lessMotion = false) => {
   };
   const turn = (direction: 1 | -1, key?: { key: string; repeat: boolean }) =>
     void keys.turn(view as unknown as FoliateViewEl, () => text, direction, key);
-  return { turn, turns, finish, renderer, view };
+  return { turn, turns, finish, renderer, view, text };
 };
 
 const pressed = (key: string) => ({ key, repeat: false });
@@ -61,6 +70,34 @@ describe('the page keys in Scrolled mode', () => {
     renderer.getBoundingClientRect = () => new DOMRect(0, 100, 300, 800);
     turn(1);
     expect(turns[0].by).toBe(700);
+  });
+
+  it('go back from the top in one press, also where the section opened a little way down', async () => {
+    const { turn, turns, finish, renderer, text } = book(true);
+    const top = (y: number) => {
+      const frame = { getBoundingClientRect: () => new DOMRect(0, y, 300, 9000) };
+      Object.defineProperty(text, 'defaultView', {
+        value: { getComputedStyle: () => ({ lineHeight: '30px' }), frameElement: frame },
+      });
+    };
+    renderer.getBoundingClientRect = () => new DOMRect(0, 100, 300, 800);
+    // 24px down, with the section's own top still 24px below the top of the page.
+    renderer.containerPosition = 24;
+    top(124);
+    turn(-1, pressed('PageUp'));
+    expect(renderer.containerPosition).toBe(0);
+    await finish();
+    // Further down, or forward, the text moves by foliate's turn alone.
+    renderer.containerPosition = 60;
+    top(88);
+    turn(-1, pressed('PageUp'));
+    expect(renderer.containerPosition).toBe(60);
+    await finish();
+    renderer.containerPosition = 24;
+    top(124);
+    turn(1, pressed('PageDown'));
+    expect(renderer.containerPosition).toBe(24);
+    expect(turns).toHaveLength(3);
   });
 
   it('jump where the device asks for less motion', async () => {

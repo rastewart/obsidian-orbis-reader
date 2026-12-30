@@ -117,9 +117,19 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `mobile` Set the device to turn its screen off after 30 seconds. Select **Play** and leave it for a minute: the screen stays on. Pause, and leave it again: the screen turns off.
 
-- [ ] `each` Open `footnotes.epub` and go to **Chapter Three**, which is about two screens long on a phone. Select **Play**. When the last line is in view the text stops, and the play button still shows **Pause**. Pause and select **Play** again: the same screen stays. After about the time it takes to read that screen it pauses. Select **Play**: **Chapter Four** opens and moves.
+- [ ] `each` Open `footnotes.epub` in **Scrolled mode** and go to **Chapter Three**, which is about two screens long on a phone. Scroll to the end: **Next section** is below the last line, clear of Obsidian's buttons. Select it: **Chapter Four** opens at its top and the text does not move. On a phone, start a swipe on the button: the text scrolls.
 
-- [ ] `once` Go to the cover of `volumes.epub` and select **Play**. The next section opens at once.
+- [ ] `each` From the top of **Chapter Four**, select **‹**: the end of **Chapter Three** shows, with **Next section** in view. Go to the middle of a chapter and select **‹**, then **←**: you are back in the middle of that chapter. On a computer, go to the top of a chapter and press the left arrow once: the end of the chapter before shows.
+
+- [ ] `each` Go back to **Chapter Three**, open auto-scroll and select **Play**. At the end the text stops with **Next section** in view, and the play button is now a **Next section** button. Select the one below the text: **Chapter Four** opens and moves. At its end, use the one on the bar. On a computer, also use Space.
+
+- [ ] `each` Do the same in Focus mode: **Next section** is in view whole, clear of the progress indicator.
+
+- [ ] `mobile` Set the device to turn its screen off after 30 seconds and the speed to **100 wpm**. Let auto-scroll reach the end of a section and leave it: the screen stays on for about a minute after the text stops, then it turns off.
+
+- [ ] `once` Open `volumes.epub` at its cover, open auto-scroll and select **Next section**. The next section opens at once and moves.
+
+- [ ] `once` Go to the last section of the book and scroll to its end. There is no **Next section** button. Select **Play**: a notice says that you are at the end of the book.
 
 - [ ] `each` Select **Play** for a minute, then close the book without pausing. Open it again: it opens within a line or two of where you were.
 

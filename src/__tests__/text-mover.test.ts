@@ -14,13 +14,15 @@ interface Page {
   scrolled: boolean;
   at: number;
   height: number;
+  /** The furthest it scrolls, if that isn't the end of the section. */
+  end: number | null;
   turns: number;
 }
 
 function page(opts: { wholePixels?: boolean; vertical?: boolean } = {}): Page {
   const el = document.createElement('div');
   document.body.append(el);
-  const state = { scrolled: true, at: 0, height: HEIGHT, turns: 0 };
+  const state = { scrolled: true, at: 0, height: HEIGHT, end: null as number | null, turns: 0 };
   Object.defineProperties(el, {
     win: { value: window },
     scrolled: { get: () => state.scrolled },
@@ -31,7 +33,7 @@ function page(opts: { wholePixels?: boolean; vertical?: boolean } = {}): Page {
     containerPosition: {
       get: () => state.at,
       set: (to: number) => {
-        const end = state.height - SCREEN;
+        const end = state.end ?? state.height - SCREEN;
         const inside = opts.vertical ? Math.max(-end, Math.min(0, to)) : Math.max(0, Math.min(end, to));
         state.at = opts.wholePixels ? Math.trunc(inside) : inside;
       },
@@ -47,18 +49,24 @@ function page(opts: { wholePixels?: boolean; vertical?: boolean } = {}): Page {
 
 describe('moving the text', () => {
   let ended: string[];
+  let screenMs: number;
+  let furthest: number | undefined;
   let reports: number;
   let wpm: number;
   let mayGoOn: boolean;
   let mover: TextMover;
-  const play = (p: Page, past?: number): void => {
+  const play = (p: Page): void => {
     const calls = {
       wpm: () => wpm,
       mayGoOn: () => mayGoOn,
       reported: () => reports++,
-      ended: (why: string) => ended.push(why),
+      furthest: () => furthest,
+      ended: (why: string, ms: number) => {
+        ended.push(why);
+        screenMs = ms;
+      },
     };
-    mover = new TextMover(p.renderer, document, calls, past);
+    mover = new TextMover(p.renderer, document, calls);
   };
   const seconds = (n: number) => vi.advanceTimersByTime(n * 1000);
 
@@ -67,6 +75,7 @@ describe('moving the text', () => {
       toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'setTimeout', 'clearTimeout', 'Date'],
     });
     ended = [];
+    furthest = undefined;
     reports = 0;
     wpm = 200;
     mayGoOn = true;
@@ -141,43 +150,49 @@ describe('moving the text', () => {
     expect(p.at).toBeLessThan(821);
   });
 
-  it('gives the last screen time to be read before it ends', () => {
+  it('ends once the end of the section is in view, and says how long that screen takes to read', () => {
     const p = page();
     p.at = HEIGHT - SCREEN - 10;
     play(p);
-    seconds(5);
+    seconds(0.9);
+    expect(ended).toEqual([]);
+    seconds(1);
     expect(p.at).toBe(HEIGHT - SCREEN);
-    expect(ended).toEqual([]);
-    // A screen of 600 px, at 10 px a second.
-    seconds(54);
-    expect(ended).toEqual([]);
-    seconds(5);
     expect(ended).toEqual(['end']);
+    // A screen of 600 px, at 10 px a second.
+    expect(screenMs).toBeCloseTo(60_000, -2);
   });
 
-  it('goes on with what was left of the last screen after a pause', () => {
+  it('goes on past the section to the end of the button after it', () => {
     const p = page();
+    p.end = furthest = HEIGHT - SCREEN + 60;
     p.at = HEIGHT - SCREEN;
     play(p);
-    seconds(40);
-    mover.stop();
-    expect(mover.pastEnd).toBeGreaterThan(390);
-    expect(mover.pastEnd).toBeLessThan(401);
-    play(p, mover.pastEnd);
-    seconds(19);
+    seconds(5);
     expect(ended).toEqual([]);
-    expect(p.at).toBe(HEIGHT - SCREEN);
-    seconds(3);
+    seconds(2);
+    expect(p.at).toBe(furthest);
     expect(ended).toEqual(['end']);
   });
 
-  it('does not take a screen that scrolls by parts of a pixel for an iPhone, on the last screen after a pause', () => {
+  it('goes on when a section that has just opened gets taller, as its pictures load', () => {
+    const p = page();
+    p.height = SCREEN;
+    play(p);
+    seconds(0.2);
+    p.height = HEIGHT;
+    seconds(5);
+    expect(ended).toEqual([]);
+    expect(p.at).toBeGreaterThan(40);
+  });
+
+  it('does not take a screen that scrolls by parts of a pixel for an iPhone, at the end of a section', () => {
     vi.stubGlobal('devicePixelRatio', 2);
     try {
       const p = page();
       p.at = HEIGHT - SCREEN;
-      play(p, 200);
-      seconds(1);
+      play(p);
+      seconds(0.2);
       expect(p.renderer.style.transform).toBe('');
       expect(p.at).toBe(HEIGHT - SCREEN);
     } finally {
@@ -191,10 +206,12 @@ describe('moving the text', () => {
     seconds(10);
     expect(p.turns).toBe(3);
     expect(reports).toBe(3);
-    p.at = HEIGHT - SCREEN;
-    seconds(7);
+    // 50 px of button to come, but the section's end is in view.
+    p.end = furthest = HEIGHT - SCREEN + 100;
+    p.at = HEIGHT - SCREEN + 50;
+    seconds(4);
     expect(p.turns).toBe(3);
-    expect(reports).toBeGreaterThan(4);
+    expect(reports).toBe(5);
   });
 
   it('ends when words are selected, when the book is covered and when the section is gone', () => {

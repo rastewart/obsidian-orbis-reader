@@ -25,7 +25,7 @@ export type ScrollingRenderer = HTMLElement &
     next(distance: number): Promise<void>;
   };
 
-/** Why the text stopped: the section was read to its end or left, words were selected, or `mayGoOn` said no. */
+/** Why the text stopped: the end of the section is in view, it was left, words were selected, or `mayGoOn` said no. */
 type Ending = 'end' | 'left' | 'selection' | 'stopped';
 
 interface MoverCalls {
@@ -33,9 +33,12 @@ interface MoverCalls {
   wpm(): number;
   /** Whether the book can still be read, asked a few times a second. */
   mayGoOn(): boolean;
-  /** The place was reported, or the end of the section is still being read. */
+  /** The furthest down it can scroll, if that isn't the section's end: the Next section button is after it. */
+  furthest(): number | undefined;
+  /** The place was reported, or would have been: near the end of the section it isn't. */
   reported(): void;
-  ended(why: Ending): void;
+  /** `screenMs`: how long the text in view takes to read, at the speed it went. */
+  ended(why: Ending, screenMs: number): void;
 }
 
 const REPORT_MS = 3000;
@@ -50,6 +53,8 @@ const MOVED_PX = 1;
 const LONGEST_FRAME_MS = 100;
 /** foliate's own: this close to the end, the next page is the next section. */
 const END_PX = 2;
+/** At the end for this long, it ends. A section that has just opened can still get taller, as its pictures load. */
+const AT_END_MS = 400;
 
 /** How far the text can still scroll. */
 const leftToScroll = (r: ScrolledRenderer): number => (r.viewSize ?? 0) - (r.size ?? 0) - (r.start ?? 0);
@@ -63,7 +68,7 @@ export class TextMover {
   /** -1 for vertical lines. */
   private readonly sign: 1 | -1;
   private readonly wholePixels: boolean;
-  /** How far down the section the text should be. Goes on past the end by a screen, while that is read. */
+  /** How far down the section the text should be. */
   private at: number;
   /** Where scrolling there left it, and the part of a pixel it fell short, where the page is shifted by that. */
   private put: number;
@@ -74,29 +79,23 @@ export class TextMover {
   private held = false;
   private checkedAt: number;
   private reportedAt: number;
+  /** Since when there has been nothing left to scroll. */
+  private endSince: number | null = null;
   private perWord = { viewSize: -1, px: 0 };
 
   constructor(
     private readonly renderer: ScrollingRenderer,
     private readonly doc: Document,
-    private readonly calls: MoverCalls,
-    /** How much of the last screen was read before a pause, as `pastEnd` gave it. */
-    past = 0
+    private readonly calls: MoverCalls
   ) {
     this.win = renderer.win;
     this.words = wordsIn(doc.body.textContent ?? '');
     this.sign = renderer.scrollProp === 'scrollLeft' ? -1 : 1;
     this.put = renderer.start ?? 0;
-    this.at = this.put + past;
+    this.at = this.put;
     this.wholePixels = this.scrollsByWholePixels();
     this.last = this.checkedAt = this.reportedAt = this.win.performance.now();
     this.frame = this.win.requestAnimationFrame(this.step);
-  }
-
-  /** How far past the end of the section the position is: how much of the last screen there was time to read. */
-  get pastEnd(): number {
-    const { viewSize = 0, size = 0 } = this.renderer;
-    return Math.max(0, this.at - Math.max(0, viewSize - size));
   }
 
   /** A finger is on the page, or was. The text waits for it. */
@@ -112,7 +111,8 @@ export class TextMover {
 
   private end(why: Ending): void {
     this.stop();
-    this.calls.ended(why);
+    const { viewSize = 0, size = 0 } = this.renderer;
+    this.calls.ended(why, Math.min(size, viewSize) / this.pixelsAMs());
   }
 
   private readonly step = (now: number): void => {
@@ -138,13 +138,18 @@ export class TextMover {
     }
     // Not scrolled for the one frame in which a change of font or theme is taken up.
     if (!renderer.scrolled || !renderer.size || this.waits(now)) return;
-    this.at += (this.pixelsAWord() * this.calls.wpm() * passed) / 60_000;
     const { viewSize = 0, size } = renderer;
-    const furthest = Math.max(0, viewSize - size);
-    this.scrollTo(Math.min(this.at, furthest));
+    const furthest = Math.max(0, this.calls.furthest() ?? viewSize - size);
+    this.at = Math.min(this.at + this.pixelsAMs() * passed, furthest);
+    this.scrollTo(this.at);
     if (now - this.reportedAt >= REPORT_MS) this.report(now);
-    if (this.at >= furthest + Math.min(size, viewSize)) this.end('end');
+    this.endSince = this.at < furthest ? null : (this.endSince ?? now);
+    if (this.endSince !== null && now - this.endSince >= AT_END_MS) this.end('end');
   };
+
+  private pixelsAMs(): number {
+    return (this.pixelsAWord() * this.calls.wpm()) / 60_000;
+  }
 
   /** Whether something else has the text: a finger, or whatever scrolled it since the last frame. */
   private waits(now: number): boolean {
@@ -210,8 +215,8 @@ export class TextMover {
     const { renderer, sign } = this;
     if (this.win.devicePixelRatio <= 1 || (renderer.viewSize ?? 0) - (renderer.size ?? 0) <= END_PX) return false;
     const was = renderer.containerPosition;
-    // From where the text is, not `at`. Past the end, the browser stops at the end, which can be a whole pixel on any
-    // screen.
+    // Above where the text is: at the end of the section, the browser stops at the end, which can be a whole pixel on
+    // any screen.
     renderer.containerPosition = sign * (Math.max(0, Math.floor(this.put) - 1) + 0.5);
     const whole = Number.isInteger(renderer.containerPosition);
     renderer.containerPosition = was;

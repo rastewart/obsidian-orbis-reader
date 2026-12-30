@@ -14,13 +14,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Auto-scroll.** In Scrolled mode, the text can now move up by itself while you read. Select **Auto-scroll** in the book's **More options** menu, or run *Toggle auto-scroll*, then select **Play**. Select anywhere on the page to pause, and use **−** and **+** to change the speed. To add a button to the toolbar, turn on **Auto-scroll** in **Appearance → Toolbar**.
+- **Auto-scroll.** In Scrolled mode, the text can now move up by itself while you read. Select **Auto-scroll** in the book's **More options** menu, or run *Toggle auto-scroll*, then select **Play**. Select anywhere on the page to pause, and use **−** and **+** to change the speed. At the end of a section it pauses, and **Next section** goes on. To add a button to the toolbar, turn on **Auto-scroll** in **Appearance → Toolbar**.
+- **A Next section button in Scrolled mode.** Scrolled mode shows one section of the book at a time. A **Next section** button is now after the last line, so you can see where a section ends and go on from there.
 - **Order the toolbar's buttons.** In **Appearance → Toolbar**, drag the buttons into the order you want. A preview shows the toolbar on this device and which buttons are in the **More options** menu instead. A button that is on but has no room says **Doesn't fit**. Buttons closest to the **Middle** line move to the menu first. Each device has its own order. You can also add a **Go to location** button.
 - **Hide a button completely.** A button that you turn off is still in the book's **More options** menu. You can now take it out of the menu too, at the end of the same page.
 - **Move the progress indicator.** In **Reading behavior**, choose **Left**, **Center**, **Right** or **Off** for the indicator on the toolbar and for the one in Focus mode. The new command *Toggle focus mode progress indicator* turns that one on and off.
 
 ### Changed
 
+- **Going back a section in Scrolled mode.** The **‹** arrow now goes to the end of the previous section, as it does in Paged mode. Before, it went to the start.
 - **The toolbar's buttons share both sides evenly.** If you turned off several buttons on one side, a button can move to the other side of the progress indicator.
 - **The command for the progress indicator.** *Toggle reading progress indicator* is now *Toggle toolbar progress indicator* and no longer changes Focus mode. A hotkey that you set for it still works.
 

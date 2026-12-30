@@ -1,58 +1,82 @@
-// Play on the last screen of a section: it goes to the next one only once auto-scroll has given that screen its time.
+// At the end of a section auto-scroll pauses, and its Play button becomes Next section. While that screen is read, the
+// device's screen stays on and reading time goes on, though nobody touches it.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReaderContext } from '../reader/ReaderContext';
 import { augmentDom } from './dom-augment';
 
-type Made = { doc: Document; past: number | undefined; end: (why: string) => void };
+type Made = { doc: Document; end: (why: string, screenMs: number) => void };
 const made: Made[] = [];
-const PAST = 120;
 vi.mock('../reader/text-mover', () => ({
   atSectionEnd: (r: { atEnd: boolean }) => r.atEnd,
   TextMover: class {
-    pastEnd = PAST;
     stop = () => undefined;
-    constructor(_renderer: unknown, doc: Document, calls: { ended: (why: string) => void }, past?: number) {
-      made.push({ doc, past, end: calls.ended });
+    constructor(_renderer: unknown, doc: Document, calls: { ended: Made['end'] }) {
+      made.push({ doc, end: calls.ended });
     }
   },
 }));
+const bar = { open: true };
 vi.mock('../reader/SecondaryBar', () => ({
   SecondaryBar: class {
+    constructor(
+      _ctx: unknown,
+      _registry: unknown,
+      private readonly opts: { onClose: () => void }
+    ) {}
     build = (container: HTMLElement) => container.appendChild(document.createElement('div'));
-    isOpen = () => true;
+    isOpen = () => bar.open;
+    close = () => {
+      bar.open = false;
+      this.opts.onClose();
+    };
     dispose = () => undefined;
+  },
+}));
+const keepOn = vi.fn();
+vi.mock('../reader/screen-lock', () => ({
+  ScreenLock: class {
+    keepOn = keepOn;
   },
 }));
 
 augmentDom();
 const { AutoScroll } = await import('../reader/AutoScroll');
 
-const sectionOf = (tag: 'p' | 'img', text = ''): Document => {
-  const doc = document.implementation.createHTMLDocument();
-  doc.body.appendChild(doc.createElement(tag)).textContent = text;
-  return doc;
-};
-
-describe('Play on the last screen of a section', () => {
+describe('the end of a section', () => {
   let section: Document;
-  let renderer: { start: number; scrolled: boolean; atEnd: boolean };
+  let renderer: HTMLElement & { start: number; scrolled: boolean; atEnd: boolean };
   let auto: InstanceType<typeof AutoScroll>;
+  let goesOn: boolean;
+  let covered: boolean;
   const next = vi.fn();
   const putAway = vi.fn();
-  const playOrPause = async () => {
+  const stillReading = vi.fn();
+  const space = async () => {
     auto.playKey({ key: ' ', repeat: false });
-    await new Promise((r) => setTimeout(r));
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  const seconds = (n: number) => vi.advanceTimersByTimeAsync(n * 1000);
+  const button = () => document.querySelector('button')?.getAttribute('aria-label');
+  const scrollTo = (atEnd: boolean) => {
+    renderer.atEnd = atEnd;
+    renderer.dispatchEvent(new Event('scroll'));
   };
 
   beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['performance', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'],
+    });
     vi.clearAllMocks();
+    document.body.replaceChildren();
     made.length = 0;
-    section = sectionOf('p', 'Some words');
-    renderer = { start: 900, scrolled: true, atEnd: true };
+    bar.open = goesOn = true;
+    covered = false;
+    section = document.implementation.createHTMLDocument();
+    renderer = Object.assign(document.createElement('div'), { start: 900, scrolled: true, atEnd: false });
     next.mockImplementation(async () => {
-      section = sectionOf('p', 'Some words');
-      renderer.start = 0;
+      section = document.implementation.createHTMLDocument();
+      scrollTo(false);
     });
     const ctx = {
       foliateView: { renderer, next },
@@ -62,90 +86,124 @@ describe('Play on the last screen of a section', () => {
       debug: () => undefined,
     } as unknown as ReaderContext;
     auto = new AutoScroll(ctx, {} as never, {
+      nextSection: { goesOn: () => goesOn, furthest: () => undefined, isAt: () => false },
       currentSectionDoc: () => section,
-      covered: () => false,
+      covered: () => covered,
       inFront: () => true,
-      stillReading: () => undefined,
+      stillReading,
       focusReader: () => undefined,
       putAway,
     });
     auto.buildBar(document.body);
+    auto.follow(renderer);
   });
 
-  afterEach(() => auto.dispose());
-
-  it('stays in a section that fits on the screen, or whose end was scrolled to', async () => {
-    await playOrPause();
-    expect(next).not.toHaveBeenCalled();
-    expect(made).toHaveLength(1);
-    expect(made[0].past ?? 0).toBe(0);
+  afterEach(() => {
+    auto.dispose();
+    vi.useRealTimers();
   });
 
-  it('goes on with the rest of the screen after a pause', async () => {
-    await playOrPause();
-    await playOrPause();
+  /** Plays until the text stops at the end, with a screen that takes 30 seconds to read. */
+  const playToEnd = async () => {
+    await space();
+    renderer.atEnd = true;
+    made[0].end('end', 30_000);
+  };
+
+  it('is on the Play button while it is in view, however it got there', () => {
+    expect(button()).toBe('Play');
+    scrollTo(true);
+    expect(button()).toBe('Next section');
+    scrollTo(false);
+    expect(button()).toBe('Play');
+    renderer.atEnd = true;
+    renderer.dispatchEvent(new Event('relocate')); // a new layout, or a section that fits on the screen
+    expect(button()).toBe('Next section');
+  });
+
+  it('pauses there, and one press goes on to the next section and moves it', async () => {
+    await playToEnd();
     expect(auto.isPlaying()).toBe(false);
-    await playOrPause();
+    expect(button()).toBe('Next section');
     expect(next).not.toHaveBeenCalled();
-    expect(made[1].past).toBe(PAST);
-  });
 
-  it('gives the screen its whole time when the text was moved since the pause', async () => {
-    await playOrPause();
-    await playOrPause();
-    renderer.start = 880;
-    await playOrPause();
-    expect(next).not.toHaveBeenCalled();
-    expect(made[1].past ?? 0).toBe(0);
-  });
-
-  it('starts from the text in view when the page got shorter since, and there is more to scroll', async () => {
-    await playOrPause();
-    await playOrPause();
-    renderer.atEnd = false; // the top line is where it was
-    await playOrPause();
-    expect(next).not.toHaveBeenCalled();
-    expect(made[1].past ?? 0).toBe(0);
-  });
-
-  it('goes straight on from a cover, which has no words, and shows a picture it comes to', async () => {
-    const plate = sectionOf('img');
-    section = sectionOf('img');
-    next.mockImplementationOnce(async () => {
-      section = plate;
-    });
-    await playOrPause();
+    await seconds(1);
+    await space();
     expect(next).toHaveBeenCalledTimes(1);
-    expect(made.map((m) => m.doc)).toEqual([plate]);
+    expect(auto.isPlaying()).toBe(true);
+    expect(made.at(-1)?.doc).toBe(section);
+    expect(button()).toBe('Pause');
   });
 
-  it('scrolls a picture taller than the screen', async () => {
-    section = sectionOf('img');
-    renderer.atEnd = false;
-    await playOrPause();
+  it('does not take a press meant to pause the text for one to go on', async () => {
+    await playToEnd();
+    await seconds(0.3);
+    await space();
     expect(next).not.toHaveBeenCalled();
-  });
-
-  it('goes to the next section once the screen has had its time, and starts at its top', async () => {
-    await playOrPause();
-    made[0].end('end');
     expect(auto.isPlaying()).toBe(false);
-    await playOrPause();
-    expect(next).toHaveBeenCalledTimes(1);
-    expect(made[1].doc).toBe(section);
-    expect(made[1].past ?? 0).toBe(0);
   });
 
-  it('stays when something else paused it there', async () => {
-    await playOrPause();
-    made[0].end('selection');
-    await playOrPause();
+  it('goes on from the button under the text, also while the text moves, and only with the bar open', async () => {
+    await space();
+    renderer.atEnd = true;
+    expect(auto.goesToNext()).toBe(true);
+    await seconds(0);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(auto.isPlaying()).toBe(true);
+
+    auto.close();
+    expect(auto.goesToNext()).toBe(false);
+    await seconds(0);
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the screen on and counts as reading for the time the last screen takes', async () => {
+    await playToEnd();
+    expect(keepOn).toHaveBeenLastCalledWith(true);
+    await seconds(28);
+    expect(keepOn).toHaveBeenLastCalledWith(true);
+    expect(stillReading).toHaveBeenCalledTimes(9);
+    await seconds(5);
+    expect(keepOn).toHaveBeenLastCalledWith(false);
+    await seconds(60);
+    expect(stillReading).toHaveBeenCalledTimes(9);
+  });
+
+  it.each([
+    ['the bar closes', () => auto.close()],
+    [
+      'something covers the book',
+      () => {
+        covered = true;
+      },
+    ],
+  ])('stops doing that when %s', async (_, happens) => {
+    await playToEnd();
+    happens();
+    await seconds(3);
+    expect(keepOn).toHaveBeenLastCalledWith(false);
+    expect(stillReading).not.toHaveBeenCalled();
+  });
+
+  it('does not do that when something else paused it', async () => {
+    await space();
+    made[0].end('selection', 30_000);
+    await seconds(10);
+    expect(keepOn).toHaveBeenLastCalledWith(false);
+    expect(stillReading).not.toHaveBeenCalled();
+  });
+
+  it('stays on Play at the end of the book, which only says so', async () => {
+    goesOn = false;
+    scrollTo(true);
+    expect(button()).toBe('Play');
+    await space();
     expect(next).not.toHaveBeenCalled();
-    expect(made[1].past).toBe(PAST);
+    expect(auto.isPlaying()).toBe(false);
   });
 
   it('pauses and has the place saved when the app is put away', async () => {
-    await playOrPause();
+    await space();
     document.dispatchEvent(new Event('visibilitychange'));
     expect(auto.isPlaying()).toBe(false);
     expect(putAway).toHaveBeenCalledTimes(1);

@@ -2,13 +2,15 @@
 // `TextMover` moves the text. See docs/design/auto-scroll.md.
 //
 // Scrolled mode only, as a page in Paged mode has nothing to scroll. It opens paused, and pauses by itself when words
-// are selected, when something covers the book or another pane comes to the front, and at the end of a section.
+// are selected, when something covers the book or another pane comes to the front, and at the end of a section. There
+// its Play button is a Next section button, as the one under the text is (`NextSectionButton`).
 
 import { Notice, setIcon } from 'obsidian';
 import { deviceSetting, setDeviceSetting } from '../device-settings';
 import { t } from '../i18n';
 import { setSvgIcon } from '../ui-utils';
-import { AUTO_SCROLL_WPM, settleWpm, wordsIn } from './auto-scroll-speed';
+import { AUTO_SCROLL_WPM, settleWpm } from './auto-scroll-speed';
+import type { NextSectionButton } from './NextSectionButton';
 import type { ReaderContext } from './ReaderContext';
 import { SecondaryBar, type SecondaryBarRegistry } from './SecondaryBar';
 import { ScreenLock } from './screen-lock';
@@ -18,6 +20,7 @@ import { AUTO_SCROLL_GLYPH, PAUSE_SVG, PLAY_SVG } from './toolbar-icons';
 
 /** What auto-scroll asks of the reader. */
 interface AutoScrollHost {
+  nextSection: Pick<NextSectionButton, 'goesOn' | 'furthest' | 'isAt'>;
   currentSectionDoc(): Document | undefined;
   /** A panel, a dialog or a note is over the book. */
   covered(): boolean;
@@ -33,8 +36,12 @@ interface AutoScrollHost {
 /** The click a browser makes from a tap comes within this long of it. */
 const CLICK_AFTER_TAP_MS = 700;
 
-/** A cover or a plate. Play goes on from it, as nothing would move while it had its time. */
-const isWordless = (doc: Document | undefined): boolean => !!doc && wordsIn(doc.body.textContent ?? '') === 0;
+const PLAY_LABELS = { play: 'tts.play', pause: 'tts.pause', next: 'reader.next_section' } as const;
+
+/** Right after the text stopped at the end of a section, a press meant to pause it doesn't go to the next one. */
+const JUST_ENDED_MS = 700;
+/** How often the last screen counts as still being read. */
+const REST_MS = 3000;
 
 const swallow = (e: Event): void => {
   if (e.cancelable) e.preventDefault();
@@ -50,16 +57,14 @@ export class AutoScroll {
   private faster: HTMLButtonElement | null = null;
   private speed: HTMLElement | null = null;
   private mover: TextMover | null = null;
-  /** The section it moves. */
-  private movingIn: Document | null = null;
   private playing = false;
   /** Going to the next section, which has to load before the text can move. */
   private turning = false;
-  /**
-   * Where the text was as it paused, how much of the last screen had been read, and whether that was all of it. Without
-   * this, Play on a last screen half read went to the next section.
-   */
-  private left: { doc: Document; at: number; past: number; done: boolean } | null = null;
+  private endedAt = Number.NEGATIVE_INFINITY;
+  /** While the last screen is read, after the text stopped at the end of a section. */
+  private resting: number | null = null;
+  /** What the Play button shows. */
+  private shown: 'play' | 'pause' | 'next' | null = null;
   private readonly screen = new ScreenLock();
   private readonly tap = new TapTracker();
   private tappedAt = Number.NEGATIVE_INFINITY;
@@ -155,6 +160,7 @@ export class AutoScroll {
     this.ctx.closePanel();
     this.showSpeed();
     this.bar.open();
+    this.showPlaying();
     if (focusBar) this.playBtn?.focus();
   }
 
@@ -186,33 +192,42 @@ export class AutoScroll {
 
   private playOrPause(): void {
     if (this.playing) this.pause();
-    else void this.play();
+    else if (performance.now() - this.endedAt > JUST_ENDED_MS) void this.play();
+  }
+
+  /** The button under the text was pressed. With the bar open the next section moves too, so this goes there. */
+  goesToNext(): boolean {
+    if (!this.isOpen()) return false;
+    this.pause();
+    void this.play();
+    return true;
+  }
+
+  /** The end of the section comes into view, and goes, by scrolling and by a new layout. */
+  follow(renderer: HTMLElement): void {
+    for (const moved of ['scroll', 'relocate']) renderer.addEventListener(moved, () => this.showPlaying());
   }
 
   private async play(): Promise<void> {
     const view = this.ctx.foliateView;
     if (!view || this.playing) return;
+    this.endRest();
     this.ctx.clearSelection();
     this.setPlaying(true);
     if (this.turning) return; // the play that is turning goes on with this
-    let doc = this.host.currentSectionDoc();
-    const atEnd = atSectionEnd(view.renderer);
-    let left = atEnd ? this.leftIn(doc) : null;
-    if (left?.done || (atEnd && isWordless(doc))) {
-      const before = doc;
+    if (atSectionEnd(view.renderer)) {
+      if (!this.host.nextSection.goesOn()) {
+        this.pause();
+        new Notice(t('auto_scroll.end_of_book'));
+        return;
+      }
       this.turning = true;
       await view.next().finally(() => {
         this.turning = false;
       });
       if (!this.playing) return;
-      doc = this.host.currentSectionDoc();
-      left = null;
-      if (doc === before) {
-        this.pause();
-        new Notice(t('auto_scroll.end_of_book'));
-        return;
-      }
     }
+    const doc = this.host.currentSectionDoc();
     if (!doc) {
       this.pause();
       return;
@@ -220,31 +235,44 @@ export class AutoScroll {
     this.ctx.debug(`auto-scroll: playing section ${this.ctx.currentSectionIndex} at ${this.wpm()} wpm`, 'nav');
     const calls = {
       wpm: () => this.wpm(),
-      mayGoOn: () => !this.host.covered() && this.host.inFront(),
+      mayGoOn: () => this.mayGoOn(),
+      furthest: () => this.host.nextSection.furthest(),
       reported: () => this.reported(),
-      ended: (why: string) => {
+      ended: (why: string, screenMs: number) => {
         this.ctx.debug(`auto-scroll: paused by itself, ${why}`, 'nav');
         this.pause();
-        if (this.left) this.left.done = why === 'end';
+        if (why === 'end') this.rest(screenMs);
       },
     };
-    this.mover = new TextMover(view.renderer as ScrollingRenderer, doc, calls, left?.past);
-    this.movingIn = doc;
+    this.mover = new TextMover(view.renderer as ScrollingRenderer, doc, calls);
+  }
+
+  private mayGoOn(): boolean {
+    return !this.host.covered() && this.host.inFront();
   }
 
   /**
-   * What `left` says about `doc`, unless the text has been moved since. Only for a section whose end is in view: in a
-   * window made shorter there is more to scroll, and Play skipped as much of it as had been read of the last screen.
+   * The text stopped at the end of a section, with a whole screen still to read. Nobody touches it, so for the time
+   * that takes the device's screen stays on and reading time goes on.
    */
-  private leftIn(doc: Document | undefined): AutoScroll['left'] {
-    const { left } = this;
-    return left && left.doc === doc && Math.abs(left.at - this.textAt()) <= 1 ? left : null;
+  private rest(screenMs: number): void {
+    this.endedAt = performance.now();
+    void this.screen.keepOn(true);
+    this.resting = window.setInterval(() => {
+      if (performance.now() - this.endedAt < screenMs && this.mayGoOn()) this.reported();
+      else this.endRest();
+    }, REST_MS);
+  }
+
+  private endRest(): void {
+    if (this.resting === null) return;
+    window.clearInterval(this.resting);
+    this.resting = null;
+    void this.screen.keepOn(false);
   }
 
   private pause(): void {
-    if (this.mover && this.movingIn)
-      this.left = { doc: this.movingIn, at: this.textAt(), past: this.mover.pastEnd, done: false };
-    this.movingIn = null;
+    this.endRest();
     this.mover?.stop();
     this.mover = null;
     if (this.playing) this.setPlaying(false);
@@ -291,10 +319,15 @@ export class AutoScroll {
    *
    * **A finger is placed on the screen, not in the section,** which goes with the finger as it's dragged. By its place
    * in the section, a finger that dragged the text never moved, and lifting it was a tap.
+   *
+   * The Next section button is on the page too, and a tap or a click there is for it.
    */
   listenTo(page: Window | HTMLElement): void {
     const on = (type: string, heard: (e: TouchEvent) => void, passive = true) =>
       page.addEventListener(type, heard as (e: Event) => void, { capture: true, passive });
+    // A section's window counts from its own corner, and never hears the button.
+    const onButton = ({ clientX, clientY }: MouseEvent | Touch) =>
+      !('document' in page) && this.host.nextSection.isAt(clientX, clientY);
     const lifted = (e: TouchEvent) => {
       if (!this.playing || e.touches.length > 0) return;
       this.mover?.hold(false);
@@ -304,6 +337,7 @@ export class AutoScroll {
         this.drag = { finger: Math.round(this.down.y - touch.screenY), text: Math.round(at - this.down.text), at };
         return;
       }
+      if (onButton(touch)) return;
       if (this.host.currentSectionDoc()?.getSelection()?.type === 'Range') return; // a long press on a word
       this.ctx.debug('auto-scroll: paused by a tap', 'nav');
       this.pause();
@@ -322,7 +356,7 @@ export class AutoScroll {
       'click',
       (e) => {
         // A key on a link in the text makes a click too, which counts none.
-        if ((e as MouseEvent).detail === 0) return;
+        if ((e as MouseEvent).detail === 0 || onButton(e as MouseEvent)) return;
         if (this.playing) this.pause();
         else if (performance.now() - this.tappedAt > CLICK_AFTER_TAP_MS) return;
         swallow(e);
@@ -347,15 +381,24 @@ export class AutoScroll {
     this.faster?.toggleAttribute('disabled', wpm >= AUTO_SCROLL_WPM.max);
   }
 
+  /** Pause while the text moves, Next section once the end of one is in view, and Play otherwise. */
   private showPlaying(): void {
-    this.playBtn?.setAttribute('aria-label', this.playing ? t('tts.pause') : t('tts.play'));
-    if (this.playIcon) setSvgIcon(this.playIcon, this.playing ? PAUSE_SVG : PLAY_SVG);
+    const { playBtn, playIcon } = this;
+    const renderer = this.ctx.foliateView?.renderer;
+    if (!playBtn || !playIcon) return;
+    const atEnd = () => !!renderer?.scrolled && atSectionEnd(renderer) && this.host.nextSection.goesOn();
+    const show = this.playing ? 'pause' : this.isOpen() && atEnd() ? 'next' : 'play';
+    if (show === this.shown) return;
+    this.shown = show;
+    playBtn.setAttribute('aria-label', t(PLAY_LABELS[show]));
+    if (show === 'next') setIcon(playIcon, 'skip-forward');
+    else setSvgIcon(playIcon, show === 'pause' ? PAUSE_SVG : PLAY_SVG);
   }
 
   /** The book closes. */
   dispose(): void {
     this.pause();
-    this.left = null;
+    this.shown = null;
     this.bar?.dispose();
     this.bar = null;
     this.button = this.playBtn = this.slower = this.faster = null;

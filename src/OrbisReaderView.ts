@@ -121,6 +121,7 @@ import { locAtCfi, locStartsOf } from './reader/loc-lookup';
 import { LookupController } from './reader/lookup/LookupController';
 import { metadataText } from './reader/metadata-text';
 import { NavSuppressor } from './reader/NavSuppressor';
+import { NextSectionButton } from './reader/NextSectionButton';
 import { NOTE_ICONS_SHOWN_EVENT } from './reader/NoteIcons';
 import { NotesExporter } from './reader/NotesExporter';
 import { watchBookChanges } from './reader/orbis-file-watch';
@@ -145,6 +146,7 @@ import { type ClosableBar, SecondaryBarRegistry } from './reader/SecondaryBar';
 import { SentenceSelection } from './reader/SentenceSelection';
 import type { StatsHost } from './reader/StatsHost';
 import { endOfView, endsSection } from './reader/scrolled-end';
+import { goToEndOf, sectionBefore } from './reader/section-steps';
 import type { SentenceMove } from './reader/sentence-cursor';
 import { ToolbarOverflow } from './reader/ToolbarOverflow';
 import { TtsController } from './reader/TtsController';
@@ -528,6 +530,7 @@ export class OrbisReaderView
   private displayMenuBar: ClosableBar | null = null;
   private goToBar: GoToBar | null = null;
   private autoScroll!: AutoScroll;
+  private nextSectionBtn!: NextSectionButton;
   private search!: SearchController;
   private tts!: TtsController;
   /** Range at the current page's start, from the last relocate (for read-aloud). */
@@ -641,7 +644,17 @@ export class OrbisReaderView
       endRead: () => this.finishRead(),
       daysDone: (file, title, dates) => void writeDailyNoteLines(this.plugin, file, title, dates),
     });
+    this.nextSectionBtn = new NextSectionButton({
+      sections: () => this.bookSections as RawSection[],
+      pressed: () => {
+        this.addDebugEntry(`Next section button, after section ${this.currentSectionIndex}`, 'nav');
+        this.markUserNavigation();
+        if (!this.autoScroll.goesToNext()) void this.foliateView?.next();
+        this.focusReader();
+      },
+    });
     this.autoScroll = new AutoScroll(this, this.barRegistry, {
+      nextSection: this.nextSectionBtn,
       currentSectionDoc: () => this.currentSectionDoc(),
       covered: () =>
         this.panels.isOpen || !!this.contentEl.doc.querySelector('.orbis-popup-close-btn, .modal-container, .menu'),
@@ -1474,7 +1487,8 @@ export class OrbisReaderView
    *
    * A column in paginated mode and most of a screen in scrolled (`PageKeys`), rolling into the adjacent section at
    * either end. The page arrows deliberately jump a whole FILE in scrolled mode instead, the stretch foliate loads and
-   * scrolls through, because an on-screen arrow is a coarser instrument than a key.
+   * scrolls through, because an on-screen arrow is a coarser instrument than a key: on to the start of the next one,
+   * and back to the end of the one before.
    */
   turnPage(direction: 1 | -1, key?: KeyboardEvent): void {
     void this.pageKeys.turn(this.foliateView, () => this.currentSectionDoc(), direction, key);
@@ -1706,6 +1720,15 @@ export class OrbisReaderView
   private nextSection(): void {
     this.addDebugEntry(`nextSection currentIndex:${this.currentSectionIndex} total:${this.bookSections.length}`, 'nav');
     this.stepSection(this.currentSectionIndex + 1);
+  }
+
+  /** The ‹ arrow in Scrolled mode. Reading back starts at the end of a section, as it does from a page in Paged mode. */
+  private backASection(): void {
+    const index = sectionBefore(this.bookSections as RawSection[], this.currentSectionIndex);
+    this.addDebugEntry(`back a section from ${this.currentSectionIndex} to the end of ${index}`, 'nav');
+    if (index === null || !this.foliateView) return;
+    this.markUserNavigation();
+    void goToEndOf(this.foliateView, index);
   }
 
   /** Only a step that goes somewhere is a move: a mark left set at either end would turn the next page-follow into one. */
@@ -3850,6 +3873,7 @@ export class OrbisReaderView
     this.search.dispose();
     this.tts.dispose();
     this.autoScroll.dispose();
+    this.nextSectionBtn.dispose();
     this.recordingRun.dispose(); // book closing — stop any generation (in-flight chapter discarded), drop its chip
     this.tocItems = [];
     this.bookContents.reset();
@@ -4673,6 +4697,8 @@ export class OrbisReaderView
     this.readerDom.installSelectionLock(); // paginator.js is now loaded; safe to patch
     this.annot.noteIcons.follow(view.renderer); // the renderer exists only now
     this.recall.follow(view.renderer);
+    this.nextSectionBtn.follow(view.renderer);
+    this.autoScroll.follow(view.renderer);
     this.addDebugEntry(`resume: init lastLocation cfi=${savedCfi?.slice(0, 56) ?? 'none'}`, 'relocate');
     this.openedAtCfi = savedCfi ?? null;
     await view.init({ lastLocation: savedCfi, showTextStart: !savedCfi });
@@ -4992,7 +5018,7 @@ export class OrbisReaderView
       if (this.recordsCtl.records().active) this.recordsChanged();
 
       this.prevBtn!.addEventListener('click', () => {
-        if (this.settings.flow === 'scrolled') this.prevSection();
+        if (this.settings.flow === 'scrolled') this.backASection();
         else void this.foliateView?.prev();
       });
       this.nextBtn!.addEventListener('click', () => {

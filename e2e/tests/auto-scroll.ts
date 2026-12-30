@@ -6,6 +6,7 @@ import {
   autoScrollState,
   markParagraphs,
   marksBarUp,
+  nextSectionButton,
   noticeCount,
   noticesSince,
   openBook,
@@ -223,38 +224,120 @@ export const autoScrollTests: E2eTest[] = [
       }),
   },
   {
-    name: 'auto-scroll pauses once a file has been read to its end, and Play goes on into the next',
+    name: 'auto-scroll pauses at the end of a section, and Next section goes on moving in the next one',
     run: ({ page }) =>
       inPagedModeAfter(page, async () => {
         await openBar(page, LONG, 2);
         for (let i = 0; i < 24; i++) await page.run(pressAutoScroll, 'Faster');
-        const { at, end, expected } = await page.run(autoScrollState);
-        await page.run(scrollBy, end - at - 20);
-        await pause(500);
+        const nearTheEnd = async () => {
+          const { at, end } = await page.run(autoScrollState);
+          await page.run(scrollBy, end - at - 20);
+          await pause(500);
+        };
+        const expectMovingIn = async (section: number, after: string) => {
+          await pause(1500);
+          const next = await page.run(autoScrollState);
+          expect(next.section === section && next.playing && next.at > 0, `${after}: ${JSON.stringify(next)}`);
+        };
+        await nearTheEnd();
         await page.run(pressAutoScroll, 'Play');
-        await pause(2500);
+        await untilPaused(page, 8000);
         const last = await page.run(autoScrollState);
-        expect(last.playing && last.section === 2, `on the last screen: ${JSON.stringify(last)}`);
-        // Paused before the screen had its time, Play stays on it.
-        await page.run(pressAutoScroll, 'Pause');
-        await pause(600);
-        await page.run(pressAutoScroll, 'Play');
-        await pause(1000);
-        const again = await page.run(autoScrollState);
-        expect(again.playing && again.section === 2, `Play again on the last screen: ${JSON.stringify(again)}`);
-        const { size } = await page.run(() => {
-          const el = document.querySelector('foliate-view') as unknown as { renderer: { size: number } };
-          return { size: el.renderer.size };
-        });
-        await untilPaused(page, (size / expected) * 1000 + 3000);
-        const paused = await page.run(autoScrollState);
-        expect(!paused.playing && paused.open, `past the end of the file: ${JSON.stringify(paused)}`);
-        expect(paused.section === 2, `it went on into section ${paused.section} by itself`);
+        expect(!last.playing && last.open && last.section === 2, `at the end: ${JSON.stringify(last)}`);
+        const under = await page.run(nextSectionButton);
+        expect(under.at !== null && under.inView, `it paused with the button at ${JSON.stringify(under)}`);
 
-        await page.run(pressAutoScroll, 'Play');
-        await pause(1500);
+        // The one under the text, then the one on the bar, then Space.
+        await page.click(under.at?.x ?? 0, under.at?.y ?? 0);
+        await expectMovingIn(3, 'after the button under the text');
+        await page.run(turnTo, 1, 0);
+        await page.run(scrollBy, 1e6);
+        await pause(500);
+        await page.run(pressAutoScroll, 'Next section');
+        await expectMovingIn(2, "after the bar's button");
+        await page.run(pressAutoScroll, 'Pause');
+        await page.run(turnTo, 1, 0);
+        await page.run(scrollBy, 1e6);
+        await pause(500);
+        await page.press(' ');
+        await expectMovingIn(2, 'after Space');
+      }),
+  },
+  {
+    name: 'in Scrolled mode a Next section button follows the text, and changes nothing about the book',
+    run: ({ page }) =>
+      inPagedModeAfter(page, async () => {
+        await page.run(openBook, LONG, 30_000);
+        await dismissDialogs(page);
+        await page.run(turnTo, 1, 0);
+        expect((await page.run(nextSectionButton)).at === null, 'it is there in Paged mode');
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await page.run(settledPlace, 15_000);
+        await page.run(scrollBy, 1e6);
+        await pause(500);
+        const end = await page.run(nextSectionButton);
+        expect(end.at !== null && end.inView, `at the end of the section: ${JSON.stringify(end)}`);
+        expect(!end.inText, 'it is in the text of the section');
+        expect(end.viewSize === end.viewSizeWithout, `the section is ${end.viewSize}px, not ${end.viewSizeWithout}px`);
+
+        // It's over the page, and a wheel on it still scrolls that.
+        const { x, y } = end.at ?? { x: 0, y: 0 };
+        const { at: before } = await page.run(autoScrollState);
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: -300 });
+        await pause(600);
+        const { at: after } = await page.run(autoScrollState);
+        expect(before - after > 100, `a wheel on it moved the text ${Math.round(before - after)}px`);
+
+        await page.run(scrollBy, 1e6);
+        await pause(500);
+        await page.click(x, y);
+        await pause(1200);
         const next = await page.run(autoScrollState);
-        expect(next.section === 3 && next.playing && next.at > 0, `Play at the end: ${JSON.stringify(next)}`);
+        expect(next.section === 2 && next.at < 60, `it went to ${JSON.stringify(next)}`);
+        expect(!next.open && !next.playing, 'it opened or started auto-scroll');
+        // The keyboard is on the book: Space turns the page, and doesn't press the button again.
+        await page.press(' ');
+        await pause(800);
+        const turned = await page.run(autoScrollState);
+        expect(turned.section === 2 && turned.at > next.at + 100, `Space after it: ${JSON.stringify(turned)}`);
+
+        // Back again, with the arrow and with a key: one press, to the end that was left.
+        const expectBackAtTheEnd = async (how: string) => {
+          await pause(1000);
+          const back = await page.run(autoScrollState);
+          const { inView } = await page.run(nextSectionButton);
+          expect(back.section === 1 && inView, `${how} went to ${JSON.stringify(back)}`);
+        };
+        await page.run(() => document.querySelector<HTMLElement>('.orbis-nav-prev')?.click());
+        await expectBackAtTheEnd('the back arrow');
+        await page.run(() => document.querySelector<HTMLElement>('.orbis-back')?.click());
+        await pause(1000);
+        const returned = await page.run(autoScrollState);
+        expect(
+          returned.section === 2 && Math.abs(returned.at - turned.at) < 60,
+          `going back to where the arrow was used went to ${JSON.stringify(returned)}, not ${JSON.stringify(turned)}`
+        );
+        await page.run(scrollBy, -1e6);
+        await page.run(scrollBy, 20);
+        await pause(500);
+        await page.press('PageUp');
+        await expectBackAtTheEnd('Page Up near the top');
+
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+        await pause(600);
+        expect((await page.run(nextSectionButton)).at === null, 'it stayed in Paged mode');
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await pause(600);
+        const lastSection = await page.run(() => {
+          const view = (
+            window as unknown as {
+              app: { workspace: { getLeavesOfType(t: string): { view: { bookSections: unknown[] } }[] } };
+            }
+          ).app.workspace.getLeavesOfType('orbis-reader')[0].view;
+          return view.bookSections.length - 1;
+        });
+        await page.run(turnTo, lastSection, 0);
+        expect((await page.run(nextSectionButton)).at === null, 'it is there at the end of the book');
       }),
   },
   {

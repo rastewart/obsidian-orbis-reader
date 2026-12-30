@@ -9,6 +9,10 @@ export interface ScrolledRenderer {
   viewSize?: number;
   /** How far down the section the top of the view is, in pixels. */
   start?: number;
+  /** Where it has scrolled to, which can be set. Below 0 in a book set in vertical lines. */
+  containerPosition?: number;
+  /** `anchor` gives how far down the section to go, 0 to 1. */
+  goTo?(target: { index: number; anchor: () => number }): Promise<void>;
 }
 
 /**

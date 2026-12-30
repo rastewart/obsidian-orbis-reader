@@ -30,6 +30,7 @@ describe('a finger on the page while auto-scroll plays', () => {
   let renderer: { start: number; scrolled: boolean };
   let auto: InstanceType<typeof AutoScroll>;
   const heard = vi.fn();
+  const isAt = vi.fn();
 
   const touch = (type: string, at: Point, down: boolean): Event => {
     const e = new Event(type, { cancelable: true, bubbles: true });
@@ -41,6 +42,7 @@ describe('a finger on the page while auto-scroll plays', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    isAt.mockReturnValue(false);
     document.body.replaceChildren();
     section = document.body.appendChild(document.createElement('div'));
     const inSection = section.appendChild(document.createElement('p'));
@@ -53,6 +55,7 @@ describe('a finger on the page while auto-scroll plays', () => {
       debug: () => undefined,
     } as unknown as ReaderContext;
     auto = new AutoScroll(ctx, {} as never, {
+      nextSection: { goesOn: () => true, furthest: () => undefined, isAt },
       currentSectionDoc: () => document,
       covered: () => false,
       inFront: () => true,
@@ -76,6 +79,18 @@ describe('a finger on the page while auto-scroll plays', () => {
     expect(auto.isPlaying()).toBe(false);
     expect(up.defaultPrevented).toBe(true);
     expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('leaves a tap and a click on the Next section button to the button', () => {
+    isAt.mockReturnValue(true);
+    touch('touchstart', point(300, 800), true);
+    expect(touch('touchend', point(300, 800), false).defaultPrevented).toBe(false);
+    const clicked = vi.fn();
+    section.addEventListener('click', clicked);
+    section.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(clicked).toHaveBeenCalledTimes(1);
+    expect(auto.isPlaying()).toBe(true);
+    expect(mover.hold).toHaveBeenLastCalledWith(false);
   });
 
   it('does not pause it with a drag that the text followed, though the finger is where it was in the section', () => {

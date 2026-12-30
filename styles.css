@@ -316,6 +316,37 @@ body {
   top: 12px;
 }
 
+/* The Next section button, after the last line in Scrolled mode. It's inside foliate's own elements, where Obsidian's
+   button styles don't reach. The blank under the text is foliate's margin, which also keeps the last line clear of what
+   floats over the bottom of the page. The button goes into it, and leaves a little more than that under itself. */
+.orbis-foliate-view::part(orbis-next-section) {
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 36px;
+  margin: calc(24px - var(--_margin, 48px)) auto calc(16px + var(--_margin, 48px));
+  padding: 6px 18px;
+  border: 1px solid color-mix(in srgb, var(--orbis-host-fg, var(--text-normal)) 30%, transparent);
+  border-radius: 18px;
+  background: transparent;
+  color: color-mix(in srgb, var(--orbis-host-fg, var(--text-normal)) 75%, transparent);
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-medium);
+  cursor: var(--cursor);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.is-mobile .orbis-foliate-view::part(orbis-next-section) {
+  min-height: 44px;
+  border-radius: 22px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .orbis-foliate-view::part(orbis-next-section):hover {
+    border-color: color-mix(in srgb, var(--orbis-host-fg, var(--text-normal)) 60%, transparent);
+    color: var(--orbis-host-fg, var(--text-normal));
+  }
+}
+
 /* Note icons column — narrow strip between epub content and right nav button */
 .orbis-notes-col {
   position: absolute;

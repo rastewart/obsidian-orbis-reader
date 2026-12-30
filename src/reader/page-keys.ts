@@ -30,6 +30,16 @@ function heightInView(view: FoliateViewEl): number {
   return size - Math.max(0, bars.getBoundingClientRect().bottom - top);
 }
 
+/**
+ * Whether the section's top is in view. It can open a little way down: foliate puts its first line at a margin from the
+ * top, with whatever blank the book has above that out of view.
+ */
+function topInView(renderer: ScrolledRenderer & HTMLElement, doc: Document | undefined): boolean {
+  const frame = doc?.defaultView?.frameElement;
+  if (!frame) return false;
+  return frame.getBoundingClientRect().top >= renderer.getBoundingClientRect().bottom - (renderer.size ?? 0);
+}
+
 /** The height of a line of the paragraph at the bottom of the screen. */
 export function lineHeight(doc: Document | undefined, renderer: ScrolledRenderer): number {
   if (!doc) return 0;
@@ -73,6 +83,9 @@ export class PageKeys {
   /** foliate slides while its paginator has the `animated` attribute, which Scrolled mode otherwise goes without. */
   private async slide(view: FoliateViewEl, doc: Document | undefined, direction: Direction): Promise<void> {
     const { renderer } = view;
+    // Or the first press back would only take in that blank, and it took a second one to get to the section before.
+    if (direction === -1 && (renderer.containerPosition ?? 0) > 0 && topInView(renderer, doc))
+      renderer.containerPosition = 0;
     const distance = scrolledPage(heightInView(view), lineHeight(doc, renderer)) || undefined;
     renderer.toggleAttribute('animated', !asksForLessMotion(renderer));
     try {

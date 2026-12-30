@@ -48,6 +48,11 @@ text slides, unless the device asks for less motion. foliate's own move is a who
 bottom was cut off at the top as well, and nothing showed how far the text had gone. Space goes once however long it's
 held, since a slightly long press went three screens. A press made while the text slides goes after it.
 
+**Going back from the top of a section lands at the end of the one before**, where the reader came from, as it does in
+Paged mode. The **‹** arrow does too, from anywhere in the section, and **←** then returns (`src/reader/section-steps.ts`).
+A section can open a little way down, by the blank above its heading. The keys count that as the top, or the first press
+back would only show the blank.
+
 ---
 
 ## Focus, which is most of the difficulty

@@ -10,6 +10,7 @@ In Scrolled mode the text can move up by itself while someone reads. A bar under
 |---|---|
 | `src/reader/AutoScroll.ts` | The bar, the toolbar button, Space, taps and clicks on the page, and pausing |
 | `src/reader/text-mover.ts` | `TextMover`, which scrolls on every frame from **Play** until something ends it |
+| `src/reader/NextSectionButton.ts` | The **Next section** button after the last line, with or without auto-scroll |
 | `src/reader/auto-scroll-speed.ts` | Words a minute into pixels, and the speeds offered |
 | `src/reader/screen-lock.ts` | `ScreenLock`, which keeps the screen on. Listening uses it too |
 
@@ -30,7 +31,12 @@ In Scrolled mode the text can move up by itself while someone reads. A bar under
   tap.
 - **Space plays and pauses while the bar is open**, also with **Turn pages with the keyboard** off.
 - **It pauses at the end of a section.** foliate shows one section at a time, so going on would replace the text while
-  its last lines are still being read. **Play** goes on into the next.
+  its last lines are still being read. A phone left on a table would also go through the whole book.
+- **One press goes on.** **Next section** is under the text, and the bar's **Play** button becomes **Next section** too.
+  Before, the button said **Pause** until there had been time to read the last screen, and then **Play** went on. Nothing
+  showed that the section had ended, and a reader who was done early had to turn the page and then select **Play**.
+- **The Next section button doesn't depend on auto-scroll.** In Scrolled mode nothing else shows where a section ends,
+  and the **›** arrow can be hidden. With the auto-scroll bar closed it only goes to the next section.
 - **The bar stays in Focus mode**, with room kept for it, as for the listening bar.
 - **The screen stays on while the text moves.** Nobody touches it, so it would go dark within a minute or so.
 
@@ -59,12 +65,29 @@ scroll after a change of height all leave the text somewhere this didn't put it.
 text has been still for a quarter of a second. After a finger lifts it waits 0.6 seconds, as the finger may be back for
 another swipe. So none of them has to know about auto-scroll.
 
-**The last screen.** The text stops when its end is in view, with a whole screen still to read. The position goes on
-past the end by one screen at the same speed, and then it pauses. Only after that does **Play** go to the next section.
-Paused before, it goes on with what was left of the screen (`pastEnd`), or with all of it if the text was moved
-meanwhile. In a window made shorter the end is no longer in view, so it scrolls on from there. A section that fits on one
-screen gets its time too, except one without words, such as a cover: nothing would move for 15 seconds, so **Play** goes
-to the next section at once. A picture that **Play** goes on to is shown for its time.
+**The end of a section.** The text goes on until the **Next section** button is in view, and then it pauses. It has to
+be there for 0.4 seconds first, as a section that has just opened can still get taller while its pictures load. A
+whole screen is still to be read, and nobody touches the device meanwhile. So for the time that takes at the speed set,
+the screen stays on and reading time goes on (`rest`). Another press, closing the bar or anything over the book ends that.
+For 0.7 seconds after it pauses, Space and the bar's button do nothing: that press was meant to pause the text.
+
+---
+
+## The Next section button
+
+It's in foliate's scroller, after the section's own element, and not in the section. It scrolls with the text, a swipe or
+a wheel that starts on it works, and it can't be part of a place, a highlight, a search or an export. The section keeps
+its height, which foliate measures the place by.
+
+- **foliate has no opening for it.** Its scroller is in a closed shadow root and is found from the section's frame, two
+  elements up. An end-to-end test fails if a foliate update changes that.
+- **It's styled as a `::part`**, as `styles.css` doesn't reach into foliate's elements, nor do Obsidian's button styles.
+- **foliate adds the next section after the button**, and the section takes a moment to load. A `MutationObserver` takes
+  the button away first, or it would show at the top of the page.
+- **It isn't there** in Paged mode, after the last section in the reading order, or in a book set in vertical lines,
+  where the text goes on to the left. There the auto-scroll bar still has **Next section**.
+- **It's out of the tab order**, as the page arrows are. The keys that turn the page go to the next section too.
+- **The keyboard goes back to the book after a press**, or Space would press it again.
 
 ---
 
@@ -100,6 +123,6 @@ It hasn't been measured on a phone.
 | The Navigator, a menu, a dialog or a note over the book | Looked for four times a second |
 | Another tab, or another window on a desktop | The rule that decides whether reading time counts, four times a second |
 | The app put away | `visibilitychange`, as no frame is drawn then |
-| The end of the section | The position passes the last screen |
+| The end of the section | The text can't scroll any further |
 
 A change of font or theme turns Scrolled mode off for one frame. The mover skips frames without it and doesn't pause.
