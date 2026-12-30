@@ -406,6 +406,7 @@ export const toolbarTests: E2eTest[] = [
 
         // In Focus mode, the whole width while it is blank, and only around the text otherwise.
         await page.run(runCommand, 'orbis-reader:orbis-toggle-focus-mode');
+        await page.run(settledPlace, 15_000); // the page is laid out twice, which can change the percentage by one
         const name = await page.run(selectUntilBlank, 'focus');
         expect(name === 'Select to cycle progress mode', `blank, a screen reader called it "${name}"`);
         const blank = await page.run(indicatorArea, 'focus');
