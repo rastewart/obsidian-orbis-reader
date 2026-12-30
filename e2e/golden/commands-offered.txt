@@ -42,7 +42,11 @@ Orbis Reader: Cycle hyphenation
 Orbis Reader: Cycle page numbers or locations
 Orbis Reader: Cycle paragraph indent
 Orbis Reader: Cycle reading progress display
+Orbis Reader: Cycle reading ruler dimming
+Orbis Reader: Cycle reading ruler handle
+Orbis Reader: Cycle reading ruler height
 Orbis Reader: Cycle text alignment
+Orbis Reader: Decrease auto-scroll speed
 Orbis Reader: Decrease brightness
 Orbis Reader: Decrease font size
 Orbis Reader: Decrease line spacing
@@ -65,6 +69,7 @@ Orbis Reader: Go to previous mark or note
 Orbis Reader: Go to previous note
 Orbis Reader: Go to previous page
 Orbis Reader: Go to previous passage selection
+Orbis Reader: Increase auto-scroll speed
 Orbis Reader: Increase brightness
 Orbis Reader: Increase font size
 Orbis Reader: Increase line spacing
@@ -81,6 +86,7 @@ Orbis Reader: Open Stats tab
 Orbis Reader: Open book
 Orbis Reader: Open notes
 Orbis Reader: Open search
+Orbis Reader: Play or pause auto-scroll
 Orbis Reader: Play or pause listening
 Orbis Reader: Reading record for this book…
 Orbis Reader: Remove records of deleted content…

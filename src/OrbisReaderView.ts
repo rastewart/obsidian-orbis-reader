@@ -531,7 +531,7 @@ export class OrbisReaderView
   private readonly barRegistry = new SecondaryBarRegistry();
   private displayMenuBar: ClosableBar | null = null;
   private goToBar: GoToBar | null = null;
-  private autoScroll!: AutoScroll;
+  autoScroll!: AutoScroll;
   private nextSectionBtn!: NextSectionButton;
   private ruler!: ReadingRuler;
   private scrolledMode = new ScrolledModeButton(this, (flow) => this.saveSetting('flow', flow));
@@ -1966,9 +1966,6 @@ export class OrbisReaderView
     this.tts.toggle();
   }
 
-  toggleAutoScroll(): void {
-    this.autoScroll.toggle();
-  }
   toggleReadingRuler(): void {
     this.ruler.toggle();
   }

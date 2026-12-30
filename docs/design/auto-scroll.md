@@ -119,7 +119,7 @@ It hasn't been measured on a phone.
 
 | What | How it's noticed |
 |---|---|
-| **Pause**, Space, **×**, Escape, another bar, Paged mode | Directly |
+| **Pause**, Space, **Play or pause auto-scroll**, **×**, Escape, another bar, Paged mode | Directly |
 | A tap or a click on the page | Heard on the section's window, before anything in its document, and on the book's element for the margins |
 | Selected words | The selection, on every frame |
 | The Navigator, a menu, a dialog or a note over the book | Looked for four times a second |
@@ -128,3 +128,8 @@ It hasn't been measured on a phone.
 | The end of the section | The text can't scroll any further |
 
 A change of font or theme turns Scrolled mode off for one frame. The mover skips frames without it and doesn't pause.
+
+**The command palette is a dialog over the book too**, so opening it pauses the text, and **Play or pause auto-scroll**
+run from there always plays. A hotkey does both. On a phone the palette slides away, which took 0.4 seconds when
+measured. The first look a quarter of a second after the text started found it, and paused. For a second after the
+command, what is over the book doesn't count.

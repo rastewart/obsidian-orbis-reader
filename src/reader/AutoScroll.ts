@@ -42,6 +42,8 @@ const PLAY_LABELS = { play: 'tts.play', pause: 'tts.pause', next: 'reader.next_s
 
 /** Right after the text stopped at the end of a section, a press meant to pause it doesn't go to the next one. */
 const JUST_ENDED_MS = 700;
+/** On a phone the command palette slides away, and is still over the book for part of this after a command is run. */
+const PALETTE_GONE_MS = 1000;
 /** How often the last screen counts as still being read. */
 const REST_MS = 3000;
 
@@ -63,6 +65,8 @@ export class AutoScroll {
   /** Going to the next section, which has to load before the text can move. */
   private turning = false;
   private endedAt = Number.NEGATIVE_INFINITY;
+  /** Until then, what is over the book can be the palette that the command to play was run from. */
+  private paletteUntil = Number.NEGATIVE_INFINITY;
   /** While the last screen is read, after the text stopped at the end of a section. */
   private resting: number | null = null;
   /** What the Play button shows. */
@@ -120,11 +124,11 @@ export class AutoScroll {
     const play = button(t('tts.play'), () => this.playOrPause());
     this.playBtn = play.btn;
     this.playIcon = play.icon;
-    const slower = button(t('auto_scroll.slower'), () => this.changeSpeed(-1));
+    const slower = button(t('auto_scroll.slower'), () => this.stepSpeed(-1));
     setIcon(slower.icon, 'minus');
     this.slower = slower.btn;
     this.speed = bar.createSpan({ cls: 'orbis-auto-scroll-speed', attr: { 'aria-live': 'polite' } });
-    const faster = button(t('auto_scroll.faster'), () => this.changeSpeed(1));
+    const faster = button(t('auto_scroll.faster'), () => this.stepSpeed(1));
     setIcon(faster.icon, 'plus');
     this.faster = faster.btn;
     const close = bar.createEl('button', { cls: 'orbis-ctrl-btn orbis-sb-close', text: '×' });
@@ -192,6 +196,15 @@ export class AutoScroll {
     return true;
   }
 
+  /** The command, which works with the bar closed too and with a panel over the book. */
+  playOrPauseAnywhere(): void {
+    if (this.isOpen()) this.ctx.closePanel();
+    else this.toggle();
+    if (!this.isOpen()) return;
+    this.paletteUntil = performance.now() + PALETTE_GONE_MS;
+    this.playOrPause();
+  }
+
   private playOrPause(): void {
     if (this.playing) this.pause();
     else if (performance.now() - this.endedAt > JUST_ENDED_MS) void this.play();
@@ -254,7 +267,7 @@ export class AutoScroll {
   }
 
   private mayGoOn(): boolean {
-    return !this.host.covered() && this.host.inFront();
+    return (performance.now() < this.paletteUntil || !this.host.covered()) && this.host.inFront();
   }
 
   /**
@@ -376,9 +389,11 @@ export class AutoScroll {
     return settleWpm(deviceSetting('autoScrollWpm'));
   }
 
-  private changeSpeed(direction: 1 | -1): void {
+  /** One step faster or slower. Answers the new speed, in words a minute. */
+  stepSpeed(direction: 1 | -1): number {
     setDeviceSetting('autoScrollWpm', settleWpm(this.wpm() + direction * AUTO_SCROLL_WPM.step));
     this.showSpeed();
+    return this.wpm();
   }
 
   private showSpeed(): void {

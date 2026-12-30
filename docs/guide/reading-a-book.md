@@ -241,6 +241,8 @@ To keep an **Auto-scroll** button on the toolbar, turn on **Auto-scroll** in **S
 
 The speed is in words per minute (wpm). It starts at 200, and each device keeps the speed that you set.
 
+You can also use the commands **Play or pause auto-scroll**, **Increase auto-scroll speed** and **Decrease auto-scroll speed**. Opening the command palette pauses the text. To use the commands while the text moves, set hotkeys for them in **Settings → Hotkeys**.
+
 While the text moves:
 
 - To pause, select anywhere on the page. This does nothing else, so it does not open a link or a highlight.
@@ -275,7 +277,7 @@ To turn it off, select **Reading ruler** again. It stays on or off for all books
 
 The ruler stays where you put it, in all books on the device. You can put the handle on the left or the right side of the page, or turn it off. With the handle off, the ruler stays where it is. On a keyboard, press Tab until the handle is selected, then press the up or down arrow.
 
-To change the handle, how many lines are clear or how much the rest is dimmed, go to **Settings → Orbis Reader → Reading behavior → Reading ruler**. To keep a **Reading ruler** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**.
+To change the handle, how many lines are clear or how much the rest is dimmed, go to **Settings → Orbis Reader → Reading behavior → Reading ruler**. You can also run **Cycle reading ruler handle**, **Cycle reading ruler height** or **Cycle reading ruler dimming**. To keep a **Reading ruler** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**.
 
 - At the start and the end of a section, the ruler moves down the page as you scroll. It starts on the first line and ends on the last line.
 - If you move the ruler at the start of a section, it stays there and the text comes to it.

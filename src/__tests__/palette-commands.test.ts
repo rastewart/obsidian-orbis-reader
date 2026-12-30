@@ -46,6 +46,12 @@ interface ViewStub {
   listeningStarted: () => boolean;
   skipListening: ReturnType<typeof vi.fn>;
   stepListeningSpeed: (direction: 1 | -1) => number;
+  toggleReadingRuler: ReturnType<typeof vi.fn>;
+  autoScroll: {
+    toggle: ReturnType<typeof vi.fn>;
+    playOrPauseAnywhere: ReturnType<typeof vi.fn>;
+    stepSpeed: (direction: 1 | -1) => number;
+  };
 }
 
 function viewStub(over: Partial<ViewStub> = {}): ViewStub {
@@ -56,6 +62,12 @@ function viewStub(over: Partial<ViewStub> = {}): ViewStub {
     listeningStarted: () => false,
     skipListening: vi.fn(),
     stepListeningSpeed: (direction) => 1 + direction / 10,
+    toggleReadingRuler: vi.fn(),
+    autoScroll: {
+      toggle: vi.fn(),
+      playOrPauseAnywhere: vi.fn(),
+      stepSpeed: (direction) => 200 + direction * 25,
+    },
     ...over,
   };
 }
@@ -113,6 +125,9 @@ beforeEach(() => {
     showProgressIndicator: true,
     showFocusProgressIndicator: true,
     showPageArrows: true,
+    readingRulerLines: 3,
+    readingRulerDimming: 'medium',
+    readingRulerHandle: 'right',
   });
   hyphenates = true;
   openWhatsNew.mockClear();
@@ -128,9 +143,9 @@ describe('nextOf', () => {
 });
 
 describe('the commands', () => {
-  it('registers twenty-three, none with a default hotkey', () => {
+  it('registers twenty-nine, none with a default hotkey', () => {
     const { commands } = setup();
-    expect(commands.size).toBe(23);
+    expect(commands.size).toBe(29);
     expect([...commands.values()].filter((c) => c.hotkeys)).toEqual([]);
   });
 });
@@ -281,6 +296,68 @@ describe('the marks bar', () => {
     expect(notices).toEqual(['Select a passage first.', 'Not available for this selection.']);
     run('copy-link-to-selection');
     expect(view.pressSelectionButton).toHaveBeenLastCalledWith('copy-link');
+  });
+});
+
+describe('auto-scroll and the reading ruler', () => {
+  it('opens the auto-scroll bar, plays or pauses, and turns the ruler on or off', () => {
+    const view = viewStub();
+    const { run } = setup(view);
+    run('toggle-auto-scroll');
+    run('play-or-pause-auto-scroll');
+    run('toggle-reading-ruler');
+    expect(view.autoScroll.toggle).toHaveBeenCalledTimes(1);
+    expect(view.autoScroll.playOrPauseAnywhere).toHaveBeenCalledTimes(1);
+    expect(view.toggleReadingRuler).toHaveBeenCalledTimes(1);
+    expect(notices).toEqual([]);
+  });
+
+  it('steps the auto-scroll speed and names it', () => {
+    const { run } = setup();
+    run('increase-auto-scroll-speed');
+    run('decrease-auto-scroll-speed');
+    expect(notices).toEqual(['Auto-scroll speed: 225 wpm', 'Auto-scroll speed: 175 wpm']);
+  });
+
+  it('cycles each of the ruler’s settings through every value, tells the readers and names each', () => {
+    const { run, refreshViews } = setup();
+    for (const [id, key, name, values] of [
+      [
+        'height',
+        'readingRulerLines',
+        'height',
+        { 5: '5 lines', 7: '7 lines', 9: '9 lines', 1: '1 line', 3: '3 lines' },
+      ],
+      ['dimming', 'readingRulerDimming', 'dimming', { strong: 'Strong', light: 'Light', medium: 'Medium' }],
+      ['handle', 'readingRulerHandle', 'handle', { off: 'Off', left: 'Left', right: 'Right' }],
+    ] as const) {
+      const was = device[key];
+      const said = new Map<string, string>();
+      for (let i = 0; i < Object.keys(values).length; i++) {
+        run(`cycle-reading-ruler-${id}`);
+        said.set(String(device[key]), notices.splice(0).join());
+      }
+      expect(Object.fromEntries(said)).toEqual(
+        Object.fromEntries(Object.entries(values).map(([value, label]) => [value, `Reading ruler ${name}: ${label}`]))
+      );
+      expect(device[key]).toBe(was);
+    }
+    expect(refreshViews).toHaveBeenCalledTimes(11);
+  });
+
+  it('starts a cycle from the default when what is stored is not one of the values', () => {
+    const { run } = setup();
+    Object.assign(device, { readingRulerLines: 4, readingRulerHandle: undefined });
+    run('cycle-reading-ruler-height');
+    run('cycle-reading-ruler-handle');
+    expect(device).toMatchObject({ readingRulerLines: 5, readingRulerHandle: 'off' });
+  });
+
+  it('needs a book open', () => {
+    const { commands, offered } = setup(null);
+    const ids = [...commands.keys()].filter((id) => /auto-scroll|reading-ruler/.test(id));
+    expect(ids).toHaveLength(8);
+    for (const id of ids) expect(offered(id), id).toBe(false);
   });
 });
 

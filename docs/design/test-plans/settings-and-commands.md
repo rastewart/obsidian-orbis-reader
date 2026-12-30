@@ -132,6 +132,12 @@ See [Palette Commands](../palette-commands.md).
 
 - [ ] `desktop` In a book with nothing selected, run **Copy selected text**: *Select a passage first.* Run **Select sentence**, then **Copy selected text**: *Text copied to clipboard*, and the sentence pastes. Select a sentence, then run **Look up selection**: **Look up** for the sentence. Select a sentence, then run **Add note to selection**: the note editor, for the sentence. Select a sentence, then run **Copy link to selection**: a link that opens at the sentence. Select text that is already marked and run **Add note to selection**: *Not available for this selection.*
 
+- [ ] `each` Open `long-chapter.epub` in **Scrolled mode**, at **Chapter Two**. With the auto-scroll bar closed, run **Play or pause auto-scroll** from the palette: the bar opens, and the text still moves after the palette has gone. Open the palette: the text stops. Run the command again: the text goes on. In **Paged mode**, a notice says that auto-scroll is only available in **Scrolled mode**.
+
+- [ ] `desktop` In the same book, bind hotkeys to **Play or pause auto-scroll**, **Increase auto-scroll speed** and **Decrease auto-scroll speed**. The first plays and pauses. While the text moves, the others change the speed and the text goes on: *Auto-scroll speed: 225 wpm*, then *200 wpm*, and the bar matches. Open the Navigator and use the first: the Navigator closes and the text moves.
+
+- [ ] `each` In the same book, run **Toggle reading ruler**. Run **Cycle reading ruler height** five times: *Reading ruler height: 5 lines*, *7 lines*, *9 lines*, *1 line*, then *3 lines*. Run **Cycle reading ruler dimming** three times: *Strong*, *Light*, then *Medium*. Run **Cycle reading ruler handle** three times: *Off*, *Left*, then *Right*. The ruler follows each time. Turn it off.
+
 - [ ] `each` In a book, bind a hotkey to **Play or pause listening** (on a phone, run it from the palette). With the listening bar closed, run it: the bar opens and the audio starts. Run it again: it pauses. With the audio started, **Skip back** and **Skip forward** move by the **Rewind button** and **Forward button** distances. **Increase listening speed**: *Listening speed: 1.1×*, and the speed on the listening bar matches. Before the audio has started in a book, **Skip back** and **Skip forward** are not in the palette.
 
 ---

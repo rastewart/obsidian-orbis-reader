@@ -1,6 +1,6 @@
 // The commands that stand in for a menu or a settings page: page numbers, What's new, the display style settings, the
-// reader theme and font, the marks bar's actions, auto-scroll's bar, the reading ruler, and listening's play, skip and
-// speed.
+// reader theme and font, the marks bar's actions, auto-scroll's bar, play and speed, the reading ruler and its three
+// settings, and listening's play, skip and speed.
 //
 // See docs/design/palette-commands.md. **Each goes through the path its control uses**, so the book and every other
 // open surface follow it: a device setting is written and the readers refreshed, as the settings page's
@@ -34,8 +34,17 @@ import {
 } from './paragraph-indent';
 import { type ProgressHome, toggleProgress } from './progress-place';
 import type { SelectionAction } from './reader/AnnotationController';
+import {
+  RULER_DIMMINGS,
+  RULER_HANDLES,
+  RULER_LINES,
+  settleRulerDimming,
+  settleRulerHandle,
+  settleRulerLines,
+} from './reader/ruler-place';
 import { formatRate } from './reader/TtsController';
 import { resolveThemeId, type ThemeChoice, themeChoices } from './reader-themes';
+import { RULER_DIMMING_LABELS, RULER_HANDLE_LABELS, rulerLinesLabel } from './ruler-settings';
 import {
   DISPLAY_DEFAULTS,
   type PageDisplay,
@@ -276,19 +285,72 @@ export function registerPaletteCommands(plugin: OrbisReaderPlugin): void {
     });
   }
 
-  // ── Auto-scroll and listening ──
+  // ── Auto-scroll, the reading ruler and listening ──
 
   // In Paged mode too, where a notice says which mode it needs.
   plugin.addCommand({
     id: 'orbis-toggle-auto-scroll',
     name: t('command_palette.toggle_auto_scroll'),
-    checkCallback: withBook(() => plugin.getActiveView()?.toggleAutoScroll()),
+    checkCallback: withBook(() => plugin.getActiveView()?.autoScroll.toggle()),
   });
+
+  plugin.addCommand({
+    id: 'orbis-play-or-pause-auto-scroll',
+    name: t('command_palette.play_or_pause_auto_scroll'),
+    checkCallback: withBook(() => plugin.getActiveView()?.autoScroll.playOrPauseAnywhere()),
+  });
+
+  // The speed is on a bar that may be closed, as the listening bar's is.
+  for (const [id, name, direction] of [
+    ['orbis-increase-auto-scroll-speed', 'command_palette.increase_auto_scroll_speed', 1],
+    ['orbis-decrease-auto-scroll-speed', 'command_palette.decrease_auto_scroll_speed', -1],
+  ] as const) {
+    plugin.addCommand({
+      id,
+      name: t(name),
+      checkCallback: withBook(() => {
+        const wpm = plugin.getActiveView()?.autoScroll.stepSpeed(direction);
+        if (wpm === undefined) return;
+        new Notice(t('notices.auto_scroll_speed_now', { speed: t('stats_tab.n_wpm', { n: String(wpm) }) }));
+      }),
+    });
+  }
 
   plugin.addCommand({
     id: 'orbis-toggle-reading-ruler',
     name: t('command_palette.toggle_reading_ruler'),
     checkCallback: withBook(() => plugin.getActiveView()?.toggleReadingRuler()),
+  });
+
+  // Each says the value, since the ruler can be off, and a small page has room for fewer lines than are set.
+  plugin.addCommand({
+    id: 'orbis-cycle-reading-ruler-height',
+    name: t('command_palette.cycle_reading_ruler_height'),
+    checkCallback: withBook(() => {
+      const next = nextOf(RULER_LINES, settleRulerLines(deviceSetting('readingRulerLines')));
+      setDevice(plugin, 'readingRulerLines', next);
+      new Notice(t('notices.reading_ruler_height_now', { value: rulerLinesLabel(next) }));
+    }),
+  });
+
+  plugin.addCommand({
+    id: 'orbis-cycle-reading-ruler-dimming',
+    name: t('command_palette.cycle_reading_ruler_dimming'),
+    checkCallback: withBook(() => {
+      const next = nextOf(RULER_DIMMINGS, settleRulerDimming(deviceSetting('readingRulerDimming')));
+      setDevice(plugin, 'readingRulerDimming', next);
+      new Notice(t('notices.reading_ruler_dimming_now', { value: t(RULER_DIMMING_LABELS[next]) }));
+    }),
+  });
+
+  plugin.addCommand({
+    id: 'orbis-cycle-reading-ruler-handle',
+    name: t('command_palette.cycle_reading_ruler_handle'),
+    checkCallback: withBook(() => {
+      const next = nextOf(RULER_HANDLES, settleRulerHandle(deviceSetting('readingRulerHandle')));
+      setDevice(plugin, 'readingRulerHandle', next);
+      new Notice(t('notices.reading_ruler_handle_now', { value: t(RULER_HANDLE_LABELS[next]) }));
+    }),
   });
 
   plugin.addCommand({

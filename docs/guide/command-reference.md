@@ -130,7 +130,13 @@ These commands are available only when a book is open in the active pane. They d
 | Go to location | Opens the Go to bar, where you enter a location number or a percentage of the book. In a book with page numbers, you can enter a page number |
 | Toggle scrolled mode | Switches between **Paged mode** and **Scrolled mode**. Books with a fixed layout, such as CBZ books, do not have **Scrolled mode** |
 | Toggle auto-scroll | Opens or closes the auto-scroll bar, which moves the text up while you read. Works in **Scrolled mode**. Opening the bar does not start the text. See [Auto-scroll](reading-a-book.md#auto-scroll) |
+| Play or pause auto-scroll | Moves the text or pauses it. If the auto-scroll bar is closed, opens it and starts the text. Works in **Scrolled mode** |
+| Increase auto-scroll speed | Increases the speed by 25 words per minute (wpm), to a maximum of 800. A notice shows the new speed |
+| Decrease auto-scroll speed | Decreases the speed by 25 wpm, to a minimum of 50. A notice shows the new speed |
 | Toggle reading ruler | Turns the reading ruler on or off. It keeps a few lines clear and dims the rest of the page. Works in **Scrolled mode**. See [Reading ruler](reading-a-book.md#reading-ruler) |
+| Cycle reading ruler height | Changes how many lines are clear to the next value: **1 line**, **3 lines**, **5 lines**, **7 lines**, then **9 lines**. A notice shows the new value |
+| Cycle reading ruler dimming | Changes how much the rest of the page is dimmed to the next value: **Light**, **Medium**, then **Strong**. A notice shows the new value |
+| Cycle reading ruler handle | Changes the side that the ruler's handle is on to the next value: **Off**, **Left**, then **Right**. A notice shows the new value |
 
 **Go to location** accepts a location number only after the location index is made. A percentage works at any time.
 

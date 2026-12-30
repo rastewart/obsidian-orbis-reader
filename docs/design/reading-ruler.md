@@ -11,7 +11,7 @@ stays still and the text moves through it. The guide describes it in
 | `src/reader/ReadingRuler.ts` | The two dimmed parts over the page, the toolbar button, and when the ruler is hidden |
 | `src/reader/ruler-handle.ts` | The handle that moves it: a drag, and the arrow keys |
 | `src/reader/ruler-place.ts` | Where the band goes and which lines it stops on. Arithmetic only |
-| `src/ruler-settings.ts` | **Height**, **Dimming** and **Handle** on the Reading behavior page |
+| `src/ruler-settings.ts` | **Height**, **Dimming** and **Handle** on the Reading behavior page, and the names of their values, which the [commands](palette-commands.md) use too |
 
 ---
 

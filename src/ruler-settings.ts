@@ -2,8 +2,26 @@
 // options menu, a command or its toolbar button.
 
 import { t } from './i18n';
-import { RULER_LINES } from './reader/ruler-place';
+import type { TranslationKey } from './i18n/en';
+import { RULER_LINES, type RulerDimming, type RulerHandle, type RulerLines } from './reader/ruler-place';
 import { leadRow } from './settings-rows';
+
+/** What the dropdowns call each value, and the commands that cycle through them. */
+export const rulerLinesLabel = (n: RulerLines): string =>
+  n === 1 ? t('ruler_settings.one_line') : t('ruler_settings.n_lines', { n: String(n) });
+export const RULER_DIMMING_LABELS: Record<RulerDimming, TranslationKey> = {
+  light: 'ruler_settings.light',
+  medium: 'ruler_settings.medium',
+  strong: 'ruler_settings.strong',
+};
+export const RULER_HANDLE_LABELS: Record<RulerHandle, TranslationKey> = {
+  off: 'ruler_settings.handle_off',
+  left: 'ruler_settings.handle_left',
+  right: 'ruler_settings.handle_right',
+};
+
+const options = (labels: Record<string, TranslationKey>): Record<string, string> =>
+  Object.fromEntries(Object.entries(labels).map(([value, key]) => [value, t(key)]));
 
 export const rulerGroup = () => ({
   type: 'group' as const,
@@ -16,12 +34,7 @@ export const rulerGroup = () => ({
       control: {
         type: 'dropdown' as const,
         key: 'readingRulerLines',
-        options: Object.fromEntries(
-          RULER_LINES.map((n) => [
-            String(n),
-            n === 1 ? t('ruler_settings.one_line') : t('ruler_settings.n_lines', { n: String(n) }),
-          ])
-        ),
+        options: Object.fromEntries(RULER_LINES.map((n) => [String(n), rulerLinesLabel(n)])),
       },
     },
     {
@@ -30,11 +43,7 @@ export const rulerGroup = () => ({
       control: {
         type: 'dropdown' as const,
         key: 'readingRulerDimming',
-        options: {
-          light: t('ruler_settings.light'),
-          medium: t('ruler_settings.medium'),
-          strong: t('ruler_settings.strong'),
-        },
+        options: options(RULER_DIMMING_LABELS),
       },
     },
     {
@@ -44,11 +53,7 @@ export const rulerGroup = () => ({
       control: {
         type: 'dropdown' as const,
         key: 'readingRulerHandle',
-        options: {
-          off: t('ruler_settings.handle_off'),
-          left: t('ruler_settings.handle_left'),
-          right: t('ruler_settings.handle_right'),
-        },
+        options: options(RULER_HANDLE_LABELS),
       },
     },
   ],

@@ -2,11 +2,11 @@
 
 ← [Design Docs](README.md)
 
-Twenty-three commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
+Twenty-nine commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
 display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions,
-auto-scroll's bar, the reading ruler, and listening's play, skip and speed. The code is in `src/palette-commands.ts`,
-and the command reference is in the guide ([Command Reference](../guide/command-reference.md)). Its status is in
-the [Roadmap](roadmap.md).
+auto-scroll's bar, play and speed, the reading ruler and its three settings, and listening's play, skip and speed. The
+code is in `src/palette-commands.ts`, and the command reference is in the guide
+([Command Reference](../guide/command-reference.md)). Its status is in the [Roadmap](roadmap.md).
 
 ---
 
@@ -53,7 +53,13 @@ style menu, the marks bar, listening's transport and a few reading settings.
 | Copy selected text | The marks bar's **Copy text** | A book is open |
 | Copy link to selection | The marks bar's **Copy link to selection** | A book is open |
 | Toggle auto-scroll | Opens the auto-scroll bar, paused, or closes it. In Paged mode, a notice says it needs Scrolled mode | A book is open |
+| Play or pause auto-scroll | Plays or pauses. With the auto-scroll bar closed, opens it and plays. In Paged mode, a notice says it needs Scrolled mode | A book is open |
+| Increase auto-scroll speed | Speed up by 25 wpm, to 800. A notice names the new speed | A book is open |
+| Decrease auto-scroll speed | Slow down by 25 wpm, to 50. A notice names the new speed | A book is open |
 | Toggle reading ruler | Turns the reading ruler on or off, the same as its button. In Paged mode, a notice says it needs Scrolled mode | A book is open |
+| Cycle reading ruler height | Sets **Height** to the next value: 1, 3, 5, 7, then 9 lines. A notice names the new value | A book is open |
+| Cycle reading ruler dimming | Sets **Dimming** to the next value, in the order Light, Medium, Strong. A notice names the new value | A book is open |
+| Cycle reading ruler handle | Sets **Handle** to the next value, in the order Off, Left, Right. A notice names the new value | A book is open |
 | Play or pause listening | Plays or pauses. With the listening bar closed, opens it and plays | A book is open |
 | Skip back | Back by the **Rewind button** distance | Audio is playing or paused |
 | Skip forward | Forward by the **Forward button** distance | Audio is playing or paused |
@@ -62,7 +68,7 @@ style menu, the marks bar, listening's transport and a few reading settings.
 
 ### Names
 
-The palette's existing verbs: **Toggle** for on and off, **Cycle** for three values, **Switch …** for a searchable
+The palette's existing verbs: **Toggle** for on and off, **Cycle** for three values or more, **Switch …** for a searchable
 list, as **Switch display style** is, with no ellipsis, as it has none. No command name includes "Orbis Reader", because Obsidian puts the plugin's name
 in front of each one. **Show what's new** is not a toggle: it opens a dialog, as **About Orbis Reader** does.
 
@@ -80,9 +86,9 @@ As every command: the reader binds keys in **Settings → Hotkeys**. `commands-h
 **Each goes through the path its menu or setting uses**, so the book and every other open surface follow it, and the
 command cannot drift from the control it stands in for.
 
-- **Device settings** (page numbers, page breaks, progress indicator, page arrows): `setDeviceSetting`, then
-  `refreshViews()`, as the settings page's `setControlValue` does. Never written to `data.json`, so nothing is saved
-  or published.
+- **Device settings** (page numbers, page breaks, progress indicator, page arrows, the reading ruler's three):
+  `setDeviceSetting`, then `refreshViews()`, as the settings page's `setControlValue` does. Never written to
+  `data.json`, so nothing is saved or published.
 - **Display style settings** (bold text, paragraph indent, hyphenation, page turn, reader theme, font): the stored value
   and the `orbis:settings-change` announcement, as the display style menu's `saveSetting` and the existing display
   commands do. They change the display style in use, as **Increase font size** does.
@@ -94,13 +100,16 @@ command cannot drift from the control it stands in for.
   note button, and the copy buttons leave the bar up, as a tap does (see [Annotations](annotations.md)). The pattern is
   the More options menu's (see [Toolbar & Content Panel](toolbar-and-panels.md), "Buttons that do not fit"). The
   buttons carry `data-orbis-action`, so a command finds its button without depending on its label.
-- **Listening**: the listening controller's own play, skip and speed functions, which its buttons call.
+- **Auto-scroll and listening**: each controller's own play and speed functions, and listening's skip, which their
+  buttons call. How auto-scroll's play works with the palette over the book is in
+  [Auto-scroll](auto-scroll.md#what-pauses-it).
 
 ### Notices
 
 A command says what it did **when the page does not show it**: a value with three settings or more (page numbers,
-paragraph indent, hyphenation), a change that shows only on the next page turn (page turn), a speed, and page breaks
-set while **Locations** hides them. A change you can see on the page (bold text, page arrows, the progress indicator, a
+paragraph indent, hyphenation, the reading ruler's settings), a change that shows only on the next page turn (page
+turn), a speed, and page breaks set while **Locations** hides them. The ruler can be off or hidden while its settings
+change, and a small page has fewer lines clear than are set. A change you can see on the page (bold text, page arrows, the progress indicator, a
 theme, a font) has no notice, as **Toggle scrolled mode** has none, except in a book that has pages only.
 
 A selection command with nothing selected says so: *Select a passage first.* One the selection does not offer says
@@ -113,6 +122,8 @@ A command is hidden when it cannot do anything (`checkCallback` returns false), 
 - The device settings and What's new are offered always. They change what every book shows, and you may want to set
   them before opening one.
 - The display style settings need a book open, as the existing display commands do.
+- The reading ruler's three settings need one too, though they are device settings, as **Toggle reading ruler** does.
+  They are for adjusting the ruler while looking at it.
 - **Switch reader theme** and **Switch font** need a book open in any tab, not only the active one, as **Switch display
   style** does: notes beside a book is the usual layout, and the point is to watch the book change.
 - **Toggle page turn animation** is hidden in Scrolled mode, where the setting is hidden too.
@@ -144,6 +155,8 @@ A command is hidden when it cannot do anything (`checkCallback` returns false), 
 - `commands-hotkeys.test.ts`: no default hotkeys, the new commands included.
 - e2e `commands.ts` runs every command the palette offers with a book open. **Play or pause listening** is skipped,
   as the full-screen audio player is: it starts reading aloud.
-- e2e `palette-commands.ts`: the page-numbers and display commands change what the book shows, and the selection
-  commands act on a selection.
+- `auto-scroll-command.test.ts`: **Play or pause auto-scroll** with the bar closed, with a panel open and while the
+  palette is still over the book, and the speed's limits.
+- e2e `palette-commands.ts`: the page-numbers and display commands change what the book shows, the auto-scroll and
+  reading ruler commands change the open book, and the selection commands act on a selection.
 - Manual: the [Settings and commands](test-plans/settings-and-commands.md) test plan.

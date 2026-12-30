@@ -2,6 +2,7 @@
 // selection commands act on the selection. See src/palette-commands.ts and docs/design/palette-commands.md.
 
 import {
+  autoScrollState,
   copiedText,
   getDisplay,
   goToSectionWith,
@@ -13,9 +14,13 @@ import {
   pageBreaksShown,
   pageNumbers,
   popupShown,
+  readingRuler,
+  rulerHandle,
   runCommand,
   setDeviceValue,
+  setDisplay,
   setRecallEnabled,
+  settledPlace,
   styleOf,
   turnTo,
 } from '../in-page';
@@ -122,6 +127,54 @@ export const paletteCommandTests: E2eTest[] = [
         speed.some((n) => /^Listening speed: \d/.test(n)),
         `listening speed said ${JSON.stringify(speed)}`
       );
+    },
+  },
+  {
+    name: 'the auto-scroll and reading ruler commands work with the bar closed, and change the open book',
+    async run({ page }) {
+      const LONG = 'fixtures/long-chapter.epub';
+      await page.run(openBook, LONG, 30_000);
+      await dismissDialogs(page);
+      const paged = await run(page, 'play-or-pause-auto-scroll', 'Scrolled mode');
+      expect(paged.join() === 'Auto-scroll is only available in Scrolled mode.', `in Paged mode: ${paged}`);
+      await page.run(setDisplay, 'orbis-flow', 'scrolled');
+      await page.run(settledPlace, 15_000);
+      await page.run(turnTo, 2, 0);
+
+      await run(page, 'play-or-pause-auto-scroll');
+      const from = await page.run(autoScrollState);
+      expect(from.open && from.playing, `with the bar closed, it left ${JSON.stringify(from)}`);
+      // The speed changes while the text moves, and doesn't pause it.
+      const faster = await run(page, 'increase-auto-scroll-speed', 'Auto-scroll speed');
+      expect(faster.includes('Auto-scroll speed: 225 wpm'), `faster said ${JSON.stringify(faster)}`);
+      await sleep(800);
+      const now = await page.run(autoScrollState);
+      expect(now.playing && now.speed === '225 wpm' && now.at > from.at, `then it was ${JSON.stringify(now)}`);
+      const slower = await run(page, 'decrease-auto-scroll-speed', 'Auto-scroll speed: 200');
+      expect(slower.includes('Auto-scroll speed: 200 wpm'), `slower said ${JSON.stringify(slower)}`);
+      await run(page, 'play-or-pause-auto-scroll');
+      const paused = await page.run(autoScrollState);
+      expect(paused.open && !paused.playing, `run again, it left ${JSON.stringify(paused)}`);
+      await run(page, 'toggle-auto-scroll');
+
+      await run(page, 'toggle-reading-ruler');
+      const height = await run(page, 'cycle-reading-ruler-height', 'Reading ruler height');
+      expect(height.includes('Reading ruler height: 5 lines'), `the height said ${JSON.stringify(height)}`);
+      const dimming = await run(page, 'cycle-reading-ruler-dimming', 'Reading ruler dimming');
+      expect(dimming.includes('Reading ruler dimming: Strong'), `the dimming said ${JSON.stringify(dimming)}`);
+      await sleep(600); // it slides to its new height
+      const ruler = await page.run(readingRuler);
+      expect(ruler.clear.length === 5 && ruler.dimming === 0.8, `the ruler was ${JSON.stringify(ruler)}`);
+      for (const [side, label] of [
+        ['off', 'Off'],
+        ['left', 'Left'],
+        ['right', 'Right'],
+      ]) {
+        const said = await run(page, 'cycle-reading-ruler-handle', `Reading ruler handle: ${label}`);
+        expect(said.includes(`Reading ruler handle: ${label}`), `the handle said ${JSON.stringify(said)}`);
+        const handle = await page.run(rulerHandle);
+        expect(handle.side === side, `the handle was ${handle.side}, not ${side}`);
+      }
     },
   },
   {
