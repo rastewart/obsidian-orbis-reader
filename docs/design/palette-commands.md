@@ -5,7 +5,8 @@
 Twenty-three commands stand in for a menu or a settings page. They cover the page-numbers settings, What's new, four
 display style settings, two reading settings, the reader theme and font lists, the marks bar's four actions,
 auto-scroll's bar, the reading ruler, and listening's play, skip and speed. The code is in `src/palette-commands.ts`,
-and the command reference is in the guide ([Command Reference](../guide/command-reference.md)). Its status is in the [Roadmap](roadmap.md).
+and the command reference is in the guide ([Command Reference](../guide/command-reference.md)). Its status is in
+the [Roadmap](roadmap.md).
 
 ---
 

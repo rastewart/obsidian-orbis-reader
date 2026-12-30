@@ -2168,8 +2168,8 @@ export function pressToolbarButton(name: string): void {
   button.click();
 }
 
-/** The reading mode: what the book is in, what this device keeps, what the button shows, and the first words in view. */
-export function readingMode(): { scrolled: boolean; saved: string; active: boolean; starts: string } {
+/** The reading mode: what the book is in, what this device keeps, what the button shows, and the text in view. */
+export function readingMode(): { scrolled: boolean; saved: string; active: boolean; text: string } {
   const app = (window as unknown as { app: PageApp & { loadLocalStorage(key: string): string | null } }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
     foliateView: { renderer: { scrolled?: boolean }; lastLocation?: { range?: Range } };
@@ -2179,7 +2179,7 @@ export function readingMode(): { scrolled: boolean; saved: string; active: boole
     scrolled: view.foliateView.renderer.scrolled === true,
     saved: app.loadLocalStorage('orbis-flow') ?? 'paginated',
     active: !!document.querySelector('.orbis-toolbar button[aria-label="Scrolled mode"].is-active'),
-    starts: (view.foliateView.lastLocation?.range?.toString() ?? '').replace(/\s+/g, ' ').trim().slice(0, 30),
+    text: (view.foliateView.lastLocation?.range?.toString() ?? '').replace(/\s+/g, ' ').trim(),
   };
 }
 

@@ -434,6 +434,8 @@ export const toolbarTests: E2eTest[] = [
       await open(page);
       await page.run(turnTo, 3, 1);
       const before = await page.run(readingMode);
+      const starts = before.text.slice(0, 30);
+      expect(starts.length === 30, `the page had only "${before.text}"`);
       expect(!before.scrolled && !before.active, `in Paged mode: ${JSON.stringify(before)}`);
       try {
         for (const scrolled of [true, false, true, false]) {
@@ -441,7 +443,11 @@ export const toolbarTests: E2eTest[] = [
           await page.run(settledPlace, 15_000);
           const now = await page.run(readingMode);
           expect(now.scrolled === scrolled && now.active === scrolled, `selected, it was ${JSON.stringify(now)}`);
-          expect(now.starts === before.starts, `the page started at "${now.starts}", not "${before.starts}"`);
+          // In Scrolled mode the page's first line can be a fraction of a pixel over the edge, as on a screen scaled to
+          // 125%. foliate then says that the page starts on the line after it.
+          const at = now.text ? before.text.indexOf(now.text.slice(0, 30)) : -1;
+          const most = scrolled ? before.text.length / 10 : 0;
+          expect(at >= 0 && at <= most, `the page started at "${now.text.slice(0, 30)}", not "${starts}"`);
         }
         await page.run(openBook, 'fixtures/sample-comic.cbz', 30_000);
         await dismissDialogs(page);

@@ -275,7 +275,7 @@ To turn it off, select **Reading ruler** again. It stays on or off for all books
 
 The ruler stays where you put it, in all books on the device. You can put the handle on the left or the right side of the page, or turn it off. With the handle off, the ruler stays where it is. On a keyboard, press Tab until the handle is selected, then press the up or down arrow.
 
-To change the handle, how many lines are clear or how dark the rest is, go to **Settings → Orbis Reader → Reading behavior → Reading ruler**. To keep a **Reading ruler** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**.
+To change the handle, how many lines are clear or how much the rest is dimmed, go to **Settings → Orbis Reader → Reading behavior → Reading ruler**. To keep a **Reading ruler** button on the toolbar, turn it on in **Settings → Orbis Reader → Appearance → Toolbar**.
 
 - At the start and the end of a section, the ruler moves down the page as you scroll. It starts on the first line and ends on the last line.
 - If you move the ruler at the start of a section, it stays there and the text comes to it.

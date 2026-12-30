@@ -170,7 +170,7 @@ export class ReadingRuler {
     if (on && !this.shown()) new Notice(t('reading_ruler.on'));
   }
 
-  /** The handle was dragged to `by` pixels from where it was. The band goes with it, and has whole lines once dropped. */
+  /** The handle is `by` pixels from where it was. The band goes with it, and has whole lines once dropped. */
   private drag(by: number): void {
     const { measured, layer } = this;
     if (!measured || !layer) return;
@@ -235,8 +235,15 @@ export class ReadingRuler {
 
   private hide(): void {
     this.measured = this.held = this.grabbed = null;
-    this.gap = { by: 0, at: 0 };
+    this.forgetPlace();
     this.layer?.hide();
+  }
+
+  /** For another section: auto-scroll can move its text before the band has been put on whole lines there. */
+  private forgetPlace(): void {
+    this.shift = 0;
+    this.stretch = { by: 0, at: 0 };
+    this.gap = { by: 0, at: 0 };
   }
 
   /** Whether there is text for it to be over. */
@@ -261,7 +268,8 @@ export class ReadingRuler {
 
   /**
    * The text moved. The band keeps the few pixels it was moved by, or it would jump as the text starts to go. Where its
-   * lines were a heading's, or had a blank between them, it gets back to its own height by a pixel for each of the text's.
+   * lines were a heading's, or had a blank between them, it gets back to its own height by a pixel for each of the
+   * text's.
    */
   private move(): void {
     const { measured, layer } = this;
@@ -402,8 +410,6 @@ export class ReadingRuler {
     this.resized = null;
     this.measured = this.inView = this.renderer = this.layer = this.handle = this.button = null;
     this.held = this.grabbed = null;
-    this.shift = 0;
-    this.stretch = { by: 0, at: 0 };
-    this.gap = { by: 0, at: 0 };
+    this.forgetPlace();
   }
 }

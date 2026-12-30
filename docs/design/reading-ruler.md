@@ -2,13 +2,13 @@
 
 ← [Design Docs](README.md)
 
-In Scrolled mode the reading ruler keeps a band of 1, 3, 5, 7 or 9 lines clear and dims the rest of the page. The band stays
-still and the text moves through it. The guide describes it in
+In Scrolled mode the reading ruler keeps a band of 1, 3, 5, 7 or 9 lines clear and dims the rest of the page. The band
+stays still and the text moves through it. The guide describes it in
 [Reading a Book](../guide/reading-a-book.md#reading-ruler).
 
 | File | What it holds |
 |---|---|
-| `src/reader/ReadingRuler.ts` | The two dimmed parts over the page, the toolbar button, and what the ruler makes way for |
+| `src/reader/ReadingRuler.ts` | The two dimmed parts over the page, the toolbar button, and when the ruler is hidden |
 | `src/reader/ruler-handle.ts` | The handle that moves it: a drag, and the arrow keys |
 | `src/reader/ruler-place.ts` | Where the band goes and which lines it stops on. Arithmetic only |
 | `src/ruler-settings.ts` | **Height**, **Dimming** and **Handle** on the Reading behavior page |
@@ -25,9 +25,9 @@ still and the text moves through it. The guide describes it in
 - **It doesn't depend on auto-scroll.** Either can be on without the other, and neither turns the other on.
 - **It dims with the page's own color**, over the text, so a dimmed line fades into the page in every reader theme. The
   strengths are 0.4, 0.6 and 0.8.
-- **Everything under it still works.** The two dimmed parts take no clicks, touches or wheel (`pointer-events: none`). The
-  page arrows, the bars, the scrollbar and the **Next section** button are never dimmed.
-- **It makes way for search and listening.** While the search bar is open or audio plays, the reader looks at matches or
+- **Everything under it still works.** The two dimmed parts take no clicks, touches or wheel (`pointer-events: none`).
+  The page arrows, the bars, the scrollbar and the **Next section** button are never dimmed.
+- **It's hidden during search and listening.** While the search bar is open or audio plays, the reader looks at matches or
   a sentence anywhere on the page.
 
 ---
@@ -59,7 +59,8 @@ Lines further apart than twice its height, as around a picture, leave it where i
   than a short one.
 
 **While the text moves nothing is measured.** The band keeps the few pixels it was moved by, or it would jump as the
-text starts to go. Where it was taller than usual, it gets back to its height by a pixel for each of the text's.
+text starts to go. Where it was taller than usual, it gets back to its height by a pixel for each of the text's. A new
+section starts without either, as auto-scroll can move its text before it has been still.
 
 ---
 
@@ -91,8 +92,8 @@ The reader drags it to move the band, and where it's dropped is where the band r
 first or the last lines. The `gap` between the two closes as the text moves:
 
 - Where its own place comes to it, the band waits there. That is how it is when it's put lower at the start.
-- Otherwise it goes to its own place by a pixel more than usual for each of the text's. If it's put higher at the end, the
-  last line would never come to it.
+- Otherwise it goes to its own place by a pixel more than usual for each of the text's. If it's put higher at the end,
+  the last line would never come to it.
 - The next time the text is at the start, the band is on the first line again.
 
 ---
@@ -104,8 +105,8 @@ the band's share (`pace`), and lines go through at the speed set from the first 
 (`rateWithGap`).
 
 At the end of a section only the band's own lines are left to read, not a whole screen. The time the screen stays on
-and reading time goes on is worked out from those (`unread`). When the reader has moved the band up there, it's the whole
-screen again.
+and reading time goes on is worked out from those (`unread`). When the reader has moved the band up there, it's the
+whole screen again.
 
 ---
 

@@ -1,5 +1,5 @@
-// The reading ruler in Scrolled mode: which lines it leaves clear, that the page still works under it, and what it makes
-// way for. The sums behind the band are in src/__tests__/ruler-place.test.ts. See docs/design/reading-ruler.md.
+// The reading ruler in Scrolled mode: which lines it leaves clear, that the page still works under it, and when it's
+// hidden. The sums behind the band are in src/__tests__/ruler-place.test.ts. See docs/design/reading-ruler.md.
 
 import {
   autoScrollState,
@@ -191,7 +191,7 @@ export const readingRulerTests: E2eTest[] = [
       }),
   },
   {
-    name: 'the reading ruler is only for Scrolled mode, and makes way for a search',
+    name: 'the reading ruler is only for Scrolled mode, and is hidden during a search',
     run: ({ page }) =>
       withRulerOffAfter(page, async () => {
         await page.run(openBook, LONG, 30_000);

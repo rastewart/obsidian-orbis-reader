@@ -20,6 +20,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Fixed
 
 - **Changing the reader theme in Scrolled mode.** The end of the section could be cut off until you went to another section or changed the size of the text or the page.
+- **Toggle scrolled mode in books with a fixed layout.** The command changed the mode for your other books. Now it shows a notice and changes nothing.
 
 ---
 

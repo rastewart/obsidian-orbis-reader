@@ -1,4 +1,4 @@
-// The reading ruler over a page: what turns it on, when it makes way, and that it follows the text. Where the band goes
+// The reading ruler over a page: what turns it on, when it's hidden, and that it follows the text. Where the band goes
 // is in ruler-place.test.ts, and how it looks over a real page in e2e/tests/reading-ruler.ts.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,8 +39,9 @@ describe('the reading ruler', () => {
   let flow: string;
   let setAside: boolean;
   let moving: boolean;
-  /** Blank after the second line, as between two paragraphs. */
+  /** Blank after the second line or another, as between two paragraphs. */
   let gap: number;
+  let gapAfter: number;
   const changed = vi.fn(() => ruler.refresh());
 
   /** A section of `lines` lines, one to a paragraph, with 48px of blank at both ends. */
@@ -77,10 +78,11 @@ describe('the reading ruler', () => {
     flow = 'scrolled';
     setAside = moving = false;
     gap = 0;
+    gapAfter = 1;
     // A line is 18px of letters in the middle of 24. The test DOM has no layout, so it has no such method to spy on.
     Range.prototype.getClientRects = function (this: Range) {
       const nth = Number(this.startContainer.nodeValue?.split(' ')[1]);
-      return [rect(48 + nth * LINE + (nth > 1 ? gap : 0) + 3, 18)] as unknown as DOMRectList;
+      return [rect(48 + nth * LINE + (nth > gapAfter ? gap : 0) + 3, 18)] as unknown as DOMRectList;
     };
     renderer = Object.assign(document.createElement('div'), {
       start: 0,
@@ -195,7 +197,7 @@ describe('the reading ruler', () => {
     expect(band()).toEqual([68, 68 + 3 * LINE]);
   });
 
-  it('makes way for search and listening, and is hidden until a new section is laid out', () => {
+  it('is hidden during search and listening, and until a new section is laid out', () => {
     ruler.toggle();
     setAside = true;
     ruler.refresh();
@@ -208,6 +210,30 @@ describe('the reading ruler', () => {
     expect(layer().isShown()).toBe(false);
     report();
     expect(layer().isShown()).toBe(true);
+  });
+
+  it('is on the first lines of the next section when auto-scroll goes on to it', () => {
+    ruler.toggle();
+    // The last three lines have a blank in them, so there the band is taller and starts higher up.
+    gap = 20;
+    gapAfter = 198;
+    renderer.viewSize += gap;
+    const end = renderer.viewSize - PAGE;
+    scrollTo(end);
+    report();
+    expect(band()).toEqual([PAGE - 48 - 3 * LINE - gap, PAGE - 48]);
+
+    gap = 0;
+    moving = true;
+    ruler.refresh();
+    renderer.dispatchEvent(new Event('load'));
+    section(400);
+    report();
+    expect(band()).toEqual([48, 48 + 3 * LINE]);
+    scrollTo(end); // as far down as the last section stopped
+    expect(band()[1] - band()[0]).toBe(3 * LINE);
+    scrollTo(renderer.viewSize - PAGE);
+    expect(band()[1]).toBe(PAGE - 48);
   });
 
   const handle = () => document.querySelector<HTMLElement>('.orbis-reading-ruler-handle')!;

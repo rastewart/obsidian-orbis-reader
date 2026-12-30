@@ -1,4 +1,5 @@
-// The Scrolled mode button and *Toggle scrolled mode*: what they save, what the button shows, and a book without the mode.
+// The Scrolled mode button and *Toggle scrolled mode*: what they save, what the button shows, and a book without the
+// mode.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReaderContext } from '../reader/ReaderContext';

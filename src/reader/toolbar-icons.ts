@@ -30,7 +30,7 @@ export const BOOKMARK_FILLED_GLYPH =
 export const AUTO_SCROLL_GLYPH =
   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>';
 
-/** Reading ruler: Lucide's `gallery-vertical`, a band with a line over it and one under it, which the ⋯ menu shows by its name. */
+/** Reading ruler: Lucide's `gallery-vertical`, a band between two lines, which the ⋯ menu shows by its name. */
 export const READING_RULER_GLYPH =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h18"/><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M3 22h18"/></svg>';
 
