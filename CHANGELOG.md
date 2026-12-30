@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
-## [0.1.16] — Unreleased
+## [0.1.16] — 2026-12-29
 
 ### Added
 
