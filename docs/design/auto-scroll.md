@@ -68,9 +68,9 @@ another swipe. So none of them has to know about auto-scroll.
 **The end of a section.** The text goes on until the **Next section** button is in view, and then it pauses. It has to
 be there for 0.4 seconds first, as a section that has just opened can still get taller while its pictures load. A
 whole screen is still to be read, and nobody touches the device meanwhile. So for the time that takes at the speed set,
-the screen stays on and reading time goes on (`rest`). Another press, another section, closing the bar
-or anything over the book ends that. For 0.7 seconds after it pauses, Space and the bar's button do nothing: that press
-was meant to pause the text.
+the screen stays on and reading time goes on (`rest`). Another press, another section, closing the bar or anything over
+the book ends that. For 0.7 seconds after it pauses, Space and the bar's button do nothing: that press was meant to
+pause the text.
 
 ---
 
