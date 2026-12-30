@@ -27,8 +27,8 @@ stays still and the text moves through it. The guide describes it in
   strengths are 0.4, 0.6 and 0.8.
 - **Everything under it still works.** The two dimmed parts take no clicks, touches or wheel (`pointer-events: none`).
   The page arrows, the bars, the scrollbar and the **Next section** button are never dimmed.
-- **It's hidden during search and listening.** While the search bar is open or audio plays, the reader looks at matches or
-  a sentence anywhere on the page.
+- **It's hidden during search and listening.** While the search bar is open or audio plays, the reader looks at
+  matches or a sentence anywhere on the page.
 
 ---
 

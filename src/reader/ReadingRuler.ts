@@ -235,12 +235,12 @@ export class ReadingRuler {
 
   private hide(): void {
     this.measured = this.held = this.grabbed = null;
-    this.forgetPlace();
+    this.forgetOffsets();
     this.layer?.hide();
   }
 
-  /** For another section: auto-scroll can move its text before the band has been put on whole lines there. */
-  private forgetPlace(): void {
+  /** How far the band is from its own place. In another section, auto-scroll can move the text before that is known. */
+  private forgetOffsets(): void {
     this.shift = 0;
     this.stretch = { by: 0, at: 0 };
     this.gap = { by: 0, at: 0 };
@@ -410,6 +410,6 @@ export class ReadingRuler {
     this.resized = null;
     this.measured = this.inView = this.renderer = this.layer = this.handle = this.button = null;
     this.held = this.grabbed = null;
-    this.forgetPlace();
+    this.forgetOffsets();
   }
 }
