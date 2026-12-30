@@ -14,17 +14,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Auto-scroll.** In Scrolled mode, the text can now move up by itself while you read. Select **Auto-scroll** in the book's **More options** menu, or run *Toggle auto-scroll*, then select **Play**. Select anywhere on the page to pause, and use **−** and **+** to change the speed. It pauses at the end of a section. Select **Next section** to continue. To add a button to the toolbar, turn on **Auto-scroll** in **Appearance → Toolbar**.
-- **A Next section button in Scrolled mode.** Scrolled mode shows one section of the book at a time. A **Next section** button is now after the last line, so you can see where a section ends and go on from there.
-- **Order the toolbar's buttons.** In **Appearance → Toolbar**, drag the buttons into the order you want. A preview shows the toolbar on this device and which buttons are in the **More options** menu instead. A button that is on but has no room says **Doesn't fit**. Buttons closest to the **Middle** line move to the menu first. Each device has its own order. You can also add a **Go to location** button.
-- **Hide a button completely.** A button that you turn off is still in the book's **More options** menu. You can now take it out of the menu too, at the end of the same page.
-- **Move the progress indicator.** In **Reading behavior**, choose **Left**, **Center**, **Right** or **Off** for the indicator on the toolbar and for the one in Focus mode. The new command *Toggle focus mode progress indicator* turns that one on and off.
+- **Auto-scroll.** In Scrolled mode, the text can now move up by itself while you read. To open the auto-scroll bar, select **Auto-scroll** in the book's **More options** menu or run *Toggle auto-scroll* from the command palette. Then select **Play**. Select anywhere on the page to pause, and use **−** and **+** to change the speed. It pauses at the end of a section. Select **Next section** to continue. To add the **Auto-scroll** button to the toolbar, turn it on in **Appearance → Toolbar**.
+- **A Next section button in Scrolled mode.** Scrolled mode shows one section of the book at a time. A **Next section** button is now shown after the last line, so you can see where a section ends and go on from there.
+- **Order the toolbar's buttons.** In **Appearance → Toolbar**, drag the buttons into the order you want. A preview shows the toolbar on this device and which buttons are in the **More options** menu instead. A button that is on but has no room says **Doesn't fit**. Buttons closest to the **Middle** line move to the **More options** menu first. Each device has its own order. You can also add a **Go to location** button, which opens the Go to bar.
+- **Hide a button completely.** A button that you turn off in **Appearance → Toolbar** is still available in the book's **More options** menu. To take it out of the menu too, turn it off again under **In the More options menu**, at the end of the same page.
+- **Move the progress indicator.** In **Reading behavior**, choose **Left**, **Center**, **Right** or **Off** for the indicator on the toolbar and for the one in Focus mode. Before, it was either centered or off. The new command *Toggle focus mode progress indicator* turns the one in Focus mode on and off.
 
 ### Changed
 
-- **Going back a section in Scrolled mode.** The **‹** arrow now goes to the end of the previous section, as it does in Paged mode. Before, it went to the start.
+- **Going back a section in Scrolled mode.** The **‹** arrow now goes to the end of the previous section, as it does in Paged mode. Before, it went to the start of the previous section.
 - **The toolbar's buttons share both sides evenly.** If you turned off several buttons on one side, a button can move to the other side of the progress indicator.
-- **The command for the progress indicator.** *Toggle reading progress indicator* is now *Toggle toolbar progress indicator* and no longer changes Focus mode. A hotkey that you set for it still works.
+- **The command for the progress indicator.** *Toggle reading progress indicator* is now *Toggle toolbar progress indicator* and no longer changes the progress indicator in Focus mode. A hotkey that you set for it still works.
 
 ### Fixed
 
@@ -35,7 +35,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 - **The progress indicator when it is blank.** It is now easier to select to bring it back. On the toolbar, the area to select is wider and as tall as the toolbar. In Focus mode, you can select anywhere along the bottom of the screen. A swipe on the indicator no longer opens Obsidian's side panels or command palette.
 - **Swiping in the Navigator.** On a phone or tablet, a swipe down in the Navigator now only scrolls it. Before, it could open Obsidian's command palette. A sideways swipe there no longer opens Obsidian's side panels either.
 - **Recording progress in Focus mode on phones.** The button that shows a recording's progress was below the bottom of the screen. It is now above the progress indicator.
-- **The debug log on phones.** Obsidian's buttons no longer cover the buttons in the debug log. The debug button and a recording's progress now stay above Obsidian's navigation bar.
+- **The debug log on phones.** Obsidian's buttons no longer cover the buttons in the debug log. The debug button and the button that shows a recording's progress now stay above Obsidian's navigation bar.
 
 ---
 
