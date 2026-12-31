@@ -219,7 +219,7 @@ With Reading streaks and goals turned on, setting a book's status to **read** ma
 2. Select **Reading status** or **Rating**.
 3. Select a value.
 
-You can also right-click or long-press the row, the cover or the spine to open the same menu. From the keyboard, press Tab to move to the title, press Tab again to move to its **⋯** button, then press Enter or Space. On a bookshelf, press Enter on the spine to show its cover, then press Tab twice to move to the **⋯** button.
+You can also right-click or long-press the row, the cover or the spine to open the same menu. From the keyboard, press Tab to move to the title, press Tab again to move to its **⋯** button, then press Enter or Space. On a bookshelf, press Enter on the spine to show its cover. Then press Tab twice to move to the **⋯** button.
 
 The menu shows the current value of the title, such as **Rating: 4/5** or **Reading status: read**. When the title has no value, the menu shows **Rating** or **Reading status**. The second menu shows a check mark beside the current value.
 

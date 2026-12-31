@@ -1091,8 +1091,8 @@ old one across the space where the new one was opening. Closing takes 0.3 second
 length in between (`holdRoom`), or one that had slid over would slide back and then over again.
 
 **On a dashboard it's one long shelf, and expanded it's several**, for the reason covers are a strip and then a grid.
-Each of the several is a row of its own, filled from the books' widths (`shareOut`). A row that wrapped would move every
-book after the open one, on every shelf below it.
+Each of those shelves is a row of its own, filled from the books' widths (`shareOut`). A row that wrapped would move
+every book after the open one, on every shelf below it.
 
 **Only the books near the screen are on the page.** An open book moves everything after it, so a long shelf with every
 book drawn dropped to 37 frames a second at 900 made-up titles. Both layouts are made of parts whose size is known
@@ -1105,8 +1105,8 @@ which is when the Library gives the focus back.
 
 **A spine's color is read from its cover** (`cover-color.ts`): a small copy of the image, for spines on the screen,
 three at a time. Up to 5,000 are kept in the device's local storage. They aren't synced, since any device can read them
-again.
-A title with no cover has a color made from its name. The lettering is dark or light, whichever is easier to read.
+again. A title with no cover has a color made from its name. The lettering is dark or light, whichever is easier to
+read.
 
 **An older Orbis shows a bookshelf widget as a list**, as it does any view it doesn't know.
 
