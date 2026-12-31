@@ -5107,6 +5107,7 @@ export class OrbisReaderView
     this.goToBar = null;
     this.foliateView?.close?.();
     this.foliateView = null;
+    this.autoScroll.dispose(); // it may be playing, and keeps the screen on while it does
   }
 }
 

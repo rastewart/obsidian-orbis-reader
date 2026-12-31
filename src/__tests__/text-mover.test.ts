@@ -255,6 +255,20 @@ describe('moving the text', () => {
     expect(ended).toEqual(['selection', 'stopped', 'left']);
   });
 
+  it('ends when the book has closed, which has no height to ask for', () => {
+    const closed = page();
+    play(closed);
+    seconds(1);
+    closed.renderer.remove();
+    Object.defineProperty(closed, 'height', {
+      get: () => {
+        throw new TypeError('the view is gone');
+      },
+    });
+    seconds(0.1);
+    expect(ended).toEqual(['left']);
+  });
+
   it('waits while the command palette is open and goes on from the same place', () => {
     const p = page();
     play(p);

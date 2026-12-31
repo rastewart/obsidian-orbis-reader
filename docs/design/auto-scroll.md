@@ -127,6 +127,7 @@ It hasn't been measured on a phone.
 | The Navigator, a menu, a dialog or a note over the book, but not the command palette | Looked for four times a second |
 | Another tab, or another window on a desktop | The rule that decides whether reading time counts, four times a second |
 | The app put away | `visibilitychange`, as no frame is drawn then |
+| The book closed | The view's `onunload`, or the screen would stay on |
 | The end of the section | The text can't scroll any further |
 
 A change of font or theme turns Scrolled mode off for one frame. The mover skips frames without it and doesn't pause.

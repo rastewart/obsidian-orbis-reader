@@ -44,7 +44,7 @@ interface MoverCalls {
   furthest(): number | undefined;
   /** The place was reported, or would have been: near the end of the section it isn't. */
   reported(): void;
-  /** `screenMs`: how long the text in view takes to read, at the speed it went. */
+  /** `screenMs`: at the end, how long the text in view takes to read, at the speed it went. */
   ended(why: Ending, screenMs: number): void;
 }
 
@@ -123,8 +123,13 @@ export class TextMover {
 
   private end(why: Ending): void {
     this.stop();
+    this.calls.ended(why, why === 'end' ? this.screenMs() : 0);
+  }
+
+  /** How long the text in view takes to read. Not for a book that has closed, which has no size to ask for. */
+  private screenMs(): number {
     const { viewSize = 0, size = 0 } = this.renderer;
-    this.calls.ended(why, Math.min(this.calls.unread() ?? size, viewSize) / this.pixelsAMs());
+    return Math.min(this.calls.unread() ?? size, viewSize) / this.pixelsAMs();
   }
 
   private readonly step = (now: number): void => {

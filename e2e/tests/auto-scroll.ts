@@ -536,4 +536,46 @@ export const autoScrollTests: E2eTest[] = [
         }
       }),
   },
+  {
+    name: 'closing a book while auto-scroll plays stops it, and lets the screen turn off',
+    run: ({ page }) =>
+      inPagedModeAfter(page, async () => {
+        // Every lock on the screen that is asked for, so that its release can be checked. A device can refuse one.
+        await page.run(() => {
+          const page = window as unknown as { orbisE2eLocks: WakeLockSentinel[] };
+          const real = navigator.wakeLock.request.bind(navigator.wakeLock);
+          page.orbisE2eLocks = [];
+          navigator.wakeLock.request = async (type) => {
+            const lock = await real(type);
+            page.orbisE2eLocks.push(lock);
+            return lock;
+          };
+        });
+        try {
+          await openBar(page, LONG, 2);
+          await page.run(pressAutoScroll, 'Play');
+          await pause(600);
+          await expectPlaying(page, true, 'after Play');
+          const after = await page.run(async () => {
+            type Reader = { autoScroll: { isPlaying(): boolean } };
+            type Leaf = { view: Reader; detach(): void };
+            const { app, orbisE2eLocks } = window as unknown as {
+              app: { workspace: { getLeavesOfType(t: string): Leaf[] } };
+              orbisE2eLocks: WakeLockSentinel[];
+            };
+            const [leaf] = app.workspace.getLeavesOfType('orbis-reader');
+            const { autoScroll } = leaf.view;
+            leaf.detach();
+            await new Promise((r) => setTimeout(r, 500));
+            return { playing: autoScroll.isPlaying(), kept: orbisE2eLocks.filter((l) => !l.released).length };
+          });
+          expect(!after.playing, 'it was still playing with the book closed');
+          expect(after.kept === 0, 'the screen was still kept on with the book closed');
+        } finally {
+          await page.run(() => {
+            delete (navigator.wakeLock as unknown as { request?: unknown }).request; // the browser's own is under it
+          });
+        }
+      }),
+  },
 ];
