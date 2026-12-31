@@ -1,7 +1,7 @@
 // Every format Orbis reads opens and renders, without an error in the console.
 
 import { execFileSync } from 'node:child_process';
-import { bookSummary, firstText, openBook } from '../in-page';
+import { bookSummary, closeBooks, firstText, openBook } from '../in-page';
 import { ROOT } from '../launch';
 import { dismissDialogs, type E2eTest, expect } from '../runner';
 
@@ -59,6 +59,29 @@ export const bookTests: E2eTest[] = [
         out.push(`=== ${path}`, `title: ${title}`, `author: ${author}`, ...contents.map((c) => `  ${c}`));
       }
       golden('fixture-contents.txt', `${out.join('\n')}\n`);
+    },
+  },
+  {
+    name: 'a book closed by its tab leaves nothing running',
+    async run({ page }) {
+      for (const { format, path } of [BOOKS[0], BOOKS[4]]) {
+        await page.run(openBook, path, 30_000);
+        await dismissDialogs(page);
+        await page.run(closeBooks);
+        const again = await page.run(async () => {
+          await new Promise((r) => setTimeout(r, 500));
+          let errors = 0;
+          const count = (e: ErrorEvent) => {
+            if (e.message.startsWith('ResizeObserver loop')) errors++;
+          };
+          window.addEventListener('error', count);
+          await new Promise((r) => setTimeout(r, 1000));
+          window.removeEventListener('error', count);
+          return errors;
+        });
+        // Without foliate patch 46 the closed page was still observed, with one of these on every frame.
+        expect(again < 3, `with the ${format} closed, its page was looked at ${again} times in a second`);
+      }
     },
   },
 ];

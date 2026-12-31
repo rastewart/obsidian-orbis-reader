@@ -177,6 +177,7 @@ The tests run in the order below. Running every command is last, because it chan
 |---|---|---|
 | `books.ts` | opens EPUB, MOBI, AZW3, FB2, CBZ | The book renders, has sections, and for text formats has contents and shows text past the cover. A comic shows a page image |
 | | every fixture opens, with the contents it had before | Every book git tracks in `fixtures` opens without an error, with no garbled characters, and its title, author and contents match `fixture-contents.txt` |
+| | a book closed by its tab leaves nothing running | An EPUB and a comic. Without foliate patch 46 the browser looked for the closed page on every frame |
 | `place.ts` | a book reopens where the reader left it | Closed and opened again, a book is at the section and location it was saved at, on a page boundary |
 | | a book opened again and again without moving keeps its place, in both modes | Opened three times in Paged mode, then in Scrolled mode. Each time it is where it was left, and that is the place it saves |
 | | in Scrolled mode, a scroll after the page was resized is saved, and the next resize keeps it | Resized twice, as a phone's keyboard does, then scrolled: the new place is saved, and resizing again doesn't move the page. Without foliate patch 45 the page jumped back by the whole scroll |

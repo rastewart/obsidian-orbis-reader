@@ -20,6 +20,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Fixed
 
 - **Screen left on after auto-scroll.** Closing a book while auto-scroll was playing could keep the device's screen on until you left Obsidian.
+- **Battery use after closing a book.** Closing a book's tab left a small task running until you restarted Obsidian.
 
 ---
 
