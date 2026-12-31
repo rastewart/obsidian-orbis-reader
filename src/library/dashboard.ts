@@ -348,10 +348,11 @@ export function expandLabelKey(
  * there are enough of them.
  *
  * Same view and nothing held back is the one case with nothing to offer — there the button would open a page
- * identical to the one you are looking at.
+ * identical to the one you are looking at. A bookshelf is the exception: one long shelf on a dashboard becomes a page
+ * of shelves, so it's worth opening with the same titles.
  */
 export function widgetCanExpand(total: number, widget: DashboardWidget): boolean {
   if (widget.expandedView === undefined) return false;
-  if (widget.expandedView !== widget.view) return true;
+  if (widget.expandedView !== widget.view || widget.view === 'bookshelf') return true;
   return widget.count !== undefined && total > widget.count;
 }

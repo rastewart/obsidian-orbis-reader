@@ -229,6 +229,12 @@ describe('widgetSlice / widgetCanExpand', () => {
     expect(widgetCanExpand(3, widget({ view: 'covers', count: 10, expandedView: 'list' }))).toBe(true);
     expect(widgetCanExpand(3, widget({ view: 'covers', expandedView: 'list' }))).toBe(true);
   });
+
+  // One long shelf becomes a page of shelves, so the same titles in the same view are still worth opening.
+  it('offers a page of shelves for a bookshelf that already shows every title', () => {
+    expect(widgetCanExpand(3, widget({ view: 'bookshelf', expandedView: 'bookshelf' }))).toBe(true);
+    expect(widgetCanExpand(3, widget({ view: 'bookshelf' }))).toBe(false);
+  });
 });
 
 // Available and current are different questions: one says whether a dashboard can be opened, the other says which
