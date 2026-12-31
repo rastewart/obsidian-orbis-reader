@@ -36,6 +36,7 @@ import {
   sortRecords,
   withEmptyGroups,
 } from './library/arrange';
+import { Bookshelves, type ShelfBook } from './library/BookshelfView';
 import { type BookState, bookStateFor, buildBookStates } from './library/book-state';
 import { libraryNotes, vaultCandidates } from './library/candidates';
 import { type Capabilities, capabilitiesOf } from './library/capabilities';
@@ -75,7 +76,7 @@ import { clampToWords, DEFAULT_RECORD_FIELDS, recordCells, recordHeadline, recor
 import { resolveRecordFile } from './library/resolve';
 import { searchReadingRecords, searchRecords } from './library/search';
 import { nextStatus, setReadingStatus } from './library/status';
-import { type PrimaryAction, primaryActionFor } from './library/tile';
+import { PRIMARY_LABELS, type PrimaryAction, primaryActionFor } from './library/tile';
 import { shouldAlert, uncatalogedSignature } from './library/uncataloged';
 import { widgetHeading } from './library/widget-heading';
 import { openBookAt, openBookForReading, startListeningTo } from './OrbisReaderView';
@@ -246,6 +247,12 @@ export class LibraryView extends ItemView {
    * way of looking rather than a change to the widget. Lost on close, which is the point.
    */
   private readonly tableSort = new Map<string, { key: string; desc: boolean }>();
+  /** The shelves of the Bookshelf view, with the book that's out and how far along each shelf is. */
+  private readonly shelves = new Bookshelves(
+    this.app,
+    (message) => this.dbg(message),
+    () => this.menuClosedAt
+  );
   /** The title notes this paint parsed, so nothing walks the vault twice for them. Null before the first paint. */
   private paintedTitles: LibraryRecord[] | null = null;
   /** The reading history panels on the page, each with the way to redraw it when the totals move. */
@@ -296,6 +303,7 @@ export class LibraryView extends ItemView {
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.catchUp()));
     this.register(() => window.clearTimeout(this.panelTimer));
     this.register(() => this.debugLog.dispose());
+    this.register(() => this.shelves.close());
     // A reading history widget follows the totals as they move, without the rest of the page.
     this.register(this.plugin.history.onChange(() => this.historyPanels.forEach((refresh) => refresh())));
     this.render();
@@ -1670,6 +1678,7 @@ export class LibraryView extends ItemView {
         // heading in one widget have to agree about what `read` is called.
         naming: opts.arrange,
         widgetId: opts.widgetId,
+        group: group.label,
       });
     }
   }
@@ -1695,8 +1704,16 @@ export class LibraryView extends ItemView {
       naming?: LibraryCollection | null;
       /** Whose table this is, so a heading sort is remembered per widget while the view is open. */
       widgetId?: string;
+      /** The group these titles are under, when there is one. Each has a shelf of its own. */
+      group?: string;
     }
   ): void {
+    if (opts.view === 'bookshelf') {
+      const id = [opts.widgetId, opts.expanded ? 'all' : '', opts.group].join('|');
+      const books = records.map((record) => this.shelfBook(record, opts));
+      this.shelves.draw(parent, id, books, opts.expanded);
+      return;
+    }
     // A table is drawn by `renderSection` from every group at once — see the note there — so it never arrives
     // here one group at a time. Reached only by a caller with no grouping to speak of, where one group IS the set.
     if (opts.view === 'table') {
@@ -1723,6 +1740,29 @@ export class LibraryView extends ItemView {
     for (const record of records) {
       this.renderTile(wrap, record, this.capabilities(record), opts.primary, opts.fields, opts.naming);
     }
+  }
+
+  /** A title as the Bookshelf view needs it. What it does and its menu are the same as in every other view. */
+  private shelfBook(
+    record: LibraryRecord,
+    opts: { primary?: PrimaryAction; fields?: readonly string[]; naming?: LibraryCollection | null }
+  ): ShelfBook {
+    const caps = this.capabilities(record);
+    return {
+      path: record.notePath,
+      title: record.title,
+      author: record.authors[0] ?? '',
+      cover: record.cover ? resolveRecordFile(this.app, record.cover, record.notePath) : null,
+      facts: (opts.fields ?? DEFAULT_DISPLAY_FIELDS)
+        .filter((key) => !['title', 'authors', 'cover'].includes(key))
+        .map((key) => ({ key, values: this.cellsOf(record, key, opts.naming) }))
+        .filter(({ values }) => values.length > 0)
+        .map(({ key, values }) => `${this.headingFor(key)}: ${values.join(', ')}`),
+      action: t(PRIMARY_LABELS[primaryActionFor(caps, opts.primary)]),
+      activate: () => this.activate(record, caps, opts.primary),
+      menu: (event) => this.showRecordMenu(record, caps, event),
+      wireMenu: (el) => this.wireTileMenu(el, record, caps),
+    };
   }
 
   /** What the leftovers group is called — named for what it lacks, rather than a generic "other". */

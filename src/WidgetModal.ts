@@ -87,6 +87,7 @@ const VIEW_LABELS: Record<LibraryViewType, TranslationKey> = {
   list: 'library_page.widget_view_list',
   covers: 'library_page.widget_view_covers',
   table: 'library_page.widget_view_table',
+  bookshelf: 'library_page.widget_view_bookshelf',
 };
 
 /**

@@ -3,6 +3,7 @@
 // Pure, because both are decisions rather than drawing: one says which of a record's several possible destinations
 // is THE one, the other turns a title into a color. Both are things a test can pin and neither needs a vault.
 
+import type { TranslationKey } from '../i18n/en';
 import type { Capabilities } from './capabilities';
 
 /**
@@ -17,6 +18,14 @@ import type { Capabilities } from './capabilities';
  * it. Each step is the most direct thing that record can offer, so the tap is never dead.
  */
 export type PrimaryAction = 'read' | 'listen' | 'source' | 'note';
+
+/** What each is called on a button, in the same words as the menu. */
+export const PRIMARY_LABELS: Record<PrimaryAction, TranslationKey> = {
+  read: 'library.read',
+  listen: 'library.listen',
+  source: 'library.open_source',
+  note: 'library.open_note',
+};
 
 /**
  * `prefer` is how a widget says its titles are ABOUT something else: a shelf of recorded audio is there to be
@@ -38,13 +47,21 @@ export function primaryActionFor(caps: Capabilities, prefer?: PrimaryAction): Pr
  * long before you read its name. A stored color would be a field to migrate and a thing to keep in sync; a random
  * one would move every time the view repainted.
  *
- * FNV-1a, because it is eight lines and spreads short strings well. Nothing here is a hash in the security sense.
  */
 export function tileHue(title: string): number {
+  return Math.abs(hashText(title)) % 360;
+}
+
+/**
+ * A 32-bit number from some text, the same every time.
+ *
+ * FNV-1a, because it is eight lines and spreads short strings well. Nothing here is a hash in the security sense.
+ */
+export function hashText(text: string): number {
   let hash = 0x811c9dc5;
-  for (let i = 0; i < title.length; i++) {
-    hash ^= title.charCodeAt(i);
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193);
   }
-  return Math.abs(hash) % 360;
+  return hash;
 }

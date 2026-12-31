@@ -10527,10 +10527,12 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 }
 /* A thin scrollbar on desktop says the row continues; on mobile there is none to style and the covers cut off at
    the edge say it instead. */
-.orbis-library-strip::-webkit-scrollbar {
+.orbis-library-strip::-webkit-scrollbar,
+.orbis-shelf-row::-webkit-scrollbar {
   height: 6px;
 }
-.orbis-library-strip::-webkit-scrollbar-thumb {
+.orbis-library-strip::-webkit-scrollbar-thumb,
+.orbis-shelf-row::-webkit-scrollbar-thumb {
   background: var(--background-modifier-border);
   border-radius: 3px;
 }
@@ -10665,6 +10667,299 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+}
+
+/* ── Bookshelf view (src/library/BookshelfView.ts) ─────────────────────────────
+   Books as spines on a shelf, and one of them pulled out to show its cover. The turn is adapted from the Bookcase
+   plugin by Mike Schmitz (MIT, see NOTICES).
+
+   Sizes here are in px, type included, because each spine is measured to fit its title. The theme's own type sizes
+   would make a title too long for the spine it was measured for.
+
+   The board is the row's background and not an element below it, so a scroll bar comes under the shelf instead of
+   between the shelf and its books. `local` keeps it above the scroll bar, where the books end. */
+.orbis-shelf {
+  --orbis-board: 13px;
+  --orbis-board-top: color-mix(in srgb, var(--text-normal) 24%, var(--background-primary));
+  --orbis-board-front: color-mix(in srgb, var(--text-normal) 13%, var(--background-primary));
+  --orbis-board-under: color-mix(in srgb, var(--text-normal) 8%, var(--background-primary));
+  margin: 2px 0 14px;
+}
+.orbis-shelf-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0 3px;
+  /* Room above for a book that lifts, and below for the board. */
+  padding: 16px 12px var(--orbis-board);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(to bottom, var(--orbis-board-top) 0, var(--orbis-board-front) 35%, var(--orbis-board-under) 100%)
+    no-repeat 0 100% / 100% var(--orbis-board) local;
+}
+/* Show all: as many shelves as the books need, each as tall as the tallest book can be. One background, repeated, draws
+   every board. */
+.orbis-shelf-row.is-wrapped {
+  --orbis-shelf-space: calc(var(--orbis-shelf-tallest) + 16px);
+  flex-wrap: wrap;
+  gap: calc(var(--orbis-board) + 10px) 3px;
+  padding: 0 12px calc(var(--orbis-board) + 10px);
+  overflow: visible;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent var(--orbis-shelf-space),
+      var(--orbis-board-top) 0,
+      var(--orbis-board-front) calc(var(--orbis-shelf-space) + 5px),
+      var(--orbis-board-under) calc(var(--orbis-shelf-space) + var(--orbis-board)),
+      transparent 0
+    )
+    0 0 / 100% calc(var(--orbis-shelf-space) + var(--orbis-board) + 10px);
+}
+.orbis-shelf-slot {
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+}
+.orbis-shelf-row.is-wrapped .orbis-shelf-slot {
+  height: var(--orbis-shelf-space);
+}
+.orbis-shelf-book:not(#orbis#important) {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--orbis-spine-width);
+  height: var(--orbis-spine-height);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  box-shadow: none;
+  white-space: normal; /* Obsidian stops every button's text from wrapping, and a drawn cover's title has to wrap */
+  cursor: var(--cursor);
+  /* A long press opens the menu, as on a cover. See .orbis-library-tile. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.orbis-shelf-slot.is-out .orbis-shelf-book:not(#orbis#important) {
+  width: var(--orbis-face-width);
+}
+.orbis-shelf-book:focus-visible:not(#orbis#important) {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 2px;
+}
+.orbis-shelf-spine,
+.orbis-shelf-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform-origin: left center;
+}
+.orbis-shelf-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--orbis-spine-width);
+  padding: 14px 0 12px;
+  border-radius: 2px 3px 3px 2px;
+  color: var(--orbis-spine-ink);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.28) 0,
+      rgba(0, 0, 0, 0) 16%,
+      rgba(255, 255, 255, 0.1) 38%,
+      rgba(255, 255, 255, 0) 62%,
+      rgba(0, 0, 0, 0.22) 100%
+    ),
+    var(--orbis-spine-color);
+  /* The edge is the theme's text color, so a black book shows on a black page and a white one on a white page. */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text-normal) 18%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  transform: perspective(1400px) rotateY(0deg);
+}
+/* Two thin lines near the ends, as on a cloth binding. */
+.orbis-shelf-spine::before,
+.orbis-shelf-spine::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: currentcolor;
+  opacity: 0.45;
+}
+.orbis-shelf-spine::before {
+  top: 7px;
+}
+.orbis-shelf-spine::after {
+  bottom: 6px;
+}
+/* The fonts and sizes of these two are also in BookshelfView.ts, which measures the text with them. */
+.orbis-shelf-title {
+  flex: none;
+  max-height: var(--orbis-spine-title);
+  writing-mode: vertical-rl;
+  font:
+    14px / 1.15 "Iowan Old Style",
+    "Palatino Linotype",
+    Palatino,
+    "Book Antiqua",
+    Georgia,
+    serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orbis-shelf-book.is-two-line .orbis-shelf-title {
+  max-width: 2.3em;
+  text-align: start; /* a button's text is centered */
+  white-space: normal;
+  text-wrap: balance;
+}
+.orbis-shelf-author {
+  flex: none;
+  max-height: 84px;
+  writing-mode: vertical-rl;
+  font: 11px / 1.2 sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+.orbis-shelf-face {
+  width: var(--orbis-face-width);
+  border-radius: 2px 4px 4px 2px;
+  background: var(--orbis-spine-color);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text-normal) 12%, transparent),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: perspective(1400px) rotateY(88deg);
+}
+.orbis-shelf-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+/* The fold beside the spine. */
+.orbis-shelf-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, rgba(255, 255, 255, 0.12) 3%, rgba(0, 0, 0, 0) 7%);
+  pointer-events: none;
+}
+.orbis-shelf-slot.is-out .orbis-shelf-spine {
+  opacity: 0;
+  transform: perspective(1400px) rotateY(-88deg);
+}
+.orbis-shelf-slot.is-out .orbis-shelf-face {
+  opacity: 1;
+  transform: perspective(1400px) rotateY(0deg);
+}
+/* What the book is, standing beside it. It takes its place on the shelf, so only this shelf's books move. */
+.orbis-shelf-panel {
+  position: relative;
+  flex: none;
+  width: var(--orbis-panel-width, 0);
+  height: var(--orbis-spine-height);
+  overflow: hidden;
+}
+.orbis-shelf-panel.is-leaving {
+  width: 0;
+  opacity: 0;
+}
+.orbis-shelf-panel-inner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 150px;
+  max-width: var(--orbis-panel-most, 270px);
+  max-height: 100%;
+  padding: 0 14px 8px;
+}
+/* The button always has room. A long title, author or list of properties gives up space for it. */
+.orbis-shelf-panel-title,
+.orbis-shelf-panel-author {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.orbis-shelf-panel-title {
+  -webkit-line-clamp: 3;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.orbis-shelf-panel-author {
+  -webkit-line-clamp: 2;
+  margin-top: 3px;
+  font-size: var(--orbis-font-13);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.orbis-shelf-panel-facts {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: var(--orbis-font-12);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.orbis-shelf-panel-facts > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orbis-shelf-panel-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+@media (hover: hover) {
+  .orbis-shelf-slot:not(.is-out) .orbis-shelf-book:hover:not(#orbis#important) {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbis-shelf-row:not(.is-still) .orbis-shelf-book:not(#orbis#important) {
+    transition:
+      width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
+      transform 0.25s ease;
+  }
+  .orbis-shelf-row:not(.is-still) .orbis-shelf-spine,
+  .orbis-shelf-row:not(.is-still) .orbis-shelf-face {
+    transition:
+      transform 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
+      opacity 0.35s ease,
+      background-color 0.5s ease;
+  }
+  .orbis-shelf-row:not(.is-still) .orbis-shelf-panel {
+    transition:
+      width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
+      opacity 0.2s ease;
+  }
 }
 
 /* The notice about books with no title note, above the widgets. A quiet callout, not an error: nothing is wrong,

@@ -516,7 +516,7 @@ export interface CollectionRuleSet {
  * Kept as a union rather than a boolean so adding a third presentation is an addition rather than a rewrite.
  */
 /**
- * How a widget draws its titles: a row each, a shelf of covers, or a grid with a column per field.
+ * How a widget draws its titles: a row each, a strip of covers, a grid with a column per field, or spines on a shelf.
  *
  * A table is a list with the chosen fields turned sideways — same fields, same order, same first column — so
  * switching between them is a change of shape and never of content.
@@ -524,7 +524,7 @@ export interface CollectionRuleSet {
 /** The two kinds of note the library gathers: a note describing a work, and a note describing a passage of one. */
 export type NoteSpecies = 'title' | 'reading_record';
 
-export type LibraryViewType = 'list' | 'covers' | 'table';
+export type LibraryViewType = 'list' | 'covers' | 'table' | 'bookshelf';
 
 /**
  * What sort of widget this is.

@@ -298,7 +298,7 @@ describe('widgetKindsFor / widgetViewsFor', () => {
   // covers over a collection of highlights is one picture repeated. A table of them is another matter.
   it('will not draw records as covers, but will as a table', () => {
     expect(widgetViewsFor('reading_record')).toEqual(['list', 'table']);
-    expect(widgetViewsFor('title')).toEqual(['list', 'covers', 'table']);
+    expect(widgetViewsFor('title')).toEqual(['list', 'covers', 'table', 'bookshelf']);
   });
 
   it('starts each species on its own plain kind', () => {
@@ -353,5 +353,6 @@ describe('the expand button', () => {
     expect(expandLabelKey({ view: 'list', expandedView: 'covers' })).toBe('library.show_as_covers');
     // Fell through to "Cover view".
     expect(expandLabelKey({ view: 'covers', expandedView: 'table' })).toBe('library.show_as_table');
+    expect(expandLabelKey({ view: 'covers', expandedView: 'bookshelf' })).toBe('library.show_as_bookshelf');
   });
 });

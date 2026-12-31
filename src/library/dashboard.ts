@@ -115,11 +115,11 @@ export function widgetKindsFor(species: NoteSpecies, historyOn = false): WidgetK
  * Which views a species can be drawn in.
  *
  * A record has no artwork of its own — `cover` is the book's, shared by every record from it — so a strip of covers
- * over a collection of highlights would be one picture repeated with no way to tell the rows apart. Everything else
- * a species can be drawn as, it can be drawn as.
+ * over a collection of highlights would be one picture repeated with no way to tell the rows apart, and a shelf of
+ * them would be one book over and over. Everything else a species can be drawn as, it can be drawn as.
  */
 export function widgetViewsFor(species: NoteSpecies): LibraryViewType[] {
-  return species === 'reading_record' ? ['list', 'table'] : ['list', 'covers', 'table'];
+  return species === 'reading_record' ? ['list', 'table'] : ['list', 'covers', 'table', 'bookshelf'];
 }
 
 /** What a widget of this species is by default: the plain "all of it" kind, and a list. */
@@ -327,12 +327,13 @@ export function widgetShown<T>(records: T[], widget: DashboardWidget, arrange: (
  */
 export function expandLabelKey(
   widget: Pick<DashboardWidget, 'view' | 'expandedView'>
-): 'library.show_all' | 'library.show_as_list' | 'library.show_as_covers' | 'library.show_as_table' {
+): 'library.show_all' | `library.show_as_${LibraryViewType}` {
   if (!widget.expandedView || widget.expandedView === widget.view) return 'library.show_all';
   const keys = {
     list: 'library.show_as_list',
     covers: 'library.show_as_covers',
     table: 'library.show_as_table',
+    bookshelf: 'library.show_as_bookshelf',
   } as const;
   return keys[widget.expandedView];
 }
