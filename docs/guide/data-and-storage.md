@@ -58,6 +58,8 @@ Some settings apply to one device, such as the display style that the device use
 
 Local storage is not part of the vault. Your sync tool does not copy it, so a setting on your phone does not change the same setting on your computer. For the full list, see [Settings on each device](sync-and-devices.md#settings-on-each-device).
 
+Local storage also keeps the colors of the spines in the library's **Bookshelf** view. Orbis Reader reads them from your cover images. If they are deleted, it reads them again.
+
 If you clear Obsidian's app data, or install Obsidian again, the settings on each device go back to their defaults. Your books, annotations and shared settings stay in the vault.
 
 The username and password for an OPDS feed are stored in the Obsidian keychain on each device. They are not stored in the vault.

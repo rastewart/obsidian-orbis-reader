@@ -10708,6 +10708,18 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-shelf-row.is-fixed::-webkit-scrollbar {
   display: none;
 }
+/* Some of the books on a dashboard's shelf. Its size is the same with its books on the page and without them. */
+.orbis-shelf-part {
+  display: flex;
+  align-items: flex-end;
+  gap: 0 3px;
+  flex: none;
+  width: var(--orbis-shelf-part);
+  height: var(--orbis-shelf-tallest);
+}
+.orbis-shelf-part.is-filled {
+  width: auto;
+}
 .orbis-shelf-slot {
   /* How long a book takes to close, and below to open. Both times are in BookshelfView.ts too. */
   --orbis-turn: 0.3s;
@@ -10748,9 +10760,13 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 .orbis-shelf-slot.is-out .orbis-shelf-book:not(#orbis#important) {
   width: var(--orbis-face-width);
 }
+/* The theme's focus color is a gray that's lost among dark books on a dark page. So this ring is the text color, with a
+   band of the page inside it, since the books on both sides can be any color. It's drawn over them. */
 .orbis-shelf-book:focus-visible:not(#orbis#important) {
-  outline: 2px solid var(--background-modifier-border-focus);
+  z-index: 1;
+  outline: 3px solid var(--text-normal);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--background-primary);
 }
 .orbis-shelf-spine,
 .orbis-shelf-face {

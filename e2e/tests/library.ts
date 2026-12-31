@@ -1,22 +1,29 @@
 // The Library, from the reader: a book with no title note is cataloged in one step, and its reading status and rating
 // are set and cleared from the book, each written to its title note.
 
+import type { Page } from '../cdp';
 import {
   closeBooks,
+  closeEveryTab,
   copyVaultFile,
   listLines,
   makeVaultFolder,
   noticeCount,
   noticesSince,
+  onSpine,
   openBook,
+  openFromShelf,
   openInNewTab,
   orbisCommands,
+  otherShelves,
   pickRow,
   readVaultFile,
   removeVaultPath,
   runCommand,
   setNoteProperties,
   setPluginSetting,
+  shelfNow,
+  showAll,
   vaultFiles,
   writeVaultFile,
 } from '../in-page';
@@ -25,10 +32,59 @@ import { dismissDialogs, type E2eTest, expect, until } from '../runner';
 const TITLES = 'Library/Titles';
 /** Title notes for the reading list, apart from the ones cataloging writes. */
 const LISTED = 'Library/Listed';
+/** Title notes for the bookshelf. */
+const SHELVED = 'Library/Shelved';
 
 /** A title note's frontmatter value for `key`, as written, or undefined. */
 const property = (text: string, key: string) =>
   new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(text)?.[1]?.trim().replace(/^"|"$/g, '');
+
+/** Opens the Library on a dashboard with one bookshelf of made-up titles. */
+async function openShelf(page: Page, titles: number, count: number | undefined): Promise<void> {
+  await page.run(makeVaultFolder, SHELVED);
+  for (let i = 0; i < titles; i++) {
+    const n = String(i).padStart(3, '0');
+    const note = `---\norbis_title_note: true\norbis_note: title\ntitle: Shelf book ${n}\nkind: book\ntags:\n  - e2e-shelf\n---\n`;
+    await page.run(writeVaultFile, `${SHELVED}/${n}.md`, note);
+  }
+  await page.run(setPluginSetting, 'libraryEnabled', true);
+  await page.run(setPluginSetting, 'librarySetupDone', true);
+  await page.run(setPluginSetting, 'libraryCollections', [
+    {
+      id: 'e2e-shelf',
+      name: 'Shelf',
+      ruleSets: [{ match: 'all', rules: [{ field: 'file.tag', op: 'is', value: 'e2e-shelf' }] }],
+    },
+  ]);
+  await page.run(setPluginSetting, 'libraryDashboards', [
+    {
+      id: 'e2e-shelves',
+      name: 'Shelves',
+      widgets: [
+        {
+          id: 'w',
+          kind: 'titles',
+          collection: 'e2e-shelf',
+          view: 'bookshelf',
+          expandedView: 'bookshelf',
+          count,
+          enabled: true,
+        },
+      ],
+    },
+  ]);
+  await page.run(closeEveryTab);
+  expect(await page.run(runCommand, 'orbis-reader:orbis-open-the-library'), 'the Library was not offered');
+  await until(
+    () => page.run(shelfNow),
+    (now) => now.drawn > 0,
+    8000,
+    'the Library shows no bookshelf'
+  );
+  // The welcome dialog opens a moment after the first view of a session, and would take the focus.
+  await new Promise((r) => setTimeout(r, 2500));
+  await dismissDialogs(page);
+}
 
 export const libraryTests: E2eTest[] = [
   {
@@ -167,6 +223,117 @@ export const libraryTests: E2eTest[] = [
       await page.run(setNoteProperties, reading, { tags: ['another'] });
       await line('1 of 1 read', 'the widget did not follow a tag taken off a note');
       await page.run(removeVaultPath, LISTED);
+    },
+  },
+  {
+    name: 'a bookshelf shows the cover of a book you select, and the keyboard goes along it',
+    async run({ page }) {
+      await openShelf(page, 60, 30);
+      const start = await page.run(shelfNow);
+      expect(start.shelves === 1 && start.out === null, `at first: ${JSON.stringify(start)}`);
+      expect(start.tabStops === 1, `Tab stops ${start.tabStops} times on one shelf`);
+
+      // A second book on the same shelf: the first is put back, and only one is ever out.
+      for (const title of ['Shelf book 003', 'Shelf book 002']) {
+        await page.run(onSpine, title, 'select');
+        await until(
+          () => page.run(shelfNow),
+          (now) => now.out === title && now.panels === 1 && now.inView,
+          4000,
+          `${title} did not come out`
+        );
+      }
+      await page.run(onSpine, 'Shelf book 002', 'select');
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.out === null && now.panels === 0,
+        4000,
+        'selecting the cover did not put the book back'
+      );
+
+      await page.run(onSpine, 'Shelf book 002', 'focus');
+      const at = async (key: 'ArrowRight' | 'ArrowLeft' | 'Home' | 'End', want: string) => {
+        await page.press(key);
+        const now = await page.run(shelfNow);
+        expect(now.focus === want && now.focusInView, `${key} went to ${JSON.stringify(now)}, not ${want}`);
+      };
+      await at('ArrowRight', 'Shelf book 003');
+      await at('ArrowLeft', 'Shelf book 002');
+      await at('End', 'Shelf book 029');
+      await at('ArrowRight', 'Shelf book 029');
+      await at('Home', 'Shelf book 000');
+      await page.press('Enter');
+      const out = await until(
+        () => page.run(shelfNow),
+        (now) => now.out === 'Shelf book 000',
+        4000,
+        'Enter did not take the book out'
+      );
+      expect(out.file === null, `Enter opened ${out.file}`);
+      await page.press('Escape');
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.out === null && now.focus === 'Shelf book 000',
+        4000,
+        'Escape did not put the book back'
+      );
+
+      await page.run(onSpine, 'Shelf book 001', 'select');
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.out === 'Shelf book 001',
+        4000,
+        'Shelf book 001 did not come out'
+      );
+      await page.run(openFromShelf);
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.file === `${SHELVED}/001.md`,
+        5000,
+        "the panel's button did not open the title note"
+      );
+      await page.run(removeVaultPath, SHELVED);
+    },
+  },
+  {
+    name: 'Show all on a bookshelf fills several shelves, and a book moves only its own shelf',
+    async run({ page }) {
+      // With no limit on the titles, the page of shelves is still offered.
+      await openShelf(page, 200, undefined);
+      const long = await page.run(shelfNow);
+      expect(long.drawn < 150, `the long shelf has all of its books on the page: ${long.drawn}`);
+      expect(await page.run(showAll), 'Show all was not offered');
+      const all = await until(
+        () => page.run(shelfNow),
+        (now) => now.shelves > 3 && now.emptyInView === 0,
+        5000,
+        'Show all did not show several shelves'
+      );
+      expect(all.drawn < 200, `every book is on the page: ${all.drawn}`);
+
+      const before = await page.run(otherShelves, 'Shelf book 002');
+      expect(before.length > 10, `only ${before.length} books on the other shelves`);
+      await page.run(onSpine, 'Shelf book 002', 'select');
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.out === 'Shelf book 002' && now.inView,
+        4000,
+        'the book did not come out'
+      );
+      const after = await page.run(otherShelves, 'Shelf book 002');
+      expect(after.join() === before.join(), 'books on the other shelves moved');
+
+      // Down to the next shelf, and to the last book, which wasn't on the page before.
+      await page.run(onSpine, 'Shelf book 000', 'focus');
+      await page.press('ArrowDown');
+      const down = await page.run(shelfNow);
+      expect(down.focusShelf === 1 && down.focusInView, `ArrowDown went to ${JSON.stringify(down)}`);
+      for (let i = 0; i < all.shelves; i++) await page.press('ArrowDown');
+      await page.press('End');
+      const last = await page.run(shelfNow);
+      expect(last.focus === 'Shelf book 199' && last.focusInView, `the last book: ${JSON.stringify(last)}`);
+      expect(last.emptyInView === 0, `${last.emptyInView} shelves on the screen have no books`);
+      await page.run(removeVaultPath, SHELVED);
     },
   },
 ];

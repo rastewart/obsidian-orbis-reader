@@ -109,6 +109,16 @@ Each is added to the test dashboard with **Add a widget**, **Collection** **Fixt
 
 - [ ] `once` In the **Fixtures** widget, set **Expanded view** to **List**: the button reads **List view**, and opens the eight as a list. Set it to **Table**: the button reads **Table view**, and opens them as a table.
 
+- [ ] `each` In the **Fixtures** widget, set **View** and **Expanded view** to **Bookshelf** and clear **How many titles**. The eight stand on one shelf, each spine in a color from its cover. Select a spine: the book turns to show its cover, with its title, author, properties and a button beside it. Select the spine to its left: the first book closes, then the next opens, without crossing it. Select the cover: the book goes back. The button opens the book.
+
+- [ ] `each` With a book out, select **⋯** beside its cover, then close the menu. Right-click or long-press another spine: the same menu. On a phone, swipe the shelf sideways: it scrolls, and the sidebar stays closed.
+
+- [ ] `each` Select **Show all**: the books fill the width of the page, on as many shelves as they need. Take one out: only its own shelf moves. Make the window narrower and wider again, or turn the phone and turn it back: the same shelf is at the top, and the book is still out. Select **Back**.
+
+- [ ] `desktop` Press Tab until a spine has the focus ring, then use the left and right arrow keys, Home and End. The ring is easy to see on dark and light books, in a dark theme and a light one. Press Enter: the cover shows. Press Tab: the button beside it has the focus. Press Escape: the book goes back and its spine has the focus. In **Show all**, the up and down arrow keys move between shelves.
+
+- [ ] `once` Set **Fixtures** to **Group by** `reading_status`: each status has its heading, a count and a shelf of its own, on the dashboard and in **Show all**. Turn on **Reduce motion** in the system's settings: a book shows its cover without turning. Put **Group by** back.
+
 - [ ] `once` In the **Fixtures** widget's **Properties** tab, the line at the top says **The properties shown for each title.**, and the list — in a shaded box, with a line between rows — holds `authors` and `series`. Nothing is below **Add a property**. Add `reading_status` and remove `series`: a row appears below **Add a property**, saying **Revert property selections to authors and series.** beside a **Reset properties** button. Set **View** to **List**: each row shows the author and the status. Select **Reset properties**: the list is back to `authors` and `series`, and that row goes.
 
 - [ ] `once` Add a **Search** widget. Its box says **Title, author or series**; empty, it says **Type to search your library.** Type `parts`: the two Parts and Chapters notes. Type `zzz`: **Nothing matches.**

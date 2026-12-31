@@ -76,6 +76,28 @@ export function shareOut(widths: readonly number[], room: number, gap: number): 
   return starts;
 }
 
+/**
+ * Where a key moves the focus along a shelf, by place in the order. `line` is the shelf the book is on, and the arrows go
+ * on to the next one. Null for other keys and past either end. In a right-to-left language the shelf runs the other way.
+ */
+export function alongShelf(
+  key: string,
+  index: number,
+  line: { from: number; to: number },
+  count: number,
+  rightToLeft: boolean
+): number | null {
+  const ahead = rightToLeft ? -1 : 1;
+  const keys: Record<string, number> = {
+    ArrowLeft: index - ahead,
+    ArrowRight: index + ahead,
+    Home: line.from,
+    End: line.to - 1,
+  };
+  const to = keys[key];
+  return to === undefined || to < 0 || to >= count ? null : to;
+}
+
 type Rgb = readonly [number, number, number];
 
 const toHex = (rgb: Rgb): string =>

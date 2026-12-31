@@ -215,11 +215,11 @@ With Reading streaks and goals turned on, setting a book's status to **read** ma
 
 ## Set the reading status or rating from a dashboard
 
-1. Select the **⋯** button of the title. It is at the end of a list row, or in the corner of a cover.
+1. Select the **⋯** button of the title. It is at the end of a list row, or in the corner of a cover. On a bookshelf, select the spine first. The button is then beside the cover.
 2. Select **Reading status** or **Rating**.
 3. Select a value.
 
-You can also right-click or long-press the row or the cover to open the same menu. From the keyboard, press Tab to move to the title, press Tab again to move to its **⋯** button, then press Enter or Space.
+You can also right-click or long-press the row, the cover or the spine to open the same menu. From the keyboard, press Tab to move to the title, press Tab again to move to its **⋯** button, then press Enter or Space.
 
 The menu shows the current value of the title, such as **Rating: 4/5** or **Reading status: read**. When the title has no value, the menu shows **Rating** or **Reading status**. The second menu shows a check mark beside the current value.
 
@@ -389,13 +389,37 @@ You manage dashboards in **Settings → Orbis Reader → Library dashboards → 
 | **Reading records** | Shows reading records. See [Reading records in the library](#reading-records-in-the-library) |
 | **Reading history** | Shows today, each goal with its streak, the last 30 days, the books you read recently, the books you finished this year, your personal bests and a year in review. You can choose which of these it shows. Offered while Reading streaks and goals is turned on. It uses no collection. See [Reading Streaks and Goals](reading-streaks-and-goals.md#on-a-library-dashboard) |
 
-In a widget's settings, you can set how many titles it shows and its view: **List**, **Covers** or **Table**. You can also select the properties shown with each title. **Expanded view** adds a **Show all** button that opens all the titles of the widget full screen.
+In a widget's settings, you can set how many titles it shows and its view: **List**, **Covers**, **Table** or **Bookshelf**. You can also select the properties shown with each title. **Expanded view** adds a **Show all** button that opens all the titles of the widget full screen.
 
-You select the properties on the widget's **Properties** tab, in the order that they show. In a list, they show under the title. With covers, they show in the tooltip of the cover. In a table, each property is a column. A title that has no value for a property does not show that property.
+You select the properties on the widget's **Properties** tab, in the order that they show. In a list, they show under the title. With covers, they show in the tooltip of the cover. In a table, each property is a column. On a bookshelf, they show beside the cover of the book that you select. A title that has no value for a property does not show that property.
 
 If you select no properties, a title shows `authors` and `series`, and a reading record shows `book_title` and `chapter`. **Reset properties** goes back to this default.
 
 Dashboards, widgets and collections are shared with your other devices. Which dashboard is **Showing now**, which dashboards are **Disabled**, and their order apply only to the device you set them on. For example, a phone can show a smaller dashboard than a laptop. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+
+### Show titles on a bookshelf
+
+The **Bookshelf** view shows each title as the spine of a book. The color of the spine comes from the cover. If a title has no cover, Orbis Reader selects a color for it.
+
+To use this view, open the widget's settings and set **View** to **Bookshelf** on the **View** tab.
+
+- **To see the cover of a book**, select its spine. The title, the author and the widget's properties show beside the cover.
+- **To open the book**, select the button beside the cover, such as **Read**.
+- **To put the book back**, select its cover, select an empty part of the shelf or press Escape.
+
+A dashboard shows the titles on one shelf that you scroll sideways. If the collection is grouped, each group has its own heading and its own shelf.
+
+To see the titles on several shelves, one below the other, set **Expanded view** to **Bookshelf**. Then select **Show all** on the dashboard.
+
+From the keyboard, press Tab to move to the shelf:
+
+| Key | What it does |
+|---|---|
+| Left and right arrow keys | Moves to the previous or next book |
+| Up and down arrow keys | In **Show all**, moves to the shelf above or below |
+| Home and End | Moves to the first or last book on the shelf |
+| Enter or Space | Shows the cover, or puts the book back |
+| Tab | Moves to the buttons beside the cover |
 
 ### Add a widget to a dashboard
 

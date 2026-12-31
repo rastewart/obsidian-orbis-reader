@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { coverColor, inkFor, shadeFor, shareOut, spineLook, TALLEST, titleColor } from '../library/bookshelf';
+import {
+  alongShelf,
+  coverColor,
+  inkFor,
+  shadeFor,
+  shareOut,
+  spineLook,
+  TALLEST,
+  titleColor,
+} from '../library/bookshelf';
 
 /** Pixels as a canvas returns them: each color, and how many of it. */
 const pixels = (...runs: [number, number, number, number][]): number[] =>
@@ -54,6 +63,36 @@ describe('shareOut', () => {
   it('puts every book on a shelf, even one wider than the shelf', () => {
     expect(shareOut([30, 200, 30], 100, 3)).toEqual([0, 1, 2]);
     expect(shareOut([], 100, 3)).toEqual([]);
+  });
+});
+
+describe('alongShelf', () => {
+  // The second of three shelves, with books 10 to 19 of 25.
+  const line = { from: 10, to: 20 };
+  const from = (index: number, key: string, rightToLeft = false) => alongShelf(key, index, line, 25, rightToLeft);
+
+  it('goes to the book beside it, and on to the next shelf', () => {
+    expect(from(12, 'ArrowRight')).toBe(13);
+    expect(from(12, 'ArrowLeft')).toBe(11);
+    expect(from(19, 'ArrowRight')).toBe(20);
+    expect(from(10, 'ArrowLeft')).toBe(9);
+  });
+
+  it('goes to the ends of the shelf the book is on', () => {
+    expect(from(12, 'Home')).toBe(10);
+    expect(from(12, 'End')).toBe(19);
+  });
+
+  it('stops at the first and last book, and leaves other keys alone', () => {
+    expect(alongShelf('ArrowLeft', 0, { from: 0, to: 10 }, 25, false)).toBeNull();
+    expect(alongShelf('ArrowRight', 24, { from: 20, to: 25 }, 25, false)).toBeNull();
+    expect(from(12, 'ArrowDown')).toBeNull();
+    expect(from(12, 'Enter')).toBeNull();
+  });
+
+  it('follows the shelf the other way in a right-to-left language', () => {
+    expect(from(12, 'ArrowRight', true)).toBe(11);
+    expect(from(12, 'ArrowLeft', true)).toBe(13);
   });
 });
 

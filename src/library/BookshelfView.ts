@@ -11,10 +11,10 @@ import { type App, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
 import { asksForLessMotion } from '../page-turn';
 import { surnameOf } from './arrange';
-import { COVER_SHAPE, inkFor, type SpineLook, shadeFor, spineLook, TALLEST, titleColor } from './bookshelf';
+import { alongShelf, COVER_SHAPE, inkFor, type SpineLook, shadeFor, spineLook, TALLEST, titleColor } from './bookshelf';
 import { CoverColors } from './cover-color';
 import { renderGeneratedCover } from './generated-cover';
-import { Bookcase, holdRoom, LongShelf, releaseRoom, type ShelfRows } from './shelf-rows';
+import { Bookcase, holdRoom, LongShelf, releaseRoom, type ShelfBooks, type ShelfRows } from './shelf-rows';
 
 /** One book on a shelf, and what the Library does with it. */
 export interface ShelfBook {
@@ -39,6 +39,9 @@ interface Shelf {
   root: HTMLElement;
   /** Several shelves down the page, rather than one that scrolls sideways. */
   wrapped: boolean;
+  rows: ShelfRows;
+  /** The books that are on the page now, by their place in the order. */
+  placed: Map<number, Placed>;
   stop: () => void;
 }
 
@@ -61,6 +64,8 @@ interface Placed {
   book: ShelfBook;
   look: SpineLook;
   shelf: Shelf;
+  /** Its place in the order. */
+  index: number;
   /** The one shelf it stands on, of several in Show all. */
   row: HTMLElement;
   slot: HTMLElement;
@@ -97,8 +102,8 @@ export class Bookshelves {
   private closing: { row: HTMLElement; until: number } | null = null;
   /** How wide the shelves were when they were last on the page, or 0 before that. */
   private width = 0;
-  /** The book that had the focus last, itself or its panel. */
-  private focused: Kept | null = null;
+  /** The book Tab goes to on each shelf: the one that had the focus last, itself or its panel. */
+  private readonly stops = new Map<string, string>();
   /** The shape of each cover that has been out, so it has its own width at once when the page is drawn again. */
   private readonly shapes = new Map<string, number>();
   private pen: CanvasRenderingContext2D | null = null;
@@ -119,31 +124,43 @@ export class Bookshelves {
     this.shelves.get(id)?.stop();
     // Nothing moves until the shelf is on the page, so a book that was already out is simply there again.
     const root = parent.createDiv({ cls: 'orbis-shelf is-still' });
-    root.setCssProps({ '--orbis-shelf-tallest': `${TALLEST}px` });
     // As wide as the shelf and no height, so watching it never answers to what is drawn beside it.
     const ruler = root.createDiv();
     const looks = books.map((book) => this.lookOf(book));
+    const tallest = wrapped ? TALLEST : Math.max(...looks.map((look) => look.height));
+    root.setCssProps({ '--orbis-shelf-tallest': `${tallest}px` });
     const colors = this.colorsAsSeen();
-    const fill = (row: HTMLElement, from: number, to: number): void => {
-      for (let i = from; i < to; i++) {
-        const placed = this.place(shelf, row, books[i], looks[i]);
-        colors.watch(placed);
-        if (this.out?.shelf === id && this.out.path === placed.book.path) this.takeOut(placed);
-      }
-    };
-    const placeOf = (kept: Kept | null): number | null => {
-      const i = kept?.shelf === id ? books.findIndex((book) => book.path === kept.path) : -1;
+    const placeOf = (path: string | undefined): number | null => {
+      const i = path === undefined ? -1 : books.findIndex((book) => book.path === path);
       return i === -1 ? null : i;
+    };
+    const stop = (): number => placeOf(this.stops.get(id)) ?? 0;
+    const onRows: ShelfBooks = {
+      widths: looks.map((look) => look.width),
+      fill: (row, part, from, to) => {
+        const first = stop();
+        for (let index = from; index < to; index++) {
+          const placed = this.place({ shelf, index, row, book: books[index], look: looks[index] }, part);
+          placed.el.tabIndex = index === first ? 0 : -1;
+          shelf.placed.set(index, placed);
+          colors.watch(placed);
+          if (this.out?.shelf === id && this.out.path === placed.book.path) this.takeOut(placed);
+        }
+      },
+      clear: (from, to) => {
+        for (let index = from; index < to; index++) {
+          const placed = shelf.placed.get(index);
+          if (placed) colors.forget(placed);
+          shelf.placed.delete(index);
+        }
+      },
+      out: () => (this.out?.shelf === id ? placeOf(this.out.path) : null),
+      stop,
     };
     const holder = root.createDiv();
     const rows: ShelfRows = wrapped
-      ? new Bookcase(holder, {
-          widths: looks.map((look) => look.width),
-          fill,
-          out: () => placeOf(this.out),
-          focused: () => placeOf(this.focused),
-        })
-      : new LongShelf(holder, books.length, fill, {
+      ? new Bookcase(holder, onRows)
+      : new LongShelf(holder, onRows, {
           get: () => this.scrolled.get(id) ?? 0,
           set: (left) => this.scrolled.set(id, left),
         });
@@ -151,12 +168,14 @@ export class Bookshelves {
     // Its first call comes once the shelf has a size and before it's painted. Later ones are the pane being resized.
     const sized = new ResizeObserver(() => {
       if (!root.isConnected) shelf.stop();
-      else if (ruler.clientWidth) this.settle(shelf, rows, ruler.clientWidth);
+      else if (ruler.clientWidth) this.settle(shelf, ruler.clientWidth);
     });
     const shelf: Shelf = {
       id,
       root,
       wrapped,
+      rows,
+      placed: new Map(),
       stop: () => {
         colors.stop();
         sized.disconnect();
@@ -167,11 +186,11 @@ export class Bookshelves {
     // The width it had last, so a page drawn again has its books at once, for the focus and the scroll to go back to.
     if (this.width) rows.arrange(this.width);
     sized.observe(ruler);
-    this.listen(root);
+    this.listen(shelf);
   }
 
   /** Give a shelf its places for the width it has, all at once and with nothing seen to move. */
-  private settle({ root, wrapped }: Shelf, rows: ShelfRows, width: number): void {
+  private settle({ root, rows, wrapped }: Shelf, width: number): void {
     this.width = width;
     if (rows.arrange(width)) root.addClass('is-still');
     const out = this.placedOut && root.contains(this.placedOut.el) ? this.placedOut : null;
@@ -182,12 +201,14 @@ export class Bookshelves {
     window.requestAnimationFrame(() => root.removeClass('is-still'));
   }
 
-  private listen(root: HTMLElement): void {
+  private listen(shelf: Shelf): void {
+    const { root } = shelf;
     root.addEventListener('click', (e) => {
       // An empty part of a shelf. The books and the panel answer for themselves.
       if (!(e.target as HTMLElement).closest('.orbis-shelf-slot')) this.putBack();
     });
     root.addEventListener('keydown', (e) => {
+      this.moveFocus(shelf, e);
       // An Escape that closed a menu a moment ago has been used already.
       if (e.key !== 'Escape' || !this.placedOut || Date.now() - this.host.menuClosedAt() < 300) return;
       e.preventDefault();
@@ -198,8 +219,23 @@ export class Bookshelves {
     });
   }
 
+  /** The arrow keys, Home and End move from book to book. Whether a book is out makes no difference. */
+  private moveFocus(shelf: Shelf, e: KeyboardEvent): void {
+    if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    const from = Array.from(shelf.placed.values()).find(({ el }) => el === e.target);
+    const index = from && nextBook(shelf, from, e.key);
+    if (index === undefined || index === null) return;
+    e.preventDefault();
+    shelf.rows.reveal(index);
+    const to = shelf.placed.get(index);
+    if (!to) return;
+    to.el.focus({ preventScroll: true });
+    to.row.scrollIntoView({ block: 'nearest' });
+    moveIntoView(to);
+  }
+
   /** Read each cover's color when its spine comes onto the screen, unless it's known already. */
-  private colorsAsSeen(): { watch: (placed: Placed) => void; stop: () => void } {
+  private colorsAsSeen(): Record<'watch' | 'forget', (placed: Placed) => void> & { stop: () => void } {
     const waiting = new Map<Element, Placed>();
     const seen = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -216,6 +252,10 @@ export class Bookshelves {
         waiting.set(placed.el, placed);
         seen.observe(placed.el);
       },
+      forget: ({ el }) => {
+        seen.unobserve(el);
+        waiting.delete(el);
+      },
       stop: () => seen.disconnect(),
     };
   }
@@ -229,10 +269,13 @@ export class Bookshelves {
     );
   }
 
-  private place(shelf: Shelf, row: HTMLElement, book: ShelfBook, look: SpineLook): Placed {
-    const slot = row.createDiv({ cls: 'orbis-shelf-slot' });
+  private place(at: Pick<Placed, 'shelf' | 'index' | 'row' | 'book' | 'look'>, part: HTMLElement): Placed {
+    const { shelf, book, look } = at;
+    const slot = part.createDiv({ cls: 'orbis-shelf-slot' });
+    // One stop for Tab on each shelf. The arrow keys go from book to book.
     slot.addEventListener('focusin', () => {
-      this.focused = { shelf: shelf.id, path: book.path };
+      this.stops.set(shelf.id, book.path);
+      for (const other of shelf.placed.values()) other.el.tabIndex = other.el === el ? 0 : -1;
     });
     const el = slot.createEl('button', { cls: 'orbis-shelf-book' });
     el.setAttribute('aria-label', book.author ? `${book.title} · ${book.author}` : book.title);
@@ -250,7 +293,7 @@ export class Bookshelves {
     const spine = el.createDiv({ cls: 'orbis-shelf-spine' });
     spine.createSpan({ cls: 'orbis-shelf-title', text: book.title });
     if (look.showAuthor) spine.createSpan({ cls: 'orbis-shelf-author', text: surnameOf(book.author) });
-    const placed: Placed = { book, look, shelf, row, slot, el, face: el.createDiv({ cls: 'orbis-shelf-face' }) };
+    const placed: Placed = { ...at, slot, el, face: el.createDiv({ cls: 'orbis-shelf-face' }) };
 
     // The first select pulls the book out, and the next one puts it back. The button in the panel opens it.
     el.addEventListener('click', () => {
@@ -385,6 +428,32 @@ export class Bookshelves {
     };
     window.requestAnimationFrame(step);
   }
+}
+
+/** Where a key moves the focus from a book, by its place in the order. Null for other keys and at the ends. */
+function nextBook(shelf: Shelf, from: Placed, key: string): number | null {
+  const { root, rows } = shelf;
+  const line = rows.line(from.index, 0);
+  if (!line) return null;
+  const along = alongShelf(key, from.index, line, rows.count, getComputedStyle(root).direction === 'rtl');
+  if (along !== null) return along;
+  const step = { ArrowUp: -1, ArrowDown: 1 }[key];
+  return step ? bookBelow(shelf, from, step) : null;
+}
+
+/** The book most nearly above or below one, on the shelf `step` below it. Null when there's no such shelf. */
+function bookBelow({ rows, placed }: Shelf, { index, el }: Placed, step: number): number | null {
+  const line = rows.line(index, step);
+  if (!line) return null;
+  rows.reveal(line.from);
+  const away = (of: Placed): number => {
+    const [mine, here] = [of.el.getBoundingClientRect(), el.getBoundingClientRect()];
+    return Math.abs(mine.left + mine.right - here.left - here.right);
+  };
+  const there = Array.from(placed.values()).filter((book) => book.index >= line.from && book.index < line.to);
+  return (
+    there.reduce<Placed | null>((best, book) => (best && away(best) <= away(book) ? best : book), null)?.index ?? null
+  );
 }
 
 function pause(ms: number): Promise<void> {

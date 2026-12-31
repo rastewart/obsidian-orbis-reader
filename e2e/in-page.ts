@@ -3247,6 +3247,92 @@ export function listLines(): string[] {
   );
 }
 
+/** The bookshelf in the Library: how much of it is on the page, which book is out and where the keyboard is. */
+export function shelfNow(): {
+  shelves: number;
+  drawn: number;
+  tabStops: number;
+  out: string | null;
+  panels: number;
+  inView: boolean;
+  focus: string | null;
+  focusShelf: number;
+  focusInView: boolean;
+  emptyInView: number;
+  file: string | null;
+} {
+  const page = document.querySelector('.orbis-library')?.getBoundingClientRect();
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('.orbis-library .orbis-shelf-row'));
+  const name = (el: Element | null | undefined) => el?.getAttribute('aria-label')?.split(' · ')[0] ?? null;
+  // Whether a book is wholly on its shelf's part of the screen, to the nearest pixel or so.
+  const inView = (el: Element | null) => {
+    const row = el?.closest('.orbis-shelf-row')?.getBoundingClientRect();
+    const mine = el?.getBoundingClientRect();
+    if (!row || !mine || !page) return false;
+    const across = mine.left >= row.left - 2 && mine.right <= row.right + 2;
+    return across && mine.top >= page.top - 2 && mine.bottom <= page.bottom + 2;
+  };
+  const out = document.querySelector('.orbis-library .orbis-shelf-slot.is-out');
+  const focused = document.activeElement?.closest('.orbis-shelf-book') ?? null;
+  return {
+    shelves: rows.length,
+    drawn: document.querySelectorAll('.orbis-library .orbis-shelf-book').length,
+    tabStops: document.querySelectorAll('.orbis-library .orbis-shelf-book[tabindex="0"]').length,
+    out: name(out?.querySelector('.orbis-shelf-book')),
+    panels: document.querySelectorAll('.orbis-library .orbis-shelf-panel').length,
+    inView: inView(out),
+    focus: name(focused),
+    focusShelf: rows.findIndex((row) => row.contains(focused)),
+    focusInView: inView(focused),
+    emptyInView: rows.filter((row) => {
+      const at = row.getBoundingClientRect();
+      return !!page && at.bottom > page.top && at.top < page.bottom && !row.querySelector('.orbis-shelf-book');
+    }).length,
+    file:
+      (
+        window as unknown as { app: { workspace: { getActiveFile(): { path: string } | null } } }
+      ).app.workspace.getActiveFile()?.path ?? null,
+  };
+}
+
+/** Selects a book on the bookshelf, by the start of its name, or only gives it the focus. */
+export function onSpine(title: string, act: 'select' | 'focus'): void {
+  const books = Array.from(document.querySelectorAll<HTMLElement>('.orbis-library .orbis-shelf-book'));
+  const book = books.find((el) => el.getAttribute('aria-label')?.split(' · ')[0] === title);
+  if (!book) throw new Error(`${title} is not on the shelf`);
+  book.focus({ preventScroll: true });
+  if (act === 'select') book.click();
+}
+
+/** Selects the button that opens the book that's out. */
+export function openFromShelf(): void {
+  const button = document.querySelector<HTMLElement>('.orbis-library .is-out .orbis-shelf-panel button');
+  if (!button) throw new Error('no book is out');
+  button.click();
+}
+
+/** Selects **Show all** beside a widget's heading. Returns whether it was there. */
+export function showAll(): boolean {
+  const heads = '.orbis-library .orbis-library-collection-head button';
+  const button = Array.from(document.querySelectorAll<HTMLElement>(heads)).find((el) => el.textContent === 'Show all');
+  button?.click();
+  return !!button;
+}
+
+/** Where each book is, on every shelf but the one with this book. */
+export function otherShelves(title: string): string[] {
+  const rows = Array.from(document.querySelectorAll('.orbis-library .orbis-shelf-row'));
+  const names = (row: Element) => Array.from(row.querySelectorAll('.orbis-shelf-book'));
+  return rows
+    .filter((row) => !names(row).some((el) => el.getAttribute('aria-label')?.split(' · ')[0] === title))
+    .flatMap((row) =>
+      names(row).map((el) => {
+        const { left, top } = el.getBoundingClientRect();
+        return `${el.getAttribute('aria-label')} ${Math.round(left)} ${Math.round(top)}`;
+      })
+    );
+}
+
 /** Sets a note's properties, as editing them in the note does. */
 export async function setNoteProperties(path: string, values: Record<string, unknown>): Promise<void> {
   const { vault, fileManager } = (

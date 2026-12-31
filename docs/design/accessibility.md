@@ -97,9 +97,13 @@ which is what makes the next row correct by default.
 ### The focus ring is the theme's
 
 `--background-modifier-border-focus` is what Obsidian rings its own focused controls with; `--interactive-accent` is
-what it *fills* a primary button with. All our focus rules use the focus variable, so a button inside an Orbis popup
+what it *fills* a primary button with. Our focus rules use the focus variable, so a button inside an Orbis popup
 rings the way the rest of the app does, and the rows `onActivate` makes focusable get the same ring, scoped to our own
 surfaces.
+
+**The Bookshelf view is the exception.** The theme's focus color is a mid-gray, which is lost among dark spines on a dark
+page. A focused book there has a ring in `--text-normal`, with a band of `--background-primary` inside it so the ring
+shows beside a book of any color.
 
 **Where our CSS strips Obsidian's ring, we owe one back.** Obsidian rings a focused button with
 `box-shadow: 0 0 0 3px var(--background-modifier-border-focus)`, and many of our classes set

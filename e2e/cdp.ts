@@ -138,7 +138,9 @@ export class Page {
       | 'Tab'
       | ' '
       | 'PageDown'
-      | 'PageUp',
+      | 'PageUp'
+      | 'Home'
+      | 'End',
     held = 0
   ): Promise<void> {
     const codes = {
@@ -152,9 +154,13 @@ export class Page {
       ' ': 32,
       PageDown: 34,
       PageUp: 33,
+      Home: 36,
+      End: 35,
     } as const;
     const base = { key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: codes[key] };
-    await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base });
+    // Enter comes with its character, as from a keyboard: that is what presses the button that has the focus.
+    const typed = key === 'Enter' ? { text: '\r' } : {};
+    await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...typed });
     for (let i = 0; i < held; i++) {
       await new Promise((r) => setTimeout(r, 90));
       await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, autoRepeat: true });

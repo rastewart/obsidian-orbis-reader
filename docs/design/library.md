@@ -937,7 +937,8 @@ than title notes: that would be a widget that acted rather than showed — see [
 
 **The expand button appears when the expanded view DIFFERS, not only when titles are held back.** A strip of covers
 shows artwork and nothing else, so "see these as a list" is worth offering even when the list holds exactly the
-same ten titles. Same view and nothing withheld is the one case with nothing to offer.
+same ten titles. Same view and nothing withheld is the one case with nothing to offer — except on a bookshelf, whose
+one long shelf becomes a page of shelves, so its button is always there.
 
 **A widget may carry its own label.** One collection can appear on a dashboard twice, and the two headings have to
 differ; "Continue" also reads better as a heading than whatever its collection ends up called.
@@ -1073,6 +1074,41 @@ pans together.
 
 The `⋯` is the last column, and it is the same button a list row ends with. A right-click or long press anywhere
 on the row opens the same menu, which is the gesture a list row and a cover both already answer.
+
+### The bookshelf
+
+A fourth view: each title as a spine on a shelf. The look and some of the code come from the Bookcase plugin by Mike
+Schmitz (MIT, credited in `NOTICES`). That plugin draws Bases. This is a view of Orbis's own, since Obsidian has no
+supported way to hand a collection to another plugin's Bases view.
+
+**Selecting a spine shows the cover. It doesn't open the book.** A spine is narrow, so the wrong one is easily selected,
+and a cover with a title beside it is how a reader checks. The panel's button does what selecting a title does in the
+other views, and its **⋯** menu is theirs too. Selecting the cover puts the book back.
+
+**One book is out at a time.** On the same shelf, the first closes before the next opens: moving both at once sent the
+old one across the space where the new one was opening. Closing takes 0.3 seconds and opening 0.55. The shelf keeps its
+length in between (`holdRoom`), or one that had slid over would slide back and then over again.
+
+**On a dashboard it's one long shelf, and expanded it's a bookcase**, for the reason covers are a strip and then a grid.
+Each shelf of the bookcase is a row of its own, filled from the books' widths (`shareOut`). A row that wrapped would
+move every book after the open one, on every shelf below it.
+
+**Only the books near the screen are on the page.** An open book moves everything after it, so a long shelf with every
+book drawn dropped to 37 frames a second at 900 made-up titles. Both layouts are made of parts whose size is known
+without their books (`shelf-rows.ts`). A part is filled within a screen of the visible ones and cleared about a screen
+beyond that. The book that's out and the Tab stop always stay, so the focus and a redraw have something to go back to.
+
+**The Library draws itself again whenever a note changes**, so the view keeps the open book, the Tab stop, how far each
+shelf is scrolled and the shelves' last width. With the width, the books are there before the page has been measured,
+which is when the Library gives the focus back.
+
+**A spine's color is read from its cover** (`cover-color.ts`): a small copy of the image, for spines on the screen, three
+at a time. Up to 5,000 are kept in the device's local storage. They aren't synced, since any device can read them again.
+A title with no cover has a color made from its name. The lettering is dark or light, whichever is easier to read.
+
+**An older Orbis shows a bookshelf widget as a list**, as it does any view it doesn't know.
+
+Not in it: a spine as thick as the book is long, since title notes have no page count.
 
 ### Dates, grouped and filtered
 
@@ -1266,7 +1302,8 @@ scope there is not part of this design.
 
 ### Keyboard and accessibility
 
-The grid is a real focus surface: arrows move, Enter opens, and the a11y lint holds every control to a name. A
+A bookshelf is a real focus surface: it's one Tab stop, the arrows move along it and Enter takes a book out. The other
+views have a Tab stop for each title. The a11y lint holds every control to a name. A
 cover is an image with the title as its alternative text, never a bare tile. Status and capability must be legible
 without color — a word, not only a dot. Read and Listen are separate named controls, not one control with a
 modifier.

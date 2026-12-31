@@ -168,6 +168,7 @@ How to read the tables:
 | uncataloged | A book that no title note links to | — | — |
 | dashboard | A set of widgets | — | — |
 | widget | One part of a dashboard that shows one collection | — | — |
+| **Bookshelf** view | The widget view that shows titles as books on a shelf. The narrow side of a book that shows is its "spine" | — | Spines view; bookcase |
 | collection | A named set of titles, selected by filters | — | — |
 | condition | One rule in a collection's filters | — | — |
 | property | A value in a note's properties, such as `reading_status`. A property used for sorting is a "sort property" | — | field; sort field |
