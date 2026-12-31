@@ -175,3 +175,16 @@ export class Bookcase implements ShelfRows {
     return { view: this.scroller.getBoundingClientRect(), top: first.top, pitch };
   }
 }
+
+/** Add room at the end of a shelf, so it can't slide back as a book on it closes. Nothing is seen of it. */
+export function holdRoom(row: HTMLElement, width: number): void {
+  const held = row.querySelector<HTMLElement>('.orbis-shelf-room');
+  const room = held ?? row.createDiv({ cls: 'orbis-shelf-room' });
+  room.setCssProps({ '--orbis-shelf-room': `${width + (held?.offsetWidth ?? 0)}px` });
+  room.removeClass('is-leaving');
+}
+
+/** Give the room back as the next book opens, which needs about as much. */
+export function releaseRoom(row: HTMLElement): void {
+  row.querySelector('.orbis-shelf-room')?.addClass('is-leaving');
+}

@@ -14,7 +14,7 @@ import { surnameOf } from './arrange';
 import { COVER_SHAPE, inkFor, type SpineLook, shadeFor, spineLook, TALLEST, titleColor } from './bookshelf';
 import { CoverColors } from './cover-color';
 import { renderGeneratedCover } from './generated-cover';
-import { Bookcase, LongShelf, type ShelfRows } from './shelf-rows';
+import { Bookcase, holdRoom, LongShelf, releaseRoom, type ShelfRows } from './shelf-rows';
 
 /** One book on a shelf, and what the Library does with it. */
 export interface ShelfBook {
@@ -79,6 +79,8 @@ const AUTHOR_SPACING = 1.08;
 
 /** How long a book takes to turn, as in the styles, and a little more for the last frame. */
 const TURN_MS = 550;
+/** How long a book takes to close, as in the styles. */
+const CLOSE_MS = 300;
 /** The longest a book waits for its cover to load before it turns. */
 const COVER_WAIT_MS = 350;
 /** The panel's width, in px, and what stays clear beside it. */
@@ -91,6 +93,8 @@ export class Bookshelves {
   /** The one book that's out. */
   private out: Kept | null = null;
   private placedOut: Placed | null = null;
+  /** The shelf a book is closing on, and when it will be closed. */
+  private closing: { row: HTMLElement; until: number } | null = null;
   /** How wide the shelves were when they were last on the page, or 0 before that. */
   private width = 0;
   /** The book that had the focus last, itself or its panel. */
@@ -267,19 +271,22 @@ export class Bookshelves {
 
   /** Turn a book to show its cover, once the cover has loaded, so it never turns to an empty one. */
   private async pullOut(placed: Placed): Promise<void> {
-    this.putBack();
+    this.putBack(placed.row);
     const here = { shelf: placed.shelf.id, path: placed.book.path };
     this.out = here;
+    this.keepInView(placed, here);
     const cover = this.drawFace(placed);
-    if (cover) {
-      const enough = new Promise((resolve) => window.setTimeout(resolve, COVER_WAIT_MS));
-      await Promise.race([cover.decode().catch(() => {}), enough]);
-    }
+    // A book that was out on the same shelf closes first, or the two would cross.
+    const closing = this.closing?.row === placed.row ? this.closing.until - performance.now() : 0;
+    await Promise.all([
+      closing > 0 ? pause(closing) : null,
+      cover ? Promise.race([cover.decode().catch(() => {}), pause(COVER_WAIT_MS)]) : null,
+    ]);
     // Another book was selected, this one was put back or the page was drawn again in the meantime.
     if (this.out !== here || this.placedOut || !placed.el.isConnected) return;
     this.takeOut(placed);
     this.fitPanel(placed);
-    this.keepInView(placed);
+    releaseRoom(placed.row);
   }
 
   /** The book as it is while it's out. Drawing the page again comes straight here, with no turn. */
@@ -291,16 +298,22 @@ export class Bookshelves {
     placed.el.setAttribute('aria-expanded', 'true');
   }
 
-  private putBack(): void {
+  /** Put back the book that's out. `next` is the shelf of the book that comes out after it, if there is one. */
+  private putBack(next?: HTMLElement): void {
     this.out = null;
     const placed = this.placedOut;
     this.placedOut = null;
+    // The shelf stays where it is between the two, or it would slide back and then over again.
+    if (placed && placed.row === next) holdRoom(next, placed.slot.offsetWidth - placed.look.width);
+    else if (this.closing && this.closing.row !== next) releaseRoom(this.closing.row);
     if (!placed) return;
+    const motion = !asksForLessMotion(placed.row);
+    this.closing = { row: placed.row, until: motion ? performance.now() + CLOSE_MS : 0 };
     placed.slot.removeClass('is-out');
     placed.el.setAttribute('aria-expanded', 'false');
     const panel = placed.slot.querySelector('.orbis-shelf-panel');
     panel?.addClass('is-leaving');
-    window.setTimeout(() => panel?.remove(), TURN_MS);
+    window.setTimeout(() => panel?.remove(), CLOSE_MS);
   }
 
   /** The front of the book, drawn the first time it's needed. Returns the image, or null for a book without one. */
@@ -357,20 +370,25 @@ export class Bookshelves {
     panel.setCssProps({ '--orbis-panel-width': `${Math.max(PANEL.least, inner.offsetWidth)}px` });
   }
 
-  /** Move the shelf along as the book and its panel widen, so both stay on the screen. */
-  private keepInView(placed: Placed): void {
+  /** Move the shelf along, from when a book is selected until it and its panel are fully open, so both stay in view. */
+  private keepInView(placed: Placed, here: Kept): void {
     if (placed.shelf.wrapped) {
       const behavior = asksForLessMotion(placed.row) ? 'auto' : 'smooth';
       placed.row.scrollIntoView({ block: 'nearest', behavior });
     }
-    const until = performance.now() + TURN_MS + 60;
+    let until = Number.POSITIVE_INFINITY;
     const step = (): void => {
-      if (this.placedOut !== placed || !placed.slot.isConnected) return;
+      if (this.out !== here || !placed.slot.isConnected) return;
       moveIntoView(placed);
+      if (this.placedOut === placed) until = Math.min(until, performance.now() + TURN_MS + 60);
       if (performance.now() <= until) window.requestAnimationFrame(step);
     };
     window.requestAnimationFrame(step);
   }
+}
+
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
 /** Move a shelf sideways just enough to have a book and its panel in view, the book first if there's no room for both. */

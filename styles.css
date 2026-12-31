@@ -10709,9 +10709,23 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   display: none;
 }
 .orbis-shelf-slot {
+  /* How long a book takes to close, and below to open. Both times are in BookshelfView.ts too. */
+  --orbis-turn: 0.3s;
   display: flex;
   align-items: flex-end;
   flex: none;
+}
+.orbis-shelf-slot.is-out {
+  --orbis-turn: 0.55s;
+}
+/* Room at the end of a shelf while one book closes and the next opens. The margin takes back the gap before it. */
+.orbis-shelf-room {
+  flex: none;
+  width: var(--orbis-shelf-room, 0);
+  margin-inline-start: -3px;
+}
+.orbis-shelf-room.is-leaving {
+  width: 0;
 }
 .orbis-shelf-book:not(#orbis#important) {
   position: relative;
@@ -10933,20 +10947,23 @@ body:not(.is-mobile) .orbis-recall-review-popup {
 @media (prefers-reduced-motion: no-preference) {
   .orbis-shelf:not(.is-still) .orbis-shelf-book:not(#orbis#important) {
     transition:
-      width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
+      width var(--orbis-turn) cubic-bezier(0.3, 0.75, 0.2, 1),
       transform 0.25s ease;
   }
   .orbis-shelf:not(.is-still) .orbis-shelf-spine,
   .orbis-shelf:not(.is-still) .orbis-shelf-face {
     transition:
-      transform 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
-      opacity 0.35s ease,
+      transform var(--orbis-turn) cubic-bezier(0.3, 0.75, 0.2, 1),
+      opacity calc(var(--orbis-turn) * 0.65) ease,
       background-color 0.5s ease;
   }
   .orbis-shelf:not(.is-still) .orbis-shelf-panel {
     transition:
-      width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
+      width var(--orbis-turn) cubic-bezier(0.3, 0.75, 0.2, 1),
       opacity 0.2s ease;
+  }
+  .orbis-shelf-room.is-leaving {
+    transition: width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1);
   }
 }
 
