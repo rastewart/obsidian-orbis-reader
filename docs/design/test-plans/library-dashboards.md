@@ -111,7 +111,7 @@ Each is added to the test dashboard with **Add a widget**, **Collection** **Fixt
 
 - [ ] `each` In the **Fixtures** widget, set **View** and **Expanded view** to **Bookshelf** and clear **How many titles**. The eight stand on one shelf, each spine in a color from its cover. Select a spine: the book turns to show its cover, with its title, author, properties and a button beside it. Select the spine to its left: the first book closes, then the next opens, without crossing it. Select the cover: the book goes back. The button opens the book.
 
-- [ ] `each` With a book out, select **⋯** beside its cover, then close the menu. Right-click or long-press another spine: the same menu. On a phone, swipe the shelf sideways: it scrolls, and the sidebar stays closed.
+- [ ] `each` With a book out, select **⋯** beside its cover, then select an empty part of the shelf: the menu closes and the book stays out. Right-click or long-press another spine: the same menu. On a phone, swipe the shelf sideways: it scrolls, and the sidebar stays closed.
 
 - [ ] `each` Select **Show all**: the books fill the width of the page, on as many shelves as they need. Take one out: only its own shelf moves. Make the window narrower and wider again, or turn the phone and turn it back: the same shelf is at the top, and the book is still out. Select **Back**.
 

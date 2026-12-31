@@ -23,8 +23,12 @@ import {
   setNoteProperties,
   setPluginSetting,
   shelfNow,
+  shelfPlaces,
   showAll,
+  spineColors,
+  useNativeMenus,
   vaultFiles,
+  writeCover,
   writeVaultFile,
 } from '../in-page';
 import { dismissDialogs, type E2eTest, expect, until } from '../runner';
@@ -285,6 +289,33 @@ export const libraryTests: E2eTest[] = [
         4000,
         'Shelf book 001 did not come out'
       );
+      // The select that closes the menu does nothing else. The next one puts the book back.
+      await new Promise((r) => setTimeout(r, 700)); // fully open, so nothing is moving
+      await page.run(useNativeMenus, false);
+      const { more, empty } = await page.run(shelfPlaces);
+      const menus = () => page.run(() => document.querySelectorAll('.menu').length);
+      await page.click(more.x, more.y);
+      await until(menus, (n) => n === 1, 3000, 'the menu did not open');
+      await new Promise((r) => setTimeout(r, 500)); // a select right after it opens doesn't close it
+      await page.click(empty.x, empty.y);
+      await until(menus, (n) => n === 0, 3000, 'the menu did not close');
+      await new Promise((r) => setTimeout(r, 500));
+      expect((await page.run(shelfNow)).out === 'Shelf book 001', 'closing the menu put the book back');
+      await page.click(empty.x, empty.y);
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.out === null && now.panels === 0,
+        4000,
+        'selecting the empty shelf did not put the book back'
+      );
+      await page.run(useNativeMenus, null);
+      await page.run(onSpine, 'Shelf book 001', 'select');
+      await until(
+        () => page.run(shelfNow),
+        (now) => now.out === 'Shelf book 001',
+        4000,
+        'Shelf book 001 did not come out again'
+      );
       await page.run(openFromShelf);
       await until(
         () => page.run(shelfNow),
@@ -292,6 +323,46 @@ export const libraryTests: E2eTest[] = [
         5000,
         "the panel's button did not open the title note"
       );
+      await page.run(removeVaultPath, SHELVED);
+    },
+  },
+  {
+    name: 'the spines on a bookshelf take their colors from the covers',
+    async run({ page }) {
+      await openShelf(page, 4, undefined);
+      const drawn = await page.run(spineColors);
+      const covers: [string, string][] = [
+        ['#ffffff', '#c01020'],
+        ['#103080', '#ffffff'],
+      ];
+      for (const [i, cover] of [...covers, null].entries()) {
+        await page.run(writeCover, `${SHELVED}/${i}.png`, cover);
+        await page.run(setNoteProperties, `${SHELVED}/00${i}.md`, { cover: `[[${SHELVED}/${i}.png]]` });
+      }
+      const now = await until(
+        () => page.run(spineColors),
+        (now) => now['Shelf book 000']?.color === '#c01020' && now['Shelf book 001']?.color === '#103080',
+        8000,
+        'the spines did not take the colors of their covers'
+      );
+      for (const title of ['Shelf book 002', 'Shelf book 003'])
+        expect(
+          now[title].color === drawn[title].color,
+          `${title} went from ${drawn[title].color} to ${now[title].color}`
+        );
+
+      for (const [title, cover] of [
+        ['Shelf book 000', 'image'],
+        ['Shelf book 002', 'drawn'],
+      ]) {
+        await page.run(onSpine, title, 'select');
+        await until(
+          async () => [(await page.run(shelfNow)).out, (await page.run(spineColors))[title]?.cover],
+          ([out, shows]) => out === title && shows === cover,
+          4000,
+          `${title} did not show its cover as ${cover}`
+        );
+      }
       await page.run(removeVaultPath, SHELVED);
     },
   },

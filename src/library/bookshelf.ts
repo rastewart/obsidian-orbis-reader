@@ -77,8 +77,9 @@ export function shareOut(widths: readonly number[], room: number, gap: number): 
 }
 
 /**
- * Where a key moves the focus along a shelf, by place in the order. `line` is the shelf the book is on, and the arrows go
- * on to the next one. Null for other keys and past either end. In a right-to-left language the shelf runs the other way.
+ * Where a key moves the focus along a shelf, by place in the order. `line` is the shelf the book is on, and the arrows
+ * go on to the next one. Null for other keys and past either end. In a right-to-left language the shelf runs the other
+ * way.
  */
 export function alongShelf(
   key: string,

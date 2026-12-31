@@ -23,7 +23,9 @@ export interface ShelfBooks {
   clear: (from: number, to: number) => void;
   /** The book that's out, when it's one of these. */
   out: () => number | null;
-  /** The book that Tab goes to. It stays on the page wherever the page is scrolled to, and so does the one that's out. */
+  /**
+   * The book that Tab goes to. It stays on the page wherever the page is scrolled to, and so does the one that's out.
+   */
   stop: () => number;
 }
 
@@ -77,7 +79,9 @@ class Parts {
     this.books.fill(el.closest<HTMLElement>('.orbis-shelf-row') ?? el, el, this.starts[i], this.endOf(i));
   }
 
-  /** Fill the parts from `first` to `last`, about three screens of them, and clear the ones over a screen from those. */
+  /**
+   * Fill the parts from `first` to `last`, about three screens of them, and clear the ones over a screen from those.
+   */
   show(first: number, last: number): void {
     const slack = Math.ceil((last - first + 1) / 3);
     const kept = [this.books.out(), this.books.stop()].flatMap((book) => (book === null ? [] : [this.of(book)]));

@@ -88,6 +88,8 @@ const TURN_MS = 550;
 const CLOSE_MS = 300;
 /** The longest a book waits for its cover to load before it turns. */
 const COVER_WAIT_MS = 350;
+/** An Escape or a select this soon after a menu closed is the one that closed it. */
+const MENU_CLOSED_MS = 400;
 /** The panel's width, in px, and what stays clear beside it. */
 const PANEL = { least: 150, most: 270, margin: 16 };
 
@@ -204,19 +206,23 @@ export class Bookshelves {
   private listen(shelf: Shelf): void {
     const { root } = shelf;
     root.addEventListener('click', (e) => {
-      // An empty part of a shelf. The books and the panel answer for themselves.
-      if (!(e.target as HTMLElement).closest('.orbis-shelf-slot')) this.putBack();
+      // An empty part of a shelf. A book and its panel have their own handlers.
+      if (!(e.target as HTMLElement).closest('.orbis-shelf-slot') && !this.menuJustClosed()) this.putBack();
     });
     root.addEventListener('keydown', (e) => {
       this.moveFocus(shelf, e);
-      // An Escape that closed a menu a moment ago has been used already.
-      if (e.key !== 'Escape' || !this.placedOut || Date.now() - this.host.menuClosedAt() < 300) return;
+      if (e.key !== 'Escape' || !this.placedOut || this.menuJustClosed()) return;
       e.preventDefault();
       e.stopPropagation();
       const { el } = this.placedOut;
       this.putBack();
       el.focus({ preventScroll: true });
     });
+  }
+
+  /** Whether a menu closed a moment ago. The Escape or the select that closed it does nothing more. */
+  private menuJustClosed(): boolean {
+    return Date.now() - this.host.menuClosedAt() < MENU_CLOSED_MS;
   }
 
   /** The arrow keys, Home and End move from book to book. Whether a book is out makes no difference. */
@@ -460,7 +466,9 @@ function pause(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-/** Move a shelf sideways just enough to have a book and its panel in view, the book first if there's no room for both. */
+/**
+ * Move a shelf sideways just enough to have a book and its panel in view, the book first if there's no room for both.
+ */
 function moveIntoView({ row, slot }: Placed): void {
   const [view, mine] = [row.getBoundingClientRect(), slot.getBoundingClientRect()];
   const past = Math.max(0, mine.right - (view.right - PANEL.margin));

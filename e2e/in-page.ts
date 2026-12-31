@@ -3314,6 +3314,63 @@ export function onSpine(title: string, act: 'select' | 'focus'): void {
   if (act === 'select') book.click();
 }
 
+/** The color of each spine and what its cover is, by the start of its name. */
+export function spineColors(): Record<string, { color: string; cover: 'image' | 'drawn' | null }> {
+  const books = Array.from(document.querySelectorAll<HTMLElement>('.orbis-library .orbis-shelf-book'));
+  return Object.fromEntries(
+    books.map((el) => [
+      el.getAttribute('aria-label')?.split(' · ')[0] ?? '',
+      {
+        color: el.style.getPropertyValue('--orbis-spine-color'),
+        cover: el.querySelector('.orbis-generated-cover') ? 'drawn' : el.querySelector('img') ? 'image' : null,
+      },
+    ])
+  );
+}
+
+/** Writes a cover image: one color, with a block of another on it. With no colors, a file that isn't an image. */
+export async function writeCover(path: string, colors: [string, string] | null): Promise<void> {
+  const { vault } = (
+    window as unknown as { app: { vault: { createBinary(p: string, d: ArrayBuffer): Promise<unknown> } } }
+  ).app;
+  if (!colors) {
+    await vault.createBinary(path, new Uint8Array([1, 2, 3]).buffer);
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [400, 600];
+  const pen = canvas.getContext('2d');
+  if (!pen) throw new Error('no canvas to draw a cover on');
+  pen.fillStyle = colors[0];
+  pen.fillRect(0, 0, 400, 600);
+  pen.fillStyle = colors[1];
+  pen.fillRect(80, 120, 240, 180);
+  const image = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+  if (!image) throw new Error('the cover was not drawn');
+  await vault.createBinary(path, await image.arrayBuffer());
+}
+
+/**
+ * Turns Obsidian's **Native menus** on or off, or back to its default with null. By default a Mac shows the system's own
+ * menus, which aren't on the page and wait for a person.
+ */
+export function useNativeMenus(on: boolean | null): void {
+  const { vault } = (window as unknown as { app: { vault: { setConfig(key: string, value: unknown): void } } }).app;
+  vault.setConfig('nativeMenus', on);
+}
+
+/** Where to select the panel's **⋯** button, and an empty part of the shelf above the books. */
+export function shelfPlaces(): Record<'more' | 'empty', { x: number; y: number }> {
+  const more = document.querySelector('.orbis-library .is-out .orbis-shelf-panel .clickable-icon');
+  const row = document.querySelector('.orbis-library .orbis-shelf-row');
+  if (!more || !row) throw new Error('no book is out');
+  const [button, shelf] = [more.getBoundingClientRect(), row.getBoundingClientRect()];
+  return {
+    more: { x: button.x + button.width / 2, y: button.y + button.height / 2 },
+    empty: { x: shelf.right - 60, y: shelf.top + 5 },
+  };
+}
+
 /** Selects the button that opens the book that's out. */
 export function openFromShelf(): void {
   const button = document.querySelector<HTMLElement>('.orbis-library .is-out .orbis-shelf-panel button');

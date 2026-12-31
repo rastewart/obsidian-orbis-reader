@@ -1083,15 +1083,16 @@ supported way to hand a collection to another plugin's Bases view.
 
 **Selecting a spine shows the cover. It doesn't open the book.** A spine is narrow, so the wrong one is easily selected,
 and a cover with a title beside it is how a reader checks. The panel's button does what selecting a title does in the
-other views, and its **⋯** menu is theirs too. Selecting the cover puts the book back.
+other views, and its **⋯** menu is theirs too. Selecting the cover or an empty part of the shelf puts the book back,
+unless that select only closed a menu.
 
 **One book is out at a time.** On the same shelf, the first closes before the next opens: moving both at once sent the
 old one across the space where the new one was opening. Closing takes 0.3 seconds and opening 0.55. The shelf keeps its
 length in between (`holdRoom`), or one that had slid over would slide back and then over again.
 
-**On a dashboard it's one long shelf, and expanded it's a bookcase**, for the reason covers are a strip and then a grid.
-Each shelf of the bookcase is a row of its own, filled from the books' widths (`shareOut`). A row that wrapped would
-move every book after the open one, on every shelf below it.
+**On a dashboard it's one long shelf, and expanded it's several**, for the reason covers are a strip and then a grid.
+Each of the several is a row of its own, filled from the books' widths (`shareOut`). A row that wrapped would move every
+book after the open one, on every shelf below it.
 
 **Only the books near the screen are on the page.** An open book moves everything after it, so a long shelf with every
 book drawn dropped to 37 frames a second at 900 made-up titles. Both layouts are made of parts whose size is known
@@ -1102,8 +1103,9 @@ beyond that. The book that's out and the Tab stop always stay, so the focus and 
 shelf is scrolled and the shelves' last width. With the width, the books are there before the page has been measured,
 which is when the Library gives the focus back.
 
-**A spine's color is read from its cover** (`cover-color.ts`): a small copy of the image, for spines on the screen, three
-at a time. Up to 5,000 are kept in the device's local storage. They aren't synced, since any device can read them again.
+**A spine's color is read from its cover** (`cover-color.ts`): a small copy of the image, for spines on the screen,
+three at a time. Up to 5,000 are kept in the device's local storage. They aren't synced, since any device can read them
+again.
 A title with no cover has a color made from its name. The lettering is dark or light, whichever is easier to read.
 
 **An older Orbis shows a bookshelf widget as a list**, as it does any view it doesn't know.

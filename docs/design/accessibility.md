@@ -101,9 +101,9 @@ what it *fills* a primary button with. Our focus rules use the focus variable, s
 rings the way the rest of the app does, and the rows `onActivate` makes focusable get the same ring, scoped to our own
 surfaces.
 
-**The Bookshelf view is the exception.** The theme's focus color is a mid-gray, which is lost among dark spines on a dark
-page. A focused book there has a ring in `--text-normal`, with a band of `--background-primary` inside it so the ring
-shows beside a book of any color.
+**The Bookshelf view is the exception.** The theme's focus color is a mid-gray, which is lost among dark spines on a
+dark page. A focused book there has a ring in `--text-normal`, with a band of `--background-primary` inside it so the
+ring shows beside a book of any color.
 
 **Where our CSS strips Obsidian's ring, we owe one back.** Obsidian rings a focused button with
 `box-shadow: 0 0 0 3px var(--background-modifier-border-focus)`, and many of our classes set
