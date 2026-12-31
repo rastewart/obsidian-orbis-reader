@@ -19,7 +19,7 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 - Turn on the library to get a title note in your vault for each book. Title notes show up in search, the graph and Bases, and printed books can have them too.
 - Catalog every book in your vault in one pass, with covers.
 - Track each book's reading status, your rating and when you finished it.
-- Design dashboards that show your title notes as lists, covers or tables, using filters you create.
+- Design dashboards that show your title notes as lists, covers, tables or books on a shelf, using filters you create.
 
 **Learn more:** [Library Dashboards](https://guide.orbisreader.com/library-dashboards)
 
@@ -288,7 +288,7 @@ Each change runs through automated tests and checks, and I test Orbis Reader on 
 
 Orbis Reader isn't the only way to read ebooks in Obsidian. Before I started on it, I looked through the community plugins that support ebooks. Several already do a great deal well. If Orbis Reader isn't the right fit for you, search for "EPUB" or "ebook" in **Settings → Community plugins → Browse**, and one of the others may suit you better.
 
-The open-source projects Orbis Reader builds on, such as foliate-js and lamejs, are their authors' work; see [License](#license).
+The open-source projects Orbis Reader builds on, such as foliate-js, lamejs and Bookcase, are their authors' work; see [License](#license).
 
 ---
 
@@ -304,6 +304,11 @@ license texts in [`licenses/`](licenses/)). It is vendored, unmodified, in
 [`src/vendor/lamejs`](src/vendor/lamejs), and stays under the LGPL there. The
 reader engine, [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), comes
 with Orbis's changes from [Orbis's fork of it](https://github.com/rastewart/foliate-js).
+The library's Bookshelf view includes code adapted from
+[Bookcase](https://github.com/bobbleheadjoe/bookcase) (MIT) by Mike Schmitz.
+Thank you to Mike for the idea and for sharing the code. Mike introduces the
+plugin in the video
+[I Made a Virtual Bookshelf for Obsidian](https://youtu.be/tDmR73WlX2A).
 
 Word look-up can download two offline dictionaries, neither of them bundled.
 **Webster's Revised Unabridged Dictionary (1913)** is in the public domain.
