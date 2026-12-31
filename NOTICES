@@ -315,10 +315,10 @@ PERFORMANCE OF THIS SOFTWARE.
 Bookcase (https://github.com/bobbleheadjoe/bookcase)
 Version: 0.3.3
 An Obsidian plugin by Mike Schmitz that shows a Base as books on a shelf. The
-Library's Bookshelf view adapts parts of it: how a title is fitted to a spine,
-how a cover's color is chosen and the turn from spine to cover. The adapted
-code is in src/library/bookshelf.ts, src/library/BookshelfView.ts and
-styles.css.
+Library's Bookshelf view adapts parts of it, including how a title is fitted
+to a spine, how a cover's color is chosen, the turn from spine to cover and the
+panel next to the book. The adapted code is in src/library/bookshelf.ts,
+src/library/BookshelfView.ts and styles.css.
 
 MIT License
 

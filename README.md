@@ -309,6 +309,7 @@ The library's Bookshelf view includes code adapted from
 Thank you to Mike for the idea and for sharing the code. Mike introduces the
 plugin in the video
 [I Made a Virtual Bookshelf for Obsidian](https://youtu.be/tDmR73WlX2A).
+To learn more about Mike's work, visit [Practical PKM](https://practicalpkm.com/).
 
 Word look-up can download two offline dictionaries, neither of them bundled.
 **Webster's Revised Unabridged Dictionary (1913)** is in the public domain.

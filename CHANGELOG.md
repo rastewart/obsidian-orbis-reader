@@ -14,7 +14,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Bookshelf view.** A new view for Library widgets that shows titles as books on a shelf. Select a spine to see the cover, with the title, the author and a button that opens the book. Select the cover to put the book back. To use it, set **View** to **Bookshelf** in the widget's settings. If the collection is grouped, each group starts its own shelf. To see the titles on several shelves, set **Expanded view** to **Bookshelf**, then select **Show all**. The idea comes from [Bookcase](https://github.com/bobbleheadjoe/bookcase), an Obsidian plugin by Mike Schmitz, and the view includes code adapted from it. Mike introduces the plugin in the video [I Made a Virtual Bookshelf for Obsidian](https://youtu.be/tDmR73WlX2A).
+- **Bookshelf view.** A new view for Library widgets that shows titles as books on a shelf. Select a spine to see the cover, with the title, the author and a button that opens the book. Select the cover to put the book back. To use it, set **View** to **Bookshelf** in the widget's settings. If the collection is grouped, each group starts its own shelf. To see the titles on several shelves, set **Expanded view** to **Bookshelf**, then select **Show all**.
+
+  The idea comes from [Bookcase](https://github.com/bobbleheadjoe/bookcase), an Obsidian plugin by Mike Schmitz, and the view includes code adapted from it. Mike introduces the plugin in the video [I Made a Virtual Bookshelf for Obsidian](https://youtu.be/tDmR73WlX2A). To learn more about Mike's work, visit [Practical PKM](https://practicalpkm.com/).
 - **Open books with the auto-scroll bar.** In **Reading behavior**, set **Open with** to **Auto-scroll bar**. The bar opens only in Scrolled mode, and the text doesn't move until you select **Play**.
 
 ### Fixed
