@@ -63,6 +63,19 @@ export function spineLook(title: string, titleLength: number, authorLength: numb
   return look(TALLEST, 2, half <= TALLEST - ENDS - authorRoom);
 }
 
+/** Share books out among shelves `room` px wide, in order. Returns the place of the first book on each shelf. */
+export function shareOut(widths: readonly number[], room: number, gap: number): number[] {
+  const starts: number[] = [];
+  let used = Number.POSITIVE_INFINITY;
+  widths.forEach((width, i) => {
+    used += gap + width;
+    if (used <= room) return;
+    starts.push(i);
+    used = width;
+  });
+  return starts;
+}
+
 type Rgb = readonly [number, number, number];
 
 const toHex = (rgb: Rgb): string =>

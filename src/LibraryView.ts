@@ -248,11 +248,11 @@ export class LibraryView extends ItemView {
    */
   private readonly tableSort = new Map<string, { key: string; desc: boolean }>();
   /** The shelves of the Bookshelf view, with the book that's out and how far along each shelf is. */
-  private readonly shelves = new Bookshelves(
-    this.app,
-    (message) => this.dbg(message),
-    () => this.menuClosedAt
-  );
+  private readonly shelves = new Bookshelves({
+    app: this.app,
+    log: (message) => this.dbg(message),
+    menuClosedAt: () => this.menuClosedAt,
+  });
   /** The title notes this paint parsed, so nothing walks the vault twice for them. Null before the first paint. */
   private paintedTitles: LibraryRecord[] | null = null;
   /** The reading history panels on the page, each with the way to redraw it when the totals move. */

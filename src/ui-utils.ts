@@ -1302,8 +1302,10 @@ export function ignoreObsidianSwipe(el: HTMLElement): void {
  * Same approach as the pocket-mode lock guard.
  *
  * Used by the Display-settings sliders and the full-screen player's progress scrubber.
+ *
+ * `when` is for an element that can be dragged only at times, so the swipe still works on it at others.
  */
-export function guardDragSwipe(el: HTMLElement): void {
+export function guardDragSwipe(el: HTMLElement, when: () => boolean = () => true): void {
   const suppress = (e: Event) => e.stopPropagation();
   const detach = () => {
     activeDocument.removeEventListener('touchmove', suppress, true);
@@ -1313,6 +1315,7 @@ export function guardDragSwipe(el: HTMLElement): void {
   el.addEventListener(
     'touchstart',
     () => {
+      if (!when()) return;
       activeDocument.addEventListener('touchmove', suppress, { capture: true, passive: true });
       activeDocument.addEventListener('touchend', detach, { capture: true, passive: true });
       activeDocument.addEventListener('touchcancel', detach, { capture: true, passive: true });

@@ -10698,32 +10698,20 @@ body:not(.is-mobile) .orbis-recall-review-popup {
     linear-gradient(to bottom, var(--orbis-board-top) 0, var(--orbis-board-front) 35%, var(--orbis-board-under) 100%)
     no-repeat 0 100% / 100% var(--orbis-board) local;
 }
-/* Show all: as many shelves as the books need, each as tall as the tallest book can be. One background, repeated, draws
-   every board. */
-.orbis-shelf-row.is-wrapped {
-  --orbis-shelf-space: calc(var(--orbis-shelf-tallest) + 16px);
-  flex-wrap: wrap;
-  gap: calc(var(--orbis-board) + 10px) 3px;
-  padding: 0 12px calc(var(--orbis-board) + 10px);
-  overflow: visible;
-  background:
-    linear-gradient(
-      to bottom,
-      transparent var(--orbis-shelf-space),
-      var(--orbis-board-top) 0,
-      var(--orbis-board-front) calc(var(--orbis-shelf-space) + 5px),
-      var(--orbis-board-under) calc(var(--orbis-shelf-space) + var(--orbis-board)),
-      transparent 0
-    )
-    0 0 / 100% calc(var(--orbis-shelf-space) + var(--orbis-board) + 10px);
+/* Show all: shelves one under another, each as tall as the tallest book needs, so the page is its full length before
+   the books are drawn. A shelf scrolls only while a book on it is out, and a scroll bar would lift the books. */
+.orbis-shelf-row.is-fixed {
+  height: calc(16px + var(--orbis-shelf-tallest) + var(--orbis-board));
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.orbis-shelf-row.is-fixed::-webkit-scrollbar {
+  display: none;
 }
 .orbis-shelf-slot {
   display: flex;
   align-items: flex-end;
   flex: none;
-}
-.orbis-shelf-row.is-wrapped .orbis-shelf-slot {
-  height: var(--orbis-shelf-space);
 }
 .orbis-shelf-book:not(#orbis#important) {
   position: relative;
@@ -10943,19 +10931,19 @@ body:not(.is-mobile) .orbis-recall-review-popup {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .orbis-shelf-row:not(.is-still) .orbis-shelf-book:not(#orbis#important) {
+  .orbis-shelf:not(.is-still) .orbis-shelf-book:not(#orbis#important) {
     transition:
       width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
       transform 0.25s ease;
   }
-  .orbis-shelf-row:not(.is-still) .orbis-shelf-spine,
-  .orbis-shelf-row:not(.is-still) .orbis-shelf-face {
+  .orbis-shelf:not(.is-still) .orbis-shelf-spine,
+  .orbis-shelf:not(.is-still) .orbis-shelf-face {
     transition:
       transform 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
       opacity 0.35s ease,
       background-color 0.5s ease;
   }
-  .orbis-shelf-row:not(.is-still) .orbis-shelf-panel {
+  .orbis-shelf:not(.is-still) .orbis-shelf-panel {
     transition:
       width 0.55s cubic-bezier(0.3, 0.75, 0.2, 1),
       opacity 0.2s ease;

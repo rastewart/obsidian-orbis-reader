@@ -9,11 +9,12 @@
 
 import { type App, setIcon, type TFile } from 'obsidian';
 import { t } from '../i18n';
-import { guardDragSwipe } from '../ui-utils';
+import { asksForLessMotion } from '../page-turn';
 import { surnameOf } from './arrange';
 import { COVER_SHAPE, inkFor, type SpineLook, shadeFor, spineLook, TALLEST, titleColor } from './bookshelf';
 import { CoverColors } from './cover-color';
 import { renderGeneratedCover } from './generated-cover';
+import { Bookcase, LongShelf, type ShelfRows } from './shelf-rows';
 
 /** One book on a shelf, and what the Library does with it. */
 export interface ShelfBook {
@@ -32,13 +33,27 @@ export interface ShelfBook {
   wireMenu: (el: HTMLElement) => void;
 }
 
-/** One drawn shelf. */
+/** What one draw made: a dashboard's one shelf, or the shelves of Show all. */
 interface Shelf {
   id: string;
-  row: HTMLElement;
+  root: HTMLElement;
   /** Several shelves down the page, rather than one that scrolls sideways. */
   wrapped: boolean;
   stop: () => void;
+}
+
+/** A book the view remembers from one draw to the next, by its shelf and its note. */
+interface Kept {
+  shelf: string;
+  path: string;
+}
+
+/** What the shelf needs from the Library it's in. */
+interface ShelfHost {
+  app: App;
+  log: (message: string) => void;
+  /** When a title's menu last closed. */
+  menuClosedAt: () => number;
 }
 
 /** A book on its shelf. The slot holds the book and, while it's out, the panel beside it. */
@@ -46,6 +61,8 @@ interface Placed {
   book: ShelfBook;
   look: SpineLook;
   shelf: Shelf;
+  /** The one shelf it stands on, of several in Show all. */
+  row: HTMLElement;
   slot: HTMLElement;
   el: HTMLElement;
   face: HTMLElement;
@@ -71,20 +88,19 @@ export class Bookshelves {
   private readonly colors: CoverColors;
   private readonly shelves = new Map<string, Shelf>();
   private readonly scrolled = new Map<string, number>();
-  /** The one book that's out, by its shelf and its note. */
-  private out: { shelf: string; path: string } | null = null;
+  /** The one book that's out. */
+  private out: Kept | null = null;
   private placedOut: Placed | null = null;
+  /** How wide the shelves were when they were last on the page, or 0 before that. */
+  private width = 0;
+  /** The book that had the focus last, itself or its panel. */
+  private focused: Kept | null = null;
   /** The shape of each cover that has been out, so it has its own width at once when the page is drawn again. */
   private readonly shapes = new Map<string, number>();
   private pen: CanvasRenderingContext2D | null = null;
 
-  constructor(
-    private readonly app: App,
-    log: (message: string) => void,
-    /** When a title's menu last closed. */
-    private readonly menuClosedAt: () => number
-  ) {
-    this.colors = new CoverColors(app, log);
+  constructor(private readonly host: ShelfHost) {
+    this.colors = new CoverColors(host.app, host.log);
   }
 
   /** For when the Library closes. */
@@ -97,65 +113,79 @@ export class Bookshelves {
   /** Draw one shelf, or several down the page when `wrapped`. `id` is the same each time the same shelf is drawn. */
   draw(parent: HTMLElement, id: string, books: readonly ShelfBook[], wrapped: boolean): void {
     this.shelves.get(id)?.stop();
-    const root = parent.createDiv({ cls: 'orbis-shelf' });
     // Nothing moves until the shelf is on the page, so a book that was already out is simply there again.
-    const row = root.createDiv({ cls: 'orbis-shelf-row is-still' });
-    row.toggleClass('is-wrapped', wrapped);
-    row.setCssProps({ '--orbis-shelf-tallest': `${TALLEST}px` });
-    if (!wrapped) guardDragSwipe(row);
-
-    const seen = new Map<Element, Placed>();
-    const onScreen = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        const placed = isIntersecting ? seen.get(target) : undefined;
-        if (!placed) continue;
-        onScreen.unobserve(target);
-        const { cover } = placed.book;
-        if (cover) this.colors.request(cover, (color) => paint(placed.el, color));
+    const root = parent.createDiv({ cls: 'orbis-shelf is-still' });
+    root.setCssProps({ '--orbis-shelf-tallest': `${TALLEST}px` });
+    // As wide as the shelf and no height, so watching it never answers to what is drawn beside it.
+    const ruler = root.createDiv();
+    const looks = books.map((book) => this.lookOf(book));
+    const colors = this.colorsAsSeen();
+    const fill = (row: HTMLElement, from: number, to: number): void => {
+      for (let i = from; i < to; i++) {
+        const placed = this.place(shelf, row, books[i], looks[i]);
+        colors.watch(placed);
+        if (this.out?.shelf === id && this.out.path === placed.book.path) this.takeOut(placed);
       }
-    });
+    };
+    const placeOf = (kept: Kept | null): number | null => {
+      const i = kept?.shelf === id ? books.findIndex((book) => book.path === kept.path) : -1;
+      return i === -1 ? null : i;
+    };
+    const holder = root.createDiv();
+    const rows: ShelfRows = wrapped
+      ? new Bookcase(holder, {
+          widths: looks.map((look) => look.width),
+          fill,
+          out: () => placeOf(this.out),
+          focused: () => placeOf(this.focused),
+        })
+      : new LongShelf(holder, books.length, fill, {
+          get: () => this.scrolled.get(id) ?? 0,
+          set: (left) => this.scrolled.set(id, left),
+        });
+
     // Its first call comes once the shelf has a size and before it's painted. Later ones are the pane being resized.
     const sized = new ResizeObserver(() => {
-      if (!row.clientWidth) return;
-      if (this.placedOut?.shelf.row === row) this.fitPanel(this.placedOut);
-      if (!row.hasClass('is-still')) return;
-      // After the panel has its width, or the shelf would be too short to go back to where it was.
-      row.scrollLeft = this.scrolled.get(id) ?? 0;
-      window.requestAnimationFrame(() => row.removeClass('is-still'));
+      if (!root.isConnected) shelf.stop();
+      else if (ruler.clientWidth) this.settle(shelf, rows, ruler.clientWidth);
     });
     const shelf: Shelf = {
       id,
-      row,
+      root,
       wrapped,
       stop: () => {
-        onScreen.disconnect();
+        colors.stop();
         sized.disconnect();
+        rows.stop();
       },
     };
     this.shelves.set(id, shelf);
+    // The width it had last, so a page drawn again has its books at once, for the focus and the scroll to go back to.
+    if (this.width) rows.arrange(this.width);
+    sized.observe(ruler);
+    this.listen(root);
+  }
 
-    for (const book of books) {
-      const placed = this.place(shelf, book);
-      if (book.cover && !this.colors.get(book.cover)) {
-        seen.set(placed.el, placed);
-        onScreen.observe(placed.el);
-      }
-      if (this.out?.shelf === id && this.out.path === book.path) this.takeOut(placed);
-    }
-    sized.observe(row);
+  /** Give a shelf its places for the width it has, all at once and with nothing seen to move. */
+  private settle({ root, wrapped }: Shelf, rows: ShelfRows, width: number): void {
+    this.width = width;
+    if (rows.arrange(width)) root.addClass('is-still');
+    const out = this.placedOut && root.contains(this.placedOut.el) ? this.placedOut : null;
+    if (out) this.fitPanel(out);
+    // After the panel has its width, or the shelf would be too short to go back to where it was.
+    rows.ready();
+    if (out && wrapped) moveIntoView(out);
+    window.requestAnimationFrame(() => root.removeClass('is-still'));
+  }
 
-    const remember = (): void => {
-      // Not while it's being put back: the Library gives the focus back first, which scrolls a shelf not yet full length.
-      if (!row.hasClass('is-still')) this.scrolled.set(id, row.scrollLeft);
-    };
-    row.addEventListener('scroll', remember, { passive: true });
-    row.addEventListener('click', (e) => {
-      // An empty part of the shelf. The books and the panel answer for themselves.
-      if (e.target === row) this.putBack();
+  private listen(root: HTMLElement): void {
+    root.addEventListener('click', (e) => {
+      // An empty part of a shelf. The books and the panel answer for themselves.
+      if (!(e.target as HTMLElement).closest('.orbis-shelf-slot')) this.putBack();
     });
-    row.addEventListener('keydown', (e) => {
+    root.addEventListener('keydown', (e) => {
       // An Escape that closed a menu a moment ago has been used already.
-      if (e.key !== 'Escape' || !this.placedOut || Date.now() - this.menuClosedAt() < 300) return;
+      if (e.key !== 'Escape' || !this.placedOut || Date.now() - this.host.menuClosedAt() < 300) return;
       e.preventDefault();
       e.stopPropagation();
       const { el } = this.placedOut;
@@ -164,14 +194,42 @@ export class Bookshelves {
     });
   }
 
-  private place(shelf: Shelf, book: ShelfBook): Placed {
+  /** Read each cover's color when its spine comes onto the screen, unless it's known already. */
+  private colorsAsSeen(): { watch: (placed: Placed) => void; stop: () => void } {
+    const waiting = new Map<Element, Placed>();
+    const seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const placed = isIntersecting ? waiting.get(target) : undefined;
+        if (!placed) continue;
+        seen.unobserve(target);
+        waiting.delete(target);
+        if (placed.book.cover) this.colors.request(placed.book.cover, (color) => paint(placed.el, color));
+      }
+    });
+    return {
+      watch: (placed) => {
+        if (!placed.book.cover || this.colors.get(placed.book.cover)) return;
+        waiting.set(placed.el, placed);
+        seen.observe(placed.el);
+      },
+      stop: () => seen.disconnect(),
+    };
+  }
+
+  private lookOf(book: ShelfBook): SpineLook {
     const surname = surnameOf(book.author);
-    const look = spineLook(
+    return spineLook(
       book.title,
       this.lengthOf(book.title, TITLE_FONT),
       surname ? this.lengthOf(surname.toUpperCase(), AUTHOR_FONT) * AUTHOR_SPACING : 0
     );
-    const slot = shelf.row.createDiv({ cls: 'orbis-shelf-slot' });
+  }
+
+  private place(shelf: Shelf, row: HTMLElement, book: ShelfBook, look: SpineLook): Placed {
+    const slot = row.createDiv({ cls: 'orbis-shelf-slot' });
+    slot.addEventListener('focusin', () => {
+      this.focused = { shelf: shelf.id, path: book.path };
+    });
     const el = slot.createEl('button', { cls: 'orbis-shelf-book' });
     el.setAttribute('aria-label', book.author ? `${book.title} · ${book.author}` : book.title);
     el.setAttribute('aria-expanded', 'false');
@@ -187,8 +245,8 @@ export class Bookshelves {
 
     const spine = el.createDiv({ cls: 'orbis-shelf-spine' });
     spine.createSpan({ cls: 'orbis-shelf-title', text: book.title });
-    if (look.showAuthor) spine.createSpan({ cls: 'orbis-shelf-author', text: surname });
-    const placed: Placed = { book, look, shelf, slot, el, face: el.createDiv({ cls: 'orbis-shelf-face' }) };
+    if (look.showAuthor) spine.createSpan({ cls: 'orbis-shelf-author', text: surnameOf(book.author) });
+    const placed: Placed = { book, look, shelf, row, slot, el, face: el.createDiv({ cls: 'orbis-shelf-face' }) };
 
     // The first select pulls the book out, and the next one puts it back. The button in the panel opens it.
     el.addEventListener('click', () => {
@@ -262,7 +320,7 @@ export class Bookshelves {
       el.setCssProps({ '--orbis-face-width': `${Math.round(look.height * shape)}px` });
     });
     img.addEventListener('error', () => renderGeneratedCover(face, book.title, book.author));
-    img.src = this.app.vault.getResourcePath(book.cover);
+    img.src = this.host.app.vault.getResourcePath(book.cover);
     return img;
   }
 
@@ -290,35 +348,37 @@ export class Bookshelves {
   }
 
   /** As wide as its text needs, so the other books move as little as possible, and no wider than the shelf has room. */
-  private fitPanel({ slot, shelf, face }: Placed): void {
+  private fitPanel({ slot, row, face }: Placed): void {
     const panel = slot.querySelector<HTMLElement>('.orbis-shelf-panel');
     const inner = panel?.querySelector<HTMLElement>('.orbis-shelf-panel-inner');
     if (!panel || !inner) return;
-    const room = shelf.row.clientWidth - face.offsetWidth - 2 * PANEL.margin;
+    const room = row.clientWidth - face.offsetWidth - 2 * PANEL.margin;
     panel.setCssProps({ '--orbis-panel-most': `${Math.max(PANEL.least, Math.min(PANEL.most, room))}px` });
     panel.setCssProps({ '--orbis-panel-width': `${Math.max(PANEL.least, inner.offsetWidth)}px` });
   }
 
   /** Move the shelf along as the book and its panel widen, so both stay on the screen. */
   private keepInView(placed: Placed): void {
-    const { slot, shelf } = placed;
-    const { row } = shelf;
+    if (placed.shelf.wrapped) {
+      const behavior = asksForLessMotion(placed.row) ? 'auto' : 'smooth';
+      placed.row.scrollIntoView({ block: 'nearest', behavior });
+    }
     const until = performance.now() + TURN_MS + 60;
     const step = (): void => {
-      if (this.placedOut !== placed || !slot.isConnected) return;
-      const done = performance.now() > until;
-      if (shelf.wrapped) {
-        if (done) slot.scrollIntoView({ block: 'nearest' });
-      } else {
-        const [view, mine] = [row.getBoundingClientRect(), slot.getBoundingClientRect()];
-        const past = Math.max(0, mine.right - (view.right - PANEL.margin));
-        const short = mine.left - past - (view.left + PANEL.margin);
-        row.scrollLeft += past + Math.min(0, short);
-      }
-      if (!done) window.requestAnimationFrame(step);
+      if (this.placedOut !== placed || !placed.slot.isConnected) return;
+      moveIntoView(placed);
+      if (performance.now() <= until) window.requestAnimationFrame(step);
     };
     window.requestAnimationFrame(step);
   }
+}
+
+/** Move a shelf sideways just enough to have a book and its panel in view, the book first if there's no room for both. */
+function moveIntoView({ row, slot }: Placed): void {
+  const [view, mine] = [row.getBoundingClientRect(), slot.getBoundingClientRect()];
+  const past = Math.max(0, mine.right - (view.right - PANEL.margin));
+  const short = mine.left - past - (view.left + PANEL.margin);
+  row.scrollLeft += past + Math.min(0, short);
 }
 
 /** Give a spine its color, and lettering that can be read on it. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverColor, inkFor, shadeFor, spineLook, TALLEST, titleColor } from '../library/bookshelf';
+import { coverColor, inkFor, shadeFor, shareOut, spineLook, TALLEST, titleColor } from '../library/bookshelf';
 
 /** Pixels as a canvas returns them: each color, and how many of it. */
 const pixels = (...runs: [number, number, number, number][]): number[] =>
@@ -41,6 +41,19 @@ describe('spineLook', () => {
 
   it('leaves out an author the note does not have', () => {
     expect(spineLook('A title', 90, 0).showAuthor).toBe(false);
+  });
+});
+
+describe('shareOut', () => {
+  it('starts a new shelf at the first book that does not fit', () => {
+    // 30 + 3 + 30 + 3 + 30 is 96, so three fit in 96 and two in 95.
+    expect(shareOut([30, 30, 30, 30, 30], 96, 3)).toEqual([0, 3]);
+    expect(shareOut([30, 30, 30, 30, 30], 95, 3)).toEqual([0, 2, 4]);
+  });
+
+  it('puts every book on a shelf, even one wider than the shelf', () => {
+    expect(shareOut([30, 200, 30], 100, 3)).toEqual([0, 1, 2]);
+    expect(shareOut([], 100, 3)).toEqual([]);
   });
 });
 
