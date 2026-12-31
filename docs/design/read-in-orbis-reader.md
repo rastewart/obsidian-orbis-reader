@@ -338,7 +338,7 @@ Under **Reading behavior → Opening a book**, governing every open:
 | Setting | | Default |
 |---|---|---|
 | **How the book opens** | Standard mode · Focus mode · Full-screen audio player | Standard mode |
-| **Open with** | Listening bar · Search bar · No bar | No bar |
+| **Open with** | Listening bar · Auto-scroll bar · Search bar · No bar | No bar |
 
 and inside **Read in Orbis Reader**, the drill-down beside them:
 
@@ -360,8 +360,16 @@ the opposite of the control bound to it is a bug waiting for whoever reads it ne
 two rows above it, and repeating it there would read as a second setting that happens to agree.
 
 **"No bar", not "Nothing".** *Open with → Nothing* reads as a shrug rather than an answer, and *No secondary bar*
-would teach a word the interface never uses elsewhere. All three options ending in "bar" is what makes them read
+would teach a word the interface never uses elsewhere. All the options ending in "bar" is what makes them read
 as one question.
+
+**The auto-scroll bar opens only in Scrolled mode.** In Paged mode and in a fixed-layout book, the book opens without
+it. The command gives a notice there, but here the notice would come with every book. So a line under **Open with** says
+what the bar needs, only while that bar is chosen and the display style is in Paged mode. The setting doesn't change the
+mode, which is part of the display style: a named one would change on every device that uses it.
+
+**"View", not "reading mode"**, for Standard mode, Focus mode and the full-screen audio player. **Reading mode** in
+**Appearance** is Paged or Scrolled mode, and the two are set apart from each other.
 
 **"Open with", not "toolbar".** The toolbar is the row of icons at the top of the reader; what this chooses is
 which *secondary bar* opens. Borrowing the toolbar's name for something else is how a vocabulary stops being

@@ -331,7 +331,7 @@ export const fixTocTests: E2eTest[] = [
     },
   },
   {
-    name: 'Fix table of contents keeps the reading mode, records in its own folder, and waits for a recording',
+    name: 'Fix table of contents keeps the view, records in its own folder, and waits for a recording',
     async run(context) {
       const { page } = context;
       await opened(context, 'fixtures/hidden-chapters.epub');

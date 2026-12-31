@@ -4,6 +4,9 @@
 
 import {
   autoScrollState,
+  chooseInSettings,
+  closeSettings,
+  focusState,
   markParagraphs,
   marksBarUp,
   nextSectionButton,
@@ -12,10 +15,13 @@ import {
   openBook,
   paragraphOnScreen,
   pressAutoScroll,
+  reopenBook,
   runCommand,
   savedPlace,
   scrollBy,
   setDisplay,
+  setSettingLive,
+  settingsRowNamesAt,
   settledPlace,
   turnTo,
 } from '../in-page';
@@ -435,6 +441,98 @@ export const autoScrollTests: E2eTest[] = [
           expect((await page.run(paceSamples)) === samples, 'auto-scroll was measured as reading speed');
         } finally {
           await page.send('Emulation.clearDeviceMetricsOverride', {});
+        }
+      }),
+  },
+  {
+    name: 'a book set to open with the auto-scroll bar has it in Scrolled mode, paused, and says nothing without it',
+    run: ({ page }) =>
+      inPagedModeAfter(page, async () => {
+        await page.run(setSettingLive, 'openBookBar', 'auto-scroll');
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+        const from = await page.run(noticeCount);
+        const opens = async (book: string) => {
+          await page.run(openBook, book, 30_000);
+          await dismissDialogs(page);
+          await pause(300);
+          return page.run(autoScrollState);
+        };
+        expect(!(await opens(LONG)).open, 'the bar opened with a book in Paged mode');
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await pause(300);
+        expect(!(await page.run(autoScrollState)).open, 'the bar opened as the mode changed');
+
+        const opened = await opens(LONG);
+        expect(opened.open && !opened.playing, `in Scrolled mode it opened as ${JSON.stringify(opened)}`);
+        expect((await moves(page, 700)) === 0, 'the text moved before Play');
+        await page.press(' ');
+        await expectPlaying(page, true, 'after Space, with the keyboard on the book');
+
+        // In Focus mode too, with the page below the bar.
+        await page.run(setSettingLive, 'openBookMode', 'focus');
+        const inFocus = await opens(LONG);
+        const { focus, toolbar } = await page.run(focusState);
+        expect(inFocus.open && focus && !toolbar, `in Focus mode it opened as ${JSON.stringify(inFocus)}`);
+        await page.press(' ');
+        await expectPlaying(page, true, 'after Space in Focus mode');
+        await page.run(setSettingLive, 'openBookMode', 'standard');
+        await opens(LONG);
+
+        // Opened again where it is, as Fix table of contents does, a book keeps the bar it had.
+        await page.run(setSettingLive, 'openBookBar', 'none');
+        await page.run(reopenBook);
+        await pause(300);
+        expect((await page.run(autoScrollState)).open, 'the bar was gone once the book was opened again');
+        expect(!(await opens(LONG)).open, 'the bar opened with No bar set');
+
+        await page.run(setSettingLive, 'openBookBar', 'auto-scroll');
+        await page.run(openBook, 'fixtures/sample-comic.cbz', 30_000);
+        await pause(300);
+        const comic = await page.run(() => !!document.querySelector('.orbis-auto-scroll-bar')?.getClientRects().length);
+        expect(!comic, 'the bar opened with a book that has no Scrolled mode');
+        const said = (await page.run(noticesSince, from, '', 200)).filter((n) => n.includes('Auto-scroll'));
+        expect(said.length === 0, `it said ${said.join(', ')}`);
+      }),
+  },
+  {
+    name: 'Open with says what the auto-scroll bar needs, only while it is chosen and the display style is in Paged mode',
+    run: ({ page }) =>
+      inPagedModeAfter(page, async () => {
+        const says = () =>
+          page.run(() => {
+            const { modalEl } = (window as unknown as { app: { setting: { modalEl: HTMLElement } } }).app.setting;
+            return [...modalEl.ownerDocument.querySelectorAll<HTMLElement>('.orbis-setup-lead')]
+              .filter((el) => el.offsetParent !== null && el.textContent?.includes('auto-scroll bar'))
+              .map((el) => el.previousElementSibling?.querySelector('.setting-item-name')?.textContent ?? '');
+          });
+        const under = async (rows: string, when: string) => {
+          await pause(300);
+          const shown = (await says()).join();
+          expect(shown === rows, `${when}, the line was under "${shown}"`);
+        };
+        await page.run(setSettingLive, 'readInOrbisOwnSettings', true);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+        try {
+          for (const path of [['Reading behavior'], ['Reading behavior', 'Read in Orbis Reader']]) {
+            const on = path[path.length - 1];
+            await page.run(settingsRowNamesAt, path);
+            await under('', `on ${on}, before the bar was chosen`);
+            await page.run(chooseInSettings, 'Open with', 'auto-scroll');
+            await under('Open with', `on ${on}, in Paged mode`);
+            await page.run(chooseInSettings, 'How the book opens', 'listen');
+            await under('', `on ${on}, with the audio player`);
+            await page.run(chooseInSettings, 'How the book opens', 'focus');
+            await under('Open with', `on ${on}, with Focus mode`);
+            await page.run(closeSettings);
+
+            await page.run(setDisplay, 'orbis-flow', 'scrolled');
+            await page.run(settingsRowNamesAt, path);
+            await under('', `on ${on}, in Scrolled mode`);
+            await page.run(closeSettings);
+            await page.run(setDisplay, 'orbis-flow', 'paginated');
+          }
+        } finally {
+          await page.run(closeSettings);
         }
       }),
   },

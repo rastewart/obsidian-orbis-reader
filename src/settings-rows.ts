@@ -9,6 +9,7 @@ import { Setting } from 'obsidian';
 import { t } from './i18n';
 import type { TranslationKey } from './i18n/en';
 import { logToLibrary } from './reader/DebugLog';
+import { STORAGE_KEY_FLOW } from './settings';
 import { createCollapsibleNote } from './ui-utils';
 
 /**
@@ -117,5 +118,17 @@ export function leadRow(text: string): SettingDefinitionRender {
       setting.settingEl.addClass('orbis-setup-lead');
       setting.controlEl.createEl('p', { text });
     },
+  };
+}
+
+/**
+ * Under **Open with**, while the auto-scroll bar is chosen (`chosen`) and the display style is in Paged mode, where a
+ * book opens without that bar. A line and not a notice: it's still there for a reader who comes back to see why the
+ * bar is gone, after switching to another display style.
+ */
+export function autoScrollNeedsRow(app: App, chosen: () => boolean): SettingDefinitionRender {
+  return {
+    ...leadRow(t('read_in_orbis_page.auto_scroll_needs')),
+    visible: () => chosen() && app.loadLocalStorage(STORAGE_KEY_FLOW) !== 'scrolled',
   };
 }

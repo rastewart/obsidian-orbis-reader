@@ -390,6 +390,16 @@ export async function settledPlace(timeoutMs: number): Promise<Place> {
 }
 
 /** Closes every book's tab. */
+/** Opens the open book again in its tab, where it is and as it is, as **Fix table of contents** does. */
+export async function reopenBook(): Promise<void> {
+  const app = (window as unknown as { app: PageApp }).app;
+  const view = app.workspace.getLeavesOfType('orbis-reader')[0].view as unknown as {
+    file: unknown;
+    reopenBook(file: unknown): Promise<void>;
+  };
+  await view.reopenBook(view.file);
+}
+
 export function closeBooks(): void {
   const app = (window as unknown as { app: PageApp }).app;
   for (const leaf of app.workspace.getLeavesOfType('orbis-reader')) leaf.detach();

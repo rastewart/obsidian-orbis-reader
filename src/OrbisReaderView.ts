@@ -44,7 +44,7 @@ import { chapterName } from './chapter-name';
 import { settleChapterMin } from './chapters-read';
 import { actionRow } from './controls';
 import { DeviceLocationsModal } from './DeviceLocationsModal';
-import { deviceSetting, deviceSettings, setDeviceSetting } from './device-settings';
+import { deviceSetting, deviceSettings, type OpeningBar, setDeviceSetting } from './device-settings';
 import { getOrCreateDeviceId } from './device-store';
 import {
   installFoliateSrcdocPatch,
@@ -495,7 +495,8 @@ export class OrbisReaderView
   /** `BookTocHost`: open the book again where it is and as it is, whatever mode books are set to open in. */
   async reopenBook(file: TFile): Promise<void> {
     if (this.lastCfi) await saveLocation(this.app, file, this.lastCfi);
-    const bar = this.tts.isBarOpen() ? 'listen' : this.search.isBarOpen() ? 'search' : 'none';
+    const open = this.openSurfaces();
+    const bar = (['listen', 'search', 'auto-scroll'] as const).find((b) => open.includes(b)) ?? 'none';
     const mode = this.tts.isFullPlayerShowing() ? 'listen' : this.focusMode ? 'focus' : 'standard';
     pendingIntents.set(file.path, { mode, bar });
     await this.onLoadFile(file);
@@ -2030,6 +2031,7 @@ export class OrbisReaderView
     if (intent.mode !== 'listen') {
       if (intent.bar === 'search') this.search.openBar();
       else if (intent.bar === 'listen') this.tts.openBar();
+      else if (intent.bar === 'auto-scroll' && !this.autoScroll.openWithBook()) return false;
     }
     if (intent.mode === 'listen') return this.tts.startListenMode();
     if (intent.mode === 'focus' && !this.focusMode) this.focus.toggle();
@@ -5126,7 +5128,7 @@ export interface BookOpenIntent {
   /** `listen` is the full-screen player, `focus` is focus mode, `standard` is the plain reader. */
   mode?: 'standard' | 'focus' | 'listen';
   /** Which secondary bar opens with the book. `none` opens none. */
-  bar?: 'listen' | 'search' | 'none';
+  bar?: OpeningBar;
 }
 
 /**

@@ -161,11 +161,27 @@ export class AutoScroll {
       new Notice(t('auto_scroll.scrolled_only'));
       return;
     }
+    this.open();
+    if (focusBar) this.playBtn?.focus();
+  }
+
+  /**
+   * The book opens with the bar, as set in **Open with**. In Paged mode and in a fixed-layout book it opens without it,
+   * and says nothing, as a notice would come with every book. The keyboard stays on the book, where Space plays.
+   * False means "not yet".
+   */
+  openWithBook(): boolean {
+    const renderer = this.ctx.foliateView?.renderer;
+    if (!renderer || !this.bar) return false;
+    if (!this.isOpen() && renderer.scrolled !== undefined && this.ctx.flow === 'scrolled') this.open();
+    return true;
+  }
+
+  private open(): void {
     this.ctx.closePanel();
     this.showSpeed();
-    this.bar.open();
+    this.bar?.open();
     this.showPlaying();
-    if (focusBar) this.playBtn?.focus();
   }
 
   close(): void {

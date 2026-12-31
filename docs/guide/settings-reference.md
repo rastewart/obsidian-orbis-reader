@@ -230,8 +230,8 @@ These settings set how a book opens. They apply each time a book opens:
 
 | Setting | What it does |
 |---|---|
-| **How the book opens** | Sets the reading mode that a book opens in: **Standard mode**, **Focus mode** or **Full-screen audio player**. The default is **Standard mode** |
-| **Open with** | Sets the bar that opens under the toolbar: **Listening bar**, **Search bar** or **No bar**. The default is **No bar**. Hidden when the reading mode is **Full-screen audio player** |
+| **How the book opens** | Sets the view that a book opens in: **Standard mode**, **Focus mode** or **Full-screen audio player**. The default is **Standard mode** |
+| **Open with** | Sets the bar that opens under the toolbar: **Listening bar**, **Auto-scroll bar**, **Search bar** or **No bar**. The auto-scroll bar opens only in Scrolled mode. The default is **No bar**. Hidden when **How the book opens** is **Full-screen audio player** |
 
 The button with the headphones icon in the library and a `listen=1` link always start listening. These settings do not change them.
 
@@ -242,11 +242,11 @@ These settings are on the **Read in Orbis Reader** page, under **Opening a book*
 | Setting | What it does |
 |---|---|
 | **Change how the book opens when using Read in Orbis Reader** | Shows **How the book opens** and **Open with**. When it is disabled, the book opens the same way as other books. Disabled by default |
-| **How the book opens** | Sets the reading mode: **Standard mode**, **Focus mode** or **Full-screen audio player**. The default is **Standard mode**. Shown only when **Change how the book opens when using Read in Orbis Reader** is enabled |
-| **Open with** | Sets the bar that opens under the toolbar: **Listening bar**, **Search bar** or **No bar**. The default is **Listening bar**. Hidden when the reading mode is **Full-screen audio player** |
+| **How the book opens** | Sets the view: **Standard mode**, **Focus mode** or **Full-screen audio player**. The default is **Standard mode**. Shown only when **Change how the book opens when using Read in Orbis Reader** is enabled |
+| **Open with** | Sets the bar that opens under the toolbar: **Listening bar**, **Auto-scroll bar**, **Search bar** or **No bar**. The auto-scroll bar opens only in Scrolled mode. The default is **Listening bar**. Hidden when **How the book opens** is **Full-screen audio player** |
 | **Type** | Sets the `type` property of the book's title note. The default is `obsidian-note`. Shown only when Library dashboards is enabled |
 
-The **Read in Orbis Reader** row on the **Reading behavior** page shows the selected reading mode and bar. It shows them only when **Change how the book opens when using Read in Orbis Reader** is enabled.
+The **Read in Orbis Reader** row on the **Reading behavior** page shows the selected view and bar. It shows them only when **Change how the book opens when using Read in Orbis Reader** is enabled.
 
 ### Page numbers
 

@@ -260,7 +260,7 @@ The history of the books that you downloaded is shared as well. See [Download hi
 |---|---|
 | **Setup** | The **Book sources**, **Look-up**, **Listening** and **Devices** tasks |
 | **Appearance** | The **This device** display style, the display style in use, **Tooltip distance**, and every setting on the **Toolbar** page |
-| **Reading behavior** | **Turn pages with the keyboard**, **Show page arrows**, **Link preview**, **Flash book text for navigation and search results**, **Show note icons**, **Show recall entries**, **Confirm before deleting notes**, the settings under **Opening a book**, the reading mode and bar for **Read in Orbis Reader**, and every setting under **Page numbers** and **Reading progress indicator** |
+| **Reading behavior** | **Turn pages with the keyboard**, **Show page arrows**, **Link preview**, **Flash book text for navigation and search results**, **Show note icons**, **Show recall entries**, **Confirm before deleting notes**, the settings under **Opening a book**, the view and bar for **Read in Orbis Reader**, and every setting under **Page numbers** and **Reading progress indicator** |
 | **Reading streaks and goals** | **Pause when idle** |
 | **Listening** | The **Live voice** and **Recorded voice** settings, **Downloaded voices**, every setting under **Playback**, and the playback speed |
 | **Look-up** | The offline dictionaries that are downloaded |

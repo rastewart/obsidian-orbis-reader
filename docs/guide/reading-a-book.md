@@ -239,6 +239,8 @@ In Scrolled mode, auto-scroll moves the text up slowly while you read, so you do
 
 To keep an **Auto-scroll** button on the toolbar, turn on **Auto-scroll** in **Settings → Orbis Reader → Appearance → Toolbar**.
 
+To open every book with the auto-scroll bar, set **Open with** to **Auto-scroll bar** in **Settings → Orbis Reader → Reading behavior**. The text does not move until you select **Play**. In Paged mode, books open without the bar.
+
 The speed is in words per minute (wpm). It starts at 200, and each device keeps the speed that you set.
 
 You can also use the commands **Play or pause auto-scroll**, **Increase auto-scroll speed** and **Decrease auto-scroll speed**. The text stops while the command palette is open and continues when it closes.
@@ -454,7 +456,7 @@ These settings are in **Settings → Orbis Reader → Reading behavior**.
 | **Show page arrows** | Shows the ‹ and › arrows at the edges of the page. When it is disabled, selecting an edge still turns the page. Enabled by default |
 | **Flash book text for navigation and search results** | Flashes the passage that a search result, a bookmark or a link goes to. Enabled by default |
 | **Link preview** | Shows a preview of a link's destination before you go to it. Enabled by default |
-| **How the book opens** | Sets the reading mode that a book opens in. It is under the **Opening a book** heading on this settings page |
+| **How the book opens** | Sets the view that a book opens in. It is under the **Opening a book** heading on this settings page |
 | **Open with** | Sets the bar that opens under the toolbar when a book opens. It is under the **Opening a book** heading on this settings page |
 
 For the options of **How the book opens** and **Open with**, see [Opening a book](settings-reference.md#opening-a-book) in the Settings Reference.

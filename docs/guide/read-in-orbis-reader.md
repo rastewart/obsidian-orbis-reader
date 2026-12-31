@@ -48,7 +48,7 @@ By default, a book from Read in Orbis Reader opens the same way as other books. 
 
 1. Go to **Settings → Orbis Reader → Reading behavior → Read in Orbis Reader**.
 2. Enable **Change how the book opens when using Read in Orbis Reader**.
-3. In **How the book opens**, select a reading mode.
+3. In **How the book opens**, select a view.
 4. Optional: In **Open with**, select a bar.
 
 For example, to listen to a saved web page when it opens, select **Full-screen audio player**.
@@ -117,8 +117,8 @@ These settings are in **Settings → Orbis Reader → Reading behavior → Read 
 | Setting | What it does |
 |---|---|
 | **Change how the book opens when using Read in Orbis Reader** | Shows **How the book opens** and **Open with**. When it is disabled, the book opens the same way as other books. Disabled by default |
-| **How the book opens** | Sets the reading mode: **Standard mode**, **Focus mode** or **Full-screen audio player**. The default is **Standard mode** |
-| **Open with** | Sets the bar that opens under the toolbar: **Listening bar**, **Search bar** or **No bar**. The default is **Listening bar**. Hidden when the reading mode is **Full-screen audio player** |
+| **How the book opens** | Sets the view: **Standard mode**, **Focus mode** or **Full-screen audio player**. The default is **Standard mode** |
+| **Open with** | Sets the bar that opens under the toolbar: **Listening bar**, **Auto-scroll bar**, **Search bar** or **No bar**. The auto-scroll bar opens only in Scrolled mode. The default is **Listening bar**. Hidden when **How the book opens** is **Full-screen audio player** |
 | **Type** | Sets the `type` property of the book's title note. The default is `obsidian-note`. Shown only when Library dashboards is enabled |
 
 **Chapter breaks** is in **Settings → Orbis Reader → Conversions → Save as EPUB**. It sets the heading level that starts a new chapter. The default is **Heading 2**.

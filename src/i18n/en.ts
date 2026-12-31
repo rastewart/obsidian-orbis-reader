@@ -390,7 +390,7 @@ const en = {
    */
   'reading_page.open_heading': 'Opening a book',
   'reading_page.open_mode': 'How the book opens',
-  'reading_page.open_mode_desc': 'Which reading mode a book starts in.',
+  'reading_page.open_mode_desc': 'Which view a book starts in.',
   'reading_page.open_bar': 'Open with',
   'reading_page.open_bar_desc': 'Which bar opens under the toolbar.',
   /**
@@ -416,11 +416,12 @@ const en = {
    * around them. Search is where it earns its length; on the page the repetition costs nothing.
    */
   'read_in_orbis_page.own': 'Change how the book opens when using Read in Orbis Reader',
-  'read_in_orbis_page.own_desc': 'Choose a different reading mode and bar.',
+  'read_in_orbis_page.own_desc': 'Choose a different view and bar.',
   'read_in_orbis_page.opens': 'How the book opens',
+  // **"view", not "reading mode"**, which is the display style's setting for Paged or Scrolled mode.
   // **"starts in", not "opens with".** *Open with* is the name of the row directly below this one, so that phrase
   // here would read as though this description belonged to that setting. The row that owns the words keeps them.
-  'read_in_orbis_page.opens_desc': 'Which reading mode the book starts in.',
+  'read_in_orbis_page.opens_desc': 'Which view the book starts in.',
   'read_in_orbis_page.opens_standard': 'Standard mode',
   'read_in_orbis_page.opens_focus': 'Focus mode',
   'read_in_orbis_page.opens_listen': 'Full-screen audio player',
@@ -432,12 +433,16 @@ const en = {
   'read_in_orbis_page.bar': 'Open with',
   'read_in_orbis_page.bar_desc': 'Which bar opens under the toolbar.',
   'read_in_orbis_page.bar_listen': 'Listening bar',
+  'read_in_orbis_page.bar_auto_scroll': 'Auto-scroll bar',
+  // Under *Open with*, only while the auto-scroll bar is chosen and wouldn't show.
+  'read_in_orbis_page.auto_scroll_needs':
+    'Your display style uses Paged mode. To see the auto-scroll bar, set Reading mode to Scrolled mode in Appearance.',
   'read_in_orbis_page.bar_search': 'Search bar',
   /**
    * **"No bar", not "Nothing" and not "No secondary bar".** *Open with → Nothing* reads as a shrug rather than an
    * answer. *Secondary* is the word the design uses for what this chooses, but the interface never says it —
-   * the other two options are *Listening bar* and *Search bar* — so using it here would teach a term for one
-   * option in a list of three. All three ending in "bar" is what makes the list read as one question.
+   * the other options are *Listening bar*, *Auto-scroll bar* and *Search bar* — so using it here would teach a term
+   * for one option in the list. All of them ending in "bar" is what makes the list read as one question.
    */
   'read_in_orbis_page.bar_none': 'No bar',
   'read_in_orbis_page.type': 'Type',

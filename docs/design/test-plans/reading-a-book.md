@@ -143,6 +143,8 @@ Use `long-chapter.epub`, and go to **Chapter Two**.
 
 - [ ] `once` In **Appearance → Toolbar**, turn on **Auto-scroll**. The button is next to **Listen**, and is no longer in the **More options** menu. Turn it off again.
 
+- [ ] `each` In **Reading behavior**, set **Open with** to **Auto-scroll bar**. In **Scrolled mode**, close the book and open it again: the auto-scroll bar is open and the text is still. Select **Play**: the text moves. Set the mode to **Paged mode**, then close the book and open it again: there is no bar and no notice. Under **Open with**, a line says to set **Reading mode** to **Scrolled mode**. Set **Reading mode** in **Appearance**, then go back: the line is gone. Set **How the book opens** to **Focus mode** and open the book again: it is in Focus mode with the auto-scroll bar. Set both back to **Standard mode** and **No bar**.
+
 - [ ] `once` Open `sample-comic.cbz` and run **Toggle auto-scroll**. A notice says it isn't available for this book.
 
 ---

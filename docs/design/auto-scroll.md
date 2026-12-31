@@ -24,6 +24,8 @@ In Scrolled mode the text can move up by itself while someone reads. A bar under
 - **It starts at 200 words a minute**, then at the speed last set on the device. Faster starts were tried and felt too
   fast. The reading speed that Orbis measures isn't used: paging quickly through a book raises it.
 - **It opens paused**, so opening the bar never moves the text. Pausing never closes the bar.
+- **A book can open with the bar**, with **Open with** set to **Auto-scroll bar**. It's paused there too, and the keyboard
+  stays on the book, where Space plays. See [Read in Orbis Reader](read-in-orbis-reader.md#what-it-holds).
 - **No on/off switch.** It's a small feature. Its toolbar button is off by default instead, which puts it in the ⋯ menu.
 - **A tap pauses, and does nothing else.** Without that rule a reader who only wants the text to stop would open the
   link or the highlight under their finger. A drag moves the text, and it goes on once the finger lifts.

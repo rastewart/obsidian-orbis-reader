@@ -118,6 +118,8 @@ How to read the tables:
 | exit button | The button that turns off Focus mode | — | — |
 | Close button | The button that closes a dialog, a bar or the image viewer | — | X; ×; ✕ |
 | ⋯ menu | The reader's menu of commands for the whole book | — | pane menu |
+| reading mode | Paged mode or Scrolled mode. It is part of the display style. UI label: **Reading mode** | mode | — |
+| view | How a book opens: Standard mode, Focus mode or the full-screen audio player | — | reading mode |
 | **Paged mode** | Showing the book as screen-sized pages | — | paginated |
 | **Scrolled mode** | Showing the book as one long scroll | — | Continuous scroll; scrolled view |
 | two-column layout | Showing a page in two columns when there is space | — | column layout; double-column layout |

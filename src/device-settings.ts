@@ -149,7 +149,7 @@ export interface DeviceSettings {
    */
   bookSourcesEnabled: boolean;
   /**
-   * How ANY book opens on this device: the reading mode it arrives in, and which secondary bar comes with it.
+   * How ANY book opens on this device: the view it arrives in, and which secondary bar comes with it.
    *
    * **Every open there is** — a click in the file explorer, a Library row, a link, a workspace restoring three
    * books at startup. The exception is a control that names a mode itself: the Library's headphones and a
@@ -160,7 +160,7 @@ export interface DeviceSettings {
    * opens for a reader who never asked for it.
    */
   openBookMode: 'standard' | 'focus' | 'listen';
-  openBookBar: 'listen' | 'search' | 'none';
+  openBookBar: OpeningBar;
   /**
    * *Read in Orbis Reader*: how a converted note opens on THIS device, when it is not simply following the pair
    * above.
@@ -172,7 +172,7 @@ export interface DeviceSettings {
    * reads. See docs/design/read-in-orbis-reader.md § Which settings sync.
    */
   readInOrbisMode: 'standard' | 'focus' | 'listen';
-  readInOrbisBar: 'listen' | 'search' | 'none';
+  readInOrbisBar: OpeningBar;
   /**
    * Whether this command answers the two questions above for itself, or takes the same answers as any other open.
    *
@@ -273,6 +273,8 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   historyIdleCutoffSec: 120,
 };
 
+/** The bar that opens with a book, under the toolbar. */
+export type OpeningBar = 'listen' | 'auto-scroll' | 'search' | 'none';
 export type DeviceSettingKey = keyof DeviceSettings;
 
 /** Whether a flat key names one of these — how one key namespace addresses two stores. */

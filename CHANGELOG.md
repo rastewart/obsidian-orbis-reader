@@ -15,6 +15,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Added
 
 - **Bookshelf view.** A Library widget can show its titles as books on a shelf, each with a spine in a color from its cover. Select a spine to see the cover, with the title, the author and a button that opens the book. Select the cover to put the book back. To use it, set **View** to **Bookshelf** in the widget's settings. To see the titles on several shelves, set **Expanded view** to **Bookshelf**, then select **Show all**.
+- **Open books with the auto-scroll bar.** In **Reading behavior**, set **Open with** to **Auto-scroll bar**. The bar opens only in Scrolled mode, and the text doesn't move until you select **Play**.
 
 ---
 

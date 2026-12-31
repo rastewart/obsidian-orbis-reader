@@ -139,7 +139,7 @@ import { type ReorderRow, renderReorderList } from './settings-list';
 import { NoteStylesPage } from './settings-note-styles';
 import { recallSettingsItems } from './settings-recall';
 import { openOnce } from './settings-row-tap';
-import { leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
+import { autoScrollNeedsRow, leadRow, logSettings, PAGE_I18N_KEYS } from './settings-rows';
 import { featureSwitchRow, NOTE_ICONS_SWITCH, RECALL_SWITCH, watchFeatureSwitches } from './settings-switches';
 import { buildThemeManagerPage } from './settings-themes';
 import { buildToolbarPage } from './settings-toolbar';
@@ -1928,6 +1928,7 @@ export class OrbisSettings extends PluginSettingTab {
     };
     const bars = {
       listen: t('read_in_orbis_page.bar_listen'),
+      'auto-scroll': t('read_in_orbis_page.bar_auto_scroll'),
       search: t('read_in_orbis_page.bar_search'),
       none: t('read_in_orbis_page.bar_none'),
     };
@@ -1949,6 +1950,10 @@ export class OrbisSettings extends PluginSettingTab {
             visible: () => deviceSetting('openBookMode') !== 'listen',
             control: { type: 'dropdown', key: 'openBookBar', options: bars },
           },
+          autoScrollNeedsRow(
+            this.app,
+            () => deviceSetting('openBookMode') !== 'listen' && deviceSetting('openBookBar') === 'auto-scroll'
+          ),
           {
             type: 'page' as const,
             name: t('read_in_orbis_page.heading'),
@@ -1995,6 +2000,7 @@ export class OrbisSettings extends PluginSettingTab {
    * invocation, which no other conversion has to do. See docs/design/read-in-orbis-reader.md.
    */
   private readInOrbisItems(modes: Record<string, string>, bars: Record<string, string>): SettingDefinitionItem[] {
+    const hasBar = () => deviceSetting('readInOrbisOwnSettings') && deviceSetting('readInOrbisMode') !== 'listen';
     return [
       {
         name: t('read_in_orbis_page.own'),
@@ -2017,9 +2023,10 @@ export class OrbisSettings extends PluginSettingTab {
          * choice with a wrong answer — it is a choice that does not exist there, and a hidden row says so where a
          * grayed one invites you to wonder what you did wrong.
          */
-        visible: () => deviceSetting('readInOrbisOwnSettings') && deviceSetting('readInOrbisMode') !== 'listen',
+        visible: hasBar,
         control: { type: 'dropdown', key: 'readInOrbisBar', options: bars },
       },
+      autoScrollNeedsRow(this.app, () => hasBar() && deviceSetting('readInOrbisBar') === 'auto-scroll'),
       // Only when the library is on, like its opposite number on the Save as EPUB page: it exists for the title
       // note, and there is no title note without a library.
       {
