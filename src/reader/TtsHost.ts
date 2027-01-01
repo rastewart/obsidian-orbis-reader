@@ -185,6 +185,8 @@ export interface TtsHost {
   skipForwardSeconds(): number;
   /** Whether to hold a screen wake lock while audio plays (Settings → Listening). */
   keepScreenAwake(): boolean;
+  /** The sleep timer's three times, in minutes (Settings → Listening). */
+  sleepTimes(): number[];
   /** Turn Focus mode on or off — Pocket mode needs it, and puts it back (`PocketMode`). */
   toggleFocusMode(): void;
   /** Black out the reader's colors (pocket mode) — a transient override to the dark reader theme's

@@ -468,6 +468,17 @@ export function registerCommands(plugin: OrbisReaderPlugin): void {
     },
   });
 
+  plugin.addCommand({
+    id: 'orbis-set-sleep-timer',
+    name: t('command_palette.set_sleep_timer'),
+    checkCallback: (checking) => {
+      const view = plugin.getActiveView();
+      if (!view?.canSetSleepTimer()) return false;
+      if (!checking) view.openSleepTimer();
+      return true;
+    },
+  });
+
   // Always-visible gateway: toggles the developer options — the experimental commands below (which
   // checkCallback on the flag) and the technical settings rows that hide behind the same one.
   plugin.addCommand({

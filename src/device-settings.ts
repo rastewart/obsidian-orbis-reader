@@ -23,6 +23,7 @@
 import { readDeviceValue, writeDeviceValue } from './device-store';
 import { AUTO_SCROLL_WPM } from './reader/auto-scroll-speed';
 import { RULER_RESTS_AT, type RulerDimming, type RulerHandle, type RulerLines } from './reader/ruler-place';
+import { SLEEP_MINUTES } from './reader/tts/sleep-timer';
 import {
   DEFAULT_PROGRESS_MODES,
   type PageDisplay,
@@ -90,6 +91,8 @@ export interface DeviceSettings {
   skipForwardSeconds: SkipSeconds;
   readAhead: ReadAhead;
   keepScreenAwakeWhileListening: boolean;
+  /** The time last started from the sleep timer's Minutes row, read through `settleSleepStep`. */
+  sleepTimerMinutes: number;
   playbackSource: 'recorded' | 'live';
   /** Auto-scroll's speed in words a minute, read through `settleWpm`. What suits a phone is too fast for a desktop. */
   autoScrollWpm: number;
@@ -236,6 +239,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   skipForwardSeconds: 15,
   readAhead: 'sentence',
   keepScreenAwakeWhileListening: false,
+  sleepTimerMinutes: SLEEP_MINUTES.start,
   playbackSource: 'recorded',
   autoScrollWpm: AUTO_SCROLL_WPM.start,
   readingRuler: false,

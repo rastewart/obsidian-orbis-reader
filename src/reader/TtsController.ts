@@ -37,6 +37,7 @@ import {
 } from './tts/recorded-audio';
 import type { RecordingSegment } from './tts/recording';
 import { partUnitRange } from './tts/recording';
+import { SleepControl } from './tts/sleep-control';
 import { buildSpeedControl } from './tts/speed-control';
 import type { TtsEngine } from './tts/TtsEngine';
 import {
@@ -269,6 +270,9 @@ export class TtsController {
   private playerEl: HTMLElement | null = null;
   /** The screen kept on while playing (Settings → Listening). */
   private readonly screen = new ScreenLock();
+  private readonly sleep: SleepControl;
+  /** The sleep timer paused the audio, so the screen may go off — see `wantsScreenOn`. Until ▶ or an unlock. */
+  private asleep = false;
   /** Re-acquire the wake lock when the app returns to the foreground (the sentinel auto-releases
    *  when the page is hidden). Registered once; removed on dispose. */
   private onVisibilityChange: (() => void) | null = null;
@@ -278,6 +282,7 @@ export class TtsController {
   private readonly lock = new PocketLock(
     (on) => {
       this.host.setListeningBlackout(on);
+      this.asleep = false;
       this.updateWakeLock(); // Pocket mode holds the screen on — see `updateWakeLock`
     },
     () => this.pocket.unlock()
@@ -415,6 +420,13 @@ export class TtsController {
     private readonly ctx: ReaderContext,
     private readonly host: TtsHost
   ) {
+    this.sleep = new SleepControl({
+      app: ctx.app,
+      parts: () => this.host.chapterParts(),
+      partIndex: () => this.describedChapterIndex(),
+      times: () => this.host.sleepTimes(),
+      locked: () => this.lock.isLocked(),
+    });
     this.voiceGate = new VoiceGate({
       app: ctx.app,
       host,
@@ -518,6 +530,7 @@ export class TtsController {
     showText.setAttribute('aria-label', t('tts.show_text'));
     setSvgIcon(showText, CHEVRON_DOWN_SVG);
     showText.addEventListener('click', () => this.setTextHidden(false));
+    this.sleep.buildButton(player);
     this.lock.buildButton(player, () => this.pocket.lock());
 
     // Lock directions, shown above the cover only while locked.
@@ -615,6 +628,44 @@ export class TtsController {
 
     this.updateActionIcons();
     this.lock.buildRail(player);
+  }
+
+  // ── Sleep timer ─────────────────────────────────────────────────────────────
+
+  /** The Sleep timer dialog, from the command. */
+  openSleepTimer(): void {
+    this.sleep.open();
+  }
+
+  /** The timer ended: clear it, and let the screen go off. Call it once the audio is paused. */
+  private fallAsleep(): void {
+    this.sleep.off();
+    this.asleep = this.state !== 'playing'; // ▶ may have been pressed while the next track loaded
+    this.updateWakeLock();
+    this.ctx.debug(`sleep timer ended at section=${this.sectionIdx} unit=${this.unitIdx}`, 'tts');
+  }
+
+  /**
+   * After a sentence read live: pause here if the timer says so. `from` is the track that sentence was in. ▶ carries on
+   * from the next sentence, which may be the next section's first.
+   */
+  private sleepsAfter(from: number): boolean {
+    if (!this.sleep.timer.isSet()) return false;
+    const parts = this.host.chapterParts();
+    const unit = this.units[this.unitIdx];
+    let to = unit ? this.currentChapterIndex() : -1;
+    // A section the book lists no track for is passed over.
+    for (let s = this.sectionIdx + 1; !unit && to < 0 && s < this.ctx.bookSections.length; s++) {
+      to = partIndexAt(parts, s);
+    }
+    if (!unit && to < 0) return false; // the end of the book, which stops by itself
+    if (!this.sleep.timer.stopsBetween(parts, from, to)) return false;
+    this.state = 'paused';
+    this.resumeFromPosition = true;
+    if (unit) this.beginUnitHighlight(unit);
+    this.updatePlayButton();
+    this.fallAsleep();
+    return true;
   }
 
   // ── On-screen control lock (pocket mode) ────────────────────────────────────
@@ -1284,6 +1335,11 @@ export class TtsController {
   /** Active segment changed — resolve its CFI to a live range and draw the reading highlight
    *  (which page-follows in read-along, or saves the listening location under the full player). */
   private async onRecordedSegment(seg: RecordingSegment): Promise<void> {
+    if (this.state === 'playing' && this.sleep.timer.timeIsUp()) {
+      this.pauseRecorded();
+      this.recorded?.seek(seg.start); // the sentence has just begun, so ▶ reads it from its start
+      this.fallAsleep();
+    }
     if (!seg.cfi) return;
     this.recordedSegCfi = seg.cfi;
     let loc = await this.host.resolveCfi(seg.cfi);
@@ -1337,6 +1393,13 @@ export class TtsController {
     const next = this.recordedChapterIdx + 1;
     if (next <= 0 || next >= this.host.chapterParts().length) {
       this.stop();
+      return;
+    }
+    if (this.sleep.timer.stopsBetween(this.host.chapterParts(), this.recordedChapterIdx, next)) {
+      this.pauseRecorded();
+      this.sleep.off();
+      await this.goToChapter(next); // ready at its start, and paused
+      this.fallAsleep();
       return;
     }
     await this.goToChapter(next); // next recorded chapter, or fall back to the live engine
@@ -2106,6 +2169,8 @@ export class TtsController {
 
   private stop(): void {
     this.logTransport('stop');
+    // Listening ended, so the timer does too. At the end of the book that is what it was waiting for.
+    if (this.sleep.timer.isSet()) this.fallAsleep();
     this.disposeRecorded();
     this.state = 'idle';
     this.preplayPaused = false;
@@ -2138,7 +2203,9 @@ export class TtsController {
           continue;
         }
         if (!(await this.speakUnit(unit, myEpoch))) return;
+        const from = this.currentChapterIndex();
         this.unitIdx += 1;
+        if (this.sleepsAfter(from)) return;
       }
     } finally {
       // Don't clear if a newer loop (epoch bumped) has already taken over.
@@ -2749,6 +2816,8 @@ export class TtsController {
 
   private updatePlayButton(): void {
     const playing = this.state === 'playing';
+    if (playing) this.asleep = false;
+    this.sleep.timer.setPlaying(playing);
     const label = playing ? t('tts.pause') : t('tts.play');
     // Icons go on an inner .orbis-tts-icon span (not the button) so they render on iPad —
     // WebKit collapses SVGs that are direct children of small circular flex buttons.
@@ -2790,6 +2859,7 @@ export class TtsController {
       keepScreenAwake: this.host.keepScreenAwake(),
       playing: this.state === 'playing',
       pocketLocked: this.lock.isLocked(),
+      asleep: this.asleep,
     });
     void this.screen.keepOn(want);
   }
@@ -3572,6 +3642,8 @@ export class TtsController {
     this.playerAuthorEl = null;
     this.playerPlayBtn = null;
     this.playerPlayIconEl = null;
+    this.sleep.dispose();
+    this.asleep = false;
     this.hlIconEl = null;
     this.noteIconEl = null;
     this.chapterLabelEl = null;

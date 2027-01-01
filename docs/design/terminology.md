@@ -52,6 +52,7 @@ How to read the tables:
 | Pocket mode | Locking the full-screen audio player's controls | pocket mode; pocket listening |
 | Read in Orbis Reader | Converting a note into a book and opening it in one step | — |
 | Reading records | Writing one vault note for each annotation | — |
+| Sleep timer | Pausing the audio after a time or at the end of a chapter | bedtime timer; auto-stop |
 | Save annotations as PDF | Writing a book's passage selections and notes as a PDF | Save marks as PDF; Marks → PDF |
 | Save as Markdown | Converting a book's text to Markdown notes | Export to vault; Book Export |
 | Save as PDF | Converting a book to a PDF with its marks | — |

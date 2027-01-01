@@ -97,6 +97,7 @@ import {
   voiceGender,
   voiceLang,
 } from './reader/tts/server-voices';
+import { sleepTimesFields } from './reader/tts/sleep-times-setting';
 import { resolveDeviceLiveVoice, speakOnce, VoiceNotHereError } from './reader/tts/speak-once';
 import { orbisVoiceById, orbisVoiceOrDefault, splitPiperVoice } from './reader/tts/voice-catalog';
 import { VOICE_LIVE_SVG, VOICE_RECORDED_SVG } from './reader/tts/voice-glyphs';
@@ -1541,6 +1542,11 @@ export class OrbisSettings extends PluginSettingTab {
             name: t('listening_page.keep_screen_awake'),
             desc: t('listening_page.keep_screen_awake_desc'),
             control: { type: 'toggle', key: 'keepScreenAwakeWhileListening' },
+          },
+          {
+            name: t('listening_page.sleep_times'),
+            desc: t('listening_page.sleep_times_desc'),
+            render: (setting) => sleepTimesFields(setting, this.plugin),
           },
         ],
       },

@@ -184,6 +184,7 @@ import {
 import { type GenProgress } from './reader/tts/recording-generator';
 import { mixLiveVoiceFor, mixLiveVoiceOnDevice, mixVoiceOnDevice } from './reader/tts/recording-library';
 import { type FinishedRun, RecordingRun } from './reader/tts/recording-run';
+import { settleSleepTimes } from './reader/tts/sleep-timer';
 import { type ResolvedLiveVoice, resolveDeviceLiveVoice, type SpeakOnceDeps, speakOnce } from './reader/tts/speak-once';
 import type { TtsEngineId } from './reader/tts/TtsEngine';
 import { getReadingUnits } from './reader/tts/tts-blocks';
@@ -2054,6 +2055,20 @@ export class OrbisReaderView
    *  player is open — and while locked, when it unlocks. */
   canLockListeningControls(): boolean {
     return this.tts.isBarOpen() || this.tts.isControlLockActive();
+  }
+
+  /** Whether *Set sleep timer…* applies: while the listening bar or the full-screen player is open, and not locked. */
+  canSetSleepTimer(): boolean {
+    return this.tts.isBarOpen() && !this.tts.isControlLockActive();
+  }
+
+  openSleepTimer(): void {
+    this.tts.openSleepTimer();
+  }
+
+  /** The sleep timer's three times, from settings. */
+  sleepTimes(): number[] {
+    return settleSleepTimes(this.plugin.settings.sleepTimerTimes);
   }
 
   /** The command: lock, or unlock when locked — see `PocketMode`. */

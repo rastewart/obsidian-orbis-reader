@@ -64,6 +64,7 @@ Under the cover are the progress bar, a row of playback controls and a row of ac
 | Control | What it does |
 |---|---|
 | **Show text** (down chevron, top left) | Goes back to the book text |
+| **Sleep timer** (moon, top right) | Pauses the audio after a time or at the end of a chapter. See [Set a sleep timer](#set-a-sleep-timer) |
 | Voice chip | Shows the current voice. Opens **Voice and source**, where you change the voice, select a recording or mix, or set the playback speed. See [The voice chip](#the-voice-chip) |
 | Progress bar | Moves through the track when you drag it. Three times show under it. On the left is the time into the track. In the middle is the time left in the book. On the right is the time left in the track |
 | **Previous track** and **Next track** | Go to the previous or next track. **Previous track** goes straight to the previous track, not to the start of the current one |
@@ -116,6 +117,30 @@ Audio bookmarks show on the **Annotations** tab with your other bookmarks. A hea
 You can also run **Select marks for listening and notes** from the command palette. The dialog saves each selection when you make it. The selections apply to this book only.
 
 To add or change marks, select **Manage marks** in the dialog. It opens the **Marks manager**.
+
+---
+
+## Set a sleep timer
+
+The sleep timer pauses the audio for you, after a time or at the end of a chapter.
+
+1. At the top right of the full-screen audio player, select **Sleep timer** (the moon).
+2. Do one of these:
+   - Select one of the three times. The timer starts at once.
+   - Beside **Minutes**, select **−** or **+** to set a time, then select **Start**.
+   - Beside **Chapters**, select **−** or **+** to set how many chapters to hear, then select **Start**. The current chapter is the first. The line below shows the name of the last one.
+
+You can also run **Set sleep timer…** from the command palette while the listening bar or the full-screen audio player is open.
+
+The time or the chapters left show under the moon. To change the timer, select the moon and start another. To stop it, select **Turn off**.
+
+- **When the time ends,** the audio finishes the sentence, then pauses. Select **Play** to continue from the next sentence.
+- **When you pause the audio,** the timer waits until you play it again.
+- **When you go past the last chapter of the timer,** the audio pauses at the end of the chapter you went to.
+- **When you close the listening bar or the book,** the timer turns off.
+- **In Pocket mode,** the time left shows, but you cannot change it. After the timer pauses the audio, the screen can turn off as usual.
+
+To change the three times, go to **Settings → Orbis Reader → Listening → Sleep timer times**.
 
 ---
 
@@ -490,7 +515,7 @@ Orbis Reader has no analytics and no telemetry. It does not report what you read
 
 These settings are in **Settings → Orbis Reader → Listening**.
 
-The rows from **Rewind button** to **Keep screen awake while listening** are in the **Playback** group. The two rows that start with **How much** are in the **Full-screen audio player** group. **Manage glossary** is in the **Pronunciation glossary** group.
+The rows from **Rewind button** to **Sleep timer times** are in the **Playback** group. The two rows that start with **How much** are in the **Full-screen audio player** group. **Manage glossary** is in the **Pronunciation glossary** group.
 
 | Setting | What it does |
 |---|---|
@@ -503,6 +528,7 @@ The rows from **Rewind button** to **Keep screen awake while listening** are in 
 | **Highlight while reading** | Sets how much text is highlighted as it is read: **Off**, **Word**, **Sentence** or **Paragraph**. The default is **Sentence**. When it is **Off**, the page still turns to follow the audio. **Word** is exact with system voices, and approximate with Orbis voices and recordings |
 | **Always use the live voice** | Plays your live voice, also for a book that has a recording |
 | **Keep screen awake while listening** | Keeps the screen on while audio plays. The battery drains faster. Disabled by default |
+| **Sleep timer times** | Sets the three times in the sleep timer, in minutes, from 1 to 180. The defaults are 15, 30 and 60 |
 | **How much the mark button marks** | Sets whether **Mark the passage** marks the current **Sentence** or **Paragraph**. |
 | **How much the note button captures** | Sets whether **Add note…** captures the current **Sentence** or **Paragraph**. |
 | **Manage glossary** | Opens the **Pronunciation glossary** dialog. |
@@ -513,7 +539,7 @@ With a live voice, a skip goes to the start of a sentence, so the time is approx
 
 Listening adds a longer pause at paragraph breaks and a clear pause at the end of each chapter.
 
-The live voice, the recorded voice and the **Playback** settings apply only to the device you set them on. The other settings are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+The live voice, the recorded voice and the **Playback** settings, except **Sleep timer times**, apply only to the device you set them on. The other settings are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
 ---
 

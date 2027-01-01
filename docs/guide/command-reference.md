@@ -147,6 +147,7 @@ These commands are available only when a book is open in the active pane. They d
 | Toggle listening bar | Opens or closes the listening bar. Opening the bar does not start the audio |
 | Toggle full-screen audio player | Opens the full-screen audio player. If the player is open, closes the player and the listening bar |
 | Lock listening controls | Locks the controls of the full-screen audio player for Pocket mode. Run it again, or slide the lock up, to unlock. Available while the listening bar or the full-screen audio player is open |
+| Set sleep timer… | Opens the **Sleep timer** dialog, where you set when the audio pauses by itself. Available while the listening bar or the full-screen audio player is open, except in Pocket mode. See [Set a sleep timer](listening.md#set-a-sleep-timer) |
 | Choose listening voice… | Opens the **Voice and source** dialog |
 | Manage recordings and mixes… | Opens the **Recordings and mixes** dialog for the book |
 | Select marks for listening and notes | Opens the **Marks for listening and notes** dialog. It sets the mark that a new note gets, and the mark that the full-screen audio player applies |

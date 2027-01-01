@@ -549,10 +549,23 @@ the largest one's phonemes.
 
 - **Keep screen awake** (Settings → Listening, opt-in, default off) — holds a screen wake lock
   (`navigator.wakeLock`) while audio is playing, and Pocket mode holds it while locked whatever the setting says
-  (`wantsScreenOn`); releases on pause/stop, re-acquires on
+  (`wantsScreenOn`) until the sleep timer ends; releases on pause/stop, re-acquires on
   return to foreground. Feature-detected: desktop (Electron), Android, iOS/iPadOS 16.4+.
   Because the screen staying on keeps Orbis foregrounded, this is also the practical way to keep
   audio alive on mobile (see OS controls below).
+- **Sleep timer** (`tts/sleep-timer.ts` for the rules, `tts/sleep-control.ts` for the moon,
+  `tts/SleepTimerModal.ts` for the dialog) — pauses after a time
+  or at the end of a chapter. It runs out between sentences, never inside one: the live loop asks after each sentence
+  (`sleepsAfter`), and a recording as each one starts (`onRecordedSegment`) and at the end of its track
+  (`onRecordedEnded`). It isn't one long timeout, which a phone can delay.
+  - Only playing time counts, so a pause holds it. Stopping or closing ends it.
+  - A chapter is all of its tracks. The timer keeps the chapter's `chapterHref`, since track numbers change when a
+    long chapter is divided, once the book is measured. Past that chapter, it stops after the one being read.
+  - It ends without a notice, since the reader may be asleep, and **Play** goes on from the next sentence.
+  - It lets go of the screen in Pocket mode too, until **Play** or unlocking. A phone beside a bed would otherwise
+    stay lit all night.
+  - The three times travel with the reader's settings (`sleepTimerTimes`). The last time started from the **Minutes**
+    row stays on the device.
 - **Pocket mode** (`tts/pocket-lock.ts`) — the full player's controls locked. On a phone or tablet the open padlock at
   the player's top right turns it on in one tap, mirroring the collapse chevron (below the ✕ in focus mode); the
   **Lock listening controls** command does it from the listening bar or either player, on any platform. Locked, the
@@ -857,12 +870,14 @@ while you listen live on a second worker. Mobile requires the ranged/chunked mod
 - **Toggle full-screen audio player** (`orbis-toggle-full-screen-audio-player`).
 - **Lock listening controls** (`orbis-lock-listening-controls`) — pocket mode; focus mode + full
   player only.
+- **Set sleep timer…** (`orbis-set-sleep-timer`) — the Sleep timer dialog, from the bar or the player, unless locked.
 - **Manage recordings** (`orbis-manage-recordings-and-mixes`) — opens `RecordingsModal` (record
   editions, build mixes, view/delete). Also reachable from the Voice & source popup.
 
 **Settings → Listening:** live voice picker (Orbis / multi-voice / system, via the shared
 `liveVoicePicker` binding) · recorded-voice generation config (Piper / server) · "always use live
 voice" · **Downloaded voices** (Manage downloads — the only place a voice is deleted) · Read ahead · **Highlight while reading** (off/word/sentence/paragraph) · Keep screen awake ·
+Sleep timer times ·
 **Pronunciation glossary** (Manage glossary…) · full-screen-player
 highlight color · Highlight-button / Note-button granularity. Default rate lives with the other reading prefs. **In-reader:** the
 **Voice & source** popup (voice provenance + recording picker + Change voice) opens from the

@@ -200,14 +200,16 @@ describe('turning Pocket mode on and off', () => {
 describe('holding the screen on while listening', () => {
   it('holds it while Pocket mode is locked, playing or paused, whatever the setting says', () => {
     for (const playing of [true, false]) {
-      expect(wantsScreenOn({ keepScreenAwake: false, playing, pocketLocked: true })).toBe(true);
+      expect(wantsScreenOn({ keepScreenAwake: false, playing, pocketLocked: true, asleep: false })).toBe(true);
+      // Not once the sleep timer has paused the audio, or a phone beside a bed would stay lit.
+      expect(wantsScreenOn({ keepScreenAwake: false, playing: false, pocketLocked: true, asleep: true })).toBe(false);
     }
   });
 
   it('otherwise holds it only while audio plays with Keep screen awake on', () => {
-    expect(wantsScreenOn({ keepScreenAwake: true, playing: true, pocketLocked: false })).toBe(true);
-    expect(wantsScreenOn({ keepScreenAwake: true, playing: false, pocketLocked: false })).toBe(false);
-    expect(wantsScreenOn({ keepScreenAwake: false, playing: true, pocketLocked: false })).toBe(false);
+    expect(wantsScreenOn({ keepScreenAwake: true, playing: true, pocketLocked: false, asleep: false })).toBe(true);
+    expect(wantsScreenOn({ keepScreenAwake: true, playing: false, pocketLocked: false, asleep: false })).toBe(false);
+    expect(wantsScreenOn({ keepScreenAwake: false, playing: true, pocketLocked: false, asleep: false })).toBe(false);
   });
 });
 

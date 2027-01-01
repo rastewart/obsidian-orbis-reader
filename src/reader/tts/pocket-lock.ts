@@ -253,7 +253,15 @@ export class PocketMode {
  * **Pocket mode holds it because a phone needs it.** The audio stops when the screen goes off, so listening with the
  * phone in a pocket only works with the screen on — and that is what Pocket mode is for. It already dims the screen to
  * near black, which is what keeping it on costs least with.
+ *
+ * **Not after the sleep timer**, or a phone beside a bed would stay lit all night. Play or unlocking ends that.
  */
-export function wantsScreenOn(o: { keepScreenAwake: boolean; playing: boolean; pocketLocked: boolean }): boolean {
-  return o.pocketLocked || (o.keepScreenAwake && o.playing);
+export function wantsScreenOn(o: {
+  keepScreenAwake: boolean;
+  playing: boolean;
+  pocketLocked: boolean;
+  /** The sleep timer paused the audio, and nothing has been touched since. */
+  asleep: boolean;
+}): boolean {
+  return (o.pocketLocked && !o.asleep) || (o.keepScreenAwake && o.playing);
 }

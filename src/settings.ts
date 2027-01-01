@@ -19,6 +19,7 @@ import { BODY_TEXT, KEEP_FONT } from './reader/body-text';
 import { bookBoxesCss } from './reader/book-boxes';
 import type { Dictionaries } from './reader/lookup/DictionaryService';
 import type { Pronouncer, Pronunciation } from './reader/tts/pronunciations';
+import { SLEEP_TIMES_DEFAULT } from './reader/tts/sleep-timer';
 import { MAX_PIECE_CHARS } from './reader/tts/synth-pieces';
 import { defaultThemeList, type ListedTheme, type ThemeColors } from './reader-themes';
 import type { GoalEntry } from './reading-history';
@@ -939,6 +940,8 @@ export interface OrbisPluginSettings {
    * `settleChapterMin`. Synced.
    */
   historyChapterMinWords: number;
+  /** The sleep timer's three times, in minutes, read through `settleSleepTimes`. */
+  sleepTimerTimes: number[];
   /** The week's first day for the weekly goals: the language's, or Sunday, Monday or Saturday. Synced. */
   historyWeekStart: WeekStart;
   /** Each day's reading written to that day's daily note, a line for each book. Synced. See `history-daily-note.ts`. */
@@ -1260,6 +1263,7 @@ export const DEFAULT_PLUGIN_SETTINGS: OrbisPluginSettings = {
   historyGoals: [], // none
   historyGoalNotices: true,
   historyChapterMinWords: 100,
+  sleepTimerTimes: [...SLEEP_TIMES_DEFAULT],
   historyWeekStart: 'locale',
   historyDailyNote: false,
   recallBlankFrom: 'furthest',

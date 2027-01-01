@@ -30,6 +30,7 @@ import { fontTests } from './tests/fonts';
 import { historyTests } from './tests/history';
 import { libraryTests } from './tests/library';
 import { linkTests } from './tests/links';
+import { listeningTests } from './tests/listening';
 import { marksTests } from './tests/marks';
 import { navigationTests } from './tests/navigation';
 import { notesTests } from './tests/notes';
@@ -58,6 +59,7 @@ const ALL: E2eTest[] = [
   ...historyTests,
   ...navigationTests,
   ...fixTocTests,
+  ...listeningTests,
   ...notesTests,
   ...marksTests,
   ...conversionTests,

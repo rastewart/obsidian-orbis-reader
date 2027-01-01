@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ## [Unreleased]
 
+### Added
+
+- **Sleep timer.** Listening can pause by itself after a time or at the end of a chapter. Select the moon at the top right of the full-screen audio player, or run *Set sleep timer…*. Choose 15, 30 or 60 minutes, another time, or a number of chapters. The time left shows under the moon. To change the three times, go to **Settings → Listening → Sleep timer times**.
+
 ### Fixed
 
 - **Footnote numbers read aloud.** Listening no longer says the number of a footnote, and no longer joins the sentences on each side of it. The number stays on the page. A recording you already have still says the numbers until you make it again.

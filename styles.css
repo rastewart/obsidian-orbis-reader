@@ -4837,6 +4837,101 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   right: 14px;
   z-index: 1;
 }
+/* The sleep timer's moon, with what is left under it. In the corner, or beside the lock where there is one. */
+.orbis-tts-player-sleep {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.is-mobile .orbis-tts-player-sleep {
+  right: 60px;
+}
+.orbis-tts-player-sleep-left {
+  font-size: var(--orbis-font-10);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.orbis-tts-player-sleep-left:empty {
+  display: none;
+}
+.orbis-tts-player-sleep.is-set:not(#orbis#important) {
+  height: auto;
+  color: var(--text-accent);
+}
+/* Pocket mode shows what is left and can't change it, so it is a line of text there, above the directions. */
+.orbis-tts-player.orbis-locked .orbis-tts-player-sleep {
+  display: none;
+}
+.orbis-tts-player.orbis-locked .orbis-tts-player-sleep.is-set:not(#orbis#important) {
+  display: flex;
+  position: static;
+  flex-direction: row;
+  gap: 6px;
+  border: none;
+  pointer-events: none;
+}
+
+/* The Sleep timer dialog. Room for the focus ring at the sides, which the scrolling body would cut off. */
+.modal.orbis-sleep-timer.orbis-compact-modal .modal-content {
+  padding: 4px 8px 12px;
+}
+.orbis-sleep-now {
+  text-align: center;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.orbis-sleep-times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.orbis-sleep-times button,
+.orbis-sleep-row button {
+  min-height: 40px;
+}
+.orbis-sleep-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.orbis-sleep-label {
+  flex: 1;
+  min-width: 0;
+}
+.orbis-sleep-step {
+  width: 40px;
+  padding: 0;
+  font-size: var(--orbis-font-16);
+  touch-action: manipulation; /* two quick presses are two steps, not a zoom */
+  user-select: none;
+}
+.orbis-sleep-step[aria-disabled="true"] {
+  opacity: 0.4;
+}
+.orbis-sleep-value {
+  width: 2.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.orbis-sleep-start {
+  margin-inline-start: 6px;
+}
+.orbis-sleep-after {
+  margin-top: 6px;
+  font-size: var(--orbis-font-12);
+  color: var(--text-muted);
+  /* Two lines kept, so the rows don't move as the chapter changes. */
+  line-height: 1.35;
+  min-height: 2.7em;
+  overflow-wrap: anywhere;
+}
+
 /* Same reason as `.orbis-data-cover.orbis-has-generated-cover`, and the width has to be stated too: this box is
    normally sized by the image inside it, and generated artwork has no intrinsic size to be sized by. Bounded well
    under the `max-height` below — a cover is something you glance at over a player, not the player's subject. */
@@ -5093,6 +5188,7 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
    `:not(#orbis#important)` beats the .orbis-ctrl-btn base and community-theme button styling. */
 .orbis-focus-mode .orbis-tts-player-collapse:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-lock:not(#orbis#important),
+.orbis-focus-mode .orbis-tts-player-sleep:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-skip:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-chapter:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-action:not(#orbis#important) {
@@ -5106,6 +5202,7 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 }
 .orbis-focus-mode .orbis-tts-player-collapse:hover:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-lock:hover:not(#orbis#important),
+.orbis-focus-mode .orbis-tts-player-sleep:hover:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-action:hover:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-skip:hover:not(#orbis#important),
 .orbis-focus-mode .orbis-tts-player-chapter:hover:not(#orbis#important) {

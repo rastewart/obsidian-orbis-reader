@@ -164,7 +164,7 @@ Every step carries one tag.
 ---
 ## Listening settings
 
-- [ ] `once` **Settings → Orbis Reader → Listening** lists **Live voice**, **Hear the live voice**, **Recorded voice** and **Hear the recording voice**; then under **Playback**: **Rewind button** and **Forward button** (5 to 60 seconds, 15 to start with), **Read ahead** (**Sentence**, **A few sentences**), **Highlight while reading** (**Off**, **Word**, **Sentence**, **Paragraph**), **Always use the live voice** (off) and **Keep screen awake while listening** (off); then **Full-screen audio player** with its two rows, and **Pronunciation glossary**.
+- [ ] `once` **Settings → Orbis Reader → Listening** lists **Live voice**, **Hear the live voice**, **Recorded voice** and **Hear the recording voice**; then under **Playback**: **Rewind button** and **Forward button** (5 to 60 seconds, 15 to start with), **Read ahead** (**Sentence**, **A few sentences**), **Highlight while reading** (**Off**, **Word**, **Sentence**, **Paragraph**), **Always use the live voice** (off), **Keep screen awake while listening** (off) and **Sleep timer times** (15, 30 and 60); then **Full-screen audio player** with its two rows, and **Pronunciation glossary**.
 
 - [ ] `each` Set **Rewind button** to **5 seconds**: the bar's **↺** tooltip or label reads **Back 5 seconds**, and it moves back a sentence or so. Set it back.
 
@@ -298,6 +298,21 @@ These use `long-chapter.epub` and the on-device engine — **Settings → Listen
 - [ ] `desktop` The full-screen audio player has no lock at its top right. With the player open, run **Lock listening controls**: it locks, in Focus mode, as on a phone. Run it again: it unlocks and leaves Focus mode.
 
 - [ ] `once` Close the listening bar: the command palette has no **Lock listening controls**.
+
+---
+## Sleep timer
+
+- [ ] `each` Open the full-screen audio player and play. Select the moon at the top right: **Sleep timer** opens with **15 min**, **30 min** and **60 min**, a **Minutes** row at 20, and a **Chapters** row at 1 with the current chapter's name under it. All of it fits on the screen. Hold **+** beside **Minutes**: the number goes up by 5 until you let go, and stops at 180.
+
+- [ ] `each` In **Settings → Orbis Reader → Listening**, set the first of **Sleep timer times** to 1. Play, select the moon, then **1 min**. *1m* shows under the moon. After a minute the audio finishes its sentence and pauses, and the time goes. Select **Play**: it goes on from the next sentence. Set the time back to 15.
+
+- [ ] `once` Start the timer, pause for a minute and play again: the time left has not changed while paused.
+
+- [ ] `once` In `footnotes.epub`, start at **Chapter One** and set **Chapters** to 1. The audio pauses at the end of the chapter, and **Play** starts the next one. Do the same with a recorded chapter.
+
+- [ ] `phone` Set a one-minute timer and lock the controls. The time left shows above **Controls locked** and a touch on it does nothing. After the audio pauses, leave the phone past its auto-lock time: the screen turns off.
+
+- [ ] `once` Close the listening bar: the command palette has no **Set sleep timer…**. Open it: the command opens the dialog.
 
 ---
 ## Clean up

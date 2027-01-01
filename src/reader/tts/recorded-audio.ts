@@ -173,8 +173,13 @@ export class RecordedAudioPlayer {
     }
   };
 
-  play(): Promise<void> {
-    return this.audio.play();
+  async play(): Promise<void> {
+    try {
+      await this.audio.play();
+    } catch (e) {
+      // Paused before it began, as when the next track is made ready while listening is paused. Not a failure.
+      if (!(e instanceof DOMException && e.name === 'AbortError')) throw e;
+    }
   }
   pause(): void {
     this.audio.pause();
