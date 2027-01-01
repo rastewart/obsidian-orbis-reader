@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Sleep timer.** Listening can pause by itself after a time or at the end of a chapter. Select the moon at the top right of the full-screen audio player, or run *Set sleep timer…*. Choose 15, 30 or 60 minutes, another time, or a number of chapters. The audio starts if it isn't playing, and the time left shows under the moon. To change the three times, go to **Settings → Listening → Sleep timer times**.
+- **Sleep timer.** Listening can pause by itself after a time or at the end of a chapter. Select the stopwatch at the top right of the full-screen audio player, or run *Set sleep timer…*. Choose 15, 30 or 60 minutes, another time, or a number of chapters. The audio starts if it isn't playing, and the time left shows in the player and over the book. To change the three times, go to **Settings → Listening → Sleep timer times**.
 
 ### Fixed
 

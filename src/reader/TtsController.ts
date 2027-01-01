@@ -422,6 +422,8 @@ export class TtsController {
   ) {
     this.sleep = new SleepControl({
       app: ctx.app,
+      pane: ctx.contentEl,
+      playerShowing: () => this.textHidden,
       parts: () => this.host.chapterParts(),
       partIndex: () => this.describedChapterIndex(),
       times: () => this.host.sleepTimes(),
@@ -2899,6 +2901,7 @@ export class TtsController {
     this.logTransport(hidden ? 'show-player' : 'show-text');
     this.playerEl?.toggle(hidden);
     this.barEl_?.toggle(!hidden); // the full player replaces the compact bar
+    this.sleep.paint(); // its floating button is for the book alone
     this.host.setFullPlayerActive(hidden); // hide the floating history back/forward over the player
     this.setReaderTopSpace(!hidden && this.ctx.focusMode); // player covers text; compact bar mustn't
     if (hidden) {

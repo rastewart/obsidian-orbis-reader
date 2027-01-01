@@ -100,6 +100,7 @@ export class RecordingRun {
     this.stopWaitingForBook();
     this.recordingChip?.remove();
     this.recordingChip = null;
+    this.ctx.contentEl.removeClass('orbis-has-recording-chip');
   }
 
   /** The edition a run is writing into, for `RecordingLibraryCtx.activeRunKey`. */
@@ -323,6 +324,8 @@ export class RecordingRun {
     const running = !!p && this.isRecording() && !this.recordingProgress;
     const finished = this.recordingProgress ? null : this.finishedWaiting;
     const done = finished !== null;
+    // The sleep timer's floating button goes above the chip.
+    this.ctx.contentEl.toggleClass('orbis-has-recording-chip', running || done);
     const counts = finished ?? (p ? { done: p.chaptersDone, total: p.chaptersTotal } : null);
     if (!counts || (!running && !done)) {
       this.recordingChip?.remove();

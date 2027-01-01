@@ -329,8 +329,8 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
       goal and no reminder, with unit tests and e2e tests
 - [x] **Named Reading streaks and goals** (2026-12-20). The Setup item, the settings page, its switch and the guide's
       page and its file name. The view, its command, the Library widget and a book's reading data section keep Reading history
-- [x] **Sleep timer** (2027-01-01). Pauses listening after a time or at the end of a chapter, from a moon on the
-      full-screen audio player or a command, with three times in settings. Footnote numbers left out of listening and
+- [x] **Sleep timer** (2027-01-01). Pauses listening after a time or at the end of a chapter, from a button on
+      the full-screen audio player or a command, with three times in settings and the time left floating over the book. Footnote numbers left out of listening and
       the chapter's name shown on a small phone went with it. Unit tests and e2e tests
 
 ---

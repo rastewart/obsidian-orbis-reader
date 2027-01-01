@@ -178,7 +178,7 @@ const en = {
   'sleep_timer.left_minute': 'Stops in 1 minute',
   'sleep_timer.left_minutes': 'Stops in {{n}} minutes',
   'sleep_timer.left_chapter': 'Stops after “{{chapter}}”',
-  // Under the moon, where there is room for about four characters.
+  // On the timer's buttons, where there is room for about four characters.
   'sleep_timer.short_minutes': '{{n}}m',
   'sleep_timer.short_chapters': '{{n}} ch',
   'tts.book_left': '~{{time}} left',

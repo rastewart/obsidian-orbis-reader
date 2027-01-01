@@ -190,6 +190,45 @@ body {
   width: 13px;
   height: 13px;
 }
+/* The sleep timer over the book, while one is set: in the recording chip's corner and above it when both show. Smaller,
+   since it can stay for an hour over the ends of the lines, and as dim as the page. */
+.orbis-sleep-chip {
+  position: absolute;
+  right: 16px;
+  bottom: calc(
+    max(var(--orbis-float-chip-bottom), var(--orbis-phone-bar)) +
+    var(--orbis-focus-bottom-inset, 0px) +
+    var(--orbis-sleep-chip-lift, 0px)
+  );
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: var(--cursor);
+  filter: var(--orbis-host-filter, none);
+}
+.orbis-sleep-chip:not(#orbis#important) {
+  height: 28px;
+  padding: 0 9px 0 7px;
+  border: none;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.orbis-has-recording-chip {
+  --orbis-sleep-chip-lift: 40px;
+}
+.orbis-sleep-chip-icon {
+  display: flex;
+}
+.orbis-sleep-chip-icon svg {
+  width: 15px;
+  height: 15px;
+}
 @keyframes orbis-recording-spin {
   to {
     transform: rotate(360deg);
@@ -4843,7 +4882,8 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   right: 14px;
   z-index: 1;
 }
-/* The sleep timer's moon, with what is left under it. In the corner, or beside the lock where there is one. */
+/* The sleep timer's button, with what is left under it. In the corner, or below the lock where there is one: beside it,
+   the time touched the cover. */
 .orbis-tts-player-sleep {
   position: absolute;
   top: 10px;
@@ -4853,9 +4893,10 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   gap: 2px;
 }
 .is-mobile .orbis-tts-player-sleep {
-  right: 60px;
+  top: 46px;
 }
 .orbis-tts-player-sleep-left {
+  margin-inline: -8px; /* a long time doesn't widen the button, so its icon stays under the lock */
   font-size: var(--orbis-font-10);
   line-height: 1;
   white-space: nowrap;
@@ -4871,6 +4912,9 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 /* Pocket mode shows what is left and can't change it, so it is a line of text there, above the directions. */
 .orbis-tts-player.orbis-locked .orbis-tts-player-sleep {
   display: none;
+}
+.orbis-tts-player.orbis-locked .orbis-tts-player-sleep-left {
+  margin-inline: 0;
 }
 .orbis-tts-player.orbis-locked .orbis-tts-player-sleep.is-set:not(#orbis#important) {
   display: flex;
@@ -11867,7 +11911,8 @@ body .orbis-focus-mode .orbis-debug-chip {
 }
 /* The recording chip too, in the other corner. It has to clear the progress indicator's strip, which would take its
    taps. */
-body .orbis-focus-mode .orbis-recording-chip {
+body .orbis-focus-mode .orbis-recording-chip,
+body .orbis-focus-mode .orbis-sleep-chip {
   position: fixed;
   right: calc(env(safe-area-inset-right, 0px) + 16px);
 }

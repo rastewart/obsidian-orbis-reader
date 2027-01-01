@@ -306,17 +306,21 @@ These use `long-chapter.epub` and the on-device engine — **Settings → Listen
 ---
 ## Sleep timer
 
-- [ ] `each` Open the full-screen audio player and play. Select the moon at the top right: **Sleep timer** opens with **15 min**, **30 min** and **60 min**, a **Minutes** row at 20, and a **Chapters** row at 1 with the current chapter's name under it. All of it fits on the screen. Hold **+** beside **Minutes**: the number goes up by 5 until you let go, and stops at 180.
+- [ ] `each` Open the full-screen audio player and play. Select the stopwatch at the top right: **Sleep timer** opens with **15 min**, **30 min** and **60 min**, a **Minutes** row at 20, and a **Chapters** row at 1 with the current chapter's name under it. All of it fits on the screen. Hold **+** beside **Minutes**: the number goes up by 5 until you let go, and stops at 180.
 
-- [ ] `each` In **Settings → Orbis Reader → Listening**, set the first of **Sleep timer times** to 1. Play, select the moon, then **1 min**. *1m* shows under the moon. After a minute the audio finishes its sentence and pauses, and the time goes. Select **Play**: it goes on from the next sentence. Set the time back to 15.
+- [ ] `each` In **Settings → Orbis Reader → Listening**, set the first of **Sleep timer times** to 1. Play, select the stopwatch, then **1 min**. *1m* shows under the stopwatch. After a minute the audio finishes its sentence and pauses, and the time goes. Select **Play**: it goes on from the next sentence. Set the time back to 15.
 
-- [ ] `each` With the audio paused, select the moon and one of the three times: the audio plays. Pause, and do the same with **Start** beside **Minutes** and beside **Chapters**.
+- [ ] `each` With the audio paused, select the stopwatch and one of the three times: the audio plays. Pause, and do the same with **Start** beside **Minutes** and beside **Chapters**.
 
 - [ ] `once` Start the timer, pause for a minute and play again: the time left has not changed while paused.
 
 - [ ] `once` In `footnotes.epub`, start at **Chapter One** and set **Chapters** to 1. The audio pauses at the end of the chapter, and **Play** starts the next one. Do the same with a recorded chapter.
 
 - [ ] `phone` Set a one-minute timer and lock the controls. The time left shows above **Controls locked** and a touch on it does nothing. After the audio pauses, leave the phone past its auto-lock time: the screen turns off.
+
+- [ ] `each` Set a timer and select **Show text**. A small stopwatch with the time left shows at the bottom right of the book, clear of Obsidian's buttons on a phone. Select it: the **Sleep timer** dialog opens. In Focus mode it is clear of the progress indicator. Set **Brightness** to 50%: it dims with the page. Open the player: it is gone. In the player, the stopwatch is below the lock on a phone and clear of the cover.
+
+- [ ] `once` Start a recording, close its dialog and set a timer: the stopwatch is above the recording icon. Cancel the recording: it moves down.
 
 - [ ] `once` Close the listening bar: the command palette has no **Set sleep timer…**. Open it: the command opens the dialog.
 

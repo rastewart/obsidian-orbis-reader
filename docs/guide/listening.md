@@ -66,7 +66,7 @@ Under the cover are the progress bar, a row of playback controls and a row of ac
 | Control | What it does |
 |---|---|
 | **Show text** (down chevron, top left) | Goes back to the book text |
-| **Sleep timer** (moon, top right) | Pauses the audio after a time or at the end of a chapter. See [Set a sleep timer](#set-a-sleep-timer) |
+| **Sleep timer** (stopwatch, top right) | Pauses the audio after a time or at the end of a chapter. See [Set a sleep timer](#set-a-sleep-timer) |
 | Voice chip | Shows the current voice. Opens **Voice and source**, where you change the voice, select a recording or mix, or set the playback speed. See [The voice chip](#the-voice-chip) |
 | Progress bar | Moves through the track when you drag it. Three times show under it. On the left is the time into the track. In the middle is the time left in the book. On the right is the time left in the track |
 | **Previous track** and **Next track** | Go to the previous or next track. **Previous track** goes straight to the previous track, not to the start of the current one |
@@ -126,7 +126,7 @@ To add or change marks, select **Manage marks** in the dialog. It opens the **Ma
 
 The sleep timer pauses the audio for you, after a time or at the end of a chapter.
 
-1. At the top right of the full-screen audio player, select **Sleep timer** (the moon).
+1. At the top right of the full-screen audio player, select **Sleep timer** (the stopwatch).
 2. Do one of these:
    - Select one of the three times.
    - Beside **Minutes**, select **−** or **+** to set a time, then select **Start**.
@@ -136,7 +136,9 @@ The timer starts at once. If the audio is not playing, it starts too.
 
 You can also run **Set sleep timer…** from the command palette while the listening bar or the full-screen audio player is open.
 
-The time or the chapters left show under the moon. To change the timer, select the moon and start another. To stop it, select **Turn off**.
+The time or the chapters left show under the stopwatch. When you go back to the book, they show in a small button at the bottom right.
+
+To change the timer, select the stopwatch or that button, then start another. To stop it, select **Turn off**.
 
 - **When the time ends,** the audio finishes the sentence, then pauses. Select **Play** to continue from the next sentence.
 - **When you pause the audio,** the timer waits until you play it again.

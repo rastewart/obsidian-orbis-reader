@@ -95,7 +95,8 @@ it('costs time in proportion to the number of references', () => {
   // The quickest of three, since another program can slow any one of them.
   const ms = (n: number): number => Math.min(once(n), once(n), once(n));
   ms(50);
-  expect(ms(1200) / Math.max(ms(300), 1)).toBeLessThan(10);
+  // Eight times as many: about 8 in proportion, 64 if each one looked at all the others. Wide apart, for a busy computer.
+  expect(ms(2400) / Math.max(ms(300), 1)).toBeLessThan(30);
 });
 
 describe('a long chapter divided into tracks', () => {

@@ -21,7 +21,7 @@
   "src/reader/AnnotationController.ts": 3025,
   "src/reader/LocationIndex.ts": 960,
   "src/reader/SearchController.ts": 1286,
-  "src/reader/TtsController.ts": 3665,
+  "src/reader/TtsController.ts": 3668,
   "src/reader/export-format.ts": 917,
   "src/reader/recall/RecallController.ts": 934,
   "src/reader/tts/recording.ts": 1224,

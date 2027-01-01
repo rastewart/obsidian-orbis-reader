@@ -1,11 +1,11 @@
 // The Sleep timer dialog: three times that start at once, a time and a number of chapters that start with Start, and
-// Turn off. Opened by the moon in the full-screen audio player and by the command Set sleep timer.
+// Turn off. Opened by the timer's buttons and by the command Set sleep timer.
 
 import type { App } from 'obsidian';
 import { actionButton, actionRow } from '../../controls';
 import { t } from '../../i18n';
 import { OrbisModal } from '../../OrbisModal';
-import { MOON_SVG } from '../../system-glyphs';
+import { TIMER_SVG } from '../../system-glyphs';
 import { SLEEP_MINUTES, type SleepChapter, type SleepLeft } from './sleep-timer';
 
 export interface SleepTimerDeps {
@@ -33,7 +33,7 @@ export class SleepTimerModal extends OrbisModal {
     app: App,
     private readonly deps: SleepTimerDeps
   ) {
-    super(app, { icon: MOON_SVG, compact: true });
+    super(app, { icon: TIMER_SVG, compact: true });
   }
 
   protected dialogTitle(): string {
@@ -163,7 +163,7 @@ export class SleepTimerModal extends OrbisModal {
   }
 }
 
-/** What is left, in words: the dialog's first line and the moon's accessible name. */
+/** What is left, in words: the dialog's first line and the buttons' accessible name. */
 export function sleepLeftText(left: SleepLeft): string {
   if (left.kind === 'chapters') return t('sleep_timer.left_chapter', { chapter: left.label });
   return t(left.minutes === 1 ? 'sleep_timer.left_minute' : 'sleep_timer.left_minutes', { n: String(left.minutes) });

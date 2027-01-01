@@ -561,7 +561,7 @@ the largest one's phonemes.
   covered the last row of buttons. The header and the Orbis toolbar stay, so the player isn't opened in focus mode: the
   navigator is how a reader goes to another chapter. The bar comes back when the player closes, in another tab and
   while a sidebar is open. See [Obsidian's native interface](dialog-system.md#obsidians-native-interface).
-- **Sleep timer** (`tts/sleep-timer.ts` for the rules, `tts/sleep-control.ts` for the moon,
+- **Sleep timer** (`tts/sleep-timer.ts` for the rules, `tts/sleep-control.ts` for its buttons,
   `tts/SleepTimerModal.ts` for the dialog) — pauses after a time
   or at the end of a chapter. It runs out between sentences, never inside one: the live loop asks after each sentence
   (`sleepsAfter`), and a recording as each one starts (`onRecordedSegment`) and at the end of its track
@@ -570,6 +570,10 @@ the largest one's phonemes.
   - A chapter is all of its tracks. The timer keeps the chapter's `chapterHref`, since track numbers change when a
     long chapter is divided, once the book is measured. Past that chapter, it stops after the one being read.
   - Starting it plays the audio, whichever button started it. A timer that waits for **Play** looks broken.
+  - In the player its button is below the lock. Beside the lock, the time touched a large cover.
+  - Over the book it is a floating button (`.orbis-sleep-chip`), only while a timer is set. The listening bar has no
+    room: a long voice or recording name fills it on a phone. It is in the recording chip's corner, and above the chip
+    when both show (`orbis-has-recording-chip`).
   - It ends without a notice, since the reader may be asleep, and **Play** goes on from the next sentence.
   - It lets go of the screen in Pocket mode too, until **Play** or unlocking. A phone beside a bed would otherwise
     stay lit all night.

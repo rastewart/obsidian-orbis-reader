@@ -116,12 +116,12 @@ function recordingAt(): { track: number; seconds: number } {
   return { track: tts.recordedChapterIdx, seconds: tts.recorded?.currentTime ?? -1 };
 }
 
-/** What was read, whether it goes on, and what the player and its moon say. */
+/** What was read, whether it goes on, and what the player and its timer say. */
 function listening(): {
   heard: string[];
   playing: boolean;
   track: string;
-  moon: string;
+  left: string;
   label: string;
   screenOn: boolean;
 } {
@@ -130,13 +130,13 @@ function listening(): {
     heard: string[];
     screenOn: boolean;
   };
-  const moon = document.querySelector('.orbis-tts-player-sleep');
+  const timer = document.querySelector('.orbis-tts-player-sleep');
   return {
     heard: [...w.heard],
     playing: w.app.workspace.getLeavesOfType('orbis-reader')[0].view.tts.isPlaying(),
     track: document.querySelector('.orbis-tts-player-chapter-label')?.textContent ?? '',
-    moon: moon?.textContent ?? '',
-    label: moon?.getAttribute('aria-label') ?? '',
+    left: timer?.textContent ?? '',
+    label: timer?.getAttribute('aria-label') ?? '',
     screenOn: w.screenOn,
   };
 }
@@ -182,9 +182,15 @@ function timerDialog(): {
   };
 }
 
-const MOON = '.orbis-tts-player-sleep';
+const TIMER = '.orbis-tts-player-sleep';
 const DIALOG = '.orbis-sleep-timer';
 const PLAY = '.orbis-tts-player-play';
+
+/** The floating timer over the book: what it says, or null when it isn't on the screen. */
+function floating(): string | null {
+  const chip = document.querySelector<HTMLElement>('.orbis-sleep-chip');
+  return chip?.isShown() ? chip.textContent : null;
+}
 
 async function openPlayer(page: Page, section: number, msEach: number, play: boolean): Promise<void> {
   await page.run(openBook, FOOTNOTES, 30_000);
@@ -263,7 +269,7 @@ export const listeningTests: E2eTest[] = [
     run: async ({ page }) => {
       try {
         await openPlayer(page, await chapterOne(page), 400, true);
-        await page.run(pressIn, MOON, '');
+        await page.run(pressIn, TIMER, '');
         const fresh = await page.run(timerDialog);
         expect(fresh.times.join() === '15 min,30 min,60 min', `the times were ${fresh.times.join()}`);
         expect(fresh.now === '' && !fresh.off, `with no timer set it said "${fresh.now}"`);
@@ -272,18 +278,18 @@ export const listeningTests: E2eTest[] = [
         await page.run(minutesPass, 10);
         const set = await until(
           () => page.run(listening),
-          (l) => l.moon === '5m',
+          (l) => l.left === '5m',
           5_000,
-          'the moon did not show 5m'
+          'the timer button did not show 5m'
         );
-        expect(set.label === 'Sleep timer. Stops in 5 minutes', `the moon is named "${set.label}"`);
+        expect(set.label === 'Sleep timer. Stops in 5 minutes', `the timer button is named "${set.label}"`);
 
         await page.run(pressIn, PLAY, '');
         await paused(page, 'it did not pause');
         await page.run(minutesPass, 60);
         await pause(1200);
         const held = await page.run(listening);
-        expect(held.moon === '5m', `after an hour paused the moon said ${held.moon}`);
+        expect(held.left === '5m', `after an hour paused the timer button said ${held.left}`);
 
         // In Pocket mode: the time shows, the command isn't offered, and the screen stays on until the timer ends.
         await page.run(pressIn, PLAY, '');
@@ -294,14 +300,14 @@ export const listeningTests: E2eTest[] = [
           5_000,
           'Pocket mode let the screen go'
         );
-        expect(locked.moon === '5m', `in Pocket mode the moon said ${locked.moon}`);
+        expect(locked.left === '5m', `in Pocket mode the timer button said ${locked.left}`);
         const offered = (await page.run(orbisCommands)).some((c) => c.id === SLEEP);
         expect(!offered, 'the command was offered with the controls locked');
 
         const from = await page.run(noticeCount);
         await page.run(minutesPass, 5);
         const ended = await paused(page, 'the timer did not pause the audio');
-        expect(ended.moon === '' && ended.label === 'Sleep timer', `after it the moon said "${ended.label}"`);
+        expect(ended.left === '' && ended.label === 'Sleep timer', `after it the timer button said "${ended.label}"`);
         expect(!ended.screenOn, 'the screen was still kept on');
         const said = await page.run(noticesSince, from, '', 500);
         expect(said.length === 0, `a notice showed: ${said.join()}`);
@@ -347,11 +353,11 @@ export const listeningTests: E2eTest[] = [
         await page.run(pressIn, DIALOG, 'Start with these chapters');
         // Start plays what was paused.
         const started = await page.run(listening);
-        expect(started.moon === '2 ch', `the moon said ${started.moon}, not two chapters`);
+        expect(started.left === '2 ch', `the timer button said ${started.left}, not two chapters`);
         expect(started.playing, 'Start did not play the audio');
         const left = await until(
           () => page.run(listening),
-          (l) => l.moon === '1 ch',
+          (l) => l.left === '1 ch',
           30_000,
           'it did not count down'
         );
@@ -365,7 +371,7 @@ export const listeningTests: E2eTest[] = [
           10_000,
           'Play did not start the next chapter'
         );
-        expect(next.moon === '', `the timer was still set: ${next.moon}`);
+        expect(next.left === '', `the timer was still set: ${next.left}`);
       } finally {
         await page.run(closePlayer);
       }
@@ -377,36 +383,64 @@ export const listeningTests: E2eTest[] = [
       try {
         await page.run(setPluginSetting, 'sleepTimerTimes', [10, 45, 90]);
         await openPlayer(page, await chapterOne(page), 400, false);
-        await page.run(pressIn, MOON, '');
+        await page.run(pressIn, TIMER, '');
         const dialog = await page.run(timerDialog);
         expect(dialog.times.join() === '10 min,45 min,90 min', `the times were ${dialog.times.join()}`);
         expect(dialog.minutes === '20', `the Minutes row opened at ${dialog.minutes}`);
         await page.run(pressIn, DIALOG, 'More minutes');
         await page.run(pressIn, DIALOG, 'Start with these minutes');
-        expect((await page.run(listening)).moon === '25m', 'the moon did not show 25m');
+        expect((await page.run(listening)).left === '25m', 'the timer button did not show 25m');
         await until(
           () => page.run(listening),
           (l) => l.playing && l.heard.length > 0,
           10_000,
           'Start did not play audio that had not played yet'
         );
-        await page.run(pressIn, MOON, '');
+        await page.run(pressIn, TIMER, '');
         const again = await page.run(timerDialog);
         expect(again.minutes === '25', `the Minutes row opened again at ${again.minutes}`);
         expect(again.now === 'Stops in 25 minutes', `it said "${again.now}"`);
         await page.run(pressIn, DIALOG, 'Turn off');
-        expect((await page.run(listening)).moon === '', 'the moon still had a time');
+        expect((await page.run(listening)).left === '', 'the timer button still had a time');
 
-        await page.run(pressIn, MOON, '');
+        await page.run(pressIn, TIMER, '');
         await page.run(pressIn, DIALOG, '45 min');
         await page.run(closePlayer);
         expect(!(await page.run(orbisCommands)).some((c) => c.id === SLEEP), 'the command was offered with no bar');
         await page.run(listen, 400, false);
-        expect((await page.run(listening)).moon === '', 'the timer was still set after listening closed');
+        expect((await page.run(listening)).left === '', 'the timer was still set after listening closed');
       } finally {
         await page.run(closePlayer);
         await page.run(closeSettings);
         await page.run(setPluginSetting, 'sleepTimerTimes', [15, 30, 60]);
+      }
+    },
+  },
+  {
+    name: 'the sleep timer floats over the book while it is set, and opens its dialog',
+    run: async ({ page }) => {
+      const CHIP = '.orbis-sleep-chip';
+      try {
+        await openPlayer(page, await chapterOne(page), 400, false);
+        await page.run(pressIn, '.orbis-tts-player-collapse', '');
+        expect((await page.run(floating)) === null, 'it showed with no timer set');
+        expect(await page.run(runCommand, SLEEP), 'the command was not offered');
+        await page.run(pressIn, DIALOG, '30 min');
+        expect((await page.run(floating)) === '30m', `over the book it said ${await page.run(floating)}`);
+        await page.run(pressIn, '.orbis-tts-listen', '');
+        expect((await page.run(floating)) === null, 'it showed over the full-screen player');
+        await page.run(pressIn, '.orbis-tts-player-collapse', '');
+        expect((await page.run(floating)) === '30m', 'it did not come back with the book');
+        await page.run(pressIn, CHIP, '');
+        expect((await page.run(timerDialog)).now === 'Stops in 30 minutes', 'it did not open the dialog');
+        await page.run(pressIn, DIALOG, 'Turn off');
+        expect((await page.run(floating)) === null, 'it showed after Turn off');
+        expect(await page.run(runCommand, SLEEP), 'the command was not offered again');
+        await page.run(pressIn, DIALOG, '15 min');
+        await page.run(closePlayer);
+        expect((await page.run(floating)) === null, 'it showed after listening closed');
+      } finally {
+        await page.run(closePlayer);
       }
     },
   },
@@ -417,13 +451,14 @@ export const listeningTests: E2eTest[] = [
         await openPlayer(page, await chapterOne(page), 400, false);
         await page.run(recordSilently);
         await page.run(pressIn, PLAY, '');
+        // Past the player's first report, a quarter second in, or the time is up before its first sentence.
         const began = await until(
           () => page.run(recordingAt),
-          (r) => r.seconds > 0.2,
+          (r) => r.seconds > 0.5,
           10_000,
           'it did not play'
         );
-        await page.run(pressIn, MOON, '');
+        await page.run(pressIn, TIMER, '');
         await page.run(pressIn, DIALOG, '15 min');
         await page.run(minutesPass, 15);
         await paused(page, 'the timer did not pause the recording');
@@ -433,7 +468,7 @@ export const listeningTests: E2eTest[] = [
           `it paused ${at.seconds} seconds into track ${at.track}, not at the start of a sentence`
         );
 
-        await page.run(pressIn, MOON, '');
+        await page.run(pressIn, TIMER, '');
         await page.run(pressIn, DIALOG, 'Start with these chapters');
         await until(
           () => page.run(recordingAt),
@@ -445,7 +480,7 @@ export const listeningTests: E2eTest[] = [
         const next = await page.run(recordingAt);
         const state = await page.run(listening);
         expect(!state.playing && next.seconds < 0.05, `the next track was ${next.seconds} seconds in`);
-        expect(state.moon === '', `the moon still said ${state.moon}`);
+        expect(state.left === '', `the timer button still said ${state.left}`);
         await page.run(pressIn, PLAY, '');
         await until(
           () => page.run(recordingAt),
