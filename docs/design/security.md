@@ -325,7 +325,9 @@ the foliate-js fork's `ORBIS-CHANGES.md` say how each was measured and checked a
 Orbis's own code holds to it as well: the guard's stylesheet escaping (`escapeStyleText`) finds each `<` and counts
 the backslashes before it, where a pattern rescanned a long run of them (256 KB: 27 s), and an FB2's cover is found
 inside its `<coverpage>` element alone, with every tag read to a bounded length, where a pattern ran across the whole
-file (16 KB: 22 s, during a catalog download). `crafted-book-freeze.test.ts` times each on the input that was slow.
+file (16 KB: 22 s, during a catalog download). A zip that claims more entries than it has is refused by fflate from
+0.8.4, where 0.8.3 went through every one it claimed, up to four billion. `crafted-book-freeze.test.ts` times each on
+the input that was slow.
 
 **Memory is the exception, and it is accepted**. Nothing caps what a book's zip entry
 inflates to, and deflate packs about a thousand to one. Measured on the desktop, a 262 KB EPUB whose chapter inflates
