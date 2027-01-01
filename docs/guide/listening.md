@@ -55,6 +55,8 @@ The full-screen audio player hides the book text and shows the book's cover, tit
 
 You can also run **Toggle full-screen audio player** from the command palette.
 
+On a phone, the player hides Obsidian's buttons at the bottom of the screen. They come back when you close the player.
+
 To go back to the book text, select **Show text** at the top left of the player. If you run **Toggle full-screen audio player** while the player shows, listening closes and playback stops.
 
 ### The player's controls
@@ -126,9 +128,11 @@ The sleep timer pauses the audio for you, after a time or at the end of a chapte
 
 1. At the top right of the full-screen audio player, select **Sleep timer** (the moon).
 2. Do one of these:
-   - Select one of the three times. The timer starts at once.
+   - Select one of the three times.
    - Beside **Minutes**, select **−** or **+** to set a time, then select **Start**.
    - Beside **Chapters**, select **−** or **+** to set how many chapters to hear, then select **Start**. The current chapter is the first. The line below shows the name of the last one.
+
+The timer starts at once. If the audio is not playing, it starts too.
 
 You can also run **Set sleep timer…** from the command palette while the listening bar or the full-screen audio player is open.
 
@@ -544,6 +548,12 @@ The live voice, the recorded voice and the **Playback** settings, except **Sleep
 ---
 
 ## Troubleshooting
+
+### The screen turns off while you listen
+
+On a phone or tablet, the screen can turn off while the audio plays. On an iPhone or iPad, the audio then pauses.
+
+Go to **Settings → Orbis Reader → Listening** and enable **Keep screen awake while listening**. It is disabled by default because it uses more battery. [Pocket mode](#lock-the-controls-with-pocket-mode) also keeps the screen on.
 
 ### Playback pauses or stutters
 

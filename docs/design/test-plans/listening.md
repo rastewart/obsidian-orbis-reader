@@ -116,6 +116,8 @@ Every step carries one tag.
 
 - [ ] `each` Select **Listen** while the player is showing: the player and the bar close, and reading stops.
 
+- [ ] `phone` Open the player out of Focus mode: Obsidian's buttons at the bottom of the screen are hidden, its header and the Orbis toolbar stay, and the row of four icons is in full view. Open the navigator from the toolbar and go to another chapter: the buttons are still hidden. Add a note and close the keyboard: still hidden. Open the left sidebar: its own buttons work. Close it, then lock and unlock the controls: hidden again. Close the player: the buttons are back. Do it with **Settings → Interface → Native interface** on and off.
+
 ---
 ## Tracks
 
@@ -307,6 +309,8 @@ These use `long-chapter.epub` and the on-device engine — **Settings → Listen
 - [ ] `each` Open the full-screen audio player and play. Select the moon at the top right: **Sleep timer** opens with **15 min**, **30 min** and **60 min**, a **Minutes** row at 20, and a **Chapters** row at 1 with the current chapter's name under it. All of it fits on the screen. Hold **+** beside **Minutes**: the number goes up by 5 until you let go, and stops at 180.
 
 - [ ] `each` In **Settings → Orbis Reader → Listening**, set the first of **Sleep timer times** to 1. Play, select the moon, then **1 min**. *1m* shows under the moon. After a minute the audio finishes its sentence and pauses, and the time goes. Select **Play**: it goes on from the next sentence. Set the time back to 15.
+
+- [ ] `each` With the audio paused, select the moon and one of the three times: the audio plays. Pause, and do the same with **Start** beside **Minutes** and beside **Chapters**.
 
 - [ ] `once` Start the timer, pause for a minute and play again: the time left has not changed while paused.
 

@@ -24,7 +24,12 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Opens the full-screen audio player with the silent voice, and reads from the page shown if `play`. */
 function listen(msEach: number, play: boolean): void {
-  type Tts = Record<string, unknown> & { startListenMode(): boolean; start(): void; screen: { keepOn: unknown } };
+  type Tts = Record<string, unknown> & {
+    startListenMode(): boolean;
+    start(): void;
+    screen: { keepOn: unknown };
+    voiceGate: { withVoice: unknown };
+  };
   const w = window as unknown as {
     app: { workspace: { getLeavesOfType(t: string): { view: { tts: Tts } }[] } };
     heard: string[];
@@ -61,6 +66,7 @@ function listen(msEach: number, play: boolean): void {
     dispose: stop,
   };
   tts.canSpeakNow = () => Promise.resolve(true);
+  tts.voiceGate.withVoice = (then: (downloaded: boolean) => void) => Promise.resolve(then(false));
   tts.dropEngineIfVoiceChanged = () => false;
   tts.loadRecordedFor = () => Promise.resolve(null);
   tts.startListenMode();
@@ -262,6 +268,7 @@ export const listeningTests: E2eTest[] = [
         expect(fresh.times.join() === '15 min,30 min,60 min', `the times were ${fresh.times.join()}`);
         expect(fresh.now === '' && !fresh.off, `with no timer set it said "${fresh.now}"`);
         await page.run(pressIn, DIALOG, '15 min');
+        expect((await page.run(listening)).playing, 'setting the timer paused the audio');
         await page.run(minutesPass, 10);
         const set = await until(
           () => page.run(listening),
@@ -338,9 +345,10 @@ export const listeningTests: E2eTest[] = [
         expect(two.chapters === '2' && two.after !== one.after, `at two it said: ${two.after}`);
         const last = two.after.replace(/^Stops after “|”$/g, '');
         await page.run(pressIn, DIALOG, 'Start with these chapters');
-        expect((await page.run(listening)).moon === '2 ch', 'the moon did not show two chapters');
-
-        await page.run(pressIn, PLAY, '');
+        // Start plays what was paused.
+        const started = await page.run(listening);
+        expect(started.moon === '2 ch', `the moon said ${started.moon}, not two chapters`);
+        expect(started.playing, 'Start did not play the audio');
         const left = await until(
           () => page.run(listening),
           (l) => l.moon === '1 ch',
@@ -376,6 +384,12 @@ export const listeningTests: E2eTest[] = [
         await page.run(pressIn, DIALOG, 'More minutes');
         await page.run(pressIn, DIALOG, 'Start with these minutes');
         expect((await page.run(listening)).moon === '25m', 'the moon did not show 25m');
+        await until(
+          () => page.run(listening),
+          (l) => l.playing && l.heard.length > 0,
+          10_000,
+          'Start did not play audio that had not played yet'
+        );
         await page.run(pressIn, MOON, '');
         const again = await page.run(timerDialog);
         expect(again.minutes === '25', `the Minutes row opened again at ${again.minutes}`);
@@ -421,7 +435,6 @@ export const listeningTests: E2eTest[] = [
 
         await page.run(pressIn, MOON, '');
         await page.run(pressIn, DIALOG, 'Start with these chapters');
-        await page.run(pressIn, PLAY, '');
         await until(
           () => page.run(recordingAt),
           (r) => r.track === began.track + 1,

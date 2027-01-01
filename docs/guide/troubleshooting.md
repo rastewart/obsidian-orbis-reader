@@ -251,6 +251,14 @@ If the menu does not list the part that you want, that part is not enabled. Sele
 
 ---
 
+## The screen turns off while you listen
+
+The screen of your phone or tablet turns off while the audio plays.
+
+Go to **Settings → Orbis Reader → Listening** and enable **Keep screen awake while listening**. It is disabled by default. For other problems with listening, see [Troubleshooting in Listening](listening.md#troubleshooting).
+
+---
+
 ## Focus mode does not exit
 
 The Obsidian interface does not come back when you try to exit Focus mode.

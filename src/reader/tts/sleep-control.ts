@@ -19,6 +19,8 @@ export interface SleepControlDeps {
   times(): readonly number[];
   /** Pocket mode: a keyboard can still reach the moon. */
   locked(): boolean;
+  /** Play, unless it is playing already: a timer that is started and waits looks broken. */
+  play(): void;
 }
 
 export class SleepControl {
@@ -54,10 +56,12 @@ export class SleepControl {
         if (fromRow) setDeviceSetting('sleepTimerMinutes', minutes);
         timer.startMinutes(minutes);
         this.changed();
+        deps.play();
       },
       onChapter: (chapter) => {
         timer.startChapter(chapter.href);
         this.changed();
+        deps.play();
       },
       onOff: () => this.off(),
     }).open();

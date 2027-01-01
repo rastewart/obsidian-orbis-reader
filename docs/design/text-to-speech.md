@@ -557,6 +557,10 @@ the largest one's phonemes.
   screen. It is measured against the player (`cqh`), not the screen, since Obsidian's bars take a third of a small
   phone. 314 px is everything but the cover with a two-line chapter name; change it if a row is added. A browser
   without container units keeps a cover of a third of the screen and scrolls.
+- **Obsidian's bottom bar is hidden on a phone while the player shows** (`BottomBar` in `src/native-chrome.ts`). It
+  covered the last row of buttons. The header and the Orbis toolbar stay, so the player isn't opened in focus mode: the
+  navigator is how a reader goes to another chapter. The bar comes back when the player closes, in another tab and
+  while a sidebar is open. See [Obsidian's native interface](dialog-system.md#obsidians-native-interface).
 - **Sleep timer** (`tts/sleep-timer.ts` for the rules, `tts/sleep-control.ts` for the moon,
   `tts/SleepTimerModal.ts` for the dialog) — pauses after a time
   or at the end of a chapter. It runs out between sentences, never inside one: the live loop asks after each sentence
@@ -565,6 +569,7 @@ the largest one's phonemes.
   - Only playing time counts, so a pause holds it. Stopping or closing ends it.
   - A chapter is all of its tracks. The timer keeps the chapter's `chapterHref`, since track numbers change when a
     long chapter is divided, once the book is measured. Past that chapter, it stops after the one being read.
+  - Starting it plays the audio, whichever button started it. A timer that waits for **Play** looks broken.
   - It ends without a notice, since the reader may be asleep, and **Play** goes on from the next sentence.
   - It lets go of the screen in Pocket mode too, until **Play** or unlocking. A phone beside a bed would otherwise
     stay lit all night.

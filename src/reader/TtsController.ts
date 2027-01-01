@@ -426,6 +426,7 @@ export class TtsController {
       partIndex: () => this.describedChapterIndex(),
       times: () => this.host.sleepTimes(),
       locked: () => this.lock.isLocked(),
+      play: () => this.state !== 'playing' && this.togglePlayPause(),
     });
     this.voiceGate = new VoiceGate({
       app: ctx.app,

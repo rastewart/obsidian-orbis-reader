@@ -62,6 +62,7 @@ import { openMarkRoles } from './MarkRolesPopup';
 import { offerFinished } from './mark-finished';
 import type { MarksPdfScope } from './marks-pdf';
 import { MarksPdfSource } from './marks-pdf-source';
+import { BottomBar } from './native-chrome';
 import { dialogIsOpen } from './OrbisModal';
 import { setPageGap } from './page-gap';
 import { applyPageTurn, parsePageTurn, STORAGE_KEY_PAGE_TURN } from './page-turn';
@@ -744,10 +745,21 @@ export class OrbisReaderView
     return progressPlace('focus');
   }
 
+  private readonly bottomBar = new BottomBar(this.app);
+  private fullPlayerActive = false;
+
   onFocusModeChanged(active: boolean): void {
     this.search.onFocusModeToggled(active);
     this.tts.onFocusModeToggled(active);
     this.autoScroll.onFocusModeToggled(active);
+    queueMicrotask(() => this.settleBottomBar()); // once focus mode is done, which measures the bar as it ends
+  }
+
+  /** Obsidian's bottom bar covers the full-screen player's buttons on a phone. Focus mode hides it its own way. */
+  private settleBottomBar(): void {
+    this.bottomBar.setHidden(
+      Platform.isPhone && this.fullPlayerActive && !this.focusMode && this.containerEl.isShown()
+    );
   }
 
   debug(msg: string, category: DebugCategory): void {
@@ -2946,6 +2958,8 @@ export class OrbisReaderView
     // Body class hides the focus-mode progress chip (bottom, outside the player) whenever the full
     // player is up — not just when pocket-locked. This reader's own window's body, which a popout has its own of.
     this.contentEl.doc.body.toggleClass('orbis-listen-fullplayer', active);
+    this.fullPlayerActive = active;
+    this.settleBottomBar();
   }
   deviceVoicePref(): VoicePref | undefined {
     return this.plugin.getDeviceVoicePref();
@@ -4941,6 +4955,7 @@ export class OrbisReaderView
         if (leaf !== this.leaf && this.annot.hasAnnotationUI()) this.clearActiveSelectionAndAnnotationUI();
         this.history.refreshActive(); // it counts only the active pane
         this.focus.setOnScreen(this.containerEl.isShown());
+        this.settleBottomBar();
       })
     );
     // Today's minutes moved: the indicator's Today mode follows.

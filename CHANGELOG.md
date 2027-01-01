@@ -14,12 +14,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Added
 
-- **Sleep timer.** Listening can pause by itself after a time or at the end of a chapter. Select the moon at the top right of the full-screen audio player, or run *Set sleep timer…*. Choose 15, 30 or 60 minutes, another time, or a number of chapters. The time left shows under the moon. To change the three times, go to **Settings → Listening → Sleep timer times**.
+- **Sleep timer.** Listening can pause by itself after a time or at the end of a chapter. Select the moon at the top right of the full-screen audio player, or run *Set sleep timer…*. Choose 15, 30 or 60 minutes, another time, or a number of chapters. The audio starts if it isn't playing, and the time left shows under the moon. To change the three times, go to **Settings → Listening → Sleep timer times**.
 
 ### Fixed
 
 - **Footnote numbers read aloud.** Listening no longer says the number of a footnote, and no longer joins the sentences on each side of it. The number stays on the page. A recording you already have still says the numbers until you make it again.
 - **Chapter name missing in the audio player on a phone.** On a small screen, the full-screen audio player cut off the chapter's name or didn't show it. The cover is now smaller when there is less room, and a long name has two lines.
+- **Buttons covered in the audio player on a phone.** Obsidian's buttons at the bottom of the screen covered the last row of the full-screen audio player. They are now hidden while the player is open.
 
 ---
 

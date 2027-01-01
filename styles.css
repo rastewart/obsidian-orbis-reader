@@ -5263,6 +5263,10 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   gap: 10px;
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
 }
+/* On a phone that bar is hidden while the player shows (`BottomBar`), so the player has its room too. */
+.orbis-bottom-bar-hidden .orbis-tts-player {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
 /* The cover takes the height the rest leaves, 314px being everything else with a two-line chapter name. From the
    player's height and not the screen's: Obsidian's bars take a third of a small phone. */
 .is-mobile .orbis-tts-player-cover {
