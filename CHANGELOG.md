@@ -19,6 +19,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 ### Fixed
 
 - **Footnote numbers read aloud.** Listening no longer says the number of a footnote, and no longer joins the sentences on each side of it. The number stays on the page. A recording you already have still says the numbers until you make it again.
+- **Chapter name missing in the audio player on a phone.** On a small screen, the full-screen audio player cut off the chapter's name or didn't show it. The cover is now smaller when there is less room, and a long name has two lines.
 
 ---
 

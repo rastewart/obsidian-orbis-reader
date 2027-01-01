@@ -138,7 +138,9 @@ function listening(): {
 /** Moves the sleep timer's clock on, so a test doesn't wait for minutes. */
 function minutesPass(minutes: number): void {
   const w = window as unknown as {
-    app: { workspace: { getLeavesOfType(t: string): { view: { tts: { sleep: { timer: { now: () => number } } } } }[] } };
+    app: {
+      workspace: { getLeavesOfType(t: string): { view: { tts: { sleep: { timer: { now: () => number } } } } }[] };
+    };
   };
   const { timer } = w.app.workspace.getLeavesOfType('orbis-reader')[0].view.tts.sleep;
   const { now } = timer;
@@ -439,6 +441,48 @@ export const listeningTests: E2eTest[] = [
           'Play did not start the next chapter'
         );
       } finally {
+        await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'on a small phone the full-screen player shows the chapter name, and its buttons are in reach',
+    run: async ({ page }) => {
+      try {
+        await openPlayer(page, await chapterOne(page), 400, false);
+        // A phone's height once Obsidian's own bars are out of it.
+        await page.send('Emulation.setDeviceMetricsOverride', {
+          width: 375,
+          height: 600,
+          deviceScaleFactor: 2,
+          mobile: false,
+        });
+        await page.run(() => document.body.classList.add('is-mobile'));
+        await pause(600);
+        for (const name of [
+          'Short',
+          'A chapter with a name so long that it could never fit on one line of a small phone',
+        ]) {
+          const at = await page.run((text: string) => {
+            const all = (s: string) => document.querySelector<HTMLElement>(`.orbis-tts-player-${s}`);
+            const [label, actions, player] = [
+              all('chapter-label'),
+              all('actions'),
+              all('chapter-label')?.parentElement,
+            ];
+            if (!label || !actions || !player) return null;
+            label.textContent = text;
+            return {
+              lines: Math.round(label.clientHeight / Number.parseFloat(getComputedStyle(label).lineHeight)),
+              below: Math.round(actions.getBoundingClientRect().bottom - player.getBoundingClientRect().bottom),
+            };
+          }, name);
+          expect(at?.lines === (name === 'Short' ? 1 : 2), `"${name}" had ${at?.lines} lines`);
+          expect((at?.below ?? 1) < 0, `with "${name}" the buttons ended ${at?.below} pixels below the player`);
+        }
+      } finally {
+        await page.run(() => document.body.classList.remove('is-mobile'));
+        await page.send('Emulation.clearDeviceMetricsOverride');
         await page.run(closePlayer);
       }
     },

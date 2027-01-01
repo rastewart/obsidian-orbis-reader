@@ -214,6 +214,7 @@ The tests run in the order below. Running every command is last, because it chan
 | | the sleep timer stops after the chapters asked for, and Play starts the next one | Two chapters, counted down to one. The dialog names the last one |
 | | the sleep timer has the times from settings and remembers its minutes, and is off after listening closes | Three other times, the **Minutes** row at the time last started, **Turn off**, and no command without the bar |
 | | the sleep timer pauses a recording between sentences and at the end of its chapter | A silent recording made by the test. It pauses at the start of a sentence, and after a chapter timer the next track is ready at its start |
+| | on a small phone the full-screen player shows the chapter name, and its buttons are in reach | A short name has one line and a long one two. The name used to have no height at all |
 | `notes.ts` | generate notes lists passages in book order | Three paragraphs marked first, third, then second come out in book order, matching `generate-notes.md`, in a note Obsidian reads without a problem |
 | `marks.ts` | marks made in quick succession are all kept | Twenty marks made 5 to 20 ms apart are all held, and all saved, through a reload |
 | | copy passage selections gives them in book order | The copy from a MOBI, in book order, matching `copy-passage-selections.md` |

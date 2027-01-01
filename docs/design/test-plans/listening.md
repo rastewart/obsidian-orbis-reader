@@ -104,6 +104,8 @@ Every step carries one tag.
 
 - [ ] `each` Open the bar and select the headphones. The player shows the book's cover, **Long Chapter**, **Orbis Tester**, the track **Chapter One: The Lantern**, the voice chip, a progress bar with three times under it, **⏮ ↺ ▶ ↻ ⏭**, and a row of five icons. The chevron at the top left returns to the text.
 
+- [ ] `phone` The chapter's name shows in full, or on two lines if it is long, and the cover is small enough that the row of icons is above Obsidian's bar. Try **Chapter Two: The Long Night 1 of 3**, and a book of your own with long chapter names, in and out of Focus mode.
+
 - [ ] `each` Under the progress bar: on the left, the time into this track; in the middle, **~… left** for the whole book — over an hour and a half here; on the right, the time left in this track with a minus sign. The times are in whole minutes, with seconds only under a minute, so play for a minute or two: the left time rises and the right one falls.
 
 - [ ] `each` Drag the progress bar to the middle and let go: reading continues from about halfway through the track.

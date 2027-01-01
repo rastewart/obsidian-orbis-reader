@@ -4517,6 +4517,7 @@ input.orbis-readonly-field:hover {
   gap: 14px;
   padding: 16px clamp(16px, 6vw, 48px) 28px;
   overflow-y: auto;
+  container-type: size; /* the cover is sized from the player's own height — see the phone rules below */
   /* Normal mode: follow the Obsidian theme (not the book). Focus mode overrides this
      below to match the book, like the other focus-mode controls. */
   background: var(--background-primary);
@@ -4525,6 +4526,11 @@ input.orbis-readonly-field:hover {
   transition:
     background-color 0.35s ease,
     color 0.35s ease; /* fade the pocket-mode blackout in/out */
+}
+/* A row that can scroll keeps its height. Otherwise the one with `overflow: hidden`, the chapter's name, is the only one
+   that can shrink, and on a phone it shrank to nothing. */
+.orbis-tts-player > * {
+  flex-shrink: 0;
 }
 /* On-screen control lock (pocket mode): the player keeps showing read-only info (cover, title,
    author, live progress + times) with its controls hidden and the scrubber frozen, and a vertical
@@ -4975,21 +4981,33 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   text-align: center;
   max-width: 100%;
 }
-/* One line each, on a phone.
+/* The title and the author on one line each, on a phone, and the chapter's name on two.
  *
  * **The controls are what a long title costs.** A three-line title, a two-line chapter heading and the author
  * between them push the transport row off the bottom of a phone — under Obsidian's own navigation bar, where play,
  * skip and the actions cannot be reached at all.
  *
+ * The chapter gets a second line because it is what changes as you listen, and its number or its subject is often at
+ * the end. The cover gives up the height — see the phone rules below.
+ *
  * Desktop keeps the wrap: there is room for it, and a title worth reading in full is worth reading in full. All
  * three carry a `title` attribute (see `updatePlayerMeta`), so what is cut off is still readable to a screen
  * reader and on any pointer that hovers. */
 .is-mobile .orbis-tts-player-title,
-.is-mobile .orbis-tts-player-author,
-.is-mobile .orbis-tts-player-chapter-label {
+.is-mobile .orbis-tts-player-author {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.is-mobile .orbis-tts-player-chapter-label {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+}
+.orbis-tts-player-chapter-label {
+  text-wrap: balance; /* two lines of about the same length, not one word alone on the second */
 }
 .orbis-tts-player-progress {
   align-self: stretch;
@@ -5245,9 +5263,21 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
   gap: 10px;
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
 }
+/* The cover takes the height the rest leaves, 314px being everything else with a two-line chapter name. From the
+   player's height and not the screen's: Obsidian's bars take a third of a small phone. */
 .is-mobile .orbis-tts-player-cover {
+  --orbis-cover-height: 34vh;
   max-width: min(56vw, 240px);
-  max-height: 34vh;
+  max-height: var(--orbis-cover-height);
+}
+@supports (height: 1cqh) {
+  .is-mobile .orbis-tts-player-cover {
+    --orbis-cover-height: clamp(72px, calc(100cqh - 314px), 34vh);
+  }
+}
+/* A generated cover has no size of its own, so its width follows the height. */
+.is-mobile .orbis-tts-player-cover.orbis-has-generated-cover {
+  width: min(44vw, 180px, calc(var(--orbis-cover-height) * 2 / 3));
 }
 .is-mobile .orbis-tts-player-play {
   width: 60px;

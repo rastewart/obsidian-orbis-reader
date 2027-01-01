@@ -553,6 +553,10 @@ the largest one's phonemes.
   return to foreground. Feature-detected: desktop (Electron), Android, iOS/iPadOS 16.4+.
   Because the screen staying on keeps Orbis foregrounded, this is also the practical way to keep
   audio alive on mobile (see OS controls below).
+- **The player on a phone.** Everything keeps its height and the cover takes what is left, from 72 px to a third of the
+  screen. It is measured against the player (`cqh`), not the screen, since Obsidian's bars take a third of a small
+  phone. 314 px is everything but the cover with a two-line chapter name; change it if a row is added. A browser
+  without container units keeps a cover of a third of the screen and scrolls.
 - **Sleep timer** (`tts/sleep-timer.ts` for the rules, `tts/sleep-control.ts` for the moon,
   `tts/SleepTimerModal.ts` for the dialog) — pauses after a time
   or at the end of a chapter. It runs out between sentences, never inside one: the live loop asks after each sentence
