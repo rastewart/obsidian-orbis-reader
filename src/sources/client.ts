@@ -87,12 +87,10 @@ export type SourceFailure =
   | 'private-address';
 
 export type FeedResult =
-  | { ok: true; feed: OpdsFeed; url: string }
-  | { ok: false; reason: SourceFailure; status?: number; detail?: string };
+  { ok: true; feed: OpdsFeed; url: string } | { ok: false; reason: SourceFailure; status?: number; detail?: string };
 
 export type BodyResult =
-  | { ok: true; text: string; url: string }
-  | { ok: false; reason: SourceFailure; status?: number; detail?: string };
+  { ok: true; text: string; url: string } | { ok: false; reason: SourceFailure; status?: number; detail?: string };
 
 /**
  * What a server says when it asks for credentials — the `realm` out of its `WWW-Authenticate` header.

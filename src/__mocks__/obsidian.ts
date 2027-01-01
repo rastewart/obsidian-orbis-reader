@@ -117,7 +117,7 @@ export class ButtonComponent {
     return this;
   }
   onClick(cb: (evt: MouseEvent) => void): this {
-    this.buttonEl.addEventListener('click', (e) => cb(e as MouseEvent));
+    this.buttonEl.addEventListener('click', (e) => cb(e));
     return this;
   }
 }

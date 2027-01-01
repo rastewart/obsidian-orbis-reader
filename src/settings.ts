@@ -57,13 +57,7 @@ export type DebugCategory =
 export type Flow = 'paginated' | 'scrolled';
 export type FontFamily = string;
 export type ProgressMode =
-  | 'book-percent'
-  | 'book-locs'
-  | 'chapter-percent'
-  | 'chapter-locs'
-  | 'book-time'
-  | 'chapter-time'
-  | 'today';
+  'book-percent' | 'book-locs' | 'chapter-percent' | 'chapter-locs' | 'book-time' | 'chapter-time' | 'today';
 
 /**
  * Where the progress indicator is in its cycle: a mode, a page stop, or blank. The page stops are the book's and the
@@ -487,14 +481,7 @@ export type RuleOperator =
 
 /** A named stretch of the calendar, for `in-period`. Weeks start on Monday, as they do everywhere here. */
 export type RulePeriod =
-  | 'this-week'
-  | 'last-week'
-  | 'this-month'
-  | 'last-month'
-  | 'this-quarter'
-  | 'last-quarter'
-  | 'this-year'
-  | 'last-year';
+  'this-week' | 'last-week' | 'this-month' | 'last-month' | 'this-quarter' | 'last-quarter' | 'this-year' | 'last-year';
 
 /** One condition: a field, an operator, and a value the last two operators ignore. */
 export interface CollectionRule {
@@ -551,15 +538,7 @@ export type LibraryViewType = 'list' | 'covers' | 'table' | 'bookshelf';
  * dashboards it appears on. Which kinds a collection can offer is `widgetKindsFor`.
  */
 export type WidgetKind =
-  | 'titles'
-  | 'records'
-  | 'continue'
-  | 'recordings'
-  | 'pick'
-  | 'recent'
-  | 'search'
-  | 'summary'
-  | 'history';
+  'titles' | 'records' | 'continue' | 'recordings' | 'pick' | 'recent' | 'search' | 'summary' | 'history';
 
 /** How a summary widget ends its list: with nothing, with the rows added up, or with the collection's own size. */
 export type SummaryTotals = 'off' | 'sum' | 'collection';

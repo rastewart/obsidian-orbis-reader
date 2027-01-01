@@ -263,12 +263,7 @@ interface WavData {
  * it; the dialog says it in a sentence.
  */
 export type SynthFailure =
-  | 'voice-rejected'
-  | 'unauthorized'
-  | 'server-error'
-  | 'unreachable'
-  | 'device-voice'
-  | 'unreadable-audio';
+  'voice-rejected' | 'unauthorized' | 'server-error' | 'unreachable' | 'device-voice' | 'unreadable-audio';
 
 export interface ChapterSynth {
   synth(text: string): Promise<WavData | null>;

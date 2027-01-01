@@ -22,8 +22,7 @@ import { previewSystemVoice } from './WebSpeechEngine';
 /** The device's resolved live voice — the same resolution the reading engine performs, passed in
  *  rather than recomputed so the spoken selection always matches the narration voice. */
 export type ResolvedLiveVoice =
-  | { source: 'orbis'; path: string; sid: number }
-  | { source: 'system'; uri: string | undefined };
+  { source: 'orbis'; path: string; sid: number } | { source: 'system'; uri: string | undefined };
 
 /** Any voice a one-shot utterance can use. The server variant exists so a respelling can be
  *  auditioned against the *recording* voice (Kokoro et al.) without recording a chapter — Piper and

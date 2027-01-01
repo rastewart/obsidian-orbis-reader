@@ -168,7 +168,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 -------------------------------------------------------------------------------
 
 turndown (https://github.com/mixmark-io/turndown)
-Version: 7.2.4
+Version: 7.2.5
 Converts book HTML to Markdown for Save as Markdown and Generate notes.
 
 MIT License
@@ -345,7 +345,7 @@ SOFTWARE.
 -------------------------------------------------------------------------------
 
 fflate (https://github.com/101arrowz/fflate)
-Version: 0.8.3
+Version: 0.8.4
 Zip compression, for writing EPUBs and reading their metadata. (foliate-js
 carries an older build of the same library; see its entry above.)
 

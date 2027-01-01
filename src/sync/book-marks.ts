@@ -15,15 +15,7 @@ import { compareVersions, newestOf, type SyncRecord, type SyncVersion } from './
 
 /** The kinds of item a device file holds — one of each record's `type`. */
 export type BookItemType =
-  | 'highlight'
-  | 'note'
-  | 'bookmark'
-  | 'preset'
-  | 'readingStats'
-  | 'notesSet'
-  | 'records'
-  | 'builtToc'
-  | 'clear';
+  'highlight' | 'note' | 'bookmark' | 'preset' | 'readingStats' | 'notesSet' | 'records' | 'builtToc' | 'clear';
 
 /** The part of `.orbis` that device files decide. Everything else in the file is left alone. */
 export interface BookState {

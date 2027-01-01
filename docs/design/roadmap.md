@@ -21,7 +21,7 @@ per-requirement detail behind §5.
 | **Development environment** | Two cross-platform items (§4b): the CLI reload off Windows, and CI on Ubuntu |
 | **Not scheduled** | The [backlog](#backlog--ideas-unscheduled) |
 | **Deferred by choice** | Translations (§6), and the deferrals kept under §8.1, §8.2, §8.4, §8.5 and §8.14 |
-| **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2026-12), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
+| **Standing** | Attribution as dependencies change, large-book profiling, foliate-js upstream, the quarterly dependency audit and the `onnxruntime-web` recheck (both due 2027-03), and removing the sidecar-name and `{{loc}}` migrations before 1.0 |
 
 ## Phase 4: Documentation
 
@@ -386,11 +386,11 @@ What is still undecided is in its [Open questions](reading-streaks-and-goals.md#
       Revisit if the file count grows a lot
 - [ ] Monitor foliate-js upstream and merge it into the fork's `orbis` branch
       ([`rastewart/foliate-js`](https://github.com/rastewart/foliate-js)) — last merged through upstream
-      `78914ae`, **2026-09**; see [Dependency Security](dependency-security.md)
-- [ ] Quarterly dependency audit — last done **2026-09**, next due **2026-12**
-- [ ] Recheck `onnxruntime-web` after 1.30 for iPadOS — **due 2026-12**. Every release since 1.19 asks for 4 GB of
-      shared memory, which iPadOS won't reserve, so Piper can't start on the iPad; a version is ruled out without a
-      device, and the steps are in
+      `78914ae`, **2026-09**, and nothing new there on **2026-12-31**; see [Dependency Security](dependency-security.md)
+- [ ] Quarterly dependency audit — last done **2026-12-31**, next due **2027-03**
+- [ ] Recheck `onnxruntime-web` after 1.31.1 for iPadOS — last done **2026-12-31**, next due
+      **2027-03**. Every release since 1.19 asks for 4 GB of shared memory, which iPadOS won't reserve, so Piper can't
+      start on the iPad; a version is ruled out without a device, and the steps are in
       [Dependency Security](dependency-security.md#held-at-1180-later-versions-fail-to-start-on-ipados).
 - [ ] Remove the sidecar-name migration before 1.0 — `src/sidecar-migration.ts` and its `sidecarsNamedByFile` and `audioFoldersSuffixed` guards
       flag in `settings.ts`; see [Data migration](data-migration.md)

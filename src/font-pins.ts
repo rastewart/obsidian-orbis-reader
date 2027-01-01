@@ -5,13 +5,7 @@
 // has held and never replaces one, so an older build still finds its own.
 
 export type FontPackageId =
-  | 'opendyslexic'
-  | 'atkinson-hyperlegible'
-  | 'lexend'
-  | 'literata'
-  | 'source-serif-4'
-  | 'eb-garamond'
-  | 'dejavu';
+  'opendyslexic' | 'atkinson-hyperlegible' | 'lexend' | 'literata' | 'source-serif-4' | 'eb-garamond' | 'dejavu';
 
 export interface FontPin {
   zip: string;

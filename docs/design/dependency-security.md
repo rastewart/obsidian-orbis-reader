@@ -26,7 +26,7 @@ whenever a runtime dependency changes.
 | `@pdf-lib/fontkit` | Exact (`1.1.1`) | Subsets the DejaVu fonts pdf-lib embeds | Pure computation |
 | `turndown` | Exact (`7.2.5`) | HTML → Markdown for book export | Stable |
 | `diff` | Exact (`9.0.0`) | The notes merge/diff flow | Pure computation |
-| `fflate` | Exact (`0.8.3`) | Zip, for writing EPUBs and reading OPF metadata | Also vendored inside foliate-js — see below |
+| `fflate` | Exact (`0.8.4`) | Zip, for writing EPUBs and reading OPF metadata | Also vendored inside foliate-js — see below |
 | `lamejs` | **Vendored** (`src/vendor/lamejs`) | MP3 encoding for recorded audio | LGPL; upstream `zhuker/lamejs` at `582bbba6a12f981b984d8fb9e1874499fed85675`, unmodified. `mp3-encoder.test.ts` pins its output. See NOTICES |
 | `construct-style-sheets-polyfill` | Exact (`3.1.0`), through foliate-js | Imported by foliate-js's `fixed-layout.js` | A dependency of the foliate-js fork, which pins it. Orbis does not list it itself, so it changes only with the fork's pin |
 | `browser-id3-writer` | Exact (`6.4.0`) | ID3 tags on the MP3s it writes | Pure computation |
@@ -174,18 +174,48 @@ other reader, since it writes the container. **`pnpm`, not `npm`** — npm crash
 `lamejs` is vendored, so there is no bump: it changes only when its folder does, and `mp3-encoder.test.ts` fails on
 any change to what it encodes. Upstream is dormant.
 
+### The 72-hour rule
+
+`minimumReleaseAge: 4320` in `pnpm-workspace.yaml` is 72 hours in minutes. pnpm refuses any version that has been out
+for less, including dependencies of dependencies, since most malicious releases are found and withdrawn within a day
+or two. It checks the whole lockfile on every install too, on CI as well. Asking for a version that is too new fails
+with `ERR_PNPM_NO_MATURE_MATCHING_VERSION`, and a range takes the newest version that is old enough.
+
+**It covers security fixes as well.** A fix usually waits its 72 hours like anything else. For one that can't, name
+the package and that one version, and take the entry out once the version is old enough:
+
+```yaml
+minimumReleaseAgeExclude:
+  - example-package@1.2.3
+```
+
+GitHub Actions have a wait of their own, 7 days, in `.github/dependabot.yml`.
+
+### Overrides
+
+`overrides` in `pnpm-workspace.yaml` forces a fixed version on a package that asks for one with an advisory. Each has
+a comment with its reason. **Check at each audit whether they are still needed:** in a copy of the project, take them
+out, resolve again without the lockfile and run `pnpm audit`. One that no longer changes the result goes.
+
+### Development tools held back
+
+| Package | Held at | Why |
+|---|---|---|
+| `jsdom` | Exact (`31.2.0`) | Vitest 5.1.2 can't read a `Blob` from 31.3.0, and `fb2-remote-images.test.ts` fails with "Vitest cannot read the bytes of a jsdom Blob". Try again with the next Vitest |
+| `obsidian` | Exact (`1.14.4`) | The typings match `minAppVersion`, so code can't use an API that the oldest supported Obsidian doesn't have |
+
 ### TypeScript
 
 Two packages, side by side, the way the TypeScript 7 release notes recommend:
 
 ```json
-"@typescript/native": "npm:typescript@^7.0.2",
+"@typescript/native": "npm:typescript@^7.1.2",
 "typescript": "npm:@typescript/typescript6@^6.0.2",
 ```
 
 `tsc` is TypeScript 7 — the compiler that type-checks the project in the gate and in `pnpm build`. The name
-`typescript` is a TypeScript 6 compatibility package (its compiler is `tsc6`), kept because TypeScript 7 ships no
-JavaScript API and two things need one: typescript-eslint, which the Obsidian review rules run on and which accepts
+`typescript` is a TypeScript 6 compatibility package (its compiler is `tsc6`), kept because TypeScript 7 has no
+API that two things here can use: typescript-eslint, which the Obsidian review rules run on and which accepts
 TypeScript below 6.1 only; and `check-i18n`, `check-a11y` and `check-keyboard`, which parse each file with
 `ts.createSourceFile`. Neither package reaches `main.js` — esbuild strips types itself.
 
@@ -194,8 +224,8 @@ Obsidian's own typings, not in ours.
 
 **Retiring the 6 package** takes two things: a typescript-eslint release that supports TypeScript 7
 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)), and the three
-scripts ported to the API TypeScript 7.1 is expected to ship. Then `typescript` points at 7 again and
-`@typescript/native` goes.
+scripts ported to the new API that TypeScript 7.1 ships (`typescript/sync` and `typescript/ast`). Then `typescript`
+points at 7 again and `@typescript/native` goes.
 
 ### onnxruntime-web
 
@@ -275,3 +305,4 @@ Run each quarter (tracked in [Roadmap → Ongoing](roadmap.md)):
 | 2026-06-13 | 0 vulnerabilities (175 deps) | Initial audit; foliate-js, turndown, diff all at latest; exact-pin policy established |
 | 2026-09-06 | **Production: 0.** Full tree: 32 (22 high, 8 moderate, 2 low) | Every advisory is in **devDependencies** — `markdown-it` / `linkify-it` / `js-yaml` (markdownlint's parser chain), `undici`, `brace-expansion`, `fast-uri`. None ships. The runtime table was brought up to date. |
 | 2026-11-16 | **Production: 0.** Full tree: 0, after two overrides | Dependabot's first scan of the public repository raised two dev-tool alerts, each fixed only in a new major: `katex` <0.18.2 (GHSA-238p-pmpm-9mq7, low; markdownlint's math syntax, never rendered) and `minimatch` >=7 <11.0.1 (GHSA-g3hv-75wg-m249, moderate; ESLint, on our own globs). Both forced to the fixed versions in `pnpm-workspace.yaml`; the whole gate passes on them, and markdownlint and ESLint were checked to still report problems. |
+| 2026-12-31 | **Production: 0.** Full tree: 0 | The 72-hour rule was added. `fflate` went to 0.8.4, which fixes a hang when unpacking a damaged zip. Development tools and pnpm went to their latest minor versions, with `jsdom` held at 31.2.0. Seven overrides were removed, since the packages now ask for the fixed versions themselves; `vite`, `katex` and `minimatch` stay. Not taken: `diff` 10 and `stylelint` 18, both new majors. `onnxruntime-web` 1.31.1 still asks for 4 GB, so 1.18.0 stays. foliate-js upstream has no new commits, and `construct-style-sheets-polyfill` has no advisories. |

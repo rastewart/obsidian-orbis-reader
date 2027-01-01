@@ -485,9 +485,7 @@ export interface GoalEntry {
 
 /** A goal's place in an entry, such as `minutes.day`. */
 export type GoalPath =
-  | `minutes.${'day' | 'week' | 'month'}`
-  | `chapters.${'day' | 'week' | 'month'}`
-  | `books.${'week' | 'month' | 'year'}`;
+  `minutes.${'day' | 'week' | 'month'}` | `chapters.${'day' | 'week' | 'month'}` | `books.${'week' | 'month' | 'year'}`;
 
 /** The kinds of goal there is one of at a time, each with its periods from the shortest. */
 export const ONE_AT_A_TIME = {
