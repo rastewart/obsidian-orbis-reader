@@ -651,7 +651,15 @@ async function bookLinks(bookPath: string): Promise<{ bg: string; title: string;
     title: title ? getComputedStyle(title).color : 'no title',
     link,
   };
-  panel?.querySelector<HTMLElement>('.orbis-history-title-link')?.click();
+  const mostRead = () => panel?.querySelector<HTMLElement>('.orbis-history-title-link');
+  // On January 1 the days before today are all in last year, so this year has no most-read book yet.
+  const pick = panel?.querySelector<HTMLSelectElement>('.orbis-history-year-pick');
+  if (!mostRead() && pick) {
+    pick.value = String(new Date().getFullYear() - 1);
+    pick.dispatchEvent(new Event('change'));
+    for (let i = 0; i < 20 && !mostRead(); i++) await new Promise((r) => setTimeout(r, 100));
+  }
+  mostRead()?.click();
   const app = (
     window as unknown as {
       app: { workspace: { getLeavesOfType(t: string): { view: { file?: { path: string } } }[] } };
