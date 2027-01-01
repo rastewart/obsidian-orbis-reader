@@ -671,6 +671,15 @@ export class TtsController {
     return true;
   }
 
+  /**
+   * The track the reader went to, for the sleep timer. `exact` is a bookmark or a search result. Anything else goes to
+   * the top of a page, which can be the end of the chapter before the one chosen, so the page's own chapter counts.
+   */
+  private trackGoneTo(track: number, sectionIndex: number, exact: boolean): number {
+    if (exact || sectionIndex !== this.ctx.currentSectionIndex) return track;
+    return Math.max(track, partIndexAt(this.host.chapterParts(), sectionIndex, this.ctx.tocItemHref));
+  }
+
   // ── On-screen control lock (pocket mode) ────────────────────────────────────
 
   /** Whether the full-screen "now playing" player is currently showing. */
@@ -1011,8 +1020,10 @@ export class TtsController {
       this.navigatedWhileSuspended = false;
       const target = this.suspendTargetCfi;
       this.suspendTargetCfi = null;
+      const from = this.currentChapterIndex();
       if (target) await this.seekToCfi(target);
       else this.syncToView();
+      this.sleep.moved(from, this.trackGoneTo(this.currentChapterIndex(), this.sectionIdx, !!target));
       return true;
     }
     if (this.currentReadingRange?.startContainer.isConnected) return false; // resume-exact
@@ -1212,7 +1223,7 @@ export class TtsController {
     if (!cfi) return;
     this.overridePart = null; // the edition changed → re-resolve any mix live-voice override
     this.disposeRecorded();
-    await this.navigateAudioToCfi(cfi);
+    await this.navigateAudioToCfi(cfi, null);
     // Again, now the audio has settled: re-seating can land on a different chapter part, and whether THIS chapter
     // has a recorded track under the new selection is exactly what the glyph reports.
     void this.updateVoiceChip(true);
@@ -1424,13 +1435,15 @@ export class TtsController {
   /** Move the audio to a navigation target (bookmark / highlight / note / search / Go-To / history),
    *  choosing the method by the DESTINATION chapter: its recorded MP3 when it has one, else the live
    *  engine — so the two methods are fully interchangeable on navigation, not just chapter skips.
-   *  Preserves play/pause. This is the "audio location follows the ebook location" primitive. */
-  private async navigateAudioToCfi(cfi: string): Promise<void> {
+   *  Preserves play/pause. This is the "audio location follows the ebook location" primitive.
+   *  `went` is how the reader went there, for the sleep timer: null when the audio is only loaded again. */
+  private async navigateAudioToCfi(cfi: string, went: 'exact' | 'page' | null): Promise<void> {
     const loc = await this.host.resolveCfi(cfi);
     const target = loc?.sectionIndex ?? this.sectionIdx;
     const wasPaused = this.state === 'paused';
     const targetChapter = this.chapterIndexForLoc(target, loc?.range ?? null);
     const chapter = await this.loadRecordedFor(targetChapter);
+    if (went) this.sleep.moved(this.currentChapterIndex(), this.trackGoneTo(targetChapter, target, went === 'exact'));
     if (chapter) {
       // Destination has recorded audio.
       //
@@ -1621,7 +1634,7 @@ export class TtsController {
     // the audio (page-follow snaps the view back to the playing sentence).
     const cfi = targetCfi ?? this.pageTopCfi();
     if (!cfi) return false; // destination not resolvable yet — retry on a later relocate
-    void this.navigateAudioToCfi(cfi);
+    void this.navigateAudioToCfi(cfi, targetCfi ? 'exact' : 'page');
     return true;
   }
 
@@ -1774,13 +1787,14 @@ export class TtsController {
         // A navigation while the bar was displaced (search/Go-To) should be followed on resume,
         // method-aware — the destination may even be a chapter served the other way.
         const navTarget = this.navigatedWhileSuspended ? (this.suspendTargetCfi ?? this.pageTopCfi()) : null;
+        const went = this.suspendTargetCfi ? 'exact' : 'page';
         this.resumeAnchorCfi = null;
         this.navigatedWhileSuspended = false;
         this.suspendTargetCfi = null;
         this.state = 'playing';
         this.updatePlayButton();
         if (navTarget) {
-          void this.navigateAudioToCfi(navTarget);
+          void this.navigateAudioToCfi(navTarget, went);
         } else {
           // The audio position itself survived a re-render; just re-resolve the (possibly stale)
           // highlight range and continue from where the MP3 was.
@@ -2047,6 +2061,7 @@ export class TtsController {
     const target = at >= 0 ? at + dir : partIndexAt(chapters, this.sectionIdx + dir);
     if (target < 0 || target >= chapters.length) return; // the ends of the book
     this.ctx.debug(`skip chapter ${dir > 0 ? 'next' : 'prev'}: ${at} → ${target} "${chapters[target].label}"`, 'tts');
+    this.sleep.moved(at, target);
     void this.goToChapter(target);
   }
 

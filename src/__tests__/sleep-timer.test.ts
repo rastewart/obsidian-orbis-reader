@@ -104,19 +104,76 @@ describe('a timer in chapters', () => {
     expect(s.stopsBetween(parts, 3, 4)).toBe(true);
   });
 
-  it('stops after the chapter the reader skipped to, when that is later', () => {
+  it('stops after the chapter Forward went into, when that is later', () => {
     const { timer: s } = timer();
     s.startChapter('a');
     expect(s.left(parts, 4)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter c' });
     expect(s.stopsBetween(parts, 4, 5)).toBe(true);
   });
 
-  it('counts down as chapters go by, and up when the reader goes back', () => {
+  it('counts down as chapters go by, and up when rewinding into the one before', () => {
     const { timer: s } = timer();
     s.startChapter('c');
     expect(s.left(parts, 0)).toEqual({ kind: 'chapters', chapters: 3, label: 'Chapter c' });
     expect(s.left(parts, 2)).toEqual({ kind: 'chapters', chapters: 2, label: 'Chapter c' });
     expect(s.left(parts, 4)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter c' });
+  });
+
+  it('keeps its count when the reader goes somewhere else', () => {
+    const { timer: s } = timer();
+    s.startChapter('d');
+    s.moved(parts, 5, 0); // back three chapters
+    expect(s.left(parts, 0)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter a' });
+    expect(s.stopsBetween(parts, 0, 1)).toBe(true);
+    s.startChapter('b');
+    s.moved(parts, 0, 2); // on, into the middle of a divided chapter
+    expect(s.left(parts, 2)).toEqual({ kind: 'chapters', chapters: 2, label: 'Chapter c' });
+    expect(s.stopsBetween(parts, 3, 4)).toBe(false);
+    expect(s.left(parts, 4)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter c' });
+  });
+
+  it('keeps its count through two moves, the second before the audio has arrived', () => {
+    const { timer: s } = timer();
+    s.startChapter('a');
+    s.moved(parts, 0, 1);
+    expect(s.left(parts, 0)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter b' });
+    s.moved(parts, 0, 4);
+    expect(s.left(parts, 4)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter c' });
+  });
+
+  it('counts from the chapter chosen when the audio begins in the end of the one before', () => {
+    const { timer: s } = timer();
+    s.startChapter('a');
+    s.moved(parts, 0, 4);
+    expect(s.left(parts, 3)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter c' });
+    expect(s.stopsBetween(parts, 3, 4)).toBe(false);
+    expect(s.left(parts, 4)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter c' });
+    expect(s.stopsBetween(parts, 4, 5)).toBe(true);
+  });
+
+  it('counts up again when rewinding after a move', () => {
+    const { timer: s } = timer();
+    s.startChapter('a');
+    s.moved(parts, 0, 4);
+    s.left(parts, 4);
+    expect(s.left(parts, 3)).toEqual({ kind: 'chapters', chapters: 2, label: 'Chapter c' });
+  });
+
+  it('has no more chapters than the book has left', () => {
+    const { timer: s } = timer();
+    s.startChapter('c');
+    s.moved(parts, 0, 5);
+    expect(s.left(parts, 5)).toEqual({ kind: 'chapters', chapters: 1, label: 'Chapter d' });
+  });
+
+  it('stays off, or in minutes, when the reader goes somewhere else', () => {
+    const { timer: s } = timer();
+    s.moved(parts, 0, 4);
+    expect(s.isSet()).toBe(false);
+    s.startMinutes(10);
+    s.moved(parts, 0, 4);
+    expect(s.left(parts, 4)).toEqual({ kind: 'minutes', minutes: 10 });
+    expect(s.stopsBetween(parts, 4, 5)).toBe(false);
   });
 
   it('keeps its chapter when the book is divided into more tracks', () => {

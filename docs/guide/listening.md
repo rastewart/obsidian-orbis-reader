@@ -142,7 +142,7 @@ To change the timer, select the stopwatch or that button, then start another. To
 
 - **When the time ends,** the audio finishes the sentence, then pauses. Select **Play** to continue from the next sentence.
 - **When you pause the audio,** the timer waits until you play it again.
-- **When you go past the last chapter of the timer,** the audio pauses at the end of the chapter you went to.
+- **When you go to another place,** the number of chapters stays the same and is counted from the chapter you go to. This applies to **Previous track** and **Next track**, the navigator, bookmarks, search results and the arrows in Scrolled mode. **Rewind** and **Forward** do not change the chapter where the audio stops, unless **Forward** goes past it.
 - **When you close the listening bar or the book,** the timer turns off.
 - **In Pocket mode,** the time left shows, but you cannot change it. After the timer pauses the audio, the screen can turn off as usual.
 
@@ -496,6 +496,7 @@ The pronunciation glossary is shared with your other devices when **Share Orbis 
 - **Going to another place.** If you go to a bookmark, a search result or a chapter while you listen, the audio moves to that place.
 - **Footnote numbers.** Orbis Reader does not read footnote numbers aloud when they are links. It reads linked page numbers, such as the ones in an index. A recording made before version 0.1.19 includes the footnote numbers until you make it again.
 - **Turning pages.** If you turn pages by hand, the audio does not move. It continues to follow the sentence being read.
+- **The arrows in Scrolled mode.** The **‹** and **›** arrows go to another section, so the audio moves there.
 - **Other bars.** Opening the search bar, the Go to bar or the display style bar pauses the audio. The notice *Listening paused* shows, and the listening bar is hidden. The listening bar stays hidden when you close the other bar. Select **Listen** to show it again. **Play** continues from the same sentence, or from the place you went to while the bar was hidden.
 - **Offline.** When a voice or the book's recording is on the device, listening needs no network connection.
 - **Locked screen.** On iPhone and iPad, Orbis Reader cannot show lock-screen controls or play audio when the screen is off. If the screen turns off or you switch to another app, the audio pauses; select **Play** to continue from the same place. On Android, there are no lock-screen controls. To keep audio playing, enable **Keep screen awake while listening**, or lock the controls with Pocket mode. Both keep the screen on, which keeps the app in the foreground.

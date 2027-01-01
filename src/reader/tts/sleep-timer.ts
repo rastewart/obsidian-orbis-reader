@@ -64,6 +64,11 @@ export class SleepTimer {
    * moves every number after a long chapter.
    */
   private href: string | null = null;
+  /**
+   * Where the reader went, and the chapters to hear from there, until the audio is in that chapter. It takes a moment
+   * to arrive, and it can begin in the end of the chapter before, at the top of the page.
+   */
+  private going: { href: string; chapters: number } | null = null;
   private playing = false;
 
   constructor(private readonly now: () => number) {}
@@ -74,6 +79,7 @@ export class SleepTimer {
 
   startMinutes(minutes: number): void {
     this.href = null;
+    this.going = null;
     this.leftMs = minutes * 60_000;
     this.since = this.playing ? this.now() : null;
   }
@@ -87,6 +93,7 @@ export class SleepTimer {
     this.leftMs = null;
     this.since = null;
     this.href = null;
+    this.going = null;
   }
 
   /** The audio started or stopped. Only listening time counts, so a pause holds the timer. */
@@ -106,9 +113,32 @@ export class SleepTimer {
     return this.leftMs !== null && this.msLeft() === 0;
   }
 
+  /** How many chapters are left from `here`, the one being heard. Going past the last one leaves one. */
+  private chaptersFrom(chapters: readonly SleepChapter[], here: number): number {
+    if (this.going && chapters[here]?.href !== this.going.href) return this.going.chapters;
+    this.going = null;
+    const end = chapters.findIndex((c) => c.href === this.href);
+    return Math.max(here, end) - Math.max(0, here) + 1;
+  }
+
+  /**
+   * The reader went from one track to another: the same number of chapters, from the new place. Without this, going
+   * back six chapters would turn one chapter into seven. Rewinding isn't going somewhere, so it doesn't call this.
+   */
+  moved(parts: readonly ChapterPart[], from: number, to: number): void {
+    if (this.href === null) return;
+    const chapters = sleepChapters(parts);
+    const there = chapterAt(chapters, to);
+    if (there < 0) return;
+    const left = this.chaptersFrom(chapters, chapterAt(chapters, from));
+    const end = Math.min(there + left, chapters.length) - 1;
+    this.href = chapters[end].href;
+    this.going = { href: chapters[there].href, chapters: end - there + 1 };
+  }
+
   /**
    * Whether the audio stops between two tracks, `to` being -1 at the end of the book. A chapter timer stops after its
-   * chapter, or after the one the reader skipped to when that is later.
+   * chapter, or after a later one that **Forward** went into.
    */
   stopsBetween(parts: readonly ChapterPart[], from: number, to: number): boolean {
     if (this.timeIsUp()) return true;
@@ -125,10 +155,11 @@ export class SleepTimer {
     if (this.href === null) return null;
     const chapters = sleepChapters(parts);
     const here = chapterAt(chapters, at);
+    const left = this.chaptersFrom(chapters, here);
     const end = Math.max(
       here,
       chapters.findIndex((c) => c.href === this.href)
     );
-    return { kind: 'chapters', chapters: end - Math.max(0, here) + 1, label: chapters[end]?.label ?? '' };
+    return { kind: 'chapters', chapters: left, label: chapters[end]?.label ?? '' };
   }
 }

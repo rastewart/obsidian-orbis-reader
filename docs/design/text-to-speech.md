@@ -569,6 +569,12 @@ the largest one's phonemes.
   - Only playing time counts, so a pause holds it. Stopping or closing ends it.
   - A chapter is all of its tracks. The timer keeps the chapter's `chapterHref`, since track numbers change when a
     long chapter is divided, once the book is measured. Past that chapter, it stops after the one being read.
+  - When the reader goes to another place, a timer in chapters keeps its count from there (`SleepTimer.moved`). With
+    the chapter alone, going back six chapters would turn 1 into 7. The track buttons call it, and so does every
+    navigation that moves the audio. The Scrolled mode arrows are one of those, and a page turn isn't. Nor are
+    **Rewind** and **Forward**: 15 seconds back into the chapter before would stop the audio seconds later.
+  - A chapter chosen in the navigator can start partway down a page, and the audio begins at the top of that page. The
+    count is from the chapter chosen, not the one the audio begins in (`trackGoneTo`).
   - Starting it plays the audio, whichever button started it. A timer that waits for **Play** looks broken.
   - In the player its button is below the lock. Beside the lock, the time touched a large cover.
   - Over the book it is a floating button (`.orbis-sleep-chip`), only while a timer is set. The listening bar has no

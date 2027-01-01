@@ -316,6 +316,8 @@ These use `long-chapter.epub` and the on-device engine — **Settings → Listen
 
 - [ ] `once` In `footnotes.epub`, start at **Chapter One** and set **Chapters** to 1. The audio pauses at the end of the chapter, and **Play** starts the next one. Do the same with a recorded chapter.
 
+- [ ] `each` In Scrolled mode, set **Chapters** to 1 and select **‹**, then **›** twice: the audio moves each time and the timer still says *1 ch*. Do the same with a chapter in the navigator and with **Previous track**. The audio pauses at the end of the chapter you went to. In Paged mode, select **›**: the page comes back to the sentence being read, and the timer doesn't change.
+
 - [ ] `phone` Set a one-minute timer and lock the controls. The time left shows above **Controls locked** and a touch on it does nothing. After the audio pauses, leave the phone past its auto-lock time: the screen turns off.
 
 - [ ] `each` Set a timer and select **Show text**. A small stopwatch with the time left shows at the bottom right of the book, clear of Obsidian's buttons on a phone. Select it: the **Sleep timer** dialog opens. In Focus mode it is clear of the progress indicator. Set **Brightness** to 50%: it dims with the page. Open the player: it is gone. In the player, the stopwatch is below the lock on a phone and clear of the cover.

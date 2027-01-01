@@ -75,6 +75,12 @@ export class SleepControl {
     }).open();
   }
 
+  /** The reader went from one track to another. A timer in chapters keeps its count from there. */
+  moved(from: number, to: number): void {
+    this.timer.moved(this.deps.parts(), from, to);
+    this.paint();
+  }
+
   off(): void {
     this.timer.off();
     this.changed();

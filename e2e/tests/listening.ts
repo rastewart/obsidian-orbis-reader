@@ -9,6 +9,7 @@ import {
   openBook,
   orbisCommands,
   runCommand,
+  setDisplay,
   setPluginSetting,
   settledPlace,
   turnTo,
@@ -229,6 +230,16 @@ function sectionOf(words: string): number {
   return parts.find((p) => p.baseLabel === words)?.sectionIndex ?? -1;
 }
 
+/** Goes to a chapter as its row in the navigator does. */
+function chooseChapter(words: string): void {
+  type View = { chapterParts(): { baseLabel: string; chapterHref: string }[]; goToTocHref(href: string): boolean };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
+  const part = view.chapterParts().find((p) => p.baseLabel === words);
+  if (!part) throw new Error(`no chapter ${words}`);
+  view.goToTocHref(part.chapterHref);
+}
+
 async function chapterOne(page: Page): Promise<number> {
   await page.run(openBook, FOOTNOTES, 30_000);
   await dismissDialogs(page);
@@ -374,6 +385,76 @@ export const listeningTests: E2eTest[] = [
         expect(next.left === '', `the timer was still set: ${next.left}`);
       } finally {
         await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'the sleep timer keeps its number of chapters when the reader goes to another place',
+    run: async ({ page }) => {
+      const arrives = (track: string, how: string) =>
+        until(
+          () => page.run(listening),
+          (l) => l.playing && l.track.startsWith(track),
+          10_000,
+          `${how} did not take the audio to ${track}`
+        );
+      // The count is drawn once a second.
+      const stillOne = async (how: string) => {
+        await pause(1100);
+        const { left, track } = await page.run(listening);
+        expect(left === '1 ch', `after ${how}, in ${track}, it said ${left}`);
+      };
+      try {
+        const one = await chapterOne(page);
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        await openPlayer(page, one + 2, 400, true);
+        await arrives('Chapter Three', 'Play');
+        await page.run(pressIn, TIMER, '');
+        await page.run(pressIn, DIALOG, 'Start with these chapters');
+        await page.run(pressIn, '.orbis-tts-player-collapse', '');
+        await page.run(pressIn, '.orbis-nav-prev', '');
+        await arrives('Chapter Two', 'The left arrow');
+        await stillOne('the left arrow');
+        await page.run(pressIn, '.orbis-nav-next', '');
+        await arrives('Chapter Three', 'The right arrow');
+        await stillOne('the right arrow');
+        await page.run(pressIn, '.orbis-tts-listen', '');
+        await page.run(pressIn, '.orbis-tts-player-controls', 'Previous track');
+        // By what is read: the player says "Loading track…" until a real voice reports that it has started.
+        await until(
+          () => page.run(listening),
+          (l) => l.playing && l.heard.at(-1) === 'Chapter Two',
+          10_000,
+          'Previous track did not read Chapter Two'
+        );
+        await stillOne('Previous track');
+        await page.run(closePlayer);
+
+        // In Paged mode this chapter's heading is partway down a page, which the audio reads from the top.
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+        await openPlayer(page, one, 400, true);
+        await arrives('Chapter One', 'Play');
+        await page.run(pressIn, TIMER, '');
+        await page.run(pressIn, DIALOG, 'Start with these chapters');
+        await page.run(pressIn, '.orbis-tts-player-collapse', '');
+        await page.run(chooseChapter, 'Chapter One, Continued');
+        await arrives('Chapter One', 'The navigator');
+        await stillOne('choosing a chapter');
+        const ended = await paused(page, 'it did not stop after the chosen chapter');
+        expect(ended.left === '', `the timer was still set: ${ended.left}`);
+        await page.run(pressIn, '.orbis-tts-listen', '');
+        await page.run(pressIn, PLAY, '');
+        const next = await until(
+          () => page.run(listening),
+          (l) => l.heard.length > ended.heard.length,
+          10_000,
+          'Play did not go on'
+        );
+        const then = next.heard[ended.heard.length];
+        expect(then === 'Chapter Two', `it stopped before “${then}”, not before Chapter Two`);
+      } finally {
+        await page.run(closePlayer);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
       }
     },
   },
