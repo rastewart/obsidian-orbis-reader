@@ -332,11 +332,12 @@ inflates to, and deflate packs about a thousand to one. Measured on the desktop,
 to 256 MB opens in 10 s and adds 2.9 GB to Obsidian's page, and an FB2 that refers to one 1 MB picture 256 times adds
 3.5 GB, because foliate copies the picture's base64 into every reference. Cataloging and cover extraction inflate too,
 when a download, the catalog review or a cover command runs them. An entry that only *claims* a large size costs
-nothing: fflate allocates the claimed size, but memory is used only as it fills. On a phone, a few GB is likely to have
-Obsidian's page killed, and a book left as the open tab would likely do it again at each launch, until the file is
-deleted from another device. Accepted because it is no escape, it needs a file built for the purpose that the reader
-chose to open or download, and no real book comes near it: a real book's entries reach tens of MB at most, compressed
-a few times over, not a thousand.
+nothing there. From 0.8.4, fflate refuses a zip where any entry claims more than 1,032 times its packed size, which is
+the most that deflate can reach. The book is then cataloged without the details or the cover from its file. On a phone,
+a few GB is likely to have Obsidian's page killed, and a book left as the open tab would likely do it again at each
+launch, until the file is deleted from another device. Accepted because it is no escape, it needs a file built for the
+purpose that the reader chose to open or download, and no real book comes near it: a real book's entries reach tens of
+MB at most, compressed a few times over, not a thousand.
 
 ---
 

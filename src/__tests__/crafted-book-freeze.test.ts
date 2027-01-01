@@ -1,9 +1,14 @@
 // Patterns a crafted book could make slow enough to freeze Obsidian, rewritten to run in one pass (November security
 // scan, M3, M4 and M6). Each is checked against the pattern it replaced, kept here as the reference, and on an input
 // the old one took seconds or minutes over.
+//
+// The last is not a pattern: a zip that claims billions of entries, which fflate refuses from 0.8.4.
 
+import { zipSync } from 'fflate';
 import { replaceSrcset } from 'foliate-js/epub.js';
+import { type App, TFile } from 'obsidian';
 import { describe, expect, it } from 'vitest';
+import { bookMetadata } from '../library/cataloging';
 import { fb2CoverBinary } from '../library/cover-source';
 import { escapeStyleText } from '../reader/book-html-guard';
 
@@ -94,5 +99,51 @@ describe('fb2CoverBinary', () => {
     expect(timed(() => fb2CoverBinary(crafted))).toBeLessThan(2000);
     const binaries = `${'<binary '.repeat(20_000)}`;
     expect(timed(() => fb2CoverBinary(binaries))).toBeLessThan(2000);
+  });
+});
+
+describe('an EPUB whose zip claims more entries than it has', () => {
+  const text = (s: string) => new TextEncoder().encode(s);
+  const epub = zipSync({
+    'META-INF/container.xml': text('<container><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>'),
+    'book.opf': text(
+      '<package xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Title in the file</dc:title></package>'
+    ),
+  });
+
+  /** The EPUB with the Zip64 end records added, which hold a count of up to four billion. */
+  function claiming(entries: number): Uint8Array {
+    const end = epub.length - 22;
+    const directory = new DataView(epub.buffer, epub.byteOffset).getUint32(end + 16, true);
+    const out = new Uint8Array(epub.length + 76);
+    out.set(epub.subarray(0, end));
+    const view = new DataView(out.buffer);
+    view.setUint32(end, 0x06064b50, true);
+    view.setUint32(end + 32, entries, true);
+    view.setUint32(end + 48, directory, true);
+    view.setUint32(end + 56, 0x07064b50, true);
+    view.setUint32(end + 64, end, true);
+    out.set(epub.subarray(end), end + 76);
+    return out;
+  }
+
+  function metadataOf(bytes: Uint8Array) {
+    const file = Object.assign(new TFile(), { path: 'crafted.epub', basename: 'crafted', extension: 'epub' });
+    const app = {
+      vault: { readBinary: async () => bytes.slice().buffer, adapter: { exists: async () => false } },
+    } as unknown as App;
+    return bookMetadata(app, file);
+  }
+
+  it('is read as usual when the count is right', async () => {
+    expect((await metadataOf(claiming(2))).title).toBe('Title in the file');
+  });
+
+  it('is cataloged under its file name at once (four billion entries would take about half an hour)', async () => {
+    // Ten million, not four billion: enough to fail on fflate 0.8.3, which took several seconds, without a hang.
+    const crafted = claiming(10_000_000);
+    const start = performance.now();
+    expect((await metadataOf(crafted)).title).toBe('crafted');
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 });
