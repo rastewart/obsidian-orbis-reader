@@ -10,6 +10,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- **Footnote numbers read aloud.** Listening no longer says the number of a footnote, and no longer joins the sentences on each side of it. The number stays on the page. A recording you already have still says the numbers until you make it again.
+
+---
+
 ## [0.1.18] — 2026-12-31
 
 ### Added

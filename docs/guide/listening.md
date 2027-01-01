@@ -463,6 +463,7 @@ The pronunciation glossary is shared with your other devices when **Share Orbis 
 
 - **Where you stopped.** Orbis Reader saves the sentence that you were listening to. The next time you listen, playback starts at that sentence.
 - **Going to another place.** If you go to a bookmark, a search result or a chapter while you listen, the audio moves to that place.
+- **Footnote numbers.** Orbis Reader does not read footnote numbers aloud when they are links. It reads linked page numbers, such as the ones in an index. A recording made before version 0.1.19 includes the footnote numbers until you make it again.
 - **Turning pages.** If you turn pages by hand, the audio does not move. It continues to follow the sentence being read.
 - **Other bars.** Opening the search bar, the Go to bar or the display style bar pauses the audio. The notice *Listening paused* shows, and the listening bar is hidden. The listening bar stays hidden when you close the other bar. Select **Listen** to show it again. **Play** continues from the same sentence, or from the place you went to while the bar was hidden.
 - **Offline.** When a voice or the book's recording is on the device, listening needs no network connection.

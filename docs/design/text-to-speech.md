@@ -85,6 +85,24 @@ wholesale; a number, a currency amount and a CJK sentence all qualify. Note this
 *its own unit* — the Unicode sentence-break algorithm keeps trailing punctuation attached to the sentence before
 it, so `?!` mid-paragraph is never a unit of its own.
 
+**Footnote numbers are silent** (`note-refs.ts`). `Intl.Segmenter` reads "founded early.12 It grew" as one sentence, so
+a note number is turned into spaces before the text is split and left out of what the voice is sent. The length never
+changes, so offsets still map onto the text nodes, and the word highlight passes over the number. What counts is a
+link inside the book, shaped like a note's label, that is typed as a reference, superscript, in brackets, a mark such
+as `*`, or a plain number with no space before it. These are still read:
+
+- a superscript that isn't a link, which may be a power or a formula
+- a linked number after a space, "p." or another number, which is nearly always a page number in an index
+- a number that opens its paragraph: a note's own label, or a verse number
+
+`export-footnotes.ts` has a stricter rule, since it looks for the note at the other end. Listening can't: the note may
+be in another file. The rule reads the HTML and never computed styles, since a recording is made from a copy of the
+section that has none, and the two must split the text in the same places.
+
+A unit records how many sentences began in it while the numbers were read (`startsWithNotes`), and `partUnitRange`
+divides a long chapter by that count. So each track starts where it did in recordings made before, and a live track
+after a recorded one doesn't repeat or miss text.
+
 Three gotchas:
 
 - **Newlines are sentence boundaries** (UAX-29). Pretty-printed epub HTML wraps text with hard

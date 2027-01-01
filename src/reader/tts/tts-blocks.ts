@@ -12,6 +12,7 @@
 // unavailable.
 
 import { anchorElement } from '../book-anchor';
+import { asSpaces, noteRefText, silenceNoteRefs, spoken } from './note-refs';
 import type { Pronouncer } from './pronunciations';
 import { romanToArabic, speakNamedNumerals } from './spoken-numerals';
 
@@ -249,6 +250,12 @@ export interface ReadingUnit {
   /** The enclosing block/paragraph range this unit came from, so the listener can
    *  "highlight the whole paragraph" for the sentence currently being read. */
   block?: Range;
+  /**
+   * How many sentences began here while note numbers were still read, where that isn't one. `partUnitRange` divides a
+   * long chapter into tracks by this count, so a track starts where it did in recordings made before they were left
+   * out.
+   */
+  startsWithNotes?: number;
 }
 
 const BLOCK_TAGS = new Set([
@@ -284,6 +291,8 @@ const BLOCK_TAGS = new Set([
   'section',
   'tr',
 ]);
+
+const BLOCK_SELECTOR = [...BLOCK_TAGS].join(',');
 
 /** The range spanning the block (paragraph / heading / list item / …) that encloses `range`'s
  *  start. Lets "highlight/note the whole paragraph" work when only a sentence range is known —
@@ -499,7 +508,16 @@ export function getWordUnits(range: Range): ReadingUnit[] {
   if (!slices.length) return [];
 
   const strs = slices.map((s) => (s.node.nodeValue ?? '').slice(s.start, s.end));
-  const str = strs.join('').replace(/\r\n/g, '  ').replace(/\r/g, ' ').replace(/\n/g, ' ');
+  // A note number isn't spoken, so the highlight passes over it.
+  const str = asSpaces(
+    silenceNoteRefs(
+      slices.map((s, i) => ({ node: s.node, text: strs[i] })),
+      noteRefText(doc, BLOCK_SELECTOR)
+    )
+  )
+    .replace(/\r\n/g, '  ')
+    .replace(/\r/g, ' ')
+    .replace(/\n/g, ' ');
   if (!str.trim()) return [];
 
   const units: ReadingUnit[] = [];
@@ -557,6 +575,15 @@ function tightSpan(nodes: readonly Text[], doc: Document): Range | null {
   return range;
 }
 
+/** Where each sentence worth speaking begins in `str`. */
+function sentenceStarts(str: string, segmenter: Intl.Segmenter): number[] {
+  const starts: number[] = [];
+  for (const { index, segment } of segmenter.segment(str)) {
+    if (SPEAKABLE.test(segment)) starts.push(index + (segment.length - segment.trimStart().length));
+  }
+  return starts;
+}
+
 /** Sentence units for one block. Offset→node mapping ported from foliate tts.js. */
 function segmentBlock(nodes: Text[], segmenter: Intl.Segmenter, doc: Document): ReadingUnit[] {
   const units: ReadingUnit[] = [];
@@ -566,15 +593,26 @@ function segmentBlock(nodes: Text[], segmenter: Intl.Segmenter, doc: Document): 
   // sentence boundary, which would split sentences at every source line wrap.
   // Length-preserving (\r\n → two spaces) so the offset→node mapping stays valid.
   // Mirrors foliate-js tts.js.
-  const str = strs.join('').replace(/\r\n/g, '  ').replace(/\r/g, ' ').replace(/\n/g, ' ');
+  const silenced = silenceNoteRefs(
+    nodes.map((node, i) => ({ node, text: strs[i] })),
+    noteRefText(doc, BLOCK_SELECTOR)
+  )
+    .replace(/\r\n/g, '  ')
+    .replace(/\r/g, ' ')
+    .replace(/\n/g, ' ');
+  const str = asSpaces(silenced);
   if (!str.trim()) return units;
+  const withNotes = str === silenced ? null : sentenceStarts(strs.join('').replace(/[\r\n]/g, ' '), segmenter);
+  let counted = 0;
 
   let strIndex = -1;
   let sum = 0;
   for (const { index, segment } of segmenter.segment(str)) {
     // Collapse whitespace runs (source indentation on wrapped lines) for clean
     // spoken text; the range keeps the original offsets for accurate highlighting.
-    const text = segment.replace(/\s+/g, ' ').trim();
+    const text = spoken(silenced.slice(index, index + segment.length))
+      .replace(/\s+/g, ' ')
+      .trim();
     // Nothing to say, so nothing to synthesize, highlight or page to — see SPEAKABLE.
     if (!text || !SPEAKABLE.test(text)) continue;
     try {
@@ -595,10 +633,23 @@ function segmentBlock(nodes: Text[], segmenter: Intl.Segmenter, doc: Document): 
       const range = doc.createRange();
       range.setStart(nodes[startIndex], startOffset);
       range.setEnd(nodes[endIndex], endOffset);
-      if (range.toString().trim()) units.push({ range, text });
+      if (!range.toString().trim()) continue;
+      const unit: ReadingUnit = { range, text };
+      if (withNotes) {
+        let upTo = counted;
+        while (upTo < withNotes.length && withNotes[upTo] <= from) upTo++;
+        if (upTo - counted !== 1) unit.startsWithNotes = upTo - counted;
+        counted = upTo;
+      }
+      units.push(unit);
     } catch {
       /* mapping fell out of bounds — skip this segment */
     }
+  }
+  // A number after the paragraph's last sentence was often a sentence of its own.
+  const last = units.at(-1);
+  if (withNotes && last && counted < withNotes.length) {
+    last.startsWithNotes = (last.startsWithNotes ?? 1) + withNotes.length - counted;
   }
   return units;
 }
@@ -607,7 +658,11 @@ function segmentBlock(nodes: Text[], segmenter: Intl.Segmenter, doc: Document): 
 function paragraphUnit(nodes: Text[], doc: Document): ReadingUnit | null {
   const range = tightSpan(nodes, doc);
   if (!range) return null;
-  const text = range.toString().replace(/\s+/g, ' ').trim();
+  const silenced = silenceNoteRefs(
+    nodes.map((node) => ({ node, text: node.nodeValue ?? '' })),
+    noteRefText(doc, BLOCK_SELECTOR)
+  );
+  const text = spoken(silenced).replace(/\s+/g, ' ').trim();
   return SPEAKABLE.test(text) ? { range, text } : null;
 }
 

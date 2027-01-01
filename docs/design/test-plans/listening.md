@@ -278,6 +278,7 @@ These use `long-chapter.epub` and the on-device engine — **Settings → Listen
 - [ ] `once` **Web and Email Addresses**: each address is read as *web link* or *email link* and its site, with the dots spoken and the rest of the address left out — *web link example dot com*, *web link example dot org*, *web link example dot net*, *email link example dot com*. *example.com*, with no path and no `www.`, is read *example dot com*. *Or email `help@example.com`* says *email email link* (known).
 
 - [ ] `once` In the glossary, add **AI** said as **eh eye**, and play *Ask the AI for help.* again without closing the book: it is read with the new respelling, not a copy of the old reading. Untick **Active** and play it again: back as before. Delete the entry.
+- [ ] `once` Open `footnotes.epub` and listen to the first paragraph of **Chapter One**. The **1** after *reference* isn't read, and the highlight moves to the next sentence after it.
 
 ---
 ## Pocket mode

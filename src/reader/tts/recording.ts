@@ -946,12 +946,18 @@ export function partUnitRange(
    * free: a reading unit IS a sentence. Even division, so the last slice is no shorter than the first; the length
    * shown beside the row divides the same range by characters, so the two agree to within a sentence.
    */
-  const total = to - from;
-  const step = total / slice.count;
-  return [
-    from + Math.round(step * slice.index),
-    slice.index + 1 === slice.count ? to : from + Math.round(step * (slice.index + 1)),
-  ];
+  // Counted with the note numbers' own sentences, which is how recordings made before those were left out were divided.
+  const starts: number[] = [];
+  let total = 0;
+  for (const unit of sectionUnits.slice(from, to)) {
+    total += unit.startsWithNotes ?? 1;
+    starts.push(total - 1);
+  }
+  const cut = (n: number): number => {
+    const at = starts.findIndex((start) => start >= Math.round((total / slice.count) * n));
+    return at < 0 ? to : from + at;
+  };
+  return [cut(slice.index), slice.index + 1 === slice.count ? to : cut(slice.index + 1)];
 }
 
 /**
