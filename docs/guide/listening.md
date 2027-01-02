@@ -146,7 +146,7 @@ To change the timer, select the stopwatch or that button, then start another. To
 - **When you close the listening bar or the book,** the timer turns off.
 - **In Pocket mode,** the time left shows, but you cannot change it. After the timer pauses the audio, the screen can turn off as usual.
 
-To change the three times, go to **Settings → Orbis Reader → Listening → Sleep timer times**.
+To change the three preset durations, go to **Settings → Orbis Reader → Listening → Sleep timer durations**.
 
 ---
 
@@ -522,7 +522,7 @@ Orbis Reader has no analytics and no telemetry. It does not report what you read
 
 These settings are in **Settings → Orbis Reader → Listening**.
 
-The rows from **Rewind button** to **Sleep timer times** are in the **Playback** group. The two rows that start with **How much** are in the **Full-screen audio player** group. **Manage glossary** is in the **Pronunciation glossary** group.
+The rows from **Rewind button** to **Sleep timer durations** are in the **Playback** group. The two rows that start with **How much** are in the **Full-screen audio player** group. **Manage glossary** is in the **Pronunciation glossary** group.
 
 | Setting | What it does |
 |---|---|
@@ -535,7 +535,7 @@ The rows from **Rewind button** to **Sleep timer times** are in the **Playback**
 | **Highlight while reading** | Sets how much text is highlighted as it is read: **Off**, **Word**, **Sentence** or **Paragraph**. The default is **Sentence**. When it is **Off**, the page still turns to follow the audio. **Word** is exact with system voices, and approximate with Orbis voices and recordings |
 | **Always use the live voice** | Plays your live voice, also for a book that has a recording |
 | **Keep screen awake while listening** | Keeps the screen on while audio plays. The battery drains faster. Disabled by default |
-| **Sleep timer times** | Sets the three times in the sleep timer, in minutes, from 1 to 180. The defaults are 15, 30 and 60 |
+| **Sleep timer durations** | Sets the sleep timer's three preset durations, from 1 to 180 minutes. The defaults are 15, 30 and 60 |
 | **How much the mark button marks** | Sets whether **Mark the passage** marks the current **Sentence** or **Paragraph**. |
 | **How much the note button captures** | Sets whether **Add note…** captures the current **Sentence** or **Paragraph**. |
 | **Manage glossary** | Opens the **Pronunciation glossary** dialog. |
@@ -546,7 +546,7 @@ With a live voice, a skip goes to the start of a sentence, so the time is approx
 
 Listening adds a longer pause at paragraph breaks and a clear pause at the end of each chapter.
 
-The live voice, the recorded voice and the **Playback** settings, except **Sleep timer times**, apply only to the device you set them on. The other settings are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
+The live voice, the recorded voice and the **Playback** settings, except **Sleep timer durations**, apply only to the device you set them on. The other settings are shared with your other devices. See [Sync and Devices](sync-and-devices.md#settings-shared-between-devices).
 
 ---
 

@@ -309,7 +309,7 @@ These settings are in **Settings → Orbis Reader → Listening**. They change t
 | **Highlight while reading** | Sets how much text is highlighted as it is read: **Off**, **Word**, **Sentence** or **Paragraph**. The default is **Sentence** |
 | **Always use the live voice** | Uses your live voice even when a book has a recording. Disabled by default |
 | **Keep screen awake while listening** | Keeps the screen on while audio plays. This uses more battery. Disabled by default |
-| **Sleep timer times** | Sets the three times in the sleep timer, in minutes, from 1 to 180. The defaults are 15, 30 and 60. They are shared with your other devices. See [Set a sleep timer](listening.md#set-a-sleep-timer) |
+| **Sleep timer durations** | Sets the sleep timer's three preset durations, from 1 to 180 minutes. The defaults are 15, 30 and 60. They are shared with your other devices. See [Set a sleep timer](listening.md#set-a-sleep-timer) |
 
 ### Full-screen audio player
 

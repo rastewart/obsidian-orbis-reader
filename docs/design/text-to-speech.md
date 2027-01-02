@@ -910,7 +910,7 @@ while you listen live on a second worker. Mobile requires the ranged/chunked mod
 **Settings → Listening:** live voice picker (Orbis / multi-voice / system, via the shared
 `liveVoicePicker` binding) · recorded-voice generation config (Piper / server) · "always use live
 voice" · **Downloaded voices** (Manage downloads — the only place a voice is deleted) · Read ahead · **Highlight while reading** (off/word/sentence/paragraph) · Keep screen awake ·
-Sleep timer times ·
+Sleep timer durations ·
 **Pronunciation glossary** (Manage glossary…) · full-screen-player
 highlight color · Highlight-button / Note-button granularity. Default rate lives with the other reading prefs. **In-reader:** the
 **Voice & source** popup (voice provenance + recording picker + Change voice) opens from the

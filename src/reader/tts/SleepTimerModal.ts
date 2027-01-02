@@ -43,6 +43,9 @@ export class SleepTimerModal extends OrbisModal {
   protected renderDialog(): void {
     const { contentEl, deps } = this;
     this.modalEl.addClass('orbis-sleep-timer');
+    // The dialog itself has the keyboard first: the outline on the first time made it look like the one chosen.
+    contentEl.tabIndex = -1;
+    contentEl.dataset.orbisStart = '';
     if (deps.left) contentEl.createDiv({ cls: 'orbis-sleep-now', text: sleepLeftText(deps.left) });
 
     const times = contentEl.createDiv({ cls: 'orbis-sleep-times' });
@@ -67,10 +70,11 @@ export class SleepTimerModal extends OrbisModal {
     });
 
     if (deps.chapters.length) {
+      const group = contentEl.createDiv({ cls: 'orbis-sleep-group' });
       let count = 1;
       const after = (): string =>
         t('sleep_timer.stops_after', { chapter: deps.chapters[count - 1].label || t('sleep_timer.this_chapter') });
-      this.stepRow(contentEl, {
+      this.stepRow(group, {
         label: t('sleep_timer.chapters'),
         fewer: t('sleep_timer.fewer_chapters'),
         more: t('sleep_timer.more_chapters'),
@@ -83,7 +87,7 @@ export class SleepTimerModal extends OrbisModal {
         },
         onStart: () => deps.onChapter(deps.chapters[count - 1]),
       });
-      const afterEl = contentEl.createDiv({ cls: 'orbis-sleep-after', text: after() });
+      const afterEl = group.createDiv({ cls: 'orbis-sleep-after', text: after() });
       afterEl.setAttribute('aria-live', 'polite');
     }
 

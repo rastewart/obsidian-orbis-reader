@@ -1,4 +1,4 @@
-// The three number fields of Sleep timer times, in Settings → Listening.
+// The three number fields of Sleep timer durations, in Settings → Listening.
 
 import type { Setting } from 'obsidian';
 import { t } from '../../i18n';

@@ -183,6 +183,13 @@ function timerDialog(): {
   };
 }
 
+/** What has the keyboard: a button by its text, or the dialog itself, where no button is outlined. */
+function focusedInDialog(): string {
+  const el = document.activeElement;
+  if (el?.matches('.orbis-sleep-timer .modal-content')) return 'the dialog';
+  return el?.closest('.orbis-sleep-timer') ? (el.textContent ?? '') : 'nothing in the dialog';
+}
+
 const TIMER = '.orbis-tts-player-sleep';
 const DIALOG = '.orbis-sleep-timer';
 const PLAY = '.orbis-tts-player-play';
@@ -721,6 +728,13 @@ export const listeningTests: E2eTest[] = [
         const dialog = await page.run(timerDialog);
         expect(dialog.times.join() === '10 min,45 min,90 min', `the times were ${dialog.times.join()}`);
         expect(dialog.minutes === '20', `the Minutes row opened at ${dialog.minutes}`);
+        // After the dialog's last try at taking the keyboard, which is 60 ms in.
+        await pause(150);
+        const starts = await page.run(focusedInDialog);
+        expect(starts === 'the dialog', `the keyboard started on ${starts}`);
+        await page.press('Tab');
+        const tabbed = await page.run(focusedInDialog);
+        expect(tabbed === '10 min', `Tab went to ${tabbed}`);
         await page.run(pressIn, DIALOG, 'More minutes');
         await page.run(pressIn, DIALOG, 'Start with these minutes');
         expect((await page.run(listening)).left === '25m', 'the timer button did not show 25m');

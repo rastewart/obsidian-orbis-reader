@@ -4927,7 +4927,8 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 
 /* The Sleep timer dialog. Room for the focus ring at the sides, which the scrolling body would cut off. */
 .modal.orbis-sleep-timer.orbis-compact-modal .modal-content {
-  padding: 4px 8px 12px;
+  padding: 4px 8px;
+  outline: none; /* it has the keyboard as the dialog opens */
 }
 .orbis-sleep-now {
   text-align: center;
@@ -4972,8 +4973,20 @@ body.orbis-listen-locked .orbis-recording-chip:not(#orbis#important) {
 .orbis-sleep-start {
   margin-inline-start: 6px;
 }
+/* The chapters, and Turn off below them, each apart from what is above. */
+.orbis-sleep-group,
+.orbis-sleep-timer .orbis-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.orbis-sleep-group .orbis-sleep-row {
+  margin-top: 0;
+}
+.orbis-sleep-timer .orbis-actions {
+  margin-bottom: 8px; /* clear of the edge on a phone */
+}
 .orbis-sleep-after {
-  margin-top: 6px;
   font-size: var(--orbis-font-12);
   color: var(--text-muted);
   /* Two lines kept, so the rows don't move as the chapter changes. */
