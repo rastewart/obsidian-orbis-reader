@@ -48,6 +48,7 @@ An ebook reader for your [Obsidian](https://obsidian.md) vault. Read your books,
 - Listen to books with natural-sounding voices that run on your device and work offline, while the text is highlighted as it's read.
 - Switch to the full-screen player, change the reading speed, and lock the controls with Pocket mode while your phone is in your pocket.
 - Mark a passage, add a note or set a bookmark while you're listening.
+- Set a sleep timer to pause the audio after a time or at the end of a chapter.
 - Record a book to MP3, on your device or with your own Kokoro server, for better sound and longer battery life.
 - Combine recordings and live voices in a mix, so you can give different parts of a book their own voices.
 - Teach voices how to pronounce names and terms.
