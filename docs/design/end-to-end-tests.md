@@ -220,6 +220,7 @@ The tests run in the order below. Running every command is last, because it chan
 | | the sleep timer counts from a chapter chosen at the top of its file, with the next heading on the same page | The contents entry links to the whole file, so the page's own chapter is the next one |
 | | an arrow in Scrolled mode takes the audio along when a sentence ends during the jump | Sentences so short that one always ends while the other file loads |
 | | a chapter chosen as the last sentence of a file or a track ends is the one read | Live and with a recording, in both reading modes. The audio used to go on to the next file, and the page with it. A jump within a track that has ended plays on from there |
+| | a chapter chosen while the next track loads is the one read | In both reading modes, with a jump that ends before the track has loaded and one that doesn't. The next track used to play, or show its page for a moment |
 | | a chapter of a MOBI book chosen before its index is ready is read from the page it is on | Only the index knows that the chapter starts partway down its file. It isn't read from the top of the file |
 | | the sleep timer pauses a recording between sentences and at the end of its chapter | A silent recording made by the test. It pauses at the start of a sentence, and after a chapter timer the next track is ready at its start |
 | | on a small phone the full-screen player shows the chapter name, and its buttons are in reach | A short name has one line and a long one two. The name used to have no height at all |

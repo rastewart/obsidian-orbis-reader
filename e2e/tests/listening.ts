@@ -297,6 +297,45 @@ async function endsDuringJump(words: string, recording: boolean): Promise<boolea
   return jumping;
 }
 
+/**
+ * The recorded track ends, and a chapter is chosen `wait` ms into the `load` ms that the next track takes to load.
+ * Answers with every section shown in the second after.
+ */
+async function choosesWhileLoading(words: string, load: number, wait: number): Promise<number[]> {
+  type View = {
+    chapterParts(): { baseLabel: string; chapterHref: string }[];
+    goToChapterHref(href: string): void;
+    currentSectionIndex: number;
+    tts: {
+      loadRecordedFor(chapter: number): Promise<unknown>;
+      recorded: { seek(seconds: number): void; ended: boolean };
+    };
+  };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
+  const { tts } = view;
+  const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+  const get = tts.loadRecordedFor;
+  let loading = false;
+  tts.loadRecordedFor = async (chapter) => {
+    // The next track alone is slow, so a jump can be over before it has loaded.
+    const first = !loading;
+    loading = true;
+    if (first) await sleep(load);
+    return get(chapter);
+  };
+  tts.recorded.seek(3.9);
+  for (let i = 0; i < 400 && !loading; i++) await sleep(5);
+  await sleep(wait);
+  view.goToChapterHref(view.chapterParts().find((p) => p.baseLabel === words)?.chapterHref ?? '');
+  const shown: number[] = [];
+  for (let i = 0; i < 50; i++) {
+    await sleep(20);
+    if (shown.at(-1) !== view.currentSectionIndex) shown.push(view.currentSectionIndex);
+  }
+  return shown;
+}
+
 /** The recorded track ends during a jump, and the jump is to a place one second into the same track. */
 async function jumpsWithinEndedTrack(): Promise<void> {
   type Player = { seek(seconds: number): void; ended: boolean };
@@ -816,6 +855,45 @@ export const listeningTests: E2eTest[] = [
         const on = await page.run(recordingAt);
         expect(on.track === track, `it went from track ${track} to ${on.track}`);
         expect(on.seconds > 1.2 && on.seconds < 3, `it did not play on from one second, but is at ${on.seconds}`);
+      } finally {
+        await page.run(closePlayer);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'a chapter chosen while the next track loads is the one read',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        for (const flow of ['paginated', 'scrolled']) {
+          for (const [load, wait] of [
+            [80, 40],
+            [300, 150],
+            [600, 20],
+          ]) {
+            const where = `${flow}, chosen ${wait} ms into ${load}`;
+            await page.run(setDisplay, 'orbis-flow', flow);
+            await openPlayer(page, one + 1, 60_000, false);
+            await page.run(recordSilently);
+            await page.run(pressIn, PLAY, '');
+            await until(
+              () => page.run(recordingAt),
+              (r) => r.seconds > 0.3,
+              10_000,
+              'the recording did not play'
+            );
+            await page.run(pressIn, '.orbis-tts-player-collapse', '');
+            const before = await page.run(recordingAt);
+            const shown = await page.run(choosesWhileLoading, 'Chapter One', load, wait);
+            const after = await page.run(recordingAt);
+            expect(!shown.includes(one + 2), `${where}, the next track's page was shown, in ${shown.join(', ')}`);
+            expect(shown.at(-1) === one, `${where}, it ended in section ${shown.at(-1)}, not ${one}`);
+            expect(after.track < before.track, `${where}, it went from track ${before.track} to ${after.track}`);
+            expect((await page.run(listening)).playing, `${where}, it stopped`);
+            await page.run(closePlayer);
+          }
+        }
       } finally {
         await page.run(closePlayer);
         await page.run(setDisplay, 'orbis-flow', 'paginated');

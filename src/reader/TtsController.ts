@@ -1407,14 +1407,7 @@ export class TtsController {
    *  the first ungenerated chapter. */
   private async onRecordedEnded(): Promise<void> {
     const player = this.recorded;
-    if (await this.readerArrives()) {
-      if (this.recorded !== player || this.state !== 'playing') return;
-      // A place in this same track: the MP3 was moved there, and one that has ended doesn't go on by itself.
-      if (player && !player.ended) {
-        void player.play();
-        return;
-      }
-    }
+    if (await this.readerWentElsewhere(player)) return;
     // From the MP3's own chapter, not from the section it sits in — a file holding eighty chapters would otherwise
     // advance eighty times to the same place.
     const next = this.recordedChapterIdx + 1;
@@ -1425,11 +1418,11 @@ export class TtsController {
     if (this.sleep.timer.stopsBetween(this.host.chapterParts(), this.recordedChapterIdx, next)) {
       this.pauseRecorded();
       this.sleep.off();
-      await this.goToChapter(next); // ready at its start, and paused
+      await this.goToChapter(next, undefined, player); // ready at its start, and paused
       this.fallAsleep();
       return;
     }
-    await this.goToChapter(next); // next recorded chapter, or fall back to the live engine
+    await this.goToChapter(next, undefined, player); // next recorded chapter, or fall back to the live engine
   }
 
   /** Re-resolve and redraw the highlight for the current segment — after a re-render killed the
@@ -1524,13 +1517,20 @@ export class TtsController {
    * `seam` is a 15-second skip that ran off one end of its track: it carries the leftover seconds so playback
    * lands that far inside the destination rather than at its edge, and it declines the move when the destination
    * has no recording — see `skipSeconds`.
+   *
+   * `ended` is the track that ended, when the audio goes on by itself. A move of the reader's while the next one loads
+   * comes first.
    */
-  private async goToChapter(target: number, seam?: SeamCrossing): Promise<void> {
+  private async goToChapter(target: number, seam?: SeamCrossing, ended?: RecordedAudioPlayer | null): Promise<void> {
     const chapters = this.host.chapterParts();
     const chapter = chapters[target];
     if (!chapter) return;
     const wasPaused = this.state === 'paused';
     const recorded = await this.loadRecordedFor(target);
+    if (ended && (await this.readerWentElsewhere(ended))) {
+      if (recorded) URL.revokeObjectURL(recorded.audioUrl);
+      return;
+    }
     // A seam crossing is a small step across a boundary between two RECORDINGS. Falling back to the live engine
     // here would answer "go back fifteen seconds" by starting the previous track from its beginning, half an hour
     // earlier, in a different voice — so when the neighbor has no MP3 the skip stays where it is instead.
@@ -1569,8 +1569,6 @@ export class TtsController {
       this.stop();
       return;
     }
-    // Already in this chapter's file: move the reading cursor to its anchor. Handing it to the reader instead
-    // produces no usable relocate for a same-document jump — see `landOnPart`.
     // A part in the file already loaded is reached by moving the cursor to its start unit. Handing it to the
     // reader instead produces no usable relocate for a same-document jump — see `landOnPart`.
     if (this.landOnPart(chapter)) return;
@@ -2314,6 +2312,16 @@ export class TtsController {
       await new Promise((r) => window.setTimeout(r, 20));
     }
     return waited;
+  }
+
+  /** Whether the reader moved the audio since `player`, a recorded track, ended. It then doesn't go on to the next. */
+  private async readerWentElsewhere(player: RecordedAudioPlayer | null): Promise<boolean> {
+    const waited = await this.readerArrives();
+    if (this.recorded !== player || (waited && this.state !== 'playing')) return true;
+    if (!player || player.ended) return false;
+    // A place in this same track: the MP3 was moved there, and one that has ended doesn't go on by itself.
+    if (this.state === 'playing') void player.play();
+    return true;
   }
 
   /** At a section boundary: advance to the next section and wait for it to load. Returns
