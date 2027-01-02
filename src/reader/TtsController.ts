@@ -221,6 +221,8 @@ export class TtsController {
   private wordSentence: Range | null = null;
   /** Guards async continuations against stop()/skip so stale loops don't advance. */
   private epoch = 0;
+  /** Moves of the audio to where the reader went, still under way. See `readerArrives`. */
+  private following = 0;
   private sectionWaiter: { sIdx: number; resolve: () => void } | null = null;
 
   // ── Suspend/resume around Search / Go To / Display / Settings ──
@@ -1404,6 +1406,15 @@ export class TtsController {
   /** Chapter MP3 finished — auto-advance to the next recorded chapter, or stop at end-of-book /
    *  the first ungenerated chapter. */
   private async onRecordedEnded(): Promise<void> {
+    const player = this.recorded;
+    if (await this.readerArrives()) {
+      if (this.recorded !== player || this.state !== 'playing') return;
+      // A place in this same track: the MP3 was moved there, and one that has ended doesn't go on by itself.
+      if (player && !player.ended) {
+        void player.play();
+        return;
+      }
+    }
     // From the MP3's own chapter, not from the section it sits in — a file holding eighty chapters would otherwise
     // advance eighty times to the same place.
     const next = this.recordedChapterIdx + 1;
@@ -1636,7 +1647,8 @@ export class TtsController {
     // the audio (page-follow snaps the view back to the playing sentence).
     const cfi = targetCfi ?? this.pageTopCfi();
     if (!cfi) return false; // destination not resolvable yet — retry on a later relocate
-    void this.navigateAudioToCfi(cfi, targetCfi ? 'exact' : 'page');
+    this.following++;
+    void this.navigateAudioToCfi(cfi, targetCfi ? 'exact' : 'page').finally(() => this.following--);
     return true;
   }
 
@@ -2289,9 +2301,26 @@ export class TtsController {
     return true;
   }
 
+  /**
+   * Wait for a jump of the reader's to end and for the audio to follow it. Answers whether there was one.
+   *
+   * Asked before the audio goes to another file by itself: the latest jump wins, so going on to the next file while the
+   * reader's choice was loading took the reader there instead.
+   */
+  private async readerArrives(): Promise<boolean> {
+    let waited = false;
+    while (this.host.readerIsJumping() || this.following > 0) {
+      waited = true;
+      await new Promise((r) => window.setTimeout(r, 20));
+    }
+    return waited;
+  }
+
   /** At a section boundary: advance to the next section and wait for it to load. Returns
    *  false (loop should stop) at end-of-book, on load failure, or if playback was cancelled. */
   private async advanceToNextSection(myEpoch: number): Promise<boolean> {
+    await this.readerArrives();
+    if (this.epoch !== myEpoch || this.state !== 'playing') return false;
     const next = this.sectionIdx + 1;
     if (next >= this.ctx.bookSections.length) {
       this.stop();
@@ -2300,6 +2329,7 @@ export class TtsController {
     // If the next chapter has recorded audio (e.g. a mix's recorded chapter following a live one, or
     // any partially-recorded edition), hand off to the recorded player instead of continuing live.
     const chapter = await this.loadRecordedFor(partIndexAt(this.host.chapterParts(), next));
+    await this.readerArrives(); // who may have left while it loaded
     if (this.epoch !== myEpoch || this.state !== 'playing') {
       if (chapter) URL.revokeObjectURL(chapter.audioUrl);
       return false;

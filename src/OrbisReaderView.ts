@@ -4666,9 +4666,12 @@ export class OrbisReaderView
     // survives relocates when the target isn't rendered yet — so a nav that never resolved can be spent on an
     // unrelated relocate later. Reading it next to the transport lines is what makes that visible instead of inferred.
     this.addDebugEntry(`user-nav consumed target=${(chapter ?? target)?.slice(0, 40) ?? 'page-top'}`, 'tts');
-    const followed = chapter
-      ? this.tts.onChapterChosen(this.locIndex.anchorOf(chapter))
-      : this.tts.onUserNavigated(target);
+    const anchor = chapter && this.locIndex.anchorOf(chapter);
+    // A chapter whose start isn't known yet is read from the top of the page, which is at it or just above.
+    const followed =
+      chapter && (anchor || this.locIndex.startsItsSection(chapter))
+        ? this.tts.onChapterChosen(anchor)
+        : this.tts.onUserNavigated(target);
     if (followed) return;
     this.userNavPending = true;
     this.userNavTargetCfi = target;

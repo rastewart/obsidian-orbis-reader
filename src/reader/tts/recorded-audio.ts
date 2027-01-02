@@ -200,6 +200,9 @@ export class RecordedAudioPlayer {
   setRate(rate: number): void {
     this.audio.playbackRate = rate;
   }
+  get ended(): boolean {
+    return this.audio.ended;
+  }
   get currentTime(): number {
     return this.audio.currentTime;
   }

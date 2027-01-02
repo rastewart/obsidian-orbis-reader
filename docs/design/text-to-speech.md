@@ -666,8 +666,11 @@ swap that stays above the underlay, and foliate's `redraw()` restores both keys 
   through another file is reached in two steps, the file's top and then the place, and foliate reports both. Following
   the first played the file's first chapter whichever one was chosen. Every jump goes through the renderer's `goTo`, so
   its end is known in one place. Until then the audio leaves the page alone (`readerIsJumping`). A sentence that
-  ended while the new file loaded would otherwise bring back the file being read, and the jump would be lost. A track button
+  ended while the new file loaded would otherwise bring back the file being read, and the jump would be lost. At the
+  end of a file or a recorded track, the audio waits for the jump before it goes on (`readerArrives`). A track button
   with a recording moves the audio itself and only shows the place (`navigateToHref`).
+- **A chapter whose start isn't known** is read from the top of the page (`startsItsSection`). In a MOBI or AZW3 book,
+  only the location index knows that a chapter starts partway down its file, and it is built after the book opens.
 - **Survive displacement.** Opening Search / Go To / Display / Settings **suspends** audio
   (pause + hide, keeping the engine and exact position) rather than tearing it down; a layout
   re-render captures a CFI anchor and re-seats after; a "Listening paused" toast fires when the

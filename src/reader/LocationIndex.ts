@@ -204,6 +204,15 @@ export class LocationIndex {
     return hrefAnchor(href) ?? this.tocAnchorIds.get(href) ?? null;
   }
 
+  /**
+   * Whether a contents entry is known to start its section. `anchorOf` answers null for a MOBI or AZW3 chapter partway
+   * down its file too, until the measuring pass has placed it or when its element has no id.
+   */
+  startsItsSection(href: string): boolean {
+    if (this.anchorOf(href)) return false;
+    return !/^(?:filepos|kindle):/i.test(href) || (this.isReady && !this.anchorCharOffsets.get(href));
+  }
+
   private ownSectionIndex(href: string): number {
     const basename = href.split('#')[0].split('/').pop() ?? href;
     const clean = href.split('#')[0];

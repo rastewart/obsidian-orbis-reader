@@ -189,6 +189,23 @@ describe('AZW3 contents entries for every chapter split', () => {
     expect(index.anchorOf(partway)).toBe('p12');
   });
 
+  it('says an entry starts its section only once it knows where the entry points', async () => {
+    const { index } = await builtIndex(true);
+    expect(index.startsItsSection(partway)).toBe(false);
+    // Measured, and its element has no id.
+    index.tocAnchorIds = new Map();
+    expect(index.startsItsSection(partway)).toBe(false);
+    index.anchorCharOffsets.set(heading, 0);
+    expect(index.startsItsSection(heading)).toBe(true);
+    // Before the measuring pass.
+    index.reset();
+    expect(index.startsItsSection(heading)).toBe(false);
+    // An EPUB's own links say so themselves.
+    expect(index.startsItsSection('text/ch2.xhtml')).toBe(true);
+    expect(index.startsItsSection('text/ch2.xhtml#b')).toBe(false);
+    expect(index.startsItsSection('section:4')).toBe(true);
+  });
+
   it('starts a chapter partway down its file later than one at its top', async () => {
     const { index } = await builtIndex(true);
     const at = (href: string) => index.tocStartFractions.get(href) as number;

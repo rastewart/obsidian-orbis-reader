@@ -277,6 +277,53 @@ function pageChapter(): string {
   return w.app.workspace.getLeavesOfType('orbis-reader')[0].view.tocItemHref;
 }
 
+/** Chooses a chapter, and ends the last sentence of the file or the recorded track while the jump is under way. */
+async function endsDuringJump(words: string, recording: boolean): Promise<boolean> {
+  type View = {
+    chapterParts(): { baseLabel: string; chapterHref: string }[];
+    goToChapterHref(href: string): void;
+    readerIsJumping(): boolean;
+    tts: { units: unknown[]; unitIdx: number; engine: { stop(): void }; onRecordedEnded(): Promise<void> };
+  };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
+  const { tts } = view;
+  if (!recording) tts.unitIdx = tts.units.length - 1;
+  view.goToChapterHref(view.chapterParts().find((p) => p.baseLabel === words)?.chapterHref ?? '');
+  for (let i = 0; i < 200 && !view.readerIsJumping(); i++) await new Promise((r) => window.setTimeout(r, 0));
+  const jumping = view.readerIsJumping();
+  if (recording) void tts.onRecordedEnded();
+  else tts.engine.stop();
+  return jumping;
+}
+
+/** The recorded track ends during a jump, and the jump is to a place one second into the same track. */
+async function jumpsWithinEndedTrack(): Promise<void> {
+  type Player = { seek(seconds: number): void; ended: boolean };
+  type View = { readerIsJumping(): boolean; tts: { recorded: Player } };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
+  const { recorded } = view.tts;
+  const { readerIsJumping } = view;
+  view.readerIsJumping = () => true;
+  recorded.seek(3.9);
+  for (let i = 0; i < 100 && !recorded.ended; i++) await new Promise((r) => window.setTimeout(r, 20));
+  recorded.seek(1);
+  view.readerIsJumping = readerIsJumping;
+}
+
+/** As on a book's first open, before the location index has found where the chapters start. */
+function indexNotReady(): void {
+  type Index = { locationIndexReady: boolean; tocAnchorIds: Map<string, string>; maybeBuild(): void };
+  const w = window as unknown as {
+    app: { workspace: { getLeavesOfType(t: string): { view: { locIndex: Index } }[] } };
+  };
+  const { locIndex } = w.app.workspace.getLeavesOfType('orbis-reader')[0].view;
+  locIndex.maybeBuild = () => {};
+  locIndex.locationIndexReady = false;
+  locIndex.tocAnchorIds = new Map();
+}
+
 async function chapterOne(page: Page): Promise<number> {
   await page.run(openBook, FOOTNOTES, 30_000);
   await dismissDialogs(page);
@@ -702,6 +749,110 @@ export const listeningTests: E2eTest[] = [
           await pause(300);
           const at = await page.run(sectionShown);
           expect(at === one + 1, `try ${i}: the left arrow from section ${one + 2} ended in section ${at}`);
+          await page.run(closePlayer);
+        }
+      } finally {
+        await page.run(closePlayer);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'a chapter chosen as the last sentence of a file or a track ends is the one read',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        for (const flow of ['paginated', 'scrolled']) {
+          for (const recording of [false, true]) {
+            const where = `${flow}, ${recording ? 'recorded' : 'live'}`;
+            await page.run(setDisplay, 'orbis-flow', flow);
+            await openPlayer(page, one + 2, 60_000, !recording);
+            if (recording) {
+              await page.run(recordSilently);
+              await page.run(pressIn, PLAY, '');
+              await until(
+                () => page.run(recordingAt),
+                (r) => r.seconds > 0.3,
+                10_000,
+                'the recording did not play'
+              );
+            } else {
+              await until(
+                () => page.run(listening),
+                (l) => l.heard.length > 0,
+                10_000,
+                'nothing was read'
+              );
+            }
+            await page.run(pressIn, '.orbis-tts-player-collapse', '');
+            const before = await page.run(recordingAt);
+            expect(await page.run(endsDuringJump, 'Chapter One', recording), `${where}, the jump was over too soon`);
+            await pause(800);
+            const at = await page.run(sectionShown);
+            expect(at === one, `${where}, it ended in section ${at}, not ${one}`);
+            expect((await page.run(listening)).playing, `${where}, it stopped`);
+            if (recording) {
+              const { track } = await page.run(recordingAt);
+              expect(track < before.track, `${where}, it went from track ${before.track} to ${track}`);
+            } else {
+              const last = (await page.run(listening)).heard.at(-1);
+              expect(last === 'Chapter One', `${where}, it read “${last}”`);
+            }
+            await page.run(closePlayer);
+          }
+        }
+        await openPlayer(page, one, 400, false);
+        await page.run(recordSilently);
+        await page.run(pressIn, PLAY, '');
+        await until(
+          () => page.run(recordingAt),
+          (r) => r.seconds > 0.3,
+          10_000,
+          'the recording did not play'
+        );
+        const { track } = await page.run(recordingAt);
+        await page.run(jumpsWithinEndedTrack);
+        await pause(700);
+        const on = await page.run(recordingAt);
+        expect(on.track === track, `it went from track ${track} to ${on.track}`);
+        expect(on.seconds > 1.2 && on.seconds < 3, `it did not play on from one second, but is at ${on.seconds}`);
+      } finally {
+        await page.run(closePlayer);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'a chapter of a MOBI book chosen before its index is ready is read from the page it is on',
+    run: async ({ page }) => {
+      try {
+        await page.run(openBook, 'fixtures/annotation-workhorse.mobi', 30_000);
+        await dismissDialogs(page);
+        await page.run(settledPlace, 15_000);
+        for (const flow of ['paginated', 'scrolled']) {
+          await page.run(setDisplay, 'orbis-flow', flow);
+          await page.run(turnTo, 2, 0);
+          await page.run(listen, 300, true);
+          await until(
+            () => page.run(listening),
+            (l) => l.heard.length > 0,
+            10_000,
+            'nothing was read'
+          );
+          await page.run(pressIn, '.orbis-tts-player-collapse', '');
+          await page.run(indexNotReady);
+          const count = (await page.run(listening)).heard.length;
+          await page.run(chooseChapter, 'THE NIGHT FERRY');
+          // The page can begin in the end of the chapter before.
+          await until(
+            () => page.run(listening),
+            (l) => l.heard.slice(count).some((h) => h.toLowerCase() === 'the night ferry'),
+            10_000,
+            `${flow}, the chapter was not read`
+          );
+          const { heard } = await page.run(listening);
+          const first = heard.slice(count).find((h) => h.startsWith('Annotation workhorse'));
+          expect(!first, `${flow}, it read the top of the file: “${first}”`);
           await page.run(closePlayer);
         }
       } finally {
