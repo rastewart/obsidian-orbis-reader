@@ -295,6 +295,27 @@ function sectionShown(): number {
   return w.app.workspace.getLeavesOfType('orbis-reader')[0].view.currentSectionIndex;
 }
 
+/** Turns to the next file, as the last page's arrow does. Listening, paused, stays where it was. */
+async function turnToNextFile(): Promise<void> {
+  type View = { foliateView: { renderer: { nextSection(): Promise<void> } } };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  await w.app.workspace.getLeavesOfType('orbis-reader')[0].view.foliateView.renderer.nextSection();
+}
+
+/** As in a book where a chapter's contents entry links below its heading: the heading is in the chapter before. */
+function headingAboveLink(section: number): void {
+  type Tts = { sectionIdx: number; unitIdx: number; currentChapterIndex(): number };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: { tts: Tts } }[] } } };
+  const { tts } = w.app.workspace.getLeavesOfType('orbis-reader')[0].view;
+  const before = tts.currentChapterIndex();
+  const index = tts.currentChapterIndex.bind(tts);
+  tts.currentChapterIndex = () => {
+    if (tts.sectionIdx === section && tts.unitIdx === 0) return before;
+    if (tts.sectionIdx === section) tts.currentChapterIndex = index;
+    return index();
+  };
+}
+
 /** As in a book whose contents entries link to whole files. This one's link to the headings. */
 function linkWholeFiles(): void {
   const w = window as unknown as ReaderApp;
@@ -649,7 +670,7 @@ export const listeningTests: E2eTest[] = [
         expect(started.playing, 'Start did not play the audio');
         const left = await until(
           () => page.run(listening),
-          (l) => l.left === '1 ch',
+          (l) => l.left === '1 ch' && l.track.startsWith(last),
           30_000,
           'it did not count down'
         );
@@ -664,6 +685,42 @@ export const listeningTests: E2eTest[] = [
           'Play did not start the next chapter'
         );
         expect(next.left === '', `the timer was still set: ${next.left}`);
+      } finally {
+        await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'after a chapter ends, the sleep timer and Play start the next one, on screen or not',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        for (const how of ['Start', 'Start, page turned', 'Play, page turned', 'Start, heading above the link']) {
+          await openPlayer(page, one + 1, 40, true);
+          await page.run(pressIn, TIMER, '');
+          await page.run(pressIn, DIALOG, 'Start with these chapters');
+          const count = (await paused(page, `${how}: it did not stop after the chapter`)).heard.length;
+          if (how.endsWith('link')) await page.run(headingAboveLink, one + 2);
+          if (how.endsWith('turned')) {
+            await page.run(turnToNextFile);
+            expect((await page.run(sectionShown)) === one + 2, `${how}: the next chapter was not on screen`);
+          }
+          if (how.startsWith('Play')) await page.run(pressIn, PLAY, '');
+          else {
+            await page.run(pressIn, TIMER, '');
+            const { after } = await page.run(timerDialog);
+            expect(after === 'Stops after “Chapter Three”', `${how}: the dialog said ${after}`);
+            await page.run(pressIn, DIALOG, 'Start with these chapters');
+          }
+          const next = await until(
+            () => page.run(listening),
+            (l) => l.heard.length > count + 5,
+            4_000,
+            `${how}: the next chapter was not read`
+          );
+          expect(next.heard[count] === 'Chapter Three', `${how}: it began with ${next.heard[count]}`);
+          await page.run(closePlayer);
+        }
       } finally {
         await page.run(closePlayer);
       }

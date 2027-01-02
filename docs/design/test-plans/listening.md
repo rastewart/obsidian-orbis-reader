@@ -316,7 +316,7 @@ These use `long-chapter.epub` and the on-device engine — **Settings → Listen
 
 - [ ] `once` Start the timer, pause for a minute and play again: the time left has not changed while paused.
 
-- [ ] `once` In `footnotes.epub`, start at **Chapter One** and set **Chapters** to 1. The audio pauses at the end of the chapter, and **Play** starts the next one. Do the same with a recorded chapter.
+- [ ] `once` In `footnotes.epub`, start at **Chapter One** and set **Chapters** to 1. The audio pauses at the end of the chapter, and **Play** starts the next one. Let another chapter end, then select the stopwatch: the dialog names the next chapter, and **Start** beside **Chapters** plays it. Do the same after you turn to the next chapter's page, and with a recorded chapter.
 
 - [ ] `each` In Scrolled mode, set **Chapters** to 1 and select **‹**, then **›** twice: the audio moves each time and the timer still says *1 ch*. Do the same with a chapter in the navigator and with **Previous track**. The audio pauses at the end of the chapter you went to. In Paged mode, select **›**: the page comes back to the sentence being read, and the timer doesn't change.
 

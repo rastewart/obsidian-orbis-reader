@@ -576,6 +576,8 @@ the largest one's phonemes.
     **Rewind** and **Forward**: 15 seconds back into the chapter before would stop the audio seconds later.
   - Going to a percentage, or back, puts the audio at the top of a page, which can be the last lines of a chapter. The
     count is from the chapter the page names, not the one the audio begins in (`trackGoneTo`).
+  - Paused at the end of a chapter, it counts from the next one (`trackToHear`), which is what **Play** starts. Counted
+    from the one just finished, it could stop again at the next heading.
   - Starting it plays the audio, whichever button started it. A timer that waits for **Play** looks broken.
   - In the player its button is below the lock. Beside the lock, the time touched a large cover.
   - Over the book it is a floating button (`.orbis-sleep-chip`), only while a timer is set. The listening bar has no

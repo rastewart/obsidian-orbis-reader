@@ -644,7 +644,7 @@ export class PiperEngine implements TtsEngine {
             src.start(0, offset);
             const gap = this.lastEndAt ? Date.now() - this.lastEndAt : 0;
             this.log(
-              `play "${text.slice(0, 32)}…" clip=${dur.toFixed(2)}s${offset ? ` @${offset.toFixed(1)}s` : ''} gap=${gap}ms pause=${clipPauseMs}ms`
+              `play "${text.slice(0, 32)}…" clip=${dur.toFixed(2)}s${offset ? ` @${offset.toFixed(1)}s` : ''} gap=${gap}ms pause=${clipPauseMs}ms ctx=${ctx.state}`
             );
             const startAt = ctx.currentTime;
             this.progressTimer = window.setInterval(() => {

@@ -432,7 +432,7 @@ export class TtsController {
       pane: ctx.contentEl,
       playerShowing: () => this.textHidden,
       parts: () => this.host.chapterParts(),
-      partIndex: () => this.describedChapterIndex(),
+      partIndex: () => this.trackToHear(),
       times: () => this.host.sleepTimes(),
       locked: () => this.lock.isLocked(),
       play: () => this.state !== 'playing' && this.togglePlayPause(),
@@ -663,11 +663,7 @@ export class TtsController {
     if (!this.sleep.timer.isSet()) return false;
     const parts = this.host.chapterParts();
     const unit = this.units[this.unitIdx];
-    let to = unit ? this.currentChapterIndex() : -1;
-    // A section the book lists no track for is passed over.
-    for (let s = this.sectionIdx + 1; !unit && to < 0 && s < this.ctx.bookSections.length; s++) {
-      to = partIndexAt(parts, s);
-    }
+    const to = unit ? this.currentChapterIndex() : this.trackAfterSection();
     if (!unit && to < 0) return false; // the end of the book, which stops by itself
     if (!this.sleep.timer.stopsBetween(parts, from, to)) return false;
     this.state = 'paused';
@@ -676,6 +672,26 @@ export class TtsController {
     this.updatePlayButton();
     this.fallAsleep();
     return true;
+  }
+
+  /** The first track after this section, or -1 at the end of the book. A section with no track is passed over. */
+  private trackAfterSection(): number {
+    const parts = this.host.chapterParts();
+    for (let s = this.sectionIdx + 1; s < this.ctx.bookSections.length; s++) {
+      const track = partIndexAt(parts, s);
+      if (track >= 0) return track;
+    }
+    return -1;
+  }
+
+  /**
+   * The track a sleep timer counts from. With every sentence of a section read, that is the next one, which ▶ starts.
+   * Counted from the chapter just finished, a timer for one chapter could stop at the next one's heading.
+   */
+  private trackToHear(): number {
+    const finished = !this.usingRecording && this.units.length > 0 && this.unitIdx >= this.units.length;
+    const next = finished ? this.trackAfterSection() : -1;
+    return next >= 0 ? next : this.describedChapterIndex();
   }
 
   /**
@@ -2203,11 +2219,7 @@ export class TtsController {
   /** Navigate to `target` section, wait for it to load, then run the loop from its start.
    *  When `staysPaused`, highlight the chapter start but don't play (resume plays from here). */
   private async runLoopFromSection(target: number, myEpoch: number, staysPaused = false): Promise<void> {
-    this.host.goToSectionStart(target);
-    // A file already on screen fires no load, so waiting for one would hang until the timeout stopped playback.
-    const shown = this.sectionDoc(target);
-    if (shown) this.adoptSection(shown, target);
-    const ok = shown ? true : await this.waitForSection(target); // onSectionLoaded sets units + unitIdx=0
+    const ok = await this.showSection(target);
     if (this.epoch !== myEpoch) return;
     if (!ok) {
       this.stop();
@@ -2373,8 +2385,7 @@ export class TtsController {
       return false;
     }
     // No recorded audio for the next chapter → keep reading live into it.
-    this.host.goToSectionStart(next);
-    const ok = await this.waitForSection(next);
+    const ok = await this.showSection(next);
     if (this.epoch !== myEpoch || this.state !== 'playing') return false;
     if (!ok) {
       this.stop();
@@ -2545,6 +2556,20 @@ export class TtsController {
       engine.primePinned(text);
       this.ctx.debug(`tts: pre-caching chapter clip (${this.chapterCacheQueue.length} left)`, 'tts');
     }
+  }
+
+  /**
+   * Go to the top of a section and make its text what is read. Answers whether it arrived.
+   *
+   * A file already on screen fires no load, as when the reader turned to the next chapter while the audio was paused at
+   * the end of the last one. Waiting for a load then left the audio silent until the timeout stopped it.
+   */
+  private async showSection(target: number): Promise<boolean> {
+    this.host.goToSectionStart(target);
+    const shown = this.sectionDoc(target);
+    if (!shown) return this.waitForSection(target); // onSectionLoaded sets units + unitIdx=0
+    this.adoptSection(shown, target);
+    return true;
   }
 
   /** Resolve true once the next section's document arrives (via onSectionLoaded),

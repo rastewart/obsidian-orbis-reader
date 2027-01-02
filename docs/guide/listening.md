@@ -130,7 +130,7 @@ The sleep timer pauses the audio for you, after a time or at the end of a chapte
 2. Do one of these:
    - Select one of the three times.
    - Beside **Minutes**, select **−** or **+** to set a time, then select **Start**.
-   - Beside **Chapters**, select **−** or **+** to set how many chapters to hear, then select **Start**. The current chapter is the first. The line below shows the name of the last one.
+   - Beside **Chapters**, select **−** or **+** to set how many chapters to hear, then select **Start**. The current chapter is the first. If that chapter has ended, the next one is the first. The line below shows the name of the last one.
 
 The timer starts at once. If the audio is not playing, it starts too.
 

@@ -214,6 +214,7 @@ The tests run in the order below. Running every command is last, because it chan
 | | in Pocket mode the screen can turn off when the book ends before the sleep timer does | With a timer in minutes and one in chapters |
 | | Pocket mode stays black when settings arrive, and the end of the book waits for unlocking | A beige theme at 60% brightness, which comes back on unlocking. The offer to mark the book finished is for the day the end was read |
 | | the sleep timer stops after the chapters asked for, and Play starts the next one | Two chapters, counted down to one. The dialog names the last one, and **Start** plays what was paused |
+| | after a chapter ends, the sleep timer and Play start the next one, on screen or not | The dialog names the next chapter. With its page turned to first, and with its heading above its contents link |
 | | the sleep timer keeps its number of chapters when the reader goes to another place | The arrows in Scrolled mode, **Previous track**, and a chapter in the navigator that starts partway down a page in Paged mode |
 | | the sleep timer has the times from settings and remembers its minutes, and is off after listening closes | Three other times, none outlined until Tab is pressed, the **Minutes** row at the time last started, **Start** playing a book that hasn't played yet, **Turn off**, and no command without the bar |
 | | the sleep timer floats over the book while it is set, and opens its dialog | Not in the full-screen player, after **Turn off** or once listening closes |
