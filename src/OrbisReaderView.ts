@@ -261,6 +261,8 @@ const FLASH_KEY = 'orbis-bookmark-flash';
  *  for the rest of the session. See `openDeviceModal`. */
 const DEVICE_PROMPT_RETRY_MS = 2500;
 const DEVICE_PROMPT_MAX_TRIES = 48;
+/** How long a jump may take. A long section on a slow phone needs a second or two. */
+const JUMP_MS = 5000;
 
 /** A `data:` URL back to a Blob, for the cover cached in `.orbis`. Returns null for anything that
  *  isn't a well-formed base64 data URL (the file is hand-editable). */
@@ -363,11 +365,15 @@ export class OrbisReaderView
   private openedAtCfi: string | null = null;
   /** Bumped on each bookmark-navigation flash so a superseded blink chain bails. */
   private flashEpoch = 0;
-  /** Set by a user navigation; consumed on the next relocate to resync the audio player to the
-   *  landing spot. `userNavTargetCfi` is the precise destination (bookmark/highlight/note/search
+  /** Set by a user navigation; consumed once it is over to resync the audio player to the
+   *  landing spot (`followUserNavigation`). `userNavTargetCfi` is the precise destination (bookmark/highlight/note/search
    *  sentence) when known, so the player seeks to that sentence rather than the page top. */
   private userNavPending = false;
   private userNavTargetCfi: string | null = null;
+  /** The link of the chapter chosen, when it was a chapter. */
+  private userNavChapter: string | null = null;
+  /** When the jump under way is given up on, or 0 with none. See `watchJumps`. */
+  private jumpEnds = 0;
   currentFile: TFile | null = null;
   plugin: IOrbisReaderPlugin;
   public settings: DisplaySettings;
@@ -1535,10 +1541,13 @@ export class OrbisReaderView
     const to = chapterStepFromPage(parts, this.currentSectionIndex, this.tocItemHref || null, direction);
     this.addDebugEntry(`turnChapter ${direction} from ${this.tocItemHref || 'section start'} to part ${to}`, 'nav');
     if (to === null) return;
-    this.markUserNavigation();
     const href = partStartHref(parts[to]);
-    if (href) void this.foliateView?.goTo(href);
-    else this.goToSection(parts[to].sectionIndex);
+    if (href) {
+      this.goToChapterHref(href);
+      return;
+    }
+    this.markUserNavigation();
+    this.goToSection(parts[to].sectionIndex);
   }
 
   /**
@@ -2675,11 +2684,12 @@ export class OrbisReaderView
     return flattenTocWithDisambiguation(this.tocItems).map((t) => t.href);
   }
 
-  goToTocHref(href: string): boolean {
-    // The same two steps a contents-panel click makes: say it was the reader's doing, then go. The relocate that
-    // follows is what carries the audio along — see `onUserNavigated`.
+  /** A chapter the reader chose, from the contents panel or a command. Listening follows to its first sentence. */
+  goToChapterHref(href: string): void {
     this.markUserNavigation();
-    return this.navigateToHref(href);
+    this.userNavPending = true; // with listening put aside too, which then plays from the chapter
+    this.userNavChapter = href;
+    this.navigateToHref(href);
   }
 
   chapterDisplayLabel(sectionIndex: number, positionHref: string): string {
@@ -3247,6 +3257,7 @@ export class OrbisReaderView
     }
     this.userNavPending = true;
     this.userNavTargetCfi = targetCfi ?? null;
+    this.userNavChapter = null;
   }
 
   /** Remove the flash overlay from every section it may have landed on. */
@@ -4599,32 +4610,70 @@ export class OrbisReaderView
       this.annot.noteIcons.relocated();
       this.recall.relocated();
 
-      // A user content-panel navigation just landed — resync the audio player to it. Runs here,
-      // after tocItemHref/currentTocLabel/currentSectionIndex are all refreshed above, so the
-      // player's position AND chapter label reflect the new spot. Clear the flag BEFORE syncing:
-      // the sync re-pages the view (scrollToAnchor), which fires a synchronous relocate that would
-      // otherwise re-enter here while the flag is still set and recurse. A cross-section jump fires
-      // several relocates before the target renders, so re-arm the flag if the sync isn't ready yet.
-      if (this.userNavPending) {
-        this.userNavPending = false;
-        const target = this.userNavTargetCfi;
-        this.userNavTargetCfi = null;
-        // On the `tts` channel, not `relocate`: this is the seam where a navigation reaches the player, and
-        // the flag survives relocates when the target isn't rendered yet — so a nav that never resolved can
-        // be spent on an unrelated relocate later. Reading it next to the transport lines is what makes that
-        // visible instead of inferred.
-        this.addDebugEntry(`user-nav consumed target=${target?.slice(0, 40) ?? 'page-top'}`, 'tts');
-        if (!this.tts.onUserNavigated(target)) {
-          this.userNavPending = true;
-          this.userNavTargetCfi = target;
-          this.addDebugEntry('user-nav re-armed — destination not resolvable yet', 'tts');
-        }
-      }
+      // After tocItemHref/currentTocLabel/currentSectionIndex are all refreshed above, so the player's position AND
+      // chapter label reflect the new spot.
+      this.followUserNavigation();
 
       // While listening plays, the sentence being read is the place (`TtsController.syncToSentence`); the page
       // turned to follow it would save the top of that page instead. Paused or stopped, the page is the place again.
       if (!this.tts.isPlaying()) this.persistLocation(cfi);
     });
+  }
+
+  /**
+   * Know when a jump is over, for `followUserNavigation`. Every jump goes through the renderer's `goTo`: a link, a CFI,
+   * a percentage, and back and forward. One that another replaces may never finish, so only the last counts, and for
+   * no longer than `JUMP_MS`.
+   */
+  private watchJumps(view: FoliateViewEl): void {
+    const { renderer } = view;
+    const goTo = renderer.goTo?.bind(renderer);
+    if (!goTo) return;
+    this.jumpEnds = 0;
+    let last = 0;
+    renderer.goTo = async (target) => {
+      const jump = ++last;
+      this.jumpEnds = performance.now() + JUMP_MS;
+      try {
+        await goTo(target);
+      } finally {
+        if (jump === last && this.foliateView === view) {
+          this.jumpEnds = 0;
+          this.followUserNavigation();
+        }
+      }
+    };
+  }
+
+  /**
+   * Take listening where the reader went.
+   *
+   * **Once the jump is over, not at its first relocate.** A place partway through another file is reached in two steps,
+   * the file's top and then the place, and each is reported. Followed at the first, the audio read the file's first
+   * chapter whichever one was chosen, and in Scrolled mode it stayed where it was, as nothing was laid out yet.
+   *
+   * The mark is cleared BEFORE syncing: the sync re-pages the view (scrollToAnchor), which fires a synchronous relocate
+   * that would otherwise re-enter here and recurse. It is set again when the sync isn't ready, for the next relocate.
+   */
+  private followUserNavigation(): void {
+    if (!this.userNavPending || performance.now() < this.jumpEnds) return;
+    const target = this.userNavTargetCfi;
+    const chapter = this.userNavChapter;
+    this.userNavPending = false;
+    this.userNavTargetCfi = null;
+    this.userNavChapter = null;
+    // On the `tts` channel, not `relocate`: this is the seam where a navigation reaches the player, and the mark
+    // survives relocates when the target isn't rendered yet — so a nav that never resolved can be spent on an
+    // unrelated relocate later. Reading it next to the transport lines is what makes that visible instead of inferred.
+    this.addDebugEntry(`user-nav consumed target=${(chapter ?? target)?.slice(0, 40) ?? 'page-top'}`, 'tts');
+    const followed = chapter
+      ? this.tts.onChapterChosen(this.locIndex.anchorOf(chapter))
+      : this.tts.onUserNavigated(target);
+    if (followed) return;
+    this.userNavPending = true;
+    this.userNavTargetCfi = target;
+    this.userNavChapter = chapter;
+    this.addDebugEntry('user-nav re-armed — destination not resolvable yet', 'tts');
   }
 
   private wireAnnotationEvents(view: FoliateViewEl): void {
@@ -4760,6 +4809,7 @@ export class OrbisReaderView
     this.annot.noteIcons.follow(view.renderer); // the renderer exists only now
     this.recall.follow(view.renderer);
     this.nextSectionBtn.follow(view.renderer);
+    this.watchJumps(view);
     this.autoScroll.follow(view.renderer);
     this.ruler.follow(view.renderer);
     this.addDebugEntry(`resume: init lastLocation cfi=${savedCfi?.slice(0, 56) ?? 'none'}`, 'relocate');
@@ -4832,7 +4882,7 @@ export class OrbisReaderView
       updateHistoryNavBtns();
       this.addDebugEntry(`history changed — back:${!!view.history?.canGoBack} at ${this.lastCfi ?? '?'}`, 'nav');
     });
-    // Mark as a user navigation so the ensuing relocate re-seats the audio player to the landing
+    // Mark as a user navigation so the end of the jump re-seats the audio player to the landing
     // spot (same path as chapter/bookmark/search jumps) — history jumps are coarse, so sync to the
     // page top (no precise target CFI).
     backBtn.addEventListener('click', () => {

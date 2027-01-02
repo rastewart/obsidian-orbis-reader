@@ -131,10 +131,12 @@ export interface ReaderContext {
   topOfPageAnchor(): { cfi: string; text: string } | null;
   /** Briefly pulse a highlight over the lines at `anchorCfi` — the bookmark landing cue. */
   flashAnchor(anchorCfi: string, color?: string, outline?: boolean): void;
-  /** Mark that the *user* is navigating (content panel / search / go-to), so the next relocate
+  /** Go to a chapter the reader chose, by its link. Listening follows to its first sentence. */
+  goToChapterHref(href: string): void;
+  /** Mark that the *user* is navigating (content panel / search / go-to), so the end of the jump
    *  moves the audio player to the landing spot. Pass `targetCfi` for a precise destination (a
    *  bookmark/highlight/note/search-hit sentence) so the player seeks to that exact sentence
-   *  rather than the top-of-page one; omit it for coarse jumps (a chapter, a %). */
+   *  rather than the top-of-page one; omit it for coarse jumps (a %, a section). */
   markUserNavigation(targetCfi?: string): void;
   /** When audio is actively playing, the bookmark target for the sentence being read (so the
    *  main toolbar bookmark marks the active sentence, like the player's bookmark button).

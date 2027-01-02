@@ -232,12 +232,12 @@ function sectionOf(words: string): number {
 
 /** Goes to a chapter as its row in the navigator does. */
 function chooseChapter(words: string): void {
-  type View = { chapterParts(): { baseLabel: string; chapterHref: string }[]; goToTocHref(href: string): boolean };
+  type View = { chapterParts(): { baseLabel: string; chapterHref: string }[]; goToChapterHref(href: string): void };
   const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
   const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
   const part = view.chapterParts().find((p) => p.baseLabel === words);
   if (!part) throw new Error(`no chapter ${words}`);
-  view.goToTocHref(part.chapterHref);
+  view.goToChapterHref(part.chapterHref);
 }
 
 async function chapterOne(page: Page): Promise<number> {
@@ -430,7 +430,7 @@ export const listeningTests: E2eTest[] = [
         await stillOne('Previous track');
         await page.run(closePlayer);
 
-        // In Paged mode this chapter's heading is partway down a page, which the audio reads from the top.
+        // In Paged mode this chapter's heading is partway down a page that begins in the chapter before.
         await page.run(setDisplay, 'orbis-flow', 'paginated');
         await openPlayer(page, one, 400, true);
         await arrives('Chapter One', 'Play');
@@ -522,6 +522,58 @@ export const listeningTests: E2eTest[] = [
         expect((await page.run(floating)) === null, 'it showed after listening closed');
       } finally {
         await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'a chapter chosen while listening is the one read, when it starts partway through another file',
+    run: async ({ page }) => {
+      const CHOSEN = 'Chapter One, Continued';
+      try {
+        const one = await chapterOne(page);
+        for (const flow of ['paginated', 'scrolled']) {
+          for (const player of [true, false]) {
+            const where = `${flow}, with the player ${player ? 'open' : 'closed'}`;
+            await page.run(setDisplay, 'orbis-flow', flow);
+            await openPlayer(page, one + 1, 1000, true);
+            await until(
+              () => page.run(listening),
+              (l) => l.heard.length > 0,
+              10_000,
+              'nothing was read'
+            );
+            if (!player) await page.run(pressIn, '.orbis-tts-player-collapse', '');
+            const count = (await page.run(listening)).heard.length;
+            await page.run(chooseChapter, CHOSEN);
+            // The sentence after it too: the jump's last steps must not move the audio again.
+            const { heard } = await until(
+              () => page.run(listening),
+              (l) => l.heard.length > count + 1,
+              10_000,
+              `${where}, it did not go on`
+            );
+            const at = heard.indexOf(CHOSEN, count);
+            expect(at >= count && at <= count + 1, `${where}, it read “${heard.slice(count).join('”, “')}”`);
+            await page.run(closePlayer);
+          }
+        }
+        // A recording's track button places the audio itself, and the page only follows.
+        await openPlayer(page, one + 1, 400, false);
+        await page.run(recordSilently);
+        await page.run(pressIn, PLAY, '');
+        const began = await until(
+          () => page.run(recordingAt),
+          (r) => r.seconds > 0.3,
+          10_000,
+          'the recording did not play'
+        );
+        await page.run(pressIn, '.orbis-tts-player-controls', 'Previous track');
+        await pause(1000);
+        const at = await page.run(recordingAt);
+        expect(at.track === began.track - 1, `Previous track went from track ${began.track} to ${at.track}`);
+      } finally {
+        await page.run(closePlayer);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
       }
     },
   },

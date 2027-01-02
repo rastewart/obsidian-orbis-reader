@@ -145,6 +145,8 @@ Every step carries one tag.
 
 - [ ] `each` While playing **Chapter One**, open the contents and select **Chapter Three: Morning**: reading jumps there and goes on playing.
 
+- [ ] `each` In `footnotes.epub`, play **Chapter Two** in the full-screen player. In the navigator, select **Chapter One, Continued**, which shares a file with **Chapter One**: reading starts at its heading. Do the same in Scrolled mode, and with the player closed.
+
 - [ ] `each` While playing **Chapter Two**, select the search icon: the search bar replaces the listening bar, reading pauses, **Listening paused** appears, and the sentence being read stays highlighted. Search for **lantern**: the book moves to the first hit, and the listening highlight clears. Step to another hit. Select **Listen**, then **▶**: reading starts at the sentence holding the hit the search left you on.
 
 - [ ] `each` While playing, open the display style bar: the listening bar goes away, the audio pauses, and a notice says **Listening paused**. Make the text much larger, then close the display style bar. Select **Listen**: the listening bar comes back, paused. Select **▶**: reading carries on with the same sentence, and the page turns to keep it on screen.

@@ -573,8 +573,8 @@ the largest one's phonemes.
     the chapter alone, going back six chapters would turn 1 into 7. The track buttons call it, and so does every
     navigation that moves the audio. The Scrolled mode arrows are one of those, and a page turn isn't. Nor are
     **Rewind** and **Forward**: 15 seconds back into the chapter before would stop the audio seconds later.
-  - A chapter chosen in the navigator can start partway down a page, and the audio begins at the top of that page. The
-    count is from the chapter chosen, not the one the audio begins in (`trackGoneTo`).
+  - Going to a percentage, or back, puts the audio at the top of a page, which can be the last lines of a chapter. The
+    count is from the chapter the page names, not the one the audio begins in (`trackGoneTo`).
   - Starting it plays the audio, whichever button started it. A timer that waits for **Play** looks broken.
   - In the player its button is below the lock. Beside the lock, the time touched a large cover.
   - Over the book it is a floating button (`.orbis-sleep-chip`), only while a timer is set. The listening bar has no
@@ -659,8 +659,13 @@ Two details worth keeping:
 swap that stays above the underlay, and foliate's `redraw()` restores both keys on resize.
 - **Navigation follows the book.** When the user navigates (bookmark, search hit, Go To, TOC)
   while the bar is open, the player re-seats to that spot — the precise target sentence
-  (`seekToCfi`) for bookmark/highlight/note/search/Go-To vs the page-top sentence for coarse
-  jumps.
+  (`seekToCfi`) for bookmark/highlight/note/search/Go-To, a chapter's first sentence for a chapter
+  (`onChapterChosen`) and the page-top sentence for coarse jumps.
+- **It waits for the jump to end** (`watchJumps`, `followUserNavigation` in `OrbisReaderView.ts`). A place partway
+  through another file is reached in two steps, the file's top and then the place, and foliate reports both. Following
+  the first played the file's first chapter whichever one was chosen. Every jump goes through the renderer's `goTo`, so
+  its end is known in one place. A track button with a recording moves the audio itself and only shows the place
+  (`navigateToHref`).
 - **Survive displacement.** Opening Search / Go To / Display / Settings **suspends** audio
   (pause + hide, keeping the engine and exact position) rather than tearing it down; a layout
   re-render captures a CFI anchor and re-seats after; a "Listening paused" toast fires when the

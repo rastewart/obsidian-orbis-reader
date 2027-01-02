@@ -1792,11 +1792,11 @@ export function jumpToContents(nth: number): string {
   const app = (window as unknown as { app: PageApp }).app;
   const view = app.workspace.getLeavesOfType('orbis-reader')[0]?.view as unknown as {
     tocHrefs(): string[];
-    goToTocHref(href: string): boolean;
+    goToChapterHref(href: string): void;
   };
   const href = view.tocHrefs()[nth];
   if (!href) throw new Error(`the book has no contents entry #${nth}`);
-  view.goToTocHref(href);
+  view.goToChapterHref(href);
   return href;
 }
 

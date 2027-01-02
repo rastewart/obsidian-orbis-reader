@@ -138,13 +138,10 @@ export interface TtsHost {
   /** Every contents entry's href, flattened into reading order — what the player measures a chapter by. */
   tocHrefs(): readonly string[];
   /**
-   * Take the book to a contents entry, as a click in the contents panel does.
-   *
-   * Marked as a user navigation deliberately: that is what makes the audio follow through the reader's own
-   * relocate path (`onUserNavigated`), which already knows how to pick recorded audio or the live engine by
-   * destination — rather than the player inventing a second way to move itself.
+   * Show a link's place in the book, for audio that is there already. Not the reader's own move, which the audio would
+   * follow: a recording taken back 15 seconds into the chapter before would start that chapter again.
    */
-  goToTocHref(href: string): boolean;
+  navigateToHref(href: string): boolean;
   /** Disambiguated chapter label (e.g. "PART II – CHAPTER I", the Generate-Notes / export
    *  style) for the current position. `positionHref` is the current TOC entry's href (from a
    *  relocate) when known — it resolves the position-aware entry so a section that holds both a

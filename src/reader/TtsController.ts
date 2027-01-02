@@ -48,6 +48,7 @@ import {
   normalizeForSpeech,
   type ReadingUnit,
   unitIndexAtFraction,
+  unitIndexForAnchor,
   unitIndexForRange,
 } from './tts/tts-blocks';
 import { ChipSpeeds, chipSourceText } from './tts/voice-chip';
@@ -672,8 +673,8 @@ export class TtsController {
   }
 
   /**
-   * The track the reader went to, for the sleep timer. `exact` is a bookmark or a search result. Anything else goes to
-   * the top of a page, which can be the end of the chapter before the one chosen, so the page's own chapter counts.
+   * The track the reader went to, for the sleep timer. `exact` is a sentence, such as a chapter's first or a bookmark.
+   * Anything else goes to the top of a page, which can be the end of a chapter, so the page's own chapter counts.
    */
   private trackGoneTo(track: number, sectionIndex: number, exact: boolean): number {
     if (exact || sectionIndex !== this.ctx.currentSectionIndex) return track;
@@ -1532,7 +1533,7 @@ export class TtsController {
       const startHref = partStartHref(chapter);
       if (this.showPartInView(chapter)) {
         // already there
-      } else if (startHref) this.host.goToTocHref(startHref);
+      } else if (startHref) this.host.navigateToHref(startHref);
       else this.host.goToSectionStart(chapter.sectionIndex);
       this.clearHighlight();
       this.startRecorded(recorded);
@@ -1636,6 +1637,20 @@ export class TtsController {
     if (!cfi) return false; // destination not resolvable yet — retry on a later relocate
     void this.navigateAudioToCfi(cfi, targetCfi ? 'exact' : 'page');
     return true;
+  }
+
+  /**
+   * The reader chose a chapter, and the book is at it: read from its first sentence. The page can begin in the end of
+   * the chapter before. `anchor` is null for a chapter that starts where its file does, which the page does too.
+   */
+  onChapterChosen(anchor: string | null): boolean {
+    const section = this.ctx.currentSectionIndex;
+    const doc =
+      anchor && (this.suspended || (this.isBarOpen() && this.state !== 'idle')) ? this.sectionDoc(section) : null;
+    if (!anchor || !doc) return this.onUserNavigated(null);
+    const units = getReadingUnits(doc, this.host.readAheadMaxChars());
+    const first = units[unitIndexForAnchor(units, doc, anchor)];
+    return this.onUserNavigated(first ? this.host.cfiForRange(first.range, section) : null);
   }
 
   /**

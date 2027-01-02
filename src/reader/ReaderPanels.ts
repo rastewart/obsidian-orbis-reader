@@ -447,8 +447,7 @@ export class ReaderPanels {
           btn.addClass('orbis-toc-row');
           if (depth > 0) btn.classList.add('orbis-toc-item--sub');
           btn.addEventListener('click', () => {
-            this.ctx.markUserNavigation();
-            void this.ctx.foliateView?.goTo(item.href);
+            this.ctx.goToChapterHref(item.href);
             this.close('navigated');
           });
           if (item.subitems?.length) renderItems(item.subitems, depth + 1);
