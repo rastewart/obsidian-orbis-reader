@@ -167,6 +167,8 @@ export class TtsController {
   /** Active recorded player, or null when using a live engine. When set, transport routes to the
    *  MP3 element and highlighting is driven by manifest segments (not the speak-loop). */
   private recorded: RecordedAudioPlayer | null = null;
+  /** The track that ended, while the audio goes on to the next one. */
+  private goingOnFrom: RecordedAudioPlayer | null = null;
   /**
    * Which chapter the loaded MP3 IS, as an ordinal in `host.bookChapters()`; -1 when nothing is loaded.
    *
@@ -1312,7 +1314,12 @@ export class TtsController {
     const player = new RecordedAudioPlayer({
       onSegment: (_i, seg) => void this.onRecordedSegment(seg),
       onTime: (cur) => this.onRecordedTime(cur),
-      onEnded: () => void this.onRecordedEnded(),
+      onEnded: () => {
+        this.goingOnFrom = player;
+        void this.onRecordedEnded().finally(() => {
+          if (this.goingOnFrom === player) this.goingOnFrom = null;
+        });
+      },
     });
     this.recorded = player;
     this.recordedChapterIdx = chapter.chapterIndex;
@@ -1501,6 +1508,12 @@ export class TtsController {
     }
   }
 
+  /** ▶ on a recording. One that has ended would start again, so while the next loads, `state` alone says to play it. */
+  private playRecorded(): void {
+    if (this.recorded === this.goingOnFrom && this.recorded?.ended) return;
+    void this.recorded?.play();
+  }
+
   private pauseRecorded(): void {
     this.logTransport('pause-recorded');
     this.state = 'paused';
@@ -1525,7 +1538,6 @@ export class TtsController {
     const chapters = this.host.chapterParts();
     const chapter = chapters[target];
     if (!chapter) return;
-    const wasPaused = this.state === 'paused';
     const recorded = await this.loadRecordedFor(target);
     if (ended && (await this.readerWentElsewhere(ended))) {
       if (recorded) URL.revokeObjectURL(recorded.audioUrl);
@@ -1535,6 +1547,7 @@ export class TtsController {
     // here would answer "go back fifteen seconds" by starting the previous track from its beginning, half an hour
     // earlier, in a different voice — so when the neighbor has no MP3 the skip stays where it is instead.
     if (seam && !recorded) return;
+    const wasPaused = this.state === 'paused'; // asked now, since ⏸ or ▶ may have been pressed while it loaded
     if (recorded) {
       this.engine?.stop(); // leave the live engine if we were on it
       this.epoch++; // cancel any in-flight live loop
@@ -1823,7 +1836,7 @@ export class TtsController {
         } else {
           // The audio position itself survived a re-render; just re-resolve the (possibly stale)
           // highlight range and continue from where the MP3 was.
-          void this.recorded.play();
+          this.playRecorded();
           this.refreshRecordedHighlight();
         }
       }
@@ -3620,7 +3633,7 @@ export class TtsController {
     if (this.state !== 'paused') return;
     this.state = 'playing';
     this.updatePlayButton();
-    if (this.recorded) void this.recorded.play();
+    if (this.recorded) this.playRecorded();
     else if (this.engine?.canPauseMidUtterance()) this.engine.resume();
     else void this.runLoop(++this.epoch);
   }

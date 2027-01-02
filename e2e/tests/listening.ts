@@ -336,6 +336,28 @@ async function choosesWhileLoading(words: string, load: number, wait: number): P
   return shown;
 }
 
+/** The next track takes 600 ms to load, after the one playing ends or by **Next track**. Presses Play or Pause then. */
+async function pressWhileLoading(button: string, ends: boolean): Promise<void> {
+  type Tts = { loadRecordedFor(chapter: number): Promise<unknown>; recorded: { seek(seconds: number): void } };
+  const w = window as unknown as {
+    app: { workspace: { getLeavesOfType(t: string): { view: { tts: Tts } }[] } };
+  };
+  const { tts } = w.app.workspace.getLeavesOfType('orbis-reader')[0].view;
+  const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+  const get = tts.loadRecordedFor;
+  let loading = false;
+  tts.loadRecordedFor = async (chapter) => {
+    loading = true;
+    await sleep(600);
+    return get(chapter);
+  };
+  if (ends) tts.recorded.seek(3.9);
+  else document.querySelector<HTMLElement>('.orbis-tts-player-controls [aria-label="Next track"]')?.click();
+  for (let i = 0; i < 400 && !loading; i++) await sleep(5);
+  await sleep(200);
+  document.querySelector<HTMLElement>(button)?.click();
+}
+
 /** The recorded track ends during a jump, and the jump is to a place one second into the same track. */
 async function jumpsWithinEndedTrack(): Promise<void> {
   type Player = { seek(seconds: number): void; ended: boolean };
@@ -897,6 +919,43 @@ export const listeningTests: E2eTest[] = [
       } finally {
         await page.run(closePlayer);
         await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'Pause and Play pressed while the next track loads are kept',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        for (const [what, ends, timer] of [
+          ['Pause as a track ends', true, false],
+          ['Pause after Next track', false, false],
+          ['Play after the sleep timer', true, true],
+        ] as const) {
+          await openPlayer(page, one + 1, 60_000, false);
+          await page.run(recordSilently);
+          await page.run(pressIn, PLAY, '');
+          const before = await until(
+            () => page.run(recordingAt),
+            (r) => r.seconds > 0.3,
+            10_000,
+            'the recording did not play'
+          );
+          if (timer) {
+            await page.run(pressIn, TIMER, '');
+            await page.run(pressIn, DIALOG, 'Start with these chapters');
+          }
+          await page.run(pressWhileLoading, PLAY, ends);
+          await pause(1000);
+          const { track, seconds } = await page.run(recordingAt);
+          expect(track === before.track + 1, `${what}: it went from track ${before.track} to ${track}`);
+          const { playing } = await page.run(listening);
+          expect(playing === timer, `${what}: it ${playing ? 'plays' : 'is paused'}`);
+          expect(timer ? seconds > 0.2 : seconds < 0.2, `${what}: the next track is at ${seconds}`);
+          await page.run(closePlayer);
+        }
+      } finally {
+        await page.run(closePlayer);
       }
     },
   },
