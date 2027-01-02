@@ -1359,7 +1359,8 @@ export class TtsController {
     this.recordedSegCfi = seg.cfi;
     let loc = await this.host.resolveCfi(seg.cfi);
     // A page turn left the file this track is in (see `returnToReadingSection`): bring it back, then look again.
-    if (!loc && !this.textHidden && this.recorded && this.recordedSegCfi === seg.cfi) {
+    const left = !loc && !this.textHidden && !this.host.readerIsJumping();
+    if (left && this.recorded && this.recordedSegCfi === seg.cfi) {
       await this.ctx.foliateView?.goTo(seg.cfi);
       loc = await this.host.resolveCfi(seg.cfi);
     }
@@ -1641,15 +1642,14 @@ export class TtsController {
 
   /**
    * The reader chose a chapter, and the book is at it: read from its first sentence. The page can begin in the end of
-   * the chapter before. `anchor` is null for a chapter that starts where its file does, which the page does too.
+   * the chapter before, or hold the next one's heading. `anchor` is null for a chapter that starts where its file does.
    */
   onChapterChosen(anchor: string | null): boolean {
     const section = this.ctx.currentSectionIndex;
-    const doc =
-      anchor && (this.suspended || (this.isBarOpen() && this.state !== 'idle')) ? this.sectionDoc(section) : null;
-    if (!anchor || !doc) return this.onUserNavigated(null);
+    const doc = this.suspended || (this.isBarOpen() && this.state !== 'idle') ? this.sectionDoc(section) : null;
+    if (!doc) return this.onUserNavigated(null);
     const units = getReadingUnits(doc, this.host.readAheadMaxChars());
-    const first = units[unitIndexForAnchor(units, doc, anchor)];
+    const first = units[anchor ? unitIndexForAnchor(units, doc, anchor) : 0];
     return this.onUserNavigated(first ? this.host.cfiForRange(first.range, section) : null);
   }
 
@@ -2202,10 +2202,10 @@ export class TtsController {
 
   private stop(): void {
     this.logTransport('stop');
-    // Listening ended, so the timer does too. At the end of the book that is what it was waiting for.
-    if (this.sleep.timer.isSet()) this.fallAsleep();
     this.disposeRecorded();
     this.state = 'idle';
+    // Listening ended, so the timer does too, and at the end of the book the screen may go off.
+    if (this.sleep.timer.isSet()) this.fallAsleep();
     this.preplayPaused = false;
     this.epoch++;
     const waiter = this.sectionWaiter;
@@ -2668,7 +2668,7 @@ export class TtsController {
    * same text gives the same units, so `unitIdx` and `curSentenceIdx` still point at the sentence being spoken.
    */
   private async returnToReadingSection(sentence: Range): Promise<void> {
-    if (this.returningToReading) return;
+    if (this.returningToReading || this.host.readerIsJumping()) return;
     const cfi = this.host.cfiForRange(sentence, this.sectionIdx);
     if (!cfi) return;
     this.returningToReading = true;

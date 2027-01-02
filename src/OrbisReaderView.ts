@@ -366,14 +366,15 @@ export class OrbisReaderView
   /** Bumped on each bookmark-navigation flash so a superseded blink chain bails. */
   private flashEpoch = 0;
   /** Set by a user navigation; consumed once it is over to resync the audio player to the
-   *  landing spot (`followUserNavigation`). `userNavTargetCfi` is the precise destination (bookmark/highlight/note/search
-   *  sentence) when known, so the player seeks to that sentence rather than the page top. */
+   *  landing spot (`followUserNavigation`). `userNavTargetCfi` is the precise destination (a bookmark, highlight, note
+   *  or search sentence) when known, so the player seeks to that sentence rather than the page top. */
   private userNavPending = false;
   private userNavTargetCfi: string | null = null;
   /** The link of the chapter chosen, when it was a chapter. */
   private userNavChapter: string | null = null;
   /** When the jump under way is given up on, or 0 with none. See `watchJumps`. */
   private jumpEnds = 0;
+  readerIsJumping = (): boolean => this.userNavPending && performance.now() < this.jumpEnds;
   currentFile: TFile | null = null;
   plugin: IOrbisReaderPlugin;
   public settings: DisplaySettings;
@@ -4610,8 +4611,7 @@ export class OrbisReaderView
       this.annot.noteIcons.relocated();
       this.recall.relocated();
 
-      // After tocItemHref/currentTocLabel/currentSectionIndex are all refreshed above, so the player's position AND
-      // chapter label reflect the new spot.
+      // After the section and the chapter are set above, so the player's position and its label are the new ones.
       this.followUserNavigation();
 
       // While listening plays, the sentence being read is the place (`TtsController.syncToSentence`); the page
@@ -4656,7 +4656,7 @@ export class OrbisReaderView
    * that would otherwise re-enter here and recurse. It is set again when the sync isn't ready, for the next relocate.
    */
   private followUserNavigation(): void {
-    if (!this.userNavPending || performance.now() < this.jumpEnds) return;
+    if (!this.userNavPending || this.readerIsJumping()) return;
     const target = this.userNavTargetCfi;
     const chapter = this.userNavChapter;
     this.userNavPending = false;

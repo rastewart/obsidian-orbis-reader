@@ -140,7 +140,7 @@ The time or the chapters left show under the stopwatch. When you go back to the 
 
 To change the timer, select the stopwatch or that button, then start another. To stop it, select **Turn off**.
 
-- **When the time ends,** the audio finishes the sentence, then pauses. Select **Play** to continue from the next sentence.
+- **When the time ends,** the audio finishes the sentence, then pauses. With a live voice and **Read ahead** set to **A few sentences**, it finishes that group of sentences. Select **Play** to continue from the next sentence.
 - **When you pause the audio,** the timer waits until you play it again.
 - **When you go to another place,** the number of chapters stays the same and is counted from the chapter you go to. This applies to **Previous track** and **Next track**, the navigator, bookmarks, search results and the arrows in Scrolled mode. **Rewind** and **Forward** do not change the chapter where the audio stops, unless **Forward** goes past it.
 - **When you close the listening bar or the book,** the timer turns off.

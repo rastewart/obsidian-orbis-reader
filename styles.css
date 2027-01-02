@@ -4566,8 +4566,8 @@ input.orbis-readonly-field:hover {
     background-color 0.35s ease,
     color 0.35s ease; /* fade the pocket-mode blackout in/out */
 }
-/* A row that can scroll keeps its height. Otherwise the one with `overflow: hidden`, the chapter's name, is the only one
-   that can shrink, and on a phone it shrank to nothing. */
+/* A row that can scroll keeps its height. Otherwise the one with `overflow: hidden`, the chapter's name, is the only
+   one that can shrink, and on a phone it shrank to nothing. */
 .orbis-tts-player > * {
   flex-shrink: 0;
 }

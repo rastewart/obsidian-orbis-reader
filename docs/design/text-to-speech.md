@@ -565,7 +565,8 @@ the largest one's phonemes.
   `tts/SleepTimerModal.ts` for the dialog) — pauses after a time
   or at the end of a chapter. It runs out between sentences, never inside one: the live loop asks after each sentence
   (`sleepsAfter`), and a recording as each one starts (`onRecordedSegment`) and at the end of its track
-  (`onRecordedEnded`). It isn't one long timeout, which a phone can delay.
+  (`onRecordedEnded`). It isn't one long timeout, which a phone can delay. With **Read ahead** set to **A few
+  sentences**, the live loop's unit is that group of sentences.
   - Only playing time counts, so a pause holds it. Stopping or closing ends it.
   - A chapter is all of its tracks. The timer keeps the chapter's `chapterHref`, since track numbers change when a
     long chapter is divided, once the book is measured. Past that chapter, it stops after the one being read.
@@ -664,8 +665,9 @@ swap that stays above the underlay, and foliate's `redraw()` restores both keys 
 - **It waits for the jump to end** (`watchJumps`, `followUserNavigation` in `OrbisReaderView.ts`). A place partway
   through another file is reached in two steps, the file's top and then the place, and foliate reports both. Following
   the first played the file's first chapter whichever one was chosen. Every jump goes through the renderer's `goTo`, so
-  its end is known in one place. A track button with a recording moves the audio itself and only shows the place
-  (`navigateToHref`).
+  its end is known in one place. Until then the audio leaves the page alone (`readerIsJumping`). A sentence that
+  ended while the new file loaded would otherwise bring back the file being read, and the jump would be lost. A track button
+  with a recording moves the audio itself and only shows the place (`navigateToHref`).
 - **Survive displacement.** Opening Search / Go To / Display / Settings **suspends** audio
   (pause + hide, keeping the engine and exact position) rather than tearing it down; a layout
   re-render captures a CFI anchor and re-seats after; a "Listening paused" toast fires when the

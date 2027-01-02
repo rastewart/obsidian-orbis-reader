@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { silenceNoteRefs, spoken } from '../reader/tts/note-refs';
 import { partUnitRange } from '../reader/tts/recording';
 import { getReadingUnits, getWordUnits } from '../reader/tts/tts-blocks';
 
@@ -27,6 +28,10 @@ describe('footnote numbers are left out of listening', () => {
     ['a reference by its role', 'He said so <a role="doc-noteref" href="#n3">3</a> and left.'],
     ['two in a row', 'He said so<sup><a href="#n3">3</a>, <a href="#n4">4</a></sup> and left.'],
     ['two plain in a row', 'He said so<a href="#n3">*</a>,<a href="#n4">†</a> and left.'],
+    [
+      'two in brackets',
+      'He said so[<a role="doc-noteref" href="#n3">3</a>, <a role="doc-noteref" href="#n4">4</a>] and left.',
+    ],
   ])('%s', (_name, html) => {
     expect(spokenIn(`<p>${html}</p>`)).toEqual(['He said so and left.']);
   });
@@ -95,8 +100,29 @@ it('costs time in proportion to the number of references', () => {
   // The quickest of three, since another program can slow any one of them.
   const ms = (n: number): number => Math.min(once(n), once(n), once(n));
   ms(50);
-  // Eight times as many: about 8 in proportion, 64 if each one looked at all the others. Wide apart, for a busy computer.
+  // Eight times as many: about 8 in proportion, 64 if each one looked at all the others. Wide apart, for a busy
+  // computer.
   expect(ms(2400) / Math.max(ms(300), 1)).toBeLessThan(30);
+});
+
+// A crafted book could freeze Obsidian with these. 28 numbers took four seconds, and each one more doubled the time.
+it('reads a long row of references after a bracket that never closes at once', () => {
+  const node = document.createTextNode('');
+  const silence = (row: string): string =>
+    silenceNoteRefs(
+      [
+        { node: document.createTextNode(''), text: 'So (' },
+        { node, text: row },
+        { node: document.createTextNode(''), text: ' and on' },
+      ],
+      new Set([node])
+    );
+  // 28 first: enough to fail on a pattern that tries every way to divide the row, without a hang.
+  for (const n of [28, 40_000]) {
+    const from = performance.now();
+    expect(spoken(silence('1'.repeat(n)))).toBe('So ( and on');
+    expect(performance.now() - from, `${n} numbers`).toBeLessThan(1000);
+  }
 });
 
 describe('a long chapter divided into tracks', () => {

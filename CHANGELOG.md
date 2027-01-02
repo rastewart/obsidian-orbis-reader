@@ -18,7 +18,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Orbis R
 
 ### Fixed
 
-- **Footnote numbers read aloud.** Listening no longer says the number of a footnote, and no longer joins the sentences on each side of it. The number stays on the page. A recording you already have still says the numbers until you make it again.
+- **Footnote numbers read aloud.** Footnote numbers are no longer read aloud, and the sentences on each side of one are no longer joined. The number stays on the page. A recording you already have includes the numbers until you make it again.
 - **Wrong chapter played after choosing one.** While listening, choosing a chapter in the navigator could play a different chapter, or leave the audio where it was. Going to a percentage, going back and **Previous track** with a recording could do the same. The audio now goes to the chapter you choose and starts at its heading.
 - **Chapter name missing in the audio player on a phone.** On a small screen, the full-screen audio player cut off the chapter's name or didn't show it. The cover is now smaller when there is less room, and a long name has two lines.
 - **Buttons covered in the audio player on a phone.** Obsidian's buttons at the bottom of the screen covered the last row of the full-screen audio player. They are now hidden while the player is open.

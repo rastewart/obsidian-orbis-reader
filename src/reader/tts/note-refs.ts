@@ -70,8 +70,20 @@ const textAfter = (a: Element): string => a.nextSibling?.textContent ?? '';
 
 /** Stands for a character that isn't spoken. From the private use area, so no book's text holds it. */
 const SILENT = '\uE000';
-/** References in a row with what separates them, and the brackets around them when both are there. */
-const RUN = /[[(]\uE000+(?:[\s,;–-]*\uE000+)*[\])]|\uE000+(?:[\s,;–-]*\uE000+)+/g;
+/**
+ * References in a row with what separates them, and a bracket on each side. `silenceRun` decides what of it is silent: a
+ * pattern that did it all took seconds over a crafted book, since it tried every way to divide a long row.
+ */
+const RUN = /[[(]?[\uE000\s,;–-]+[\])]?/g;
+
+/** Silent from the first reference to the last, and the brackets too when both are there, right beside them. */
+function silenceRun(run: string): string {
+  const first = run.indexOf(SILENT);
+  if (first < 0) return run;
+  if (/^[[(]\uE000/.test(run) && /\uE000[\])]$/.test(run)) return SILENT.repeat(run.length);
+  const end = run.lastIndexOf(SILENT) + 1;
+  return run.slice(0, first) + SILENT.repeat(end - first) + run.slice(end);
+}
 
 /**
  * `text` with every note reference silenced, the same length as before so offsets still map onto the text nodes.
@@ -82,7 +94,7 @@ export function silenceNoteRefs(parts: readonly { node: Node; text: string }[], 
   return parts
     .map((p) => (refs.has(p.node) ? p.text.replace(/\S/g, SILENT) : p.text))
     .join('')
-    .replace(RUN, (run) => SILENT.repeat(run.length));
+    .replace(RUN, silenceRun);
 }
 
 /** Silenced text as the sentence and word splitters should see it. */

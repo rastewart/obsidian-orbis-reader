@@ -240,6 +240,43 @@ function chooseChapter(words: string): void {
   view.goToChapterHref(part.chapterHref);
 }
 
+type ReaderApp = {
+  app: {
+    workspace: {
+      getLeavesOfType(t: string): {
+        view: {
+          bookSections: unknown[];
+          currentSectionIndex: number;
+          tocItemHref: string;
+          locIndex: { anchorOf(href: string): string | null };
+        };
+      }[];
+    };
+  };
+};
+
+function lastSection(): number {
+  const w = window as unknown as ReaderApp;
+  return w.app.workspace.getLeavesOfType('orbis-reader')[0].view.bookSections.length - 1;
+}
+
+function sectionShown(): number {
+  const w = window as unknown as ReaderApp;
+  return w.app.workspace.getLeavesOfType('orbis-reader')[0].view.currentSectionIndex;
+}
+
+/** As in a book whose contents entries link to whole files. This one's link to the headings. */
+function linkWholeFiles(): void {
+  const w = window as unknown as ReaderApp;
+  w.app.workspace.getLeavesOfType('orbis-reader')[0].view.locIndex.anchorOf = () => null;
+}
+
+/** The contents entry of the last heading on the page. */
+function pageChapter(): string {
+  const w = window as unknown as ReaderApp;
+  return w.app.workspace.getLeavesOfType('orbis-reader')[0].view.tocItemHref;
+}
+
 async function chapterOne(page: Page): Promise<number> {
   await page.run(openBook, FOOTNOTES, 30_000);
   await dismissDialogs(page);
@@ -335,6 +372,38 @@ export const listeningTests: E2eTest[] = [
           'Play did not go on'
         );
         expect(on.heard[count] !== on.heard[count - 1], `Play read a sentence again: ${on.heard[count]}`);
+      } finally {
+        await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'in Pocket mode the screen can turn off when the book ends before the sleep timer does',
+    run: async ({ page }) => {
+      try {
+        for (const timer of ['60 min', 'Start with these chapters']) {
+          await chapterOne(page);
+          // Slow enough to set the timer and lock the controls before the last section is over.
+          await openPlayer(page, await page.run(lastSection), 1500, true);
+          await until(
+            () => page.run(listening),
+            (l) => l.heard.length > 0,
+            10_000,
+            'nothing was read'
+          );
+          await page.run(pressIn, TIMER, '');
+          await page.run(pressIn, DIALOG, timer);
+          await page.run(runCommand, LOCK);
+          const locked = await page.run(listening);
+          expect(locked.playing && locked.left !== '', `${timer}: the book ended before the controls were locked`);
+          expect(locked.screenOn, `${timer}: Pocket mode let the screen go`);
+          await paused(page, `${timer}: the book did not end`);
+          const ended = await page.run(listening);
+          expect(ended.left === '', `${timer}: the timer was still set: ${ended.left}`);
+          expect(!ended.screenOn, `${timer}: the screen was still kept on`);
+          await page.run(runCommand, LOCK);
+          await page.run(closePlayer);
+        }
       } finally {
         await page.run(closePlayer);
       }
@@ -459,6 +528,42 @@ export const listeningTests: E2eTest[] = [
     },
   },
   {
+    name: 'the sleep timer counts from a chapter chosen at the top of its file, with the next heading on the same page',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        // Small enough for both of the file's headings on one page.
+        await page.run(setDisplay, 'orbis-font-size', '50');
+        await page.run(setDisplay, 'orbis-margins', '0');
+        await page.run(setDisplay, 'orbis-line-height', '1');
+        await openPlayer(page, one + 1, 400, true);
+        await until(
+          () => page.run(listening),
+          (l) => l.heard.length > 0,
+          10_000,
+          'nothing was read'
+        );
+        await page.run(pressIn, TIMER, '');
+        await page.run(pressIn, DIALOG, 'Start with these chapters');
+        await page.run(pressIn, '.orbis-tts-player-collapse', '');
+        await page.run(linkWholeFiles);
+        const count = (await page.run(listening)).heard.length;
+        await page.run(chooseChapter, 'Chapter One');
+        const { label } = await until(
+          () => page.run(listening),
+          (l) => l.heard.indexOf('Chapter One', count) >= count && !l.label.includes('Two'),
+          10_000,
+          'the audio did not go to Chapter One'
+        );
+        const onPage = await page.run(pageChapter);
+        expect(onPage.endsWith('#c1b'), `the next heading is not on the page, which is in ${onPage}`);
+        expect(label === 'Sleep timer. Stops after “Chapter One”', `the timer button is named "${label}"`);
+      } finally {
+        await page.run(closePlayer);
+      }
+    },
+  },
+  {
     name: 'the sleep timer has the times from settings and remembers its minutes, and is off after listening closes',
     run: async ({ page }) => {
       try {
@@ -571,6 +676,34 @@ export const listeningTests: E2eTest[] = [
         await pause(1000);
         const at = await page.run(recordingAt);
         expect(at.track === began.track - 1, `Previous track went from track ${began.track} to ${at.track}`);
+      } finally {
+        await page.run(closePlayer);
+        await page.run(setDisplay, 'orbis-flow', 'paginated');
+      }
+    },
+  },
+  {
+    name: 'an arrow in Scrolled mode takes the audio along when a sentence ends during the jump',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        await page.run(setDisplay, 'orbis-flow', 'scrolled');
+        // More than once, since the sentence has to end in the moment the other file loads.
+        for (let i = 1; i <= 6; i++) {
+          await openPlayer(page, one + 2, 60, true);
+          await until(
+            () => page.run(listening),
+            (l) => l.heard.length > 1,
+            10_000,
+            'nothing was read'
+          );
+          await page.run(pressIn, '.orbis-tts-player-collapse', '');
+          await page.run(pressIn, '.orbis-nav-prev', '');
+          await pause(300);
+          const at = await page.run(sectionShown);
+          expect(at === one + 1, `try ${i}: the left arrow from section ${one + 2} ended in section ${at}`);
+          await page.run(closePlayer);
+        }
       } finally {
         await page.run(closePlayer);
         await page.run(setDisplay, 'orbis-flow', 'paginated');

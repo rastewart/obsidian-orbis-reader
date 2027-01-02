@@ -142,6 +142,11 @@ export interface TtsHost {
    * follow: a recording taken back 15 seconds into the chapter before would start that chapter again.
    */
   navigateToHref(href: string): boolean;
+  /**
+   * A jump of the reader's own is still under way. The file being read may have closed already, and bringing it back
+   * then would replace the jump.
+   */
+  readerIsJumping(): boolean;
   /** Disambiguated chapter label (e.g. "PART II – CHAPTER I", the Generate-Notes / export
    *  style) for the current position. `positionHref` is the current TOC entry's href (from a
    *  relocate) when known — it resolves the position-aware entry so a section that holds both a
