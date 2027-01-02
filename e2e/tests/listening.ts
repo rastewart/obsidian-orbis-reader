@@ -183,6 +183,29 @@ function timerDialog(): {
   };
 }
 
+/** The background behind the full-screen player, as set and as drawn through its brightness. */
+function playerColors(): string {
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: ItemView }[] } } };
+  type ItemView = { contentEl: HTMLElement };
+  const { style } = w.app.workspace.getLeavesOfType('orbis-reader')[0].view.contentEl;
+  return `${style.getPropertyValue('--orbis-host-bg')} ${style.getPropertyValue('--orbis-host-filter')}`;
+}
+
+/** As when another device's settings reach this one. */
+function settingsArrive(): Promise<void> {
+  type Plugin = { onExternalSettingsChange(): Promise<void> };
+  const w = window as unknown as { app: { plugins: { plugins: Record<string, Plugin> } } };
+  return w.app.plugins.plugins['orbis-reader'].onExternalSettingsChange();
+}
+
+/** The end of the book is read, as the last page tells the reader. */
+function endRead(): void {
+  const w = window as unknown as {
+    app: { workspace: { getLeavesOfType(t: string): { view: { finishRead(): void } }[] } };
+  };
+  w.app.workspace.getLeavesOfType('orbis-reader')[0].view.finishRead();
+}
+
 /** What has the keyboard: a button by its text, or the dialog itself, where no button is outlined. */
 function focusedInDialog(): string {
   const el = document.activeElement;
@@ -559,6 +582,40 @@ export const listeningTests: E2eTest[] = [
           await page.run(runCommand, LOCK);
           await page.run(closePlayer);
         }
+      } finally {
+        await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'Pocket mode stays black when settings arrive, and the end of the book waits for unlocking',
+    run: async ({ page }) => {
+      const BLACK = '#000000 none';
+      const END = 'You reached the end';
+      try {
+        await page.run(setPluginSetting, 'historyEnabled', true);
+        const one = await chapterOne(page);
+        await page.run(setDisplay, 'orbis-theme', 'sepia');
+        await page.run(setDisplay, 'orbis-brightness', '60');
+        const colors = await page.run(playerColors);
+        expect(colors.endsWith('brightness(60%)'), `the book's colors were ${colors}`);
+        await openPlayer(page, one, 60_000, true);
+        await page.run(runCommand, LOCK);
+        expect((await page.run(playerColors)) === BLACK, 'it did not go black');
+        await page.run(settingsArrive);
+        await pause(300);
+        const after = await page.run(playerColors);
+        expect(after === BLACK, `after settings arrived it was ${after}`);
+
+        const from = await page.run(noticeCount);
+        await page.run(endRead);
+        const locked = await page.run(noticesSince, from, END, 800);
+        expect(!locked.some((n) => n.includes(END)), 'the offer came while the controls were locked');
+        await page.run(runCommand, LOCK);
+        const unlocked = await page.run(noticesSince, from, END, 2000);
+        expect(unlocked.filter((n) => n.includes(END)).length === 1, `unlocking showed ${unlocked.join(' | ')}`);
+        const back = await page.run(playerColors);
+        expect(back === colors, `unlocked, it was ${back}, not ${colors}`);
       } finally {
         await page.run(closePlayer);
       }

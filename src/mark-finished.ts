@@ -101,12 +101,13 @@ const OFFER_MS = 20_000;
 
 /**
  * The end point was read. A finish-by goal just reached says so, if goal notices are on. With `offer`, the notice
- * offers **Mark as finished**, and stays a while, since it asks something.
+ * offers **Mark as finished**, and stays a while, since it asks something. `date` is the day it was read, which the
+ * notice can come after: it waits while the listening controls are locked, perhaps until morning.
  */
 export function offerFinished(
   plugin: FinishPlugin,
   bookFile: TFile,
-  { reached, offer }: { reached: boolean; offer: boolean }
+  { reached, offer, date }: { reached: boolean; offer: boolean; date: string }
 ): void {
   const say = reached && plugin.settings.historyGoalNotices !== false;
   if (!offer) {
@@ -123,7 +124,7 @@ export function offerFinished(
       button.addEventListener('click', (ev) => {
         ev.stopPropagation();
         notice.hide();
-        void markBookFinished(plugin, bookFile);
+        void markBookFinished(plugin, bookFile, plugin.history, date);
       });
     }),
     OFFER_MS

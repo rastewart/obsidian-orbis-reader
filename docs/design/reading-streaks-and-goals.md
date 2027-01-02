@@ -765,6 +765,8 @@ end is not finishing.
 - **The offer comes once each time the book is opened**, and not at all when the book was marked finished today. It
   stays 20 seconds, longer than a plain notice, since it asks something. It shows whether or not goal notices are on,
   because it's an offer, not news of a goal. The finish-by line in it follows the goal notices.
+- **In Pocket mode the notice waits until the controls are unlocked**, since a touch on it does nothing while they are
+  locked. It marks the day the end was read, which can be the day before.
 - **The command Mark this book finished** does the same at any time, for a reader who stops before the back matter.
   So does **Mark as finished** in the book's ⋯ menu while the Library is off, and in the `.orbis` view with a date.
   With the Library on, the menu leaves it to **Set reading status… → Read**, which does the same, so it has one item for

@@ -413,7 +413,7 @@ Orbis Reader records the dates that you finish each book. These count toward the
 
 Reaching the last page does not mark a book finished, because most books end with back matter that you may not read. Mark it yourself in one of these ways:
 
-- **At the end.** When you read the page that the book's text ends on and then leave it, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead.
+- **At the end.** When you read the page that the book's text ends on and then leave it, a notice shows **You reached the end.** Select **Mark as finished** in the notice. With a finish-by goal, the notice shows at its end point instead. In Pocket mode, it shows when you unlock the controls.
 - **From the More options menu.** In the book's **More options** menu, select **Mark as finished**. It shows only while the Library is off. With the Library on, select **Set reading status** and then **read**.
 - **From the command palette.** Open the book and run **Mark this book finished**.
 - **From the reading data.** On the book's **Finished** row, select **Mark as finished**. Enter the **Date** that you finished the book, keep **Whole book** selected and select **Save**. This is the way to add an earlier date.

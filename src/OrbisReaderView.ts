@@ -754,6 +754,8 @@ export class OrbisReaderView
 
   private readonly bottomBar = new BottomBar(this.app);
   private fullPlayerActive = false;
+  /** What waits for the listening controls to be unlocked — the offer to mark the book finished. */
+  private onUnlocked: (() => void) | null = null;
 
   onFocusModeChanged(active: boolean): void {
     this.search.onFocusModeToggled(active);
@@ -885,7 +887,10 @@ export class OrbisReaderView
     }
     const offer = !this.finishOffered && !goal.finished?.includes(today);
     if (offer) this.finishOffered = true;
-    offerFinished(this.plugin, file, { reached, offer });
+    const say = () => offerFinished(this.plugin, file, { reached, offer, date: today });
+    // Locked, a touch on it does nothing, and a bright notice is not what Pocket mode is for. It waits for unlocking.
+    if (this.tts.isControlLockActive()) this.onUnlocked = say;
+    else say();
   }
 
   /** The contents entry the page is in, for **Mark chapter as read**, with what marks it. Null where there is none. */
@@ -1327,6 +1332,9 @@ export class OrbisReaderView
       '--orbis-host-bg-dimmed': bgDimmed,
       '--orbis-host-filter': this.settings.brightness !== 100 ? `brightness(${this.settings.brightness}%)` : 'none',
     });
+    // Anything can repaint while the controls are locked, such as a setting arriving from another device. It stays
+    // black until they are unlocked, which comes here again for the colors.
+    if (this.tts?.isControlLockActive()) this.setListeningBlackout(true);
     // Paint the foliate-view element and its internal renderer so gaps between
     // sections in scrolled mode (and any shadow-DOM chrome) use the theme color.
     // foliateView / renderer are native custom elements, not Obsidian HTMLElements.
@@ -2958,6 +2966,9 @@ export class OrbisReaderView
       this.contentEl.setCssProps(black);
     } else {
       this.applyHostBg();
+      const waiting = this.onUnlocked;
+      this.onUnlocked = null;
+      waiting?.();
     }
   }
   setFullPlayerActive(active: boolean): void {
