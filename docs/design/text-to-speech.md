@@ -670,7 +670,9 @@ swap that stays above the underlay, and foliate's `redraw()` restores both keys 
   end of a file or a recorded track, the audio waits for the jump before it goes on (`readerArrives`), and asks again
   once the next track has loaded (`readerWentElsewhere`). A track button with a recording moves the audio itself and
   only shows the place (`navigateToHref`).
-- **Pause and Play count while a track loads.** They change `state`, and `goToChapter` reads it once the track is here.
+- **Pause and Play count while a track loads.** They change `state`, which is read once the track is here
+  (`goToChapter`, `navigateAudioToCfi`). Closing the bar counts too: a track that was loading when listening stopped
+  (`stops`) is dropped.
 - **A chapter whose start isn't known** is read from the top of the page (`startsItsSection`). In a MOBI or AZW3 book,
   only the location index knows that a chapter starts partway down its file, and it is built after the book opens.
 - **Survive displacement.** Opening Search / Go To / Display / Settings **suspends** audio

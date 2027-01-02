@@ -336,13 +336,17 @@ async function choosesWhileLoading(words: string, load: number, wait: number): P
   return shown;
 }
 
-/** The next track takes 600 ms to load, after the one playing ends or by **Next track**. Presses Play or Pause then. */
-async function pressWhileLoading(button: string, ends: boolean): Promise<void> {
+/** Presses Play or Pause in the 600 ms another track takes to load: as this one ends, by **Next track** or a chapter. */
+async function pressWhileLoading(button: string, how: string): Promise<void> {
   type Tts = { loadRecordedFor(chapter: number): Promise<unknown>; recorded: { seek(seconds: number): void } };
-  const w = window as unknown as {
-    app: { workspace: { getLeavesOfType(t: string): { view: { tts: Tts } }[] } };
+  type View = {
+    chapterParts(): { baseLabel: string; chapterHref: string }[];
+    goToChapterHref(href: string): void;
+    tts: Tts;
   };
-  const { tts } = w.app.workspace.getLeavesOfType('orbis-reader')[0].view;
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
+  const { tts } = view;
   const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
   const get = tts.loadRecordedFor;
   let loading = false;
@@ -351,11 +355,47 @@ async function pressWhileLoading(button: string, ends: boolean): Promise<void> {
     await sleep(600);
     return get(chapter);
   };
-  if (ends) tts.recorded.seek(3.9);
-  else document.querySelector<HTMLElement>('.orbis-tts-player-controls [aria-label="Next track"]')?.click();
+  if (how === 'ends') tts.recorded.seek(3.9);
+  else if (how === 'Next track')
+    document.querySelector<HTMLElement>('.orbis-tts-player-controls [aria-label="Next track"]')?.click();
+  else view.goToChapterHref(view.chapterParts().find((p) => p.baseLabel === how)?.chapterHref ?? '');
   for (let i = 0; i < 400 && !loading; i++) await sleep(5);
   await sleep(200);
   document.querySelector<HTMLElement>(button)?.click();
+}
+
+/** Does `what`, which loads another track for 300 ms, and closes listening while it loads. Answers if it was loading. */
+async function closesWhileLoading(what: string): Promise<boolean> {
+  type Tts = {
+    loadRecordedFor(chapter: number): Promise<unknown>;
+    skipSeconds(seconds: number): void;
+    closeBar(): void;
+  };
+  type View = {
+    chapterParts(): { baseLabel: string; chapterHref: string }[];
+    goToChapterHref(href: string): void;
+    tts: Tts;
+  };
+  const w = window as unknown as { app: { workspace: { getLeavesOfType(t: string): { view: View }[] } } };
+  const { view } = w.app.workspace.getLeavesOfType('orbis-reader')[0];
+  const { tts } = view;
+  const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+  const press = (label: string) =>
+    document.querySelector<HTMLElement>(`.orbis-tts-player-controls [aria-label="${label}"]`)?.click();
+  const get = tts.loadRecordedFor;
+  let loading = false;
+  tts.loadRecordedFor = async (chapter) => {
+    loading = true;
+    await sleep(300);
+    return what === 'Next track, live' ? null : get(chapter);
+  };
+  if (what === 'Rewind') tts.skipSeconds(-15);
+  else if (what === 'Next track, live') press('Next track');
+  else if (what.endsWith('track')) press(what);
+  else view.goToChapterHref(view.chapterParts().find((p) => p.baseLabel === what)?.chapterHref ?? '');
+  for (let i = 0; i < 400 && !loading; i++) await sleep(5);
+  tts.closeBar();
+  return loading;
 }
 
 /** The recorded track ends during a jump, and the jump is to a place one second into the same track. */
@@ -927,10 +967,11 @@ export const listeningTests: E2eTest[] = [
     run: async ({ page }) => {
       try {
         const one = await chapterOne(page);
-        for (const [what, ends, timer] of [
-          ['Pause as a track ends', true, false],
-          ['Pause after Next track', false, false],
-          ['Play after the sleep timer', true, true],
+        for (const [what, how, timer] of [
+          ['Pause as a track ends', 'ends', false],
+          ['Pause after Next track', 'Next track', false],
+          ['Pause after choosing a chapter', 'Chapter One', false],
+          ['Play after the sleep timer', 'ends', true],
         ] as const) {
           await openPlayer(page, one + 1, 60_000, false);
           await page.run(recordSilently);
@@ -945,15 +986,44 @@ export const listeningTests: E2eTest[] = [
             await page.run(pressIn, TIMER, '');
             await page.run(pressIn, DIALOG, 'Start with these chapters');
           }
-          await page.run(pressWhileLoading, PLAY, ends);
+          await page.run(pressWhileLoading, PLAY, how);
           await pause(1000);
           const { track, seconds } = await page.run(recordingAt);
-          expect(track === before.track + 1, `${what}: it went from track ${before.track} to ${track}`);
+          const moved = how === 'Chapter One' ? track < before.track : track === before.track + 1;
+          expect(moved, `${what}: it went from track ${before.track} to ${track}`);
           const { playing } = await page.run(listening);
           expect(playing === timer, `${what}: it ${playing ? 'plays' : 'is paused'}`);
           expect(timer ? seconds > 0.2 : seconds < 0.2, `${what}: the next track is at ${seconds}`);
           await page.run(closePlayer);
         }
+      } finally {
+        await page.run(closePlayer);
+      }
+    },
+  },
+  {
+    name: 'listening closed while the next track loads stays closed',
+    run: async ({ page }) => {
+      try {
+        const one = await chapterOne(page);
+        const played: string[] = [];
+        for (const what of ['Next track', 'Next track, live', 'Previous track', 'Rewind', 'Chapter One']) {
+          await openPlayer(page, one + 1, 60_000, false);
+          await page.run(recordSilently);
+          await page.run(pressIn, PLAY, '');
+          await until(
+            () => page.run(recordingAt),
+            (r) => r.seconds > 0.3,
+            10_000,
+            'the recording did not play'
+          );
+          expect(await page.run(closesWhileLoading, what), `${what}: nothing was loading`);
+          await pause(700);
+          const { track } = await page.run(recordingAt);
+          if ((await page.run(listening)).playing || track >= 0) played.push(what);
+          await page.run(closePlayer);
+        }
+        expect(!played.length, `it played after closing: ${played.join('; ')}`);
       } finally {
         await page.run(closePlayer);
       }

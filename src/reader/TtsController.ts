@@ -223,6 +223,8 @@ export class TtsController {
   private wordSentence: Range | null = null;
   /** Guards async continuations against stop()/skip so stale loops don't advance. */
   private epoch = 0;
+  /** Goes up when listening stops or closes, so a track still loading then isn't played. */
+  private stops = 0;
   /** Moves of the audio to where the reader went, still under way. See `readerArrives`. */
   private following = 0;
   private sectionWaiter: { sIdx: number; resolve: () => void } | null = null;
@@ -1451,11 +1453,16 @@ export class TtsController {
    *  Preserves play/pause. This is the "audio location follows the ebook location" primitive.
    *  `went` is how the reader went there, for the sleep timer: null when the audio is only loaded again. */
   private async navigateAudioToCfi(cfi: string, went: 'exact' | 'page' | null): Promise<void> {
+    const { stops } = this;
     const loc = await this.host.resolveCfi(cfi);
     const target = loc?.sectionIndex ?? this.sectionIdx;
-    const wasPaused = this.state === 'paused';
     const targetChapter = this.chapterIndexForLoc(target, loc?.range ?? null);
     const chapter = await this.loadRecordedFor(targetChapter);
+    if (this.stops !== stops) {
+      if (chapter) URL.revokeObjectURL(chapter.audioUrl);
+      return;
+    }
+    const wasPaused = this.state === 'paused'; // as in `goToChapter`
     if (went) this.sleep.moved(this.currentChapterIndex(), this.trackGoneTo(targetChapter, target, went === 'exact'));
     if (chapter) {
       // Destination has recorded audio.
@@ -1538,8 +1545,9 @@ export class TtsController {
     const chapters = this.host.chapterParts();
     const chapter = chapters[target];
     if (!chapter) return;
+    const { stops } = this;
     const recorded = await this.loadRecordedFor(target);
-    if (ended && (await this.readerWentElsewhere(ended))) {
+    if (this.stops !== stops || (ended && (await this.readerWentElsewhere(ended)))) {
       if (recorded) URL.revokeObjectURL(recorded.audioUrl);
       return;
     }
@@ -2225,6 +2233,7 @@ export class TtsController {
 
   private stop(): void {
     this.logTransport('stop');
+    this.stops++;
     this.disposeRecorded();
     this.state = 'idle';
     // Listening ended, so the timer does too, and at the end of the book the screen may go off.
